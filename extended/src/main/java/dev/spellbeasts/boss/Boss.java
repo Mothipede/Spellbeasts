@@ -330,6 +330,7 @@ public abstract class Boss extends Fighter implements HoldsPower {
         double wanted = health.getBaseValue() * (crowd == null ? 1 : 1 + crowd.amount());
         return (float) (getMaxHealth() / wanted);
     }
+
     /** Only players hurt it, and the helpers from their books, whose blows count as theirs. No golem wins the fight for them. */
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {

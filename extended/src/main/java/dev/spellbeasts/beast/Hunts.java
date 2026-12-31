@@ -87,7 +87,6 @@ public final class Hunts {
     }
 
     private static void roll(ServerLevel level, double chance) {
-        // In the base mod beasts keep to their lairs.
         if (!level.isSpawningMonsters() || level.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }

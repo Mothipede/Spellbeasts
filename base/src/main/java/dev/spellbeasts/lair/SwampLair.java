@@ -3,6 +3,7 @@ package dev.spellbeasts.lair;
 import dev.spellbeasts.beast.BeastGroup;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -72,9 +73,9 @@ final class SwampLair extends LairDesign {
     }
 
     static final class Piece extends WildPiece {
-        private static final LairPiece.Mix WALL = LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
+        private static final LairPiece.Mix WALL = LairPiece.Mix.of(Blocks.STONE_BRICKS);
         /** Near the ground, where it is always wet. */
-        private static final LairPiece.Mix FOOT = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.TUFF_BRICKS, Blocks.STONE_BRICKS);
+        private static final LairPiece.Mix FOOT = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS);
         private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
         /** Below the level of the ground, where it is damp. */
         private static final LairPiece.Mix PIT_WALL = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICKS);
@@ -305,8 +306,7 @@ final class SwampLair extends LairDesign {
                             put(level, chunk, look.roofSlab, x, y, z);
                         }
                     } else if (!isHole) {
-                        boolean isMossy = noise(x, z, 4, 55) > 0.72;
-                        Block stairs = isGable && z != DOOR - 1 && z != NAVE_END + 2 ? Blocks.STONE_BRICK_STAIRS : isMossy ? Blocks.MOSSY_COBBLESTONE_STAIRS : look.roofStairs;
+                        Block stairs = isGable ? Blocks.STONE_BRICK_STAIRS : look.roofStairs;
                         stair(level, chunk, stairs, across < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, x, y, z);
                         if (!isGable && side < 7) {
                             stair(level, chunk, look.roofStairs, across < 0 ? Direction.WEST : Direction.EAST, Half.TOP, x, y - 1, z);
@@ -322,8 +322,7 @@ final class SwampLair extends LairDesign {
                             put(level, chunk, log(look.log, Direction.Axis.X), x, y - 1, z);
                         }
                         if (!isHole && !(side == 13 && chance(x, 56, z, 5) == 0)) {
-                            Block slab = noise(x, z, 4, 57) > 0.7 ? Blocks.MOSSY_COBBLESTONE_SLAB : look.roofSlab;
-                            put(level, chunk, side % 2 == 1 ? slab.defaultBlockState() : upperSlab(slab), x, y, z);
+                            put(level, chunk, side % 2 == 1 ? look.roofSlab.defaultBlockState() : upperSlab(look.roofSlab), x, y, z);
                         }
                     }
                 }
@@ -356,18 +355,45 @@ final class SwampLair extends LairDesign {
 
         // The front
 
+        /** A porch with a gable of its own, a base, a ledge under the round window and two pillars that go up over the roof. */
+        private static final Relief FRONT = new Relief(Map.of('b', new Relief.Stone(Blocks.STONE_BRICKS, Blocks.STONE_BRICK_STAIRS),
+                'm', new Relief.Stone(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICK_STAIRS),
+                'p', new Relief.Stone(Blocks.POLISHED_TUFF, Blocks.POLISHED_TUFF_STAIRS), 'c', Relief.Stone.of(Blocks.CHISELED_TUFF_BRICKS)), new String[] {
+                    "       c",
+                    "       b",
+                    "       b",
+                    "pppppppc",
+                    "pp     b",
+                    "cbp    b",
+                    "bbbp   b",
+                    "bbbbp  b",
+                    "   cb  b",
+                    "   pb  b",
+                    "   pbmmbmmmm",
+                    "   cmmmmmmmm",
+                }, new String[] {
+                    "       2",
+                    "       2",
+                    "       2",
+                    "11111112",
+                    "22     2",
+                    "222    2",
+                    "2222   2",
+                    "22222  2",
+                    "   32  2",
+                    "   32  2",
+                    "   321121111",
+                    "   321121111",
+                });
+
         private void front(WorldGenLevel level, BoundingBox chunk) {
-            // A porch that stands out from the wall, with a gable of its own.
-            for (int across = -4; across <= 4; across++) {
+            for (int across = -11; across <= 11; across++) {
                 int side = Math.abs(across);
-                mix(level, chunk, FOOT, C + across, -4, DOOR - 1, C + across, -1, DOOR - 1);
-                mix(level, chunk, side >= 3 ? FOOT : WALL, C + across, 0, DOOR - 1, C + across, 8 - side, DOOR - 1);
-                if (side > 0) {
-                    stair(level, chunk, Blocks.MOSSY_STONE_BRICK_STAIRS, across < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + across, 9 - side, DOOR - 1);
-                } else {
-                    put(level, chunk, Blocks.STONE_BRICK_WALL, C, 9, DOOR - 1);
+                for (int z = side == 7 || side == 3 || side == 4 ? DOOR - 3 : DOOR - 1; z < DOOR; z++) {
+                    foot(level, chunk, Blocks.MOSSY_STONE_BRICKS, C + across, -1, z);
                 }
             }
+            FRONT.build(this, level, chunk, C, 0, DOOR);
             for (int z = DOOR - 1; z <= DOOR + 1; z++) {
                 generateAirBox(level, chunk, C - 2, 0, z, C + 2, 3, z);
                 generateAirBox(level, chunk, C - 1, 4, z, C + 1, 4, z);
@@ -377,27 +403,21 @@ final class SwampLair extends LairDesign {
                 }
                 mix(level, chunk, FLOOR, C - 2, -1, z, C + 2, -1, z);
             }
-            // Pillars beside it, and one half of the door, torn off its hinges.
+            // Tall narrow windows on both sides, lanterns at the door, and one half of it, torn off its hinges.
             for (int side : new int[] {-1, 1}) {
-                fill(level, chunk, Blocks.POLISHED_TUFF, C + side * 3, 0, DOOR - 2, C + side * 3, 3, DOOR - 2);
-                put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, C + side * 3, 4, DOOR - 2);
-                put(level, chunk, Blocks.POLISHED_TUFF_SLAB, C + side * 3, 5, DOOR - 2);
-                foot(level, chunk, Blocks.MOSSY_STONE_BRICKS, C + side * 3, -1, DOOR - 2);
-                put(level, chunk, Blocks.LANTERN, C + side * 4, 0, DOOR - 2);
-                foot(level, chunk, Blocks.MOSSY_COBBLESTONE, C + side * 4, -1, DOOR - 2);
-                // Tall narrow windows on both sides, and what stands on the corners.
                 for (int y = 2; y <= 4; y++) {
-                    put(level, chunk, pane(y == 2 ? Blocks.IRON_BARS : amber(y), true), C + side * 9, y - 1, DOOR);
-                    put(level, chunk, Blocks.AIR, C + side * 9, y - 1, DOOR + 1);
+                    put(level, chunk, pane(amber(y), true), C + side * 9, y, DOOR);
+                    put(level, chunk, Blocks.AIR, C + side * 9, y, DOOR + 1);
                 }
-                mix(level, chunk, WALL, C + side * 7, 0, DOOR - 1, C + side * 7, 8, DOOR - 1);
-                stair(level, chunk, Blocks.STONE_BRICK_STAIRS, AHEAD, Half.BOTTOM, C + side * 7, 9, DOOR - 1);
-                foot(level, chunk, Blocks.MOSSY_STONE_BRICKS, C + side * 7, -1, DOOR - 1);
+                fill(level, chunk, Blocks.STONE_BRICK_WALL, C + side * 7, 12, DOOR - 2, C + side * 7, 13, DOOR - 2);
+                hang(level, chunk, Blocks.LANTERN, C + side * 5, 3, DOOR - 2);
+                put(level, chunk, Blocks.POLISHED_TUFF, C + side * 5, 4, DOOR - 2);
+                put(level, chunk, Blocks.POLISHED_TUFF, C + side * 5, 4, DOOR - 1);
             }
             for (int y = 0; y <= 2; y++) {
                 put(level, chunk, look.plank, C - 2, y, DOOR + 1);
             }
-            // The great round window. A third of it is still there.
+            // The great round window. A part of it has fallen out.
             for (int across = -3; across <= 3; across++) {
                 for (int up = -3; up <= 3; up++) {
                     int kind = rose(across, up);
@@ -406,15 +426,19 @@ final class SwampLair extends LairDesign {
                                 : pane(kind == 3 ? Blocks.STAINED_GLASS_PANE.yellow() : kind == 4 ? Blocks.STAINED_GLASS_PANE.orange() : Blocks.IRON_BARS, true,
                                 rose(across - 1, up) != 2, rose(across + 1, up) != 2);
                         put(level, chunk, state, C + across, 12 + up, DOOR);
+                        if (kind == 1 && across * across + up * up > 1) {
+                            put(level, chunk, Blocks.POLISHED_TUFF, C + across, 12 + up, DOOR - 1);
+                        }
                         put(level, chunk, Blocks.AIR, C + across, 12 + up, DOOR + 1);
                     }
                 }
             }
-            // A cross of stone on the gable, crooked.
+            // A cross of stone on the gable.
             put(level, chunk, Blocks.STONE_BRICK_WALL, C, RIDGE + 1, DOOR);
             put(level, chunk, Blocks.STONE_BRICK_WALL, C, RIDGE + 2, DOOR);
             put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, C, RIDGE + 3, DOOR);
-            put(level, chunk, Blocks.STONE_BRICK_WALL, C + 1, RIDGE + 3, DOOR);
+            put(level, chunk, upperSlab(Blocks.POLISHED_TUFF_SLAB), C + 1, RIDGE + 3, DOOR);
+            put(level, chunk, upperSlab(Blocks.POLISHED_TUFF_SLAB), C - 1, RIDGE + 3, DOOR);
             put(level, chunk, Blocks.STONE_BRICK_WALL, C, RIDGE + 4, DOOR);
         }
 
@@ -425,10 +449,10 @@ final class SwampLair extends LairDesign {
                 return 0;
             } else if (from > 2.4 || across == 0 && up == 0) {
                 return 1;
-            } else if (across + up < 1 || across == 0 && up == 1) {
-                return from < 1.5 ? 3 : 4;
+            } else if (across > 0 && up > 0) {
+                return across + up == 2 ? 5 : 2;
             }
-            return across == 1 && up == 0 ? 5 : 2;
+            return from < 1.5 ? 3 : 4;
         }
 
         /** Behind the door: a wall ahead, a floor on the left, and stairs down at the right. */
@@ -584,7 +608,7 @@ final class SwampLair extends LairDesign {
                         int y = (int) Math.floor(high);
                         boolean isHole = Math.hypot(x - C - 4, z - APSE - 3) < 1.8;
                         if (!isHole) {
-                            put(level, chunk, noise(x, z, 3, 69) > 0.7 ? Blocks.MOSSY_COBBLESTONE : look.roof, x, y, z);
+                            put(level, chunk, look.roof, x, y, z);
                             if (from < 8.2) {
                                 put(level, chunk, look.roof, x, y - 1, z);
                             }
@@ -649,9 +673,7 @@ final class SwampLair extends LairDesign {
                         }
                         if (isBand && far == 4) {
                             // A cornice all round.
-                            if (y != BELFRY + 4 || !(across > 1 && along > 1)) {
-                                put(level, chunk, near == 4 ? Blocks.MOSSY_STONE_BRICK_SLAB : Blocks.STONE_BRICK_SLAB, x, y, z);
-                            }
+                            put(level, chunk, Blocks.STONE_BRICK_SLAB, x, y, z);
                         } else if (y >= BELFRY + 5) {
                             continue;
                         } else if (far == 3 || y < 0 || isBand && y != 6 && near < 3 && far < 3 && y != BELFRY + 4) {
@@ -677,25 +699,18 @@ final class SwampLair extends LairDesign {
                     }
                 }
             }
-            // The roof of the tower: steep, crooked and half gone.
-            for (int up = 0; up <= 11; up++) {
-                int y = BELFRY + 4 + up;
-                double half = 3.6 - up * 0.32;
-                int middle = TOWER_X - lean(y) - (up > 6 ? 1 : 0);
-                for (int across = -4; across <= 4; across++) {
-                    for (int along = -4; along <= 4; along++) {
-                        double far = Math.max(Math.abs(across), Math.abs(along));
-                        boolean isShell = far <= half && far > half - 1.35 || up > 8 && far <= half;
-                        boolean isGone = across + along > 3 + up * 0.25 && up < 6 && !(across == along);
-                        if (isShell && !isGone) {
-                            put(level, chunk, noise(middle + across, TOWER_Z + along + y, 3, 70) > 0.75 ? Blocks.MOSSY_COBBLESTONE : look.roof, middle + across, y, TOWER_Z + along);
-                        }
-                    }
+            // The roof of the tower is steep, and leans like the rest of it.
+            int top = TOWER_X - lean(BELFRY + 5);
+            for (int ring = 4; ring > 0; ring--) {
+                int y = BELFRY + 5 + 2 * (4 - ring);
+                ledge(level, chunk, look.roofStairs, Half.BOTTOM, false, y, top - ring, TOWER_Z - ring, top + ring, TOWER_Z + ring);
+                fill(level, chunk, look.roof, top - ring + 1, y, TOWER_Z - ring + 1, top + ring - 1, y + 1, TOWER_Z + ring - 1);
+                if (ring > 1) {
+                    generateAirBox(level, chunk, top - ring + 2, y, TOWER_Z - ring + 2, top + ring - 2, y + 1, TOWER_Z + ring - 2);
                 }
             }
-            int tip = BELFRY + 16;
-            put(level, chunk, look.fence, TOWER_X - lean(tip) - 1, tip, TOWER_Z);
-            put(level, chunk, look.fence, TOWER_X - lean(tip) - 1, tip - 1, TOWER_Z);
+            put(level, chunk, look.fence, top, BELFRY + 13, TOWER_Z);
+            put(level, chunk, look.fence, top, BELFRY + 14, TOWER_Z);
             // The bell, and a light beside it that one sees from far away.
             int middle = TOWER_X - lean(BELFRY + 3);
             for (int along = -3; along <= 3; along++) {
@@ -806,8 +821,8 @@ final class SwampLair extends LairDesign {
         /** Crooked posts with a lantern on an arm, along the way and among the graves. */
         private void posts(WorldGenLevel level, BoundingBox chunk) {
             post(level, chunk, C - 11, 4, 1);
-            post(level, chunk, C - 4, 12, 1);
-            post(level, chunk, C + 4, 14, -1);
+            post(level, chunk, C - 6, 13, 1);
+            post(level, chunk, C + 6, 13, -1);
             post(level, chunk, C + 17, NAVE - 4, 1);
         }
 

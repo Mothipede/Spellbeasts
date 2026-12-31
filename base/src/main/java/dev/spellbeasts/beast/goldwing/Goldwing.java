@@ -466,7 +466,8 @@ public final class Goldwing extends BeastEntity {
     }
 
     /**
-     * Five feathers in a fan. In a {@link #STORM} the two beside the middle are blades, one out of each wing. The middle one goes where the aim was fixed, so it hits whoever stands still.
+     * Five feathers in a fan. In a {@link #STORM} the two beside the middle are blades, one out of each wing. The middle one
+     * goes where the aim was fixed, so it hits whoever stands still.
      *
      * @param turned how far the whole fan is turned to the side, in degrees
      */

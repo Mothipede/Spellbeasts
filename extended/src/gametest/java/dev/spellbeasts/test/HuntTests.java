@@ -107,7 +107,8 @@ public final class HuntTests {
         // Checked at the end, so that a failure can't leave the clock or the settings changed for the other tests.
         List<String> found = new ArrayList<>();
         Runnable night = () -> Fixtures.run(player, "time set " + (DUSK - 3));
-        GameTestSequence sequence = helper.startSequence().thenWaitUntil(() -> {
+        // The hunts have to see the day first. Until then it may still be the night of the test before.
+        GameTestSequence sequence = helper.startSequence().thenIdle(2).thenWaitUntil(() -> {
             field.assertReady();
             helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The roll every 3 minutes would get in the way");
         }).thenExecute(() -> {
@@ -543,9 +544,10 @@ public final class HuntTests {
         void assertReady() {
             helper.assertFalse(level.isRaining(), "Still raining");
             int edge = chunks * 16 - 1;
-            for (BlockPos corner : List.of(at(-edge, -edge), at(-edge, edge), at(edge, -edge), at(edge, edge), at(0, 0))) {
-                Fixtures.assertInTime(helper, level.isPositionEntityTicking(corner), "Not loaded yet");
-            }
+            // Every chunk, because a hunt looks for its spot only once.
+            boolean isLoaded = ChunkPos.rangeClosed(ChunkPos.containing(at(-edge, -edge)), ChunkPos.containing(at(edge, edge)))
+                    .allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()));
+            Fixtures.assertInTime(helper, isLoaded, "Not loaded yet");
         }
 
         /** The block on the ground, this far from the middle. */

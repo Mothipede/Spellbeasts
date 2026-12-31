@@ -115,6 +115,7 @@ public final class MendingStagPower extends BeastPower {
             heal(use.world(), hit.target(), use.at(FRIEND));
         }
     }
+
     private static void heal(ServerLevel level, LivingEntity target, float amount) {
         target.heal(amount);
         level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY(1), target.getZ(), 3, 0.4, 0.2, 0.4, 0);

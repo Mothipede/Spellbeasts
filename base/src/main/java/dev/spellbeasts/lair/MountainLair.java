@@ -2,6 +2,7 @@ package dev.spellbeasts.lair;
 
 import dev.spellbeasts.beast.BeastGroup;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -102,9 +103,7 @@ final class MountainLair extends LairDesign {
         /** Inside, where no weather gets at it. */
         private static final Mix CAVE_ROCK = Mix.of(Blocks.STONE, Blocks.ANDESITE);
         private static final Mix CAVE_FLOOR = Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.GRAVEL);
-        private static final Mix SKIN = Mix.of(Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.STONE, Blocks.POLISHED_ANDESITE);
         private static final Mix LIGHT = Mix.of(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_DIORITE, Blocks.ANDESITE);
-        private static final Mix BEARD = Mix.of(Blocks.COBBLED_DEEPSLATE, Blocks.TUFF, Blocks.TUFF_BRICKS, Blocks.COBBLED_DEEPSLATE);
         private static final Mix STEPS = Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE, Blocks.MOSSY_STONE_BRICKS);
         private static final Mix TRODDEN = Mix.of(Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.PACKED_MUD, Blocks.GRAVEL);
         private static final Way STAIRS = new Way(2.5, 5, new double[][] {{C, 0, D - 1}, {C, FLOOR, F - 1}, {C, FLOOR, F + 1}});
@@ -112,31 +111,60 @@ final class MountainLair extends LairDesign {
                 {C - 9, FLOOR, F + 9.5}, {C - 5, FLOOR, F + 14}});
         private static final Way TRAIL = new Way(1.9, 0, new double[][] {{C + 9, 0, 0}, {C + 6, 0, 5}, {C, 0, D}});
 
-        private static final List<String> FACE = List.of(
-                "s1 s1 s1 s0",
-                "s2 s2 s2 s2 s1 s0 s0",
-                "s3 s3 s3 s3 s2 s2 s1 s0",
-                "s3 l3 l3 s3 s3 s2 s2 s1",
-                "l3 l3 l3 l3 s3 s3 s2 s1 s0",
-                "s3 b4 b4 b4 b4 b3 s2 s1 s0",
-                "s4 b4 b5 b5 b5 b4 b3 s1 s0",
-                "l4 s3 s0 s0 s0 s1 s2 s1 s0",
-                "l5 s3 s0 s0 s0 s1 s2 s1 s0",
-                "l5 s4 s1 s1 s2 l3 s3 s1 s0",
-                "l6 s5 s2 s3 l4 l4 s3 s1 s0",
-                "l6 s5 s3 s3 s3 s3 s2 s1 s0",
-                "b3 b4 b5 b5 b4 b3 b2 b1 s0",
-                "b2 b3 b4 b5 b5 b4 b2 b1 s0",
-                ".. .. .. b4 b5 b4 b3 b1 s0",
-                ".. .. .. b3 b4 b5 b3 b1 s0",
-                ".. .. .. b3 b4 b4 b3 b2 s0",
-                ".. .. .. b2 b4 b4 b2 b1 s0",
-                ".. .. .. b2 b3 b3 b2 b1 s0",
-                ".. .. .. b2 b3 b3 b1 s0 s0",
-                ".. .. .. b1 b2 b2 b1 s0 s0",
-                ".. .. .. b1 b2 b1 b1 s0 s0");
+        private static final Relief FACE = new Relief(Map.of(
+                // Skin, and what stands out the most lighter
+                's', new Relief.Stone(Blocks.TUFF, Blocks.TUFF_STAIRS), 'b', new Relief.Stone(Blocks.ANDESITE, Blocks.ANDESITE_STAIRS),
+                'd', Relief.Stone.of(Blocks.DEEPSLATE_TILES), 'e', Relief.Stone.of(Blocks.OCHRE_FROGLIGHT),
+                // Hair and beard, in strands
+                'h', new Relief.Stone(Blocks.GRANITE, Blocks.GRANITE_STAIRS), 'w', Relief.Stone.of(Blocks.DRIPSTONE_BLOCK)),
+                new String[] {
+                    "ssssss",
+                    "bbbbbbss",
+                    "ssssssssh",
+                    "bbbbbbbsh",
+                    "sbbbbbbsh",
+                    "bhhhhhhwh",
+                    "bhhhhhhwh",
+                    "bsdddssswh",
+                    "bsdeesswh",
+                    "bbsssbbwh",
+                    "bbbsbbbwh",
+                    "bbbssshwh",
+                    "hhhhhshwh",
+                    "whhhhhhwh",
+                    "   whwhwh",
+                    "   whwhwh",
+                    "   whwhwh",
+                    "   whwhwh",
+                    "   whwhwh",
+                    "   whwhwh",
+                    "    hwhwh",
+                    "     whw",
+                }, new String[] {
+                    "111100",
+                    "33332211",
+                    "333332210",
+                    "444443321",
+                    "344443321",
+                    "355554432",
+                    "466665542",
+                    "542224432",
+                    "643333432",
+                    "753344432",
+                    "865445432",
+                    "866444532",
+                    "777765532",
+                    "788876542",
+                    "   765643",
+                    "   655443",
+                    "   655443",
+                    "   655443",
+                    "   554433",
+                    "   544332",
+                    "    43322",
+                    "     332",
+                });
         private static final int CROWN = 22;
-        private static final int EYES = 14;
 
         private static final Layout LAYOUT = new Layout(C, C, 9, 34, D, LENGTH - D,
                 new BlockPos(C, 0, D - 2), new BlockPos(HX, FLOOR, HZ - 2), 15);
@@ -175,7 +203,6 @@ final class MountainLair extends LairDesign {
             wayHollow(level, chunk, STEPS, Blocks.STONE_BRICK_SLAB, THROAT, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
             CAVE.hollow(this, level, chunk, CAVE_ROCK, null);
             gash(level, chunk);
-            eyes(level, chunk);
             cave(level, chunk);
             stairs(level, chunk);
             tower(level, chunk);
@@ -267,37 +294,9 @@ final class MountainLair extends LairDesign {
 
         private void face(WorldGenLevel level, BoundingBox chunk) {
             for (int x = C - 8; x <= C + 8; x++) {
-                mix(level, chunk, SKIN, x, 0, F, x, CROWN - Math.abs(x - C) / 3, F);
+                fill(level, chunk, Blocks.TUFF, x, 0, F, x, CROWN - Math.abs(x - C) / 3, F);
             }
-            relief(chunk, FACE, C, CROWN, F, (stone, x, y, z) -> mix(level, chunk, stone == 'b' ? BEARD : stone == 'l' ? LIGHT : SKIN, x, y, z));
-            // What hangs down from the moustache in front of the mouth.
-            for (int side : new int[] {-1, 1}) {
-                stair(level, chunk, Blocks.COBBLED_DEEPSLATE_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.TOP, C + side * 2, 8, F - 3);
-                stair(level, chunk, Blocks.COBBLED_DEEPSLATE_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.TOP, C + side * 2, 8, F - 2);
-            }
-            // A crack from the crown through the right eye, where a piece has broken off.
-            int[][] crack = {{2, 22}, {2, 21}, {3, 20}, {3, 19}, {4, 18}, {3, 17}, {4, 17}, {4, 16}, {5, 13}, {5, 12}, {6, 11}, {6, 12}};
-            for (int[] at : crack) {
-                int out = Character.digit(FACE.get(CROWN - at[1]).charAt(at[0] * 3 + 1), 10);
-                put(level, chunk, Blocks.AIR, C + at[0], at[1], F - out);
-                put(level, chunk, Blocks.COBBLED_DEEPSLATE, C + at[0], at[1], F - out + 1);
-            }
-        }
-
-        /** Deep holes. In one of them somebody keeps candles burning. */
-        private void eyes(WorldGenLevel level, BoundingBox chunk) {
-            for (int side : new int[] {-1, 1}) {
-                for (int across = 2; across <= 4; across++) {
-                    int x = C + side * across;
-                    generateAirBox(level, chunk, x, EYES, F - 1, x, EYES + 1, F + 1);
-                    fill(level, chunk, Blocks.COBBLED_DEEPSLATE, x, EYES, F + 2, x, EYES + 1, F + 2);
-                    fill(level, chunk, Blocks.COBBLED_DEEPSLATE, x, EYES - 1, F, x, EYES - 1, F + 1);
-                    if (side < 0) {
-                        candles(level, chunk, Blocks.DYED_CANDLE.orange(), x, EYES, F, 5 - across);
-                        candles(level, chunk, Blocks.DYED_CANDLE.orange(), x, EYES, F + 1, 4);
-                    }
-                }
-            }
+            FACE.build(this, level, chunk, C, 1, F);
         }
 
         /** Where the roof and a part of the wall have come down. Through here the wind gets in, and the sky. */
@@ -426,25 +425,18 @@ final class MountainLair extends LairDesign {
 
         // Outside
 
-        /** Broken walls on both sides of the steps, and a light where somebody still goes. */
+        /** A wall on both sides of the steps, with a light at its end where somebody still goes. */
         private void stairs(WorldGenLevel level, BoundingBox chunk) {
-            for (int z = D; z < F - 3; z++) {
-                for (int side : new int[] {-1, 1}) {
-                    int x = C + side * 3;
-                    int step = Math.clamp((z - D + 1) / 2, 0, FLOOR);
-                    int high = step + chance(x, 68, z, 3);
-                    mix(level, chunk, STEPS, x, -2, z, x, high - 1, z);
-                    if (chance(x, 69, z, 3) > 0) {
-                        put(level, chunk, Blocks.STONE_BRICK_SLAB, x, Math.max(high, 0), z);
-                    }
-                }
-            }
             for (int side : new int[] {-1, 1}) {
                 int x = C + side * 3;
-                int high = side < 0 ? 4 : 2;
-                mix(level, chunk, STEPS, x, -3, D - 1, x, high - 1, D - 1);
+                for (int z = D; z < F - 5; z++) {
+                    int high = Math.clamp((z - D + 1) / 2, 0, FLOOR) + 1;
+                    fill(level, chunk, Blocks.STONE_BRICKS, x, -2, z, x, high - 1, z);
+                    put(level, chunk, Blocks.STONE_BRICK_SLAB, x, high, z);
+                }
+                fill(level, chunk, Blocks.STONE_BRICKS, x, -3, D - 1, x, 2, D - 1);
                 put(level, chunk, Blocks.CHISELED_STONE_BRICKS, x, 1, D - 1);
-                put(level, chunk, side < 0 ? Blocks.LANTERN : Blocks.STONE_BRICK_SLAB, x, high, D - 1);
+                put(level, chunk, Blocks.LANTERN, x, 3, D - 1);
             }
         }
 

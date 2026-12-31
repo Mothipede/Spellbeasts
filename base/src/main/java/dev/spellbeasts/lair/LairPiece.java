@@ -16,8 +16,12 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -193,6 +197,15 @@ public abstract class LairPiece extends BuiltPiece {
         }
     }
 
+    protected final void hang(WorldGenLevel level, BoundingBox chunk, Block lantern, int x, int y, int z) {
+        put(level, chunk, lantern.defaultBlockState().setValue(LanternBlock.HANGING, true), x, y, z);
+    }
+
+    /** @param turn which way it looks, from 0 to 15 */
+    protected final void skull(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int turn) {
+        put(level, chunk, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, turn), x, y, z);
+    }
+
     /** A floor on which the worn blocks lie in large patches, the later ones of the mix in the middle of each. */
     protected final void ground(WorldGenLevel level, BoundingBox chunk, Mix mix, int x, int y, int z) {
         double worn = (noise(x, z, 5, 5, 97) - 0.6) / 0.4 * mix.worn.size();
@@ -256,36 +269,6 @@ public abstract class LairPiece extends BuiltPiece {
         }
     }
 
-    /** The skin of a {@link #cavern}. Build those of all rooms that touch first, and hollow them out afterwards. */
-    protected final void shell(WorldGenLevel level, BoundingBox chunk, Mix rock, int x, int floor, int z, double across, double up, double in, int skin) {
-        for (int dx = -Mth.ceil(across) - skin; dx <= Mth.ceil(across) + skin; dx++) {
-            for (int dz = -Mth.ceil(in) - skin; dz <= Mth.ceil(in) + skin; dz++) {
-                if (isHere(chunk, x + dx, z + dz)) {
-                    for (int dy = -skin; dy <= Mth.ceil(up) + skin; dy++) {
-                        if (Mth.square(dx / (across + skin)) + Mth.square(dz / (in + skin)) + Mth.square(Math.max(dy, 0) / (up + skin)) <= 1) {
-                            mix(level, chunk, rock, x + dx, floor + dy, z + dz);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    protected final void hollow(WorldGenLevel level, BoundingBox chunk, int x, int floor, int z, double across, double up, double in) {
-        for (int dx = -Mth.ceil(across); dx <= Mth.ceil(across); dx++) {
-            for (int dz = -Mth.ceil(in); dz <= Mth.ceil(in); dz++) {
-                if (isHere(chunk, x + dx, z + dz)) {
-                    // Bumps of three blocks or so. The skin is never thinner than it should be, because they only make the room smaller.
-                    double bump = 1 + 0.03 * chance(Math.floorDiv(x + dx, 3), 0, Math.floorDiv(z + dz, 3), 5);
-                    double flat = (Mth.square(dx / across) + Mth.square(dz / in)) * bump;
-                    for (int dy = 0; dy <= up && flat + Mth.square(dy / up) <= 1; dy++) {
-                        put(level, chunk, Blocks.AIR, x + dx, floor + dy, z + dz);
-                    }
-                }
-            }
-        }
-    }
-
     /**
      * Rises and falls smoothly from 0 to 1, with hills of about this size. The same place always gives the same.
      *
@@ -307,6 +290,10 @@ public abstract class LairPiece extends BuiltPiece {
 
     private static double smooth(double part) {
         return part * part * (3 - 2 * part);
+    }
+
+    protected static BlockState upperSlab(Block slab) {
+        return slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
     }
 
     /** Steps from this place to the rectangle. */

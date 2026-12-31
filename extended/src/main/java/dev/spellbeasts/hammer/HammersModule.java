@@ -19,7 +19,6 @@ public final class HammersModule {
     public static final Item THE_QUIET_ONE = hammer("the_quiet_one", false);
     public static final Item LONG_THUNDER = hammer("long_thunder", false);
     public static final Item FATHER_FATHOM = hammer("father_fathom", false);
-    /** Not in the creative tab as long as its boss isn't in the game. */
     public static final Item HUNDREDHIDE = hammer("hundredhide", true);
 
     /** Fire can't destroy a hammer, because it may drop beside lava and a boss is hard to beat twice. */
@@ -36,7 +35,7 @@ public final class HammersModule {
                 mark -> (context, lines, flag, item) -> Tempering.describe(item, lines));
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Spellbeasts.id("temper"), TemperRecipe.SERIALIZER);
         UseBlockCallback.EVENT.register(HammerItem::strike);
-        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> List.of(OLD_CINDER, GRANDMOTHER_SHELL, THE_QUIET_ONE, LONG_THUNDER, FATHER_FATHOM).forEach(output::accept));
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> List.of(OLD_CINDER, GRANDMOTHER_SHELL, THE_QUIET_ONE, LONG_THUNDER, FATHER_FATHOM, HUNDREDHIDE).forEach(output::accept));
     }
 
     private HammersModule() {

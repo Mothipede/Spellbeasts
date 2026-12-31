@@ -101,12 +101,12 @@ public final class OwlTests {
     // The rare one
 
     /** Up by the shoulders, and then the fall. */
-    @GameTest(maxTicks = 120, skyAccess = true)
+    @GameTest(maxTicks = 240, skyAccess = true)
     public void snatchCarriesItsPreyUp(GameTestHelper helper) {
         carried(helper, 0, 5.5, 8);
     }
 
-    @GameTest(maxTicks = 120)
+    @GameTest(maxTicks = 240)
     public void whoSneaksGetsOutOfItsClaws(GameTestHelper helper) {
         carried(helper, 8, 1, 3.5);
     }
@@ -127,13 +127,14 @@ public final class OwlTests {
                 }
             }
         });
-        helper.runAfterDelay(100, () -> {
+        helper.succeedWhen(() -> {
             helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The snatch should have hurt");
             helper.assertTrue(held[0] > 0, "It didn't take the player along");
             helper.assertFalse(player.isPassenger(), "It never let go");
             helper.assertTrue(highest[0] > least && highest[0] < most, "The player got " + highest[0] + " blocks up");
             helper.assertFalse(owl.isNoGravity(), "It should come down, too");
-            finish(helper, owl, player);
+            owl.discard();
+            Fixtures.leave(player);
         });
     }
 

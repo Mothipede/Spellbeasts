@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -32,6 +33,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -348,6 +351,7 @@ public final class LairTests {
                 .thenExecute(() -> {
                     helper.assertTrue(first[0].beastType().group() == BeastGroup.DESERT && first[0].hasHome() && first[0].isPersistenceRequired(), "It should live here");
                     helper.assertFalse(Lairs.isBeaten(level, lair.start()), "It isn't beaten yet");
+                    helper.assertTrue(dogSmells(lair, player[0]), "A dog should smell it");
                     helper.assertFalse(player[0].gameMode.destroyBlock(wall), "The walls should hold");
                     List<BlockPos> exploded = new ArrayList<>(List.of(wall, home.above(40)));
                     LairKeeper.spare(level, exploded);
@@ -393,6 +397,7 @@ public final class LairTests {
                     chest.unpackLootTable(player[0]);
                     helper.assertFalse(chest.isEmpty(), "Something should be in it");
                     helper.assertTrue(Lairs.isBeaten(level, lair.start()), "Now it is beaten");
+                    helper.assertFalse(dogSmells(lair, player[0]), "A dog should smell nothing any more");
                     helper.assertTrue(player[0].gameMode.destroyBlock(wall), "The walls don't hold any more");
                 })
                 .thenWaitUntil(() -> helper.assertTrue(++waited[0] > 60, "Waiting"))
@@ -402,6 +407,18 @@ public final class LairTests {
                     lair.keepLoaded(false);
                 })
                 .thenSucceed();
+    }
+
+    /** Whether a dog of this player would, from a place high above the way in. */
+    private static boolean dogSmells(Built lair, ServerPlayer owner) {
+        Wolf dog = EntityTypes.WOLF.create(lair.level, EntitySpawnReason.COMMAND);
+        Vec3 before = owner.position();
+        owner.setPos(Vec3.atBottomCenterOf(lair.door.above(15)));
+        dog.snapTo(owner.position());
+        dog.tame(owner);
+        boolean smells = new ScentGoal(dog, Optional::empty).canUse();
+        owner.setPos(before);
+        return smells;
     }
 
     /** Always steak, iron, gold and one kind of apple, and always worth the same, but for a few points that buy nothing. */

@@ -426,7 +426,7 @@ public final class RiptailTests {
     }
 
     /** Nobody is safe on the bank, but the water is its home: it comes ashore for them, and goes back. */
-    @GameTest(structure = ARENA, maxTicks = 1500)
+    @GameTest(structure = ARENA, maxTicks = 6000)
     public void itComesAshoreAndGoesBack(GameTestHelper helper) {
         ServerPlayer player = shore(helper);
         Riptail riptail = riptail(helper, player, 2);

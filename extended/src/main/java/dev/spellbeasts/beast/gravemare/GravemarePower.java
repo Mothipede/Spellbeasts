@@ -129,16 +129,12 @@ public final class GravemarePower extends BeastPower {
             case RANGED -> new Object[] {RIDES_THROUGH.text(level)};
             case TOOLS -> new Object[] {SENSE_RANGE.text(level)};
             case GUARD -> new Object[] {WEAK_SECONDS.text(level)};
-            case ARMOUR -> new Object[] {percent(WARD, level)};
+            case ARMOUR -> new Object[] {WARD.percent(level)};
         };
     }
 
     @Override
     protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
-        return slot == EquipmentSlot.FEET ? new Object[] {percent(SOUL_SPEED, level)} : null;
-    }
-
-    private static int percent(ByLevel table, int level) {
-        return Math.round(table.at(level) * 100);
+        return slot == EquipmentSlot.FEET ? new Object[] {SOUL_SPEED.percent(level)} : null;
     }
 }

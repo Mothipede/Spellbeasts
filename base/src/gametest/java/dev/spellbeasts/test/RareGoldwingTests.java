@@ -53,7 +53,8 @@ public final class RareGoldwingTests {
         Poses.attack(bird, STORM);
         int[] hitsStill = countHits(helper, still);
         int[] hitsBetween = countHits(helper, between);
-        helper.runAfterDelay(STORM.length() - 2, () -> {
+        // Not after so many ticks: the bird misses some of them if the server is slow to load the land around it.
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(bird.currentAttack() == null, "The storm goes on")).thenExecute(() -> {
             helper.assertValueEqual(hitsStill[0], 2, "hits on someone straight ahead");
             helper.assertValueEqual(hitsBetween[0], 1, "hits on someone in the gap");
             Fixtures.leave(between);

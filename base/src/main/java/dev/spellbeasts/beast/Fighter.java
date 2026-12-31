@@ -2,7 +2,6 @@ package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.power.Targets;
-import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.WarningParticles;
@@ -18,6 +17,7 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -552,14 +552,9 @@ public abstract class Fighter extends Monster {
     protected void onStrike(LivingEntity victim, Attack attack) {
     }
 
-    /**
-     * Throws or pulls a creature like {@link Targets#toss}, but never a player who could fall into lava or the void on the
-     * way. The blow itself has to do then.
-     */
+    /** Throws or pulls a creature, see {@link Targets#tossSafely}. */
     protected final void toss(LivingEntity victim, Vec3 direction, double speed) {
-        if (!(victim instanceof Player && Abyss.isOnTheWay(level(), victim.position(), direction, speed * Targets.THROW_LENGTH))) {
-            Targets.toss(victim, direction, speed);
-        }
+        Targets.tossSafely(victim, direction, speed);
     }
 
     /** Lets an attack with several blows hit the same creature again. */
@@ -993,6 +988,7 @@ public abstract class Fighter extends Monster {
         output.putBoolean("SecondSkin", showsSecondSkin());
         output.putFloat("FoughtDamage", foughtDamage);
         output.putFloat("OtherDamage", otherDamage);
+        output.storeNullable("FoughtBy", UUIDUtil.CODEC, foughtBy);
     }
 
     @Override
@@ -1001,6 +997,7 @@ public abstract class Fighter extends Monster {
         setSecondSkin(input.getBooleanOr("SecondSkin", false));
         foughtDamage = input.getFloatOr("FoughtDamage", 0);
         otherDamage = input.getFloatOr("OtherDamage", 0);
+        foughtBy = input.read("FoughtBy", UUIDUtil.CODEC).orElse(null);
         // Health and size were saved with the attributes, so only the number itself is missing.
         input.getInt("BeastLevel").ifPresent(saved -> {
             // Commands can write any number here, but the tables end at the highest level.

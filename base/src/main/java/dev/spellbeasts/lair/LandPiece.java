@@ -1,6 +1,5 @@
 package dev.spellbeasts.lair;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -330,36 +329,5 @@ public abstract class LandPiece extends LairPiece {
     /** @param turn which way it looks, from 0 to 15 */
     protected static BlockState skull(int turn) {
         return Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, turn);
-    }
-
-    /**
-     * Something carved into a wall that looks back to where one comes from, the same to both sides.
-     *
-     * @param rows  from the top to the bottom. Three characters for each block from the middle outwards: which stone, how many
-     *              blocks it stands out, and a space. A row may be shorter; a dot leaves the block as it is
-     * @param carve gets the place, and which stone it is
-     */
-    protected final void relief(BoundingBox chunk, List<String> rows, int middle, int top, int wall, Carve carve) {
-        for (int row = 0; row < rows.size(); row++) {
-            String line = rows.get(row);
-            for (int across = 0; across * 3 + 1 < line.length(); across++) {
-                char stone = line.charAt(across * 3);
-                if (stone == '.' || stone == ' ') {
-                    continue;
-                }
-                int out = Character.digit(line.charAt(across * 3 + 1), 10);
-                for (int side = across == 0 ? 1 : -1; side <= 1; side += 2) {
-                    for (int z = wall - out; z <= wall; z++) {
-                        if (isHere(chunk, middle + side * across, z)) {
-                            carve.at(stone, middle + side * across, top - row, z);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    protected interface Carve {
-        void at(char stone, int x, int y, int z);
     }
 }

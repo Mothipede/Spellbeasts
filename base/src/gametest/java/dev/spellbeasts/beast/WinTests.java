@@ -6,8 +6,12 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
@@ -39,6 +43,15 @@ public final class WinTests {
         check(helper, player, false, "TNT", new Blow(all.explosion(tnt, player), 1));
         check(helper, player, false, "falling sand", new Blow(all.fallingBlock(tnt), 1));
         check(helper, player, false, "pet", new Blow(all.mobAttack(wolf), 1));
+        // The world may be closed in the middle of a fight.
+        BeastEntity mare = Fixtures.beast(helper, GravemareModule.TYPE, 3, MIDDLE.add(1, 0, 0));
+        mare.actuallyHurt(helper.getLevel(), sword, 0.8F * mare.getMaxHealth());
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        mare.saveWithoutId(saved);
+        BeastEntity loaded = GravemareModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.LOAD);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
+        helper.assertValueEqual(loaded.winner(), player, "the winner after loading");
+        mare.discard();
         List.of(tnt, arrow, potion, wolf).forEach(net.minecraft.world.entity.Entity::discard);
         Fixtures.leave(player);
         helper.succeed();

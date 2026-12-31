@@ -39,6 +39,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - **The Ender Dragon and the Wither** fight in new ways, and raise every enchantment on your runed items.
 - **Every beast has one trick** that makes it easier. None is needed. Try what feels sensible: water on fire, a wall in front of something that charges.
 - **A small extra** is waiting after your first win. Put it on a shelf and touch it.
+- **Another small one:** take a tamed wolf with you when you explore, and watch it when it stops.
 
 ## If something is too much
 Close the game and open `config/spellbeasts.json`. Every change has its own switch there. The old catching of beasts is a mod of its own now, Spellbeasts Extended. Put its jar next to this one to have it back.

@@ -61,7 +61,7 @@ final class GoneCatPower extends BeastPower {
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
             case MELEE, RANGED -> new Object[] {AMBUSH.text(level)};
-            case ARMOUR -> new Object[] {Math.round(SOFT_LANDING.at(level) * 100)};
+            case ARMOUR -> new Object[] {SOFT_LANDING.percent(level)};
             case TOOLS, GUARD -> new Object[0];
         };
     }

@@ -9,13 +9,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SkullBlock;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
@@ -91,10 +87,6 @@ abstract class WildPiece extends LairPiece {
         return log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
     }
 
-    protected static BlockState upperSlab(Block slab) {
-        return slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
-    }
-
     /** Glass or bars that fill a window in a wall which runs that way. Something has to stand on both sides of it. */
     protected static BlockState pane(Block pane, boolean isAcross) {
         return pane(pane, isAcross, true, true);
@@ -122,16 +114,7 @@ abstract class WildPiece extends LairPiece {
 
     // Small things
 
-    protected final void hang(WorldGenLevel level, BoundingBox chunk, Block lantern, int x, int y, int z) {
-        put(level, chunk, lantern.defaultBlockState().setValue(LanternBlock.HANGING, true), x, y, z);
-    }
-
     protected final void candles(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int count) {
         put(level, chunk, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, Math.clamp(count, 1, 4)).setValue(CandleBlock.LIT, true), x, y, z);
-    }
-
-    /** @param turn which way it looks, from 0 to 15 */
-    protected final void skull(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int turn) {
-        put(level, chunk, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, turn), x, y, z);
     }
 }

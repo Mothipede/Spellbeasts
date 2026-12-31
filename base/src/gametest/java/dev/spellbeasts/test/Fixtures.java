@@ -34,6 +34,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Things that most tests need. */
@@ -56,6 +58,10 @@ public final class Fixtures {
 
     /** The same for someone who has been here before. */
     public static ServerPlayer player(GameTestHelper helper, Vec3 at, GameProfile profile) {
+        // The game only runs the plot itself: a beast that flies over its edge would hang in the air there.
+        AABB plot = helper.getBounds().inflate(16);
+        BoundingBox.fromCorners(BlockPos.containing(plot.getMinPosition()), BlockPos.containing(plot.getMaxPosition())).intersectingChunks()
+                .forEach(chunk -> helper.getLevel().setChunkForced(chunk.x(), chunk.z(), true));
         return player(helper.getLevel(), helper.absoluteVec(at), profile);
     }
 

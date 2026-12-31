@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import org.jspecify.annotations.Nullable;
 
 /** Something for the shelf: the first win over each kind of beast, and over each rare one, leaves a small one on a plinth. */
 public final class Trophies {
@@ -74,7 +75,7 @@ public final class Trophies {
     }
 
     /** What the item in this stack shows, or null. */
-    public static Trophy in(ItemStack stack) {
+    public static @Nullable Trophy in(ItemStack stack) {
         return stack.get(COMPONENT);
     }
 

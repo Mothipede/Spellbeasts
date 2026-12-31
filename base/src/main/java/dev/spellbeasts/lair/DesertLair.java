@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
@@ -265,13 +264,13 @@ final class DesertLair extends LairDesign {
             }
             put(level, chunk, copper(), C - 1, FLOOR + 2, wall);
             put(level, chunk, copper(), C + 1, FLOOR + 2, wall);
-            hang(level, chunk, C - 2, FLOOR + 3, LANDING + 1);
+            hang(level, chunk, Blocks.LANTERN, C - 2, FLOOR + 3, LANDING + 1);
             // The doorway into the hall.
             for (int x : new int[] {RIGHT - 6, RIGHT - 2}) {
                 fill(level, chunk, stone.cut, x, FLOOR, FRONT - 2, x, FLOOR + 2, FRONT - 2);
                 put(level, chunk, stone.chiseled, x, FLOOR + 3, FRONT - 2);
             }
-            skullOn(level, chunk, RIGHT - 2, FLOOR, LANDING, 3);
+            skull(level, chunk, RIGHT - 2, FLOOR, LANDING, 3);
             put(level, chunk, Blocks.COBWEB, RIGHT - 2, FLOOR + 3, LANDING);
             put(level, chunk, Blocks.DECORATED_POT, RIGHT - 2, FLOOR, LANDING + 1);
         }
@@ -310,15 +309,15 @@ final class DesertLair extends LairDesign {
                 put(level, chunk, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 11), C + at[0], FLOOR, HALL.z() + at[1]);
             }
             // Someone came this far.
-            skullOn(level, chunk, C + 9, FLOOR, 60, 11);
+            skull(level, chunk, C + 9, FLOOR, 60, 11);
             for (int z : new int[] {47, 53, 59}) {
-                hang(level, chunk, C, HALL.ceiling(C, z) - 4, z);
+                hang(level, chunk, Blocks.LANTERN, C, HALL.ceiling(C, z) - 4, z);
             }
             for (int z : RIBS) {
                 for (int side : new int[] {-1, 1}) {
                     boolean isEnd = z == RIBS[0] || z == RIBS[3];
                     for (int x : isEnd ? new int[] {C + side * 5} : new int[] {C + side * 4, C + side * 9}) {
-                        hang(level, chunk, x, HALL.ceiling(x, z) - 3, z);
+                        hang(level, chunk, Blocks.LANTERN, x, HALL.ceiling(x, z) - 3, z);
                     }
                 }
             }
@@ -332,7 +331,7 @@ final class DesertLair extends LairDesign {
             put(level, chunk, copper(), C + 1, FLOOR + 1, ALTAR);
             fill(level, chunk, stone.chiseled, C - 1, top, ALTAR + 2, C + 1, top, ALTAR + 2);
             put(level, chunk, copper(), C, top, ALTAR + 2);
-            skullOn(level, chunk, C, top + 1, ALTAR + 2, 0);
+            skull(level, chunk, C, top + 1, ALTAR + 2, 0);
             for (int side : new int[] {-1, 1}) {
                 candles(level, chunk, C + side, top + 1, ALTAR + 2, 3);
                 fill(level, chunk, stone.cut, C + side * 3, top, ALTAR + 1, C + side * 3, top + 1, ALTAR + 1);
@@ -585,17 +584,8 @@ final class DesertLair extends LairDesign {
             return Blocks.CUT_COPPER.waxed().oxidized();
         }
 
-        private void hang(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
-            put(level, chunk, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), x, y, z);
-        }
-
         private void candles(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int count) {
             put(level, chunk, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, Math.min(4, count)).setValue(CandleBlock.LIT, true), x, y, z);
-        }
-
-        /** @param turn which way it looks, from 0 to 15 */
-        private void skullOn(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int turn) {
-            put(level, chunk, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, turn), x, y, z);
         }
     }
 }
