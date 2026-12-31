@@ -6,7 +6,7 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 
 ## Steps
 
-1. **The portal.** `/spellbeasts portal` gives you four key blocks, four keys and the splash bottle. Place the key blocks on the four sides of an empty block, so that they make a plus with a hole in it. Turn a key in each, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
+1. **The portal.** `/spellbeasts portal` gives you four key blocks, the gate key and the splash bottle. Place the key blocks on the four sides of an empty block, so that they make a plus with a hole in it. Turn the key in each, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
 2. **The Bookwild.** `/spellbeasts bookwild red_forest` takes you there. The other places are `white_grove`, `black_spires`, `black_lakes`, `golden_plains` and `caves`.
 3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
 4. **A ruin.** `/spellbeasts bookwild ruin`. There are three kinds, each with a dungeon below.
@@ -21,8 +21,9 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 Tell Claude what to change.
 
 **The portal**
-- One block in the Bookwild is 16 blocks at home.
-- Keys are used up. Every Keymaster drops one, and more can be made from runesilver.
+- One block in the Bookwild is 128 blocks at home, so 16 in the Nether. Its world border is that much smaller too, but never under 4,000 blocks wide.
+- Every Keymaster of a hold drops a key fragment, and four fragments make the gate key. One key turns all locks of every portal and is never used up.
+- Portals within 1,024 blocks of each other at home share one exit there.
 - The dragon leaves four bottles of her breath.
 - The old way in, a page between two bookshelves, is switched off.
 
