@@ -58,13 +58,13 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 |---|---|---|---|
 | Anvilback | 200 | stamp; rare: quake | boulder; rare: spin, rockslide |
 | Bat | 120 | clap, and then the shriek for the dive; rare: drop | shriek; rare: echo |
-| Dartfrog | 120 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
+| Dartfrog | 100 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
 | Emberwolf | 70 | rare: encircle | rare: harry |
 | Goldwing | 130 | rare: whirl | feathers; rare: storm, reap |
 | Gravemare | 170 | hind kick | pass; rare: grave fire, also under runners |
 | Hushmoth | 100 | needle, mirage; rare: gale | scale cloud; rare: brood |
 | Ice bear | 120 | slam, breath | ice wall behind you, and then a slide; rare: right through the wall |
-| Kitefox | 150 | whirl, updraft | gust and dive; rare: razor |
+| Kitefox | 120 | whirl, updraft | gust and dive; rare: razor |
 | Lava lizard | 150 | tail, which throws you to where its fire reaches | furnace, spit; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it; rare: lash, quake | high hop, tongue |
 | Stag | 170 | vault; rare: whirl | tilt; rare: roar |
@@ -80,12 +80,12 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Rock beetle | 170 | bite; rare: shatter | rush, spew; rare: rockfall, rampage |
 | Scorpion | 125 | burrow; rare: whirl | burrow; rare: venom |
 | Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
-| Stormheron (spell boss) | 250 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
-| Nine Swords (spell boss) | 260, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
-| Thousandshard (spell boss) | 250 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
-| Old Cinder (spell boss) | 260 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
-| The Quiet One (spell boss) | 200, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
-| Grandmother Shell (spell boss) | 270, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
+| Stormheron (spell boss) | 300 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
+| Nine Swords (spell boss) | 290, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
+| Thousandshard (spell boss) | 360 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
+| Old Cinder (spell boss) | 240 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
+| The Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
+| Grandmother Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
 | Switchtail | 120 | a ring under your feet; rare: lash | rings and trades; rare: cage, juggle |
 | Web spider | 160 | rare: flurry | snare, web, pounce; rare: net, brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
