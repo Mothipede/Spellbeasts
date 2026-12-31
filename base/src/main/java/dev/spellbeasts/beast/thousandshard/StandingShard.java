@@ -25,6 +25,8 @@ public final class StandingShard extends Fleeting {
     private static final EntityDataAccessor<Integer> DATA_SKIN = SynchedEntityData.defineId(StandingShard.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_SMALL = SynchedEntityData.defineId(StandingShard.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_RINGING = SynchedEntityData.defineId(StandingShard.class, EntityDataSerializers.BOOLEAN);
+    /** Ticks for which a large one can be seen in the air before it lands. */
+    public static final int FALLS = 6;
     private static final int STANDS = 20 * 20;
     private static final int SMALL_STANDS = 14;
 

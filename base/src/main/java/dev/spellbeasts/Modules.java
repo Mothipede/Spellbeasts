@@ -2,6 +2,7 @@ package dev.spellbeasts;
 
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.bat.BatModule;
+import dev.spellbeasts.beast.cinder.CinderModule;
 import dev.spellbeasts.beast.dartfrog.DartfrogModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
@@ -18,6 +19,7 @@ import dev.spellbeasts.beast.nineblades.NineBladesModule;
 import dev.spellbeasts.beast.owl.OwlModule;
 import dev.spellbeasts.beast.penguin.PenguinModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.quietone.QuietOneModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
@@ -84,6 +86,8 @@ final class Modules {
             FloorMarks::register,
             NineBladesModule::register,
             ThousandshardModule::register,
+            QuietOneModule::register,
+            CinderModule::register,
             Bestiary::register,
     };
 

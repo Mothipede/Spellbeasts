@@ -1,0 +1,17 @@
+{
+  "beast.quiet_one.ambient": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.ambient", "sounds": [{"name": "minecraft:entity.phantom.flap", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quiet_one.hurt": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.hurt", "sounds": [{"name": "minecraft:entity.phantom.hurt", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quiet_one.death": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.death", "sounds": [{"name": "minecraft:entity.phantom.death", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quiet_one.flap": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.flap", "sounds": [{"name": "minecraft:entity.ender_dragon.flap", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.quiet_one.unfold": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.unfold", "sounds": [{"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quiet_one.swoop_sound": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.swoop_sound", "sounds": [{"name": "minecraft:entity.phantom.swoop", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.quiet_one.cut": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.cut", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.quiet_one.gale_sound": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.gale_sound", "sounds": [{"name": "minecraft:entity.breeze.shoot", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quiet_one.rise": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.rise", "sounds": [{"name": "minecraft:entity.bat.takeoff", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quiet_one.eyes": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.eyes", "sounds": [{"name": "minecraft:entity.warden.sonic_boom", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.quiet_one.heartbeat": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.heartbeat", "sounds": [{"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.quiet_one.kiss_sound": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.kiss_sound", "sounds": [{"name": "minecraft:entity.phantom.bite", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quiet_one.fall": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.fall", "sounds": [{"name": "minecraft:entity.generic.big_fall", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quiet_one.flutter": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.flutter", "sounds": [{"name": "minecraft:entity.bat.loop", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.quiet_one.burst": {"subtitle": "subtitles.spellbeasts.beast.quiet_one.burst", "sounds": [{"name": "minecraft:block.suspicious_sand.break", "type": "event", "pitch": 0.5, "volume": 1}]}
+}

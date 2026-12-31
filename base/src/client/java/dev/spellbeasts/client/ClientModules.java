@@ -2,6 +2,7 @@ package dev.spellbeasts.client;
 
 import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.bat.BatClientModule;
+import dev.spellbeasts.client.beast.cinder.CinderClientModule;
 import dev.spellbeasts.client.beast.dartfrog.DartfrogClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.goldwing.GoldwingClientModule;
@@ -18,6 +19,7 @@ import dev.spellbeasts.client.beast.nineblades.NineBladesClientModule;
 import dev.spellbeasts.client.beast.owl.OwlClientModule;
 import dev.spellbeasts.client.beast.penguin.PenguinClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
+import dev.spellbeasts.client.beast.quietone.QuietOneClientModule;
 import dev.spellbeasts.client.beast.rattlequill.RattlequillClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.rimehare.RimehareClientModule;
@@ -76,6 +78,8 @@ final class ClientModules {
             FloorMarksClientModule::register,
             NineBladesClientModule::register,
             ThousandshardClientModule::register,
+            QuietOneClientModule::register,
+            CinderClientModule::register,
             BestiaryClientModule::register,
             RuneStoneRenderer::register,
     };

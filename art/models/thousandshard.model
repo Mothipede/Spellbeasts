@@ -247,6 +247,8 @@ part whole 0 9 0
                   box antenna_tip_l 4.5 13.5 -84 1 1 19
               mirror antenna_l
 
+halo head shard 8 0 30 -36 -50 6
+
 # Reared like a cobra, it sways, tastes the air and rubs its fangs together.
 anim idle 80 loop
   seg_5 wave rot 0,4,0 phase=0.60 bias=-2,0,0

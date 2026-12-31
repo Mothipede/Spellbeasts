@@ -73,6 +73,8 @@ public final class Thousandshard extends SpellBoss {
     private static final int SHOT_EVERY = 3;
     private static final int FALLS_FOR = 24;
     private static final float SHOT_RADIUS = 1.5F;
+    /** Closer to its middle than this none of them stays in the ground, because it stands there itself. */
+    private static final double FREE = 1.8;
     /** Its crystals have grown again after this, if it didn't sing before. */
     private static final int REGROWS = 16 * 20;
 
@@ -90,6 +92,8 @@ public final class Thousandshard extends SpellBoss {
     public final Trail trail = new Trail(PIECES);
     private final List<TailPiece> tail = new ArrayList<>();
     private final List<StandingShard> shards = new ArrayList<>();
+    /** Those that haven't landed yet. */
+    private final List<StandingShard> falling = new ArrayList<>();
     private final List<GroundMark> marks = new ArrayList<>();
     private final List<FloorLine> lines = new ArrayList<>();
     private int bareFor;
@@ -231,8 +235,10 @@ public final class Thousandshard extends SpellBoss {
         }
         if (BITE.isActive(tick)) {
             AABB fangs = getBoundingBox().inflate(0.1, 0, 0.1).expandTowards(aim().scale(FANGS + LUNGE));
+            double prey = getTarget() == null ? Double.MAX_VALUE : distanceTo(getTarget());
             for (StandingShard shard : shards()) {
-                if (shard.getBoundingBox().intersects(fangs)) {
+                // Only one that is in its way. Who stands in front of a crystal gets bitten.
+                if (distanceTo(shard) < prey && shard.getBoundingBox().intersects(fangs)) {
                     // Its own crystal is the one thing it can't bite through.
                     dash(0);
                     shard.shatter(level);
@@ -324,6 +330,7 @@ public final class Thousandshard extends SpellBoss {
         LivingEntity target = getTarget();
         if (tick == 0) {
             marks.clear();
+            falling.clear();
             playSound(ThousandshardModule.CHIME, 2, 0.6F);
         } else if (tick == VOLLEY.windUp()) {
             playSound(ThousandshardModule.SHOOT, 2, 0.7F);
@@ -338,11 +345,14 @@ public final class Thousandshard extends SpellBoss {
                 Vec3 middle = ahead(target, shot % 3 == 0 ? AIM_LOCK : 0);
                 Vec3 at = out.lengthSqr() < 0.01 ? middle : wayTo(middle, out.normalize(), out.length());
                 marks.add(GroundMark.place(this, VOLLEY, GroundMark.Style.CRYSTAL, floor(at), SHOT_RADIUS, FALLS_FOR));
-            } else if (tick == falls + 1 && shot < marks.size()) {
+            } else if (tick == falls + 1 - StandingShard.FALLS && shot < marks.size() && distanceToSqr(marks.get(shot).position()) > FREE * FREE) {
+                falling.add(StandingShard.grow(this, marks.get(shot).position(), false));
+            }
+            if (tick == falls + 1 && shot < marks.size()) {
                 nextStrike();
                 GroundMark mark = marks.get(shot);
                 strikeAround(mark.position(), mark.radius(), VOLLEY);
-                shards.add(StandingShard.grow(this, mark.position(), false));
+                falling.stream().filter(shard -> !shards.contains(shard) && shard.position().distanceToSqr(mark.position()) < 0.01).findFirst().ifPresent(shards::add);
                 mark.playSound(ThousandshardModule.LAND, 1.5F, 1);
                 mark.discard();
             }

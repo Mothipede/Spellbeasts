@@ -48,13 +48,47 @@
           }
         ]
       }
+    },
+    "cinder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:cinder",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "quiet_one": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:quiet_one",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "stormheron",
       "nine_blades",
-      "thousandshard"
+      "thousandshard",
+      "cinder",
+      "quiet_one"
     ]
   ],
   "display": {

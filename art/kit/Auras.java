@@ -4,32 +4,27 @@ import java.awt.image.BufferedImage;
 
 /**
  * What hangs round a spell boss and tells what it is before the fight, one picture of 256 x 256 pixels for each, drawn pixel by
- * pixel like the marks. On top the two wheels behind a super rare one, 80 x 80 each. Below them four pictures of 48 x 48 for the
- * floor where it strikes, then four of 32 x 96 that stand on it. At the top right the flecks round it, 8 x 8 each: four for the
- * usual one, and four for the super rare one below.
+ * pixel like the marks. On top four pictures of 48 x 48 for the floor where it strikes, and beside them the flecks round it, 8 x 8
+ * each: four for the usual one, and four for the super rare one below. Under them four of 32 x 96 that stand on that floor. The
+ * halo of a super rare one is part of its model, see {@link Halo}.
  */
 final class Auras {
-    static final int SIZE = 256, WHEEL = 80, FLOOR = 48, PILLAR_WIDTH = 32, PILLAR = 96, FLECK = 8;
+    static final int SIZE = 256, FLOOR = 48, PILLAR_WIDTH = 32, PILLAR = 96, FLECK = 8;
     /** Black, two golds and white, as on every super rare one. */
     private static final int BLACK = Ramp.hex("#16121A"), DEEP = Ramp.hex("#8A5208"), GOLD = Ramp.hex("#F0AE2C"), PALE = Ramp.hex("#FFE28A"), WHITE = Ramp.hex("#FFFDF2");
 
     /**
-     * @param spoke  what stands out from the wheel, from the middle outwards and as long as wide rows: k black, d dark gold, g gold, p pale, w white
-     * @param spokes how many of them
-     * @param from   pixels from the middle of the wheel to where they begin
+     * @param jagged whether a bolt stands on the floor, or a blade of light
      * @param flecks the usual ones, four pictures of a few rows, in the colours a, b and c
      */
-    private record Style(String name, String[] spoke, int spokes, int from, boolean jagged, String[][] flecks, String a, String b, String c) { }
+    private record Style(String name, boolean jagged, String[][] flecks, String a, String b, String c) { }
 
     private static final Style[] STYLES = {
-        new Style("nine_blades", new String[] {"..kgk..", "..kdk..", "..kkk..", "..kkk..", "..kkk..", "kkkkkkk", "kdggpgk", "kkkkkkk", ".kpwgk.", ".kpwgk.", ".kpwgk.",
-            ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", "..kwk..", "..kwk..", "...k..."}, 9, 17, false,
-            new String[][] {{"ab.", "bcb", ".ba"}, {".b", "ca"}, {"bc"}, {"a"}}, "#6E3A22", "#B8693A", "#FFB45A"),
-        new Style("stormheron", new String[] {".kgpwwwpgk...", "..kgpwwpgk...", "...kgpwwpgk..", "....kgwwwpkk.", "....kkpwwpgk.", ".....kgpwwpgk", "....kgwwpgk..", "..kgpwwgk....", ".kpwwpk......", "..kgwwpk.....", "...kgwwpk....", "....kgwwpk...", ".....kgpwpk..", ".......kpwpk.", ".....kgwwgk..", "....kpwpk....", "..kkwwkk.....", "...kgwgk.....", "....kwwk.....", "....kgwgk....", ".....kppk....", ".....kkwkk...", ".....kgwk....", ".....kppk....", ".....kpk....."}, 8, 14, true,
-            new String[][] {{"..b", ".bc", "cc.", ".cb", "b.."}, {"b.", "cc", ".b"}, {".c", "b."}, {"c"}}, "#2E6A9A", "#6FC7F2", "#F2FCFF"),
-        new Style("thousandshard", new String[] {"...kkk...", "..kgpgk..", ".kgpwgdk.", ".kgpwgdk.", ".kgpwgdk.", ".kgpwgdk.", ".kgpwgdk.", "kggpwgddk", ".kgpwgdk.", ".kgpwgdk.",
-            "..kgwdk..", "..kgwdk..", "..kpwgk..", "..kpwgk..", "...kwk...", "...kwk...", "....k...."}, 11, 21, false,
-            new String[][] {{".c.", "cbc", "bba", ".a."}, {"c.", "bb", ".a"}, {"c", "b"}, {"b"}}, "#4A2FA8", "#A77BFF", "#F3E9FF")};
+        new Style("nine_blades", false, new String[][] {{"ab.", "bcb", ".ba"}, {".b", "ca"}, {"bc"}, {"a"}}, "#6E3A22", "#B8693A", "#FFB45A"),
+        new Style("stormheron", true, new String[][] {{"..b", ".bc", "cc.", ".cb", "b.."}, {"b.", "cc", ".b"}, {".c", "b."}, {"c"}}, "#2E6A9A", "#6FC7F2", "#F2FCFF"),
+        new Style("thousandshard", false, new String[][] {{".c.", "cbc", "bba", ".a."}, {"c.", "bb", ".a"}, {"c", "b"}, {"b"}}, "#4A2FA8", "#A77BFF", "#F3E9FF"),
+        new Style("cinder", false, new String[][] {{".b.", "bcb", "aba", ".a."}, {"b.", "cb", ".a"}, {"c", "a"}, {"a"}}, "#8E1408", "#FF7A1C", "#FFE08A"),
+        new Style("quiet_one", false, new String[][] {{"b..b", "cbbc", ".aa.", "b..b"}, {"b.b", ".a."}, {"c.", ".b"}, {"b"}}, "#423958", "#A294B8", "#F6EEDC")};
 
     static void all() {
         for (Style style : STYLES) Main.save(paint(style), Mods.asset("textures/entity/aura/" + style.name + ".png"));
@@ -37,19 +32,15 @@ final class Auras {
 
     private static BufferedImage paint(Style s) {
         BufferedImage img = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
-        for (int x = 0; x < WHEEL; x++) for (int y = 0; y < WHEEL; y++) {
-            set(img, x, y, outer(s, x + 0.5 - WHEEL / 2.0, y + 0.5 - WHEEL / 2.0));
-            set(img, WHEEL + x, y, inner(x + 0.5 - WHEEL / 2.0, y + 0.5 - WHEEL / 2.0));
-        }
         for (int i = 0; i < 4; i++) {
-            for (int x = 0; x < FLOOR; x++) for (int y = 0; y < FLOOR; y++) set(img, i * FLOOR + x, WHEEL + y, floor(i, x + 0.5 - FLOOR / 2.0, y + 0.5 - FLOOR / 2.0));
-            for (int x = 0; x < PILLAR_WIDTH; x++) for (int y = 0; y < PILLAR; y++) set(img, i * PILLAR_WIDTH + x, WHEEL + FLOOR + y, pillar(s, i, x, PILLAR - 1 - y));
-            fleck(img, s.flecks[i], 2 * WHEEL + i * FLECK, 0, Ramp.hex(s.a), Ramp.hex(s.b), Ramp.hex(s.c));
+            for (int x = 0; x < FLOOR; x++) for (int y = 0; y < FLOOR; y++) set(img, i * FLOOR + x, y, floor(i, x + 0.5 - FLOOR / 2.0, y + 0.5 - FLOOR / 2.0));
+            for (int x = 0; x < PILLAR_WIDTH; x++) for (int y = 0; y < PILLAR; y++) set(img, i * PILLAR_WIDTH + x, FLOOR + y, pillar(s, i, x, PILLAR - 1 - y));
+            fleck(img, s.flecks[i], 4 * FLOOR + i * FLECK, 0, Ramp.hex(s.a), Ramp.hex(s.b), Ramp.hex(s.c));
         }
-        fleck(img, new String[] {"..b..", "..c..", "bcccb", "..c..", "..b.."}, 2 * WHEEL, FLECK, GOLD, GOLD, WHITE);
-        fleck(img, new String[] {".b.", "bcb", ".b."}, 2 * WHEEL + FLECK, FLECK, GOLD, GOLD, PALE);
-        fleck(img, new String[] {".a.", "aba", ".a."}, 2 * WHEEL + 2 * FLECK, FLECK, BLACK, GOLD, PALE);
-        fleck(img, new String[] {"b"}, 2 * WHEEL + 3 * FLECK, FLECK, GOLD, PALE, PALE);
+        fleck(img, new String[] {"..b..", "..c..", "bcccb", "..c..", "..b.."}, 4 * FLOOR, FLECK, GOLD, GOLD, WHITE);
+        fleck(img, new String[] {".b.", "bcb", ".b."}, 4 * FLOOR + FLECK, FLECK, GOLD, GOLD, PALE);
+        fleck(img, new String[] {".a.", "aba", ".a."}, 4 * FLOOR + 2 * FLECK, FLECK, BLACK, GOLD, PALE);
+        fleck(img, new String[] {"b"}, 4 * FLOOR + 3 * FLECK, FLECK, GOLD, PALE, PALE);
         return img;
     }
 
@@ -63,33 +54,6 @@ final class Auras {
             char at = rows[y].charAt(x);
             set(img, left + (FLECK - rows[y].length()) / 2 + x, top + (FLECK - rows.length) / 2 + y, at == 'a' ? a : at == 'b' ? b : at == 'c' ? c : 0);
         }
-    }
-
-    /** The spokes, and a ring that holds them. */
-    private static int outer(Style s, double x, double y) {
-        double far = Math.hypot(x, y), step = 2 * Math.PI / s.spokes, angle = Math.atan2(x, -y);
-        double off = angle - Math.round(angle / step) * step;
-        int row = (int) Math.floor(far * Math.cos(off) - s.from), wide = s.spoke[0].length(), column = (int) Math.floor(far * Math.sin(off) + wide / 2.0);
-        if (row >= 0 && row < s.spoke.length && column >= 0 && column < wide) {
-            int colour = of(s.spoke[row].charAt(column));
-            if (colour != 0) return colour;
-        }
-        double ring = far - s.from - 5;
-        return Math.abs(ring) < 0.6 ? s.jagged ? GOLD : PALE : Math.abs(ring) < 1.7 ? BLACK : 0;
-    }
-
-    private static int of(char pen) {
-        return switch (pen) { case 'k' -> BLACK; case 'd' -> DEEP; case 'g' -> GOLD; case 'p' -> PALE; case 'w' -> WHITE; default -> 0; };
-    }
-
-    /** A narrower ring with teeth, which turns the other way. */
-    private static int inner(double x, double y) {
-        double far = Math.hypot(x, y), turn = (Math.atan2(y, x) / (2 * Math.PI) + 1) * 12 % 1;
-        if (far > 13 && far < 14.2) return BLACK;
-        if (far >= 14.2 && far < 16.4) return Pattern.hash((int) (turn * 6), (int) far, 4) > 0.75 ? WHITE : GOLD;
-        if (far >= 16.4 && far < 17.5) return BLACK;
-        double tooth = Math.abs(turn - 0.5) * 2;
-        return far >= 17.5 && far < 23 && tooth < 0.75 - (far - 17.5) * 0.13 ? tooth < 0.45 - (far - 17.5) * 0.1 ? PALE : BLACK : 0;
     }
 
     /** A star that flies apart into a ring, and cracks full of gold that go out from the middle. */

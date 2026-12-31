@@ -1,0 +1,16 @@
+{
+  "beast.cinder.ambient": {"subtitle": "subtitles.spellbeasts.beast.cinder.ambient", "sounds": [{"name": "minecraft:entity.wolf_big.pant", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.cinder.hurt": {"subtitle": "subtitles.spellbeasts.beast.cinder.hurt", "sounds": [{"name": "minecraft:entity.ravager.hurt", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.cinder.death": {"subtitle": "subtitles.spellbeasts.beast.cinder.death", "sounds": [{"name": "minecraft:entity.ravager.death", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.cinder.growl": {"subtitle": "subtitles.spellbeasts.beast.cinder.growl", "sounds": [{"name": "minecraft:entity.wolf_big.growl", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.cinder.roar": {"subtitle": "subtitles.spellbeasts.beast.cinder.roar", "sounds": [{"name": "minecraft:entity.ravager.roar", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.cinder.swing": {"subtitle": "subtitles.spellbeasts.beast.cinder.swing", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.55, "volume": 1}]},
+  "beast.cinder.leap": {"subtitle": "subtitles.spellbeasts.beast.cinder.leap", "sounds": [{"name": "minecraft:entity.ravager.attack", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.cinder.land": {"subtitle": "subtitles.spellbeasts.beast.cinder.land", "sounds": [{"name": "minecraft:entity.generic.big_fall", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.cinder.rattle": {"subtitle": "subtitles.spellbeasts.beast.cinder.rattle", "sounds": [{"name": "minecraft:block.chain.break", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.cinder.lash": {"subtitle": "subtitles.spellbeasts.beast.cinder.lash", "sounds": [{"name": "minecraft:block.chain.fall", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.cinder.pull": {"subtitle": "subtitles.spellbeasts.beast.cinder.pull", "sounds": [{"name": "minecraft:item.armor.equip_chain", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.cinder.inhale": {"subtitle": "subtitles.spellbeasts.beast.cinder.inhale", "sounds": [{"name": "minecraft:entity.breeze.inhale", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.cinder.breath": {"subtitle": "subtitles.spellbeasts.beast.cinder.breath", "sounds": [{"name": "minecraft:entity.ghast.shoot", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.cinder.claws": {"subtitle": "subtitles.spellbeasts.beast.cinder.claws", "sounds": [{"name": "minecraft:block.grindstone.use", "type": "event", "pitch": 0.5, "volume": 1}]}
+}

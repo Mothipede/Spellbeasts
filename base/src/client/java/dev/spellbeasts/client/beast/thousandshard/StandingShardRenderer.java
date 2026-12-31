@@ -15,6 +15,10 @@ import net.minecraft.resources.Identifier;
 /** Draws a crystal that stands in the ground. */
 final class StandingShardRenderer extends ThingRenderer<StandingShard, StandingShardRenderer.State> {
     private static final String[] SKINS = {"standing_shard", "standing_shard_b", "standing_shard_rare"};
+    /** How fast it falls and how long it is, in blocks. */
+    private static final float PER_TICK = 1.6F;
+    private static final float LONG = 1.6F;
+    private static final long GROWN = 1000;
     private static final float SMALL = 0.45F;
 
     StandingShardRenderer(EntityRendererProvider.Context context) {
@@ -47,8 +51,13 @@ final class StandingShardRenderer extends ThingRenderer<StandingShard, StandingS
     @Override
     protected void place(State state, PoseStack pose) {
         pose.rotateDegrees(Axis.YP, state.yaw);
+        float falls = StandingShard.FALLS - state.ageInTicks;
         if (state.isSmall) {
             pose.scale(SMALL, SMALL, SMALL);
+        } else if (falls > 0) {
+            // Down out of the air, with its point first.
+            pose.translate(0, falls * PER_TICK + LONG, 0);
+            pose.rotateDegrees(Axis.XP, 180);
         }
     }
 
@@ -70,7 +79,7 @@ final class StandingShardRenderer extends ThingRenderer<StandingShard, StandingS
         KeyframeAnimation grow = StandingShardAnimations.GROW.bake(root);
         KeyframeAnimation ring = StandingShardAnimations.IDLE.bake(root);
         return state -> {
-            grow.apply(age(state), 1);
+            grow.apply(state.isSmall ? age(state) : GROWN, 1);
             if (state.isRinging) {
                 ring.apply(age(state), 1);
             }

@@ -92,6 +92,7 @@ public final class Main {
             for (int i = 0; i < look.frames(); i++) {
                 Tex t = new Tex(m);
                 c.paint(t, look, i);
+                if (m.parts.containsKey("halo") && look.name().startsWith("rare")) Halo.paint(t);
                 t.finish();
                 frames.add(t);
                 if (look.glow() != null) save(t.image(t.glow), Mods.asset(folder + look.glow() + (look.frames() > 1 ? "_" + i : "") + ".png"));

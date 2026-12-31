@@ -330,7 +330,7 @@ public final class LairTests {
     @GameTest
     public void spellBossesHaveTheirOwnLands(GameTestHelper helper) {
         Map<BeastGroup, String> bosses = Map.of(BeastGroup.WATER, "stormheron", BeastGroup.SWAMP, "stormheron", BeastGroup.MOUNTAIN, "stormheron",
-                BeastGroup.PLAINS, "nine_blades", BeastGroup.SNOW, "nine_blades", BeastGroup.DEEP_CAVES, "thousandshard");
+                BeastGroup.PLAINS, "nine_blades", BeastGroup.SNOW, "nine_blades", BeastGroup.DEEP_CAVES, "thousandshard", BeastGroup.CAVES, "quiet_one", BeastGroup.NETHER, "cinder");
         var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
         for (LairDesign design : Lairs.all()) {
             BeastType<?> boss = design.group().bossIn(biomes.getOrThrow(Biomes.THE_VOID));

@@ -132,6 +132,7 @@ public final class Model {
                         if (b.shares != null && b.shares.shares != null) b.shares = b.shares.shares;
                         model.add(b);
                     }
+                    case "halo" -> Halo.add(need(model.parts, t[1]), t[2], Integer.parseInt(t[3]), num(t[4]), num(t[5]), num(t[6]), num(t[7]), Integer.parseInt(t[8]), model::add, model::add);
                     case "mirror" -> {
                         Part s = need(model.parts, t[1]);
                         model.mirror(s, s.parent);

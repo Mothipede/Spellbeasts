@@ -12,7 +12,9 @@ public enum MarkLook {
     /** Whatever a super rare spell boss strikes with. */
     GOLD(0xFFFFFDF2, 0xE016121A, 0xB0F0AE2C),
     /** What grows out of the rock in the deep. */
-    CRYSTAL(0xFFF3E9FF, 0xD01C1050, 0xA08A5CF0);
+    CRYSTAL(0xFFF3E9FF, 0xD01C1050, 0xA08A5CF0),
+    /** What falls from the wings of a moth. */
+    DUST(0xFFF6EEDC, 0xD0171225, 0xA0A294B8);
 
     public final int border;
     public final int edge;

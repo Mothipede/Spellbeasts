@@ -37,7 +37,7 @@ public abstract class SpellBoss extends BeastEntity {
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), beastType().displayName(),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     private int alone = STAYS;
-    /** Client: how far the wheel behind a super rare one has turned, in degrees, and how much it blazes up in an attack. */
+    /** Client: how far the halo of a super rare one has turned, in degrees, and how much it blazes up in an attack. */
     private float turned;
     private float turnedBefore;
     public final BinaryAnimator blaze = new BinaryAnimator(BLAZES_UP);
@@ -51,7 +51,7 @@ public abstract class SpellBoss extends BeastEntity {
         return fighter instanceof SpellBoss boss && boss.isRare();
     }
 
-    /** Works on the client, for its wheel. */
+    /** Works on the client, for its halo. */
     public final float turned(float partialTicks) {
         return Mth.lerp(partialTicks, turnedBefore, turned);
     }

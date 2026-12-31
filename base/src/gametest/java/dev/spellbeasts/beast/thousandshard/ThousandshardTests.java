@@ -1,17 +1,12 @@
 package dev.spellbeasts.beast.thousandshard;
 
-import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BossChecks;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.test.Fixtures;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -104,29 +99,8 @@ public final class ThousandshardTests {
         });
     }
 
-    /** With somebody who comes and goes, it does all it can. */
     @GameTest(structure = GROUND, maxTicks = 3000, skyAccess = true)
     public void itUsesAllItsAttacks(GameTestHelper helper) {
-        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
-        ServerPlayer player = Fixtures.player(helper, PLACE.add(0, 0, 4));
-        Thousandshard beast = helper.spawn(ThousandshardModule.TYPE.entity(), PLACE);
-        beast.setBeastLevel(3);
-        Set<Attack> seen = new HashSet<>();
-        RandomSource random = RandomSource.create(3);
-        helper.onEachTick(() -> {
-            player.setHealth(20);
-            beast.setTarget(player);
-            if (beast.currentAttack() == null) {
-                Vec3 side = Vec3.directionFromRotation(0, beast.yBodyRot + random.nextInt(4) * 90);
-                player.snapTo(helper.absoluteVec(PLACE).add(side.scale(random.nextInt(10))));
-            } else {
-                seen.add(beast.currentAttack());
-            }
-        });
-        helper.succeedWhen(() -> {
-            List<String> missing = ThousandshardModule.TYPE.attacks().stream().filter(attack -> !seen.contains(attack)).map(Attack::name).toList();
-            helper.assertTrue(missing.isEmpty(), "Not yet: " + missing);
-            Fixtures.leave(player);
-        });
+        BossChecks.usesAllItsAttacks(helper, ThousandshardModule.TYPE, PLACE);
     }
 }
