@@ -26,8 +26,6 @@
       "dev.spellbeasts.lair.LairWalks",
       "dev.spellbeasts.map.Journey",
       "dev.spellbeasts.map.MapPictures",
-      "dev.spellbeasts.places.PlaceGallery",
-      "dev.spellbeasts.places.PlacePictures",
       "dev.spellbeasts.test.AnvilbackScenes",
       "dev.spellbeasts.test.DartfrogScenes",
       "dev.spellbeasts.test.DesertScenes",

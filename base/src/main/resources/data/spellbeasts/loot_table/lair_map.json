@@ -94,6 +94,19 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:lair_map",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "water"
+              }
+            }
+          ]
         }
       ]
     }
