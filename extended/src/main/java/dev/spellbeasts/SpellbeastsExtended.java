@@ -42,6 +42,7 @@ import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.places.ExtendedPlaces;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.runesilver.Runesilver;
+import dev.spellbeasts.shapeshifter.ShapeshifterModule;
 import dev.spellbeasts.util.ExtendedSounds;
 import dev.spellbeasts.util.ModStats;
 import net.fabricmc.api.ModInitializer;
@@ -87,6 +88,7 @@ public final class SpellbeastsExtended implements ModInitializer {
         HundredhideModule.register();
         BossModule.register();
         BookwildModule.register();
+        ShapeshifterModule.register();
         Runesilver.register();
         ColosseumModule.register();
         Fortresses.register();
