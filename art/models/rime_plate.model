@@ -1,5 +1,5 @@
 # Rime plate: one flat piece of the Rimehare's track, in five slabs so that it can shatter.
-# The thorn is hidden until the frost blooms.
+# The thorn is hidden until a rare hare makes it grow.
 model rime_plate
 class RimePlate dev.spellbeasts.client.beast.rimehare
 texture 64 32
@@ -26,7 +26,7 @@ part whole 0 0 0
       box thorn_3 2.5 0 -3 2 10 2
       box point_3 3 10 -2.5 1 4 1
 
-# One hard shiver, over and over, while it is lit: under the third thump and before the bloom. A dull plate lies still.
+# One hard shiver, over and over, while it is lit: after the thumps. A dull plate lies still.
 anim idle 12 loop
   whole wave pos 0.25,0,0 times=3
 

@@ -110,9 +110,9 @@ public final class ForestScenes implements FabricClientGameTest {
         shoot("talons: one foot", 14);
         shoot("talons: the other", 4);
         leave();
-        begin(OwlModule.TYPE, false, "gust", -60, 3);
-        shoot("gust: wings back", 17);
-        shoot("gust", 4);
+        begin(OwlModule.TYPE, false, "shout", -60, 3);
+        shoot("shout: wings back", 17);
+        shoot("shout", 4);
         leave();
         begin(OwlModule.TYPE, true, "stare", -60, 7);
         camera("1.2 -58.6 4 facing 0.5 -59 -2.5");

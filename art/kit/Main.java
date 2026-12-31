@@ -52,8 +52,11 @@ public final class Main {
             for (String n : names) captions.add(n + ", night");
             save(Render.grid(columns, tiles, captions), Path.of("art/contact_sheet.png"));
             items();
+            Marks.all();
         } else if (args[0].equals("items")) {
             items();
+        } else if (args[0].equals("marks")) {
+            Marks.all();
         } else if (args[0].equals("choose")) {
             Choose.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else if (args[0].equals("voices")) {

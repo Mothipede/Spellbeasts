@@ -23,7 +23,7 @@ public final class OwlModule {
             .sounds(HOOT, HURT, DEATH)
             .gives(BeastGroup.FOREST, Enchantments.PROTECTION)
             .color(0xC98A3C)
-            .attacks(Owl.SWOOP, Owl.TALONS, Owl.GUST, Owl.SNATCH, Owl.STARE, Owl.CARRY)
+            .attacks(Owl.SWOOP, Owl.TALONS, Owl.SHOUT, Owl.SNATCH, Owl.STARE, Owl.CARRY)
             .rareAttacks(Owl.SNATCH, Owl.STARE, Owl.CARRY).rareScale(1.35F)
             .register();
 

@@ -163,7 +163,7 @@ anim walk 16 loop
   club_l,club_r wave rot -8,0,0 times=2
 # In the water the mantle lies level behind it, and all arms stream forward, ready to close.
 anim swim 30 loop
-  whole wave pos 0,0.8,0 times=1
+  whole wave pos 0,0.8,1.6 times=1
   body wave rot 3,0,2 times=1 phase=0.2
   mantle_1 wave rot 3,0,0 times=1 phase=0.1 bias=-30,0,0
   mantle_1 wave scale 0.07,0.07,0 times=1 phase=0.3
@@ -172,15 +172,15 @@ anim swim 30 loop
   mantle_4 wave rot 5,7,0 phase=0.4 bias=-6,0,0
   fin_l wave rot 0,0,30 times=2 bias=0,0,-16
   fin_r wave rot 0,0,-30 times=2 bias=0,0,16
-  arm_2_l wave rot 7,5,0 phase=0.3 bias=16,24.48,0
-  arm_2_r wave rot 7,-5,0 phase=0.6 bias=16,-24.48,0
-  arm_3_l wave rot 7,5,0 phase=0.45 bias=21,47.52,0
-  arm_3_r wave rot 7,-5,0 phase=0.75 bias=21,-47.52,0
-  arm_4_l wave rot 7,5,0 phase=0.6 bias=26,93.6,0
-  arm_4_r wave rot 7,-5,0 phase=0.9 bias=26,-93.6,0
-  fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r wave rot 8,0,0 phase=0.2 bias=-46,0,0
-  hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r wave rot 10,0,0 phase=0.35 bias=10,0,0
-  tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r wave rot 14,0,0 phase=0.5 bias=26,0,0
+  arm_2_l wave rot 13,9,0 phase=0.3 bias=16,24.48,0
+  arm_2_r wave rot 13,-9,0 phase=0.3 bias=16,-24.48,0
+  arm_3_l wave rot 13,9,0 phase=0.36 bias=21,47.52,0
+  arm_3_r wave rot 13,-9,0 phase=0.36 bias=21,-47.52,0
+  arm_4_l wave rot 13,9,0 phase=0.42 bias=26,93.6,0
+  arm_4_r wave rot 13,-9,0 phase=0.42 bias=26,-93.6,0
+  fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r wave rot 15,0,0 phase=0.45 bias=-46,0,0
+  hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r wave rot 14,0,0 phase=0.55 bias=10,0,0
+  tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r wave rot 18,0,0 phase=0.65 bias=26,0,0
   arm_1_l wave rot 6,3,0 phase=0.1 bias=20,0,0
   arm_1_r wave rot 6,-3,0 phase=0.5 bias=20,0,0
   tip_1_l,tip_1_r wave rot 10,0,0 phase=0.3
@@ -188,6 +188,26 @@ anim swim 30 loop
   tent_1_r wave rot 4,-4,0 phase=0.6 bias=-12,-14,0
   tent_2_l,tent_2_r wave rot 7,0,0 phase=0.3 bias=16,0,0
   club_l,club_r wave rot 9,0,0 phase=0.5 bias=-14,0,0
+
+# Under the attacks that leave these arms alone, when it swims: they beat, and the mantle lies level, instead of standing on nothing.
+anim paddle 30 loop
+  whole wave pos 0,0.8,1.6 times=1
+  mantle_1 wave rot 3,0,0 times=1 phase=0.1 bias=-30,0,0
+  mantle_1 wave scale 0.07,0.07,0 times=1 phase=0.3
+  mantle_2 wave rot 3,3,0 phase=0.2 bias=-7,0,0
+  mantle_3 wave rot 4,5,0 phase=0.3 bias=-7,0,0
+  mantle_4 wave rot 5,7,0 phase=0.4 bias=-6,0,0
+  fin_l wave rot 0,0,30 times=2 bias=0,0,-16
+  fin_r wave rot 0,0,-30 times=2 bias=0,0,16
+  arm_2_l wave rot 13,9,0 phase=0.3 bias=16,24.48,0
+  arm_2_r wave rot 13,-9,0 phase=0.3 bias=16,-24.48,0
+  arm_3_l wave rot 13,9,0 phase=0.36 bias=21,47.52,0
+  arm_3_r wave rot 13,-9,0 phase=0.36 bias=21,-47.52,0
+  arm_4_l wave rot 13,9,0 phase=0.42 bias=26,93.6,0
+  arm_4_r wave rot 13,-9,0 phase=0.42 bias=26,-93.6,0
+  fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r wave rot 15,0,0 phase=0.45 bias=-46,0,0
+  hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r wave rot 14,0,0 phase=0.55 bias=10,0,0
+  tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r wave rot 18,0,0 phase=0.65 bias=26,0,0
 
 # THE TRICK. One tentacle goes up behind its head, trembles there, and comes down straight ahead, four times as long. The hooks
 # are stuck in the floor then, and it tears at them until they come loose.

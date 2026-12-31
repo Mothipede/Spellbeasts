@@ -87,11 +87,16 @@ public final class IceBear extends BeastEntity {
 
     // Breath
     private static final float BREATH_DEGREES = 40;
-    /** How far it turns while it breathes, in degrees a tick. Whoever runs round it close by is faster. */
-    private static final float BREATH_TURN = 1.5F;
+    /** How far its head turns while it breathes, in degrees a tick. Whoever runs round it close by is faster. */
+    private static final float BREATH_TURN = 2;
     /** The same while it breathes in. */
     private static final float BREATH_AIM = 2;
     private static final int BREATH_EVERY = 10;
+    /** Its body comes after its head this much slower. Further than the neck bends, in degrees, it has to come along. */
+    private static final float BODY_LAGS = 1;
+    private static final float NECK = 50;
+    /** It stops breathing at whoever gets further round it than this. */
+    private static final float LOST = 90;
     /** Three breaths freeze someone, as if they stood in powder snow. */
     private static final int CHILL = 60;
 
@@ -100,6 +105,9 @@ public final class IceBear extends BeastEntity {
     /** Ticks until its coat grows again. */
     private int bareTicks;
     private Vec3 slidFrom = Vec3.ZERO;
+    /** How far its head is turned away from its body while it breathes, and where it looked a tick ago. */
+    private float headTurn;
+    private float lookedAt;
 
     public IceBear(EntityType<? extends IceBear> type, Level level) {
         super(type, level);
@@ -337,8 +345,27 @@ public final class IceBear extends BeastEntity {
 
     // Breath
 
+    /** In its breath the aim is where its head looks, and the body follows. */
+    @Override
+    protected float facing(Attack attack) {
+        return attack == BREATH ? -headTurn : 0;
+    }
+
     private void tickBreath(ServerLevel level, int tick) {
-        Vec3 mouth = position().add(aim().scale(1.6)).add(0, 1.2, 0);
+        Vec3 way = aim();
+        float looks = (float) Math.toDegrees(Mth.atan2(-way.x, way.z));
+        float turned = tick == 0 ? 0 : Mth.degreesDifference(lookedAt, looks);
+        lookedAt = looks;
+        headTurn = Math.clamp(turned + (Math.abs(headTurn) < BODY_LAGS ? 0 : headTurn - Math.signum(headTurn) * BODY_LAGS), -NECK, NECK);
+        setYHeadRot(looks);
+        LivingEntity target = getTarget();
+        if (BREATH.isActive(tick) && (target == null || distanceTo(target) > BREATH.reach() + 2
+                || way.dot(target.position().subtract(position()).multiply(1, 0, 1).normalize()) < Math.cos(Math.toRadians(LOST)))) {
+            endEarly();
+            return;
+        }
+        // From where its neck begins to the tip of its snout.
+        Vec3 mouth = position().add(Vec3.directionFromRotation(0, getYRot()).scale(0.7)).add(way.scale(1.6)).add(0, 1.1, 0);
         if (tick == 0) {
             playSound(INHALE, 1.5F, 1);
         } else if (tick < BREATH.windUp()) {
@@ -347,18 +374,16 @@ public final class IceBear extends BeastEntity {
         if (!BREATH.isActive(tick)) {
             return;
         }
-        if (getTarget() != null) {
-            turnAim(getTarget().position(), BREATH_TURN);
-        }
+        turnAim(target.position(), BREATH_TURN);
         if ((tick - BREATH.windUp()) % BREATH_EVERY == 0) {
             playSound(COLD_BREATH, 1.5F, 1);
             nextStrike();
-            strikeInFront(BREATH, BREATH_DEGREES);
+            strikeToward(way, BREATH, BREATH_DEGREES);
         }
         for (int i = 0; i < 8; i++) {
             // Without a count the three offsets are a direction.
-            Vec3 way = aim().yRot((random.nextFloat() - 0.5F) * Mth.DEG_TO_RAD * BREATH_DEGREES).add(0, -0.1, 0);
-            WarningParticles.send(level, ParticleTypes.SNOWFLAKE, mouth.x, mouth.y, mouth.z, 0, way.x, way.y, way.z, 0.5);
+            Vec3 flake = way.yRot((random.nextFloat() - 0.5F) * Mth.DEG_TO_RAD * BREATH_DEGREES).add(0, -0.1, 0);
+            WarningParticles.send(level, ParticleTypes.SNOWFLAKE, mouth.x, mouth.y, mouth.z, 0, flake.x, flake.y, flake.z, 0.5);
         }
     }
 

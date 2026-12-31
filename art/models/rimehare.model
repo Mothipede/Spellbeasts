@@ -1,8 +1,7 @@
 # Rimehare: a mountain hare as high as a man's chest, all haunch and shoulder. Everything on it is for the fight: hind feet in
-# boots of ice that lay the track, thump and kick, forepaws that box, and a crest of frozen hair that goes into the ground when
-# the frost blooms and has to grow again. rare_1 and rare_2 are only drawn on a rare one: antlers of ice. It gores with them, and
+# boots of ice that lay the track, thump and kick, forepaws that box, and a crest of frozen hair that
+# grows while it thumps. rare_1 and rare_2 are only drawn on a rare one: antlers of ice. It gores with them, and
 # drives them into the ground, where they come up again as thorns.
-# `run` belongs to its speed: it plays by itself under `track` once the hare races off.
 model rimehare
 class Rimehare dev.spellbeasts.client.beast.rimehare
 texture 128 64
@@ -205,19 +204,20 @@ anim sleep 60 loop look=asleep
   ear_r same ear_l
   foot front_l,front_r,back_l,back_r stay
 
-# Three thumps of a hind foot at 5, 12 and 19, higher each time, then it folds up and goes. At the end it skids.
-anim track 94 marks=24,50,20
-  whole pos 0:0,0,0 2:0,0.6,0 5:0,-0.4,0/l 9:0,0.8,0 12:0,-0.4,0/l 16:0,1,0 19:0,-0.4,0/l 23:0,-0.6,2 26:0,0,0/l 74:0,0,0 78:0,0,2 94:0,0,0
-  body rot 0:0,0,0 2:8,0,0 5:-3,0,0/l 9:11,0,0 12:-3,0,0/l 16:14,0,0 19:-3,0,0/l 23:12,0,0 26:0,0,0/l 74:0,0,0 78:-12,0,0 86:-8,0,0 94:0,0,0
-  chest rot 0:0,0,0 19:-8,0,0 23:14,0,0 26:0,0,0/l 74:0,0,0 78:-10,0,0 94:0,0,0
-  head rot 0:0,0,0 2:-4,0,0 5:10,0,0/l 9:-4,0,0 12:10,0,0/l 16:-4,0,0 19:12,0,0/l 26:0,0,0 78:16,0,0 94:0,0,0
-  ear_l rot 0:0,0,0 2:20,0,0 5:-16,0,0/l 9:24,0,0 12:-18,0,0/l 16:28,0,0 19:-20,0,0/l 24:-54,18,0 30:0,0,0 74:0,0,0 78:40,0,0 86:-20,0,0 94:0,0,0
+# Hops off its ice, thumps three times with a hind leg, and with the third its boots and spurs have grown: then the ice shatters.
+anim track 46 marks=22,4,20
+  whole pos 0:0,0,0 2:0,0.6,0 6:0,0.4,0 8:0,-0.4,0/l 11:0,0.8,0 13:0,-0.4,0/l 16:0,1,0 18:0,-0.4,0/l 21:0,0.6,0 23:0,-1,0/l 30:0,-0.6,0 46:0,0,0
+  body rot 0:0,0,0 3:-10,0,0 8:-3,0,0/l 11:11,0,0 13:-3,0,0/l 16:14,0,0 18:-3,0,0/l 21:-14,0,0 23:10,0,0/l 32:4,0,0 46:0,0,0
+  chest rot 0:0,0,0 18:-8,0,0 23:12,0,0/l 46:0,0,0
+  head rot 0:0,0,0 3:-6,0,0 8:10,0,0/l 11:-4,0,0 13:10,0,0/l 16:-4,0,0 18:12,0,0/l 21:-10,0,0 23:14,0,0/l 46:0,0,0
+  ear_l rot 0:0,0,0 3:-40,18,0 8:-16,0,0/l 11:24,0,0 13:-18,0,0/l 16:28,0,0 18:-20,0,0/l 23:34,0,0 32:-10,0,0 46:0,0,0
   ear_r same ear_l
-  ice_back,ice_front scale 0:1,1,1 5:1.1,1.2,1.1 12:1.15,1.35,1.15 19:1.2,1.5,1.2 74:1.2,1.5,1.2 94:1,1,1
-  boot_l,boot_r scale 0:1,1,1 4:1,1,1 6:1.05,1.15,1.1/l 11:1.05,1.15,1.1 13:1.1,1.3,1.2/l 18:1.1,1.3,1.2 20:1.15,1.45,1.3/l 74:1.15,1.45,1.3 90:1,1,1 94:1,1,1
-  spur_l,spur_r scale 0:1,1,1 4:1,1,1 6:1.2,1.2,1.3/l 11:1.2,1.2,1.3 13:1.4,1.4,1.7/l 18:1.4,1.4,1.7 20:1.6,1.6,2.2/l 74:1.6,1.6,2.2 90:1,1,1 94:1,1,1
-  foot back_r path 0:0,0,0 2:0,4,0 5:0,0,0/l 6:0,0,0 9:0,5,0 12:0,0,0/l 13:0,0,0 16:0,6.5,0 19:0,0,0/l 74:0,0,0 94:0,0,0
-  foot front_l,front_r,back_l stay
+  ice_back,ice_front scale 0:1,1,1 8:1.1,1.2,1.1 13:1.15,1.35,1.15 18:1.2,1.5,1.2 23:1.2,1.5,1.2 46:1,1,1
+  boot_l,boot_r scale 0:1,1,1 7:1,1,1 9:1.05,1.15,1.1/l 12:1.05,1.15,1.1 14:1.1,1.3,1.2/l 17:1.1,1.3,1.2 19:1.15,1.45,1.3/l 24:1.15,1.45,1.3 40:1,1,1 46:1,1,1
+  spur_l,spur_r scale 0:1,1,1 7:1,1,1 9:1.2,1.2,1.3/l 12:1.2,1.2,1.3 14:1.4,1.4,1.7/l 17:1.4,1.4,1.7 19:1.6,1.6,2.2/l 24:1.6,1.6,2.2 40:1,1,1 46:1,1,1
+  foot back_r path 0:0,0,0 3:0,3,1 8:0,0,0/l 9:0,0,0 11:0,5,0 13:0,0,0/l 14:0,0,0 16:0,6.5,0 18:0,0,0/l 46:0,0,0
+  foot front_l,front_r path 0:0,0,0 3:0,2,-1 7:0,0,0 46:0,0,0
+  foot back_l path 0:0,0,0 3:0,3,1 7:0,0,0 46:0,0,0
 
 # Looks back over its shoulder, leans onto its hands, and both hind feet shoot out, with long spikes on the ice they are in.
 anim kick 27 marks=12,3,12
@@ -237,24 +237,6 @@ anim kick 27 marks=12,3,12
   boot_l,boot_r scale 0:1,1,1 6:1.1,1.2,1.1 12:1.1,1.2,1.1 14:1.1,1.6,1.1/l 17:1.1,1.6,1.1 27:1,1,1
   spur_l,spur_r scale 0:1,1,1 6:1.2,1.2,1.4 12:1.3,1.3,1.8 14:1.4,1.4,2.6/l 17:1.4,1.4,2.6 27:1,1,1
   foot front_l,front_r stay
-
-# Sits right up on its hind feet with its hands together while the frozen crest on its back stands up and grows. Then both hands
-# slam down and the crest is gone: it stands in the ice of the track now. It grows again at the end.
-anim bloom 44 marks=24,8,12
-  whole pos 0:0,0,0 8:0,0,2 22:0,0.6,2 25:0,0,-1/l 44:0,0,0
-  body rot 0:0,0,0 8:-38,0,0 22:-44,0,0 25:10,0,0/l 31:6,0,0 44:0,0,0
-  chest rot 0:0,0,0 8:-10,0,0 22:-16,0,0 25:16,0,0/l 44:0,0,0
-  neck rot 0:0,0,0 8:30,0,0 22:26,0,0 25:0,0,0/l 44:0,0,0
-  head rot 0:0,0,0 8:16,0,0 22:4,0,0 25:16,0,0/l 32:8,0,0 44:0,0,0
-  ear_l rot 0:0,0,0 8:10,0,20 22:6,0,38 25:-34,0,0/l 36:0,0,0 44:0,0,0
-  ear_r same ear_l
-  arm_l rot 0:0,0,0 8:-20,0,10 22:-70,0,12 25:0,0,0/l 44:0,0,0
-  arm_r same arm_l
-  fore_l,fore_r rot 0:0,0,0 8:-50,0,0 22:-60,0,0 25:0,0,0/l 44:0,0,0
-  hand_l,hand_r rot 0:0,0,0 8:40,0,0 22:50,0,0 25:0,0,0/l 44:0,0,0
-  ice_back,ice_front rot 0:0,0,0 8:26,0,0 24:34,0,0 27:0,0,0/l 44:0,0,0
-  ice_back,ice_front scale 0:1,1,1 8:1.2,1.5,1.2 22:1.4,2.4,1.4 24:1.4,2.4,1.4 26:0.6,0.05,0.6/l 34:0.6,0.05,0.6 44:1,1,1
-  foot back_l,back_r stay
 
 # Skids to a halt with its hind feet under it and its ears up, then flies flat out, as in `run`, and lands on its hands.
 anim leap 39 marks=16,9,14

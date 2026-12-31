@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.mendingstag.MendingHind;
+import dev.spellbeasts.beast.rimehare.RimePlate;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
 import dev.spellbeasts.beast.switchtail.TailRing;
@@ -84,7 +85,7 @@ final class HitRates {
     private static final double QUILL_ANGLE = 20;
     private static final String VOLLEY = "volley";
 
-    /** The Rimehare's leap ends its race. The two are one try, or each race would count twice. */
+    /** The Rimehare leaps when its ice has missed. The two are one try, or each track would count twice. */
     private static final String FOLLOW_UP = "leap";
     /** What a Clinger does once its leap or drop has hit. That is no try of its own. */
     private static final String HOLD = "cling";
@@ -356,6 +357,9 @@ final class HitRates {
         if (then.attack == Keymaster.SHUT) {
             return outOfTheRing();
         }
+        if (type == RimehareModule.TYPE.entity() && then.attack.name().equals("track")) {
+            return offTheIce();
+        }
         if (then.attack.name().equals(THROWN)) {
             if (then.isWindingUp && !seen.getFirst().isWindingUp) {
                 stands = !stands;
@@ -385,8 +389,17 @@ final class HitRates {
         return helper.getLevel().getEntitiesOfClass(KeyTrap.class, reach(), ring -> ring.tickCount > LATE && ring.distanceTo(player) < KeyTrap.RADIUS + 0.5)
                 .stream().findFirst().map(ring -> {
                     Vec3 out = player.position().subtract(ring.position()).multiply(1, 0, 1);
-                    return ring.position().add(out.normalize().scale(KeyTrap.RADIUS + 3));
+                    // From its very middle any way is as short.
+                    return ring.position().add((out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize()).scale(KeyTrap.RADIUS + 3));
                 }).orElse(null);
+    }
+
+    /** Away from the middle of the ice that lies round the player. */
+    private @Nullable Vec3 offTheIce() {
+        List<RimePlate> ice = helper.getLevel().getEntitiesOfClass(RimePlate.class, player.getBoundingBox().inflate(3), plate -> !plate.isShattered());
+        Vec3 middle = ice.stream().map(Entity::position).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / Math.max(1, ice.size()));
+        Vec3 out = player.position().subtract(middle).multiply(1, 0, 1);
+        return ice.isEmpty() ? null : middle.add((out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize()).scale(5));
     }
 
     /** Ink is poured out where one is running to, and lies there for a while. Whoever sees it turns round instead of running into it. */

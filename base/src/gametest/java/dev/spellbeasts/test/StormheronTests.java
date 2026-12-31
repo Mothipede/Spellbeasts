@@ -4,7 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.stormheron.Stormheron;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
-import dev.spellbeasts.lightning.BoltRing;
+import dev.spellbeasts.beast.GroundMark;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -44,8 +44,8 @@ public final class StormheronTests {
         return heron;
     }
 
-    private static List<BoltRing> rings(GameTestHelper helper) {
-        return helper.getLevel().getEntitiesOfClass(BoltRing.class, helper.getBounds().inflate(4));
+    private static List<GroundMark> rings(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(GroundMark.class, helper.getBounds().inflate(4));
     }
 
     // The fight

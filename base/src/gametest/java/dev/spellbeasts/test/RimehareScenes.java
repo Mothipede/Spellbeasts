@@ -57,7 +57,7 @@ public final class RimehareScenes implements FabricClientGameTest {
         sheet.save();
     }
 
-    /** One fight: it lays its track, thumps, races, and trips at a gap. */
+    /** One fight: it lays its track, hops off, lets it shatter, and trips over a gap in the next one. */
     private void track(String place, float health) {
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
@@ -79,29 +79,26 @@ public final class RimehareScenes implements FabricClientGameTest {
         waitUntil(hare -> plates((ServerLevel) hare.level()).size() > 5);
         sheet.shoot(place + ": lays its track");
         waitUntil(hare -> attack(hare).equals("track"));
-        context.waitTicks(12);
-        sheet.shoot(place + ": second thump");
+        context.waitTicks(5);
+        sheet.shoot(place + ": hops off");
         context.waitTicks(9);
+        sheet.shoot(place + ": second thump");
+        context.waitTicks(6);
         sheet.shoot(place + ": third thump");
-        context.waitTicks(8);
-        sheet.shoot(place + ": races");
+        context.waitTicks(2);
+        sheet.shoot(place + ": it shatters");
+        waitUntil(hare -> plates((ServerLevel) hare.level()).isEmpty());
+        waitUntil(hare -> attack(hare).equals("track"));
         world.getServer().runOnServer(server -> {
-            // The end of the track where it started, which is still ahead of it.
             RimePlate plate = plates(server.overworld()).get(3);
             plate.hurtServer(server.overworld(), plate.damageSources().generic(), 1);
         });
-        context.waitTicks(3);
-        sheet.shoot(place + ": a gap");
+        context.waitTicks(15);
         waitUntil(Rimehare::isOpen);
         context.waitTicks(6);
         sheet.shoot(place + ": trips");
         context.waitTicks(20);
         sheet.shoot(place + ": open");
-        waitUntil(hare -> attack(hare).equals("bloom"));
-        context.waitTicks(20);
-        sheet.shoot(place + ": frost comes");
-        context.waitTicks(6);
-        sheet.shoot(place + ": frost bloom");
         command("kill @e[type=!player]");
         context.waitTicks(30);
     }

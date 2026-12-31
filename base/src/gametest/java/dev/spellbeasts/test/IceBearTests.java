@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -141,6 +142,31 @@ public final class IceBearTests {
             helper.assertValueEqual(warm.getTicksFrozen(), 0, "frost on the one in leather boots");
             Fixtures.leave(bare);
             Fixtures.leave(warm);
+            helper.succeed();
+        });
+    }
+
+    /** Beside its shoulder the head looks at you and the frost follows it. Right behind it, it gives up. */
+    @GameTest(maxTicks = 110)
+    public void itsHeadLeadsTheBreath(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(3, 0, 1));
+        IceBear bear = attack(helper, "breath", MIDDLE.add(0, 0, -2), false);
+        bear.setTarget(player);
+        helper.runAtTickTime(30, () -> {
+            float turned = Mth.degreesDifferenceAbs(bear.getYHeadRot(), bear.getYRot());
+            helper.assertTrue(turned <= 51, "Its head is turned by " + turned);
+            Vec3 to = player.position().subtract(bear.position()).multiply(1, 0, 1).normalize();
+            helper.assertTrue(Vec3.directionFromRotation(0, bear.getYHeadRot()).dot(to) > 0.95, "It should look at the player");
+            helper.assertTrue(player.getHealth() < 20, "The frost should have come along with its head");
+            Vec3 behind = Vec3.directionFromRotation(0, bear.getYRot()).scale(-3);
+            player.snapTo(bear.position().add(behind));
+            player.setHealth(20);
+        });
+        helper.runAtTickTime(75, () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health behind it");
+            helper.assertTrue(bear.currentAttack() == null || !bear.currentAttack().name().equals("breath"), "It should have stopped");
+            Fixtures.leave(player);
             helper.succeed();
         });
     }

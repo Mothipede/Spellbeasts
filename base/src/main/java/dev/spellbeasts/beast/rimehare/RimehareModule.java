@@ -8,19 +8,18 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Rimehare, a killer hare: lays a track of ice past you and races back along it. Break the ice and it falls. */
+/** The Rimehare, a killer hare: lays ice round you and lets it shatter. Break the ice first and it falls. */
 public final class RimehareModule {
     static final SoundEvent AMBIENT = sound("ambient");
     static final SoundEvent HURT = sound("hurt");
     static final SoundEvent DEATH = sound("death");
-    /** The three thumps before it races. */
+    /** The three thumps before the ice shatters. */
     static final SoundEvent THUMP = sound("thump");
-    static final SoundEvent RUN = sound("run");
     static final SoundEvent KICK = sound("kick");
     static final SoundEvent BOX = sound("box");
     /** Before each leap of a rare one. */
     static final SoundEvent SNARL = sound("snarl");
-    /** The plates before the frost bloom. */
+    /** The plates before thorns grow out of them. */
     static final SoundEvent HUM = sound("hum");
     static final SoundEvent BLOOM = sound("bloom");
     static final SoundEvent LAY_PLATE = sound("lay_plate");
@@ -30,7 +29,7 @@ public final class RimehareModule {
             .size(1, 1.3F).health(150).speed(4)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0xA9DDF0)
-            .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP, Rimehare.BOX,
+            .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.LEAP, Rimehare.BOX,
                     Rimehare.FRENZY, Rimehare.THORNS)
             .rareAttacks(Rimehare.FRENZY, Rimehare.THORNS).rareScale(1.45F)
             .gives(BeastGroup.SNOW, Enchantments.FROST_WALKER)

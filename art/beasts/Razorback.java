@@ -10,7 +10,7 @@ import kit.Tex;
 
 /**
  * Wild boar in coarse grizzled bristle, brown or grey, dirty to the knees, with horn blades down its back that end in
- * a steel edge. A rare one is black or dark red, scarred, with burning eyes, and full of old swords.
+ * a steel edge. A rare one is black or dark red, scarred, with burning eyes, and three of its blades have grown into razors.
  */
 public final class Razorback implements Creature {
     private static final Ramp BRISTLE = Ramp.blend(6, "#35251B", "#5A4030", "#8A6A4C");
@@ -23,14 +23,6 @@ public final class Razorback implements Creature {
     private static final Ramp HORN = Ramp.of("#8E7C62", "#C9B79A", "#EFE6CF", "#FBF6E8");
     private static final Ramp BLADE = Ramp.of("#2E241F", "#47392F", "#665446", "#857261");
 
-    /** The steel of the three kinds of sword: spotted with rust, nearly eaten away, and gone dull. */
-    private static final Ramp[] STEEL = {Ramp.of("#5B4A42", "#8A8683", "#B4B9BB", "#D5DBDD"), Ramp.of("#4A2C1E", "#74452B", "#965F3B", "#B08058"), Ramp.of("#3A4146", "#59636A", "#7E8A91", "#A3AEB4")};
-    private static final Ramp[] FITTINGS = {Ramp.of("#6E5320", "#A07C31", "#CBA550"), Ramp.of("#3B3532", "#59504B", "#7A6F68"), Ramp.of("#4C4F55", "#74787F", "#9DA1A8")};
-    /** The same for the second skin: green bronze, black iron and pale worn steel. */
-    private static final Ramp[] STEEL_B = {Ramp.of("#2E4038", "#49635A", "#6B877B", "#99B0A4"), Ramp.of("#17181C", "#2B2D33", "#454952", "#6A707B"), Ramp.of("#6B6A66", "#9A9993", "#C6C5BD", "#EAE8DF")};
-    private static final Ramp[] FITTINGS_B = {Ramp.of("#5B3A1C", "#8C5E2E", "#B98647"), Ramp.of("#2F3A36", "#4B5F57", "#73897F"), Ramp.of("#4A3B2A", "#6E5A40", "#94805F")};
-    private static final String[] GRIPS = {"#5A2A22", "#4B3A28", "#2C3346"};
-
     @Override public String id() { return "razorback"; }
 
     @Override public List<Look> looks() {
@@ -40,7 +32,7 @@ public final class Razorback implements Creature {
             new Look("b", "razorback_b", "razorback_b_glow", 1), new Look("rare_b", "razorback_rare_b", "razorback_rare_b_glow", 1));
     }
 
-    @Override public List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of("rare_*"); }
+    @Override public List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of("razor_*"); }
 
     @Override public void paint(Tex t, Look look, int frame) {
         boolean rare = look.name().startsWith("rare"), second = look.name().endsWith("b");
@@ -54,8 +46,6 @@ public final class Razorback implements Creature {
         t.fringe("cheek_l:left", coat, false, 0.78);
         head(t, look.name().contains("asleep"), second, rare);
         blades(t);
-        // On every look: the parts of a rare one are in the same model file.
-        swords(t, second);
         if (rare) scars(t, second, look.name().contains("asleep"));
         t.fill("hoof_*", p -> p.up > 0.5 ? coat.step(0) : Ramp.hex(p.face == Face.FRONT && (p.fx == 1 || p.fx == 2) ? "#17110F" : p.fy == 0 ? "#4A3F38" : "#2C2420"));
         t.fill("forearm_l,hock_l,shank_l", p -> p.side() && p.y < 4.5 + Pattern.hash(p.u, 3, 8) * 2 ? coat.at(p.tone() - 0.3) : Tex.KEEP);
@@ -90,7 +80,7 @@ public final class Razorback implements Creature {
 
     /** Horn plates, lighter towards the top, with a worn steel edge above and behind. */
     private static void blades(Tex t) {
-        t.fill("blade_*", p -> {
+        t.fill("blade_*,razor_*", p -> {
             boolean flank = p.face == Face.LEFT || p.face == Face.RIGHT, tip = p.box.name.endsWith("tip");
             if (p.up > 0.5) return Ramp.hex(p.fx == 0 ? "#DCE3E6" : "#B9C0C4");
             if (p.face == Face.BACK || flank && p.back == p.fw - 1) return Ramp.hex(p.fy == 0 ? "#DCE3E6" : "#A3ABB0");
@@ -98,22 +88,9 @@ public final class Razorback implements Creature {
         });
     }
 
-    /** Boxes 1, 2 and 3 have the texture of all nine. Notched blades, darker where they go into the hide. */
-    private static void swords(Tex t, boolean second) {
-        for (int i = 0; i < 3; i++) {
-            Ramp steel = (second ? STEEL_B : STEEL)[i], fitting = (second ? FITTINGS_B : FITTINGS)[i];
-            int grip = Ramp.hex(GRIPS[i]), kind = i;
-            String sword = "rare_" + (i + 1);
-            t.fill(sword + "_blade", p -> p.box.h - p.fy <= 3 && p.side() ? steel.step(0)
-                : steel.at(p.tone() + (Pattern.hash(p.u, p.v, 41 + kind) > 0.7 ? -0.3 : 0.1) + (p.fx == 0 ? 0.2 : 0)));
-            t.fill(sword + "_guard," + sword + "_pommel", p -> fitting.at(p.tone() + 0.15));
-            t.fill(sword + "_grip", p -> p.fy % 2 == 0 ? grip : Ramp.hex("#1E1714"));
-        }
-    }
-
     /** Bald pale lines where the hide has healed. */
     private static void scars(Tex t, boolean second, boolean asleep) {
-        // In the second skin the wounds under the swords have never closed.
+        // In the second skin the wounds round the razors have never closed.
         if (second) Rare.gashes(t, "shoulders", 3, 2, 9, Ramp.hex("#D8301E"), asleep ? 0 : Ramp.hex("#B0241A"));
         else Rare.gashes(t, "shoulders", 3, 2, 9, Ramp.hex("#8E7468"), 0);
         t.pens("s", "#A58A7C", "d", "#6E5348");

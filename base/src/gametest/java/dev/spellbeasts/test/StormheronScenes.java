@@ -4,7 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.stormheron.Stormheron;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
-import dev.spellbeasts.lightning.BoltRing;
+import dev.spellbeasts.beast.GroundMark;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -143,7 +143,7 @@ public final class StormheronScenes implements FabricClientGameTest {
     private void waitForWhite() {
         context.waitFor(client -> {
             for (Entity entity : client.level.entitiesForRendering()) {
-                if (entity instanceof BoltRing ring && ring.left(ring.tickCount) <= 5) {
+                if (entity instanceof GroundMark ring && ring.left(ring.tickCount) <= 5) {
                     return true;
                 }
             }

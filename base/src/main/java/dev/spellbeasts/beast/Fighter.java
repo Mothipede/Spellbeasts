@@ -45,6 +45,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -417,6 +418,21 @@ public abstract class Fighter extends Monster {
     /** How many ticks {@link #shownAttack} has been going. Works on both sides. */
     protected final int attackTicks() {
         return level().isClientSide() ? (int) (actionAnimation.getTimeInMillis(tickCount) / 50) : attackTick;
+    }
+
+    /** In an attack its body faces where it aims. The game lets the body of whoever stands still trail behind the head, on clients too. */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                if (shownAttack() == null) {
+                    super.clientTick();
+                } else {
+                    yBodyRot = getYRot();
+                }
+            }
+        };
     }
 
     private void tickCurrentAttack(ServerLevel level) {

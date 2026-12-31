@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.penguin;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.Direction;
@@ -266,18 +267,12 @@ public final class Penguin extends BeastEntity {
     private void tickPlunge(ServerLevel level, int tick) {
         if (tick == PLUNGE.windUp() - AIM_LOCK) {
             landing = findLanding();
+            GroundMark.place(this, PLUNGE, GroundMark.Style.FROST, landing, (float) IMPACT, AIM_LOCK + AIRTIME);
         }
         if (tick == PLUNGE.windUp()) {
             playSound(PenguinModule.LEAP, 1.5F, 1);
             isDiving = true;
             setDeltaMovement(0, LEAP_RISE + (landing.y - getY()) * RISE_PER_BLOCK, 0);
-        }
-        if (tick >= PLUNGE.windUp() - AIM_LOCK && (tick < PLUNGE.windUp() || isDiving) && tick % 2 == 0) {
-            for (int i = 0; i < 12; i++) {
-                double angle = i * Mth.TWO_PI / 12;
-                WarningParticles.send(level, ParticleTypes.SNOWFLAKE, landing.x + Math.cos(angle) * IMPACT, landing.y + 0.15,
-                        landing.z + Math.sin(angle) * IMPACT, 1, 0.05, 0, 0.05, 0);
-            }
         }
         if (!isDiving) {
             return;

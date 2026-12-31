@@ -10,7 +10,6 @@ import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -129,7 +128,6 @@ public class Leadtoad extends BeastEntity {
     /** With the chance that the game adds, it calls about every 3 seconds. */
     private static final int CALL_PAUSE = 20;
     /** The light under its plates. */
-    private static final DustParticleOptions GLOW = new DustParticleOptions(0xCDB8FF, 1);
 
     private long nextHopAt;
     private final GroundRing ring = new GroundRing(this, QUAKE);
@@ -582,9 +580,6 @@ public class Leadtoad extends BeastEntity {
         ring.show();
         shadowHeight = shownAttack() == HIGH_HOP && isWeightless()
                 ? groundHeight(level(), getX(), getY(), getZ(), 2 * HIGHEST) : Double.NaN;
-        if (!Double.isNaN(shadowHeight) && attackTicks() >= HIGH_HOP.windUp() + FOLLOWS_FOR) {
-            showLandingPlace();
-        }
         int heavyFor = shownAttack() == HEAVY ? attackTicks() : -1;
         if (heavyFor >= 0 && heavyFor < HEAVY.windUp() + HEAVY.active()) {
             rollStones();
@@ -603,6 +598,11 @@ public class Leadtoad extends BeastEntity {
         return shadowHeight;
     }
 
+    /** How near the blow of its high hop is, 0 to 1. Below 0 the shadow still follows someone. */
+    public float landingFilled(float partialTicks) {
+        return (attackTicks() + partialTicks - HIGH_HOP.windUp() - FOLLOWS_FOR) / (HIGH_HOP.active() - FOLLOWS_FOR);
+    }
+
     /** The top of the first solid block below this point, at most so many blocks down, or not a number. */
     public static double groundHeight(Level level, double x, double y, double z, int down) {
         BlockPos.MutableBlockPos pos = BlockPos.containing(x, y, z).mutable();
@@ -614,16 +614,6 @@ public class Leadtoad extends BeastEntity {
             pos.move(Direction.DOWN);
         }
         return Double.NaN;
-    }
-
-    /** A ring of light around the shadow, once that stands still. Shader packs often leave out the vanilla shadows. */
-    private void showLandingPlace() {
-        for (int i = 0; i < 10; i++) {
-            float angle = random.nextFloat() * Mth.TWO_PI;
-            double x = getX() + Mth.cos(angle) * HIGH_HOP_RADIUS;
-            double z = getZ() + Mth.sin(angle) * HIGH_HOP_RADIUS;
-            WarningParticles.add(level(), GLOW, x, groundHeight(level(), x, shadowHeight + 2, z, 4) + 0.15, z, 0, 0, 0);
-        }
     }
 
     /** Small stones from the ground roll towards it. */

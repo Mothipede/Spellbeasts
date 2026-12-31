@@ -2,7 +2,7 @@ package dev.spellbeasts.beast.stormheron;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.lightning.BoltRing;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.util.Later;
@@ -90,7 +90,7 @@ public final class Stormheron extends BeastEntity {
     private static final int ROD_PAUSE = 10 * 20;
     private static final int STRUCK_DOWN = 80;
 
-    private final List<BoltRing> rings = new ArrayList<>();
+    private final List<GroundMark> rings = new ArrayList<>();
     /** Whether the ring of the current {@link #CALL} has stopped following the target. */
     private boolean ringStands;
     /** When each rod that caught a bolt works again, in game time. */
@@ -145,7 +145,7 @@ public final class Stormheron extends BeastEntity {
     /** The first ring of the march shows long before the bolt falls, and from then on the row must not turn. */
     @Override
     protected float turnSpeed() {
-        return currentAttack() == MARCH && attackTicks() >= MARCH.windUp() - BoltRing.FILL ? 0 : super.turnSpeed();
+        return currentAttack() == MARCH && attackTicks() >= MARCH.windUp() - GroundMark.FILL ? 0 : super.turnSpeed();
     }
 
     /** The dive takes its time, and the bird comes down where its prey is by then. */
@@ -231,16 +231,16 @@ public final class Stormheron extends BeastEntity {
                 stopAttack();
                 return;
             }
-            rings.add(BoltRing.place(this, CALL, onGround(level, isSlam ? position() : target.position()), isSlam ? SLAM_RADIUS : RADIUS, CALL.windUp()));
+            rings.add(GroundMark.place(this, CALL, GroundMark.Style.BOLT, onGround(level, isSlam ? position() : target.position()), isSlam ? SLAM_RADIUS : RADIUS, CALL.windUp()));
             ringStands = false;
         }
-        BoltRing ring = rings.getFirst();
+        GroundMark ring = rings.getFirst();
         int left = CALL.windUp() - tick;
         if (left == 0) {
             land(level, ring, CALL);
         } else if (left > 0) {
             // In water it stops at once, because wading is half as fast as walking.
-            boolean stops = isSlam || left <= BoltRing.FILL || !isHelper() && target != null && target.isInWater();
+            boolean stops = isSlam || left <= GroundMark.FILL || !isHelper() && target != null && target.isInWater();
             if (stops && !ringStands) {
                 ringStands = true;
                 ring.fillFor(left);
@@ -268,7 +268,7 @@ public final class Stormheron extends BeastEntity {
                     return;
                 }
                 int life = strikesAt - tick;
-                BoltRing ring = BoltRing.place(this, THREE_STEPS, onGround(level, ahead(target, life)), RADIUS, life);
+                GroundMark ring = GroundMark.place(this, THREE_STEPS, GroundMark.Style.BOLT, onGround(level, ahead(target, life)), RADIUS, life);
                 rings.add(ring);
                 warn(level, ring);
             } else if (tick == strikesAt) {
@@ -307,8 +307,8 @@ public final class Stormheron extends BeastEntity {
     private void tickMarch(ServerLevel level, int tick) {
         for (int step = 0; step < MARCH_RINGS; step++) {
             int strikesAt = MARCH.windUp() + step * MARCH_EVERY;
-            if (tick == strikesAt - BoltRing.FILL) {
-                addRing(level, MARCH, position().add(aim().scale((step + 1) * MARCH_STEP)), BoltRing.FILL);
+            if (tick == strikesAt - GroundMark.FILL) {
+                addRing(level, MARCH, position().add(aim().scale((step + 1) * MARCH_STEP)), GroundMark.FILL);
             } else if (tick == strikesAt) {
                 nextStrike();
                 land(level, rings.get(step), MARCH);
@@ -317,7 +317,7 @@ public final class Stormheron extends BeastEntity {
     }
 
     private void addRing(ServerLevel level, Attack attack, Vec3 at, int life) {
-        BoltRing ring = BoltRing.place(this, attack, onGround(level, at), RADIUS, life);
+        GroundMark ring = GroundMark.place(this, attack, GroundMark.Style.BOLT, onGround(level, at), RADIUS, life);
         rings.add(ring);
         warn(level, ring);
     }
@@ -355,7 +355,7 @@ public final class Stormheron extends BeastEntity {
     }
 
     /** A click when a ring stands still, and sparks to the rod if one is going to catch the bolt. */
-    private void warn(ServerLevel level, BoltRing ring) {
+    private void warn(ServerLevel level, GroundMark ring) {
         ring.playSound(LightningModule.RING_SOUND, 1, 1);
         BlockPos rod = findRod(level, ring.position());
         if (rod != null) {
@@ -365,7 +365,7 @@ public final class Stormheron extends BeastEntity {
 
     // The bolt
 
-    private void land(ServerLevel level, BoltRing ring, Attack attack) {
+    private void land(ServerLevel level, GroundMark ring, Attack attack) {
         Vec3 at = ring.position();
         // The quills shoot off what they have gathered, and it comes down there.
         Lightning.arc(level, crest(), crest().add(0, 5, 0));
@@ -375,7 +375,7 @@ public final class Stormheron extends BeastEntity {
         } else {
             Lightning.strike(level, at);
             // A helper strikes in its owner's name.
-            DamageSource source = isHelper() ? strikeSource() : ring.damage();
+            DamageSource source = isHelper() ? strikeSource() : Lightning.damage(ring, this);
             float radius = ring.radius();
             AABB box = AABB.ofSize(at, radius * 2, 6, radius * 2);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, Stormheron::canCallOn)) {

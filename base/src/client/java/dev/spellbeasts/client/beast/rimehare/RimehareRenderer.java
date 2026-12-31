@@ -22,19 +22,13 @@ final class RimehareRenderer extends PlainBeastRenderer<Rimehare> {
         super(context, RimehareModule.TYPE, new Model(context.bakeLayer(RimehareClientModule.LAYER)), 0.5F);
     }
 
-    /** Gallops while it races, and trips before it lies there. */
+    /** Trips before it lies there. */
     private static final class Model extends BeastModel<BeastRenderState> {
         private static final int TUMBLE_MILLIS = (int) (RimehareAnimations.TUMBLE.lengthInSeconds() * 1000);
-        /** The active part of the race, in ticks since it began to thump. */
-        private static final int RACE_FROM = 24;
-        private static final int RACE_TO = 74;
-
-        private final KeyframeAnimation run;
         private final KeyframeAnimation tumble;
 
         private Model(ModelPart root) {
             super(root, ANIMATIONS, "head");
-            run = RimehareAnimations.RUN.bake(root);
             tumble = RimehareAnimations.TUMBLE.bake(root);
         }
 
@@ -49,8 +43,6 @@ final class RimehareRenderer extends PlainBeastRenderer<Rimehare> {
                 // Instead of lying there, which has been applied already.
                 resetPose();
                 tumble.apply(millis, 1);
-            } else if ("track".equals(state.attack) && millis >= RACE_FROM * 50 && millis < RACE_TO * 50) {
-                run.apply(millis, 1);
             }
         }
     }
