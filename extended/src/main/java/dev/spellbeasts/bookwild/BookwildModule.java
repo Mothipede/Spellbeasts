@@ -3,6 +3,7 @@ package dev.spellbeasts.bookwild;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.colosseum.ColosseumModule;
 import java.util.Locale;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -87,7 +88,8 @@ public final class BookwildModule {
                 return 1;
             }));
         }
-        return command;
+        // It has a dimension of its own, but whoever looks around will look for it here.
+        return command.then(Commands.literal("colosseum").executes(context -> ColosseumModule.visit(context.getSource())));
     }
 
     /** {@code /spellbeasts bookwild}: goes there without bookshelves, or back home if used there. */
