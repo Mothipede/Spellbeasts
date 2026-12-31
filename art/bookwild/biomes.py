@@ -263,7 +263,7 @@ grow('ink_fen', 'fen_trees', 'golden_bushes', 'golden_strands', 'red_lily_pads',
 grow('shelf_cliffs', 'cliff_trees', 'sparse_bushes', 'crimson_strands', 'red_flowers', 'tall_ferns', 'golden_grass')
 b = load(G + 'biome/ink_fen.json'); b['attributes']['minecraft:visual/fog_end_distance'] = 230.0; wj(G + 'biome/ink_fen.json', b)
 q = load(G + 'placed_feature/quill_reeds.json'); q['placement'][0] = cnt(8); wj(G + 'placed_feature/quill_reeds.json', q)
-# Brambles: black runners that arch over each other, with pale thorns and a few red berries. The poison cap: a black cap with sickly spots.
+# Brambles: black runners that arch over each other, with pale thorns and a few red berries. The poison cap: a black cap with toxic green spots that glow.
 im = new(); p = im.load(); R = random.Random(8)
 for x0, x1, top, tone in ((0, 9, 7, 1), (6, 15, 5, 2), (2, 13, 10, 3), (9, 15, 11, 1), (0, 6, 11, 2), (4, 11, 2, 2)):
     mid = (x0 + x1) / 2; last = None
@@ -276,8 +276,14 @@ for x0, x1, top, tone in ((0, 9, 7, 1), (6, 15, 5, 2), (2, 13, 10, 3), (9, 15, 1
         last = y
 for x, y in ((4, 8), (11, 6), (7, 11), (13, 12), (2, 12)): p[x, y] = CRIMSON[3]; p[x, y + 1] = CRIMSON[1]
 save(im, 'bramble')
-stamp('poison_cap', ['......kll.......', '....kklylkk.....', '...kyllllykk....', '...klllyllkk....', '..kkyllllllyk...', '..kgkkkkkkkgk...', '..g..wpqp..g....', '.....wpqp.......', '..kk..pq........', '.klyk.pq...kk...', '.kgkk.pq..kylk..', '..wq..pqp.kkgk..', '..wq.wpqp..wq...', '..wq.wpqq..wq...'], k=BLACK[1], l=BLACK[3], y=hx('#D9C44A'), g=hx('#A8963A'), w=WHITE[1], p=WHITE[2], q=WHITE[0])
-for n in ('bramble', 'poison_cap'): model(n, 'cross', cross=n); state(n, **{'': dict(model=B + n)})
+stamp('poison_cap', ['......kll.......', '....kklylkk.....', '...kyllllykk....', '...klllyllkk....', '..kkyllllllyk...', '..kgkkkkkkkgk...', '..g..wpqp..g....', '.....wpqp.......', '..kk..pq........', '.klyk.pq...kk...', '.kgkk.pq..kylk..', '..wq..pqp.kkgk..', '..wq.wpqp..wq...', '..wq.wpqq..wq...'], k=BLACK[1], l=BLACK[3], y=hx('#8CFF4A'), g=hx('#4FC22E'), w=WHITE[1], p=WHITE[2], q=WHITE[0])
+for n in ('bramble', 'poison_cap'): state(n, **{'': dict(model=B + n)})
+model('bramble', 'cross', cross='bramble'); model('poison_cap', 'cross_emissive', cross='poison_cap', cross_emissive='poison_cap_glow')
+glow = Image.open(A + 'textures/block/poison_cap.png').convert('RGBA'); q = glow.load()
+for y in range(16):
+    for x in range(16):
+        if q[x, y][1] < q[x, y][0] + 60: q[x, y] = (0, 0, 0, 0)
+save(glow, 'poison_cap_glow')
 patch('brambles', [(st('bramble'), 1)], cnt(1), 12, 4); patch('few_brambles', [(st('bramble'), 1)], rare(3), 10, 4); patch('poison_caps', [(st('poison_cap'), 1)], rare(2), 10, 4)
 patch('plains_grass', [(st('page_grass'), 3), (st('tall_golden_grass', half='lower'), 2)], cnt(7), 32, 7)
 placed('plains_trees', 'golden_tree_flat', rare(4)); placed('plains_bushes', 'golden_bush', rare(3))
@@ -285,7 +291,7 @@ placed('plains_trees', 'golden_tree_flat', rare(4)); placed('plains_bushes', 'go
 biome('golden_plains', '#a98d68', '#dcb880', [], ['way_out'], 'paper_forest')
 dim = load(D + 'dimension/bookwild.json'); bs = dim['generator']['biome_source']['biomes']; i = next(i for i, b in enumerate(bs) if b['parameters']['humidity'] == [-.2, 2])
 q = json.loads(json.dumps(bs[i])); q['biome'] = S_ + 'golden_plains'; q['parameters']['temperature'] = [-2, 0.0]; bs[i]['parameters']['temperature'] = [0.0, 2]; bs.insert(i, q); wj(D + 'dimension/bookwild.json', dim)
-grow('paper_forest', 'forest_trees', 'fallen_black_trees', 'crimson_bushes', 'crimson_strands', 'red_flowers', 'tall_ferns', 'forest_ferns', 'inkcaps', 'brambles', 'golden_grass')
+grow('paper_forest', 'forest_trees', 'fallen_black_trees', 'crimson_bushes', 'crimson_strands', 'red_flowers', 'tall_ferns', 'forest_ferns', 'inkcaps', 'poison_caps', 'brambles', 'golden_grass')
 grow('blank_page', 'white_grove_trees', 'fallen_white_trees', 'white_bushes', 'white_strands', 'white_lilies', 'tall_ferns', 'poison_caps', 'few_brambles', 'crimson_grass')
 grow('black_spires', 'spire_trees', 'dead_trees', 'sparse_bushes', 'crimson_strands', 'ember_blooms', 'brambles', 'crimson_grass')
 grow('ink_fen', 'fen_trees', 'golden_bushes', 'golden_strands', 'red_lily_pads', 'quill_reeds', 'golden_bells', 'inkcaps_dense', 'poison_caps', 'golden_grass')

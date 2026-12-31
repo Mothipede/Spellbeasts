@@ -111,7 +111,7 @@ public final class BookwildBlocks {
     // Glows between the spires, and burns whoever touches it.
     public static final Block EMBER_BLOOM = ModBlocks.register("ember_bloom", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FIRE, p), plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block BRAMBLE = ModBlocks.register("bramble", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.THORNS, p), plant().sound(BlockSoundSets.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block POISON_CAP = ModBlocks.register("poison_cap", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.POISON, p), plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block POISON_CAP = ModBlocks.register("poison_cap", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.POISON, p), plant().lightLevel(state -> 5).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block RED_LILY_PAD = ModBlocks.register("red_lily_pad", RedLilyPadBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).instabreak().sound(BlockSoundSets.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED));
     public static final Block CRIMSON_STRANDS = ModBlocks.register("crimson_strands", StrandsBlock::new, plant());
