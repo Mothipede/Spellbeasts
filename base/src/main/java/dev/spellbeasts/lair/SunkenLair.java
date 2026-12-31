@@ -61,6 +61,11 @@ final class SunkenLair extends LairDesign {
     }
 
     @Override
+    protected boolean hasRoomForABoss() {
+        return false;
+    }
+
+    @Override
     protected boolean isPickedFirst() {
         return true;
     }

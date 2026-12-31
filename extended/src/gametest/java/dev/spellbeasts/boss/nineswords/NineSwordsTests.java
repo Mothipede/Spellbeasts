@@ -2,6 +2,7 @@ package dev.spellbeasts.boss.nineswords;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.nineblades.OldBlade;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.ArenaThing;

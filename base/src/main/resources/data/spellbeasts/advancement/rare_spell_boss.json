@@ -1,0 +1,63 @@
+{
+  "parent": "spellbeasts:spell_boss",
+  "criteria": {
+    "stormheron": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:stormheron",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nine_blades": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:nine_blades",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stormheron",
+      "nine_blades"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancements.spellbeasts.rare_spell_boss.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.rare_spell_boss.description"
+    },
+    "icon": {
+      "id": "spellbeasts:trophy",
+      "components": {
+        "spellbeasts:trophy": {
+          "beast": "spellbeasts:nine_blades",
+          "rare": true
+        },
+        "minecraft:item_model": "spellbeasts:trophy_rare"
+      }
+    },
+    "frame": "challenge",
+    "hidden": true
+  }
+}

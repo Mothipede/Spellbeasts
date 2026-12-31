@@ -5,6 +5,7 @@ import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.util.ModEntities;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +31,8 @@ import org.jspecify.annotations.Nullable;
  * @param color        its colour in text, trails and spawn egg, as {@code 0xRRGGBB}
  * @param attacks      all its attacks; the order must not depend on anything, because it is sent to clients by number
  * @param group        the kind of land its lairs are in, or null if it has none
+ * @param alsoIn       another kind of land whose lairs it lives in too, or null
+ * @param bossOf       for a spell boss, the kinds of land in whose lairs it turns up now and then; empty for all others
  * @param gives        the enchantments a win over it can raise
  * @param givesInNether the same for its lairs in the Nether, if it has any there besides those of its group
  * @param prize        what a win over an ordinary one is worth
@@ -39,12 +42,23 @@ import org.jspecify.annotations.Nullable;
  */
 public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, FighterSounds sounds, int color,
                                                List<Attack> attacks, @Nullable BeastGroup group,
+                                               @Nullable BeastGroup alsoIn, Set<BeastGroup> bossOf,
                                                List<ResourceKey<Enchantment>> gives, List<ResourceKey<Enchantment>> givesInNether,
                                                Prize prize, List<Attack> rareAttacks, float scale, float rareScale, Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
         return TagKey.create(Registries.BIOME, id.withPrefix("spawns/"));
+    }
+
+    /** Whether it is one of those far rarer than any rare beast: see {@link SpellBoss}. */
+    public boolean isBoss() {
+        return !bossOf.isEmpty();
+    }
+
+    /** Whether it can be met in lairs at all. */
+    public boolean hasLairs() {
+        return group != null || isBoss();
     }
 
     /** Colours the grey parts of its egg and of whatever else is made of it. */
@@ -85,6 +99,8 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private int color = 0xFFFFFF;
         private List<Attack> attacks = List.of();
         private @Nullable BeastGroup group;
+        private @Nullable BeastGroup alsoIn;
+        private Set<BeastGroup> bossOf = Set.of();
         private List<ResourceKey<Enchantment>> gives = List.of();
         private List<ResourceKey<Enchantment>> givesInNether = List.of();
         private Prize prize = Prize.ORDINARY;
@@ -152,6 +168,20 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
+        /** Makes it a spell boss of these kinds of land, with the enchantments of which a win raises one. To give it others, change this line. */
+        public Builder<T> bossOf(Set<BeastGroup> groups, List<ResourceKey<Enchantment>> enchantments) {
+            this.bossOf = groups;
+            this.gives = enchantments;
+            this.prize = Prize.BOSS;
+            return this;
+        }
+
+        /** For one that is just as much at home in the lairs of another group. */
+        public Builder<T> alsoIn(BeastGroup group) {
+            this.alsoIn = group;
+            return this;
+        }
+
         /** For a beast of another group that lives in the Nether too. */
         @SafeVarargs
         public final Builder<T> givesInNether(ResourceKey<Enchantment>... enchantments) {
@@ -192,7 +222,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             EntityType<T> entity = ModEntities.register(id, entityBuilder);
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
-            BeastType<T> type = new BeastType<>(id, entity, sounds, color, attacks, group, gives, givesInNether, prize, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
+            BeastType<T> type = new BeastType<>(id, entity, sounds, color, attacks, group, alsoIn, bossOf, gives, givesInNether, prize, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;
         }

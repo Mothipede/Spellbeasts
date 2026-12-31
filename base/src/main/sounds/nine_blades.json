@@ -1,0 +1,21 @@
+{
+  "beast.nine_blades.bellow": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.bellow", "sounds": ["spellbeasts:nine_swords/bellow1", "spellbeasts:nine_swords/bellow2"]},
+  "boss.nine_swords.grunt": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.grunt", "sounds": ["spellbeasts:nine_swords/grunt1", "spellbeasts:nine_swords/grunt2", "spellbeasts:nine_swords/grunt3", "spellbeasts:nine_swords/grunt4"]},
+  "boss.nine_swords.hurt": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.hurt", "sounds": ["spellbeasts:nine_swords/hurt1", "spellbeasts:nine_swords/hurt2", "spellbeasts:nine_swords/hurt3"]},
+  "boss.nine_swords.death": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.death", "sounds": ["spellbeasts:nine_swords/death"]},
+  "boss.nine_swords.bellow": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.bellow", "sounds": ["spellbeasts:nine_swords/bellow1", "spellbeasts:nine_swords/bellow2"]},
+  "boss.nine_swords.snort": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.snort", "sounds": ["spellbeasts:nine_swords/snort1", "spellbeasts:nine_swords/snort2", "spellbeasts:nine_swords/snort3"]},
+  "boss.nine_swords.roar": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.roar", "sounds": ["spellbeasts:nine_swords/roar1", "spellbeasts:nine_swords/roar2"]},
+  "boss.nine_swords.swing": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.swing", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "boss.nine_swords.scrape": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.scrape", "sounds": [{"name": "minecraft:item.shovel.flatten", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "boss.nine_swords.hooves": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.hooves", "sounds": [{"name": "minecraft:entity.horse.gallop", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "boss.nine_swords.brake": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.brake", "sounds": [{"name": "minecraft:block.rooted_dirt.break", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "boss.nine_swords.thud": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.thud", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.7, "volume": 0.8}]},
+  "boss.nine_swords.dig": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.dig", "sounds": [{"name": "minecraft:block.rooted_dirt.break", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "boss.nine_swords.rain": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.rain", "sounds": [{"name": "minecraft:block.rooted_dirt.fall", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "boss.nine_swords.clink": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.clink", "sounds": [{"name": "minecraft:block.chain.hit", "type": "event", "pitch": 1.4, "volume": 1}]},
+  "boss.nine_swords.pull": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.pull", "sounds": [{"name": "minecraft:item.trident.return", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "boss.nine_swords.stuck": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.stuck", "sounds": [{"name": "minecraft:item.trident.hit_ground", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "boss.nine_swords.blades_fly": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.blades_fly", "sounds": [{"name": "minecraft:item.trident.throw", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "boss.nine_swords.clang": {"subtitle": "subtitles.spellbeasts.boss.nine_swords.clang", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.6, "volume": 0.4}]}
+}

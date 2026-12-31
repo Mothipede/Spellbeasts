@@ -5,9 +5,13 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.places.PlaceTests;
 import dev.spellbeasts.map.MapsModule;
 import dev.spellbeasts.test.Fixtures;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.util.RandomSource;
+import dev.spellbeasts.rune.Prize;
 import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -318,6 +322,43 @@ public final class LairTests {
             }
         }
         helper.assertTrue(rare.isEmpty(), "Too few of 100 chunks have a place for them: " + rare);
+        helper.succeed();
+    }
+
+    /** Each spell boss in the lairs of its own lands, and never one under water, where only the squid can fight. */
+    @GameTest
+    public void spellBossesHaveTheirOwnLands(GameTestHelper helper) {
+        Map<BeastGroup, String> bosses = Map.of(BeastGroup.WATER, "stormheron", BeastGroup.SWAMP, "stormheron", BeastGroup.MOUNTAIN, "stormheron",
+                BeastGroup.PLAINS, "nine_blades", BeastGroup.SNOW, "nine_blades");
+        var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
+        for (LairDesign design : Lairs.all()) {
+            BeastType<?> boss = design.group().bossIn(biomes.getOrThrow(Biomes.THE_VOID));
+            helper.assertValueEqual(boss == null ? "none" : boss.id().getPath(), bosses.getOrDefault(design.group(), "none"), "boss of " + design.group());
+            helper.assertTrue(design.beasts().stream().noneMatch(BeastType::isBoss), "A boss counts as an ordinary beast of " + design.id());
+        }
+        helper.assertValueEqual(BeastGroup.MOUNTAIN.bossIn(biomes.getOrThrow(Biomes.MEADOW)).id().getPath(), "nine_blades", "boss of the meadows");
+        helper.assertTrue(BeastTypes.all().stream().filter(BeastType::isBoss).allMatch(type -> type.prize().equals(Prize.BOSS)), "What a win is worth");
+        helper.succeed();
+    }
+
+    /** About 27 lairs from one to the next, and never more than 40. */
+    @GameTest
+    public void spellBossesComeSoonerOrLater(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(1);
+        BossLuck luck = new BossLuck(0);
+        int lairs = 0;
+        int longest = 0;
+        for (int boss = 0; boss < 2000; boss++) {
+            int since = 1;
+            while (!luck.isNow(random)) {
+                luck.beaten(false);
+                since++;
+            }
+            luck.beaten(true);
+            longest = Math.max(longest, since);
+            lairs += since;
+        }
+        helper.assertTrue(lairs / 2000 >= 25 && lairs / 2000 <= 29 && longest == 40, lairs / 2000 + " on average, " + longest + " at most");
         helper.succeed();
     }
 

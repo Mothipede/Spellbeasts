@@ -1,6 +1,9 @@
 package dev.spellbeasts.boss.nineswords;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.nineblades.BladeCarrier;
+import dev.spellbeasts.beast.nineblades.NineBladesModule;
+import dev.spellbeasts.beast.nineblades.OldBlade;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.FloorLine;
 import dev.spellbeasts.boss.FloorRing;
@@ -28,7 +31,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** An old aurochs with nine blades in its hide. Now and then one works loose: whoever pulls it out has it open. */
-public final class NineSwords extends Boss {
+public final class NineSwords extends Boss implements BladeCarrier {
     // The three hooks with its horns always follow each other.
     static final Attack HORN_LEFT = new Attack("horn_left", 16, 4, 4, 3, 7);
     static final Attack HORN_RIGHT = new Attack("horn_right", 12, 4, 6, 3, 7);
@@ -43,8 +46,7 @@ public final class NineSwords extends Boss {
     static final Attack CLOD_RAIN = new Attack("clod_rain", 22, 42, 14, 0, 7);
     static final Attack OLD_IRON = new Attack("old_iron", 30, 34, 16, 0, 8);
 
-    // The blades: 0 to 3 in the left flank, 4 to 7 in the right one, and the last in the neck.
-    public static final int BLADES = 9;
+    // Where the blades of each flank begin, and the one in the neck.
     static final int LEFT = 0;
     static final int RIGHT = 4;
     private static final int IN_A_FLANK = 4;
@@ -119,12 +121,12 @@ public final class NineSwords extends Boss {
 
     // The blades
 
-    /** Whether this one can be pulled right now. Works on both sides. */
+    @Override
     public boolean isLoose(int blade) {
         return entityData.get(DATA_LOOSE) == blade;
     }
 
-    /** Whether this one is no longer in its hide. Works on both sides. */
+    @Override
     public boolean isPulled(int blade) {
         return (entityData.get(DATA_PULLED) >> blade & 1) == 1;
     }
@@ -158,7 +160,7 @@ public final class NineSwords extends Boss {
             return;
         }
         if (looseFor % CLINK_EVERY == 0) {
-            playSound(NineSwordsModule.CLINK, 1.5F, 1);
+            playSound(NineBladesModule.CLINK, 1.5F, 1);
         }
         if (--looseFor == 0 || isOpen() || currentAttack() == PHASE_CHANGE) {
             looseFor = 0;
@@ -189,8 +191,8 @@ public final class NineSwords extends Boss {
         entityData.set(DATA_PULLED, entityData.get(DATA_PULLED) | 1 << blade);
         entityData.set(DATA_LOOSE, NONE);
         looseFor = 0;
-        playSound(NineSwordsModule.PULL, 2, 1);
-        blades.add(OldBlade.fling(this, position().add(0, 1.6, 0), landing(puller)));
+        playSound(NineBladesModule.PULL, 2, 1);
+        blades.add(OldBlade.fling(this, OLD_IRON, position().add(0, 1.6, 0), landing(puller)));
     }
 
     /** Where a blade comes down: behind whoever pulled it, or further round where there is no room for it. */
@@ -325,7 +327,7 @@ public final class NineSwords extends Boss {
             tickHorns(attack, tick);
         } else if (tick == attack.windUp() / 2) {
             // The peak of the change from one phase to the next.
-            playSound(NineSwordsModule.BELLOW, 3, 1);
+            playSound(NineBladesModule.BELLOW, 3, 1);
         }
     }
 
@@ -338,9 +340,9 @@ public final class NineSwords extends Boss {
 
     private void tickHorns(Attack hook, int tick) {
         if (tick == 0) {
-            playSound(hook == HORN_HIGH ? NineSwordsModule.SNORT : NineSwordsModule.GRUNT, 1.5F, 1);
+            playSound(hook == HORN_HIGH ? NineBladesModule.SNORT : NineBladesModule.GRUNT, 1.5F, 1);
         } else if (tick == hook.windUp()) {
-            playSound(NineSwordsModule.SWING, 1.5F, hook == HORN_HIGH ? 0.8F : 1);
+            playSound(NineBladesModule.SWING, 1.5F, hook == HORN_HIGH ? 0.8F : 1);
         }
         int end = hook.windUp() + hook.active();
         if (hook.isActive(tick)) {
@@ -366,16 +368,16 @@ public final class NineSwords extends Boss {
         if (left > 0) {
             // The hoof touches the ground at these moments, see the animations.
             if (left == 20 || left == 12) {
-                playSound(NineSwordsModule.SCRAPE, 1.5F, 1);
+                playSound(NineBladesModule.SCRAPE, 1.5F, 1);
                 kickUpDust(level, 10);
             } else if (left == 8) {
-                playSound(NineSwordsModule.ROAR, 2, 1);
+                playSound(NineBladesModule.ROAR, 2, 1);
             }
         } else if (gallop.isActive(tick)) {
             run(level, gallop);
         } else {
             if (tick == gallop.windUp() + gallop.active()) {
-                playSound(NineSwordsModule.BRAKE, 2, 1);
+                playSound(NineBladesModule.BRAKE, 2, 1);
                 kickUpDust(level, 40);
                 if (gallop == GALLOP_BACK) {
                     loosen(RIGHT);
@@ -404,7 +406,7 @@ public final class NineSwords extends Boss {
         }
         dash(SPEED);
         if (tickCount % 3 == 0) {
-            playSound(NineSwordsModule.HOOVES, 1.5F, 1);
+            playSound(NineBladesModule.HOOVES, 1.5F, 1);
             kickUpDust(level, 5);
         }
     }
@@ -412,9 +414,9 @@ public final class NineSwords extends Boss {
     /** Rolls onto one side, and over whoever stands there. */
     private void tickWallow(ServerLevel level, Attack wallow, int tick) {
         if (tick == 0) {
-            playSound(NineSwordsModule.GRUNT, 1.5F, 0.8F);
+            playSound(NineBladesModule.GRUNT, 1.5F, 0.8F);
         } else if (tick == wallow.windUp()) {
-            playSound(NineSwordsModule.THUD, 2, 1);
+            playSound(NineBladesModule.THUD, 2, 1);
             kickUpDust(level, 30);
         }
         if (wallow.isActive(tick)) {
@@ -442,7 +444,7 @@ public final class NineSwords extends Boss {
             gallopsNext = isNewPhase;
             isNewPhase = false;
             nextRain = tickCount + RAIN_PAUSE;
-            playSound(NineSwordsModule.DIG, 2, 1);
+            playSound(NineBladesModule.DIG, 2, 1);
         } else if (tick == RINGS_SHOW) {
             // Cleared here and not at the end, which never comes if something stops the attack.
             rings.clear();
@@ -453,7 +455,7 @@ public final class NineSwords extends Boss {
         for (int i = 0; i < rings.size(); i++) {
             int since = tick - CLOD_RAIN.windUp() - i * RING_EVERY;
             if (since == 0) {
-                playSound(NineSwordsModule.RAIN, 2, 1);
+                playSound(NineBladesModule.RAIN, 2, 1);
                 fall(level, rings.get(i));
             } else if (since == CLODS_STAY) {
                 rings.get(i).discard();
@@ -480,14 +482,14 @@ public final class NineSwords extends Boss {
         if (tick == 0) {
             isNewPhase = false;
             nextIron = tickCount + IRON_PAUSE;
-            playSound(NineSwordsModule.BELLOW, 3, 1.2F);
+            playSound(NineBladesModule.BELLOW, 3, 1.2F);
             lines.clear();
             for (OldBlade blade : blades) {
                 blade.shake();
                 lines.add(FloorLine.draw(this, MarkLook.IRON, blade.home(), floor(), OLD_IRON.windUp()));
             }
         } else if (tick == OLD_IRON.windUp()) {
-            playSound(NineSwordsModule.BLADES_FLY, 2, 1);
+            playSound(NineBladesModule.BLADES_FLY, 2, 1);
         } else if (tick == OLD_IRON.windUp() + OLD_IRON.active()) {
             loosenBlade(NECK);
         }
@@ -504,7 +506,7 @@ public final class NineSwords extends Boss {
             blades.get(i).flyAt(place, line.getYRot());
             strikeAround(place, BLADE_WIDTH, OLD_IRON);
             if (flown >= line.length()) {
-                blades.get(i).playSound(NineSwordsModule.CLANG, 1, 1);
+                blades.get(i).playSound(NineBladesModule.CLANG, 1, 1);
                 blades.get(i).goHome();
                 line.discard();
             }

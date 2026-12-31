@@ -7,7 +7,6 @@ import dev.spellbeasts.client.beast.gluttonhound.GluttonHoundClientModule;
 import dev.spellbeasts.client.beast.gonecat.GoneCatClientModule;
 import dev.spellbeasts.client.beast.mockmonkey.ThrowingClient;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
-import dev.spellbeasts.client.boss.BossClientModule;
 import dev.spellbeasts.client.boss.fatherfathom.FatherFathomClientModule;
 import dev.spellbeasts.client.boss.grandmothershell.GrandmotherShellClientModule;
 import dev.spellbeasts.client.boss.hundredhide.HundredhideClientModule;
@@ -33,7 +32,6 @@ public final class ExtendedClient implements ClientModInitializer {
         ThrowingClient.register();
         JournalClientModule.register();
         HammersClientModule.register();
-        BossClientModule.register();
         OldCinderClientModule.register();
         LongThunderClientModule.register();
         GrandmotherShellClientModule.register();

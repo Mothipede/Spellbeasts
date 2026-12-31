@@ -159,7 +159,7 @@ public abstract class BeastEntity extends Fighter {
     }
 
     public final Prize prize() {
-        return countsAsRare() ? Prize.RARE : beastType().prize();
+        return countsAsRare() && !beastType().isBoss() ? Prize.RARE : beastType().prize();
     }
 
     /** The last of a pack stands for all of it: killing the rare one first must not cost the winner anything. */

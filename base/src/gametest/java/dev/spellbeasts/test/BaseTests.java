@@ -48,8 +48,8 @@ public final class BaseTests {
     /** Every beast has something to give and a home, though another mod may bring its beasts in its own way. */
     @GameTest
     public void everyBeastGivesSomething(GameTestHelper helper) {
-        BeastTypes.all().stream().filter(type -> type.group() != null || Fixtures.isAlone())
-                .forEach(type -> helper.assertTrue(type.group() != null && !type.gives().isEmpty(), type.id() + " gives nothing"));
+        BeastTypes.all().stream().filter(type -> type.hasLairs() || Fixtures.isAlone())
+                .forEach(type -> helper.assertTrue(type.hasLairs() && !type.gives().isEmpty(), type.id() + " gives nothing"));
         helper.succeed();
     }
 }

@@ -33,38 +33,6 @@
         ]
       }
     },
-    "stormheron": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:stormheron",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
-    },
-    "stormheron_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:stormheron",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
-    },
     "squid": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -870,10 +838,6 @@
     [
       "riptail",
       "riptail_rare"
-    ],
-    [
-      "stormheron",
-      "stormheron_rare"
     ],
     [
       "squid",

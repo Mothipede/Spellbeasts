@@ -1,6 +1,7 @@
 package dev.spellbeasts.lair;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.test.Sheet;
 import java.util.List;
@@ -221,5 +222,31 @@ public final class LairPictures implements FabricClientGameTest {
         world.getConnection().waitForChunksRender(true, 20 * 60);
         context.waitTicks(10);
         sheet.shoot(label);
+    }
+
+    // For fights in a lair
+
+    private static StructureStart lair;
+
+    /** Finds a lair of this land: the middle of the floor of its room, and a place under the roof at one end from where one sees all of it. */
+    public static Vec3[] room(MinecraftServer server, BeastGroup group) {
+        lair = find(server, group, "", BlockPos.ZERO);
+        LairPiece room = homeOf(lair);
+        Arena arena = room.arena();
+        level(server, group).getChunk(room.inWorld(room.home()));
+        return new Vec3[] {Vec3.atBottomCenterOf(room.inWorld(new BlockPos(arena.x(), arena.floor(), arena.z()))),
+                Vec3.atBottomCenterOf(room.inWorld(new BlockPos(arena.x(), arena.floor() + arena.wall(), arena.z() - (int) (0.8 * arena.in()))))};
+    }
+
+    /** Makes this the beast of that lair. */
+    public static void settle(ServerLevel level, BeastEntity beast) {
+        LairPiece room = homeOf(lair);
+        LairStates states = LairStates.of(level);
+        beast.liveInDen(room.inWorld(room.home()), room.homeRadius());
+        states.moveIn(states.getOrCreate(((LairStructure) lair.getStructure()).group(), lair.getChunkPos()), beast.getUUID(), beast.beastType().id(), false);
+    }
+
+    private static LairPiece homeOf(StructureStart start) {
+        return start.getPieces().stream().map(LairPiece.class::cast).filter(piece -> piece.home() != null).findFirst().orElseThrow();
     }
 }

@@ -140,13 +140,15 @@ public final class LairKeeper {
         boolean rare = state.isRare();
         if (type == null) {
             // Some of the Nether only live in the soul sand valley.
+            LairDesign design = Lairs.designOf(lair.group(), room);
             List<BeastType<?>> local = lair.group().beastsIn(level.getBiome(home));
-            List<BeastType<?>> beasts = Lairs.designOf(lair.group(), room).beasts().stream()
+            List<BeastType<?>> beasts = design.beasts().stream()
                     .filter(local::contains).toList();
             if (beasts.isEmpty()) {
                 return;
             }
-            type = beasts.get(random.nextInt(beasts.size()));
+            BeastType<?> boss = design.hasRoomForABoss() ? lair.group().bossIn(level.getBiome(home)) : null;
+            type = boss != null && BossLuck.of(level).isNow(random) ? boss : beasts.get(random.nextInt(beasts.size()));
             int oneIn = SpellbeastsConfig.get().rareLairOneIn;
             rare = oneIn > 0 && random.nextInt(oneIn) == 0;
         }
@@ -181,6 +183,7 @@ public final class LairKeeper {
             states.moveIn(state, mate.getUUID(), state.kind(), state.isRare());
         } else if (beaten) {
             states.beaten(state);
+            BossLuck.of(level).beaten(beast.beastType().isBoss());
         } else if (beast.isDeadOrDying()) {
             state.restUntil(level.getGameTime() + REST);
             level.players().stream().filter(player -> player.distanceTo(beast) < STRAY)

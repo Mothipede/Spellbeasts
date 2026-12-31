@@ -1,0 +1,29 @@
+# One of the blades that hunters have left in Nine Swords: a rusty sword with a bent guard. Point down, as it sticks in the ground.
+model old_blade
+class OldBlade dev.spellbeasts.client.beast.nineblades
+texture 32 32
+
+part whole 0 9 0
+  part sword 0 9 0
+    box blade -1.5 -4 -0.5 3 17 1
+    part guard 0 14 0 0 0 5
+      box guard -4 13 -1 8 2 2
+    box grip -0.5 15 -0.5 1 5 1
+    box pommel -1 20 -1 2 2 2
+
+# In the ground, a little askew.
+anim idle 20 loop
+  sword rot 0:9,0,7
+
+# Called: it shivers in the earth.
+anim shake 4 loop
+  sword wave rot 4,0,6 bias=9,0,7
+
+# Over and over, on its way back to the ground.
+anim spin 7 loop
+  whole rot 0:0,0,0/l 7:360,0,0/l
+
+# Point first.
+anim fly 10 loop
+  whole rot 0:90,0,0/l 10:90,0,0/l
+  sword rot 0:0,0,0/l 10:0,360,0/l

@@ -31,7 +31,7 @@ public final class PenguinModule {
             .color(0xF6B73C)
             .attacks(Penguin.SLIDE, Penguin.PLUNGE, Penguin.JABS, Penguin.SLAP, Penguin.REBOUND, Penguin.RIFT, Penguin.BRAY)
             .rareAttacks(Penguin.REBOUND, Penguin.RIFT, Penguin.BRAY).rareScale(1.2F)
-            .gives(BeastGroup.SNOW, Enchantments.FROST_WALKER, Enchantments.KNOCKBACK)
+            .gives(BeastGroup.SNOW, Enchantments.FROST_WALKER, Enchantments.KNOCKBACK, Enchantments.LURE).alsoIn(BeastGroup.WATER)
             .register();
 
     private static SoundEvent sound(String name) {

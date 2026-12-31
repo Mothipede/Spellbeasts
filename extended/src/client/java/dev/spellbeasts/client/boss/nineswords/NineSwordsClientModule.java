@@ -2,16 +2,12 @@ package dev.spellbeasts.client.boss.nineswords;
 
 import dev.spellbeasts.boss.nineswords.NineSwordsModule;
 import dev.spellbeasts.client.Shown;
-import net.minecraft.client.model.geom.ModelLayerLocation;
+import dev.spellbeasts.client.beast.nineblades.NineBladesRenderer;
 
-/** Shows Nine Swords and the blades that have come out of it. */
+/** Shows Nine Swords, which looks like the one of the base mod. */
 public final class NineSwordsClientModule {
-    static final ModelLayerLocation LAYER = Shown.layer("nine_swords", NineSwordsShape::createLayer);
-    static final ModelLayerLocation BLADE_LAYER = Shown.layer("old_blade", OldBladeShape::createLayer);
-
     public static void register() {
-        Shown.entity(NineSwordsModule.TYPE.entity(), NineSwordsRenderer::new);
-        Shown.entity(NineSwordsModule.BLADE, OldBladeRenderer::new);
+        Shown.entity(NineSwordsModule.TYPE.entity(), context -> new NineBladesRenderer<>(context, NineSwordsModule.TYPE.attacks()));
     }
 
     private NineSwordsClientModule() {

@@ -47,7 +47,7 @@ public final class BaseBinderTests {
     /** The data of an advancement is read when a world starts, and a mistake in it leaves the advancement out. */
     @GameTest
     public void everyAdvancementIsThere(GameTestHelper helper) {
-        for (String name : List.of("root", "camp", "book", "all_books", "hold", "keymaster", "rune", "map", "beast", "rare_beast", "all_beasts")) {
+        for (String name : List.of("root", "camp", "book", "all_books", "hold", "keymaster", "rune", "map", "beast", "rare_beast", "spell_boss", "rare_spell_boss", "all_beasts")) {
             AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(Spellbeasts.id(name));
             helper.assertTrue(advancement != null, name + " is missing");
             helper.assertTrue(Language.getInstance().has("advancements.spellbeasts." + name + ".title"), name + " has no title");
