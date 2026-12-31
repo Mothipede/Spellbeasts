@@ -61,7 +61,7 @@ final class ArenaPiece extends FortressPiece {
         }
     }
 
-    /** What the land is made of under its turf. Trees and bookcases at the edge of the pit stay as they are. */
+    /** What the land is made of under its turf. Trees at the edge of the pit stay as they are. */
     static boolean isPaleGround(BlockState state) {
         return state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_SOIL);
     }

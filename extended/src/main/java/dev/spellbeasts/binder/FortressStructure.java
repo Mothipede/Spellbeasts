@@ -37,7 +37,7 @@ public final class FortressStructure extends Structure {
     private static final int TRIES = 12;
     /** How much the ground may rise or fall in front of the door, so that one can simply walk in. */
     private static final int MAX_STEP = 1;
-    /** The hut may stand this much higher than the land around it. So it is never on top of a bookcase. */
+    /** The hut may stand this much higher than the land around it. So it is never on top of a spire. */
     private static final int MAX_CLIMB = 4;
     private static final int LAND_AROUND = 20;
     /** Blocks of ground left above the highest ceiling. */

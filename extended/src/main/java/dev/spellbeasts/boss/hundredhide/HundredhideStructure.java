@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 /**
- * Puts Hundredhide's arena onto the Blank Page. Where and how often is data, in {@code worldgen/structure/hundredhide_arena.json}.
+ * Puts Hundredhide's arena onto the Golden Plains. Where and how often is data, in {@code worldgen/structure/hundredhide_arena.json}.
  * The Page is flat, so it only has to keep away from the edges, where the land begins to rise.
  */
 final class HundredhideStructure extends Structure {
