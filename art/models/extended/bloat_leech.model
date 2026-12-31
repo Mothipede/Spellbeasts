@@ -1,0 +1,106 @@
+# Bloat Leech: a leech as long as a dog, flat and ringed, with the round sucker mouth of a real one. Fed so full that its middle shines.
+model bloat_leech
+class BloatLeech dev.spellbeasts.client.beast.bloatleech
+texture 64 64
+
+part whole 0 0 0
+  part mid 0 2.5 2
+    box mid -4 0 -2 8 5 8
+    box mid_top -3 4.8 -1 6 1 6
+    part back_1 0 2.2 5.6 0 24 0
+      box back_1 -3.5 0.05 5.4 7 4 6
+      part back_2 0 1.8 11 0 30 0
+        box back_2 -3 0.1 10.8 6 3 5
+        part back_3 0 1.4 15.4 0 26 0
+          box back_3 -2 0.05 15.2 4 2 5
+          box sucker -2.5 -0.02 19.6 5 1 4
+    part front_1 0 2.5 -1.6 -30 0 0
+      box front_1 -3.5 0.4 -6.6 7 4 6
+      part front_2 0 2.5 -6 -36 10 0
+        box front_2 -3 0.6 -11 6 4 6 grow=-0.1
+        part front_3 0 2.5 -10.4 30 10 0
+          box front_3 -2.5 0.8 -14.6 5 4 5 grow=-0.05
+          part head 0 2.6 -14 34 0 0
+            box lip_top -2.5 5 -16.4 5 1 2
+            box lip_low -2.5 -1 -16.4 5 1 2
+            box lip_l 2.45 0 -16.4 1 5 2
+            box lip_r -3.45 0 -16.4 1 5 2 like=lip_l
+            box gullet -2.5 0 -15.9 5 5 2
+            box teeth -2.5 0 -16.1 5 5 0
+
+# Its front end is never still: it smells for somebody.
+anim idle 60 loop
+  mid wave scale 0.03,0.03,0.02
+  front_1 wave rot 3,8,0
+  front_2 wave rot 5,12,0 phase=0.85
+  front_3 wave rot 4,10,0 phase=0.7
+  back_2 wave rot 0,5,0 phase=0.4
+  back_3 wave rot 0,8,0 phase=0.25
+
+# Like an inchworm: the middle rises, and the rest is pulled after it.
+anim walk 24 loop
+  mid wave pos 0,1.4,0 bias=0,1,0
+  mid wave scale 0.05,0.06,-0.1 phase=0.5
+  front_1 wave rot 14,0,0 phase=0.6
+  front_2 wave rot -12,4,0 phase=0.5
+  front_3 wave rot 6,4,0 phase=0.3
+  back_1 wave rot 10,-6,0 phase=0.1 bias=-8,-10,0
+  back_2 wave rot -8,8,0 phase=0.95 bias=4,-14,0
+  back_3 wave rot 0,10,0 phase=0.8 bias=4,-10,0
+
+# On its back like a full stomach, both ends curling.
+anim open 40 loop
+  whole pos 0:0,6.6,0
+  whole wave rot 0,0,6 bias=0,0,180 times=2
+  mid wave scale 0.05,0.06,0.02 times=2
+  front_1 wave rot 6,8,0 bias=30,0,0
+  front_2 wave rot 8,10,0 bias=36,0,0 phase=0.8
+  front_3 wave rot 8,10,0 bias=-10,0,0 phase=0.6
+  back_1 wave rot 0,8,0 phase=0.3
+  back_3 wave rot 0,14,0 phase=0.1
+
+# All that it has drunk runs out, and it lies there like an empty glove.
+anim death 20
+  mid scale 0:1,1,1 4:1.16,1.2,1.1 8:1.05,0.8,1.05/l 20:1.12,0.3,1.02
+  front_1 rot 0:0,0,0 4:-30,0,0 9:30,14,0/l 20:30,22,0
+  front_1 scale 0:1,1,1 6:1,1,1 20:1.05,0.4,1
+  front_2 rot 0:0,0,0 4:-20,0,0 10:36,10,0/l 20:36,24,0
+  front_3 rot 0:0,0,0 4:-10,0,0 11:-30,0,0/l 20:-30,14,0
+  head rot 0:0,0,0 11:-30,0,0 20:-30,0,0
+  back_1 rot 0:0,0,0 5:0,-20,0 14:0,16,0 20:0,18,0
+  back_1 scale 0:1,1,1 6:1,1,1 20:1,0.45,1
+
+# Bunches up and shoots off, stretched out as long as it gets.
+anim latch 44 marks=16,8,20
+  whole pos 0:0,0,0 8:0,0,3 16:0,0,4 18:0,5,-3/l 23:0,4,-3 27:0,0,0/l 44:0,0,0
+  mid scale 0:1,1,1 12:1.12,1.2,0.84 16:1.14,1.22,0.82 18:0.92,0.9,1.16/l 24:1,1,1 27:1.1,0.8,1/l 34:1,1,1 44:1,1,1
+  front_1 rot 0:0,0,0 8:-20,0,0 14:-34,0,0 16:-36,0,0 18:28,0,0/l 23:30,0,0 27:36,0,0 34:10,0,0 44:0,0,0
+  front_2 rot 0:0,0,0 8:20,0,0 14:28,0,0 16:28,0,0 18:32,-8,0/l 23:34,-8,0 27:36,0,0 36:0,0,0 44:0,0,0
+  front_3 rot 0:0,0,0 14:16,0,0 18:-28,-8,0/l 23:-28,-8,0 30:-20,0,0 44:0,0,0
+  head rot 0:0,0,0 14:-6,0,0 18:-32,0,0/l 23:-32,0,0 32:0,0,0 44:0,0,0
+  back_1 rot 0:0,0,0 12:0,14,0 18:0,-22,0/l 24:0,-22,0 36:0,0,0 44:0,0,0
+  back_2 rot 0:0,0,0 12:0,16,0 18:0,-28,0/l 24:0,-28,0 36:0,0,0 44:0,0,0
+  back_3 rot 0:0,0,0 12:0,14,0 18:0,-24,0/l 24:0,-24,0 36:0,0,0 44:0,0,0
+
+# Rises as high as it can, and drops its whole front on somebody.
+anim slam 46 marks=18,4,24
+  whole pos 0:0,0,0 14:0,0,3 18:0,0,4 20:0,0,-3/l 28:0,0,-3 46:0,0,0
+  mid rot 0:0,0,0 12:-16,0,0 18:-20,0,0 20:4,0,0/l 26:0,0,0 46:0,0,0
+  mid scale 0:1,1,1 18:1.05,1.05,1 20:1.12,0.76,1.08/l 25:0.98,1.08,1 30:1,1,1 46:1,1,1
+  front_1 rot 0:0,0,0 12:-34,0,0 18:-42,0,0 20:26,0,0/l 28:28,0,0 40:0,0,0 46:0,0,0
+  front_2 rot 0:0,0,0 12:-6,0,0 18:-14,0,0 20:34,0,0/l 28:36,0,0 40:0,0,0 46:0,0,0
+  front_3 rot 0:0,0,0 12:10,0,0 18:20,0,0 20:-28,0,0/l 28:-28,0,0 40:0,0,0 46:0,0,0
+  head rot 0:0,0,0 12:20,0,0 18:26,0,0 20:-32,0,0/l 28:-32,0,0 40:0,0,0 46:0,0,0
+
+# On somebody's back, head up and mouth on their neck. Every 20 ticks a gulp runs down through it, and it gets fatter.
+anim drink 140 marks=20,120,0
+  whole rot 0:-90,0,0
+  whole pos 0:0,0,0
+  mid scale 0:1.00,1.00,1.00 7:1.12,1.18,1.00 20:1.04,1.06,1.01 27:1.16,1.24,1.01 40:1.07,1.11,1.01 47:1.19,1.29,1.01 60:1.11,1.17,1.02 67:1.23,1.35,1.02 80:1.14,1.23,1.03 87:1.26,1.41,1.03 100:1.18,1.29,1.04 107:1.30,1.47,1.04 120:1.21,1.34,1.04 127:1.33,1.52,1.04 140:1.25,1.40,1.05
+  front_1 wave rot 2,0,0 bias=20,0,0 times=7
+  front_2 wave rot 3,0,0 bias=30,0,0 times=7 phase=0.2
+  front_3 rot 0:0,0,0
+  head rot 0:24,0,0
+  back_1 wave rot 4,8,0 bias=-12,-20,0 times=3
+  back_2 wave rot 5,10,0 bias=-14,-26,0 times=3 phase=0.85
+  back_3 wave rot 6,14,0 bias=-16,-20,0 times=3 phase=0.7

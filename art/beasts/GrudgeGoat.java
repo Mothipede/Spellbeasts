@@ -44,16 +44,20 @@ public final class GrudgeGoat implements Creature {
         t.fringe("brisket:left", skin.hair, true, 0.6);
         t.fringe("mane_throat:left", skin.hair, true, 0.7);
         t.fringe("beard:left", skin.hair, true, 0.85);
-        t.fringe("ridge:left", skin.hair, false, 0.6);
+        t.fill("knob_a", p -> skin.horn.at(p.tone() + 0.15));
     }
 
     /** A long bony face with a pale nose, and eyes that shine gold with a bar across them. */
     private static void face(Tex t, Skin skin) {
         t.fill("skull,muzzle,bridge,plate,jaw,ear_l", p -> skin.face.at(p.tone() + 0.05 + 0.14 * Pattern.coat(p, 0.4, 3)));
         t.fill("bridge", p -> skin.face.at(p.tone() + 0.25));
-        t.pens("k", "#080606", "g", "#F2B632/#F2B632", "G", "#FFD974/#FFD974", "n", "#0D0A0A", "r", "#5A2320");
-        t.flanks("skull", 1, 1, "kkkk", "kgGk", "kkkk", ".kk.");
-        t.stamp("skull", Face.FRONT, 0, 1, "k.....k", "g.....g", "k.....k");
+        t.pens("k", "#080606", "g", "#F2B632/#F2B632", "G", "#FFD974/#FFD974", "n", "#0D0A0A");
+        // A goat's eyes bulge, with a lying bar for a pupil: one on each side of the head and a third on the forehead.
+        Tex.Paint gold = p -> Ramp.hex("#F2B632");
+        t.fill("eye_l,third_eye", gold);
+        t.light("eye_l,third_eye", gold);
+        t.stamp("eye_l", Face.LEFT, 0, 0, "gGg", "kkk", "ggg");
+        t.stamp("third_eye", Face.FRONT, 0, 0, "gGg", "kkk", "ggg");
         t.stamp("muzzle", Face.FRONT, 0, 0, ".....", "n...n", "nn.nn", ".nnn.");
         t.fill("ear_l:front", p -> p.fy == 1 && p.fx > 0 && p.fx < p.fw - 1 ? Ramp.hex("#4A2A28") : Tex.KEEP);
         t.fill("jaw:top", p -> Ramp.hex("#3A1A1A"));

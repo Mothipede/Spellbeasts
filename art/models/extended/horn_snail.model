@@ -1,0 +1,107 @@
+# Horn Snail: a snail whose shell is a ram's horn, curled up and still growing. The point stands out over its head.
+model horn_snail
+class HornSnail dev.spellbeasts.client.beast.hornsnail
+texture 64 128
+
+part whole 0 0 0
+  part slug 0 0 0
+    box sole -2.5 0 -6 5 2 14
+    box tail -1.5 0.06 7.6 3 1 5
+    part neck 0 1.5 -5 -26 0 0
+      box neck -2 0.2 -10 4 3 5
+      part head 0 2 -9.4 26 0 0
+        box head -2.5 1.4 -13 5 3 4
+        box gum -2 0.6 -12.9 4 1 3 grow=-0.06
+        part jaw 0 1 -9.6 14 0 0
+          box jaw -2.5 -0.2 -12.9 5 1 4 grow=-0.02
+        part stalk_l 1.3 4 -11.6 14 0 12
+          box stalk_l 0.8 3.8 -12.1 1 4 1 grow=-0.1
+          box eye_l 0.3 7.4 -12.6 2 2 2 grow=-0.2
+        mirror stalk_l
+        part feeler_l 1.6 1.4 -13 24 -24 0
+          box feeler_l 1.2 1 -15 1 1 2 grow=-0.15
+        mirror feeler_l
+  part shell 0 8 1 -10 0 6
+    box disc_a -2.5 2.4 -2.5 5 12 7
+    box disc_b -2.5 4.9 -5 5 7 12 grow=0.02
+    box disc_c -2.5 3.6 -3.8 5 10 10 grow=0.01
+    box mid -3.5 5.4 -2 7 6 6
+    box heart -4 6.9 -0.5 8 3 3
+    box spike_a -0.5 14 1 1 3 2 grow=0.1
+    box spike_b -0.5 11.4 6 1 2 3 grow=0.1
+    box spike_c -0.5 7 6.6 1 2 3 grow=0.05
+    part tip 0 12 -4 -2 0 0
+      box tip_a -2 10 -8.4 4 4 5 grow=0.15
+      part tip_b 0 12 -8 14 0 0
+        box tip_b -1.5 10.4 -12.4 3 3 5 grow=0.1
+        part tip_c 0 12 -12 6 0 0
+          box tip_c -1 10.8 -16.4 2 2 5
+          part tip_d 0 12 -16 -12 0 0
+            box tip_d -0.5 11.4 -19.6 1 1 4
+
+anim idle 80 loop
+  neck wave rot 2,8,0
+  shell wave rot 1.5,0,1.5
+  jaw wave rot 4,0,0 bias=4,0,0 times=2
+  stalk_l wave rot 6,8,4 phase=0.1
+  stalk_r wave rot 6,8,-4 phase=0.45
+  feeler_l wave rot 10,6,0 times=3
+  feeler_r wave rot 10,6,0 times=3 phase=0.4
+
+# One long wave runs through its foot, and the shell rocks behind.
+anim walk 40 loop
+  slug wave scale 0.02,0.04,0.05 times=2
+  neck wave rot 4,4,0 bias=5,0,0
+  head wave rot -3,0,0 bias=-4,0,0
+  shell wave rot 4,0,2 phase=0.8
+  shell wave pos 0,0.3,0 times=2 bias=0,0.2,0
+  stalk_l wave rot 8,6,0 phase=0.2
+  stalk_r wave rot 8,6,0 phase=0.7
+
+# Dizzy: hangs out of its shell, and its eyes go round.
+anim open 40 loop
+  shell wave rot 2,0,2 bias=4,0,16
+  neck wave rot 4,14,0 bias=24,0,0
+  head wave rot 4,0,10 bias=-4,0,0 phase=0.3
+  jaw rot 0:26,0,0
+  stalk_l rot 0:44,0,0 10:20,0,24 20:-4,0,0 30:20,0,-24 40:44,0,0
+  stalk_r rot 0:-4,0,0 10:20,0,-24 20:44,0,0 30:20,0,24 40:-4,0,0
+
+# Pulls itself in, and the shell falls over with nobody in it.
+anim death 20
+  neck rot 0:0,0,0 3:-20,0,0 9:10,0,0 20:10,0,0
+  neck pos 0:0,0,0 3:0,0,0 10:0,0,8 20:0,0,8
+  neck scale 0:1,1,1 4:1,1,1 11:0.3,0.3,0.3 12:0.01,0.01,0.01 20:0.01,0.01,0.01
+  jaw rot 0:0,0,0 3:36,0,0 20:20,0,0
+  slug scale 0:1,1,1 6:1,1,1 12:0.6,0.4,0.4 14:0.01,0.01,0.01/l 20:0.01,0.01,0.01
+  shell rot 0:0,0,0 5:-10,0,0 11:10,10,40 15:14,16,84/l 17:14,16,76 20:14,16,84
+  shell pos 0:0,0,0 5:0,0.6,0 11:-3,-2,0 15:-6,-5.4,0/l 20:-6,-5.4,0
+
+# Teeth first.
+anim bite 30 marks=12,4,14
+  neck rot 0:0,0,0 9:-24,0,0 12:-28,0,0 14:16,0,0/l 18:14,0,0 30:0,0,0
+  neck pos 0:0,0,0 9:0,0,2 12:0,0,2.4 14:0,0,-3/l 18:0,0,-2.4 30:0,0,0
+  head rot 0:0,0,0 9:-10,0,0 12:-14,0,0 14:6,0,0/l 30:0,0,0
+  jaw rot 0:0,0,0 9:36,0,0 12:44,0,0 14:44,0,0 15:0,0,0/l 30:0,0,0
+  stalk_l,stalk_r rot 0:0,0,0 9:40,0,0 14:60,0,0 22:20,0,0 30:0,0,0
+  shell rot 0:0,0,0 12:-4,0,0 14:8,0,0/l 30:0,0,0
+
+# The head goes in, the horn comes down, and all of its weight goes behind the point.
+anim gore 51 marks=20,5,26
+  neck pos 0:0,0,0 8:0,-0.4,3 20:0,-0.6,3.4 26:0,0,2 40:0,0,0 51:0,0,0
+  neck rot 0:0,0,0 8:18,0,0 20:24,0,0 30:16,0,0 42:0,0,0 51:0,0,0
+  head rot 0:0,0,0 10:-10,0,0 24:-10,0,0 42:0,0,0 51:0,0,0
+  stalk_l,stalk_r rot 0:0,0,0 10:70,0,0 30:70,0,0 44:0,0,0 51:0,0,0
+  shell rot 0:0,0,0 10:-16,0,0 16:-22,0,0 20:-22,0,0 22:26,0,0/l 25:28,0,0 34:22,0,0 46:0,0,0 51:0,0,0
+  shell pos 0:0,0,0 16:0,0.4,4 20:0,0.4,4.4 22:0,-0.6,-7/l 25:0,-0.8,-7 34:0,-0.4,-5 46:0,0,0 51:0,0,0
+  slug scale 0:1,1,1 18:1,1.1,0.94 22:1,0.94,1.08/l 34:1,1,1 51:1,1,1
+
+# Gone inside: the shell whirls with its horn out. Then two eyes come out first and see everything twice. That is the time to hit it.
+anim whirl 88 marks=18,40,30
+  neck pos 0:0,0,0 12:0,0,6 16:0,0,8 64:0,0,8 74:0,0,2 88:0,0,0
+  neck scale 0:1,1,1 8:1,1,1 15:0.4,0.4,0.4 17:0.01,0.01,0.01/l 58:0.01,0.01,0.01 61:0.8,0.8,0.8 66:1,1,1 88:1,1,1
+  slug scale 0:1,1,1 8:1,1,1 16:0.8,0.5,0.6 58:0.8,0.5,0.6 66:1,1,1 88:1,1,1
+  shell pos 0:0,0,0 16:0,-1.6,0 58:0,-1.6,0 66:0,0,0 88:0,0,0
+  shell rot 0:0,0,0 12:6,40,0 18:10,54,0 58:10,-1746,0/l 64:4,-1790,8 72:0,-1802,-8 80:0,-1800,4 88:0,-1800,0
+  stalk_l rot 0:0,0,0 10:60,0,0 60:60,0,0 66:0,0,30 72:20,0,-20 78:-10,0,24 88:0,0,0
+  stalk_r rot 0:0,0,0 10:60,0,0 60:60,0,0 66:0,0,-20 72:20,0,30 78:-10,0,-24 88:0,0,0

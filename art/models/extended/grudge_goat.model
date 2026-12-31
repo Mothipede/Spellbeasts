@@ -10,7 +10,11 @@ part whole 0 0 0
     box withers -3.5 22.5 -7 7 2 8
     box loin -4.5 12 1 9 10 7
     box rump -5 11.5 7 10 10 6
-    box ridge 0 20.5 -6 0 5 19
+    box knob_a -1 24 -5.6 2 2 2 grow=-0.1
+    box knob_b -1 24 -1.8 2 2 2 grow=-0.1 like=knob_a
+    box knob_c -1 21.6 2.2 2 2 2 grow=-0.1 like=knob_a
+    box knob_d -1 21.4 5.8 2 2 2 grow=-0.1 like=knob_a
+    box knob_e -1 21 9.2 2 2 2 grow=-0.2 like=knob_a
     part skirt_l 5.5 14 0 0 0 -7
       box skirt_l 5.7 5.5 -8 0 9 20
     mirror skirt_l
@@ -22,14 +26,18 @@ part whole 0 0 0
       box mane_throat 0.05 10 -14 0 9 6
       part head 0 25 -9.5 0 0 0
         box skull -3.5 22.5 -15.5 7 6 7
-        box muzzle -2.5 21.7 -20.5 5 5 6
-        box bridge -1.5 26.4 -19.4 3 1 5
+        box third_eye -1.5 26.3 -16 3 3 1 grow=0.1
+        part eye_l 3.5 26 -13
+          box eye_l 3 24.4 -14.6 1 3 3 grow=0.1
+        mirror eye_l
+        box muzzle -2.5 21.7 -20.5 5 4 6
+        box bridge -1.5 25.4 -19.4 3 1 5
         box plate -3 28 -15 6 2 5
         part jaw 0 22.4 -14
           box jaw -2 20.4 -19.8 4 2 6
           box beard 0 12.5 -19.6 0 8 5
-        part ear_l 3.4 26.5 -10.5 0 -20 -14
-          box ear_l 3.2 25.6 -11.5 6 2 1
+        part ear_l 3.4 27 -9.4 0 -20 -14
+          box ear_l 3.2 26.1 -10.4 6 2 1
         mirror ear_l
         part horn_l 2 29 -12.5 -14 0 9
           box horn_l 0.4 28.4 -14.8 3 6 4

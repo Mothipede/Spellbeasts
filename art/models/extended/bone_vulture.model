@@ -19,27 +19,42 @@ part whole 0 10 0
       box wing_arm_l 5 15.2 -6 13 2 5
       box wing_cover_l 5.6 14.3 -5 10 1 5
       part feathers_l 9 15.8 -1 -13 0 0
-        box wing_feathers_l 5 15.8 -1 13 0 9
+        box second_a_l 5 15.20 -2 3 1 9 grow=-0.12
+        box second_b_l 7.9 15.34 -2 3 1 10 grow=-0.12
+        box second_c_l 10.8 15.20 -2 3 1 11 grow=-0.12
+        box second_d_l 13.7 15.34 -2 3 1 11 grow=-0.12
+        box second_e_l 16.6 15.20 -2 3 1 10 grow=-0.12
       part hand_l 17.6 15.8 -4.6 0 2 0
-        box hand_l 17.6 15.3 -5.8 11 1 5 grow=-0.05
-        part quills_l 17.6 15.6 -1.4
-          box primaries_l 17.6 15.6 -1.4 17 0 9
+        box hand_l 17.6 15.3 -5.8 9 1 5 grow=-0.05
+        part prim_a_l 25 15.6 -5.4
+          box prim_a_l 25 15.00 -6.4 13 1 2 grow=-0.12
+        part prim_b_l 24 15.6 -3.6
+          box prim_b_l 24 15.13 -4.6 14 1 2 grow=-0.10
+        part prim_c_l 22.6 15.6 -1.8
+          box prim_c_l 22.6 15.00 -2.8 14 1 2 grow=-0.12
+        part prim_d_l 20.6 15.6 0
+          box prim_d_l 20.6 15.13 -1 13 1 2 grow=-0.10
+        part prim_e_l 18.6 15.6 1.8
+          box prim_e_l 18.6 15.00 0.8 12 1 2 grow=-0.12
     mirror wing_l
-    part neck 0 15.5 -6 52 0 0
-      box ruff -4 12.5 -9.5 8 7 4
-      box ruff_front 0 9 -9.4 0 4 5
-      box neck -2.5 13.2 -13.5 5 5 6
-      part head 0 15.6 -12.8 -14 0 0
-        box skull -3 13.4 -18.4 6 5 6
-        box beak -1.5 14 -21.4 3 3 4
-        box hook -1 11.85 -23 2 5 2
-        part crest 0 18.4 -15 -18 0 0
-          box crest -2 17.4 -15.4 4 2 5
-        part jaw 0 14 -18
-          box jaw -1 12.9 -20.8 2 1 4 grow=0.05
-          part beard 0 13 -20.4 -16 0 0
-            box beard_front -1.5 8.5 -20.8 3 5 0
-            box beard_side 0 8.5 -21.6 0 5 4
+    part collar 0 14 -7 20 0 0
+      box ruff -4.5 11 -10 9 7 4 grow=0.06
+      box ruff_low -3.5 9.6 -9.6 7 3 3 grow=-0.1
+    part neck 0 14.6 -8 -26 0 0
+      box neck -1.5 13.2 -15.6 3 3 8
+      box spine_a -0.5 15.8 -11.4 1 1 1
+      box spine_b -0.5 15.8 -13.8 1 1 1 like=spine_a
+      part neck_up 0 14.8 -15 64 0 0
+        box neck_up -1.5 13.2 -21 3 3 7 grow=-0.12
+        box spine_c -0.5 15.8 -17 1 1 1 like=spine_a
+        box spine_d -0.5 15.8 -19.4 1 1 1 like=spine_a
+        part head 0 14.8 -20.6 26 0 0
+          box skull -2.5 12.6 -25 5 5 5
+          box cheek -2 11.6 -24 4 1 3
+          box beak -1.5 13 -29 3 3 4
+          box hook -1 10.4 -30.4 2 5 2
+          part jaw 0 13 -24.6 6 0 0
+            box jaw -1 11.8 -28 2 1 4
   part thigh_l 2.8 9 0.6 22 0 0
     box thigh_l 0.5 3.4 -1.9 5 6 5
     part shin_l 2.8 4.6 0.6 -40 0 0
@@ -105,6 +120,17 @@ anim fly 32 loop
   shin_l,shin_r rot 0:20,0,0
   foot_l,foot_r rot 0:36,0,0
   bone scale 0:0.01,0.01,0.01
+  prim_a_l rot 0:0,-8,0
+  prim_b_l rot 0:0,-23,0
+  prim_c_l rot 0:0,-38,0
+  prim_d_l rot 0:0,-53,0
+  prim_e_l rot 0:0,-68,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
 
 # On the ground with its beak round the bone, too greedy to let go. One wing drags, the other one beats.
 anim open 40 loop
@@ -122,6 +148,17 @@ anim open 40 loop
   bone wave rot 0,10,4 times=2
   foot l path 0:1.4,3,-1
   foot r path 0:-1.4,3,1.5
+  prim_a_l rot 0:0,-7,0
+  prim_b_l rot 0:0,-21,0
+  prim_c_l rot 0:0,-34,0
+  prim_d_l rot 0:0,-48,0
+  prim_e_l rot 0:0,-61,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
 
 anim death 20
   whole pos 0:0,0,0 4:0,1,1 10:0,-2,2 13:0,-4,2/l 15:0,-3.2,2 20:0,-4,2
@@ -135,6 +172,17 @@ anim death 20
   thigh_r rot 0:0,0,0 12:-10,0,0 20:10,0,0
   foot_l,foot_r rot 0:0,0,0 12:40,0,0 20:60,0,0
   bone scale 0:0.01,0.01,0.01
+  prim_a_l rot 0:0,0,0 5:0,-8,0 20:0,-6,0
+  prim_b_l rot 0:0,0,0 5:0,-23,0 20:0,-18,0
+  prim_c_l rot 0:0,0,0 5:0,-38,0 20:0,-30,0
+  prim_d_l rot 0:0,0,0 5:0,-53,0 20:0,-42,0
+  prim_e_l rot 0:0,0,0 5:0,-68,0 20:0,-54,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
 
 # In the air: hangs with its wings high and its claws open, folds up, comes down and throws its prey into the air.
 anim swoop 62 marks=20,12,30
@@ -153,6 +201,17 @@ anim swoop 62 marks=20,12,30
   shin_l,shin_r rot 0:20,0,0 62:20,0,0
   foot_l,foot_r rot 0:36,0,0 8:-10,0,0 20:36,0,0 27:-30,0,0 33:40,0,0 62:36,0,0
   bone scale 0:0.01,0.01,0.01
+  prim_a_l rot 0:0,-8,0 14:0,-8,0 19:0,-1,0 26:0,-1,0 30:0,-8,0 62:0,-8,0
+  prim_b_l rot 0:0,-23,0 14:0,-23,0 19:0,-3,0 26:0,-3,0 30:0,-23,0 62:0,-23,0
+  prim_c_l rot 0:0,-38,0 14:0,-38,0 19:0,-6,0 26:0,-6,0 30:0,-38,0 62:0,-38,0
+  prim_d_l rot 0:0,-53,0 14:0,-53,0 19:0,-8,0 26:0,-8,0 30:0,-53,0 62:0,-53,0
+  prim_e_l rot 0:0,-68,0 14:0,-68,0 19:0,-10,0 26:0,-10,0 30:0,-68,0 62:0,-68,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
 
 # In the air: brings up a great bone in its claws, rises with it, and lets it go.
 anim drop 48 marks=24,2,22
@@ -170,6 +229,17 @@ anim drop 48 marks=24,2,22
   thigh_l,thigh_r rot 0:40,0,0 10:-8,0,0 24:-8,0,0 27:-20,0,0 48:40,0,0
   foot_l,foot_r rot 0:36,0,0 8:0,0,0 10:30,0,0 24:30,0,0 26:-20,0,0/l 40:36,0,0 48:36,0,0
   bone scale 0:0.01,0.01,0.01 6:0.01,0.01,0.01 7:1,1,1/l 24:1,1,1 25:0.01,0.01,0.01/l 48:0.01,0.01,0.01
+  prim_a_l rot 0:0,-8,0
+  prim_b_l rot 0:0,-23,0
+  prim_c_l rot 0:0,-38,0
+  prim_d_l rot 0:0,-53,0
+  prim_e_l rot 0:0,-68,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
 
 # On the ground: stretches up with half-open wings, and hacks down with its hooked beak.
 anim peck 27 marks=12,3,12
@@ -183,3 +253,13 @@ anim peck 27 marks=12,3,12
   tail rot 0:0,0,0 11:-12,0,0 15:24,0,0 27:0,0,0
   bone scale 0:0.01,0.01,0.01
   foot l,r stay
+  prim_a_l rot 0:0,0,0 10:0,-6,0 14:0,-8,0 20:0,-5,0 27:0,0,0
+  prim_b_l rot 0:0,0,0 10:0,-16,0 14:0,-23,0 20:0,-14,0 27:0,0,0
+  prim_c_l rot 0:0,0,0 10:0,-27,0 14:0,-38,0 20:0,-23,0 27:0,0,0
+  prim_d_l rot 0:0,0,0 10:0,-37,0 14:0,-53,0 20:0,-32,0 27:0,0,0
+  prim_e_l rot 0:0,0,0 10:0,-48,0 14:0,-68,0 20:0,-41,0 27:0,0,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
