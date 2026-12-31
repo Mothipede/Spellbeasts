@@ -101,6 +101,8 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
 
     // Clod rain
     static final float[] RINGS = {9, 6.5F, 4};
+    /** All three lie further out for whoever keeps away, but by no more than this. */
+    private static final double RINGS_WIDER = 4;
     static final int RING_EVERY = 20;
     private static final int RINGS_SHOW = 2;
     /** How long the clods lie on the floor. */
@@ -500,8 +502,9 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         } else if (tick == RINGS_SHOW) {
             // Cleared here and not at the end, which never comes if something stops the attack.
             rings.clear();
+            float wider = getTarget() == null ? 0 : (float) Math.clamp(distanceTo(getTarget()) - RINGS[0], 0, RINGS_WIDER);
             for (int i = 0; i < RINGS.length; i++) {
-                rings.add(FloorRing.draw(this, MarkLook.IRON, position(), RINGS[i], CLOD_RAIN.windUp() - RINGS_SHOW + i * RING_EVERY));
+                rings.add(FloorRing.draw(this, MarkLook.IRON, position(), RINGS[i] + wider, CLOD_RAIN.windUp() - RINGS_SHOW + i * RING_EVERY));
             }
         }
         for (int i = 0; i < rings.size(); i++) {

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * That it goes on diving after it has stolen something is in {@link BaseGoldwingTests}: in the wild it would leave.
  */
 public final class RareGoldwingTests {
-    private static final Attack REAP = attack("reap");
+    static final Attack REAP = attack("reap");
     private static final Attack STORM = attack("storm");
     private static final Attack WHIRL = attack("whirl");
 

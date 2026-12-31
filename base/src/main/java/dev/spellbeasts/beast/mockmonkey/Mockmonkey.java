@@ -81,7 +81,7 @@ public final class Mockmonkey extends BeastEntity {
     static final Attack BARRAGE = new Attack("barrage", 20, 30, 16, 20, 7);
     /** Rare: a leap that ends with both fists on the ground, which everyone near feels. */
     static final Attack SLAM = new Attack("slam", 20, 12, 24, 11, 14);
-    /** Rare: three times its claws, with a step forward each time. */
+    /** Three times its claws, with a step forward each time. */
     static final Attack FRENZY = new Attack("frenzy", 14, 24, 16, 2.6F, 8);
 
     static final int TROOP = 3;
@@ -392,7 +392,7 @@ public final class Mockmonkey extends BeastEntity {
     /** What it does with its claws: strikes who is in reach, or leaps down at who isn't. Null if it is no time for either. */
     private @Nullable Attack upClose(LivingEntity target, double distance, long now) {
         if (distance < RAKE.reach() && Math.abs(target.getY() - getY()) < 1.5) {
-            return choose().add(true, RAKE, 3).add(isRare(), FRENZY, isCrowded() ? 6 : 2).pick();
+            return choose().add(true, RAKE, 3).add(lastAttack() != FRENZY, FRENZY, isCrowded() ? 5 : 2).pick();
         }
         double away = target.position().subtract(position()).horizontalDistance();
         boolean itsTurn = fellows().stream().noneMatch(monkey -> now < monkey.nextPounce);
