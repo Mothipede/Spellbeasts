@@ -3,6 +3,7 @@ package dev.spellbeasts.map;
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.places.TestLair;
 import dev.spellbeasts.rune.RuneItems;
@@ -78,6 +79,7 @@ public final class MapTests {
         helper.assertFalse(menu.getSlot(MapTableMenu.RESULT).hasItem(), "Nothing is left to make a second one of");
         player.closeContainer();
         helper.assertValueEqual(maps(player), 1, "maps after closing");
+        helper.assertTrue(Bestiary.of(player).knows(Bestiary.mapItem(BeastGroup.DESERT)), "The bestiary notes what a map is made of");
         Fixtures.leave(player);
         helper.succeed();
     }

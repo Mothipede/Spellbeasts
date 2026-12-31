@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.places.PlaceTests;
@@ -438,6 +439,7 @@ public final class LairTests {
                     chest.unpackLootTable(player[0]);
                     helper.assertFalse(chest.isEmpty(), "Something should be in it");
                     helper.assertTrue(Lairs.isBeaten(level, lair.start()), "Now it is beaten");
+                    helper.assertTrue(Bestiary.of(player[0]).knows(Bestiary.livesIn(third.beastType(), BeastGroup.DESERT)), "The bestiary should know where it lived");
                     helper.assertFalse(dogSmells(lair, player[0]), "A dog should smell nothing any more");
                     helper.assertTrue(player[0].gameMode.destroyBlock(wall), "The walls don't hold any more");
                 })

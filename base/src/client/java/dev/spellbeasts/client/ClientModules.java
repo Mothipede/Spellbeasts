@@ -28,6 +28,7 @@ import dev.spellbeasts.client.beast.squid.SquidClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.beast.switchtail.SwitchtailClientModule;
 import dev.spellbeasts.client.beast.webspider.WebSpiderClientModule;
+import dev.spellbeasts.client.bestiary.BestiaryClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
 import dev.spellbeasts.client.boss.FloorMarksClientModule;
 import dev.spellbeasts.client.curse.DeathCurseClientModule;
@@ -73,6 +74,7 @@ final class ClientModules {
             TrophyClientModule::register,
             FloorMarksClientModule::register,
             NineBladesClientModule::register,
+            BestiaryClientModule::register,
             RuneStoneRenderer::register,
     };
 

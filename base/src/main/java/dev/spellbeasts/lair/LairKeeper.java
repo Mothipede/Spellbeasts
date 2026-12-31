@@ -2,6 +2,7 @@ package dev.spellbeasts.lair;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.binder.Binder;
@@ -110,6 +111,11 @@ public final class LairKeeper {
             }
         }
         return new ArrayList<>(found);
+    }
+
+    /** The land of the lair that this beast lives in, or null if it has none. */
+    public static @Nullable BeastGroup landOf(ServerLevel level, BeastEntity beast) {
+        return LairStates.of(level).landOf(beast.getUUID());
     }
 
     /** Puts a beast in, unless it is there or has been beaten. */

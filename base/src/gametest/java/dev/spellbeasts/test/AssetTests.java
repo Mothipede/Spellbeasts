@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastTypes;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -44,6 +45,9 @@ public final class AssetTests {
                 .forEach(id -> checkModels("blockstates/" + id.getPath() + ".json", missing));
         BuiltInRegistries.ENTITY_TYPE.stream().filter(type -> isOurs(BuiltInRegistries.ENTITY_TYPE.getKey(type)))
                 .forEach(type -> checkName(type.getDescription(), lang, missing));
+        // The clue on its page of the bestiary.
+        BeastTypes.all().stream().filter(type -> type.hasLairs()).map(type -> "journal." + type.id().toLanguageKey() + ".signs")
+                .filter(key -> !lang.has(key)).forEach(missing::add);
         helper.assertTrue(missing.isEmpty(), "Missing: " + missing.stream().distinct().toList());
         helper.succeed();
     }

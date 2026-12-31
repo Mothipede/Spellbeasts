@@ -36,11 +36,11 @@ public final class BaseTests {
     }
 
     @GameTest
-    public void onlyTheRuneCanBeCrafted(GameTestHelper helper) {
+    public void onlyTheRuneStoneAndTheBestiaryCanBeCrafted(GameTestHelper helper) {
         if (Fixtures.isAlone()) {
             var ours = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
-                    .map(recipe -> recipe.id().identifier()).filter(id -> id.getNamespace().equals("spellbeasts")).map(Object::toString).toList();
-            helper.assertValueEqual(ours, java.util.List.of("spellbeasts:rune_stone"), "recipes");
+                    .map(recipe -> recipe.id().identifier()).filter(id -> id.getNamespace().equals("spellbeasts")).map(Object::toString).sorted().toList();
+            helper.assertValueEqual(ours, java.util.List.of("spellbeasts:bestiary", "spellbeasts:rune_stone"), "recipes");
         }
         helper.succeed();
     }

@@ -2,6 +2,7 @@ package dev.spellbeasts.rune;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.trophy.Trophies;
 import dev.spellbeasts.util.ModSounds;
@@ -35,6 +36,7 @@ public final class Rewards {
     public static void beaten(ServerPlayer winner, BeastEntity beast) {
         for (ServerPlayer player : winner.level().players()) {
             if (player == winner || player.isAlive() && !player.isSpectator() && player.distanceToSqr(beast) < SHARED_WITHIN * SHARED_WITHIN) {
+                Bestiary.meet(player, beast);
                 win(player, beast.beastType(), beast.prize());
                 Trophies.award(player, beast);
             }
@@ -66,6 +68,7 @@ public final class Rewards {
         List<ItemStack> raised = runed.stream().filter(stack -> canRaise(stack, chosen)).limit(prize.items())
                 .map(stack -> Runes.asEnchantable(player, stack)).toList();
         raised.forEach(stack -> raise(stack, chosen, prize.levels()));
+        chosen.unwrapKey().ifPresent(key -> Bestiary.note(player, Set.of(Bestiary.gives(type, key))));
         celebrate(player, raised, Component.translatable("spellbeasts.reward.raised", chosen.value().description(), names(raised)));
         raised.forEach(Runes::wear);
         return true;
