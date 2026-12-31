@@ -14,8 +14,8 @@ import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Looks at the colosseum: "-Pbeast=colosseum" from all sides, "-Pbeast=colosseum_islands" at each island whole and breaking, and
- * "-Pbeast=colosseum_blast_own" or "..._tnt" films how one blows up, twenty pictures for each second.
+ * Looks at the colosseum: "-Pbeast=colosseum" from all sides, "-Pbeast=colosseum_islands" at each island,
+ * whole and breaking (with "_looks" at the end only whole), and "-Pbeast=colosseum_blast_own" or "..._tnt" films how one blows up, twenty pictures for each second.
  */
 public final class ColosseumPictures implements FabricClientGameTest {
     private static final String NAME = "colosseum";
@@ -44,7 +44,7 @@ public final class ColosseumPictures implements FabricClientGameTest {
             context.waitTicks(100);
             switch (asked.substring(NAME.length())) {
                 case "" -> allSides();
-                case "_islands" -> islands();
+                case "_islands", "_islands_looks" -> islands();
                 case "_blast_own" -> blast("own");
                 case "_blast_tnt" -> blast("tnt");
                 default -> throw new IllegalArgumentException(asked);
@@ -73,9 +73,12 @@ public final class ColosseumPictures implements FabricClientGameTest {
             Vec3 in = heart.multiply(1, 0, 1).normalize();
             Vec3 near = heart.subtract(in.scale(36)).add(in.z * 14, 14, 14);
             look(name, near.x, near.y, near.z, heart.x, heart.y + 5, heart.z);
+            look(name + "_from_arena", -in.x * 12, 1.6, -in.z * 12, heart.x, heart.y * 0.8, heart.z);
+            if (System.getProperty("spellbeasts.beast").endsWith("looks")) {
+                continue;
+            }
             Vec3 low = heart.subtract(in.scale(24)).add(0, -16, -26);
             look(name + "_below", low.x, low.y, low.z, heart.x, heart.y + 3, heart.z);
-            look(name + "_from_arena", -in.x * 12, 1.6, 6, heart.x, 14, heart.z);
             for (int left : new int[] {6, 1}) {
                 run("spellbeasts colosseum island " + name + " " + left);
                 look(name + "_at_" + left, -in.x * 12, 1.6, 6, heart.x, 14, heart.z);
@@ -88,7 +91,8 @@ public final class ColosseumPictures implements FabricClientGameTest {
     private void blast(String kind) {
         run("spellbeasts colosseum explosion " + kind);
         context.runOnClient(client -> client.options.fov().set(60));
-        stand(6, 1.6, 4, -86, 19, 0);
+        Vec3 heart = Island.NETHER.heart();
+        stand(6, 1.6, 4, heart.x, 19, heart.z);
         context.waitTicks(10);
         world.getConnection().waitForChunksRender(false, 20 * 30);
         for (int frame = 0; frame < 110; frame++) {

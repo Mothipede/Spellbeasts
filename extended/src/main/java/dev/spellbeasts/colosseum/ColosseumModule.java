@@ -69,7 +69,7 @@ public final class ColosseumModule {
     }
 
     /** {@code /spellbeasts colosseum}: goes to its entrance. */
-    private static int visit(CommandSourceStack source) throws CommandSyntaxException {
+    public static int visit(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = source.getServer().getLevel(DIMENSION);
         player.teleportTo(level, ENTRANCE.x, ENTRANCE.y, ENTRANCE.z, Set.of(), 180, 0, true);

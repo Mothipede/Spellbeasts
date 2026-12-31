@@ -19,6 +19,11 @@ final class IslandShape {
         Block at(int x, int down, int z, double inland);
     }
 
+    /** A place on the ground where something may grow. @param top the first height above it */
+    interface Spot {
+        void visit(int x, int top, int z, BlockState ground);
+    }
+
     private final Map<BlockPos, BlockState> blocks = new HashMap<>();
     private final BlockPos middle;
     private final int radius;
@@ -40,6 +45,10 @@ final class IslandShape {
 
     void set(int x, int y, int z, Block block) {
         set(x, y, z, block.defaultBlockState());
+    }
+
+    void remove(int x, int y, int z) {
+        blocks.remove(middle.offset(x, y, z));
     }
 
     void setIfFree(int x, int y, int z, BlockState state) {
@@ -82,6 +91,19 @@ final class IslandShape {
                     + 7 * Math.max(0, noise(x, 0, z, 4, 3) - 0.2) * Math.min(1, inland / 4) + 1.5 * noise(x, 0, z, 2, 4);
                 for (int down = 1; down <= Math.max(2, deep); down++) {
                     set(x, top - down, z, ground.at(x, down, z, inland));
+                }
+            }
+        }
+    }
+
+    /** Everywhere the ground of {@link #rock} is still there. */
+    void eachGround(double hills, Spot spot) {
+        for (int x = -radius - 4; x <= radius + 4; x++) {
+            for (int z = -radius - 4; z <= radius + 4; z++) {
+                int top = top(x, z, hills);
+                BlockState ground = inland(x, z) < 0 ? null : at(x, top - 1, z);
+                if (ground != null) {
+                    spot.visit(x, top, z, ground);
                 }
             }
         }
