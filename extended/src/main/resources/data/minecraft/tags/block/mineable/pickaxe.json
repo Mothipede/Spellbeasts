@@ -2,6 +2,14 @@
   "values": [
     "spellbeasts:runesilver_ore",
     "spellbeasts:runesilver_block",
-    "spellbeasts:black_spike"
+    "spellbeasts:black_spike",
+    "spellbeasts:black_bricks",
+    "spellbeasts:cracked_black_bricks",
+    "spellbeasts:smooth_black_stone",
+    "spellbeasts:pale_stone",
+    "spellbeasts:old_rune",
+    "spellbeasts:black_brick_stairs",
+    "spellbeasts:pale_stone_stairs",
+    "spellbeasts:black_brick_slab"
   ]
 }

@@ -15,6 +15,14 @@
     "spellbeasts:ink_pool",
     "spellbeasts:key_stand",
     "spellbeasts:crimson_moss",
-    "spellbeasts:black_log"
+    "spellbeasts:black_log",
+    "spellbeasts:black_bricks",
+    "spellbeasts:cracked_black_bricks",
+    "spellbeasts:smooth_black_stone",
+    "spellbeasts:pale_stone",
+    "spellbeasts:old_rune",
+    "spellbeasts:black_brick_stairs",
+    "spellbeasts:pale_stone_stairs",
+    "spellbeasts:black_brick_slab"
   ]
 }

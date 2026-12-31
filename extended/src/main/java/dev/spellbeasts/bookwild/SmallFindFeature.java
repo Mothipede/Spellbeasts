@@ -2,9 +2,11 @@ package dev.spellbeasts.bookwild;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import dev.spellbeasts.binder.WildSiteStructure;
 import dev.spellbeasts.places.BuiltPiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.WorldGenLevel;
@@ -34,7 +36,7 @@ public record SmallFindFeature(Find find) implements Feature {
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         Site site = new Site(level, origin, facing, random);
-        if (find != Find.INK_CHEST && !site.isLevelGround()) {
+        if (find != Find.INK_CHEST && (!site.isLevelGround() || isAtBigPlace(level, origin))) {
             return false;
         }
         switch (find) {
@@ -45,6 +47,12 @@ public record SmallFindFeature(Find find) implements Feature {
             case WAY_OUT -> Doorways.buildPermanentPage(level, origin, facing);
         }
         return true;
+    }
+
+    /** Ruins and arenas move the land around them, and a small sight would be left hanging in the air. */
+    private static boolean isAtBigPlace(WorldGenLevel level, BlockPos pos) {
+        return level instanceof WorldGenRegion region
+            && level.getLevel().structureManager().forWorldGenRegion(region).getStructureWithPieceAt(pos, structure -> structure.value() instanceof WildSiteStructure) != null;
     }
 
     /** What to build. The names are used in {@code worldgen/feature}. */

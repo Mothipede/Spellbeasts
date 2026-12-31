@@ -43,22 +43,37 @@ abstract class SitePiece extends LandPiece {
     /** Which layout it has, or 0 if there is only one. */
     protected final int look;
     private final int size;
+    private final int above;
 
     SitePiece(StructurePieceType type, BlockPos corner, int size, Direction ahead, int look) {
-        super(type, layout(size), corner.offset(size / 2, 0, size / 2), ahead);
-        this.size = size;
-        this.look = look;
+        this(type, corner, size, BELOW, ABOVE, ahead, look);
     }
 
     SitePiece(StructurePieceType type, int size, CompoundTag tag) {
-        super(type, layout(size), tag);
+        this(type, size, BELOW, ABOVE, tag);
+    }
+
+    /**
+     * @param below how far it reaches down from the ground
+     * @param above how far it reaches up from the ground
+     */
+    SitePiece(StructurePieceType type, BlockPos corner, int size, int below, int above, Direction ahead, int look) {
+        super(type, layout(size, below, above), corner.offset(size / 2, 0, size / 2), ahead);
+        this.size = size;
+        this.above = above;
+        this.look = look;
+    }
+
+    SitePiece(StructurePieceType type, int size, int below, int above, CompoundTag tag) {
+        super(type, layout(size, below, above), tag);
+        this.above = above;
         this.size = size;
         look = tag.getIntOr("Look", 0);
     }
 
-    private static Layout layout(int size) {
+    private static Layout layout(int size, int below, int above) {
         int half = size / 2;
-        return new Layout(half, half, BELOW, ABOVE, half, half, new BlockPos(half, 0, 0), null, 0);
+        return new Layout(half, half, below, above, half, half, new BlockPos(half, 0, 0), null, 0);
     }
 
     @Override
@@ -84,6 +99,11 @@ abstract class SitePiece extends LandPiece {
         return 0;
     }
 
+    /** What lies under this turf. */
+    Block soil(Block turf) {
+        return turf == Blocks.SAND || turf == Blocks.RED_SAND ? Blocks.SANDSTONE : Blocks.DIRT;
+    }
+
     /** Moves the land, with the same turf as before, and clears the yard of trees that came with a chunk made earlier. */
     final void land(WorldGenLevel level, BoundingBox chunk) {
         for (int x = 0; x < size; x++) {
@@ -93,10 +113,9 @@ abstract class SitePiece extends LandPiece {
                     continue;
                 }
                 Block turf = getBlock(level, x, ground - 1, z, chunk).getBlock();
-                boolean isSand = turf == Blocks.SAND || turf == Blocks.RED_SAND;
-                shape(level, chunk, x, z, ground, top(x, z), turf, isSand ? Blocks.SANDSTONE : Blocks.DIRT);
+                shape(level, chunk, x, z, ground, top(x, z), turf, soil(turf));
                 if (fromYard(x, z) <= 0) {
-                    generateAirBox(level, chunk, x, top(x, z), z, x, ABOVE, z);
+                    generateAirBox(level, chunk, x, top(x, z), z, x, above, z);
                 }
             }
         }

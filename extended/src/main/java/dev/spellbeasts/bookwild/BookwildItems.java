@@ -1,5 +1,6 @@
 package dev.spellbeasts.bookwild;
 
+import com.google.common.collect.Iterables;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
 import java.util.ArrayList;
@@ -70,7 +71,7 @@ public final class BookwildItems {
     private static final List<Item> TAB = new ArrayList<>();
 
     static {
-        for (Block block : BookwildBlocks.WITH_ITEMS) {
+        for (Block block : Iterables.concat(BookwildBlocks.WITH_ITEMS, RuinBlocks.WITH_ITEMS)) {
             Function<Item.Properties, Item> factory = block instanceof DoublePlantBlock
                 ? p -> new DoubleHighBlockItem(block, p)
                 : block == BookwildBlocks.RED_LILY_PAD ? p -> new PlaceOnFluidBlockItem(block, p)

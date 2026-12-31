@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/smooth_black_stone"
+      }
+    ]
+  }
+}

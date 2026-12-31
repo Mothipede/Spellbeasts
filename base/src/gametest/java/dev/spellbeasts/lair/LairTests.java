@@ -34,6 +34,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -54,6 +55,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -744,11 +746,17 @@ public final class LairTests {
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+        return isClimbable(level, pos) || level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
 
-    /** All places that somebody can get to on foot, or swimming. */
-    private static Set<BlockPos> walk(ServerLevel level, BoundingBox land, BlockPos from) {
+    /** An open trapdoor over a ladder is climbed like the ladder. */
+    private static boolean isClimbable(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.is(BlockTags.CLIMBABLE) || state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN) && level.getBlockState(pos.below()).is(BlockTags.CLIMBABLE);
+    }
+
+    /** All places that somebody can get to on foot, climbing or swimming. */
+    public static Set<BlockPos> walk(ServerLevel level, BoundingBox land, BlockPos from) {
         Set<BlockPos> reached = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
         for (int up = -2; up <= 3 && open.isEmpty(); up++) {
@@ -780,6 +788,6 @@ public final class LairTests {
     /** In water one can be anywhere. Stairs and slabs are stood on from the block above, which is near enough. */
     private static boolean canStand(ServerLevel level, BlockPos pos) {
         return isOpen(level, pos) && isOpen(level, pos.above()) && (!isOpen(level, pos.below()) || !level.getFluidState(pos).isEmpty()
-                || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.CLIMBABLE));
+                || isClimbable(level, pos));
     }
 }
