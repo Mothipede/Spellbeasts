@@ -60,8 +60,11 @@ public final class LairTour implements FabricClientGameTest {
                 new Shot("1_outside", true, 4, 9, -10, 23, 5, 24), new Shot("2_front", true, 24, 4, 2, 23, 3, 20), new Shot("3_side", true, 48, 9, 6, 22, 4, 26),
                 new Shot("4_top", true, 50, 28, 2, 23, 0, 36)));
         SHOTS.put(BeastGroup.SWAMP, List.of(
-                new Shot("1_outside", true, 40, 8, -8, 21, 6, 28), new Shot("2_front", true, 22, 4, 4, 22, 5, 26), new Shot("3_side", true, -4, 9, 10, 22, 5, 32),
-                new Shot("4_top", true, 48, 26, 10, 22, 2, 36)));
+                new Shot("1_outside", true, -10, 9, -6, 21, 5, 28), new Shot("2_front", false, 14, 4, 0, 19, 5, 16), new Shot("3_side", true, 42, 18, 2, 20, 5, 28),
+                new Shot("4_top", true, 46, 34, 4, 22, 2, 40)));
+        SHOTS.put(BeastGroup.DESERT, List.of(
+                new Shot("1_outside", true, -12, 14, -6, 18, 2, 34), new Shot("2_front", true, 27, 4, -6, 19, 1, 16), new Shot("3_side", true, -8, 9, 50, 20, 3, 44),
+                new Shot("4_top", true, 20, 62, 38, 20, 0, 40), new Shot("5_tail", true, 48, 14, 84, 22, 2, 58)));
         SHOTS.put(BeastGroup.NETHER, List.of(
                 new Shot("1_outside", false, 34, 6, 3, 23, 7, 25), new Shot("2_front", false, 23, 5, 3, 23, 7, 25), new Shot("3_side", false, 10, 5, 9, 25, 7, 25)));
         SHOTS.put(BeastGroup.DEEP_CAVES, List.of(
@@ -96,10 +99,12 @@ public final class LairTour implements FabricClientGameTest {
             });
             for (String name : names) {
                 String[] parts = name.split("@");
-                BeastGroup group = List.of(BeastGroup.values()).stream().filter(one -> one.getSerializedName().equals(parts[0])).findFirst().orElseThrow();
+                boolean isLibrary = parts[0].equals("library");
+                BeastGroup group = isLibrary ? BeastGroup.CAVES : List.of(BeastGroup.values()).stream().filter(one -> one.getSerializedName().equals(parts[0])).findFirst().orElseThrow();
                 String biome = parts.length > 1 ? parts[1] : BIOMES.getOrDefault(group, "");
                 StructureStart start = world.getServer().computeOnServer(server -> LairPictures.find(server, group, biome, BlockPos.ZERO, 
-                        one -> group != BeastGroup.WATER || one.getPieces().getFirst() instanceof WaterLair.Piece));
+                        one -> isLibrary ? one.getPieces().getFirst() instanceof LibraryLair.Piece
+                                : group != BeastGroup.WATER || one.getPieces().getFirst() instanceof WaterLair.Piece));
                 if (start == null) {
                     Spellbeasts.LOGGER.warn("LAIRS none for {}", name);
                     continue;
