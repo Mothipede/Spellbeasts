@@ -108,10 +108,10 @@ public final class BookwildBlocks {
     public static final Block CRIMSON_LITTER = ModBlocks.register("crimson_litter", LeafLitterBlock::new, plant().replaceable());
 
     public static final Block TALL_CRIMSON_FERN = ModBlocks.register("tall_crimson_fern", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
-    // Glows from the cracks between the spires.
-    public static final Block EMBER_BLOOM = ModBlocks.register("ember_bloom", PaperPlantBlock::new, plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block BRAMBLE = ModBlocks.register("bramble", HarmfulPlantBlock::thorny, plant().sound(BlockSoundSets.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block POISON_CAP = ModBlocks.register("poison_cap", HarmfulPlantBlock::poisonous, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    // Glows between the spires, and burns whoever touches it.
+    public static final Block EMBER_BLOOM = ModBlocks.register("ember_bloom", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FIRE, p), plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block BRAMBLE = ModBlocks.register("bramble", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.THORNS, p), plant().sound(BlockSoundSets.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block POISON_CAP = ModBlocks.register("poison_cap", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.POISON, p), plant().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block RED_LILY_PAD = ModBlocks.register("red_lily_pad", RedLilyPadBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).instabreak().sound(BlockSoundSets.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED));
     public static final Block CRIMSON_STRANDS = ModBlocks.register("crimson_strands", StrandsBlock::new, plant());

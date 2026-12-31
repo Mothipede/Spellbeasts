@@ -316,6 +316,21 @@ public class BookwildTests {
     }
 
     @GameTest
+    public void plantsHurtWhoTouchesThem(GameTestHelper helper) {
+        BlockPos plant = new BlockPos(3, 2, 3), at = helper.absolutePos(plant);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2.0, 3.5));
+        for (Block block : List.of(BookwildBlocks.EMBER_BLOOM, BookwildBlocks.POISON_CAP)) {
+            helper.setBlock(plant.below(), BookwildBlocks.CRIMSON_MOSS);
+            helper.setBlock(plant, block);
+            helper.getLevel().getBlockState(at).entityInside(helper.getLevel(), at, player, InsideBlockEffectApplier.NOOP, true);
+        }
+        helper.assertValueEqual(player.getRemainingFireTicks(), 40, "ticks on fire from an ember bloom");
+        helper.assertTrue(player.hasEffect(MobEffects.POISON), "a poison cap should poison");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
     public void gliderSlowsAFall(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 6.0, 3.5));
         player.setOnGround(false);
