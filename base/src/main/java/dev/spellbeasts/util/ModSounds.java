@@ -13,8 +13,9 @@ import net.minecraft.sounds.SoundEvent;
 public final class ModSounds {
     /** A beast goes into the item that killed it. */
     public static final SoundEvent BEAST_BIND = register("beast.bind");
-    /** A trick has worked: the beast is open and takes double damage. */
+    /** The weight on the feet of a big beast. */
     public static final SoundEvent BEAST_STEP = register("beast.step");
+    /** A trick has worked: the beast is open and takes double damage. */
     public static final SoundEvent BEAST_OPEN = register("beast.open");
 
     /** @param path for example {@code "beast.emberwolf.howl"}, the same as the key in the sounds file */
