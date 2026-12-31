@@ -27,6 +27,7 @@ import dev.spellbeasts.beast.squid.SquidModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
 import dev.spellbeasts.beast.webspider.WebSpiderModule;
+import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.curse.DeathCurse;
 import dev.spellbeasts.lair.Lairs;
@@ -77,6 +78,7 @@ final class Modules {
             DartfrogModule::register,
             SquidModule::register,
             Trophies::register,
+            Bestiary::register,
     };
 
     static void registerAll() {

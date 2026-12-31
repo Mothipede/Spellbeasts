@@ -63,6 +63,12 @@ final class LairStates extends SavedData {
         return byBeast.get(beast);
     }
 
+    /** The land of the lair that this beast lives in, or null if it has none. */
+    @Nullable BeastGroup landOf(UUID beast) {
+        State home = byBeast.get(beast);
+        return home == null ? null : home.key.group;
+    }
+
     /** This beast lives there now. Whichever did before is gone. */
     void moveIn(State state, UUID beast, Identifier kind, boolean rare) {
         if (state.beast != null) {

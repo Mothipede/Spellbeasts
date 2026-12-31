@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.rune.Rewards;
 import dev.spellbeasts.rune.RuneItems;
 import dev.spellbeasts.rune.Runes;
@@ -70,7 +71,7 @@ public final class RuneTests {
             helper.assertValueEqual(anvil.getSlot(1).getItem().getCount(), 2, "runes left over");
             // As after two wins. The next one costs the same.
             Runes.apply(result);
-            Rewards.win(player, MARE, 1);
+            Rewards.win(player, MARE, Prize.ORDINARY);
             sword = result.copy();
             player.getInventory().setItem(0, sword);
             Runes.loseUse(player);
@@ -105,11 +106,11 @@ public final class RuneTests {
         ItemStack plain = new ItemStack(Items.DIAMOND_SWORD);
         player.getInventory().setItem(1, plain);
         for (int win = 1; win <= 3; win++) {
-            Rewards.win(player, MARE, 1);
+            Rewards.win(player, MARE, Prize.ORDINARY);
             helper.assertValueEqual(level(helper, sword, Enchantments.SMITE), win, "Smite after a win");
             helper.assertValueEqual(Runes.uses(sword), 3 - win, "uses left");
         }
-        helper.assertFalse(Rewards.win(player, MARE, 1), "No rune, no enchantment");
+        helper.assertFalse(Rewards.win(player, MARE, Prize.ORDINARY), "No rune, no enchantment");
         helper.assertValueEqual(level(helper, sword, Enchantments.SMITE), 3, "Smite without a rune");
         helper.assertFalse(plain.isEnchanted(), "The other sword never had a rune");
         Fixtures.leave(player);
@@ -122,11 +123,11 @@ public final class RuneTests {
         ItemStack sword = runed(Items.DIAMOND_SWORD);
         sword.enchant(holder(helper, Enchantments.SMITE), 2);
         player.getInventory().setItem(0, sword);
-        Rewards.win(player, MARE, 2);
+        Rewards.win(player, MARE, Prize.RARE);
         helper.assertValueEqual(level(helper, sword, Enchantments.SMITE), 4, "two levels");
-        Rewards.win(player, MARE, 2);
+        Rewards.win(player, MARE, Prize.RARE);
         helper.assertValueEqual(level(helper, sword, Enchantments.SMITE), 5, "the limit");
-        helper.assertFalse(Rewards.win(player, MARE, 2), "Nothing more to give");
+        helper.assertFalse(Rewards.win(player, MARE, Prize.RARE), "Nothing more to give");
         helper.assertValueEqual(Runes.uses(sword), 1, "A win that gives nothing takes nothing");
         Fixtures.leave(player);
         helper.succeed();
@@ -138,10 +139,10 @@ public final class RuneTests {
         ItemStack sword = runed(Items.DIAMOND_SWORD);
         sword.enchant(holder(helper, Enchantments.SHARPNESS), 1);
         player.getInventory().setItem(0, sword);
-        helper.assertFalse(Rewards.win(player, MARE, 1), "Smite clashes with Sharpness");
+        helper.assertFalse(Rewards.win(player, MARE, Prize.ORDINARY), "Smite clashes with Sharpness");
         // Of Sharpness and Lunge, a sword only takes the first.
         for (int i = 0; i < 3; i++) {
-            Rewards.win(player, RazorbackModule.TYPE, 1);
+            Rewards.win(player, RazorbackModule.TYPE, Prize.ORDINARY);
         }
         helper.assertValueEqual(level(helper, sword, Enchantments.SHARPNESS), 4, "Sharpness");
         Fixtures.leave(player);
@@ -163,7 +164,7 @@ public final class RuneTests {
         player.setItemSlot(EquipmentSlot.HEAD, helmet);
         // Blast Protection would only suit the helmet, so it is at its limit already.
         helmet.enchant(holder(helper, Enchantments.BLAST_PROTECTION), 4);
-        Rewards.win(player, AnvilbackModule.TYPE, 1);
+        Rewards.win(player, AnvilbackModule.TYPE, Prize.ORDINARY);
         for (ItemStack stack : new ItemStack[] {held, helmet, hotbar, packed}) {
             helper.assertValueEqual(level(helper, stack, Enchantments.UNBREAKING), 1, stack.getItem() + "");
         }
@@ -174,19 +175,43 @@ public final class RuneTests {
     }
 
     @GameTest
+    public void aRareBeastGivesTwoLevelsToTheTwoItemsInHandAndABossToFour(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack held = runed(Items.DIAMOND_PICKAXE);
+        ItemStack other = runed(Items.SHIELD);
+        ItemStack hotbar = runed(Items.DIAMOND_AXE);
+        ItemStack packed = runed(Items.DIAMOND_SHOVEL);
+        player.getInventory().setItem(20, packed);
+        player.getInventory().setItem(3, hotbar);
+        player.getInventory().setItem(0, held);
+        player.setItemSlot(EquipmentSlot.OFFHAND, other);
+        Rewards.win(player, AnvilbackModule.TYPE, Prize.RARE);
+        ItemStack[] all = {held, other, hotbar, packed};
+        for (int i = 0; i < all.length; i++) {
+            helper.assertValueEqual(level(helper, all[i], Enchantments.UNBREAKING), i < 2 ? 2 : 0, "after the rare one: " + all[i].getItem());
+        }
+        Rewards.win(player, AnvilbackModule.TYPE, new Prize(2, 4));
+        for (int i = 0; i < all.length; i++) {
+            helper.assertValueEqual(level(helper, all[i], Enchantments.UNBREAKING), i < 2 ? 3 : 2, "after the boss: " + all[i].getItem());
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
     public void aWinMakesABookWithOneEnchantmentThatOnlyItsBeastCanRaise(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         player.getInventory().setItem(9, runed(Items.BOOK));
         player.getInventory().setItem(10, new ItemStack(Items.BOOK, 5));
-        helper.assertTrue(Rewards.win(player, MARE, 1), "won");
+        helper.assertTrue(Rewards.win(player, MARE, Prize.ORDINARY), "won");
         ItemStack book = player.getInventory().getItem(9);
         helper.assertTrue(ItemStack.matches(book, book(helper, Enchantments.SMITE, 1)), "An ordinary book with Smite I, not " + book.getComponents());
         helper.assertTrue(player.getInventory().getItem(10).is(Items.BOOK), "Books without a rune stay plain");
-        helper.assertFalse(Rewards.win(player, MARE, 1), "The rune is used up");
+        helper.assertFalse(Rewards.win(player, MARE, Prize.ORDINARY), "The rune is used up");
         Runes.apply(book);
-        helper.assertFalse(Rewards.win(player, AnvilbackModule.TYPE, 1), "Nothing else goes on it");
+        helper.assertFalse(Rewards.win(player, AnvilbackModule.TYPE, Prize.ORDINARY), "Nothing else goes on it");
         helper.assertValueEqual(Runes.uses(book), 1, "uses after the wrong beast");
-        Rewards.win(player, MARE, 1);
+        Rewards.win(player, MARE, Prize.ORDINARY);
         helper.assertTrue(ItemStack.matches(book, book(helper, Enchantments.SMITE, 2)), "Smite II, not " + book.getComponents());
         Fixtures.leave(player);
         helper.succeed();

@@ -42,5 +42,15 @@
   "journal.spellbeasts.switchtail.signs": "Rings, laid out neatly on the ground.",
   "journal.spellbeasts.switchtail.hint": "All at once it stood where I had been, caught in its own ring.",
   "journal.spellbeasts.dart_frog.signs": "Little darts in the leaves, still wet.",
-  "journal.spellbeasts.dart_frog.hint": "Its throat blew up like a balloon. I should have thrown something."
+  "journal.spellbeasts.dart_frog.hint": "Its throat blew up like a balloon. I should have thrown something.",
+  "journal.spellbeasts.lava_lizard.signs": "Rock that has run like wax, with claw marks in it.",
+  "journal.spellbeasts.lava_lizard.hint": "Its throat glows before the fire comes.",
+  "journal.spellbeasts.rock_beetle.signs": "Bite marks, in solid rock.",
+  "journal.spellbeasts.rock_beetle.hint": "It can't spit until it has chewed.",
+  "journal.spellbeasts.bat.signs": "Clicks in the dark, faster and faster.",
+  "journal.spellbeasts.bat.hint": "Its scream went past me, hit the wall, and the bat shook its head.",
+  "journal.spellbeasts.web_spider.signs": "Eight small holes in the dust. A thread across the way.",
+  "journal.spellbeasts.web_spider.hint": "It leaned back with all its weight when it pulled.",
+  "journal.spellbeasts.squid.signs": "Black puddles, and rows of small deep holes.",
+  "journal.spellbeasts.squid.hint": "Its hooks go in easily. They don't come out so easily."
 }

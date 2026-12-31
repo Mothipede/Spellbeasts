@@ -2,6 +2,7 @@ package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.util.ModEntities;
 import java.util.List;
 import java.util.function.Consumer;
@@ -31,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  * @param group        the kind of land its lairs are in, or null if it has none
  * @param gives        the enchantments a win over it can raise
  * @param givesInNether the same for its lairs in the Nether, if it has any there besides those of its group
+ * @param prize        what a win over an ordinary one is worth
  * @param rareAttacks  those of {@code attacks} that only a rare one has
  * @param scale        how much larger it is than its model file and {@link Builder#size} say
  * @param rareScale    how much larger again a rare one is
@@ -38,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, FighterSounds sounds, int color,
                                                List<Attack> attacks, @Nullable BeastGroup group,
                                                List<ResourceKey<Enchantment>> gives, List<ResourceKey<Enchantment>> givesInNether,
-                                               List<Attack> rareAttacks, float scale, float rareScale, Item spawnEgg) {
+                                               Prize prize, List<Attack> rareAttacks, float scale, float rareScale, Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
@@ -85,6 +87,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private @Nullable BeastGroup group;
         private List<ResourceKey<Enchantment>> gives = List.of();
         private List<ResourceKey<Enchantment>> givesInNether = List.of();
+        private Prize prize = Prize.ORDINARY;
         private List<Attack> rareAttacks = List.of();
         private float scale = 1;
         private float rareScale = 1;
@@ -156,6 +159,12 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
+        /** Only for a beast whose win is worth more or less than that of the others. */
+        public Builder<T> prize(Prize prize) {
+            this.prize = prize;
+            return this;
+        }
+
         /** The two or three attacks that only a rare one has. They must be among the {@link #attacks} too. */
         public Builder<T> rareAttacks(Attack... attacks) {
             this.rareAttacks = List.of(attacks);
@@ -183,7 +192,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             EntityType<T> entity = ModEntities.register(id, entityBuilder);
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
-            BeastType<T> type = new BeastType<>(id, entity, sounds, color, attacks, group, gives, givesInNether, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
+            BeastType<T> type = new BeastType<>(id, entity, sounds, color, attacks, group, gives, givesInNether, prize, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;
         }

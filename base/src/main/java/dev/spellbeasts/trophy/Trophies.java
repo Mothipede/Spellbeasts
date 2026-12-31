@@ -84,7 +84,7 @@ public final class Trophies {
         if (!SpellbeastsConfig.get().trophies) {
             return;
         }
-        Trophy trophy = new Trophy(beast.beastType().id(), beast.worth() > 1);
+        Trophy trophy = new Trophy(beast.beastType().id(), beast.countsAsRare());
         List<Trophy> won = player.getAttachedOrElse(WON, List.of());
         if (won.contains(trophy)) {
             return;

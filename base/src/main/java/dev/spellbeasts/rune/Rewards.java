@@ -2,6 +2,7 @@ package dev.spellbeasts.rune;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.trophy.Trophies;
 import dev.spellbeasts.util.ModSounds;
@@ -28,29 +29,28 @@ import net.minecraft.world.level.Level;
 
 /** What a win gives: higher enchantments on items with a rune, by the ordinary rules of the game. */
 public final class Rewards {
-    /** Items that one win over a beast can improve. */
-    private static final int MOST_ITEMS = 4;
     /** Whoever is this close to the beast when it dies shares the win. */
     private static final double SHARED_WITHIN = 32;
 
     /** Everyone who stood by the one who beat it wins too. */
     public static void beaten(ServerPlayer winner, BeastEntity beast) {
-        int levels = beast.worth();
         for (ServerPlayer player : winner.level().players()) {
             if (player == winner || player.isAlive() && !player.isSpectator() && player.distanceToSqr(beast) < SHARED_WITHIN * SHARED_WITHIN) {
-                win(player, beast.beastType(), levels);
+                Bestiary.meet(player, beast);
+                win(player, beast.beastType(), beast.prize());
                 Trophies.award(player, beast);
             }
         }
     }
 
     /**
-     * One of the enchantments of this beast, by chance, goes up on up to {@value #MOST_ITEMS} items with a rune. Only those
+     * One of the enchantments of this beast, by chance, goes up on as many items with a rune as the prize
+     * allows, those in use first. Only enchantments
      * come into question that at least one of them can take.
      *
      * @return whether anything was improved
      */
-    public static boolean win(ServerPlayer player, BeastType<?> type, int levels) {
+    public static boolean win(ServerPlayer player, BeastType<?> type, Prize prize) {
         List<ResourceKey<Enchantment>> gives = type.gives(player.level().dimension() == Level.NETHER);
         if (!SpellbeastsConfig.get().runes || gives.isEmpty()) {
             return false;
@@ -65,9 +65,10 @@ public final class Rewards {
             return false;
         }
         Holder<Enchantment> chosen = Util.getRandom(useful, player.getRandom());
-        List<ItemStack> raised = runed.stream().filter(stack -> canRaise(stack, chosen)).limit(MOST_ITEMS)
+        List<ItemStack> raised = runed.stream().filter(stack -> canRaise(stack, chosen)).limit(prize.items())
                 .map(stack -> Runes.asEnchantable(player, stack)).toList();
-        raised.forEach(stack -> raise(stack, chosen, levels));
+        raised.forEach(stack -> raise(stack, chosen, prize.levels()));
+        chosen.unwrapKey().ifPresent(key -> Bestiary.note(player, Set.of(Bestiary.gives(type, key))));
         celebrate(player, raised, Component.translatable("spellbeasts.reward.raised", chosen.value().description(), names(raised)));
         raised.forEach(Runes::wear);
         return true;

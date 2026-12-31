@@ -2,7 +2,10 @@ package dev.spellbeasts.map;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.bestiary.Bestiary;
+import java.util.Set;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -139,6 +142,9 @@ public final class MapTableMenu extends AbstractContainerMenu {
     }
 
     private void pay(Player taker) {
+        if (taker instanceof ServerPlayer mapmaker && group() != null) {
+            Bestiary.note(mapmaker, Set.of(Bestiary.mapItem(group())));
+        }
         inputs.getItem(MAP).consume(1, taker);
         inputs.getItem(LAPIS).consume(lapisCost(), taker);
         inputs.getItem(PLACE).consume(placeCost(), taker);
