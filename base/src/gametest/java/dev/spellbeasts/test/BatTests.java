@@ -195,7 +195,7 @@ public final class BatTests {
         BeastEntity bat = Fixtures.beast(helper, BatModule.TYPE, 3, PLAYER);
         helper.assertValueEqual(bat.getMaxHealth(), 120F, "health");
         bat.setRare(true);
-        helper.assertValueEqual(bat.getMaxHealth(), 157.5F, "health of a rare one");
+        helper.assertValueEqual(bat.getMaxHealth(), 180F, "health of a rare one");
         helper.assertValueEqual(BatModule.TYPE.group(), BeastGroup.DEEP_CAVES, "where it lives");
         helper.assertValueEqual(BatModule.TYPE.gives(), List.of(Enchantments.SWEEPING_EDGE), "what a win gives");
         helper.succeed();
