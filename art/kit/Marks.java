@@ -18,7 +18,10 @@ final class Marks {
             new Style("frost", Ramp.of("#2A4B66", "#6FA9CC", "#B5E0F2", "#FFFFFF"), 53),
             // For whoever is one of a kind, whatever it strikes with.
             new Style("gold", Ramp.of("#16121A", "#8A5208", "#F0AE2C", "#FFFDF2"), 71),
-            new Style("crystal", Ramp.of("#1C1050", "#5A34B8", "#A77BFF", "#F3E9FF"), 83)};
+            new Style("crystal", Ramp.of("#1C1050", "#5A34B8", "#A77BFF", "#F3E9FF"), 83),
+            new Style("ember", Ramp.of("#2A0E08", "#B8380C", "#F28A1E", "#FFE9A8"), 97),
+            new Style("dust", Ramp.of("#1E1730", "#6E3F6A", "#D8705C", "#F6EEDC"), 101),
+            new Style("earth", Ramp.of("#23160C", "#8A4A1E", "#E0913A", "#FBE6BC"), 113)};
 
     static void all() {
         for (Style style : STYLES) Main.save(paint(style), Mods.asset("textures/entity/marks/" + style.name + ".png"));

@@ -1,0 +1,43 @@
+package dev.spellbeasts.bookwild;
+
+import dev.spellbeasts.util.ModBlocks;
+import java.util.List;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+/** What the ruins, dungeons and arenas of the Bookwild are built of. {@code art/bookwild/ruins.py} makes the files that belong to them. */
+public final class RuinBlocks {
+    // The Archivists cut these from the black rock of the land.
+    public static final Block BLACK_BRICKS = ModBlocks.register("black_bricks", Block::new, black());
+    public static final Block CRACKED_BLACK_BRICKS = ModBlocks.register("cracked_black_bricks", Block::new, black());
+    public static final Block SMOOTH_BLACK_STONE = ModBlocks.register("smooth_black_stone", Block::new, black());
+    public static final Block BLACK_BRICK_STAIRS = ModBlocks.register("black_brick_stairs", p -> new StairBlock(BLACK_BRICKS.defaultBlockState(), p), black());
+    public static final Block BLACK_BRICK_SLAB = ModBlocks.register("black_brick_slab", SlabBlock::new, black());
+
+    // The people before them used these. The runes they carved still glow.
+    public static final Block PALE_STONE = ModBlocks.register("pale_stone", Block::new, pale());
+    public static final Block PALE_STONE_STAIRS = ModBlocks.register("pale_stone_stairs", p -> new StairBlock(PALE_STONE.defaultBlockState(), p), pale());
+    public static final Block OLD_RUNE = ModBlocks.register("old_rune", Block::new, pale().mapColor(MapColor.COLOR_RED).lightLevel(state -> 9).emissiveRendering(state -> true));
+
+    static final List<Block> WITH_ITEMS = List.of(BLACK_BRICKS, CRACKED_BLACK_BRICKS, SMOOTH_BLACK_STONE, BLACK_BRICK_STAIRS, BLACK_BRICK_SLAB,
+        PALE_STONE, PALE_STONE_STAIRS, OLD_RUNE);
+
+    private RuinBlocks() {
+    }
+
+    /** Does nothing itself: calling it loads this class, and that registers the fields above. */
+    static void register() {
+    }
+
+    private static BlockBehaviour.Properties black() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(BlockSoundSets.DEEPSLATE_BRICKS);
+    }
+
+    private static BlockBehaviour.Properties pale() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(BlockSoundSets.CALCITE);
+    }
+}

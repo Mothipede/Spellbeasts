@@ -89,6 +89,7 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 - **Halo (moth):** a super rare one has a flat halo that spins behind its head. It is only gold and glowing white gold, and its shape alone tells which boss it is: bolts, swords, crystals, flames, moth antennae, shell plates. The few sparks around it are only filler, never black, and shrink from a gold star to a single pale dot.
 - **Trophy:** the first win over each super rare one gives a living one on a great plinth (`boss_trophy`): its halo turns, it looks at you, and it attacks when touched. The plaque says who won it and on which day.
 - **Their tricks:** Thousandshard bites into its own crystal if one stands between you. Old Cinder is pulled down by its chain while it crouches. The Quiet One falls if you turn round and look at it when you hear your heart. Grandmother Shell's tusks get stuck when her charge misses: then jump and strike down into the crack on her back.
+- **They fill the room (moth: "things can get crazy"):** Stormheron is the measure for how big their attacks are, then Thousandshard. The floor's own blocks rise in waves, stones shoot up, fire stands in walls, eyes open in the dark. All of it is drawn from the game's own blocks and never changes the world. What rolls along the floor can be jumped, everything else shows first where it lands.
 - The Stormheron of before is gone as an ordinary beast. What was its rare version is the boss.
 
 ## Fights
@@ -148,6 +149,8 @@ Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConf
 
 ## Saved for the add-on, "Spellbeasts Extended"
 **Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Clinger, Gone Cat, Glutton Hound), the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, the big bosses with their fortresses and hammers, the Keymaster's current fight, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
+
+**Roaming curse beasts** (moth, 31 December 2026): only curse beasts roam the Bookwild. Three new ones join the night hunters there: the Grudge Goat, the Pale Adder and the Bone Vulture. Their curses are on the player, like a potion effect that can't be removed, and never on gear. My picks: their names and curses, that the main attack leaves the curse, that beating any curse beast lifts it, and that nobody can catch them.
 
 ## Done means
 Everything above is in the game. The automatic tests pass. Every beast, lair and building has been looked at in pictures from the running game. One jar for each of the two mods, and a short guide on what to try first.

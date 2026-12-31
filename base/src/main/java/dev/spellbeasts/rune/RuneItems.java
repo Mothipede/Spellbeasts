@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -39,8 +40,10 @@ public final class RuneItems {
             DataComponentType.<Integer>builder().persistent((Codec<Integer>) ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
     public static void register() {
+        // Of all that takes a rune only books can't wear out, and on them it lasts a single win.
         ItemComponentTooltipProviderRegistry.addFirst(USES, uses -> (context, lines, flag, item) ->
-                lines.accept(Component.translatable(uses == 1 ? "spellbeasts.rune.last" : "spellbeasts.rune.uses", uses).withStyle(ChatFormatting.AQUA)));
+                lines.accept(Component.translatable("spellbeasts.rune.uses", uses, item.get(DataComponents.MAX_DAMAGE) == null ? uses : Runes.USES)
+                        .withStyle(ChatFormatting.GRAY)));
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
             output.accept(FRAGMENT);
             output.accept(RUNE);

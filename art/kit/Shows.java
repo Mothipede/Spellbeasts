@@ -1,0 +1,58 @@
+package kit;
+
+import java.awt.image.BufferedImage;
+
+/**
+ * What The Quiet One fills the room with, in one picture of 256 x 128 pixels: an eye that opens in five pictures of 48 x 32, one row
+ * for each of its looks, then for each look a crescent of 48 x 16, and behind these a wing of 8 x 8 for the small moths.
+ */
+final class Shows {
+    private static final int EYE_WIDTH = 48, EYE_HEIGHT = 32, FRAMES = 5;
+
+    /** From dark to light: the lid, the ring of the eye, what is round it, and the white. */
+    private static final int[][] LOOKS = {
+        {Ramp.hex("#1E1730"), Ramp.hex("#D8432F"), Ramp.hex("#F2A08A"), Ramp.hex("#F6EEDC")},
+        {Ramp.hex("#2A1A0E"), Ramp.hex("#E08A1E"), Ramp.hex("#F6CE74"), Ramp.hex("#FBF3DC")},
+        {Ramp.hex("#16121A"), Ramp.hex("#F0AE2C"), Ramp.hex("#FFE28A"), Ramp.hex("#FFFDF2")}};
+
+    private Shows() { }
+
+    static void all() {
+        BufferedImage img = new BufferedImage(256, 128, BufferedImage.TYPE_INT_ARGB);
+        for (int look = 0; look < LOOKS.length; look++) {
+            for (int frame = 0; frame < FRAMES; frame++) {
+                for (int x = 0; x < EYE_WIDTH; x++) for (int y = 0; y < EYE_HEIGHT; y++) set(img, frame * EYE_WIDTH + x, look * EYE_HEIGHT + y, eye(LOOKS[look], frame, x + 0.5 - EYE_WIDTH / 2.0, y + 0.5 - EYE_HEIGHT / 2.0));
+            }
+            for (int x = 0; x < 48; x++) for (int y = 0; y < 16; y++) set(img, look * 48 + x, 96 + y, crescent(LOOKS[look], x + 0.5 - 24, y + 0.5));
+            for (int x = 0; x < 8; x++) for (int y = 0; y < 8; y++) set(img, 144 + look * 8 + x, 96 + y, wing(LOOKS[look], x, y));
+        }
+        Main.save(img, Mods.asset("textures/entity/show.png"));
+    }
+
+    private static void set(BufferedImage img, int x, int y, int colour) {
+        if (colour != 0) img.setRGB(x, y, colour);
+    }
+
+    /** Two lids that draw apart, with lashes on the upper one, and a slit that gets narrower the wider it is open. */
+    private static int eye(int[] c, int frame, double x, double y) {
+        double open = new double[] {0.8, 3, 6.5, 10, 12}[frame], side = 1 - Math.pow(Math.abs(x) / 21, 2);
+        if (side <= 0) return 0;
+        double lid = open * side, far = Math.abs(y) - lid;
+        boolean isLash = y < 0 && Math.floorMod((int) Math.floor(x), 6) == 2 && far < 2.6 + open / 5;
+        if (far > 1.8 && !isLash) return 0;
+        if (far > 0) return c[0];
+        double middle = Math.hypot(x, y), slit = (3.6 - frame * 0.5) * (1 - Math.pow(y / 10.5, 2));
+        if (middle < 9.6) return Math.abs(x) < slit ? x < -0.4 && y < -4 && y > -7 ? c[3] : c[0] : middle < 6 ? c[2] : middle < 8.4 ? c[1] : c[0];
+        return far > -1.4 ? c[2] : c[3];
+    }
+
+    /** Thick in the middle and pointed at both ends, with a bright edge in front. */
+    private static int crescent(int[] c, double x, double y) {
+        double front = 1 + 13 * Math.pow(x / 24, 2), thick = 6.5 * (1 - Math.pow(x / 24, 2));
+        return y < front || y > front + thick ? 0 : y < front + 1.3 ? c[3] : y < front + thick * 0.55 ? c[2] : Pattern.hash((int) x + 30, (int) y, 4) > 0.45 ? c[1] : 0;
+    }
+
+    private static int wing(int[] c, int x, int y) {
+        return x + (y > 4 ? 2 * (y - 4) : 3 - y) > 7 ? 0 : (x == 2 || x == 3) && (y == 3 || y == 4) ? c[1] : x == 0 || y == 0 ? c[0] : (x + y) % 5 == 0 ? c[2] : c[3];
+    }
+}

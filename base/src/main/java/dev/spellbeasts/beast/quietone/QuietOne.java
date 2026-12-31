@@ -4,7 +4,10 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.SpellBoss;
 import dev.spellbeasts.boss.FloorLine;
 import dev.spellbeasts.boss.MarkLook;
+import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.util.WarningParticles;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -41,7 +44,22 @@ public final class QuietOne extends SpellBoss {
     private static final double SWOOP_SPEED = 0.85;
     private static final float SWOOP_WIDTH = 1.4F;
 
+    /** Between its way and those of its likenesses, in degrees. */
+    private static final float APART = 26;
+
+    // Reap
+    private static final int BLADES = 6;
+    private static final double BLADE_FLIES = 8;
+
+    // Gale
+    private static final float WHIRLS_APART = 34;
+    private static final double WHIRL_GOES = 12;
+    private static final int WHIRL_FOR = 34;
+    private static final int LIFTED = 14;
+
     // Stare
+    private static final int EYE_COUNT = 9;
+    private static final double GREAT_EYE = 7;
     private static final double STARE_REACH = 18;
     /** How near the middle of the screen it has to be, as a cosine. */
     private static final double LOOKS = 0.6;
@@ -56,10 +74,12 @@ public final class QuietOne extends SpellBoss {
     private static final double BEHIND = 2.3;
     private static final int KISS_PAUSE = 8 * 20;
 
+    private static final int SWARM = 70;
+    private static final int SWARM_FLIES = 22;
     private static final double APPEARS_AT = 7;
     private static final double CLOSE = 3.6;
 
-    private @Nullable FloorLine line;
+    private final List<FloorLine> lines = new ArrayList<>();
     /** What it does next, once it has come out of the dust. */
     private boolean isToKiss;
 
@@ -118,6 +138,10 @@ public final class QuietOne extends SpellBoss {
                 playSound(QuietOneModule.UNFOLD, 1.5F, 1);
             } else if (tick == REAP.windUp()) {
                 playSound(QuietOneModule.CUT, 2, 1);
+                // Its scythes send blades of light out all round. There is room between them.
+                for (int i = 0; i < BLADES; i++) {
+                    Show.of(this, Show.Kind.SLASH, position(), yawOf(aim()) + i * 360F / BLADES, 12).size(BLADE_FLIES).wide(1.7).hits(victim -> strike(victim, REAP)).appear();
+                }
             }
             if (REAP.isActive(tick)) {
                 strikeInFront(REAP, 360);
@@ -139,7 +163,17 @@ public final class QuietOne extends SpellBoss {
         if (tick == 0) {
             playSound(QuietOneModule.FLAP, 2, 1);
         } else if (tick == SWOOP.windUp() - AIM_LOCK) {
-            line = FloorLine.draw(this, MarkLook.DUST, position(), wayTo(position(), aim(), SWOOP.reach()), SWOOP_WIDTH, AIM_LOCK + SWOOP.active());
+            // It comes with likenesses of itself, and with more of them when it is weak. All of them cut.
+            int beside = isWeak() ? 2 : 1;
+            for (int i = -beside; i <= beside; i++) {
+                Vec3 way = aim().yRot((float) Math.toRadians(-i * APART));
+                Vec3 end = wayTo(position(), way, SWOOP.reach());
+                lines.add(FloorLine.draw(this, MarkLook.DUST, position(), end, SWOOP_WIDTH, AIM_LOCK + SWOOP.active()));
+                if (i != 0) {
+                    later(AIM_LOCK, () -> Show.of(this, Show.Kind.ECHO, position(), yawOf(way), SWOOP.active()).size(end.distanceTo(position())).wide(SWOOP_WIDTH)
+                            .hits(victim -> strike(victim, SWOOP, strikeSource())).appear());
+                }
+            }
         } else if (tick == SWOOP.windUp()) {
             playSound(QuietOneModule.SWOOP_SOUND, 2, 1);
         }
@@ -149,9 +183,8 @@ public final class QuietOne extends SpellBoss {
             level.sendParticles(dust(), getX(), getY() + 0.5, getZ(), 6, 0.7, 0.2, 0.7, 0.02);
         } else if (tick == SWOOP.windUp() + SWOOP.active()) {
             dash(0);
-            if (line != null) {
-                line.discard();
-            }
+            lines.forEach(FloorLine::discard);
+            lines.clear();
         }
     }
 
@@ -161,8 +194,13 @@ public final class QuietOne extends SpellBoss {
         } else if (tick == GALE.windUp()) {
             playSound(QuietOneModule.GALE_SOUND, 2, 1);
         }
+        if (tick == GALE.windUp()) {
+            for (int i = -1; i <= 1; i++) {
+                Show.of(this, Show.Kind.TWISTER, position().add(aim()), yawOf(aim()) + i * WHIRLS_APART, WHIRL_FOR).size(WHIRL_GOES).wide(1.4).block(powder())
+                        .hits(victim -> strike(victim, GALE)).appear();
+            }
+        }
         if (GALE.isActive(tick)) {
-            strikeInFront(GALE, 80);
             for (int i = 0; i < 14; i++) {
                 // Without a count the three offsets are a direction.
                 Vec3 way = aim().yRot((random.nextFloat() - 0.5F) * 1.4F);
@@ -175,6 +213,7 @@ public final class QuietOne extends SpellBoss {
     private void tickStare(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(QuietOneModule.UNFOLD, 2, 1);
+            openEyes();
         } else if (tick == STARE.windUp() - 12) {
             playSound(QuietOneModule.RISE, 2, 1);
         } else if (tick == STARE.windUp()) {
@@ -187,6 +226,22 @@ public final class QuietOne extends SpellBoss {
                 }
             }
         }
+    }
+
+    /** The dark behind it opens its eyes as well: a great one in the middle, and smaller ones round it. */
+    private void openEyes() {
+        Vec3 back = aim().scale(-1);
+        eye(position().add(back.scale(4)).add(0, 4.6, 0), GREAT_EYE, 4);
+        for (int i = 0; i < EYE_COUNT; i++) {
+            double across = (i + 0.5) / EYE_COUNT * 2 - 1;
+            Vec3 at = position().add(back.yRot((float) (across * 1.7)).scale(6)).add(0, 1.8 + 4.5 * (1 - across * across) + random.nextFloat() * 1.2, 0);
+            eye(at, 1.8 + random.nextFloat() * 1.6, 6 + 2 * i % 11);
+        }
+    }
+
+    private void eye(Vec3 at, double size, int from) {
+        Vec3 there = floor(at).add(above(floor(at), new Vec3(0, at.y - floor(at).y, 0)));
+        later(from, () -> Show.of(this, Show.Kind.EYE, there, yawOf(aim()), STARE.windUp() + STARE.active() - from).size(size).wide(STARE.windUp() - from).appear());
     }
 
     private void tickKiss(ServerLevel level, LivingEntity target, int tick) {
@@ -205,6 +260,7 @@ public final class QuietOne extends SpellBoss {
         turnAim(target.position(), 40);
         if (tick == KISS.windUp()) {
             playSound(QuietOneModule.KISS_SOUND, 2, 1);
+            Show.of(this, Show.Kind.SLASH, position().add(0, 0.6, 0), yawOf(aim()), 6).size(3.5).wide(1.4).appear();
         }
         if (KISS.isActive(tick)) {
             dash(0.3);
@@ -215,9 +271,11 @@ public final class QuietOne extends SpellBoss {
     private void tickScatter(ServerLevel level, LivingEntity target, int tick) {
         if (tick == 0) {
             playSound(QuietOneModule.FLUTTER, 2, 1);
+            Show.of(this, Show.Kind.SWARM, position(), 0, SCATTER.windUp()).size(SWARM / 2).appear();
         } else if (tick == SCATTER.windUp()) {
             playSound(QuietOneModule.BURST, 2, 1);
             puff(level);
+            Vec3 before = position();
             // Somewhere round its target, and most of the time where they don't look.
             for (int i = 0; i < 12; i++) {
                 float yaw = target.getYHeadRot() + 180 + (random.nextFloat() - 0.5F) * 25 * i;
@@ -230,6 +288,8 @@ public final class QuietOne extends SpellBoss {
             }
             turnAim(target.position(), 180);
             puff(level);
+            // What it fell apart into follows it there.
+            Show.of(this, Show.Kind.SWARM, position(), 0, SWARM_FLIES).size(SWARM).from(before.subtract(position())).appear();
         }
     }
 
@@ -240,8 +300,11 @@ public final class QuietOne extends SpellBoss {
 
     /** What falls from its wings. */
     private ParticleOptions dust() {
-        return new BlockParticleOption(ParticleTypes.FALLING_DUST, (isRare() ? Blocks.GOLD_BLOCK : showsSecondSkin() ? Blocks.PACKED_MUD
-                : Blocks.PURPUR_BLOCK).defaultBlockState());
+        return new BlockParticleOption(ParticleTypes.FALLING_DUST, powder());
+    }
+
+    private BlockState powder() {
+        return (isRare() ? Blocks.GOLD_BLOCK : showsSecondSkin() ? Blocks.PACKED_MUD : Blocks.PURPUR_BLOCK).defaultBlockState();
     }
 
     private void glide(ServerLevel level, Vec3 place) {
@@ -266,7 +329,7 @@ public final class QuietOne extends SpellBoss {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == GALE) {
-            toss(victim, victim.position().subtract(position()), 1.3);
+            victim.addEffect(new MobEffectInstance(MobEffects.LEVITATION, LIFTED, 5), this);
         } else if (attack == STARE || attack == KISS) {
             victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DAZED), this);
             victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DAZED, 1), this);

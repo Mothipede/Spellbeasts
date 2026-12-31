@@ -1,10 +1,15 @@
 package dev.spellbeasts.bookwild;
 
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.binder.WildSites;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,22 +17,31 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** The places {@code /spellbeasts bookwild <place>} can take you to, for looking around without a long walk. */
 public enum BookwildTour {
-    RED_FOREST(BookwildModule.PAPER_FOREST),
-    WHITE_GROVE(BookwildModule.BLANK_PAGE),
-    BLACK_SPIRES(BookwildModule.BLACK_SPIRES),
-    BLACK_LAKES(BookwildModule.INK_FEN),
-    GOLDEN_PLAINS(BookwildModule.GOLDEN_PLAINS),
-    CAVES(null);
+    RED_FOREST(BookwildModule.PAPER_FOREST, null),
+    WHITE_GROVE(BookwildModule.BLANK_PAGE, null),
+    BLACK_SPIRES(BookwildModule.BLACK_SPIRES, null),
+    BLACK_LAKES(BookwildModule.INK_FEN, null),
+    GOLDEN_PLAINS(BookwildModule.GOLDEN_PLAINS, null),
+    CAVES(null, null),
+    RUIN(null, "archivist_ruin"),
+    ARENA(null, "open_arena");
+
+    /** In the game's own steps of chunks, as for {@code /locate}. */
+    private static final int SITE_SEARCH = 100;
 
     private final @Nullable ResourceKey<Biome> biome;
 
-    BookwildTour(@Nullable ResourceKey<Biome> biome) {
+    private final @Nullable String structure;
+
+    BookwildTour(@Nullable ResourceKey<Biome> biome, @Nullable String structure) {
         this.biome = biome;
+        this.structure = structure;
     }
 
     /** Only for players who are in the Bookwild. */
@@ -35,7 +49,20 @@ public enum BookwildTour {
         ServerLevel wild = player.level();
         BlockPos spot;
         float turn;
-        if (biome == null) {
+        if (structure != null) {
+            StructureStart site = nearest(wild, player.blockPosition(), structure);
+            if (site == null) {
+                player.sendSystemMessage(Component.translatable("commands.spellbeasts.bookwild.nothing_near"));
+                return;
+            }
+            BlockPos entrance = WildSites.entrance(site);
+            spot = search(entrance, column -> {
+                int feet = top(wild, column.getX(), column.getZ()) + 1;
+                return Math.abs(feet - entrance.getY()) <= 2 && isFree(wild, column.setY(feet));
+            });
+            BlockPos middle = site.getBoundingBox().getCenter();
+            turn = (float) Math.toDegrees(Math.atan2(spot.getX() - middle.getX(), middle.getZ() - spot.getZ()));
+        } else if (biome == null) {
             Vec3[] hall = CaveFeature.nearestHall(wild.getSeed(), player.getX(), player.getZ());
             spot = floorNear(wild, BlockPos.containing(hall[0]));
             turn = (float) Math.toDegrees(Math.atan2(-hall[1].x, hall[1].z));
@@ -44,6 +71,12 @@ public enum BookwildTour {
             turn = longestView(wild, spot);
         }
         player.teleportTo(wild, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), turn, 0, true);
+    }
+
+    private static @Nullable StructureStart nearest(ServerLevel wild, BlockPos from, String name) {
+        var structure = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(name)));
+        BlockPos found = wild.findNearestMapStructure(HolderSet.direct(structure), from, SITE_SEARCH, false);
+        return found == null ? null : wild.getChunk(found).getStartForStructure(structure.value());
     }
 
     /** On the ground of the nearest place that has this biome all around it. Asks the biome source, so it makes only a few chunks. */

@@ -320,7 +320,7 @@ public class BookwildWorldTests {
     private static Map<String, Integer> huntIn(GameTestHelper helper, ServerPlayer player, ResourceKey<Biome> biome) {
         String name = biome.identifier().getPath();
         List<String> living = BeastTypes.all().stream()
-            .filter(type -> BeastTraits.of(type).spawns() != null && player.level().registryAccess().getOrThrow(biome).is(type.biomes()))
+            .filter(type -> BeastTraits.of(type).spawns() != null && BeastTraits.of(type).curse() && player.level().registryAccess().getOrThrow(biome).is(type.biomes()))
             .map(type -> type.id().getPath()).toList();
         helper.assertTrue(living.size() >= 2, "only " + living + " can live in " + name);
         Map<String, Integer> seen = new TreeMap<>();
@@ -333,6 +333,7 @@ public class BookwildWorldTests {
                 continue;
             }
             seen.merge(beast.beastType().id().getPath(), 1, Integer::sum);
+            helper.assertTrue(BeastTraits.of(beast.beastType()).curse(), beast.beastType().id() + " roams the Bookwild, and is no curse beast");
             helper.assertTrue(beast.level() == player.level() && beast.beastLevel() >= 3, "a weak beast in " + name + ": level " + beast.beastLevel());
             beast.discard();
         }
@@ -421,7 +422,7 @@ public class BookwildWorldTests {
         helper.succeed();
     }
 
-    /** {@code /spellbeasts bookwild <place>} for every place, from home and from one to the next. */
+    /** {@code /spellbeasts bookwild <place>} for every place but the ruin and the arena, which the test server never makes. From home and from one to the next. */
     @GameTest(maxTicks = 2400)
     public void theTourGoesEverywhere(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 3.5));

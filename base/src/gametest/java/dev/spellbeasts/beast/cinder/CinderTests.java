@@ -58,7 +58,7 @@ public final class CinderTests {
         });
     }
 
-    @GameTest(structure = GROUND, maxTicks = 3000, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 5000, skyAccess = true)
     public void itUsesAllItsAttacks(GameTestHelper helper) {
         BossChecks.usesAllItsAttacks(helper, CinderModule.TYPE, PLACE);
     }

@@ -11,7 +11,6 @@ import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.rune.Runes;
 import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +43,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -57,8 +55,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * What it costs to be killed by a beast or a Binder: a use of every rune and a curse. A beast leaves an {@link Affliction}.
  * The Binders and the Keymaster put a curse of the game on an item: Binding on what can be worn, Vanishing on anything else.
- * Neither milk nor another death ends it, only a win over the same kind. The night hunters count as one kind, because nobody
- * can choose which of them comes, and so do all Binders.
+ * Neither milk nor another death ends it, only a win over the same kind. The curse beasts count as one kind, because nobody
+ * can choose which of them comes, and so do all Binders. Some of those already leave their curse with a blow, see {@link #curse}.
  */
 public final class DeathCurse {
     /**
@@ -162,20 +160,26 @@ public final class DeathCurse {
         return killer instanceof Binder || killer instanceof BeastEntity beast && !beast.isBorrowed();
     }
 
-    /** Nothing happens to someone who has the curse of this kind already, or all three afflictions. */
-    static void curse(ServerPlayer player, BeastType<?> type) {
+    /**
+     * Puts the curse of this beast on a player, who may be alive. Nothing happens to someone who has the curse of this kind already,
+     * or all the afflictions that it could leave.
+     */
+    public static void curse(ServerPlayer player, BeastType<?> type) {
         List<Curse> curses = of(player);
-        List<Affliction> free = Arrays.stream(Affliction.values())
-                .filter(affliction -> curses.stream().noneMatch(curse -> curse.affliction().equals(Optional.of(affliction)))).toList();
-        if (free.isEmpty() || curses.stream().anyMatch(curse -> isSameKind(curse.beast(), type.id()))) {
+        if (!SpellbeastsConfig.get().deathCurse || curses.stream().anyMatch(curse -> isSameKind(curse.beast(), type.id()))) {
             return;
         }
+        Predicate<Affliction> isFree = affliction -> curses.stream().noneMatch(curse -> curse.affliction().equals(Optional.of(affliction)));
+        List<Affliction> free = Affliction.LEFT_BY_ANY.stream().filter(isFree).toList();
         // One that an affliction is named after leaves that, the others any.
-        Affliction affliction = free.stream().filter(one -> one.getSerializedName().equals(type.id().getPath()))
-                .findFirst().orElseGet(() -> Util.getRandom(free, player.getRandom()));
+        Affliction own = Affliction.of(type.id());
+        Affliction affliction = own != null && isFree.test(own) ? own : free.isEmpty() ? null : Util.getRandom(free, player.getRandom());
+        if (affliction == null) {
+            return;
+        }
         add(player, new Curse(type.id(), Optional.of(affliction), UUID.randomUUID()));
         player.sendSystemMessage(Component.translatable(KIN.contains(type.id()) ? "spellbeasts.death_curse.by_kin" : "spellbeasts.death_curse.by_beast",
-                type.displayName(), Component.translatable("spellbeasts.death_curse." + affliction.getSerializedName())));
+                type.displayName(), Component.translatable("spellbeasts.death_curse." + affliction.name())));
     }
 
     private static void add(ServerPlayer player, Curse curse) {
@@ -225,8 +229,7 @@ public final class DeathCurse {
             lift(player, curse -> true);
         }
         for (Curse curse : of(player)) {
-            curse.affliction().filter(affliction -> !player.hasEffect(affliction.effect())).ifPresent(affliction -> player.addEffect(
-                    new MobEffectInstance(affliction.effect(), MobEffectInstance.INFINITE_DURATION, 0, false, false, true)));
+            curse.affliction().ifPresent(affliction -> affliction.keepOn(player));
         }
         checkItems(player);
     }

@@ -50,6 +50,8 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `gone_cat` | Blade makes you invisible while you stand still; you take more damage while moving | Invisible until it pounces; leaves pawprints and moves grass particles |
 | `glutton_hound` | Hits feed you; you get hungry twice as fast | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
 
+**The curse beasts of the Bookwild:** `grudge_goat`, `pale_adder` and `bone_vulture` roam there together with the three above, and nothing else does. They can't be caught and give no power. Their main attack leaves a lasting effect on the player, see `docs/FIGHTS.md`.
+
 ## Powers
 Each beast defines one `BeastPower` with one effect for each item family. Every effect listed in `docs/POWERS.md` must do something you can see and feel. Pairs in one item can combine: `emberwolf+stormheron` heavy hits explode (no block damage); `quarrymole+goldwing` mines the whole ore vein (cap 32); `hushmoth+razorback` triples a blow from behind. Two more are in `docs/POWERS.md`.
 **Beast book:** use a captured book anywhere and the beast fights beside you for 20 to 40 s, then goes back into the book and rests. One at a time. Each beast helps in its own way: Emberwolf burns your target, Goldwing brings you the drops, Mending Stag heals you. Curses refuse. Sneak and use the book to set the beast free instead, wild, so you can finish it with a hot item.
@@ -59,6 +61,15 @@ Each beast defines one `BeastPower` with one effect for each item family. Every 
 
 ## The Bookwild (dimension)
 Generated from code and data, never by hand. Five biomes: Red Forest (`paper_forest`), White Grove (`blank_page`), Black Spires (`black_spires`), Golden Plains (`golden_plains`) and Black Lakes (`ink_fen`), with round caves of red wax below. The lakes are thick oil that nobody should swim in. **Runesilver ore** grows only in the caves. Every beast that lives here keeps to the biomes that fit it, at levels III to V.
+
+**Runesilver gear** has the raw strength of diamond. Its enchantments go one level past their maximum. The first win over the boss of the bosses (`LastLevel`; he isn't built yet) gives three levels on every enchantment of gear with a rune. From then on beasts can raise all of that player's gear one level further, so runesilver to +2 and everything else to +1. Books stay at the maximum. Tooltips show each level out of the highest that this player can reach. The levels count on as the game does, except these two on runesilver:
+
+| | Maximum | +1 | +2 |
+|---|---|---|---|
+| Sharpness | V: +3 damage | VI: +5 | VII: +7 |
+| Protection, full set | IV: 64% blocked | V: 85% | VI: 90% |
+
+Curses and the enchantments that a higher level would do nothing for stay at their maximum: Channeling, Depth Strider, Flame, Infinity, Mending and Silk Touch (tag `stays_at_maximum`). On runesilver all enchantments go together. With both Fortune and Silk Touch, a player gets Silk Touch while sneaking and Fortune otherwise. An anvil keeps levels past the maximum, but only an improved one makes them, as before.
 
 **Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up. After a death in the Bookwild an empty chained book does it too, once.
 **Way back:** any beast book works on the same shape there, and a permanent return page stands at the arrival spot, so nobody can be stranded.

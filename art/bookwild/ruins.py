@@ -1,0 +1,106 @@
+"""The stones of the ruins, dungeons and arenas, with everything the game needs to know about them. python3 ruins.py <repo>
+
+The Archivists build with black bricks, cut from the land's own rock. The people before them used a pale stone, and carved runes
+into it that still glow."""
+import json, os, random, re, sys
+from even import blur, light, pick
+from pal import *
+
+RES = sys.argv[1] + '/extended/src/main/resources/'
+A, D, B = RES + 'assets/spellbeasts/', RES + 'data/spellbeasts/', 'spellbeasts:block/'
+STONE = ramp('#231B19 #2E2523 #3A2F2C #463A36 #56483F')
+PALE = ramp('#B3A694 #C9BDAA #D9CEBC #E5DBCA #F0E8DA')
+RUNE = ramp('#8A1016 #B31A1B #D62A22 #EE4431 #FF7C58')
+
+def write(path, o):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w').write(json.dumps(o, indent=2) + '\n')
+
+def bricks(seed, cracked=False):
+    """Two rows of long bricks with a light upper and left edge."""
+    R = random.Random(seed); im = new(); p = im.load()
+    grain = shapes(STONE, seed, [(3, 1), (2, 1), (4, 1)], .2, (2, 2, 2, 2, 1), 2, .1).load()
+    for y in range(16):
+        for x in range(16):
+            row, at = y // 8, (x + 8 * (y // 8)) % 16
+            if y % 8 == 7 or at == 15: p[x, y] = STONE[0]
+            elif y % 8 == 0 or at == 0: p[x, y] = STONE[4 if R.random() < .35 else 3]
+            elif y % 8 == 6 or at == 14: p[x, y] = STONE[1]
+            else: p[x, y] = grain[x, y]
+    if cracked:
+        for x, y in ((R.randrange(3, 7), 1), (R.randrange(10, 13), 9), (R.randrange(1, 4), 10)):
+            for _ in range(7):
+                p[x % 16, y % 16] = STONE[0]
+                if p[(x + 1) % 16, y % 16] != STONE[0]: p[(x + 1) % 16, y % 16] = STONE[3]
+                if R.random() < .75: y += 1
+                x += R.choice((-1, 0, 1))
+    return im
+
+def smooth(seed):
+    """One cut stone with an edge all around."""
+    im = shapes(STONE, seed, [(3, 1), (4, 1), (2, 2)], .2, (2, 2, 2, 3), 2, .15); p = im.load()
+    for i in range(16):
+        p[i, 0] = p[0, i] = STONE[4 if i % 5 else 3]
+        p[i, 15] = p[15, i] = STONE[0]
+    for i in range(1, 15): p[i, 14] = p[14, i] = STONE[1]
+    return im
+
+def glow(seed): return shapes(RUNE, seed, [(2, 2), (3, 2), (2, 3), (1, 2)], .4, (2, 2, 3), 2, .4)
+
+def full(name, tiles, turns=(0,)):
+    names = [name + ('' if i == 0 else f'_{i + 1}') for i in range(len(tiles))]
+    for n, im in zip(names, tiles):
+        im.save(A + f'textures/block/{n}.png')
+        write(A + f'models/block/{n}.json', dict(parent='minecraft:block/cube_all', textures=dict(all=B + n)))
+    write(A + f'blockstates/{name}.json', dict(variants={'': [dict(model=B + n, **({'y': t} if t else {})) for n in names for t in turns]}))
+    finish(name)
+
+def finish(name, drop=None):
+    write(A + f'items/{name}.json', dict(model=dict(type='minecraft:model', model=B + name)))
+    entry = dict(type='minecraft:item', name='spellbeasts:' + name)
+    if name.endswith('_slab'):
+        entry['modifier'] = [dict(type='minecraft:set_count', condition=dict(type='minecraft:match_block', blocks='spellbeasts:' + name, state=dict(type='double')), count=2)]
+    write(D + f'loot_table/blocks/{name}.json', dict(type='minecraft:block', pools=[dict(condition=dict(type='minecraft:survives_explosion'), entries=[entry], rolls=1)], random_sequence='spellbeasts:blocks/' + name))
+
+def stairs(name, of):
+    skin = dict(bottom=B + of, top=B + of, side=B + of)
+    for kind, parent in (('', 'stairs'), ('_inner', 'inner_stairs'), ('_outer', 'outer_stairs')):
+        write(A + f'models/block/{name}{kind}.json', dict(parent='minecraft:block/' + parent, textures=skin))
+    state = open(A + 'blockstates/shelf_stairs.json').read().replace('shelf_stairs', name)
+    open(A + f'blockstates/{name}.json', 'w').write(state)
+    finish(name); recipe(name, of, ['#  ', '## ', '###'], 4)
+
+def slab(name, of):
+    skin = dict(bottom=B + of, top=B + of, side=B + of)
+    write(A + f'models/block/{name}.json', dict(parent='minecraft:block/slab', textures=skin))
+    write(A + f'models/block/{name}_top.json', dict(parent='minecraft:block/slab_top', textures=skin))
+    write(A + f'blockstates/{name}.json', dict(variants={'type=bottom': dict(model=B + name), 'type=double': dict(model=B + of), 'type=top': dict(model=B + name + '_top')}))
+    finish(name); recipe(name, of, ['###'], 6)
+
+def recipe(name, of, pattern, count):
+    write(D + f'recipe/{name}.json', dict(type='minecraft:crafting_shaped', category='building', key={'#': 'spellbeasts:' + of}, pattern=pattern, result=dict(id='spellbeasts:' + name, count=count)))
+    write(D + f'advancement/recipes/{name}.json', dict(parent='minecraft:recipes/root', criteria=dict(has_it=dict(trigger='minecraft:inventory_changed', conditions=dict(items=[dict(items=['spellbeasts:' + of])]))), rewards=dict(recipes=['spellbeasts:' + name])))
+
+def tag(path, *names):
+    path = RES + 'data/minecraft/tags/' + path + '.json'
+    old = json.load(open(path))['values'] if os.path.exists(path) else []
+    write(path, dict(values=old + [n for n in ('spellbeasts:' + n for n in names) if n not in old]))
+
+full('black_bricks', [bricks(s) for s in (3, 7, 11)])
+full('cracked_black_bricks', [bricks(s, True) for s in (4, 8, 15)])
+full('smooth_black_stone', [smooth(5)])
+stairs('black_brick_stairs', 'black_bricks')
+slab('black_brick_slab', 'black_bricks')
+full('pale_stone', pick(lambda s: rock(PALE, s)), (0, 90, 180, 270))
+stairs('pale_stone_stairs', 'pale_stone')
+full('old_rune', pick(glow), (0, 90))
+recipe('black_bricks', 'pressed_paper', ['##', '##'], 4)
+recipe('smooth_black_stone', 'black_bricks', ['##', '##'], 4)
+
+FULL = 'black_bricks cracked_black_bricks smooth_black_stone pale_stone old_rune'.split()
+STAIRS = ['black_brick_stairs', 'pale_stone_stairs']
+tag('block/mineable/pickaxe', *FULL, *STAIRS, 'black_brick_slab')
+tag('block/blocks_motion_no_leaves', *FULL, *STAIRS, 'black_brick_slab')
+for kind in ('block', 'item'):
+    tag(kind + '/stairs', *STAIRS)
+    tag(kind + '/slabs', 'black_brick_slab')

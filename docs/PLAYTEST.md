@@ -261,15 +261,26 @@ You can catch a curse like any beast. It has a gift and a catch.
 
 To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound`.
 
+**Three more roam the Bookwild,** and nothing roams there but these six. The three new ones can't be caught. Their main attack leaves a curse on you that shows up like a potion effect. It never runs out, and neither milk nor dying ends it. Beat any curse beast to lift it.
+
+| Beast | Its curse | Its trick |
+|---|---|---|
+| **Grudge Goat** | Numb Hands: you hit and mine slower | Sprint at it while it stands on its hind legs |
+| **Pale Adder** | Open Wounds: everything heals you half as much | Let it miss, then jump on its head |
+| **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Take the bone it drops |
+
+To meet one at once: `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
+
 ### The Bookwild
 
 Another world: a red forest, a white grove, black spires, golden plains and lakes of black oil, with caves of red wax below.
 
 - **In:** place two chiseled bookshelves with one block between them and two blocks of air in the gap. Use any beast book on one of them. A page opens for 30 seconds: stand in it. The first time it can take a few seconds until you go through.
 - **Out:** through the page where you arrived, or any page between two bookshelves with candles. It takes you back to where you came in. If you die in there, your next chained book opens one page back to your things.
-- **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home. To go straight to a place: `/spellbeasts bookwild red_forest`, `white_grove`, `black_spires`, `black_lakes`, `golden_plains` or `caves`, from home or from one to the next.
+- **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home. To go straight to a place: `/spellbeasts bookwild red_forest`, `white_grove`, `black_spires`, `black_lakes`, `golden_plains`, `caves`, `ruin` or `arena`, from home or from one to the next.
 - **Places:** Red Forest, White Grove, Black Spires, Golden Plains and Black Lakes. Some plants hurt: brambles scratch, black mushrooms with green spots poison, ember blooms burn. Don't swim in the lakes. It is always late afternoon, so beasts come at any time, at level III to V.
 - **Runesilver** ore grows only in the walls of the caves. Runesilver tools and weapons hold 5 beasts. At a smithing table improved by a hammer it also tempers netherite gear.
+- **Runesilver's enchantments:** the metal is as strong as diamond, but beasts can raise its enchantments one level past the normal maximum, and all enchantments go together, also those that clash elsewhere. A pickaxe with Fortune and Silk Touch uses Fortune, and Silk Touch while you sneak. The first win over the boss of the bosses, who isn't built yet, raises every enchantment on your gear with a rune by three levels. From then on beasts can raise everything one level further: runesilver to two past the maximum, all other gear to one. `/spellbeasts last_level` gives you that now. The tooltips show each level out of its highest, such as Sharpness V / VI, and on runesilver whether you have unlocked its max potential. `/spellbeasts last_level take` lets you try it again.
 - **Page glider:** from page leaves, a string and a stick. Hold use in the air to glide where you look. It lasts 24 seconds of flight.
 - You can swim in ink, but you can't see in it.
 
@@ -379,7 +390,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor; `power.kitefox` |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
-| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale** |
+| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death |
 | Old Cinder | `boss.old_cinder.` ambient, hurt, death, **growl**, **roar**, **inhale**, **howl** |
 | Long Thunder | `boss.long_thunder.` croak, hurt, death, flap, gust, **call**, **screech**, **inhale**, **charge**; `power.long_thunder.leap` |
 | Grandmother Shell | `boss.grandmother_shell.` ambient, hurt, death, step, **voice** |

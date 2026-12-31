@@ -1,6 +1,7 @@
 package dev.spellbeasts.hammer;
 
 import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.runesilver.Runesilver;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,11 +25,25 @@ public final class AnvilRules {
     }
 
     /**
+     * The highest level of this enchantment that an anvil leaves on the result, where vanilla has {@code usual}. Apart from
+     * that one level of an improved anvil, it never makes a higher level than vanilla, but keeps one that beasts have given. From a book
+     * only runesilver takes one.
+     */
+    public static int limit(ItemStack input, ItemStack addition, Holder<Enchantment> enchantment, int usual) {
+        int limit = enchantment.equals(pastLimit(input, addition)) ? usual + 1 : usual;
+        int there = EnchantmentHelper.getEnchantmentsForCrafting(input).getLevel(enchantment);
+        if (Runesilver.isGear(input) || !addition.is(Items.ENCHANTED_BOOK)) {
+            there = Math.max(there, EnchantmentHelper.getEnchantmentsForCrafting(addition).getLevel(enchantment));
+        }
+        return Math.max(limit, Math.min(there, Runesilver.highest(input, enchantment)));
+    }
+
+    /**
      * The one enchantment that may be a level past its limit when these two are combined: the one that already is, or the
      * only one that both books hold at its limit. Null if there is none.
      */
     @Nullable
-    public static Holder<Enchantment> pastLimit(ItemStack input, ItemStack addition) {
+    static Holder<Enchantment> pastLimit(ItemStack input, ItemStack addition) {
         if (TieredBlock.ANVIL.tier() < 2) {
             return null;
         }
@@ -65,7 +80,7 @@ public final class AnvilRules {
     @Nullable
     public static Component refusal(ItemStack input, ItemStack addition, boolean creative) {
         Component loss = loss(input, addition);
-        if (loss != null || TieredBlock.ANVIL.tier() < 2) {
+        if (loss != null || TieredBlock.ANVIL.tier() < 2 || Runesilver.isGear(input)) {
             return loss;
         }
         Holder<Enchantment> held = findPast(input);

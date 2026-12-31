@@ -21,10 +21,12 @@
       "dev.spellbeasts.test.LongThunderScenes",
       "dev.spellbeasts.test.NightHunterScenes",
       "dev.spellbeasts.test.PowerScenes",
+      "dev.spellbeasts.test.RunesilverPictures",
       "dev.spellbeasts.test.TrackPictures",
       "dev.spellbeasts.test.bookwild.TourPictures",
       "dev.spellbeasts.test.bookwild.BookwildLooks",
       "dev.spellbeasts.test.bookwild.CavePictures",
+      "dev.spellbeasts.test.bookwild.RuinPictures",
       "dev.spellbeasts.test.bookwild.BookwildPictures"
     ]
   },

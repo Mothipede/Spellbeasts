@@ -24,6 +24,7 @@ public final class MotherShellModule {
     public static final SoundEvent CLANG = ModSounds.register("beast.mother_shell.clang");
     public static final SoundEvent SHAKE = ModSounds.register("beast.mother_shell.shake");
     public static final SoundEvent HEAVE = ModSounds.register("beast.mother_shell.heave");
+    public static final SoundEvent CRASH = ModSounds.register("beast.mother_shell.crash");
 
     public static final BeastType<MotherShell> TYPE = BeastType.builder("mother_shell", MotherShell::new)
             .size(2.6F, 2.5F).health(270).speed(3.4F)

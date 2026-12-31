@@ -1,0 +1,168 @@
+# Pale Adder: a viper as long as three players. All of it is one chain that starts in the middle: front_1 to front_4 and the head go
+# forwards, back_1 to back_6 and the tail go backwards, so a wave that runs along the parts makes it slither.
+model pale_adder
+class PaleAdder dev.spellbeasts.client.beast.paleadder
+texture 128 128
+
+part whole 0 0 0
+  part body 0 3.2 0
+    part front_1 0 3.2 0
+      box front_1 -4 0.05 -9 8 7 9 grow=-0.12
+      part front_2 0 3.2 -8.5
+        box front_2 -3.5 0.3 -17 7 6 9
+        part front_3 0 3.2 -16.5
+          box front_3 -3 0.6 -25 6 5 9 grow=-0.05
+          part front_4 0 3.2 -24.5
+            box front_4 -2.5 1 -31 5 4 7
+            part head 0 3.4 -30.5
+              box skull -5 1.6 -38 10 5 8
+              box snout -3.5 1.7 -43 7 4 5
+              box nose_horn -1 5.4 -43.3 2 2 2
+              part brow_l 4 6.4 -37 0 0 12
+                box brow_l 2.4 6 -39.4 3 1 5
+              mirror brow_l
+              part jaw 0 2 -31.5
+                box jaw -4 0.2 -42 8 2 10 grow=-0.06
+                part tongue 0 1.95 -39
+                  box tongue -1 1.95 -48 2 0 9
+              part fang_l 2.4 2 -41.6
+                box fang_l 1.9 -1.6 -42.2 1 4 1 grow=-0.02
+              mirror fang_l
+    part back_1 0 3.2 0
+      box back_1 -5 0 -0.5 10 7 9
+      part back_2 0 3.2 8
+        box back_2 -5 0.05 7.5 10 7 9 grow=-0.2
+        part back_3 0 3.2 16
+          box back_3 -4.5 0 15.5 9 6 9 grow=-0.02
+          part back_4 0 3 24
+            box back_4 -3.5 0.1 23.5 7 5 9
+            part back_5 0 2.6 32
+              box back_5 -2.5 0.05 31.5 5 4 8
+              part tail 0 2 39
+                box tail -1.5 0.15 38.5 3 3 7
+                part tail_tip 0 1.6 45
+                  box tail_tip -0.5 0.6 44.5 1 1 6
+
+# Lies in curves with its head up, and tastes the air.
+anim idle 80 loop
+  front_1 rot 0:-20,34,0
+  front_2 rot 0:-34,-44,0
+  front_3 rot 0:-20,-30,0
+  front_4 rot 0:36,20,0
+  head wave rot 2,8,0 bias=38,20,0
+  jaw rot 0:0,0,0 20:0,0,0 22:5,0,0 32:5,0,0 34:0,0,0 58:0,0,0 60:5,0,0 70:5,0,0 72:0,0,0 80:0,0,0
+  tongue scale 0:1,1,0.01 21:1,1,0.01 23:1,1,1 31:1,1,1 33:1,1,0.01 59:1,1,0.01 61:1,1,1 69:1,1,1 71:1,1,0.01 80:1,1,0.01
+  tongue rot 0:0,0,0 23:0,0,0 25:18,0,0 27:-14,0,0 29:16,0,0 31:0,0,0 61:0,0,0 63:18,0,0 65:-14,0,0 67:16,0,0 69:0,0,0 80:0,0,0
+  back_1 rot 0:0,-46,0
+  back_2 rot 0:0,58,0
+  back_3 rot 0:0,62,0
+  back_4 rot 0:0,-52,0
+  back_5 rot 0:0,-60,0
+  tail wave rot 0,8,0 bias=0,30,0
+  tail_tip wave rot 0,20,0 bias=0,20,0 times=2
+
+# One wave runs from its neck to the end of its tail. The head stays level and steady.
+anim walk 20 loop
+  whole wave pos 1.5,0,0 phase=0.1
+  front_1 wave rot 0,26,0 bias=-6,0,0 phase=0
+  front_2 wave rot 0,30,0 bias=-14,0,0 phase=0.16
+  front_3 wave rot 0,26,0 bias=-12,0,0 phase=0.32
+  front_4 wave rot 0,20,0 bias=14,0,0 phase=0.5
+  head wave rot 0,22,0 bias=18,0,0 phase=0.72
+  tongue scale 0:1,1,0.01
+  back_1 wave rot 0,28,0 phase=0.5
+  back_2 wave rot 0,32,0 phase=0.34
+  back_3 wave rot 0,34,0 phase=0.18
+  back_4 wave rot 0,36,0 phase=0.02
+  back_5 wave rot 0,38,0 phase=0.86
+  tail wave rot 0,38,0 phase=0.7
+  tail_tip wave rot 0,40,0 phase=0.54
+
+# Its head is pinned: flat on the ground with the jaw open, while all the rest of it thrashes.
+anim open 40 loop
+  front_1 rot 0:0,10,0
+  front_2 rot 0:3,-14,0
+  front_3 rot 0:2,-10,0
+  front_4 rot 0:0,12,0
+  head wave rot 0,3,6 bias=0,2,0 times=4
+  jaw wave rot 6,0,0 bias=6,0,0 times=4
+  tongue rot 0:14,20,0
+  back_1 wave rot 0,20,0 times=2
+  back_2 wave rot 6,34,0 bias=-6,0,0 times=2 phase=0.8
+  back_3 wave rot 10,40,0 bias=-8,0,0 times=2 phase=0.6
+  back_4 wave rot 12,44,0 bias=6,0,0 times=2 phase=0.4
+  back_5 wave rot 12,44,0 bias=8,0,0 times=2 phase=0.2
+  tail wave rot 10,40,0 times=2
+  tail_tip wave rot 0,40,0 times=2 phase=0.8
+
+# Rears up, twists, and falls on its back with the pale belly up.
+anim death 20
+  front_1 rot 0:-10,20,0 5:-40,0,0 12:-10,30,0 15:0,34,0/l 20:0,34,0
+  front_2 rot 0:-20,-30,0 5:-36,0,0 12:-10,-40,0 15:0,-46,0/l 20:0,-46,0
+  front_3 rot 0:-16,-20,0 5:-20,20,0 15:0,-40,0/l 20:0,-40,0
+  front_4 rot 0:20,20,0 5:30,20,0 15:0,20,40/l 20:0,20,50
+  head rot 0:26,16,0 5:40,0,0 15:0,20,50/l 20:0,24,60
+  jaw rot 0:0,0,0 5:44,0,0 20:26,0,0
+  tongue scale 0:1,1,0.01 14:1,1,0.01 18:1,1,1 20:1,1,1
+  back_1 rot 0:0,-40,0 8:0,-10,0 20:0,-30,0
+  back_2 rot 0:0,50,0 8:-14,10,0 14:0,40,0/l 20:0,50,0
+  back_3 rot 0:0,50,0 8:-10,-30,0 14:0,40,0/l 20:0,60,0
+  back_4 rot 0:0,-40,0 8:0,30,0 20:0,-40,0
+  back_5 rot 0:0,-50,0 8:0,40,0 20:0,-60,0
+  tail rot 0:0,30,0 8:20,-40,0 14:0,20,0/l 20:0,30,0
+
+# Draws its neck back into a tight S, higher and higher, holds still with the mouth open, and is stretched out straight a moment later.
+# Afterwards it lies there with its head on the ground before it can pull itself together again.
+anim strike 51 marks=16,5,30
+  whole pos 0:0,0,0 10:0,0,5 16:0,0,7 18:0,0,-10/l 24:0,0,-10 38:0,0,-8 46:0,0,-2 51:0,0,0
+  front_1 rot 0:-16,34,0 10:-30,58,0 16:-34,64,0 18:-4,0,0/l 22:0,0,0 38:0,0,0 46:-10,24,0 51:-16,34,0
+  front_2 rot 0:-26,-44,0 10:-30,-96,0 16:-30,-108,0 18:-2,0,0/l 22:0,0,0 38:0,0,0 46:-18,-30,0 51:-26,-44,0
+  front_3 rot 0:-22,-30,0 10:-10,-20,0 16:-10,-24,0 18:2,0,0/l 22:1,0,0 38:1,0,0 46:-14,-20,0 51:-22,-30,0
+  front_4 rot 0:30,20,0 10:32,52,0 16:36,62,0 18:2,0,0/l 38:0,0,0 46:20,14,0 51:30,20,0
+  head rot 0:34,20,0 10:34,10,0 14:20,8,0 16:14,8,0 18:-14,0,0/l 21:2,0,0 38:0,0,0 46:24,14,0 51:34,20,0
+  jaw rot 0:0,0,0 9:0,0,0 13:34,0,0 16:46,0,0 18:62,0,0/l 20:4,0,0/l 26:0,0,0 51:0,0,0
+  fang_l rot 0:0,0,0 12:-10,0,0 16:-24,0,0 20:0,0,0 51:0,0,0
+  fang_r same fang_l
+  tongue scale 0:1,1,0.01 26:1,1,0.01 28:1,1,1 36:1,1,1 38:1,1,0.01 51:1,1,0.01
+  back_1 rot 0:0,-46,0 16:0,-60,0 18:0,-20,0/l 24:0,-10,0 38:0,-10,0 51:0,-46,0
+  back_2 rot 0:0,58,0 16:0,70,0 18:0,30,0/l 38:0,24,0 51:0,58,0
+  back_3 rot 0:0,62,0 16:0,66,0 18:0,30,0/l 38:0,24,0 51:0,62,0
+  back_4 rot 0:0,-52,0 18:0,-30,0/l 38:0,-30,0 51:0,-52,0
+  back_5 rot 0:0,-60,0 18:0,-40,0 38:0,-40,0 51:0,-60,0
+  tail rot 0:0,30,0 51:0,30,0
+  tail_tip rot 0:0,20,0 4:0,50,0 6:0,-10,0 8:0,50,0 10:0,-10,0 12:0,50,0 14:0,-10,0 16:0,20,0 51:0,20,0
+
+# Lifts its tail off the ground, winds it up on one side, and turns round once with it.
+anim sweep 36 marks=14,6,16
+  whole rot 0:0,0,0 10:0,30,0 14:0,36,0 20:0,-300,0/l 26:0,-344,0 32:0,-360,0 36:0,-360,0
+  front_1 rot 0:-16,34,0 10:-10,50,0 20:-10,50,0 36:-16,34,0
+  front_2 rot 0:-26,-44,0 10:-14,60,0 20:-14,60,0 36:-26,-44,0
+  front_3 rot 0:-22,-30,0 10:-14,50,0 20:-14,50,0 36:-22,-30,0
+  front_4 rot 0:30,20,0 10:16,20,0 20:16,20,0 36:30,20,0
+  head rot 0:34,20,0 10:20,-40,0 20:20,-40,0 36:34,20,0
+  tongue scale 0:1,1,0.01
+  back_1 rot 0:0,-46,0 10:4,-30,0 14:6,-36,0 17:4,10,0/l 20:4,10,0 28:0,-20,0 36:0,-46,0
+  back_2 rot 0:0,58,0 10:4,-40,0 14:6,-44,0 17:2,14,0/l 20:2,14,0 28:0,30,0 36:0,58,0
+  back_3 rot 0:0,62,0 10:4,-40,0 14:6,-44,0 17:0,18,0/l 20:0,18,0 28:0,30,0 36:0,62,0
+  back_4 rot 0:0,-52,0 10:0,-34,0 14:0,-36,0 17:-4,20,0/l 20:-4,20,0 28:0,-30,0 36:0,-52,0
+  back_5 rot 0:0,-60,0 10:0,-30,0 14:0,-30,0 17:-4,20,0/l 20:-4,20,0 28:0,-30,0 36:0,-60,0
+  tail rot 0:0,30,0 14:0,-30,0 17:0,20,0/l 28:0,20,0 36:0,30,0
+  tail_tip rot 0:0,20,0 36:0,20,0
+
+# Presses itself flat and gathers its coils, then shoots along the ground like a whip and comes up with its mouth open.
+anim dart 54 marks=18,14,22
+  whole pos 0:0,0,0 14:0,0,6 18:0,0,8 20:0,0,-4/l 32:0,0,-4 46:0,0,0 54:0,0,0
+  front_1 rot 0:-16,34,0 12:0,50,0 18:0,56,0 20:0,-12,0/l 23:0,12,0 26:0,-12,0 29:0,12,0 32:-14,0,0 54:-16,34,0
+  front_2 rot 0:-26,-44,0 12:0,-70,0 18:0,-80,0 20:0,14,0/l 23:0,-14,0 26:0,14,0 29:-4,-14,0 32:-24,0,0 54:-26,-44,0
+  front_3 rot 0:-22,-30,0 12:2,-40,0 18:2,-44,0 20:2,-12,0/l 23:2,12,0 26:2,-12,0 29:2,12,0 32:-10,0,0 54:-22,-30,0
+  front_4 rot 0:30,20,0 12:0,40,0 18:0,46,0 20:0,8,0/l 23:0,-8,0 26:0,8,0 29:0,-8,0 32:16,0,0 54:30,20,0
+  head rot 0:34,20,0 12:0,24,0 18:0,26,0 20:0,0,0/l 28:-10,0,0 32:20,0,0 54:34,20,0
+  jaw rot 0:0,0,0 20:0,0,0 26:40,0,0 30:50,0,0 33:0,0,0/l 54:0,0,0
+  tongue scale 0:1,1,0.01
+  back_1 rot 0:0,-46,0 18:0,-70,0 20:0,14,0/l 23:0,-14,0 26:0,14,0 29:0,-14,0 32:0,14,0 54:0,-46,0
+  back_2 rot 0:0,58,0 18:0,84,0 20:0,-18,0/l 23:0,18,0 26:0,-18,0 29:0,18,0 32:0,-18,0 54:0,58,0
+  back_3 rot 0:0,62,0 18:0,84,0 20:0,-22,0/l 23:0,22,0 26:0,-22,0 29:0,22,0 32:0,-22,0 54:0,62,0
+  back_4 rot 0:0,-52,0 18:0,-80,0 20:0,26,0/l 23:0,-26,0 26:0,26,0 29:0,-26,0 32:0,26,0 54:0,-52,0
+  back_5 rot 0:0,-60,0 18:0,-80,0 20:0,28,0/l 23:0,-28,0 26:0,28,0 29:0,-28,0 32:0,28,0 54:0,-60,0
+  tail rot 0:0,30,0 20:0,30,0 23:0,-30,0 26:0,30,0 29:0,-30,0 32:0,30,0 54:0,30,0
+  tail_tip rot 0:0,20,0 54:0,20,0

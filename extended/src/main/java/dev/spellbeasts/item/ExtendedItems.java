@@ -1,7 +1,10 @@
 package dev.spellbeasts.item;
 
+import dev.spellbeasts.beast.BeastTraits;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.world.item.Item;
 
@@ -14,8 +17,9 @@ public final class ExtendedItems {
     public static void register() {
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
             output.accept(CHAINED_BOOK);
-            BeastTypes.all().forEach(type -> output.accept(BeastBook.of(new BoundBeast(type, 3))));
-            BeastTypes.all().forEach(type -> output.accept(Essence.of(type, 1)));
+            List<BeastType<?>> caught = BeastTypes.all().stream().filter(type -> !BeastTraits.of(type).onlyInBookwild()).toList();
+            caught.forEach(type -> output.accept(BeastBook.of(new BoundBeast(type, 3))));
+            caught.forEach(type -> output.accept(Essence.of(type, 1)));
             output.accept(GoldwingModule.NEST_ITEM);
         });
     }

@@ -59,6 +59,7 @@ public final class BookwildModule {
         BookwildSounds.register();
         BookwildBlocks.register();
         CaveBlocks.register();
+        RuinBlocks.register();
         CaveSpores.register();
         BookwildItems.register();
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("caves"), CaveFeature.CODEC);
