@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -42,11 +43,14 @@ public class CavePictures implements FabricClientGameTest {
             state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }).create()) {
             world.getServer().runCommand("gamerule send_command_feedback false");
-            List<View> inside = new ArrayList<>(), outside = new ArrayList<>();
-            world.getServer().runOnServer(server -> find(server.getLevel(BookwildModule.DIMENSION), inside, outside));
+            List<View> inside = new ArrayList<>(), outside = new ArrayList<>(), closeUp = new ArrayList<>();
+            world.getServer().runOnServer(server -> find(server.getLevel(BookwildModule.DIMENSION), inside, outside, closeUp));
             System.out.println("CAVES inside " + inside + "\nCAVES ways in " + outside);
             for (int i = 0; i < inside.size(); i++) {
                 shoot(context, world, "cave_in_" + i, inside.get(i));
+            }
+            for (View view : closeUp) {
+                shoot(context, world, "cave_ore", view);
             }
             for (int i = 0; i < outside.size(); i++) {
                 shoot(context, world, "cave_way_" + i, outside.get(i));
@@ -64,7 +68,7 @@ public class CavePictures implements FabricClientGameTest {
     }
 
     /** The spots with the longest and most varied views, not close together. */
-    private static void find(ServerLevel level, List<View> inside, List<View> outside) {
+    private static void find(ServerLevel level, List<View> inside, List<View> outside, List<View> closeUp) {
         List<View> all = new ArrayList<>(), ways = new ArrayList<>();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int columns = 0, open = 0;
@@ -89,6 +93,25 @@ public class CavePictures implements FabricClientGameTest {
                 open += cave ? 1 : 0;
             }
         }
+        int ore = 0, pools = 0, floors = 0;
+        for (BlockPos at : BlockPos.betweenClosed(-REACH, 5, -REACH, REACH - 1, 34, REACH - 1)) {
+            BlockState state = level.getBlockState(at);
+            if (state.is(BookwildBlocks.RUNESILVER_ORE)) {
+                ore++;
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    // Two blocks in front of it, with a floor to stand on.
+                    BlockPos feet = at.relative(side, 3).below();
+                    if (closeUp.isEmpty() && level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir() && level.getBlockState(feet.below()).canOcclude()
+                        && level.getBlockState(at.relative(side)).isAir() && level.getBlockState(at.relative(side, 2)).isAir()) {
+                        closeUp.add(new View(feet, (int) side.getOpposite().toYRot(), 0));
+                    }
+                }
+            } else if (at.getY() < 30 && level.getBlockState(pos.setWithOffset(at, 0, 1, 0)).is(Blocks.CAVE_AIR)) {
+                pools += state.is(BookwildBlocks.INK) ? 1 : 0;
+                floors += state.is(BookwildBlocks.INK) || state.canOcclude() ? 1 : 0;
+            }
+        }
+        System.out.println("CAVES ore " + ore + " in " + 4 * REACH * REACH / 256 + " chunks, pools cover " + 100 * pools / floors + "% of the floors");
         System.out.println("CAVES open under " + 100 * open / columns + "% of the land");
         pick(all, inside, 8, 30);
         pick(ways, outside, 3, 40);
