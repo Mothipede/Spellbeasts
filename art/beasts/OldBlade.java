@@ -12,9 +12,17 @@ public final class OldBlade implements Creature {
 
     @Override public String id() { return "old_blade"; }
 
-    @Override public List<Look> looks() { return List.of(new Look("old_blade", "old_blade", null, 1)); }
+    @Override public List<Look> looks() { return List.of(new Look("old_blade", "old_blade", null, 1), new Look("gold", "old_blade_gold", "old_blade_gold_glow", 1)); }
 
     @Override public void paint(Tex t, Look look, int frame) {
+        if (look.glow() != null) {
+            Ramp gold = Ramp.of("#8A5208", "#C98A1C", "#F0AE2C", "#FFE28A", "#FFFDF2");
+            t.fill("blade", p -> gold.at(p.fx == 0 || p.fx == p.fw - 1 ? 0.55 : 1));
+            t.fill("guard,pommel", p -> gold.at(p.tone() + 0.1));
+            t.fill("grip", p -> Ramp.hex("#16121A"));
+            t.light("blade", p -> gold.at(p.fx == 0 || p.fx == p.fw - 1 ? 0.2 : 0.6));
+            return;
+        }
         t.fill("blade", p -> {
             boolean edge = p.fx == 0 || p.fx == p.fw - 1;
             // Eaten away by rust near the guard, brighter towards the point.

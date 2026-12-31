@@ -1,10 +1,13 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.boss.Burst;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.BinaryAnimator;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -18,20 +21,50 @@ public abstract class SpellBoss extends BeastEntity {
     private static final double SEEN_FROM = 40;
     /** Ticks for which it stays after the fight. */
     private static final int STAYS = 100;
+    private static final int BLAZES_UP = 8;
+    private static final float TURNS = 1;
+    private static final float BLAZING_TURNS = 9;
+    /** So fast it leaves a trail, in blocks a tick, with one burst every so many ticks. */
+    private static final double FAST = 0.3;
+    private static final int TRAIL_EVERY = 4;
+    /** Blows that reach no further than this land in front of its feet. */
+    private static final double SHORT = 6;
 
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), beastType().displayName(),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     private int alone = STAYS;
+    /** Client: how far the wheel behind a super rare one has turned, in degrees, and how much it blazes up in an attack. */
+    private float turned;
+    private float turnedBefore;
+    public final BinaryAnimator blaze = new BinaryAnimator(BLAZES_UP);
 
     protected SpellBoss(EntityType<? extends SpellBoss> type, Level level) {
         super(type, level);
     }
 
+    /** Whether this is a super rare one. Its attacks are the same, but all of them are made of white, gold and black. */
+    public static boolean isGodly(Fighter fighter) {
+        return fighter instanceof SpellBoss boss && boss.isRare();
+    }
+
+    /** Works on the client, for its wheel. */
+    public final float turned(float partialTicks) {
+        return Mth.lerp(partialTicks, turnedBefore, turned);
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level().isClientSide()) {
+            blaze.tick(shownAttack() != null);
+            turnedBefore = turned;
+            turned += Mth.lerp(blaze.getFactor(1), TURNS, BLAZING_TURNS);
+        } else if (isRare() && currentAttack() != null) {
+            showOff(currentAttack(), attackTicks() - currentAttack().windUp());
+        }
         if (level() instanceof ServerLevel level && isAlive()) {
             alone = getTarget() == null ? alone + 1 : 0;
+            bar.setColor(isRare() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE);
             bar.setProgress(getHealth() / getMaxHealth());
             if (tickCount % 10 == 0) {
                 boolean isFighting = alone < STAYS && !isHelper();
@@ -40,6 +73,15 @@ public abstract class SpellBoss extends BeastEntity {
                     level.getPlayers(this::sees).forEach(bar::addPlayer);
                 }
             }
+        }
+    }
+
+    /** @param since ticks since the blow began */
+    private void showOff(Attack attack, int since) {
+        if (since == 1 && attack.reach() > 0 && attack.reach() < SHORT) {
+            Burst.show(this, position().add(aim().scale(getBbWidth() / 2 + 1)), 1.4F);
+        } else if (since > 0 && since < attack.active() && since % TRAIL_EVERY == 0 && getDeltaMovement().horizontalDistance() > FAST) {
+            Burst.show(this, position(), 1);
         }
     }
 

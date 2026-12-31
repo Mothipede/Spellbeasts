@@ -8,7 +8,9 @@ public enum MarkLook {
     /** Old blades and torn-up earth. Redder than rust, so that it stands out from bare earth. */
     IRON(0xFFFFE9D6, 0xD02A160C, 0xA0E8452A),
     /** The way of something cold. A strong blue, because ice alone is lost on a grey floor. */
-    FROST(0xFFF4FCFF, 0xD00E2A3C, 0xA03FA9E6);
+    FROST(0xFFF4FCFF, 0xD00E2A3C, 0xA03FA9E6),
+    /** Whatever a super rare spell boss strikes with. */
+    GOLD(0xFFFFFDF2, 0xE016121A, 0xB0F0AE2C);
 
     public final int border;
     public final int edge;

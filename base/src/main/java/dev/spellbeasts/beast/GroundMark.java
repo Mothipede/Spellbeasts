@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.boss.Burst;
 import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.util.Fleeting;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -17,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class GroundMark extends Fleeting {
     /** What it is drawn with. The names are those of the pictures. */
-    public enum Style { BOLT, LEAD, INK, FROST }
+    public enum Style { BOLT, LEAD, INK, FROST, GOLD }
 
     /**
      * It fills up during its last ticks, this many unless {@link #fillFor} was called. A mark for a player must stand still
@@ -55,7 +56,7 @@ public final class GroundMark extends Fleeting {
         mark.attack = attack;
         mark.entityData.set(DATA_LIFE, life);
         mark.entityData.set(DATA_RADIUS, radius);
-        mark.entityData.set(DATA_STYLE, style.ordinal());
+        mark.entityData.set(DATA_STYLE, (SpellBoss.isGodly(owner) ? Style.GOLD : style).ordinal());
         mark.snapTo(at);
         owner.level().addFreshEntity(mark);
         return mark;
@@ -99,6 +100,15 @@ public final class GroundMark extends Fleeting {
         super.tick();
         if (!level().isClientSide() && (left(tickCount) < 0 || owner == null || !owner.isAlive() || owner.currentAttack() != attack)) {
             discard();
+        }
+    }
+
+    /** Whoever takes it away when the blow comes doesn't have to know how that looks. */
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (!level().isClientSide() && left(tickCount) <= 1 && owner != null && SpellBoss.isGodly(owner)) {
+            Burst.show(owner, position(), radius());
         }
     }
 
