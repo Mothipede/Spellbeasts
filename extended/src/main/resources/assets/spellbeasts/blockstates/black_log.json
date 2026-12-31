@@ -1,16 +1,106 @@
 {
   "variants": {
-    "axis=y": {
-      "model": "spellbeasts:block/black_log"
-    },
-    "axis=x": {
-      "model": "spellbeasts:block/black_log",
-      "x": 90,
-      "y": 90
-    },
-    "axis=z": {
-      "model": "spellbeasts:block/black_log",
-      "x": 90
-    }
+    "axis=y": [
+      {
+        "model": "spellbeasts:block/black_log"
+      },
+      {
+        "model": "spellbeasts:block/black_log",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/black_log",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/black_log_2"
+      },
+      {
+        "model": "spellbeasts:block/black_log_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/black_log_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/black_log_3"
+      },
+      {
+        "model": "spellbeasts:block/black_log_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/black_log_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/black_log_4"
+      },
+      {
+        "model": "spellbeasts:block/black_log_4",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_4",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/black_log_4",
+        "y": 270
+      }
+    ],
+    "axis=x": [
+      {
+        "model": "spellbeasts:block/black_log",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_3",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_4",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "spellbeasts:block/black_log",
+        "x": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_2",
+        "x": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_3",
+        "x": 90
+      },
+      {
+        "model": "spellbeasts:block/black_log_4",
+        "x": 90
+      }
+    ]
   }
 }

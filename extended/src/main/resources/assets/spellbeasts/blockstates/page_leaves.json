@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "spellbeasts:block/page_leaves"
-    }
+    "": [
+      {
+        "model": "spellbeasts:block/page_leaves"
+      },
+      {
+        "model": "spellbeasts:block/page_leaves",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/page_leaves",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/page_leaves",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_2"
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_3"
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_4"
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_4",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_4",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/page_leaves_4",
+        "y": 270
+      }
+    ]
   }
 }
