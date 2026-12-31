@@ -21,15 +21,15 @@ final class Walls {
     private static final double[] OUTER_STOREYS = {0, 12, 24, 35};
     private static final double ATTIC_TOP = 44;
     /** Half as wide as an arch is. The gates are wider. */
-    private static final double INNER_WIDTH = 2.5, OUTER_WIDTH = 2.9, GATE_WIDTH = 3.6;
+    private static final double INNER_WIDTH = 2.9, OUTER_WIDTH = 3.3, GATE_WIDTH = 3.6;
 
     /** Heights of the outer ring at every pillar, starting in the north and going round by the east. */
     static final double[] OUTER_RUIN = {
-        44, 44, 44, 44, 42, 44, 35, 33, 24, 21, 12, 9, 4, 3, 2, 5, 12, 17,
-        17, 13, 6, 2, 3, 11, 12, 12, 21, 24, 24, 33, 35, 41, 44, 44, 44, 44};
+        44, 44, 44, 44, 42, 44, 35, 24, 12, 5, 6, 11, 12, 5, 2, 5, 12, 17,
+        17, 13, 6, 2, 3, 12, 12, 11, 6, 4, 9, 20, 33, 41, 44, 44, 44, 44};
     private static final double[] INNER_RUIN = {
-        22, 22, 22, 22, 22, 22, 22, 20, 12, 12, 7, 3, 2, 8, 12, 12, 17, 22,
-        22, 21, 12, 12, 12, 12, 18, 22, 22, 22, 14, 12, 12, 20, 22, 22, 22, 22};
+        22, 22, 22, 22, 22, 22, 22, 16, 9, 3, 5, 11, 12, 8, 3, 8, 12, 22,
+        22, 21, 12, 12, 12, 12, 11, 8, 4, 2, 7, 14, 22, 22, 22, 22, 22, 22};
 
     /** What is at this point, or null for nothing. */
     static @Nullable Stone at(double x, double y, double z) {
@@ -97,7 +97,7 @@ final class Walls {
                 return wall;
             }
             // Flat pillars towards the arena.
-            return r >= INNER_START - 1 && r < INNER_START && pillar < (isWide ? 0.4 : 0.9) ? pillar(y - foot, top - foot - 1) : null;
+            return r >= INNER_START - 1 && r < INNER_START && pillar < (isWide ? 0.4 : 0.8) ? pillar(y - foot, top - foot - 1) : null;
         }
         return null;
     }

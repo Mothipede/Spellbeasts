@@ -15,6 +15,7 @@ import dev.spellbeasts.client.boss.nineswords.NineSwordsClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
 import dev.spellbeasts.client.boss.quietone.TheQuietOneClientModule;
 import dev.spellbeasts.client.boss.slowwinter.SlowWinterClientModule;
+import dev.spellbeasts.client.colosseum.IslandEffects;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
 import net.fabricmc.api.ClientModInitializer;
@@ -44,6 +45,7 @@ public final class ExtendedClient implements ClientModInitializer {
         ClingerClientModule.register();
         GluttonHoundClientModule.register();
         BookwildClientModule.register();
+        IslandEffects.register();
         CursedSky.register();
     }
 }
