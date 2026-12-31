@@ -63,6 +63,9 @@ public final class LairStructure extends Structure {
                 int reach = design.reach();
                 BlockPos column = context.chunkPos().getBlockAt(random.nextInt(16 + 2 * reach) - reach, 0, random.nextInt(16 + 2 * reach) - reach);
                 Site site = new Site(context, column, Direction.Plane.HORIZONTAL.getRandomDirection(random));
+                if (!site.mayBeHome()) {
+                    continue;
+                }
                 // A cave is hard to find, so there the gate may be on any side of it.
                 for (int turn = ON_THE_SURFACE.contains(group) ? 3 : 0; turn < 4; turn++) {
                     OptionalInt height = design.height(site);
