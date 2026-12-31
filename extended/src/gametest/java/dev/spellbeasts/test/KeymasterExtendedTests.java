@@ -20,6 +20,7 @@ import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ExtendedItems;
+import dev.spellbeasts.shapeshifter.ShapeshifterModule;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
@@ -430,8 +431,8 @@ public final class KeymasterExtendedTests {
             for (BlockPos pos : BlockPos.betweenClosed(hall.offset(-20, -3, -20), hall.offset(20, -1, 20))) {
                 level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
             }
-            // The stand-ins of the test mod look like beasts, but can't fight.
-            duelWithNext(helper, hall, BeastTypes.all().stream().filter(type -> !type.id().getPath().startsWith("test_")).iterator());
+            // The stand-ins of the test mod look like beasts, but can't fight. Nobody can catch a shapeshifter.
+            duelWithNext(helper, hall, BeastTypes.all().stream().filter(type -> !type.id().getPath().startsWith("test_") && type != ShapeshifterModule.SHAPESHIFTER && type != ShapeshifterModule.FOUNDER).iterator());
         });
     }
 
