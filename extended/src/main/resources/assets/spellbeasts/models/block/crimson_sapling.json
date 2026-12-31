@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "spellbeasts:block/crimson_sapling"
+  }
+}

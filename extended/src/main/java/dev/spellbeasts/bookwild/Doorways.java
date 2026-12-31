@@ -362,7 +362,7 @@ public final class Doorways {
     /** Whether this is just above the natural ground, and not in a tree, on a bookcase, in the mud or over ink. */
     private static boolean isOpenGround(ServerLevel wild, BlockPos pos) {
         BlockState ground = wild.getBlockState(pos.below());
-        return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.PAGE_BLOCK);
+        return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.CRIMSON_MOSS);
     }
 
     /** The twelve columns that a permanent page takes: the page between its shelves, one step behind it and two in front. */

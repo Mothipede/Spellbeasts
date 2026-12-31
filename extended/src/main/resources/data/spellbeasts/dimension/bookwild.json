@@ -79,10 +79,34 @@
           }
         },
         {
-          "biome": "spellbeasts:paper_forest",
+          "biome": "spellbeasts:golden_plains",
           "parameters": {
             "temperature": [
               -2,
+              0.0
+            ],
+            "humidity": [
+              -0.2,
+              2
+            ],
+            "depth": 0,
+            "weirdness": 0,
+            "offset": 0,
+            "continentalness": [
+              -2,
+              0.1
+            ],
+            "erosion": [
+              0.13,
+              2
+            ]
+          }
+        },
+        {
+          "biome": "spellbeasts:paper_forest",
+          "parameters": {
+            "temperature": [
+              0.0,
               2
             ],
             "humidity": [

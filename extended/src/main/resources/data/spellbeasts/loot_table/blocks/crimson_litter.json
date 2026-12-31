@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:crimson_litter",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 2.0,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "spellbeasts:crimson_litter",
+                "state": {
+                  "segment_amount": "2"
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 3.0,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "spellbeasts:crimson_litter",
+                "state": {
+                  "segment_amount": "3"
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 4.0,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "spellbeasts:crimson_litter",
+                "state": {
+                  "segment_amount": "4"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "spellbeasts:blocks/crimson_litter"
+}

@@ -45,6 +45,7 @@ public final class BookwildModule {
     public static final ResourceKey<Biome> INK_FEN = biome("ink_fen");
     public static final ResourceKey<Biome> BLANK_PAGE = biome("blank_page");
     public static final ResourceKey<Biome> BLACK_SPIRES = biome("black_spires");
+    public static final ResourceKey<Biome> GOLDEN_PLAINS = biome("golden_plains");
 
     /** A torn scrap of paper that drifts down from page leaves and through the air. */
     public static final SimpleParticleType PAGE_SCRAP = FabricParticleTypes.simple();

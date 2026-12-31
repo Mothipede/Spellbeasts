@@ -227,7 +227,9 @@ public class CaveFeature implements Feature {
         } else if (moss > -0.04) {
             level.setBlock(pos.set(x, y, z), BookwildBlocks.CRIMSON_MOSS.defaultBlockState(), Block.UPDATE_CLIENTS);
             plant = roll < 0.13 ? BookwildBlocks.CRIMSON_GRASS.defaultBlockState() : roll < 0.16 ? BookwildBlocks.CRIMSON_FERN.defaultBlockState()
-                : roll < 0.17 ? BookwildBlocks.WHITE_LILY.defaultBlockState() : roll > 0.98 ? BookwildBlocks.INKCAP.defaultBlockState() : null;
+                : roll < 0.17 ? BookwildBlocks.WHITE_LILY.defaultBlockState() : roll > 0.985 ? BookwildBlocks.INKCAP.defaultBlockState()
+                // These hurt.
+                : !outside && roll > 0.965 ? BookwildBlocks.POISON_CAP.defaultBlockState() : !outside && roll > 0.95 ? BookwildBlocks.BRAMBLE.defaultBlockState() : null;
         } else if (roll < 0.028 && !outside) {
             plant = candles(Blocks.DYED_CANDLE.red(), 2 + (int) (roll * 107));
         }

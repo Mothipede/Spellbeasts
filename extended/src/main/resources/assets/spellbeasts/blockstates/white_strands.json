@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "spellbeasts:block/white_strands"
+    },
+    "tip=true": {
+      "model": "spellbeasts:block/white_strands_tip"
+    }
+  }
+}

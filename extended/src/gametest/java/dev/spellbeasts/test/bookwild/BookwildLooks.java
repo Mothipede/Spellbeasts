@@ -1,5 +1,6 @@
 package dev.spellbeasts.test.bookwild;
 
+import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -16,7 +17,8 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 
 /** Four views from the middle of each biome of the Bookwild, from the ground and from above. Only with "-Pbeast=bookwild_looks". */
 public class BookwildLooks implements FabricClientGameTest {
-    private static final List<ResourceKey<Biome>> BIOMES = List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.BLACK_SPIRES, BookwildModule.INK_FEN, BookwildModule.SHELF_CLIFFS);
+    private static final List<ResourceKey<Biome>> BIOMES = List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.BLACK_SPIRES, BookwildModule.INK_FEN,
+        BookwildModule.GOLDEN_PLAINS, BookwildModule.SHELF_CLIFFS);
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -57,11 +59,18 @@ public class BookwildLooks implements FabricClientGameTest {
                 int x = pos.getX() * 16 + (int) (Math.cos(angle) * far), z = pos.getZ() * 16 + (int) (Math.sin(angle) * far);
                 same += exact.getNoiseBiome(QuartPos.fromBlock(x), 12, QuartPos.fromBlock(z)).is(biome) ? 1 : 0;
             }
-            if (same > most) {
+            if (same > most && isOutside(wild, pos.getX() * 16, pos.getZ() * 16)) {
                 most = same;
                 best = new BlockPos(pos.getX() * 16, 0, pos.getZ() * 16);
             }
         }
         return best.atY(wild.getChunk(best).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, best.getX(), best.getZ()) + 1);
+    }
+
+    /** Not on a roof or in a room of a building, whose floors are none of these. */
+    private static boolean isOutside(ServerLevel wild, int x, int z) {
+        var chunk = wild.getChunk(x >> 4, z >> 4);
+        var ground = chunk.getBlockState(new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15), z));
+        return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.CRIMSON_MOSS) || ground.is(BookwildBlocks.INK);
     }
 }

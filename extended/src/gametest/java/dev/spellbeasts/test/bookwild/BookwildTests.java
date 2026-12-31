@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -191,12 +192,12 @@ public class BookwildTests {
             String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
             // These drop nothing, or only by chance or with shears.
             if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Spellbeasts.MOD_ID)
-                || List.of("ink", "doorway", "page_grass", "page_leaves").contains(name) || block.asItem() == Items.AIR) {
+                || List.of("ink", "doorway", "page_grass", "page_leaves", "crimson_leaves", "golden_leaves", "crimson_grass", "crimson_fern", "tall_golden_grass", "tall_crimson_fern").contains(name) || name.endsWith("_strands") || block.asItem() == Items.AIR) {
                 continue;
             }
             List<ItemStack> drops = drops(helper, block, pickaxe);
             Item expected = block == BookwildBlocks.RUNESILVER_ORE ? BookwildItems.RAW_RUNESILVER
-                : block == BookwildBlocks.PAPER_TURF ? BookwildBlocks.PAPER_SOIL.asItem()
+                : block == BookwildBlocks.PAPER_TURF || block == BookwildBlocks.CRIMSON_MOSS ? BookwildBlocks.PAPER_SOIL.asItem()
                 : block.asItem();
             helper.assertTrue(drops.size() == 1 && drops.getFirst().is(expected), name + " dropped " + drops);
         }
@@ -303,6 +304,12 @@ public class BookwildTests {
             }
             helper.assertTrue(player.isInSwimmableLiquid(), "ink should carry a swimmer");
             helper.assertTrue(player.hasEffect(MobEffects.BLINDNESS), "ink should blind");
+            int lost = player.getMaxAirSupply() - player.getAirSupply();
+            helper.assertTrue(lost > 20, "ink should take air fast, but took only " + lost + " in 12 ticks");
+            player.setDeltaMovement(1, 0, 0);
+            BlockPos feet = player.blockPosition();
+            helper.getLevel().getFluidState(feet).entityInside(helper.getLevel(), feet, player, InsideBlockEffectApplier.NOOP);
+            helper.assertTrue(player.getDeltaMovement().x < 0.7, "ink should hold a swimmer back");
             Fixtures.leave(player);
             helper.succeed();
         });

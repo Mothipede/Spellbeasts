@@ -25,7 +25,8 @@
     [],
     [],
     [
-      "spellbeasts:way_out"
+      "spellbeasts:way_out",
+      "spellbeasts:page_nooks"
     ],
     [],
     [],
@@ -33,7 +34,13 @@
     [],
     [
       "spellbeasts:white_grove_trees",
+      "spellbeasts:fallen_white_trees",
+      "spellbeasts:white_bushes",
+      "spellbeasts:white_strands",
       "spellbeasts:white_lilies",
+      "spellbeasts:tall_ferns",
+      "spellbeasts:poison_caps",
+      "spellbeasts:few_brambles",
       "spellbeasts:crimson_grass"
     ]
   ]
