@@ -15,6 +15,8 @@ public final class HornSnailModule {
     static final SoundEvent CREAK = ModSounds.register("beast.horn_snail.creak");
     static final SoundEvent GORE = ModSounds.register("beast.horn_snail.gore");
     static final SoundEvent RETREAT = ModSounds.register("beast.horn_snail.retreat");
+    static final SoundEvent SPIT = ModSounds.register("beast.horn_snail.spit");
+    static final SoundEvent SLIDE = ModSounds.register("beast.horn_snail.slide");
     static final SoundEvent WHIRL = ModSounds.register("beast.horn_snail.whirl");
     /** Somebody hits the shell while it is inside. */
     static final SoundEvent CLACK = ModSounds.register("beast.horn_snail.clack");
@@ -27,7 +29,7 @@ public final class HornSnailModule {
             .size(1, 1.1F).health(120).speed(2)
             .sounds(SLURP, HURT, DEATH)
             .color(HORN)
-            .attacks(HornSnail.BITE, HornSnail.GORE, HornSnail.WHIRL)
+            .attacks(HornSnail.BITE, HornSnail.GORE, HornSnail.WHIRL, HornSnail.SLIDE)
             .register();
 
     /** Loads this class, which registers the beast. */

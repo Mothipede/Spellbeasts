@@ -20,6 +20,7 @@ import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
 import dev.spellbeasts.beast.hornsnail.HornSnailModule;
 import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
+import dev.spellbeasts.beast.spit.SpitModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.ExtendedLoot;
 import dev.spellbeasts.binder.FortressKeymaster;
@@ -94,6 +95,7 @@ public final class SpellbeastsExtended implements ModInitializer {
         GoneCatModule.register();
         ClingerModule.register();
         GluttonHoundModule.register();
+        SpitModule.register();
         GrudgeGoatModule.register();
         PaleAdderModule.register();
         BoneVultureModule.register();

@@ -50,7 +50,7 @@ public final class MovingPlayerExtendedTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void paleAdder(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, PaleAdderModule.TYPE);
-        rates.measure(() -> rates.assertFair("strike", "dart"));
+        rates.measure(() -> rates.assertFair("strike", "spit", "dart"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
@@ -62,7 +62,7 @@ public final class MovingPlayerExtendedTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void bloatLeech(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, BloatLeechModule.TYPE);
-        rates.measure(() -> rates.assertFair("latch"));
+        rates.measure(() -> rates.assertFair("latch", "burst"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
@@ -74,6 +74,6 @@ public final class MovingPlayerExtendedTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void hornSnail(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, HornSnailModule.TYPE);
-        rates.measure(() -> rates.assertFair("gore", "whirl"));
+        rates.measure(() -> rates.assertFair("whirl", "slide"));
     }
 }

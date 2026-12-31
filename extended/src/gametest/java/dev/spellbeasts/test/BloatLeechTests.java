@@ -8,6 +8,7 @@ import dev.spellbeasts.curse.Affliction;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
 
@@ -15,6 +16,7 @@ import static dev.spellbeasts.test.Arena.CENTRE;
 public final class BloatLeechTests {
     private static final Attack LATCH = Arena.attack(BloatLeechModule.TYPE, "latch");
     private static final Attack DRINK = Arena.attack(BloatLeechModule.TYPE, "drink");
+    private static final Attack BURST = Arena.attack(BloatLeechModule.TYPE, "burst");
     private static final Attack SLAM = Arena.attack(BloatLeechModule.TYPE, "slam");
 
     /** It lands on the back, and what it drinks there heals it. */
@@ -25,12 +27,13 @@ public final class BloatLeechTests {
         leech.setHealth(leech.getMaxHealth() / 2);
         float before = leech.getHealth();
         Poses.attack(leech, LATCH);
+        // The curse takes two hearts, so they never have all of them.
+        player.setHealth(14);
         int[] gulps = {0};
         helper.onEachTick(() -> {
-            // The curse takes two hearts.
-            if (player.getHealth() < 16) {
+            if (player.getHealth() < 14) {
                 gulps[0]++;
-                player.setHealth(20);
+                player.setHealth(14);
                 // The game protects whoever was just hurt, and this player's own clock doesn't run.
                 player.damageCooldownTime = 0;
             }
@@ -69,12 +72,31 @@ public final class BloatLeechTests {
         });
     }
 
+    /** Drops of blood fly to all sides, and there is room between two of them. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 80)
+    public void burstLeavesGaps(GameTestHelper helper) {
+        ServerPlayer before = Arena.enter(helper);
+        Vec3 middle = CENTRE.add(0, 0, -5);
+        ServerPlayer behind = Fixtures.player(helper, middle.add(0, 0, -5));
+        ServerPlayer inTheGap = Fixtures.player(helper, middle.add(new Vec3(0, 0, 5).yRot((float) Math.toRadians(54))));
+        Poses.attack(Arena.hunter(helper, BloatLeechModule.TYPE, before, middle), BURST);
+        helper.runAfterDelay(BURST.length() - 1, () -> {
+            helper.assertValueEqual(before.getHealth(), 10F, "health before it");
+            helper.assertValueEqual(behind.getHealth(), 10F, "health behind it");
+            helper.assertValueEqual(inTheGap.getHealth(), 20F, "health in the gap");
+            Fixtures.leave(before);
+            Fixtures.leave(behind);
+            Fixtures.leave(inTheGap);
+            helper.succeed();
+        });
+    }
+
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
     public void slamHitsWhoStandsBeforeIt(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         Poses.attack(Arena.hunter(helper, BloatLeechModule.TYPE, player, CENTRE.add(0, 0, -2)), SLAM);
         helper.runAfterDelay(SLAM.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 7F, "health after the slam");
+            helper.assertValueEqual(player.getHealth(), 10F, "health after the slam");
             Fixtures.leave(player);
             helper.succeed();
         });

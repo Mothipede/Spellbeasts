@@ -2,12 +2,14 @@ package dev.spellbeasts.beast.bloatleech;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BackRider;
+import dev.spellbeasts.beast.spit.Spit;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -17,21 +19,29 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A leech as long as a dog. It jumps on people's backs and drinks until it is full, and what it drinks heals it.
+ * Now and then it swells up until blood bursts out of it on all sides.
  *
  * <p><b>Its trick is to be crushed.</b> Whoever jumps back against a wall squeezes it, and whoever burns gets rid of it as well, as with
  * any leech.
  */
 public final class BloatLeech extends BackRider {
-    static final Attack LATCH = new Attack("latch", 16, 8, 20, 0.3F, 5);
+    static final Attack LATCH = new Attack("latch", 16, 8, 20, 0.3F, 4);
     /** Drops its whole front on whoever is close. */
-    static final Attack SLAM = new Attack("slam", 18, 4, 24, 2.4F, 13);
+    static final Attack SLAM = new Attack("slam", 18, 4, 24, 2.4F, 10);
     /** On somebody's back. */
-    static final Attack DRINK = new Attack("drink", 20, 120, 0, 0, 3);
+    static final Attack DRINK = new Attack("drink", 20, 120, 0, 0, 2);
+    static final Attack BURST = new Attack("burst", 24, 4, 20, 9, 10);
 
     private static final double LEAP_SPEED = 0.85;
     private static final double LEAPS_FROM = 2;
     private static final double LEAPS_WITHIN = 7;
     private static final double LEAP_UP = 0.32;
+    private static final int DROPS = 10;
+    private static final double BURST_SPEED = 0.5;
+    /** Blocks above its feet that the drops fly. */
+    private static final double BURST_HEIGHT = 0.6;
+    private static final double BURSTS_WITHIN = 7;
+
     private static final int GULP_EVERY = 20;
     /** What a gulp gives back to it, as a share of all its health. */
     private static final float GULP_HEALS = 0.05F;
@@ -77,7 +87,7 @@ public final class BloatLeech extends BackRider {
 
     // Fighting
 
-    /** It jumps at whoever has a free back, and drops its front on whoever stands before it. */
+    /** It jumps at whoever has a free back, drops its front on whoever stands before it, and bursts when it has a crowd round it. */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
@@ -86,13 +96,14 @@ public final class BloatLeech extends BackRider {
         boolean canLatch = canHold(target) && onGround();
         return choose()
                 .add(distance - getBbWidth() / 2 < SLAM.reach(), SLAM, isCrowded() ? 5 : 3)
+                .add(distance < BURSTS_WITHIN && hasRested(BURST, 100), BURST, isCrowded() || isAtItsBack(target) ? 6 : 2)
                 .add(canLatch && distance > LEAPS_FROM && distance < LEAPS_WITHIN, LATCH, 5)
                 .pick();
     }
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == LATCH ? AIM_LOCK + distance / LEAP_SPEED : AIM_LOCK;
+        return attack == LATCH ? AIM_LOCK + distance / LEAP_SPEED : attack == BURST ? 0 : AIM_LOCK;
     }
 
     @Override
@@ -106,6 +117,8 @@ public final class BloatLeech extends BackRider {
             tickDrink(level, tick);
         } else if (attack == LATCH) {
             tickLatch(level, tick);
+        } else if (attack == BURST) {
+            tickBurst(level, tick);
         } else {
             tickSlam(level, tick);
         }
@@ -126,6 +139,19 @@ public final class BloatLeech extends BackRider {
             strike(victim, LATCH);
             if (currentAttack() != LATCH) {
                 return;
+            }
+        }
+    }
+
+    /** One drop flies straight at its target, and the others leave gaps that grow with the distance. */
+    private void tickBurst(ServerLevel level, int tick) {
+        if (tick == 0 || tick == 8 || tick == 16) {
+            playSound(BloatLeechModule.SQUIRM, 1.1F, 0.8F + tick * 0.03F);
+        } else if (tick == BURST.windUp()) {
+            playSound(BloatLeechModule.BURST, 1.4F, 1);
+            for (int i = 0; i < DROPS; i++) {
+                Spit.send(level, this, Spit.Kind.BLOOD, position().add(0, BURST_HEIGHT, 0), aim().yRot(i * Mth.TWO_PI / DROPS),
+                        BURST_SPEED, BURST.reach(), (victim, source) -> strike(victim, BURST, source));
             }
         }
     }

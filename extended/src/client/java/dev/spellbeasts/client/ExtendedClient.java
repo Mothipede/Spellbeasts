@@ -13,6 +13,7 @@ import dev.spellbeasts.client.beast.hornsnail.HornSnailClientModule;
 import dev.spellbeasts.client.beast.lureangler.LureAnglerClientModule;
 import dev.spellbeasts.client.beast.mockmonkey.ThrowingClient;
 import dev.spellbeasts.client.beast.paleadder.PaleAdderClientModule;
+import dev.spellbeasts.client.beast.spit.SpitClientModule;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
 import dev.spellbeasts.client.boss.fatherfathom.FatherFathomClientModule;
 import dev.spellbeasts.client.boss.grandmothershell.GrandmotherShellClientModule;
@@ -50,6 +51,7 @@ public final class ExtendedClient implements ClientModInitializer {
         GoneCatClientModule.register();
         ClingerClientModule.register();
         GluttonHoundClientModule.register();
+        SpitClientModule.register();
         GrudgeGoatClientModule.register();
         PaleAdderClientModule.register();
         BoneVultureClientModule.register();

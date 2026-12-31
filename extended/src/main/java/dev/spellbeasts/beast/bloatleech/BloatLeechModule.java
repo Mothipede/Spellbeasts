@@ -13,6 +13,7 @@ public final class BloatLeechModule {
     static final SoundEvent SQUIRM = ModSounds.register("beast.bloat_leech.squirm");
     static final SoundEvent LEAP = ModSounds.register("beast.bloat_leech.leap");
     static final SoundEvent SLAM = ModSounds.register("beast.bloat_leech.slam");
+    static final SoundEvent BURST = ModSounds.register("beast.bloat_leech.burst");
     static final SoundEvent GULP = ModSounds.register("beast.bloat_leech.gulp");
     /** It is crushed or burned off. */
     static final SoundEvent SQUASHED = ModSounds.register("beast.bloat_leech.squashed");
@@ -23,7 +24,7 @@ public final class BloatLeechModule {
             .size(0.9F, 0.6F).health(90).speed(2.8F)
             .sounds(SQUIRM, HURT, DEATH)
             .color(RED)
-            .attacks(BloatLeech.LATCH, BloatLeech.SLAM, BloatLeech.DRINK)
+            .attacks(BloatLeech.LATCH, BloatLeech.SLAM, BloatLeech.DRINK, BloatLeech.BURST)
             .register();
 
     /** Loads this class, which registers the beast. */
