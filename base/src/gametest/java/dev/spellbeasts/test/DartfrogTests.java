@@ -347,7 +347,9 @@ public final class DartfrogTests {
             before[0] = frog.position();
         });
         helper.runAfterDelay(190, () -> {
-            helper.assertTrue(way[0] / free[0] > 0.08, "It moved only " + way[0] + " blocks in " + free[0] + " ticks");
+            helper.assertTrue(way[0] / free[0] > 0.08, "It moved only " + way[0] + " blocks in " + free[0] + " ticks. It is at "
+                    + helper.relativeVec(frog.position()) + ", on the ground: " + frog.onGround() + ", going to " + frog.getNavigation().getTargetPos()
+                    + " by " + frog.getNavigation().getPath());
             Fixtures.leave(player);
             helper.succeed();
         });
