@@ -236,7 +236,7 @@ public final class Kitefox extends BeastEntity {
         return choose()
                 .add(true, DIVE, 2)
                 .add(canWhirl && !hasBlownAway, WHIRL, 4)
-                .add(canDoMore, RAZOR, isKeptAway() || distance > 8 ? 5 : 2)
+                .add(canDoMore, RAZOR, isKeptAway() || distance > 8 ? 5 : 3)
                 .add(canDoMore, DOWNBURST, distance > 8 ? 2 : 4)
                 .pick();
     }
