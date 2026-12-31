@@ -274,13 +274,15 @@ final class LibraryLair extends LairDesign {
             }
         }
 
-        /** The moth has emptied two places, and fewer books are missing further away from them. Only the picture of books: the game finds none in it. */
+        /** Most of them are gone, and nothing is left near the two places where the moth ate. Only the picture of books: the game finds none in it. */
         private BlockState books(int x, int y, int z, Direction in) {
             BlockState state = Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(ChiseledBookShelfBlock.FACING, in);
-            double eaten = Math.min(Math.hypot(Math.hypot(x - C + 12, y - FLOOR - 2), z - MIDDLE - 6), Math.hypot(Math.hypot(x - C - 13, y - FLOOR - 9), z - MIDDLE + 4) + 0.5);
-            int full = (int) (96 * Math.clamp((eaten - 2) / 4, 0, 1));
-            for (int slot = 0; slot < 6; slot++) {
-                state = state.setValue(ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.get(slot), chance(x + 31 * slot, y, z, 100) < full);
+            double eaten = Math.min(Math.hypot(Math.hypot(x - C + 12, y - FLOOR - 2), z - MIDDLE - 6), Math.hypot(Math.hypot(x - C - 13, y - FLOOR - 9), z - MIDDLE + 4));
+            // Whole boards are empty, and on the others the books stand together.
+            int left = eaten < 4 ? 0 : Math.max(0, chance(x, y, z, 7) - 3);
+            int first = chance(x + 31, y, z, 6);
+            for (int i = 0; i < left; i++) {
+                state = state.setValue(ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.get((first + i) % 6), true);
             }
             return state;
         }
