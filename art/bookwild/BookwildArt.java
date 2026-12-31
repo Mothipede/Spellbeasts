@@ -19,6 +19,8 @@ public final class BookwildArt {
     private static final Ramp PAPER = Ramp.of("#A89D86", "#C6BCA6", "#DCD4C1", "#EAE4D5", "#F4F0E5", "#FBF9F2");
     private static final Ramp WOOD = Ramp.of("#24150F", "#372219", "#4A2E20", "#5B3A28", "#6C4731", "#7E563B");
     private static final Ramp SILVER = Ramp.of("#2A2E47", "#4A5278", "#7680A6", "#A3AECB", "#CBD5E6", "#F1F6FC");
+    /** Worn runesilver: as dark as ink, with the bare metal only at the edges. The raised parts are in {@code beasts.RunesilverArmor}. */
+    private static final Ramp STEEL = Ramp.of("#0D0E18", "#181A29", "#252940", "#363C58", "#50597C", "#BFCADF");
     private static final Ramp GOLD = Ramp.of("#7A5524", "#B0853A", "#D9B95C", "#F3DE93");
     private static final int INK = Ramp.hex("#14131A");
     private static final int INK_SOFT = Ramp.hex("#3B3844");
@@ -653,32 +655,43 @@ public final class BookwildArt {
             "0go0............",
             ".00.............");
         spearInHand(m);
-        item("runesilver_helmet", m,
-            "", "", "",
-            "....00000000....",
-            "...0455555430...",
-            "..045543334420..",
-            "..04543rr33420..",
-            "..045430033420..",
-            "..04320..02320..",
-            "..04320..02320..",
-            "..0r320..023r0..",
-            "..00000..00000..");
-        item("runesilver_chestplate", m,
-            "", "",
-            ".0000......0000.",
-            "0455400..0045430",
-            "0454354005434320",
-            "0r43455555433r20",
-            ".00345rr5343200.",
-            "...03455443200..",
-            "...0345r543200..",
-            "...0334r433200..",
-            "...0245555420...",
-            "...0233443320...",
-            "...0123333210...",
-            "....00000000....");
-        item("runesilver_leggings", m,
+        Map<Character, Integer> worn = new HashMap<>(Map.of('0', STEEL.step(0), '1', STEEL.step(1), '2', STEEL.step(2), '3', STEEL.step(3), '4', STEEL.step(4),
+            '5', STEEL.step(5), 'r', RUNE, 'w', Ramp.hex("#E8FFFB")));
+        item("runesilver_helmet", worn,
+            "",
+            ".5............5.",
+            ".55..........55.",
+            "0550...55...0550",
+            "0454.005500.4540",
+            ".04400455400440.",
+            "..004444444400..",
+            "...0555555550...",
+            "...0333333330...",
+            "...0rw0000wr0...",
+            "...0011001100...",
+            "...0530440350...",
+            "....03044030....",
+            "....02033020....",
+            ".....002200.....",
+            "......0000......");
+        item("runesilver_chestplate", worn,
+            "",
+            ".5............5.",
+            "050..........050",
+            "0550000..0000550",
+            "0444440550444440",
+            "0rr3334444333rr0",
+            ".00333r44r33300.",
+            "...033r44r330...",
+            "...0343rr3430...",
+            "...0533003350...",
+            "...0252rr2520...",
+            "...0225225220...",
+            "...0152222510...",
+            "....01522510....",
+            ".....011110.....",
+            "......0000......");
+        item("runesilver_leggings", worn,
             "",
             "...0000000000...",
             "...0455555430...",
@@ -693,7 +706,7 @@ public final class BookwildArt {
             "...0320..0320...",
             "...0210..0210...",
             "...0000..0000...");
-        item("runesilver_boots", m,
+        item("runesilver_boots", worn,
             "", "", "", "",
             "..00000..00000..",
             "..04530..04530..",
@@ -778,19 +791,23 @@ public final class BookwildArt {
     // ---------- worn armour ----------
 
     private static void armour() {
+        Map<Character, Integer> pens = Map.of('0', STEEL.step(0), '1', STEEL.step(1), '3', STEEL.step(3), '4', STEEL.step(4), 's', SILVER.step(2), '5', STEEL.step(5), 'r', RUNE, 'd', RUNE_DIM);
         Sheet outer = new Sheet("entity/equipment/humanoid/runesilver", 64, 32);
         plate(outer, 0, 0, 8, 8, 8);
         plate(outer, 16, 16, 8, 12, 4);
         plate(outer, 40, 16, 4, 12, 4);
         plate(outer, 0, 16, 4, 12, 4);
-        // The face stays open below the brow, with a rune over it.
-        outer.rect(9, 12, 6, 4, 0);
-        outer.stamp(11, 9, Map.of('r', RUNE), "rr", "rr");
-        // Arms end at the elbow and boots start below the knee, so the pieces don't hide each other.
-        outer.rect(40, 25, 16, 7, 0);
+        // Behind the mask it is black, so that only the eyes show.
+        outer.rect(8, 11, 8, 5, STEEL.step(0));
+        // Ribs that run round from the spine, below the breastplate.
+        outer.stamp(20, 27, pens, "ss0000ss", "00000000", "ss0000ss", "00000000");
+        outer.stamp(32, 21, pens, "5..00..5", ".5.00.5.", "..s00s..", "r..00..r", "d..00..d", "..s00s..", ".s.00.s.", "s..00..s", "..s00s..", ".s.00.s.");
+        // The hands stay free and boots start below the knee, so the pieces don't hide each other.
+        outer.rect(40, 30, 16, 2, 0);
         outer.rect(48, 16, 4, 4, 0);
+        outer.rect(40, 26, 16, 1, STEEL.step(5));
         outer.rect(0, 16, 16, 9, 0);
-        outer.stamp(22, 21, Map.of('r', RUNE, 'd', RUNE_DIM), ".rr.", "r..r", ".rd.", "..d.");
+        outer.rect(0, 25, 16, 1, STEEL.step(5));
 
         Sheet legs = new Sheet("entity/equipment/humanoid_leggings/runesilver", 64, 32);
         plate(legs, 16, 16, 8, 12, 4);
@@ -798,7 +815,7 @@ public final class BookwildArt {
         legs.rect(16, 16, 24, 10, 0);
         legs.rect(8, 16, 4, 4, 0);
         legs.rect(0, 29, 16, 3, 0);
-        legs.stamp(5, 22, Map.of('r', RUNE), "rr");
+        legs.stamp(4, 22, pens, "0000", "ssss", "0000", "ssss", "0000");
 
         // Baby mobs wear the same metal on their own, smaller layout.
         Sheet baby = new Sheet("entity/equipment/humanoid_baby/runesilver", 64, 64);
@@ -819,7 +836,7 @@ public final class BookwildArt {
     private static void plate(Sheet s, int u, int v, int w, int h, int d) {
         for (int x = d; x < d + 2 * w; x++) {
             for (int y = 0; y < d; y++) {
-                s.set(u + x, v + y, SILVER.at(x < d + w ? 0.78 : 0.25));
+                s.set(u + x, v + y, STEEL.at(x < d + w ? 0.78 : 0.25));
             }
         }
         int[] starts = {0, d, d + w, 2 * d + w};
@@ -829,13 +846,13 @@ public final class BookwildArt {
                 for (int y = 0; y < h; y++) {
                     double t = 0.74 - 0.38 * y / h - (face % 2 == 0 ? 0.1 : 0) + (s.noise(x / 2, y / 2, face) - 0.5) * 0.12;
                     if (y == 0) {
-                        t += 0.2;
+                        t = 1;
                     } else if (y == h - 1 || widths[face] > 3 && (x == 0 || x == widths[face] - 1)) {
                         t -= 0.22;
                     } else if (h > 6 && y == h / 2) {
                         t -= 0.16;
                     }
-                    s.set(u + starts[face] + x, v + d + y, SILVER.at(t));
+                    s.set(u + starts[face] + x, v + d + y, STEEL.at(t));
                 }
             }
         }

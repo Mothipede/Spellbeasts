@@ -21,7 +21,8 @@
       "dev.spellbeasts.test.NightHunterScenes",
       "dev.spellbeasts.test.PowerScenes",
       "dev.spellbeasts.test.TrackPictures",
-      "dev.spellbeasts.test.bookwild.BookwildPictures"
+      "dev.spellbeasts.test.bookwild.BookwildPictures",
+      "dev.spellbeasts.test.bookwild.RunesilverPictures"
     ]
   },
   "depends": {

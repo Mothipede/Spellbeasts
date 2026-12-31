@@ -1,0 +1,70 @@
+# What stands out from runesilver armor: horns, mask, shoulders, spikes. The flat shell under it is painted by art/bookwild.
+# Every part turns with the part of the wearer that it is named after, around the game's own pivots for people.
+model runesilver_armor
+class RunesilverArmor dev.spellbeasts.client.bookwild
+texture 96 32
+
+part head 0 24 0
+  box brow -5 28.7 -6.2 10 2 3 grow=0.25
+  box eyes -4 26.4 -5.9 8 2 1
+  box crest -0.5 31.5 -6.4 1 4 7
+  part crest_back 0 34 0 -24 0 0
+    box crest_end -0.45 31.5 -0.4 1 3 8
+  part cheek_l 0 25 -7.2 0 -18 5
+    box mask_l 0.02 22.9 -7.2 6 4 1
+  mirror cheek_l
+  part horn_l 5 31 0 -20 0 58
+    box horn_root_l 4 30.4 -1.5 2 4 3
+    part horn_mid_l 5 34.2 0 -14 0 -34
+      box horn_shaft_l 4.1 33.6 -1 2 5 2
+      part horn_tip_l 5 38.4 0 10 0 -26
+        box horn_end_l 4.6 37.8 -0.5 1 5 1
+  mirror horn_l
+
+part body 0 24 0
+  box breast -4 17.4 -4.3 8 6 1 grow=0.3
+  box belly -2 12.6 -3.7 4 5 1
+  part gem 0 20.5 -5 0 0 45
+    box core -1 19.5 -5.6 2 2 1
+  part collar 0 24 -3 -14 0 0
+    box gorget -4.5 23 -4.4 9 3 1
+  part nape 0 24 3 16 0 0
+    box nape_plate -4.5 23 3.3 9 3 1
+  part spine_a 0 21 3 34 0 0
+    box fin_a -0.5 20 3 1 2 4
+  part spine_b 0 17.5 3 34 0 0
+    box fin_b -0.5 16.5 3 1 2 3
+  part spine_c 0 14 3 34 0 0
+    box fin_c -0.5 13 3 1 2 2
+
+part arm_l 5 22 0
+  part pad_l 5 25 0 0 0 -14
+    box pad_top_l 3.4 23.6 -4 6 3 8
+    box pad_low_l 5.2 20.8 -3.5 5 3 7
+    part spike_l 8.4 26 0 0 0 40
+      box spike_root_l 7.4 25.6 -1.5 2 3 3
+      box spike_end_l 7.9 28.4 -0.5 1 4 1
+  box bracer_l 8.6 11.6 -2 1 6 4
+  part blade_l 9.4 13 0 0 0 18
+    box arm_blade_l 9 12.4 -0.5 1 6 2
+mirror arm_l
+
+part thigh_l 1.9 12 0
+  part tasset_l 4 13 0 0 0 9
+    box hip_l 4 6.8 -3 1 6 6
+  part skirt_l 2 13 -3 -8 0 0
+    box front_l 0.2 7.4 -3.9 4 5 1
+mirror thigh_l
+
+part foot_l 1.9 12 0
+  box toe_l 0.2 0 -5 4 2 2 grow=0.15
+  box shin_l 0.9 1.8 -3.8 2 6 1
+  part knee_l 1.9 8 -3 -24 0 0
+    box knee_cap_l 0.4 6.8 -4 3 3 1
+    box knee_spike_l 1.4 9.6 -4.2 1 2 1
+  part wing_l 4.9 3 0 0 0 20
+    box ankle_l 4.6 2 -0.5 1 4 3
+mirror foot_l
+
+anim idle 20 loop
+  head rot 0:0,0,0
