@@ -2,6 +2,7 @@ package dev.spellbeasts.lair;
 
 import dev.spellbeasts.beast.BeastGroup;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,19 +52,22 @@ final class PlainsLair extends LairDesign {
      * @param slab the huge stones, which nobody has cut
      * @param wall smaller stones between them
      */
-    private record Stone(LairPiece.Mix slab, LairPiece.Mix wall, LairPiece.Mix trodden, LairPiece.Mix floor, Block cut, Block carved, Block stairs, Block half) {
+    private record Stone(LairPiece.Mix slab, LairPiece.Mix wall, LairPiece.Mix trodden, LairPiece.Mix floor, Block cut, Block carved, Block stairs, Block half,
+            Block edge, Block cap) {
         static final Stone GREY = new Stone(
-                LairPiece.Mix.of(Blocks.STONE, Blocks.ANDESITE),
+                LairPiece.Mix.of(Blocks.STONE),
                 LairPiece.Mix.of(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE),
                 LairPiece.Mix.of(Blocks.DIRT_PATH, Blocks.GRAVEL, Blocks.PACKED_MUD, Blocks.DIRT_PATH),
                 LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS),
-                Blocks.POLISHED_ANDESITE, Blocks.CHISELED_STONE_BRICKS, Blocks.COBBLESTONE_STAIRS, Blocks.COBBLESTONE_SLAB);
+                Blocks.POLISHED_ANDESITE, Blocks.CHISELED_STONE_BRICKS, Blocks.COBBLESTONE_STAIRS, Blocks.COBBLESTONE_SLAB,
+                Blocks.STONE_STAIRS, Blocks.STONE_SLAB);
         static final Stone BROWN = new Stone(
-                LairPiece.Mix.of(Blocks.GRANITE, Blocks.POLISHED_GRANITE),
+                LairPiece.Mix.of(Blocks.POLISHED_GRANITE),
                 LairPiece.Mix.of(Blocks.PACKED_MUD, Blocks.MUD_BRICKS),
                 LairPiece.Mix.of(Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.GRAVEL, Blocks.DIRT_PATH),
                 LairPiece.Mix.of(Blocks.MUD_BRICKS, Blocks.PACKED_MUD),
-                Blocks.POLISHED_GRANITE, Blocks.MUD_BRICKS, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB);
+                Blocks.POLISHED_GRANITE, Blocks.PACKED_MUD, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB,
+                Blocks.POLISHED_GRANITE_STAIRS, Blocks.POLISHED_GRANITE_SLAB);
     }
 
     static final class Piece extends LandPiece {
@@ -79,7 +83,6 @@ final class PlainsLair extends LairDesign {
         private static final Arena HALL = new Arena(C, FLOOR, D + 35, 13, 15, 5, 10, TOMB);
         private static final int SWORD = TOMB + 1;
         private static final int GUARD = 19;
-        private static final Mix BLADE = Mix.of(Blocks.POLISHED_TUFF, Blocks.CUT_COPPER.waxed().exposed(), Blocks.TUFF, Blocks.POLISHED_TUFF);
         private static final Way PASSAGE = new Way(2.5, 4, new double[][] {{C, 0, D - 1}, {C, 0, D + 7}, {C - 9, -3.5, D + 10}, {C - 10, FLOOR, D + 17},
                 {C - 6, FLOOR, D + 25}});
         private static final Way TRAIL = new Way(1.8, 0, new double[][] {{C - 9, 0, 0}, {C - 6, 0, 8}, {C, 0, 15}, {C, 0, D}});
@@ -166,24 +169,28 @@ final class PlainsLair extends LairDesign {
             return top;
         }
 
-        /** Stones along the way, two by two. One has fallen, one has lost its head. */
+        /** Stones along the way, two by two and higher towards the door. One has fallen. */
         private void avenue(WorldGenLevel level, BoundingBox chunk) {
-            int[][] stones = {{12, 1, 4}, {23, 2, 5}, {14, 8, 5}, {25, 8, 2}, {33, 5, 3}, {18, 14, 3}, {38, 11, 4}};
-            for (int[] at : stones) {
-                menhir(level, chunk, at[0], at[1], at[2]);
+            for (int pair = 0; pair < 3; pair++) {
+                menhir(level, chunk, C - 12 + pair, 1 + 6 * pair, 3 + pair);
+                menhir(level, chunk, C + 11 - pair, 1 + 6 * pair, pair == 1 ? 0 : 3 + pair);
             }
-            Paint slab = stones(level, chunk, stone.slab);
-            limb(chunk, slab, new double[] {31, -0.4, 9, 1.1}, new double[] {34, -0.2, 13, 1.1});
+            limb(chunk, stones(level, chunk, stone.slab), new double[] {C + 9, 0, 9, 0.9}, new double[] {C + 6, 0, 13, 0.7});
         }
 
-        /** It leans a little, is wider at its foot, and goes deep down, whatever the land is like. */
+        /** It stands on a wider foot, and goes deep down, whatever the land is like. */
         private void menhir(WorldGenLevel level, BoundingBox chunk, int x, int z, int height) {
-            int lean = chance(x, 31, z, 2) == 0 ? -1 : 1;
-            mix(level, chunk, stone.slab, x, -4, z, x + 1, height - 1, z);
-            mix(level, chunk, stone.slab, x, -4, z + 1, x + 1, height / 2, z + 1);
-            mix(level, chunk, stone.slab, lean > 0 ? x + 1 : x, height, z);
-            stair(level, chunk, stone.stairs, lean > 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, lean > 0 ? x : x + 1, height, z);
-            put(level, chunk, stone.half, x + chance(x, 32, z, 2), height / 2 + 1, z + 1);
+            for (int side = 0; side <= 1; side++) {
+                fill(level, chunk, stone.slab.main(), x + side, -4, z, x + side, height, z + 1);
+                Direction in = side == 0 ? Direction.EAST : Direction.WEST;
+                for (int atZ = z; atZ <= z + 1; atZ++) {
+                    stair(level, chunk, stone.edge, in, Half.BOTTOM, x + side, height + 1, atZ);
+                    if (height > 0) {
+                        put(level, chunk, stone.carved, x + side, height - 1, atZ);
+                        stair(level, chunk, stone.edge, in, Half.BOTTOM, x - 1 + 3 * side, 0, atZ);
+                    }
+                }
+            }
         }
 
         // The front
@@ -194,59 +201,36 @@ final class PlainsLair extends LairDesign {
             HALL.shell(this, level, chunk, stone.wall, 3, (x, z) -> top(x, z) - 1);
         }
 
+        /** A door of huge stones, with the crown of the king above it. On both sides a wall holds the earth back, bent like the horns of a bull. */
         private void front(WorldGenLevel level, BoundingBox chunk) {
-            // Slabs on edge, lower and lower to both sides. Some have broken.
-            int[][] slabs = {{3, 5, 7, 7}, {6, 7, 6, 4}, {8, 9, 5, 5}, {10, 12, 4, 3}, {13, 14, 3, 1}};
-            for (int side : new int[] {-1, 1}) {
-                for (int[] slab : slabs) {
-                    int high = slab[side < 0 ? 2 : 3];
-                    int z = frontAt(C + side * (slab[0] + slab[1]) / 2 + (side < 0 ? 1 : 0));
-                    for (int across = slab[0]; across <= slab[1]; across++) {
-                        int x = C + side * across;
-                        boolean isGap = across == slab[1];
-                        int top = isGap ? high - 2 : high - (across == slab[0] && slab[0] > 3 ? 1 : 0);
-                        mix(level, chunk, isGap ? stone.wall : stone.slab, x, -4, z, x, top - 1, z + 1);
-                        if (!isGap) {
-                            mix(level, chunk, stone.slab, x, -4, z - 1, x, top - 2 - chance(x, 33, z, 2), z - 1);
-                            if (chance(x, 34, z, 2) == 0) {
-                                put(level, chunk, stone.half, x, top, z);
-                            }
-                        }
-                    }
+            for (int across = -14; across <= 14; across++) {
+                int side = Math.abs(across);
+                int x = C + across;
+                int z = frontAt(x);
+                int high = Math.max(1, (int) Math.round(10.4 * Math.pow(1 - Mth.square(side / 15.5), 0.55)));
+                boolean isPost = side % 3 == 2;
+                fill(level, chunk, stone.wall.main(), x, -4, z, x, high - 1, z + 1);
+                if (isPost) {
+                    fill(level, chunk, stone.slab.main(), x, -4, z - 1, x, high - 1, z - 1);
+                    put(level, chunk, stone.carved, x, high - 2, z - 1);
                 }
-                // The two at the door stand out.
-                for (int across = 3; across <= 4; across++) {
-                    mix(level, chunk, stone.slab, C + side * across, -3, D - 2, C + side * across, 4, D + 1);
+                for (int atZ = isPost ? z - 1 : z; atZ <= z + 1; atZ++) {
+                    put(level, chunk, stone.cap, x, high, atZ);
                 }
-                put(level, chunk, stone.carved, C + side * 3, 2, D - 2);
-                put(level, chunk, stone.carved, C + side * 3, 3, D - 2);
             }
-            // The slab across the door, with a second one on top that has slipped.
-            mix(level, chunk, stone.slab, C - 6, 5, D - 2, C + 5, 6, D + 2);
-            for (int x = C - 5; x <= C + 4; x++) {
-                stair(level, chunk, stone.stairs, AHEAD, Half.TOP, x, 5, D - 3);
-            }
-            put(level, chunk, stone.half, C + 5, 7, D - 1);
-            mix(level, chunk, stone.slab, C - 4, 7, D - 1, C + 2, 8, D + 1);
-            for (int z = D - 1; z <= D + 1; z++) {
-                stair(level, chunk, stone.stairs, Direction.WEST, Half.BOTTOM, C + 3, 7, z);
-                stair(level, chunk, stone.stairs, Direction.EAST, Half.BOTTOM, C - 5, 7, z);
-            }
-            put(level, chunk, stone.half, C - 2, 9, D);
-            put(level, chunk, stone.half, C - 1, 9, D);
-            // The mark of the king, in old red paint.
-            int[][] mark = {{-2, 6}, {-1, 5}, {0, 6}, {1, 5}, {2, 6}};
-            for (int[] at : mark) {
-                put(level, chunk, Blocks.DYED_TERRACOTTA.red(), C + at[0], at[1], D - 2);
-            }
+            Relief.Stone rock = new Relief.Stone(stone.slab.main(), stone.edge);
+            new Relief(Map.of('a', rock, 'k', Relief.Stone.of(stone.carved), 's', Relief.Stone.of(stone.slab.main()), 'r', Relief.Stone.of(isSavanna ? Blocks.CALCITE : Blocks.DYED_TERRACOTTA.red())), new String[] {
+                "aaa", "sssaa", "rsrssaa", "rrrsssa", "aaaaaaa", "sssssss", "   ssk", "   ssk", "   ssk", "   ssk", "   aaa",
+            }, new String[] {
+                "444", "33344", "3333344", "3333334", "5555555", "4444444", "   443", "   443", "   443", "   443", "   554",
+            }).build(this, level, chunk, C, 0, D + 2);
             for (int z = D - 2; z <= D + 2; z++) {
                 generateAirBox(level, chunk, C - 2, 0, z, C + 2, 4, z);
                 mix(level, chunk, stone.floor, C - 2, -1, z, C + 2, -1, z);
             }
             for (int side : new int[] {-1, 1}) {
-                stake(level, chunk, C + side * 6, D - 6, 2 + (side + 1) / 2, side < 0 ? 1 : 15);
+                stake(level, chunk, C + side * 6, D - 5, 2, side < 0 ? 1 : 15);
             }
-            stake(level, chunk, C + 9, D - 7, 2, 14);
         }
 
         /** A warning. */
@@ -371,41 +355,28 @@ final class PlainsLair extends LairDesign {
         }
 
         private void sword(WorldGenLevel level, BoundingBox chunk) {
-            for (int y = FLOOR + 3; y <= GUARD + 9; y++) {
-                int x = C + Math.round((y - FLOOR) * 0.13F);
-                if (y < GUARD) {
-                    int half = Math.min(2, y - FLOOR - 3);
-                    for (int across = -half; across <= half; across++) {
-                        for (int z = SWORD; z <= SWORD + 1; z++) {
-                            if (across == 0 && half == 2) {
-                                put(level, chunk, Blocks.POLISHED_DEEPSLATE, x + across, y, z);
-                            } else if (Math.abs(across) == 2) {
-                                // Notches.
-                                if (chance(across, y, 41, 7) > 0) {
-                                    put(level, chunk, Blocks.POLISHED_ANDESITE, x + across, y, z);
-                                }
-                            } else {
-                                mix(level, chunk, BLADE, x + across, y, z);
-                            }
-                        }
-                    }
-                } else if (y <= GUARD + 1) {
-                    // Bent down at both ends.
-                    for (int across = -6; across <= 6; across++) {
-                        int down = Math.abs(across) >= 5 ? 1 : 0;
-                        Block copper = Math.abs(across) % 3 == 2 ? Blocks.CHISELED_COPPER.waxed().weathered() : Blocks.CUT_COPPER.waxed().exposed();
-                        fill(level, chunk, copper, x + across, y - down, SWORD - (across == 0 ? 1 : 0), x + across, y - down, SWORD + 1 + (across == 0 ? 1 : 0));
-                    }
-                } else if (y <= GUARD + 6) {
-                    Block grip = (y - GUARD) % 2 == 0 ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.DARK_OAK_LOG;
-                    fill(level, chunk, grip, x, y, SWORD, x + 1, y, SWORD + 1);
-                } else {
-                    int half = y == GUARD + 8 ? 1 : 0;
-                    fill(level, chunk, Blocks.CUT_COPPER.waxed().exposed(), x - half, y, SWORD - half, x + 1 + half, y, SWORD + 1 + half);
-                }
+            Block copper = Blocks.CUT_COPPER.waxed().exposed();
+            for (int half = 2; half >= 0; half--) {
+                fill(level, chunk, half == 2 ? Blocks.POLISHED_ANDESITE : half == 1 ? Blocks.POLISHED_TUFF : Blocks.POLISHED_DEEPSLATE,
+                        C - half, FLOOR + 3 + half, SWORD, C + half, GUARD - 1, SWORD + 1);
             }
+            // Bent down at both ends.
+            fill(level, chunk, copper, C - 6, GUARD, SWORD, C + 6, GUARD, SWORD + 1);
+            fill(level, chunk, copper, C - 4, GUARD + 1, SWORD, C + 4, GUARD + 1, SWORD + 1);
+            fill(level, chunk, copper, C - 1, GUARD, SWORD - 1, C + 1, GUARD + 1, SWORD + 2);
+            for (int z : new int[] {SWORD - 1, SWORD + 2}) {
+                fill(level, chunk, Blocks.DYED_TERRACOTTA.red(), C, GUARD, z, C, GUARD + 1, z);
+            }
+            for (int side : new int[] {-1, 1}) {
+                fill(level, chunk, copper, C + side * 6, GUARD - 1, SWORD, C + side * 6, GUARD - 1, SWORD + 1);
+            }
+            for (int y = GUARD + 2; y <= GUARD + 6; y++) {
+                fill(level, chunk, y % 2 == 0 ? Blocks.STRIPPED_DARK_OAK_WOOD : Blocks.DARK_OAK_WOOD, C - 1, y, SWORD, C + 1, y, SWORD + 1);
+            }
+            fill(level, chunk, copper, C - 2, GUARD + 7, SWORD, C + 2, GUARD + 8, SWORD + 1);
+            fill(level, chunk, copper, C - 1, GUARD + 7, SWORD - 1, C + 1, GUARD + 9, SWORD + 2);
             // The rags of a banner.
-            int x = C + 3;
+            int x = C;
             int[][] rags = {{-5, 6}, {-4, 4}, {-3, 2}, {4, 3}, {5, 1}};
             for (int[] rag : rags) {
                 fill(level, chunk, Blocks.WOOL.red(), x + rag[0], GUARD - 1 - rag[1], SWORD, x + rag[0], GUARD - 1, SWORD);

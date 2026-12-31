@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.squid.SquidModule;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +13,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
@@ -80,9 +80,6 @@ final class WaterLair extends LairDesign {
         private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.GRAVEL, Blocks.TUFF, Blocks.MOSSY_COBBLESTONE, Blocks.GRAVEL);
         private static final LairPiece.Mix REEF = LairPiece.Mix.of(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK, Blocks.PRISMARINE);
         private static final LairPiece.Mix WORN = LairPiece.Mix.of(Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE);
-        // The head: light, so that it stands out from the reef.
-        private static final LairPiece.Mix FACE = LairPiece.Mix.of(Blocks.SMOOTH_STONE, Blocks.POLISHED_ANDESITE, Blocks.STONE, Blocks.STONE_BRICKS);
-        private static final LairPiece.Mix CHIN = LairPiece.Mix.of(Blocks.STONE, Blocks.POLISHED_ANDESITE, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_STONE_BRICKS);
         private static final LairPiece.Mix PLANKS = LairPiece.Mix.of(Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.MUD);
 
         static final int DEEPEST = 44;
@@ -102,8 +99,6 @@ final class WaterLair extends LairDesign {
         private static final int POOL_Z = MID + 1;
         /** The middle of the head, along the way in. */
         private static final int HEAD = DOOR + 7;
-        private static final double[][] HALF_WIDTH = {{-10, 4}, {-5, 5.5}, {0, 7}, {6, 8.2}, {11, 8.2}, {15, 7.2}, {18, 5}, {19, 3.5}};
-        private static final double[][] HALF_DEPTH = {{-10, 4}, {-4, 6}, {0, 7}, {11, 7.5}, {15, 7}, {18, 5}, {19, 3.5}};
         private static final int CROWN = 14;
 
         /** The beast waits in the lagoon. Those that don't swim come up by themselves. */
@@ -222,132 +217,85 @@ final class WaterLair extends LairDesign {
 
         // The head
 
-        /** It leans to one side, more and more towards the top. */
-        private static int lean(int y) {
-            return y <= 5 ? 0 : (y - 5) / 5;
-        }
+        private static final Relief FACE = new Relief(Map.of(
+                // Skin, and what stands out the most
+                's', new Relief.Stone(Blocks.ANDESITE, Blocks.ANDESITE_STAIRS), 'b', new Relief.Stone(Blocks.POLISHED_DIORITE, Blocks.POLISHED_DIORITE_STAIRS),
+                'd', Relief.Stone.of(Blocks.DEEPSLATE_TILES), 'e', Relief.Stone.of(Blocks.SEA_LANTERN),
+                // Hair, from dark to light
+                'k', Relief.Stone.of(Blocks.DARK_PRISMARINE), 'h', new Relief.Stone(Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE_BRICK_STAIRS)),
+                new String[] {
+                    "bbbbbbbk",
+                    "bbbbbbbkh",
+                    "bhhhhhhkh",
+                    "bbddddhkh",
+                    "bsdeedskh",
+                    "bsssssskh",
+                    "bbssbbbkh",
+                    "bbbsbbskh",
+                    "hhhhhsskh",
+                    "khhhhhhkh",
+                    "   khhhkh",
+                    "   hkhhkh",
+                    "   hkhkhk",
+                }, new String[] {
+                    "77766654",
+                    "777776643",
+                    "899998754",
+                    "865555654",
+                    "965555543",
+                    "977666543",
+                    "a87777643",
+                    "aa8777643",
+                    "999887643",
+                    "899998754",
+                    "   898754",
+                    "   978764",
+                    "   978675",
+                });
 
-        /** Where the face begins at this place of it, or a large number beside it. */
-        private static int front(int across, int y) {
-            double side = Math.abs(across) / curve(HALF_WIDTH, y);
-            return side > 1 ? 99 : (int) Math.round(HEAD - curve(HALF_DEPTH, y) * Math.pow(1 - Math.pow(side, 2.6), 1 / 2.6));
-        }
-
-        /** A piece of the skull has broken off on the right. */
-        private static boolean isBroken(int across, int y) {
-            return y > 9 && y + 1.35 * across > 19.5;
-        }
-
+        /** A king with a crown, up to his beard in the water. */
         private void head(WorldGenLevel level, BoundingBox chunk) {
-            for (int y = -10; y <= 18; y++) {
-                double halfWidth = curve(HALF_WIDTH, y);
-                double halfDepth = curve(HALF_DEPTH, y);
+            for (int y = -10; y <= CROWN; y++) {
                 for (int across = -9; across <= 9; across++) {
-                    int x = C + across - lean(y);
-                    if (isBroken(across, y)) {
-                        continue;
-                    }
-                    int front = front(across, y);
-                    for (int z = HEAD - 8; z <= HEAD + 8; z++) {
-                        double back = Math.pow(Math.abs(across) / halfWidth, 2.6) + Math.pow(Math.max(0, z - HEAD) / halfDepth, 2.6);
-                        if (z >= front && back <= 1) {
-                            mix(level, chunk, y < 4 ? CHIN : FACE, x, y, z);
+                    for (int back = y == CROWN ? -8 : 0; back <= 8; back++) {
+                        // Hair in strands, which end in tips under the water.
+                        double out = Math.pow(Math.abs(across) / 9.0, 3) + Math.pow(Math.abs(back) / 8.0, 3);
+                        int strand = Math.abs(across) + Math.abs(back);
+                        if (out <= (strand % 3 == 0 && y < CROWN ? 0.8 : 1.1) && y >= -10 + strand % 3 * 2) {
+                            put(level, chunk, strand % 3 == 0 ? Blocks.DARK_PRISMARINE : Blocks.PRISMARINE_BRICKS, C + across, y, HEAD + back);
                         }
-                    }
-                    if (front < 99) {
-                        feature(level, chunk, x, y, across, front);
                     }
                 }
             }
-            hair(level, chunk);
+            FACE.build(this, level, chunk, C, 0, HEAD);
+            for (int across = -8; across <= 8; across++) {
+                int side = Math.abs(across);
+                // The beard goes on into the water. In its middle one gets up to the mouth.
+                for (int y = side <= 2 ? -10 : -12 + side; y < 0; y++) {
+                    int front = side <= 2 ? DOOR - 3 + Math.max(0, -y - 2) / 2 : HEAD - 9 + side / 2 + side % 2 - y / 4;
+                    fill(level, chunk, side <= 2 || side % 2 == 1 ? Blocks.PRISMARINE_BRICKS : Blocks.DARK_PRISMARINE, C + across, y, front, C + across, y, HEAD);
+                }
+            }
             crown(level, chunk);
-            // What broke off lies in the water before it.
-            ball(level, chunk, FACE, C + 13, -1, DOOR + 1, 2.3);
-            ball(level, chunk, FACE, C + 15, 0, DOOR + 5, 1.6);
         }
 
-        /** Nose, brows, eyes, cheeks and beard: how far each stands out of the face or goes into it. */
-        private void feature(WorldGenLevel level, BoundingBox chunk, int x, int y, int across, int front) {
-            int side = Math.abs(across);
-            int brow = (int) Math.round(9.6 + side * 0.45);
-            int out = 0;
-            if (side <= 1 && y >= 5 && y <= 11) {
-                out = new int[] {2, 3, 3, 2, 2, 1, 1}[y - 5];
-            } else if (side == 2 && (y == 5 || y == 6)) {
-                out = 1;
-            } else if (side >= 1 && side <= 7 && (y == brow || y == brow + 1)) {
-                out = y == brow ? 2 : 1;
-            } else if (side >= 4 && side <= 6 && y >= 6 && y <= 7) {
-                out = 1;
-            }
-            for (int i = 1; i <= out; i++) {
-                mix(level, chunk, FACE, x, y, front - i);
-            }
-            // The eyes lie deep, and one of them still shines.
-            if (side >= 3 && side <= 5 && y >= brow - 2 && y < brow) {
-                put(level, chunk, Blocks.AIR, x, y, front);
-                put(level, chunk, side == 4 && across < 0 && y == brow - 1 ? Blocks.SEA_LANTERN : Blocks.CONCRETE.black(), x, y, front + 1);
-            }
-            // The moustache hangs down beside the mouth, and the beard into the water.
-            int lip = side <= 3 ? 4 : side <= 5 ? 3 : 2;
-            if (side >= 1 && side <= 7 && (y == lip || y == lip - 1 && side > 3)) {
-                for (int i = 1; i <= 2; i++) {
-                    put(level, chunk, i == 2 ? Blocks.PRISMARINE_BRICKS : Blocks.DARK_PRISMARINE, x, y, front - i);
-                }
-            }
-            if (side >= 3 && y < lip && y >= -9 + (side * 5 + (across < 0 ? 2 : 0)) % 4) {
-                int strand = Math.floorMod(across, 3);
-                Block color = strand == 0 ? Blocks.DARK_PRISMARINE : strand == 1 ? Blocks.PRISMARINE_BRICKS : Blocks.PRISMARINE;
-                for (int i = 0; i <= (strand == 0 ? 2 : 1); i++) {
-                    put(level, chunk, color, x, y, front - i);
-                }
-            }
-            if (side <= 2 && y < 0) {
-                // Between the two halves of the beard one gets up to the mouth.
-                for (int z = DOOR - 3 + Math.max(0, -y - 2) / 2; z <= front; z++) {
-                    mix(level, chunk, WORN, x, y, z);
-                }
-            }
-        }
-
-        private void hair(WorldGenLevel level, BoundingBox chunk) {
-            for (int side : new int[] {-1, 1}) {
-                for (int z = HEAD - 3; z <= HEAD + 6; z++) {
-                    int strand = z - HEAD + 3;
-                    int end = -6 + strand * 5 % 4 + (side > 0 ? 1 : 0);
-                    for (int y = end; y < CROWN; y++) {
-                        if (isBroken(side * 8, y)) {
-                            continue;
-                        }
-                        double part = Math.max(0, 1 - Math.pow(Math.abs(z - HEAD) / curve(HALF_DEPTH, y), 2.6));
-                        int across = (int) Math.round(curve(HALF_WIDTH, y) * Math.pow(part, 1 / 2.6));
-                        Block color = strand % 3 == 0 ? Blocks.DARK_PRISMARINE : strand % 3 == 1 ? Blocks.PRISMARINE : Blocks.PRISMARINE_BRICKS;
-                        for (int i = 0; i <= (strand % 3 == 0 ? 2 : 1); i++) {
-                            put(level, chunk, color, C + side * (across + i) - lean(y), y, z);
-                        }
-                    }
-                }
-            }
-        }
-
+        /** One of its points has broken off and sticks in a rock before it. */
         private void crown(WorldGenLevel level, BoundingBox chunk) {
-            for (int step = 0; step < 72; step++) {
+            for (int step = -36; step < 36; step++) {
                 double angle = Math.toRadians(step * 5);
                 double sin = Math.sin(angle);
                 double cos = Math.cos(angle);
-                int across = (int) Math.round(Math.signum(sin) * Math.pow(Math.abs(sin), 0.77) * 8.6);
+                int x = C + (int) Math.round(Math.signum(sin) * Math.pow(Math.abs(sin), 0.77) * 8.6);
                 int z = HEAD - (int) Math.round(Math.signum(cos) * Math.pow(Math.abs(cos), 0.77) * 8.2);
-                int height = step % 6 == 0 ? 3 + step / 6 % 3 : 1;
-                for (int y = CROWN; y <= CROWN + height; y++) {
-                    if (!isBroken(across, y - 1)) {
-                        boolean isGem = step % 6 == 3 && y == CROWN;
-                        put(level, chunk, isGem ? Blocks.CHISELED_COPPER.waxed().oxidized() : Blocks.CUT_COPPER.waxed().oxidized(), C + across - lean(CROWN), y, z);
-                    }
-                }
-                if (height > 1 && !isBroken(across, CROWN + height)) {
-                    put(level, chunk, Blocks.CUT_COPPER_SLAB.waxed().oxidized(), C + across - lean(CROWN), CROWN + height + 1, z);
+                boolean isPoint = step % 6 == 0 && step != 12;
+                int top = CROWN + (isPoint ? step % 12 == 0 ? 5 : 4 : Math.floorMod(step + 1, 6) < 3 ? 2 : 1);
+                fill(level, chunk, Blocks.CUT_COPPER.waxed().exposed(), x, CROWN, z, x, top, z);
+                if (isPoint) {
+                    put(level, chunk, Blocks.CUT_COPPER_SLAB.waxed().exposed(), x, top + 1, z);
+                    put(level, chunk, Blocks.SEA_LANTERN, x, CROWN + 1, z);
                 }
             }
+            fill(level, chunk, Blocks.CUT_COPPER.waxed().exposed(), C + 12, -3, 9, C + 12, 3, 9);
         }
 
         // The way in
