@@ -103,14 +103,27 @@ public final class GatePictures implements FabricClientGameTest {
         world.getServer().runCommand("gamemode survival @a");
         world.getServer().runCommand("execute as @p at @s run tp @s " + (altar.getX() + 0.5) + " " + (altar.getY() + 1) + " " + (altar.getZ() + 0.5));
         context.waitFor(client -> client.level != null && client.level.dimension() == dev.spellbeasts.colosseum.ColosseumModule.DIMENSION, 20 * 60);
-        world.getServer().runCommand("spellbeasts way_back");
-        context.waitTicks(40);
-        world.getServer().runCommand("gamemode spectator @a");
+        // The Founder sits down in the middle and shuts the way back. Only his death in a fight opens it.
+        world.getServer().runCommand("effect give @a resistance 60 4");
+        context.waitTicks(60);
+        world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p 0.5 80.5 6.5 180 0");
+        context.waitTicks(160);
+        world.getServer().runCommand("execute in spellbeasts:colosseum run kill @e[type=spellbeasts:founder]");
+        for (int i = 0; !isWayBackOpen(world); i++) {
+            if (i == 60) {
+                throw new AssertionError("The way back stays shut after the Founder's death");
+            }
+            context.waitTicks(20);
+        }
         world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p 0.5 84 12.5 180 25");
         BookwildPictures.shoot(context, world, "altar_4_way_back");
         world.getServer().runCommand("gamemode survival @a");
         world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p 0.5 80.5 0.5");
         context.waitFor(client -> client.level != null && client.level.dimension() == BookwildModule.DIMENSION, 20 * 60);
+    }
+
+    private static boolean isWayBackOpen(TestSingleplayerContext world) {
+        return world.getServer().computeOnServer(server -> ColosseumWay.isWayBackOpen(server.getLevel(dev.spellbeasts.colosseum.ColosseumModule.DIMENSION)));
     }
 
     private static void lookAt(TestSingleplayerContext world, BlockPos middle) {
