@@ -9,7 +9,7 @@
   "attributes": {
     "minecraft:visual/sky_color": "#8a7461",
     "minecraft:visual/fog_color": "#b59a78",
-    "minecraft:visual/fog_end_distance": 150.0,
+    "minecraft:visual/fog_end_distance": 230.0,
     "minecraft:audio/ambient_sounds": {
       "loop": "spellbeasts:ambient.bookwild.fen",
       "additions": {
@@ -38,7 +38,8 @@
     [],
     [
       "spellbeasts:way_out",
-      "spellbeasts:ink_chests"
+      "spellbeasts:ink_chests",
+      "spellbeasts:page_nooks"
     ],
     [],
     [],
@@ -46,8 +47,13 @@
     [],
     [
       "spellbeasts:fen_trees",
+      "spellbeasts:golden_bushes",
+      "spellbeasts:golden_strands",
+      "spellbeasts:red_lily_pads",
       "spellbeasts:quill_reeds",
       "spellbeasts:golden_bells",
+      "spellbeasts:inkcaps_dense",
+      "spellbeasts:poison_caps",
       "spellbeasts:golden_grass"
     ]
   ]

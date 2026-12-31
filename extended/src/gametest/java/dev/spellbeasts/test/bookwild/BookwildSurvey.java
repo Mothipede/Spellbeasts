@@ -150,7 +150,7 @@ final class BookwildSurvey {
 
     /** Whether you walk on this, and don't climb it. Barrels are here because drawings have one as an eye. */
     private static boolean isGround(BlockState state) {
-        return state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PRESSED_PAPER)
+        return state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PRESSED_PAPER)
             || state.is(BookwildBlocks.PAGE_BLOCK) || state.is(Blocks.MUD) || state.is(Blocks.CONCRETE.black()) || state.is(Blocks.BARREL);
     }
 

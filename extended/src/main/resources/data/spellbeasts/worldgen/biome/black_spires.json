@@ -36,7 +36,8 @@
     [],
     [],
     [
-      "spellbeasts:way_out"
+      "spellbeasts:way_out",
+      "spellbeasts:page_nooks"
     ],
     [],
     [],
@@ -44,6 +45,11 @@
     [],
     [
       "spellbeasts:spire_trees",
+      "spellbeasts:dead_trees",
+      "spellbeasts:sparse_bushes",
+      "spellbeasts:crimson_strands",
+      "spellbeasts:ember_blooms",
+      "spellbeasts:brambles",
       "spellbeasts:crimson_grass"
     ]
   ]

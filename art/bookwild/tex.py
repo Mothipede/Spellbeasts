@@ -69,3 +69,15 @@ def birch(r, d, seed):
             for i, c in enumerate(row):
                 if c != '.': p[(x + i) % 16, (y + j) % 16] = d if c == 'd' else r[1]
     return im
+def oak(r, seed):
+    """Oak bark: long upright lines that shift a pixel now and then and run out, with no cuts across."""
+    R = random.Random(seed); im = new(); p = im.load()
+    for y in range(16):
+        for x in range(16): p[x, y] = r[3]
+    for x in (0, 3, 5, 8, 11, 13):
+        start, n, bend = R.randrange(16), R.randint(10, 14), R.randint(4, 8); d = R.choice((-1, 1))
+        for k in range(n):
+            y = (start + k) % 16; cx = (x + (d if k > bend else 0)) % 16
+            p[cx, y] = r[1] if k in (0, n - 1) else r[0]; p[(cx + 1) % 16, y] = r[4]
+            if (k + x) % 5 < 2: p[(cx - 1) % 16, y] = r[2]
+    return im

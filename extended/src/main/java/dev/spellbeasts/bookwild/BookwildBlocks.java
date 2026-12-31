@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +41,11 @@ public final class BookwildBlocks {
     /** Paper trees from a sapling: mostly the broad one, else the small one, which also says how much room a sapling needs. */
     private static final TreeGrower PAPER_TREE = new TreeGrower(
         WeightedList.<ResourceKey<Feature>>builder().add(tree("paper_tree"), 2).add(SMALL_TREE, 1).build(), WeightedList.of(), WeightedList.of(), SMALL_TREE);
+
+    private static final TreeGrower CRIMSON_TREE = new TreeGrower(
+        WeightedList.<ResourceKey<Feature>>builder().add(tree("crimson_tree"), 2).add(tree("crimson_tree_small"), 1).build(), WeightedList.of(), WeightedList.of(), tree("crimson_tree_small"));
+    private static final TreeGrower GOLDEN_TREE = new TreeGrower(
+        WeightedList.<ResourceKey<Feature>>builder().add(tree("golden_tree_flat"), 1).build(), WeightedList.of(), WeightedList.of(), tree("golden_tree_flat"));
 
     // The fluid comes first, because its block needs it.
     public static final FlowingFluid INK_FLUID = Registry.register(BuiltInRegistries.FLUID, Spellbeasts.id("ink"), new InkFluid(
@@ -91,8 +97,8 @@ public final class BookwildBlocks {
 
     // The land's own trees and plants. They have nothing to do with books.
     public static final Block BLACK_LOG = ModBlocks.register("black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
-    public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED);
-    public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD);
+    public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED, 0xFFB5302B);
+    public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD, 0xFFD0A044);
     public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", Block::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F));
     public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
@@ -100,6 +106,19 @@ public final class BookwildBlocks {
     public static final Block WHITE_LILY = ModBlocks.register("white_lily", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block GOLDEN_BELL = ModBlocks.register("golden_bell", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_LITTER = ModBlocks.register("crimson_litter", LeafLitterBlock::new, plant().replaceable());
+
+    public static final Block TALL_CRIMSON_FERN = ModBlocks.register("tall_crimson_fern", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    // Glows from the cracks between the spires.
+    public static final Block EMBER_BLOOM = ModBlocks.register("ember_bloom", PaperPlantBlock::new, plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block BRAMBLE = ModBlocks.register("bramble", HarmfulPlantBlock::thorny, plant().sound(BlockSoundSets.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block POISON_CAP = ModBlocks.register("poison_cap", HarmfulPlantBlock::poisonous, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block RED_LILY_PAD = ModBlocks.register("red_lily_pad", RedLilyPadBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).instabreak().sound(BlockSoundSets.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED));
+    public static final Block CRIMSON_STRANDS = ModBlocks.register("crimson_strands", StrandsBlock::new, plant());
+    public static final Block WHITE_STRANDS = ModBlocks.register("white_strands", StrandsBlock::new, plant());
+    public static final Block GOLDEN_STRANDS = ModBlocks.register("golden_strands", StrandsBlock::new, plant());
+    public static final Block CRIMSON_SAPLING = ModBlocks.register("crimson_sapling", p -> new SaplingBlock(CRIMSON_TREE, p), plant().randomTicks());
+    public static final Block GOLDEN_SAPLING = ModBlocks.register("golden_sapling", p -> new SaplingBlock(GOLDEN_TREE, p), plant().randomTicks());
 
     public static final Block RUNESILVER_ORE = ModBlocks.register("runesilver_ore", p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).requiresCorrectToolForDrops().strength(4.0F, 6.0F).sound(BlockSoundSets.WOOD));
@@ -114,7 +133,10 @@ public final class BookwildBlocks {
     /** Blocks that have an item, in the order of the creative tab. */
     static final List<Block> WITH_ITEMS = Stream.concat(BOOKS.stream(), Stream.of(
         SHELF_PLANKS, SHELF_STAIRS, PAGE_BLOCK, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
-        PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED, RUNESILVER_ORE, RUNESILVER_BLOCK)).toList();
+        PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED,
+        CRIMSON_MOSS, BLACK_LOG, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
+        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER,
+        RUNESILVER_ORE, RUNESILVER_BLOCK)).toList();
 
     /** Ink, still or flowing. */
     public static final TagKey<Fluid> INK_TAG = TagKey.create(Registries.FLUID, Spellbeasts.id("ink"));
@@ -131,8 +153,8 @@ public final class BookwildBlocks {
             .mapColor(mapColor).strength(1.0F).sound(BlockSoundSets.CHISELED_BOOKSHELF).ignitedByLava());
     }
 
-    private static Block leaves(String name, MapColor colour) {
-        return ModBlocks.register(name, p -> new UntintedParticleLeavesBlock(0.01F, BookwildModule.PAGE_SCRAP, Optional.empty(), p),
+    private static Block leaves(String name, MapColor colour, int falling) {
+        return ModBlocks.register(name, p -> new UntintedParticleLeavesBlock(0.02F, ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, falling), Optional.empty(), p),
             paper().mapColor(colour).strength(0.2F).randomTicks().sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion()
                 .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false).pushReaction(PushReaction.POPPED));
     }

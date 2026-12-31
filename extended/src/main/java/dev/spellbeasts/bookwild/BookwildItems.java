@@ -24,6 +24,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorMaterial;
@@ -31,6 +32,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
@@ -67,8 +69,9 @@ public final class BookwildItems {
 
     static {
         for (Block block : BookwildBlocks.WITH_ITEMS) {
-            Function<Item.Properties, Item> factory = block == BookwildBlocks.QUILL_REED
+            Function<Item.Properties, Item> factory = block instanceof DoublePlantBlock
                 ? p -> new DoubleHighBlockItem(block, p)
+                : block == BookwildBlocks.RED_LILY_PAD ? p -> new PlaceOnFluidBlockItem(block, p)
                 : p -> new BlockItem(block, p);
             register(BuiltInRegistries.BLOCK.getKey(block).getPath(), factory, new Item.Properties().useBlockDescriptionPrefix());
         }

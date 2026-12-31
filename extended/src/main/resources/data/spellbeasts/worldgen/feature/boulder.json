@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:block_blob",
+  "can_place_on": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "spellbeasts:paper_turf",
+      "spellbeasts:paper_soil",
+      "spellbeasts:pressed_paper"
+    ]
+  },
+  "state": {
+    "id": "spellbeasts:pressed_paper"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "spellbeasts:block/golden_strands"
+    },
+    "tip=true": {
+      "model": "spellbeasts:block/golden_strands_tip"
+    }
+  }
+}

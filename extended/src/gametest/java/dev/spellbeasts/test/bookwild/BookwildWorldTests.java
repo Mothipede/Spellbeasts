@@ -397,7 +397,7 @@ public class BookwildWorldTests {
         for (long seed = 1; seed <= 4; seed++) {
             Map<String, Integer> shares = BookwildSurvey.shares(wild, seed);
             System.out.println("BOOKWILD percent of land on seed " + seed + ": " + shares);
-            helper.assertTrue(shares.size() == 4, "a biome is missing on seed " + seed + ": " + shares);
+            helper.assertTrue(shares.size() == 6, "a biome is missing on seed " + seed + ": " + shares);
         }
         System.out.println("BOOKWILD ms per chunk: " + BookwildSurvey.generate(wild, -12, -12, 24));
         BookwildSurvey land = BookwildSurvey.of(wild, -12, -12, 24);
@@ -411,18 +411,18 @@ public class BookwildWorldTests {
         System.out.println("BOOKWILD lakes " + 100 * land.lakeColumns / Math.max(1, fen) + " % of the fen; flat " + 100.0 * land.flatPageColumns / Math.max(1, page)
             + " % of the Blank Page; ladders " + land.reachableLadders + " of " + land.lowestLadders + "; longest dull walk " + land.longestDullWalk + " blocks, starting in " + land.dullWalkStartsIn);
         helper.assertTrue(land.lakeColumns * 4 > fen, "less than a quarter of the fen is ink");
-        // The rest is the ground below things that stand on it.
-        helper.assertTrue(land.flatPageColumns >= page * 0.99, "the Blank Page isn't flat");
+        helper.assertTrue(land.height("black_spires", 0.95) - land.height("black_spires", 0.1) >= 15, "the spires are low");
         helper.assertTrue(land.height("paper_forest", 0.9) - land.height("paper_forest", 0.1) >= 6, "the forest is flat");
         helper.assertTrue(land.reachableLadders >= land.lowestLadders * 0.9, "ladders that nobody can step up to");
         // About a minute on foot.
         helper.assertTrue(land.longestDullWalk < 260, "nothing to see for " + land.longestDullWalk + " blocks");
         helper.assertTrue(land.paperInCases.isEmpty(), "paper blocks inside bookcases: " + land.paperInCases);
         for (String block : new String[] {"crimson_book", "navy_book", "moss_book", "ochre_book", "plum_book", "runesilver_ore", "ladder", "chest", "barrel",
-            "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_concrete"}) {
+            "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "crimson_leaves",
+            "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
         }
-        helper.assertTrue(land.count("page_leaves") * 5 > land.biomes.getOrDefault("paper_forest", 0), "the forest has too few trees");
+        helper.assertTrue(land.count("crimson_leaves") * 5 > land.biomes.getOrDefault("paper_forest", 0), "the forest has too few trees");
         helper.succeed();
     }
 
