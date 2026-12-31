@@ -556,8 +556,8 @@ public final class Quarrymole extends BeastEntity {
                 .add(distance < RAKE.reach(), RAKE, 3)
                 // Whoever won't leave it alone loses sight of it a little sooner.
                 .add(canDig && isCrowded() && tickCount >= digsAt - STAYS_OUT / 3, DIG_IN, 6)
-                .add(canDig && distance <= FISSURE_WITHIN && hasRested(FISSURE, FISSURE_PAUSE), FISSURE, 5)
-                .add(onGround() && distance <= POUND_WITHIN && hasRested(POUND, POUND_PAUSE), POUND, isCrowded() ? 6 : 3)
+                .add(canDig && distance <= FISSURE_WITHIN && hasRested(FISSURE, FISSURE_PAUSE), FISSURE, 4)
+                .add(onGround() && distance <= POUND_WITHIN && hasRested(POUND, POUND_PAUSE), POUND, isCrowded() ? 6 : 2)
                 .add(distance > 4 && distance <= MOUND_RUN.reach() && hasEarthUpTo(target), MOUND_RUN, 3)
                 .pick();
     }

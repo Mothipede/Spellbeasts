@@ -41,6 +41,7 @@ After any change to an attack, measure again and set `health` in the module of t
 - The aim stops following you for the **last 6 t** of every wind-up. After that, stepping aside always works.
 - **Nobody stands still.** A leap, charge or shot aims at the place where you will be if you just run on, judged by your last few steps. So running on is what gets you hit: turn round or stop once it has fixed its aim. It aims no further ahead than 10 blocks or the next wall.
 - A creature rests 40 t between attacks unless its sheet says otherwise.
+- Some runs, rolls and slides **bend after you** a few degrees a tick. From 3 blocks away they go straight on, so a late step aside always works.
 - Speeds: blocks a second (b/s) for walking, blocks a tick (b/t) for leaps and shots. You walk 4.3 b/s and sprint 5.6. For a walking mob the speed attribute is `sqrt(b/s / 43.2)`.
 
 ### Which attack
@@ -373,7 +374,7 @@ With several players it goes for someone nobody is covering.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Tilt | 20/24/16 | Three passes through you at 0.7 b/t, four at low health. Each bends after you 2.5 degrees a tick | 13 | Lowers its antlers and scrapes the ground | Sidestep late, get behind a tree, or raise a shield |
+| Tilt | 20/24/16 | Three passes through you at 0.7 b/t, four at low health. Each bends after you 2 degrees a tick, until it is 3 away | 13 | Lowers its antlers and scrapes the ground | Sidestep late, get behind a tree, or raise a shield |
 | Antler toss | 16/4/18 | 3, 100 degrees | 12, throws you up. **Tears a raised shield aside** for 5 s | Head goes down into the grass | Step back |
 | Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 14 | Sits back on its haunches | Run under it |
 | Roar (rare) | 22/12/16 | 9, 100 degrees, not through trees | 7, pushes you off and slows you 2.5 s. The tilts follow at once | Head up and back, breath like smoke | Get beside it or behind a tree |

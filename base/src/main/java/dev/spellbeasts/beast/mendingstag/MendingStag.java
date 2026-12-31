@@ -88,7 +88,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private static final double FAR = 8;
     private static final double TILT_SPEED = 0.7;
     /** How far a tilt bends after its target, in degrees a tick. */
-    private static final float TILT_TURNS = 2.5F;
+    private static final float TILT_TURNS = 2;
     /** A raised shield catches its antlers in a tilt and opens it for this long. */
     static final int LOCKED = 60;
     /** The toss tears a shield aside for as long as an axe does. */

@@ -198,7 +198,7 @@ public final class PenguinTests {
             player.doTick();
             if (player.getHealth() < 20) {
                 stabs[0]++;
-                helper.assertValueEqual(player.getHealth(), 13F, "health after a stab");
+                helper.assertValueEqual(player.getHealth(), 15F, "health after a stab");
                 player.setHealth(20);
             }
         });

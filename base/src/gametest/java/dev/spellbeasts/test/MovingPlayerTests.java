@@ -114,7 +114,7 @@ public final class MovingPlayerTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void quarrymole(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, QuarrymoleModule.TYPE);
-        rates.measure(() -> rates.assertFair("burst", "mound_run"));
+        rates.measure(() -> rates.assertFair("burst", "mound_run", "fissure"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)

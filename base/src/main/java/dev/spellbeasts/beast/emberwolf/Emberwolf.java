@@ -339,7 +339,8 @@ public final class Emberwolf extends BeastEntity {
             // Also from close by, because its fire is what it is there for.
             return LUNGE;
         }
-        if (isLeader() && !isHelper() && !isSoaked() && now >= nextGreatAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)) {
+        if (isLeader() && !isHelper() && !isSoaked() && now >= nextGreatAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)
+                && Math.abs(target.getY() - getY()) < 2) {
             Attack great = choose()
                     .add(true, HARRY, isKeptAway() ? 6 : 3)
                     .add(distance < SHAKE.reach() - 1, SHAKE, isCrowded() ? 8 : 4)

@@ -150,14 +150,17 @@ public final class Scorpion extends BeastEntity {
         }
         boolean sees = hasLineOfSight(target);
         boolean isGone = distance >= BURROW_FROM;
-        boolean canDig = (isGone || isCrowded()) && level().getGameTime() >= nextBurrowAt && tickCount % 10 == 0 && canBurrow() && canReach(target);
+        // Looking for a way under the ground takes a while, so it isn't done every tick. What else reaches far waits for that too,
+        // or it would always come first.
+        boolean looksAhead = tickCount % 10 == 0;
+        boolean canDig = looksAhead && (isGone || isCrowded()) && level().getGameTime() >= nextBurrowAt && canBurrow() && canReach(target);
         Attack next = choose()
                 .add(sees && gap < SNIP.reach(), SNIP, 3)
                 .add(sees && gap < STING_WITHIN, STING, 1.5)
                 .add(canDig, BURROW, isGone ? 6 : 4)
                 .add(sees && lastAttack() != null && gap < WHIRL.reach() - 0.5, WHIRL, isAtItsBack(target) || isCrowded() ? 6 : 1)
-                .add(sees && distance >= VENOM_FROM && distance < VENOM.reach() && hasRested(VENOM, VENOM_PAUSE), VENOM, isKeptAway() ? 7 : 4)
-                .add(sees && isRare() && distance < TRAIL.reach() && hasRested(TRAIL, TRAIL_PAUSE), TRAIL, 4)
+                .add(sees && looksAhead && distance >= VENOM_FROM && distance < VENOM.reach() && hasRested(VENOM, VENOM_PAUSE), VENOM, isKeptAway() ? 7 : 4)
+                .add(sees && looksAhead && isRare() && distance < TRAIL.reach() && hasRested(TRAIL, TRAIL_PAUSE), TRAIL, 4)
                 .pick();
         return next == STING ? stab() : next;
     }

@@ -519,10 +519,13 @@ public abstract class Fighter extends Monster {
         aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), degrees);
     }
 
+    /** From so near on a run goes straight on. */
+    private static final double STOPS_BENDING = 3;
+
     /** Lets a run bend after its target, by a few degrees a tick. That catches whoever walks to and fro, but not who steps aside late. */
     protected final void bendAfterTarget(float degrees) {
         LivingEntity target = getTarget();
-        if (target != null) {
+        if (target != null && target.position().subtract(position()).dot(aim()) > STOPS_BENDING) {
             turnAim(target.position(), degrees);
         }
     }
