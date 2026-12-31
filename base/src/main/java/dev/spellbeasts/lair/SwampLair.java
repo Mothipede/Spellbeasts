@@ -3,7 +3,6 @@ package dev.spellbeasts.lair;
 import dev.spellbeasts.beast.BeastGroup;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,21 +11,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BellAttachType;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /**
- * A chapel that has sunk into the swamp up to its windows, with a tower that leans away from it and a graveyard beside it. From
- * the porch one looks at a wall; the stairs go down at its right end, into an aisle of the nave. The floor has given way there in
- * many places, and black water stands in the holes.
+ * A snapping turtle as big as a hill, so old that the swamp has grown over it. It lies in the mud with its mouth open, the way they
+ * wait for fish. Over its tongue one walks down its neck into the shell, which is a round den with its eggs at the far end. One
+ * plate of the shell has broken in, and there daylight and roots come through.
  */
 final class SwampLair extends LairDesign {
     private static final StructurePieceType PIECE = Lairs.piece("lair_swamp", Piece::new);
@@ -61,58 +57,40 @@ final class SwampLair extends LairDesign {
         return List.of(new Piece(door, ahead, biome.is(Biomes.MANGROVE_SWAMP) ? 1 : biome.is(Biomes.MUSHROOM_FIELDS) ? 2 : 0));
     }
 
-    /** What differs from swamp to swamp: the wood of the roof, and what grows over it all. */
-    private record Look(LairPiece.Mix earth, Block turf, Block roof, Block roofStairs, Block roofSlab, Block log, Block plank, Block lid, Block fence) {
+    /** What differs from swamp to swamp: the ground, and what has grown over the turtle. */
+    private record Look(Block turf, Block earth, Block moss, Block carpet, Block log, Block leaves, Block fence) {
         static final Look[] ALL = {
-                new Look(LairPiece.Mix.of(Blocks.MUD, Blocks.DIRT, Blocks.COARSE_DIRT), Blocks.GRASS_BLOCK, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS,
-                        Blocks.DARK_OAK_SLAB, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_TRAPDOOR, Blocks.DARK_OAK_FENCE),
-                new Look(LairPiece.Mix.of(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.PACKED_MUD), Blocks.MUD, Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_STAIRS,
-                        Blocks.MANGROVE_SLAB, Blocks.STRIPPED_MANGROVE_LOG, Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_TRAPDOOR, Blocks.SPRUCE_FENCE),
-                new Look(LairPiece.Mix.of(Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.MUD), Blocks.MYCELIUM, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS,
-                        Blocks.DARK_OAK_SLAB, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_TRAPDOOR, Blocks.DARK_OAK_FENCE)};
+                new Look(Blocks.GRASS_BLOCK, Blocks.MUD, Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET, Blocks.DARK_OAK_LOG, Blocks.OAK_LEAVES, Blocks.DARK_OAK_FENCE),
+                new Look(Blocks.MUD, Blocks.MUD, Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET, Blocks.MANGROVE_LOG, Blocks.MANGROVE_LEAVES, Blocks.MANGROVE_FENCE),
+                new Look(Blocks.MYCELIUM, Blocks.DIRT, Blocks.MYCELIUM, Blocks.CARPET.brown(), Blocks.DARK_OAK_LOG, null, Blocks.DARK_OAK_FENCE)};
     }
 
-    static final class Piece extends WildPiece {
-        private static final LairPiece.Mix WALL = LairPiece.Mix.of(Blocks.STONE_BRICKS);
-        /** Near the ground, where it is always wet. */
-        private static final LairPiece.Mix FOOT = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS);
-        private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
-        /** Below the level of the ground, where it is damp. */
-        private static final LairPiece.Mix PIT_WALL = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICKS);
-        private static final LairPiece.Mix BED = LairPiece.Mix.of(Blocks.MUD, Blocks.MOSSY_COBBLESTONE, Blocks.CLAY);
-        private static final LairPiece.Mix TRODDEN = LairPiece.Mix.of(Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.MUD, Blocks.ROOTED_DIRT, Blocks.GRAVEL);
+    static final class Piece extends LandPiece {
+        private static final Mix SKIN = Mix.of(Blocks.DYED_TERRACOTTA.green());
+        private static final Mix HORN = Mix.of(Blocks.SMOOTH_SANDSTONE);
+        private static final Mix TONGUE = Mix.of(Blocks.DYED_TERRACOTTA.red());
+        private static final Mix TRODDEN = Mix.of(Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.MUD, Blocks.ROOTED_DIRT);
+        private static final Mix FLOORING = Mix.of(Blocks.PACKED_MUD);
 
         /** The middle, across. */
-        private static final int C = 22;
-        /** As far as the slope behind the graveyard reaches. */
-        private static final int RIGHT = 50;
-        /** The front of the chapel. */
-        private static final int DOOR = 20;
-        /** The height of one's feet in the nave. */
-        private static final int FLOOR_Y = -5;
-        /** The wall between the porch and the nave. */
-        private static final int SCREEN = DOOR + 5;
-        private static final int NAVE = SCREEN + 1;
-        private static final int NAVE_END = NAVE + 26;
-        private static final int ALTAR = NAVE_END - 2;
-        /** The floor has sunk in between the walls. What is left of it runs round the pit in the corners. */
-        private static final Arena PIT = new Arena(C, FLOOR_Y, NAVE + 13, 12, 13, 5, 5, ALTAR);
-        /** The height of one's feet in the choir. */
-        private static final int CHOIR = FLOOR_Y + 3;
-        private static final int APSE = NAVE_END + 1;
-        private static final int LENGTH = 66;
-        private static final int EAVES = 10;
-        private static final int RIDGE = EAVES + 7;
-        /** Where the arches of the nave are, on both sides. */
-        private static final int[] PILLARS = {NAVE + 3, NAVE + 8, NAVE + 13, NAVE + 18, NAVE + 23};
-        /** The holes in the roof: how far from the middle, with the side, and along, and how wide. */
-        private static final double[][] HOLES = {{4, NAVE + 10, 3.6}, {-9, NAVE + 20, 3.4}, {-3, NAVE + 3, 2.2}, {10, NAVE + 4, 2.4}, {1, NAVE_END - 3, 1.8}};
-        private static final int TOWER_X = C - 14;
-        private static final int TOWER_Z = DOOR + 3;
-        private static final int BELFRY = 14;
+        private static final int C = 23;
+        /** The tip of its beak. */
+        private static final int DOOR = 11;
+        /** The middle of the shell, ahead, and half its size: across, ahead and up. */
+        private static final int S = 47;
+        private static final double ACROSS = 17;
+        private static final double IN = 19;
+        private static final double HIGH = 13;
+        private static final int LENGTH = 74;
+        private static final int FLOOR = -5;
+        /** The head lies a little to one side, and the neck bends back to the middle. */
+        private static final int HEAD = C - 5;
+        private static final Arena DEN = new Arena(C, FLOOR, S, 12.5, 13, 5, 14, S + 11);
+        private static final Way THROAT = new Way(2, 4, new double[][] {{HEAD, 0, DOOR - 1}, {HEAD, 0, DOOR + 9}, {HEAD + 1, -1.5, DOOR + 14}, {C, FLOOR, S - 13}, {C, FLOOR, S - 10}});
+        private static final Way TRAIL = new Way(2, 0, new double[][] {{C + 1, 0, 0}, {HEAD, 0, 6}, {HEAD, 0, DOOR + 2}});
 
-        private static final Layout LAYOUT = new Layout(C, RIGHT - C, 10, 34, DOOR, LENGTH - DOOR,
-                new BlockPos(C, 0, DOOR - 3), new BlockPos(C, FLOOR_Y, NAVE + 12), 15);
+        private static final Layout LAYOUT = new Layout(C, C, 9, 26, DOOR, LENGTH - DOOR,
+                new BlockPos(HEAD, 0, DOOR - 3), new BlockPos(C, FLOOR, S - 1), 15);
 
         private final int kind;
         private final Look look;
@@ -137,725 +115,281 @@ final class SwampLair extends LairDesign {
 
         @Override
         Arena arena() {
-            return PIT;
+            return DEN;
         }
 
         @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
-            land(level, chunk);
-            walls(level, chunk);
-            roof(level, chunk);
-            front(level, chunk);
-            porch(level, chunk);
-            nave(level, chunk);
-            apse(level, chunk);
-            tower(level, chunk);
-            graveyard(level, chunk);
+            for (int x = 0; x <= 2 * C; x++) {
+                for (int z = 0; z <= LENGTH; z++) {
+                    shape(level, chunk, x, z, ground(x, z), top(x, z), look.turf, look.earth);
+                }
+            }
+            trail(level, chunk, TRODDEN, TRAIL);
+            limbs(level, chunk);
+            shell(level, chunk);
+            head(level, chunk);
+            growth(level, chunk);
+            moss(level, chunk);
             posts(level, chunk);
-            bareTree(level, chunk);
+            limb(chunk, stones(level, chunk, TONGUE), new double[] {HEAD, 2, DOOR + 11, 3.5}, new double[] {HEAD + 1, 0.5, DOOR + 14, 3.5}, new double[] {C, FLOOR + 1.5, S - 14, 3.5});
+            wayHollow(level, chunk, TONGUE, Blocks.RED_NETHER_BRICK_SLAB, THROAT, null);
+            den(level, chunk);
         }
 
-        // The land
+        @Override
+        protected int top(int x, int z) {
+            int ground = ground(x, z);
+            if (ground == ELSEWHERE) {
+                return ELSEWHERE;
+            }
+            double away = Math.max(0, Math.min(away(x, z, HEAD - 6, 5, HEAD + 6, S), Math.hypot((x - C) / ACROSS, (z - S) / IN) * 18 - 20));
+            return (int) Math.clamp(ground, -away * 0.6, away * 0.6);
+        }
 
-        /** Digs out the porch and the graves, and heaps mud round the walls where the swamp is deep. */
-        private void land(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = 0; x <= RIGHT; x++) {
-                for (int z = 0; z <= LENGTH; z++) {
-                    int ground = ground(x, z);
-                    if (ground == ELSEWHERE) {
+        // The turtle
+
+        private void limbs(WorldGenLevel level, BoundingBox chunk) {
+            Paint skin = stones(level, chunk, SKIN);
+            limb(chunk, skin, new double[] {HEAD, 2, DOOR + 11, 4}, new double[] {HEAD + 1, 1.5, DOOR + 15, 4.6}, new double[] {C - 2, 0, S - 17, 5.4}, new double[] {C, -1, S - 12, 5.4});
+            for (int side : new int[] {-1, 1}) {
+                for (int end : new int[] {-1, 1}) {
+                    // The feet point forward, and each has claws.
+                    double z = S + end * 11;
+                    double foot = z - 5 + (end > 0 ? 9 : 0);
+                    limb(chunk, skin, new double[] {C + side * 11, 1, z, 4}, new double[] {C + side * 18, 1, z + end, 3.4}, new double[] {C + side * 19, 0, foot, 3});
+                    for (int toe = -1; toe <= 1; toe++) {
+                        limb(chunk, stones(level, chunk, HORN), new double[] {C + side * 19 + 2 * toe, 0, foot - 2, 0.9}, new double[] {C + side * 19 + 2 * toe, -0.4, foot - 4, 0.5});
+                    }
+                }
+            }
+            limb(chunk, skin, new double[] {C, 0, S + 17, 3}, new double[] {C + 2, 0, S + 22, 2.2}, new double[] {C + 6, 0, S + 25, 1.3}, new double[] {C + 11, 0, S + 25, 0.6});
+        }
+
+        /** Its back: five plates along the middle, four on each side, and small ones round the rim. What lies between them is overgrown. */
+        private void shell(WorldGenLevel level, BoundingBox chunk) {
+            for (int x = C - 19; x <= C + 19; x++) {
+                for (int z = S - 21; z <= S + 21; z++) {
+                    double out = Math.hypot((x - C) / ACROSS, (z - S) / IN);
+                    if (!isHere(chunk, x, z) || out > 1.08) {
                         continue;
                     }
-                    double way = fromLine(new double[][] {{C - 9, 0}, {C - 2, 9}, {C, DOOR}}, x, z);
-                    double yard = Math.min(way - 2.5, away(x, z, C + 14, NAVE - 3, 2 * C - 1, NAVE + 19));
-                    double chapel = away(x, z, C - 13, DOOR, C + 13, NAVE_END + 2);
-                    int highest = Math.max(0, (int) Math.round(Math.min(yard * 0.7, 1 + chapel)));
-                    double rough = 1.4 * (noise(x, z, 4, 51) - 0.5);
-                    int least = (int) Math.round(-Math.max(0, Math.min(yard * 0.8, chapel - 1)) + (Math.min(yard, chapel) > 0.5 ? rough : 0));
-                    least = Math.min(least, 0);
-                    for (int y = highest; y < ground; y++) {
-                        put(level, chunk, Blocks.AIR, x, y, z);
-                    }
-                    if (highest < ground) {
-                        put(level, chunk, look.turf, x, highest - 1, z);
-                    } else if (least > ground && least > -4) {
-                        mix(level, chunk, look.earth, x, ground, z, x, least - 1, z);
-                        if (least == 0 && noise(x, z, 3, 52) > 0.35) {
-                            put(level, chunk, look.turf, x, -1, z);
-                        }
-                    }
-                    if (way < 1.6 + 0.7 * noise(x, z, 3, 53) && z < DOOR) {
-                        int top = Math.min(highest, Math.max(ground, least));
-                        // Where it is wettest somebody has laid logs across.
-                        if (ground < 0 && z % 3 == 0 && way < 1.7) {
-                            put(level, chunk, log(look.log, Direction.Axis.X), x, top - 1, z);
-                        } else {
-                            mix(level, chunk, TRODDEN, x, top - 1, z);
-                        }
+                    double[] plate = plate(x - C, z - S, out);
+                    double seam = plate[0];
+                    double up = out < 0.98 ? 1 + (HIGH - 1) * Math.sqrt(1 - out * out) + (seam < 0.8 ? 0 : 1) + plate[1] : 2;
+                    int top = (int) Math.round(up);
+                    for (int y = out > 0.93 ? 0 : -8; y < top; y++) {
+                        Block block = out > 0.93 ? Blocks.DYED_TERRACOTTA.brown() : y < top - 2 ? Blocks.PACKED_MUD : seam < 0.8 ? look.moss
+                                : seam < 1.8 ? Blocks.DYED_TERRACOTTA.gray() : seam < 2.8 ? Blocks.DYED_TERRACOTTA.brown() : Blocks.PACKED_MUD;
+                        put(level, chunk, block, x, y, z);
                     }
                 }
             }
         }
 
-        // The chapel
-
-        /** Height of the roof over this column, for a chapel with a high nave and a low aisle on each side. */
-        private static int roofAt(int side) {
-            return side <= 7 ? RIDGE - side : 4 + (13 - side) / 2;
+        /** How far this place is from the edge of its plate, and how much the plate rises there to its spike. */
+        private static double[] plate(int across, int in, double out) {
+            int side = Math.abs(across);
+            if (out > 0.86) {
+                double part = Math.atan2(across, in) / Math.PI * 13 + 13.5;
+                double seam = 1.6 * Math.min(part - Math.floor(part), Math.ceil(part) - part) * 4;
+                return new double[] {Math.min(seam, 2), 0};
+            }
+            boolean isMiddle = side < 5;
+            double length = isMiddle ? 6.6 : 8;
+            double place = in / length + (isMiddle ? 0.5 : 0);
+            double off = (place - Math.floor(place)) * length;
+            double seam = Math.min(Math.min(off, length - off), Math.min(isMiddle ? 5 - side : side - 5, (0.86 - out) * 17));
+            // The spikes lean back.
+            double keel = isMiddle ? side : Math.abs(side - 9);
+            return new double[] {seam, seam < 0.8 ? 0 : Math.max(0, 3.6 * off / length + 0.4 - 1.2 * keel)};
         }
 
-        private void walls(WorldGenLevel level, BoundingBox chunk) {
-            mix(level, chunk, FOOT, C - 12, FLOOR_Y - 4, DOOR, C + 12, 0, NAVE_END + 1);
+        /** Two jaws with a sharp edge, open wide. The upper one is lifted. */
+        private void head(WorldGenLevel level, BoundingBox chunk) {
+            for (int x = HEAD - 7; x <= HEAD + 7; x++) {
+                for (int z = DOOR; z <= DOOR + 15; z++) {
+                    if (!isHere(chunk, x, z)) {
+                        continue;
+                    }
+                    double in = z - DOOR;
+                    double side = Math.abs(x - HEAD);
+                    double half = Math.min(6.4, 2.6 + 1.5 * Math.sqrt(in));
+                    double part = side / half;
+                    if (part > 1) {
+                        continue;
+                    }
+                    int gum = (int) Math.round(Math.max(3, 6 - in * 0.35));
+                    int top = (int) Math.round(gum + 2 + Math.min(4, 1.7 + in * 0.5) * Math.sqrt(1 - part * part));
+                    boolean isEdge = in < 10 && (side > half - 1.2 || in < 1);
+                    for (int y = -3; y < top; y++) {
+                        if (y >= 1 && y < gum && in < 10) {
+                            put(level, chunk, Blocks.AIR, x, y, z);
+                            continue;
+                        }
+                        boolean isHorn = isEdge && (y == 0 || y == gum || y == gum + 1 && in < 2 && side < 1.5);
+                        boolean isGum = in < 12 && !isEdge && y >= 0 && y <= gum;
+                        mix(level, chunk, isHorn ? HORN : isGum ? TONGUE : SKIN, x, y, z);
+                    }
+                    if (in < 2 && side < 1.5) {
+                        mix(level, chunk, HORN, x, gum - (side < 0.5 ? 2 : 1), z, x, gum - 1, z);
+                    }
+                }
+            }
+            // Nostrils, and eyes under heavy brows.
             for (int side : new int[] {-1, 1}) {
-                for (int z = DOOR; z <= NAVE_END + 1; z++) {
-                    mix(level, chunk, WALL, C + side * 12, 1, z, C + side * 12, 3, z);
-                    mix(level, chunk, WALL, C + side * 11, 1, z, C + side * 11, 4, z);
-                }
-            }
-            PIT.shell(this, level, chunk, PIT_WALL, 2, (x, z) -> Math.abs(x - C) > 12 ? 0 : 1);
-            generateAirBox(level, chunk, C - 10, 0, NAVE, C + 10, 4, NAVE_END);
-            mix(level, chunk, FLOOR, C - 10, -1, NAVE, C + 10, -1, NAVE_END);
-            PIT.hollow(this, level, chunk, FLOOR, null);
-            PIT.rim(this, level, chunk, (x, z, out) -> {
-                mix(level, chunk, PIT_WALL, x, FLOOR_Y, z, x, -2, z);
-                put(level, chunk, PIT.fromRib(x, z, 16, 0.5) < 0.6 ? Blocks.CHISELED_TUFF_BRICKS : Blocks.POLISHED_TUFF, x, FLOOR_Y + 2, z);
-                put(level, chunk, Blocks.POLISHED_TUFF, x, -1, z);
-            });
-            // The three walls across, up to the roof.
-            for (int z : new int[] {DOOR, DOOR + 1, SCREEN, NAVE_END + 1}) {
-                for (int x = C - 11; x <= C + 11; x++) {
-                    int side = Math.abs(x - C);
-                    mix(level, chunk, WALL, x, 1, z, x, roofAt(side) - (side > 7 ? 1 : 0), z);
-                }
-            }
-            // The walls of the nave, which arches carry over the pit, with a row of small windows.
-            for (int side : new int[] {-6, 6}) {
-                mix(level, chunk, WALL, C + side, 5, DOOR + 2, C + side, EAVES, NAVE_END);
-                for (int z = NAVE + 1; z < NAVE_END; z++) {
-                    int bay = Math.floorMod(z - PILLARS[0], 5);
-                    if (bay == 2 || bay == 3) {
-                        BlockState glass = chance(C + side, 54, z + 2 - bay, 3) == 0 ? Blocks.AIR.defaultBlockState() : pane(amber(z), false);
-                        put(level, chunk, glass, C + side, 8, z);
-                        put(level, chunk, glass, C + side, 9, z);
+                put(level, chunk, Blocks.BLACKSTONE, HEAD + side, 8, DOOR + 1);
+                mix(level, chunk, SKIN, HEAD + side * 5, 6, DOOR + 4, HEAD + side * 5, 9, DOOR + 9);
+                mix(level, chunk, SKIN, HEAD + side * 2, 8, DOOR + 1);
+                for (int z = DOOR + 3; z <= DOOR + 9; z++) {
+                    int brow = z < DOOR + 5 ? 8 : 9;
+                    mix(level, chunk, SKIN, HEAD + side * 6, brow, z);
+                    mix(level, chunk, SKIN, HEAD + side * 5, brow + 1, z);
+                    if (z > DOOR + 3 && z < DOOR + 8) {
+                        for (int y = 7; y < brow; y++) {
+                            put(level, chunk, z == DOOR + 5 ? Blocks.BLACKSTONE : Blocks.OCHRE_FROGLIGHT, HEAD + side * 6, y, z);
+                        }
                     }
                 }
             }
+        }
+
+        /** What has come to live on it: moss in the seams, and a tree that found hold there. */
+        private void growth(WorldGenLevel level, BoundingBox chunk) {
+            double[][] trunk = {{C - 7, 9, S + 5, 1.2}, {C - 8, 14, S + 5, 0.9}, {C - 6.5, 17, S + 4, 0.7}};
+            if (look.leaves == null) {
+                limb(chunk, stones(level, chunk, Mix.of(Blocks.MUSHROOM_STEM)), trunk);
+                for (int ring = 0; ring < 3; ring++) {
+                    for (int x = C - 12; x <= C; x++) {
+                        for (int z = S - 2; z <= S + 10; z++) {
+                            if (Math.hypot(x - C + 6.5, z - S - 4) < 5.5 - ring * 1.6) {
+                                put(level, chunk, Blocks.BROWN_MUSHROOM_BLOCK, x, 17 + ring, z);
+                            }
+                        }
+                    }
+                }
+            } else {
+                Paint bark = logs(level, chunk, look.log);
+                limb(chunk, bark, trunk);
+                limb(chunk, bark, new double[] {C - 8, 13, S + 5, 0.7}, new double[] {C - 12, 16, S + 7, 0.5});
+                // Its roots hold on to the plates.
+                for (int[] to : new int[][] {{-11, 9}, {-3, 7}, {-8, 0}}) {
+                    limb(chunk, bark, new double[] {C - 7, 12, S + 5, 0.7}, new double[] {C + to[0], 10, S + to[1], 0.5});
+                }
+                clump(level, chunk, look.leaves, C - 6, 18, S + 4, 5, 2.4);
+                clump(level, chunk, look.leaves, C - 12, 17, S + 7, 3.4, 1.8);
+            }
+        }
+
+        /** On what lies level of its head and feet. */
+        private void moss(WorldGenLevel level, BoundingBox chunk) {
+            for (int x = 0; x <= 2 * C; x++) {
+                for (int z = DOOR + 3; z <= LENGTH; z++) {
+                    if (!isHere(chunk, x, z) || noise(x, z, 4, 63) < 0.6) {
+                        continue;
+                    }
+                    for (int y = 12; y > 0; y--) {
+                        if (getBlock(level, x, y - 1, z, chunk).is(Blocks.DYED_TERRACOTTA.green())) {
+                            put(level, chunk, look.carpet, x, y, z);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Bent posts with a lantern, on both sides of the trail. */
+        private void posts(WorldGenLevel level, BoundingBox chunk) {
             for (int side : new int[] {-1, 1}) {
-                for (int pillar : PILLARS) {
-                    buttress(level, chunk, side, pillar);
-                    window(level, chunk, side, pillar + 2);
-                }
-                buttress(level, chunk, side, DOOR + 1);
-            }
-        }
-
-        private void buttress(WorldGenLevel level, BoundingBox chunk, int side, int z) {
-            int x = C + side * 13;
-            mix(level, chunk, FOOT, x, -4, z, x, 2, z);
-            mix(level, chunk, FOOT, x + side, -4, z, x + side, 0, z);
-            stair(level, chunk, Blocks.MOSSY_STONE_BRICK_STAIRS, side > 0 ? Direction.WEST : Direction.EAST, Half.BOTTOM, x, 3, z);
-            stair(level, chunk, Blocks.MOSSY_STONE_BRICK_STAIRS, side > 0 ? Direction.WEST : Direction.EAST, Half.BOTTOM, x + side, 1, z);
-        }
-
-        /** Two panes wide, with a point at the top. Most of the glass is out. */
-        private void window(WorldGenLevel level, BoundingBox chunk, int side, int z) {
-            if (z + 1 > NAVE_END) {
-                return;
-            }
-            for (int at = z; at <= z + 1; at++) {
-                for (int y = -1; y <= 2; y++) {
-                    put(level, chunk, Blocks.AIR, C + side * 11, y, at);
-                    int kept = chance(C + side * 12, y, z, 5);
-                    // Earth and water stay outside.
-                    put(level, chunk, y < 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : kept < 3 ? pane(kept == 0 ? Blocks.IRON_BARS : amber(at + y), false)
-                            : y == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), C + side * 12, y, at);
-                }
-                stair(level, chunk, Blocks.STONE_BRICK_STAIRS, at == z ? BACK : AHEAD, Half.TOP, C + side * 11, 2, at);
-                stair(level, chunk, Blocks.STONE_BRICK_STAIRS, at == z ? BACK : AHEAD, Half.TOP, C + side * 12, 3, at);
-            }
-        }
-
-        private static Block amber(int at) {
-            return Math.floorMod(at, 3) == 0 ? Blocks.STAINED_GLASS_PANE.yellow() : Blocks.STAINED_GLASS_PANE.orange();
-        }
-
-        private static boolean isHole(int across, double z) {
-            for (double[] hole : HOLES) {
-                if (Math.hypot((across - hole[0]) * 0.8, z - hole[1]) < hole[2]) {
-                    return true;
+                int x = HEAD + side * 6;
+                int z = 7;
+                int y = top(x, z);
+                if (y != ELSEWHERE) {
+                    put(level, chunk, log(look.log, Direction.Axis.Y), x, y, z);
+                    put(level, chunk, log(look.log, Direction.Axis.Y), x, y + 1, z);
+                    put(level, chunk, look.fence, x, y + 2, z);
+                    put(level, chunk, look.fence, x, y + 3, z);
+                    put(level, chunk, Blocks.LANTERN, x, y + 4, z);
                 }
             }
-            return false;
-        }
-
-        private void roof(WorldGenLevel level, BoundingBox chunk) {
-            for (int z = DOOR - 1; z <= NAVE_END + 2; z++) {
-                // Rafters hold it up, also where the boards are gone.
-                boolean isRafter = Math.floorMod(z - PILLARS[0], 5) == 0;
-                boolean isGable = z <= DOOR + 1 || z >= NAVE_END + 1;
-                for (int across = -7; across <= 7; across++) {
-                    int side = Math.abs(across);
-                    int y = RIDGE - side;
-                    int x = C + across;
-                    boolean isHole = !isGable && isHole(across, z);
-                    if (isRafter && !isGable && side < 7) {
-                        put(level, chunk, log(look.log, Direction.Axis.X), x, y - 1, z);
-                    }
-                    if (side == 0) {
-                        put(level, chunk, isHole ? log(look.log, Direction.Axis.Z) : look.roof.defaultBlockState(), x, y - 1, z);
-                        if (!isHole) {
-                            put(level, chunk, look.roofSlab, x, y, z);
-                        }
-                    } else if (!isHole) {
-                        Block stairs = isGable ? Blocks.STONE_BRICK_STAIRS : look.roofStairs;
-                        stair(level, chunk, stairs, across < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, x, y, z);
-                        if (!isGable && side < 7) {
-                            stair(level, chunk, look.roofStairs, across < 0 ? Direction.WEST : Direction.EAST, Half.TOP, x, y - 1, z);
-                        }
-                    }
-                }
-                for (int side = 8; side <= 13; side++) {
-                    for (int sign : new int[] {-1, 1}) {
-                        boolean isHole = !isGable && side < 12 && isHole(sign * side, z);
-                        int y = 4 + (13 - side) / 2;
-                        int x = C + sign * side;
-                        if (isRafter && side < 12 && !isGable) {
-                            put(level, chunk, log(look.log, Direction.Axis.X), x, y - 1, z);
-                        }
-                        if (!isHole && !(side == 13 && chance(x, 56, z, 5) == 0)) {
-                            put(level, chunk, side % 2 == 1 ? look.roofSlab.defaultBlockState() : upperSlab(look.roofSlab), x, y, z);
-                        }
-                    }
-                }
-            }
-            // Moss on it, and what hangs from it.
-            for (int across = -11; across <= 11; across++) {
-                for (int z = NAVE; z < NAVE_END; z++) {
-                    int x = C + across;
-                    int side = Math.abs(across);
-                    if (side > 7 && Math.floorMod(z - PILLARS[0], 5) == 0 && chance(x, 58, z, 3) == 0) {
-                        put(level, chunk, Blocks.HANGING_ROOTS, x, 4 + (13 - side) / 2 - 2, z);
-                    }
-                }
-            }
-            // Beams across the nave, and lanterns that somebody still lights.
-            for (int pillar : PILLARS) {
-                fill(level, chunk, look.log, C, EAVES, pillar, C, EAVES, pillar);
-                for (int x = C - 5; x <= C + 5; x++) {
-                    put(level, chunk, log(look.log, Direction.Axis.X), x, EAVES, pillar);
-                }
-                for (int y = EAVES + 1; y < RIDGE - 1; y++) {
-                    put(level, chunk, look.fence, C, y, pillar);
-                }
-            }
-            for (int i : new int[] {1, 3}) {
-                fill(level, chunk, Blocks.IRON_CHAIN, C + 2 * i - 4, EAVES - 4, PILLARS[i], C + 2 * i - 4, EAVES - 1, PILLARS[i]);
-                hang(level, chunk, Blocks.LANTERN, C + 2 * i - 4, EAVES - 5, PILLARS[i]);
-            }
-        }
-
-        // The front
-
-        /** A porch with a gable of its own, a base, a ledge under the round window and two pillars that go up over the roof. */
-        private static final Relief FRONT = new Relief(Map.of('b', new Relief.Stone(Blocks.STONE_BRICKS, Blocks.STONE_BRICK_STAIRS),
-                'm', new Relief.Stone(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICK_STAIRS),
-                'p', new Relief.Stone(Blocks.POLISHED_TUFF, Blocks.POLISHED_TUFF_STAIRS), 'c', Relief.Stone.of(Blocks.CHISELED_TUFF_BRICKS)), new String[] {
-                    "       c",
-                    "       b",
-                    "       b",
-                    "pppppppc",
-                    "pp     b",
-                    "cbp    b",
-                    "bbbp   b",
-                    "bbbbp  b",
-                    "   cb  b",
-                    "   pb  b",
-                    "   pbmmbmmmm",
-                    "   cmmmmmmmm",
-                }, new String[] {
-                    "       2",
-                    "       2",
-                    "       2",
-                    "11111112",
-                    "22     2",
-                    "222    2",
-                    "2222   2",
-                    "22222  2",
-                    "   32  2",
-                    "   32  2",
-                    "   321121111",
-                    "   321121111",
-                });
-
-        private void front(WorldGenLevel level, BoundingBox chunk) {
-            for (int across = -11; across <= 11; across++) {
-                int side = Math.abs(across);
-                for (int z = side == 7 || side == 3 || side == 4 ? DOOR - 3 : DOOR - 1; z < DOOR; z++) {
-                    foot(level, chunk, Blocks.MOSSY_STONE_BRICKS, C + across, -1, z);
-                }
-            }
-            FRONT.build(this, level, chunk, C, 0, DOOR);
-            for (int z = DOOR - 1; z <= DOOR + 1; z++) {
-                generateAirBox(level, chunk, C - 2, 0, z, C + 2, 3, z);
-                generateAirBox(level, chunk, C - 1, 4, z, C + 1, 4, z);
-                for (int side : new int[] {-1, 1}) {
-                    stair(level, chunk, Blocks.STONE_BRICK_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.TOP, C + side * 2, 3, z);
-                    stair(level, chunk, Blocks.STONE_BRICK_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.TOP, C + side, 4, z);
-                }
-                mix(level, chunk, FLOOR, C - 2, -1, z, C + 2, -1, z);
-            }
-            // Tall narrow windows on both sides, lanterns at the door, and one half of it, torn off its hinges.
-            for (int side : new int[] {-1, 1}) {
-                for (int y = 2; y <= 4; y++) {
-                    put(level, chunk, pane(amber(y), true), C + side * 9, y, DOOR);
-                    put(level, chunk, Blocks.AIR, C + side * 9, y, DOOR + 1);
-                }
-                fill(level, chunk, Blocks.STONE_BRICK_WALL, C + side * 7, 12, DOOR - 2, C + side * 7, 13, DOOR - 2);
-                hang(level, chunk, Blocks.LANTERN, C + side * 5, 3, DOOR - 2);
-                put(level, chunk, Blocks.POLISHED_TUFF, C + side * 5, 4, DOOR - 2);
-                put(level, chunk, Blocks.POLISHED_TUFF, C + side * 5, 4, DOOR - 1);
-            }
-            for (int y = 0; y <= 2; y++) {
-                put(level, chunk, look.plank, C - 2, y, DOOR + 1);
-            }
-            // The great round window. A part of it has fallen out.
-            for (int across = -3; across <= 3; across++) {
-                for (int up = -3; up <= 3; up++) {
-                    int kind = rose(across, up);
-                    if (kind > 0) {
-                        BlockState state = kind == 1 ? Blocks.CHISELED_TUFF_BRICKS.defaultBlockState() : kind == 2 ? Blocks.AIR.defaultBlockState()
-                                : pane(kind == 3 ? Blocks.STAINED_GLASS_PANE.yellow() : kind == 4 ? Blocks.STAINED_GLASS_PANE.orange() : Blocks.IRON_BARS, true,
-                                rose(across - 1, up) != 2, rose(across + 1, up) != 2);
-                        put(level, chunk, state, C + across, 12 + up, DOOR);
-                        if (kind == 1 && across * across + up * up > 1) {
-                            put(level, chunk, Blocks.POLISHED_TUFF, C + across, 12 + up, DOOR - 1);
-                        }
-                        put(level, chunk, Blocks.AIR, C + across, 12 + up, DOOR + 1);
-                    }
-                }
-            }
-            // A cross of stone on the gable.
-            put(level, chunk, Blocks.STONE_BRICK_WALL, C, RIDGE + 1, DOOR);
-            put(level, chunk, Blocks.STONE_BRICK_WALL, C, RIDGE + 2, DOOR);
-            put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, C, RIDGE + 3, DOOR);
-            put(level, chunk, upperSlab(Blocks.POLISHED_TUFF_SLAB), C + 1, RIDGE + 3, DOOR);
-            put(level, chunk, upperSlab(Blocks.POLISHED_TUFF_SLAB), C - 1, RIDGE + 3, DOOR);
-            put(level, chunk, Blocks.STONE_BRICK_WALL, C, RIDGE + 4, DOOR);
-        }
-
-        /** What is there in the round window: 0 the wall around it, 1 stone, 2 nothing any more, 3 and 4 glass, 5 a bent bar. */
-        private static int rose(int across, int up) {
-            double from = Math.hypot(across, up);
-            if (from > 3.3) {
-                return 0;
-            } else if (from > 2.4 || across == 0 && up == 0) {
-                return 1;
-            } else if (across > 0 && up > 0) {
-                return across + up == 2 ? 5 : 2;
-            }
-            return from < 1.5 ? 3 : 4;
-        }
-
-        /** Behind the door: a wall ahead, a floor on the left, and stairs down at the right. */
-        private void porch(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = C - 10; x <= C + 10; x++) {
-                int side = Math.abs(x - C);
-                generateAirBox(level, chunk, x, 0, DOOR + 2, x, side <= 5 ? EAVES - 1 : 3, SCREEN - 1);
-                mix(level, chunk, FLOOR, x, -1, DOOR + 2, x, -1, SCREEN - 1);
-            }
-            for (int step = 0; step < 5; step++) {
-                int x = C + 4 + step;
-                generateAirBox(level, chunk, x, -1 - step, DOOR + 2, x, 0, SCREEN - 1);
-                for (int z = DOOR + 2; z < SCREEN; z++) {
-                    if (chance(x, 59, z, 7) == 0) {
-                        put(level, chunk, Blocks.MOSSY_COBBLESTONE_SLAB, x, -1 - step, z);
-                    } else {
-                        stair(level, chunk, step % 2 == 0 ? Blocks.STONE_BRICK_STAIRS : Blocks.MOSSY_STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM, x, -1 - step, z);
-                    }
-                }
-            }
-            generateAirBox(level, chunk, C + 9, FLOOR_Y, DOOR + 2, C + 10, 0, SCREEN - 1);
-            // Down there the way goes on through the wall.
-            generateAirBox(level, chunk, C + 7, FLOOR_Y, SCREEN, C + 10, FLOOR_Y + 3, NAVE + 6);
-            mix(level, chunk, FLOOR, C + 7, FLOOR_Y - 1, SCREEN, C + 10, FLOOR_Y - 1, NAVE + 6);
-            stair(level, chunk, Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP, C + 7, FLOOR_Y + 3, SCREEN);
-            stair(level, chunk, Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.TOP, C + 10, FLOOR_Y + 3, SCREEN);
-            // A saint without a head in a niche, right where one looks when one comes in.
-            for (int across = -1; across <= 1; across++) {
-                fill(level, chunk, Blocks.TUFF_BRICKS, C + across, 0, SCREEN - 1, C + across, 0, SCREEN - 1);
-                generateAirBox(level, chunk, C + across, 1, SCREEN, C + across, 4, SCREEN);
-                mix(level, chunk, WALL, C + across, 1, SCREEN + 1, C + across, 5, SCREEN + 1);
-            }
-            stair(level, chunk, Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP, C - 1, 4, SCREEN);
-            stair(level, chunk, Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.TOP, C + 1, 4, SCREEN);
-            put(level, chunk, Blocks.POLISHED_TUFF, C, 1, SCREEN);
-            put(level, chunk, Blocks.POLISHED_TUFF_WALL, C, 2, SCREEN);
-            put(level, chunk, Blocks.POLISHED_TUFF_SLAB, C, 3, SCREEN);
-            candles(level, chunk, C - 1, 1, SCREEN, 3);
-            candles(level, chunk, C + 1, 1, SCREEN - 1, 2);
-            candles(level, chunk, C - 1, 1, SCREEN - 1, 4);
-            // Benches, thrown on a heap.
-            for (int i = 0; i < 3; i++) {
-                stair(level, chunk, look.roofStairs, i == 1 ? Direction.EAST : Direction.WEST, i == 2 ? Half.TOP : Half.BOTTOM, C - 8 + i, i == 2 ? 1 : 0, SCREEN - 1);
-            }
-            put(level, chunk, look.plank, C - 6, 0, SCREEN - 1);
-            put(level, chunk, Blocks.COBWEB, C - 10, 3, SCREEN - 1);
-            put(level, chunk, Blocks.COBWEB, C + 10, 3, DOOR + 2);
         }
 
         // Inside
 
-        private boolean isWet(int x, int z) {
-            int side = Math.abs(x - C);
-            // Dry below the stairs, where the beast appears, and in front of the altar.
-            if (x > C + 5 && z < NAVE + 7 || side <= 4 && z > ALTAR - 3 || Math.hypot(x - C, z - NAVE - 12) < 3.2) {
-                return false;
-            }
-            return noise(x, z, 5, 60) > (side > 6 ? 0.36 : 0.64);
-        }
-
-        private void nave(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = C - 12; x <= C + 12; x++) {
-                for (int z = NAVE; z < ALTAR; z++) {
-                    if (!isHere(chunk, x, z) || !PIT.isIn(x, z)) {
+        /** The shell from below: the same plates, between a backbone and ribs that have grown into it. */
+        private void den(WorldGenLevel level, BoundingBox chunk) {
+            DEN.hollow(this, level, chunk, FLOORING, null);
+            for (int x = C - 13; x <= C + 13; x++) {
+                for (int z = S - 14; z <= S + 14; z++) {
+                    if (!isHere(chunk, x, z) || !DEN.isIn(x, z)) {
                         continue;
                     }
-                    if (isWet(x, z)) {
-                        // Water between roots that one walks on. In open water a Gravemare would swim on the spot.
-                        put(level, chunk, noise(x, z, 3, 64) > 0.65 ? Blocks.MUD.defaultBlockState()
-                                : Blocks.MANGROVE_ROOTS.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true), x, FLOOR_Y - 1, z);
-                        mix(level, chunk, BED, x, FLOOR_Y - 2, z);
-                        if (noise(x, z, 4, 61) > 0.7) {
-                            put(level, chunk, Blocks.MOSS_CARPET, x, FLOOR_Y, z);
-                        }
-                    } else if (Math.abs(x - C) > 7 && chance(x, 62, z, 9) == 0) {
-                        put(level, chunk, Blocks.BROWN_MUSHROOM, x, FLOOR_Y, z);
+                    boolean isRib = Math.floorMod(z - S, 5) == 0 || x == C;
+                    for (int y = DEN.ceiling(x, z); y <= DEN.ceiling(x, z) + 2; y++) {
+                        put(level, chunk, isRib ? Blocks.SMOOTH_SANDSTONE : Blocks.DYED_TERRACOTTA.brown(), x, y, z);
+                    }
+                    if (DEN.out(x, z) > 0.55 && noise(x, z, 5, 61) > 0.5 && Math.abs(x - C) > 3) {
+                        // It looks wet, and carries whoever walks on it.
+                        put(level, chunk, DEN.out(x, z) > 0.75 ? Blocks.MANGROVE_ROOTS.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true)
+                                : look.moss.defaultBlockState(), x, FLOOR - 1, z);
                     }
                 }
             }
-            for (int z : PILLARS) {
-                for (int side : new int[] {-1, 1}) {
-                    arch(level, chunk, side, z);
+            DEN.rim(this, level, chunk, (x, z, out) -> {
+                for (int y = FLOOR; y < FLOOR + 5; y++) {
+                    put(level, chunk, Math.floorMod(z - S, 5) == 0 ? Blocks.SMOOTH_SANDSTONE : y == FLOOR ? Blocks.MUD : y == FLOOR + 4 ? Blocks.DYED_TERRACOTTA.brown() : Blocks.PACKED_MUD, x, y, z);
                 }
-            }
-            // Arches along the wall, from one to the next.
-            for (int side : new int[] {-6, 6}) {
-                for (int z = NAVE; z <= NAVE_END; z++) {
-                    int bay = Math.floorMod(z - PILLARS[0], 5);
-                    if (bay == 1 || bay == 4) {
-                        stair(level, chunk, Blocks.STONE_BRICK_STAIRS, bay == 1 ? BACK : AHEAD, Half.TOP, C + side, 4, z);
-                    }
-                }
-            }
-            // What came down has sunk into the mud, and lies level with the floor.
-            for (int[] at : new int[][] {{4, 10}, {5, 10}, {4, 11}, {3, 9}, {-9, 17}, {-8, 18}, {-9, 18}, {-8, 17}}) {
-                put(level, chunk, Blocks.MOSSY_COBBLESTONE, C + at[0], FLOOR_Y - 1, NAVE + at[1]);
-            }
-            // Benches still stand in the corners, for a service without a congregation.
-            for (int z : new int[] {NAVE + 1, NAVE_END - 1}) {
-                for (int side : new int[] {-1, 1}) {
-                    for (int across = 8; across <= 10; across++) {
-                        if (!PIT.isIn(C + side * across, z) && chance(C + side * across, 64, z, 5) > 0) {
-                            stair(level, chunk, look.roofStairs, side > 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + side * across, 0, z);
-                        }
-                    }
-                    candles(level, chunk, C + side * 10, 0, z + (z == NAVE + 1 ? 1 : -1), 1 + chance(C + side, 65, z, 4));
-                }
-            }
-            for (int[] at : new int[][] {{-6, 4}, {-11, 14}, {11, 12}, {8, 20}}) {
-                if (!isWet(C + at[0], NAVE + at[1])) {
-                    candles(level, chunk, C + at[0], FLOOR_Y, NAVE + at[1], 1 + chance(at[0], 65, at[1], 4));
-                }
-            }
-            put(level, chunk, Blocks.COBWEB, C - 10, 4, NAVE);
-            put(level, chunk, Blocks.COBWEB, C + 10, 4, NAVE_END);
-        }
-
-        /** Half an arch from the outer wall, whose head hangs over the pit and carries the wall of the nave. */
-        private void arch(WorldGenLevel level, BoundingBox chunk, int side, int z) {
-            int x = C + side * 6;
-            Direction out = side < 0 ? Direction.WEST : Direction.EAST;
-            put(level, chunk, Blocks.POLISHED_TUFF_WALL, x, 3, z);
-            ledge(level, chunk, Blocks.STONE_BRICK_STAIRS, Half.TOP, false, 4, x - 1, z - 1, x + 1, z + 1);
-            put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, x, 4, z);
-            mix(level, chunk, WALL, C + side * 10, 1, z, C + side * 10, 4, z);
-            mix(level, chunk, WALL, C + side * 9, 3, z, C + side * 9, 4, z);
-            mix(level, chunk, WALL, C + side * 8, 4, z, C + side * 8, 4, z);
-            stair(level, chunk, Blocks.STONE_BRICK_STAIRS, out, Half.TOP, C + side * 10, 0, z);
-            stair(level, chunk, Blocks.STONE_BRICK_STAIRS, out, Half.TOP, C + side * 9, 2, z);
-            stair(level, chunk, Blocks.STONE_BRICK_STAIRS, out, Half.TOP, C + side * 8, 3, z);
-        }
-
-        /** A round choir with the altar in it. */
-        private void apse(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = C - 9; x <= C + 9; x++) {
-                for (int z = APSE; z <= LENGTH; z++) {
-                    if (!isHere(chunk, x, z)) {
-                        continue;
-                    }
-                    double from = Math.hypot(x - C, z - APSE);
-                    boolean isWall = from > 6.4;
-                    if (from <= 8.2 && z > APSE) {
-                        mix(level, chunk, FOOT, x, FLOOR_Y - 4, z, x, 0, z);
-                        mix(level, chunk, WALL, x, 1, z, x, 5, z);
-                    }
-                    if (!isWall && !(z == APSE && Math.abs(x - C) > 5)) {
-                        generateAirBox(level, chunk, x, CHOIR, z, x, z == APSE ? 4 - Math.max(0, Math.abs(x - C) - 2) : 5, z);
-                        mix(level, chunk, FLOOR, x, CHOIR - 1, z);
-                    }
-                    if (z > APSE && from <= 9.2) {
-                        // Half a cone.
-                        double high = 6 + (9.2 - from) * 0.95;
-                        int y = (int) Math.floor(high);
-                        boolean isHole = Math.hypot(x - C - 4, z - APSE - 3) < 1.8;
-                        if (!isHole) {
-                            put(level, chunk, look.roof, x, y, z);
-                            if (from < 8.2) {
-                                put(level, chunk, look.roof, x, y - 1, z);
-                            }
-                            put(level, chunk, high - y > 0.5 ? look.roofSlab : Blocks.AIR, x, y + 1, z);
-                        }
-                    }
-                }
-            }
-            // It lies over a sill, too high to climb.
-            PIT.sill(this, level, chunk, FOOT, Blocks.CHISELED_TUFF_BRICKS.defaultBlockState(), Blocks.STONE_BRICK_STAIRS);
-            generateAirBox(level, chunk, C - 5, CHOIR, ALTAR, C + 5, 0, NAVE_END);
-            for (int x = C - 5; x <= C + 5; x++) {
-                for (int z = ALTAR; z <= NAVE_END; z++) {
-                    if (!PIT.isIn(x, z)) {
-                        mix(level, chunk, FLOOR, x, CHOIR - 1, z);
-                    }
-                }
-            }
-            // Three tall windows behind the altar, with all their glass.
-            for (int[] at : new int[][] {{0, 7}, {-5, 5}, {5, 5}}) {
-                for (int y = 0; y <= 4; y++) {
-                    for (int deep = -1; deep <= 1; deep++) {
-                        int x = C + at[0] + Integer.signum(at[0]) * deep;
-                        int z = APSE + at[1] + deep;
-                        put(level, chunk, deep == 0 ? (y == 4 ? Blocks.STAINED_GLASS.yellow() : Blocks.STAINED_GLASS.orange()) : Blocks.AIR, x, y, z);
-                    }
-                }
-            }
-            mix(level, chunk, WALL, C - 2, CHOIR, APSE + 4, C + 2, CHOIR, APSE + 5);
-            for (int x = C - 2; x <= C + 2; x++) {
-                stair(level, chunk, Blocks.MOSSY_STONE_BRICK_STAIRS, AHEAD, Half.BOTTOM, x, CHOIR, APSE + 3);
-            }
-            skull(level, chunk, C, CHOIR + 1, APSE + 5, 0);
+            });
             for (int side : new int[] {-1, 1}) {
-                candles(level, chunk, C + side, CHOIR + 1, APSE + 5, 4);
-                candles(level, chunk, C + side * 2, CHOIR + 1, APSE + 4, 2);
-                fill(level, chunk, Blocks.POLISHED_TUFF_WALL, C + side * 4, CHOIR, APSE + 3, C + side * 4, CHOIR + 1, APSE + 3);
-                put(level, chunk, Blocks.LANTERN, C + side * 4, CHOIR + 2, APSE + 3);
+                for (int z = S - 7; z <= S + 8; z += 5) {
+                    berries(level, chunk, C + side * 6, z);
+                }
+                berries(level, chunk, C + side * 2, S + 11);
+                put(level, chunk, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 11), C + side * 7, FLOOR, S - 5);
+                put(level, chunk, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 11), C + side * 7, FLOOR, S + 5);
+            }
+            put(level, chunk, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 11), C, FLOOR, S);
+            nest(level, chunk);
+            hole(level, chunk);
+        }
+
+        /** Glow berries, high over everybody's heads. */
+        private void berries(WorldGenLevel level, BoundingBox chunk, int x, int z) {
+            int top = DEN.ceiling(x, z) - 1;
+            for (int y = top; y > top - 3; y--) {
+                put(level, chunk, (y == top - 2 ? Blocks.CAVE_VINES : Blocks.CAVE_VINES_PLANT).defaultBlockState().setValue(BlockStateProperties.BERRIES, true), x, y, z);
             }
         }
 
-        // The tower
-
-        private static int lean(int y) {
-            return Math.max(0, (y + 1) / 5);
+        /** Its eggs, on a heap of mud and moss. The middle one has hatched. */
+        private void nest(WorldGenLevel level, BoundingBox chunk) {
+            DEN.sill(this, level, chunk, FLOORING, Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.SMOOTH_SANDSTONE_STAIRS);
+            int y = DEN.sill();
+            Paint egg = stones(level, chunk, Mix.of(Blocks.CALCITE));
+            for (int side : new int[] {-1, 1}) {
+                limb(chunk, egg, new double[] {C + side * 4, y + 0.5, S + 13, 1.5}, new double[] {C + side * 4, y + 1.5, S + 13, 1.2});
+            }
+            limb(chunk, egg, new double[] {C, y + 1, S + 13, 2}, new double[] {C, y + 1, S + 13, 2});
+            for (int side : new int[] {-1, 1}) {
+                // The shell of the middle egg has a crack, and it glows.
+                put(level, chunk, Blocks.OCHRE_FROGLIGHT, C + (side < 0 ? 0 : 1), y + (side < 0 ? 1 : 2), S + 11);
+                put(level, chunk, Blocks.LANTERN, C + side * 7, y, S + 11);
+            }
         }
 
-        private void tower(WorldGenLevel level, BoundingBox chunk) {
-            for (int y = -6; y <= 20; y++) {
-                int middle = TOWER_X - lean(y);
-                boolean isBelfry = y >= BELFRY && y < BELFRY + 4;
-                boolean isBand = y == 6 || y == BELFRY - 1 || y == BELFRY + 4;
-                int half = isBand ? 4 : 3;
-                for (int across = -half; across <= half; across++) {
-                    for (int along = -half; along <= half; along++) {
-                        int x = middle + across;
-                        int z = TOWER_Z + along;
-                        int far = Math.max(Math.abs(across), Math.abs(along));
-                        int near = Math.min(Math.abs(across), Math.abs(along));
-                        if (y > 18 && far > 3) {
-                            continue;
-                        }
-                        if (isBand && far == 4) {
-                            // A cornice all round.
-                            put(level, chunk, Blocks.STONE_BRICK_SLAB, x, y, z);
-                        } else if (y >= BELFRY + 5) {
-                            continue;
-                        } else if (far == 3 || y < 0 || isBand && y != 6 && near < 3 && far < 3 && y != BELFRY + 4) {
-                            boolean isOpening = isBelfry && near <= 1 && far == 3;
-                            boolean isSlit = near == 0 && far == 3 && (y == 3 || y == 4 || y == 9 || y == 10);
-                            if (isOpening) {
-                                put(level, chunk, Blocks.AIR, x, y, z);
-                                if (y == BELFRY + 3 && near == 1) {
-                                    Direction high = along == -3 || along == 3 ? (across < 0 ? Direction.WEST : Direction.EAST) : (along < 0 ? BACK : AHEAD);
-                                    stair(level, chunk, Blocks.STONE_BRICK_STAIRS, high, Half.TOP, x, y, z);
-                                } else if (y == BELFRY && chance(x, y, z, 4) > 0) {
-                                    put(level, chunk, Blocks.STONE_BRICK_WALL, x, y, z);
-                                }
-                            } else {
-                                mix(level, chunk, y < 4 ? FOOT : WALL, x, y, z);
-                                if (isSlit) {
-                                    put(level, chunk, pane(Blocks.IRON_BARS, Math.abs(along) == 3), x, y, z);
-                                }
-                            }
-                        } else if (y >= 0) {
-                            put(level, chunk, Blocks.AIR, x, y, z);
-                        }
+        /** A plate has broken in. Light and roots come through. */
+        private void hole(WorldGenLevel level, BoundingBox chunk) {
+            for (int x = C + 3; x <= C + 11; x++) {
+                for (int z = S - 3; z <= S + 6; z++) {
+                    double away = Math.hypot(x - C - 7, z - S - 1.5) + 0.8 * noise(x, z, 3, 62);
+                    if (away > 3.2 || !isHere(chunk, x, z)) {
+                        continue;
                     }
-                }
-            }
-            // The roof of the tower is steep, and leans like the rest of it.
-            int top = TOWER_X - lean(BELFRY + 5);
-            for (int ring = 4; ring > 0; ring--) {
-                int y = BELFRY + 5 + 2 * (4 - ring);
-                ledge(level, chunk, look.roofStairs, Half.BOTTOM, false, y, top - ring, TOWER_Z - ring, top + ring, TOWER_Z + ring);
-                fill(level, chunk, look.roof, top - ring + 1, y, TOWER_Z - ring + 1, top + ring - 1, y + 1, TOWER_Z + ring - 1);
-                if (ring > 1) {
-                    generateAirBox(level, chunk, top - ring + 2, y, TOWER_Z - ring + 2, top + ring - 2, y + 1, TOWER_Z + ring - 2);
-                }
-            }
-            put(level, chunk, look.fence, top, BELFRY + 13, TOWER_Z);
-            put(level, chunk, look.fence, top, BELFRY + 14, TOWER_Z);
-            // The bell, and a light beside it that one sees from far away.
-            int middle = TOWER_X - lean(BELFRY + 3);
-            for (int along = -3; along <= 3; along++) {
-                put(level, chunk, log(look.log, Direction.Axis.Z), middle, BELFRY + 3, TOWER_Z + along);
-            }
-            put(level, chunk, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING).setValue(BellBlock.FACING, AHEAD), middle, BELFRY + 2, TOWER_Z);
-            hang(level, chunk, Blocks.LANTERN, middle, BELFRY + 2, TOWER_Z - 2);
-            hang(level, chunk, Blocks.LANTERN, middle, BELFRY + 2, TOWER_Z + 2);
-            // From the porch one gets into it.
-            generateAirBox(level, chunk, TOWER_X + 2, 0, TOWER_Z - 1, C - 10, 2, TOWER_Z + 1);
-            mix(level, chunk, FLOOR, TOWER_X - 2, -1, TOWER_Z - 2, C - 10, -1, TOWER_Z + 2);
-            put(level, chunk, Blocks.BARREL, TOWER_X - 2, 0, TOWER_Z + 2);
-            put(level, chunk, Blocks.BARREL, TOWER_X - 1, 0, TOWER_Z + 2);
-            put(level, chunk, Blocks.COBWEB, TOWER_X - 2, 1, TOWER_Z + 2);
-            candles(level, chunk, TOWER_X - 1, 1, TOWER_Z + 2, 2);
-            for (int along = -2; along <= 2; along++) {
-                put(level, chunk, log(look.log, Direction.Axis.Z), TOWER_X, 6, TOWER_Z + along);
-            }
-            fill(level, chunk, Blocks.IRON_CHAIN, TOWER_X, 4, TOWER_Z, TOWER_X, 5, TOWER_Z);
-        }
-
-        // Outside
-
-        private void graveyard(WorldGenLevel level, BoundingBox chunk) {
-            int left = C + 15;
-            int right = 2 * C - 1;
-            int near = NAVE - 3;
-            int far = NAVE + 19;
-            // A low wall with iron bars on it, fallen over in places.
-            for (int x = left; x <= right; x++) {
-                fence(level, chunk, x, near, true);
-                fence(level, chunk, x, far, true);
-            }
-            for (int z = near + 1; z < far; z++) {
-                fence(level, chunk, right, z, false);
-            }
-            int[][] graves = {{1, 3}, {1, 7}, {1, 12}, {1, 16}, {4, 5}, {4, 10}, {4, 14}};
-            for (int i = 0; i < graves.length; i++) {
-                grave(level, chunk, left - 1 + graves[i][0], near + graves[i][1], i);
-            }
-        }
-
-        private static boolean isPost(int x, int z) {
-            int near = NAVE - 3;
-            return x == C + 15 || x == C + 18 && z == near || x == 2 * C - 1 && (z == NAVE + 19 || (z - near) % 5 == 0);
-        }
-
-        private boolean hasBars(int x, int z) {
-            return chance(x, 71, z, 5) > 0 && chance(x, 73, z, 4) > 0 && !(z == NAVE - 3 && (x == C + 16 || x == C + 17));
-        }
-
-        private void fence(WorldGenLevel level, BoundingBox chunk, int x, int z, boolean isAcross) {
-            if (z == NAVE - 3 && (x == C + 16 || x == C + 17)) {
-                return;
-            }
-            foot(level, chunk, Blocks.MOSSY_COBBLESTONE, x, -1, z);
-            if (isPost(x, z)) {
-                mix(level, chunk, FOOT, x, 0, z, x, 1, z);
-                put(level, chunk, Blocks.MOSSY_STONE_BRICK_SLAB, x, 2, z);
-            } else if (chance(x, 71, z, 5) > 0) {
-                put(level, chunk, chance(x, 72, z, 3) == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSSY_STONE_BRICKS, x, 0, z);
-                if (hasBars(x, z)) {
-                    int along = isAcross ? 1 : 0;
-                    put(level, chunk, pane(Blocks.IRON_BARS, isAcross, isPost(x - along, z - 1 + along) || hasBars(x - along, z - 1 + along),
-                            isPost(x + along, z + 1 - along) || hasBars(x + along, z + 1 - along)), x, 1, z);
-                }
-            } else {
-                put(level, chunk, Blocks.MOSSY_COBBLESTONE_SLAB, x, 0, z);
-            }
-        }
-
-        /** Each lies along the way, with a stone at its head and a wooden lid. One of them is open. */
-        private void grave(WorldGenLevel level, BoundingBox chunk, int x, int z, int number) {
-            boolean isOpen = number == 4;
-            for (int along = 0; along < 2; along++) {
-                foot(level, chunk, Blocks.MUD, x, -2, z + along);
-                if (isOpen) {
-                    put(level, chunk, Blocks.AIR, x, -1, z + along);
-                    put(level, chunk, Blocks.SOUL_SOIL, x, -2, z + along);
-                } else {
-                    put(level, chunk, Blocks.COARSE_DIRT, x, -1, z + along);
-                    put(level, chunk, look.lid, x, 0, z + along);
-                }
-            }
-            if (isOpen) {
-                skull(level, chunk, x, -1, z + 1, 9);
-                board(level, chunk, look.lid, Direction.EAST, x + 1, 0, z);
-            }
-            int head = z + 2;
-            foot(level, chunk, Blocks.MUD, x, -1, head);
-            switch (number % 4) {
-                case 0 -> {
-                    put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, x, 0, head);
-                    put(level, chunk, Blocks.STONE_BRICK_SLAB, x, 1, head);
-                }
-                case 1 -> {
-                    put(level, chunk, Blocks.MOSSY_STONE_BRICK_WALL, x, 0, head);
-                    put(level, chunk, Blocks.MOSSY_STONE_BRICK_WALL, x, 1, head);
-                }
-                case 2 -> stair(level, chunk, Blocks.MOSSY_COBBLESTONE_STAIRS, Direction.EAST, Half.BOTTOM, x, 0, head);
-                default -> {
-                    put(level, chunk, Blocks.MOSSY_COBBLESTONE, x, 0, head);
-                    candles(level, chunk, x, 1, head, 2);
-                }
-            }
-        }
-
-        /** Crooked posts with a lantern on an arm, along the way and among the graves. */
-        private void posts(WorldGenLevel level, BoundingBox chunk) {
-            post(level, chunk, C - 11, 4, 1);
-            post(level, chunk, C - 6, 13, 1);
-            post(level, chunk, C + 6, 13, -1);
-            post(level, chunk, C + 17, NAVE - 4, 1);
-        }
-
-        private void post(WorldGenLevel level, BoundingBox chunk, int x, int z, int side) {
-            foot(level, chunk, Blocks.MOSSY_COBBLESTONE, x, -1, z);
-            fill(level, chunk, look.log, x, 0, z, x, 2, z);
-            // The upper half stands beside the lower one.
-            Direction out = side > 0 ? Direction.EAST : Direction.WEST;
-            put(level, chunk, fence(look.fence, out.getOpposite()), x + side, 2, z);
-            put(level, chunk, look.fence, x + side, 3, z);
-            put(level, chunk, fence(look.fence, out), x + side, 4, z);
-            put(level, chunk, fence(look.fence, out.getOpposite()), x + 2 * side, 4, z);
-            hang(level, chunk, Blocks.LANTERN, x + 2 * side, 3, z);
-        }
-
-        /** A bare forked trunk behind the graves, and moss hanging from it. */
-        private void bareTree(WorldGenLevel level, BoundingBox chunk) {
-            int x = C + 17;
-            int z = NAVE + 24;
-            Block wood = kind == 1 ? Blocks.MANGROVE_WOOD : Blocks.DARK_OAK_WOOD;
-            foot(level, chunk, wood, x, 1, z);
-            foot(level, chunk, wood, x + 1, 0, z);
-            foot(level, chunk, wood, x, 0, z - 1);
-            foot(level, chunk, wood, x - 1, 0, z + 1);
-            double[][] limbs = {{0, 0, 0, 1, 6, 0}, {1, 6, 0, 4, 11, 2}, {1, 6, 0, -2, 10, -2}, {-2, 10, -2, -5, 12, -1}, {-2, 10, -2, -2, 14, -5}, {4, 11, 2, 3, 14, 4}, {1, 4, 0, 3, 6, -3}};
-            for (double[] limb : limbs) {
-                beam(level, chunk, wood.defaultBlockState(), x + limb[0], limb[1], z + limb[2], x + limb[3], limb[4], z + limb[5]);
-            }
-            for (int[] at : new int[][] {{4, 10, 2}, {-5, 11, -1}, {-2, 13, -5}, {3, 5, -3}, {3, 13, 4}}) {
-                int length = 2 + chance(x + at[0], 74, z + at[2], 3);
-                for (int i = 0; i < length; i++) {
-                    put(level, chunk, Blocks.PALE_HANGING_MOSS.defaultBlockState()
-                            .setValue(net.minecraft.world.level.block.HangingMossBlock.TIP, i == length - 1), x + at[0], at[1] - i, z + at[2]);
+                    for (int y = DEN.ceiling(x, z); y < 20; y++) {
+                        put(level, chunk, Blocks.AIR, x, y, z);
+                    }
+                    put(level, chunk, look.moss, x, FLOOR - 1, z);
+                    put(level, chunk, look.carpet, x, FLOOR, z);
                 }
             }
         }
