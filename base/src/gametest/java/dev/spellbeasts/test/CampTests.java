@@ -33,6 +33,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -172,6 +173,9 @@ public final class CampTests {
         ServerLevel level = helper.getLevel();
         load(level, corner, true);
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        // Without armor, who stands still that long may die.
+        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+        player.setHealth(200);
         helper.runAfterDelay(LOADING, () -> {
             fill(level, corner.offset(-2, -1, -3), corner.offset(2, -1, distance + 2), Blocks.STONE);
             Binder binder = type.create(level, EntitySpawnReason.STRUCTURE);
