@@ -23,7 +23,7 @@ public final class ThousandshardModule {
     public static final SoundEvent WHIP = ModSounds.register("beast.thousandshard.whip");
     public static final SoundEvent DIG = ModSounds.register("beast.thousandshard.dig");
     public static final SoundEvent ERUPT = ModSounds.register("beast.thousandshard.erupt");
-    public static final SoundEvent CHIME = ModSounds.register("beast.thousandshard.chime");
+    public static final SoundEvent GRIND = ModSounds.register("beast.thousandshard.grind");
     public static final SoundEvent SHOOT = ModSounds.register("beast.thousandshard.shoot");
     public static final SoundEvent LAND = ModSounds.register("beast.thousandshard.land");
     public static final SoundEvent SING_SOUND = ModSounds.register("beast.thousandshard.sing");

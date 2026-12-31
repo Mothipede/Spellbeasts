@@ -97,7 +97,7 @@ public final class StandingShard extends Fleeting {
         if (--holds <= 0) {
             shatter(level);
         } else {
-            playSound(ThousandshardModule.CHIME, 1, 1.4F);
+            playSound(ThousandshardModule.GRIND, 1, 1);
         }
         return true;
     }

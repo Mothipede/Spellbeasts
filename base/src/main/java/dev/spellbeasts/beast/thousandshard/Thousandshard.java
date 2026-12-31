@@ -7,6 +7,7 @@ import dev.spellbeasts.boss.FloorLine;
 import dev.spellbeasts.boss.MarkLook;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -100,6 +101,12 @@ public final class Thousandshard extends SpellBoss {
 
     Thousandshard(EntityType<? extends Thousandshard> entityType, Level level) {
         super(entityType, level);
+    }
+
+    /** Many small hard feet instead of heavy ones. */
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        Blocks.POINTED_DRIPSTONE.defaultBlockState().getSounds(level()).stepSound().ifPresent(sound -> playSound(sound.value(), 0.5F, 0.7F + 0.2F * random.nextFloat()));
     }
 
     @Override
@@ -256,7 +263,7 @@ public final class Thousandshard extends SpellBoss {
     /** Lines of crystal run out from where its head comes down. Between them it is safe. */
     private void tickSlam(ServerLevel level, int tick) {
         if (tick == 0) {
-            playSound(ThousandshardModule.HISS, 2, 0.7F);
+            playSound(ThousandshardModule.HISS, 2, 1);
         }
         if (tick == SLAM.windUp() - AIM_LOCK) {
             lines.clear();
@@ -266,7 +273,7 @@ public final class Thousandshard extends SpellBoss {
                 lines.add(FloorLine.draw(this, MarkLook.CRYSTAL, from, wayTo(from, way, SLAM.reach()), LINE_WIDTH, AIM_LOCK + 2));
             }
         } else if (tick == SLAM.windUp() + 2) {
-            playSound(ThousandshardModule.SLAM_SOUND, 2, 0.8F);
+            playSound(ThousandshardModule.SLAM_SOUND, 2, 1);
             kickUpDust(level, 30);
             for (FloorLine line : lines) {
                 Vec3 along = Vec3.directionFromRotation(0, line.getYRot());
@@ -287,7 +294,7 @@ public final class Thousandshard extends SpellBoss {
         if (tick == 0) {
             playSound(ThousandshardModule.RATTLE, 2, 1);
         } else if (tick == COIL.windUp()) {
-            playSound(ThousandshardModule.WHIP, 2, 0.7F);
+            playSound(ThousandshardModule.WHIP, 2, 1);
         }
         if (COIL.isActive(tick)) {
             strikeInFront(COIL, 360);
@@ -298,7 +305,7 @@ public final class Thousandshard extends SpellBoss {
     private void tickBurrow(ServerLevel level, int tick) {
         LivingEntity target = getTarget();
         if (tick == 8) {
-            playSound(ThousandshardModule.DIG, 2, 0.8F);
+            playSound(ThousandshardModule.DIG, 2, 1);
         } else if (tick == UNDER_AT) {
             if (target == null) {
                 stopAttack();
@@ -331,9 +338,9 @@ public final class Thousandshard extends SpellBoss {
         if (tick == 0) {
             marks.clear();
             falling.clear();
-            playSound(ThousandshardModule.CHIME, 2, 0.6F);
+            playSound(ThousandshardModule.GRIND, 2, 1);
         } else if (tick == VOLLEY.windUp()) {
-            playSound(ThousandshardModule.SHOOT, 2, 0.7F);
+            playSound(ThousandshardModule.SHOOT, 2, 1);
             setBare(true);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.AMETHYST_BLOCK.defaultBlockState()),
                     getX(), getY() + 1.4, getZ(), 60, 1, 0.4, 1, 0.3);
@@ -378,7 +385,7 @@ public final class Thousandshard extends SpellBoss {
             }
             List.copyOf(shards()).forEach(shard -> shard.shatter(level));
             setBare(false);
-            playSound(ThousandshardModule.CHIME, 2, 1);
+            playSound(ThousandshardModule.GRIND, 2, 1);
         }
     }
 

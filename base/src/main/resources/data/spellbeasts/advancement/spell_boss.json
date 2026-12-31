@@ -160,6 +160,38 @@
           }
         ]
       }
+    },
+    "mother_shell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:mother_shell",
+                "rare": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mother_shell_rare": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:mother_shell",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -173,7 +205,9 @@
       "cinder",
       "cinder_rare",
       "quiet_one",
-      "quiet_one_rare"
+      "quiet_one_rare",
+      "mother_shell",
+      "mother_shell_rare"
     ]
   ],
   "display": {

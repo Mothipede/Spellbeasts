@@ -157,7 +157,7 @@ public final class Cinder extends SpellBoss {
 
     private void tickLunge(ServerLevel level, int tick) {
         if (tick == 0) {
-            playSound(CinderModule.RATTLE, 2, 0.8F);
+            playSound(CinderModule.RATTLE, 2, 1);
             playSound(CinderModule.GROWL, 2, 1);
         } else if (tick == LUNGE.windUp()) {
             setDeltaMovement(getDeltaMovement().add(0, 0.35, 0));

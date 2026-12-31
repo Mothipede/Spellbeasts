@@ -137,7 +137,7 @@ public final class QuietOne extends SpellBoss {
 
     private void tickSwoop(ServerLevel level, int tick) {
         if (tick == 0) {
-            playSound(QuietOneModule.FLAP, 2, 0.8F);
+            playSound(QuietOneModule.FLAP, 2, 1);
         } else if (tick == SWOOP.windUp() - AIM_LOCK) {
             line = FloorLine.draw(this, MarkLook.DUST, position(), wayTo(position(), aim(), SWOOP.reach()), SWOOP_WIDTH, AIM_LOCK + SWOOP.active());
         } else if (tick == SWOOP.windUp()) {
@@ -157,7 +157,7 @@ public final class QuietOne extends SpellBoss {
 
     private void tickGale(ServerLevel level, int tick) {
         if (tick == 0) {
-            playSound(QuietOneModule.UNFOLD, 2, 0.7F);
+            playSound(QuietOneModule.UNFOLD, 2, 1);
         } else if (tick == GALE.windUp()) {
             playSound(QuietOneModule.GALE_SOUND, 2, 1);
         }
@@ -174,7 +174,7 @@ public final class QuietOne extends SpellBoss {
     /** It wraps itself up, and then all four of its eyes are open. */
     private void tickStare(ServerLevel level, int tick) {
         if (tick == 0) {
-            playSound(QuietOneModule.UNFOLD, 2, 0.6F);
+            playSound(QuietOneModule.UNFOLD, 2, 1);
         } else if (tick == STARE.windUp() - 12) {
             playSound(QuietOneModule.RISE, 2, 1);
         } else if (tick == STARE.windUp()) {

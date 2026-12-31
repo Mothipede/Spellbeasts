@@ -14,6 +14,7 @@ import dev.spellbeasts.client.beast.lavalizard.LavaLizardClientModule;
 import dev.spellbeasts.client.beast.leadtoad.LeadtoadClientModule;
 import dev.spellbeasts.client.beast.mendingstag.MendingStagClientModule;
 import dev.spellbeasts.client.beast.mockmonkey.MockmonkeyClientModule;
+import dev.spellbeasts.client.beast.mothershell.MotherShellClientModule;
 import dev.spellbeasts.client.beast.newt.NewtClientModule;
 import dev.spellbeasts.client.beast.nineblades.NineBladesClientModule;
 import dev.spellbeasts.client.beast.owl.OwlClientModule;
@@ -78,6 +79,7 @@ final class ClientModules {
             FloorMarksClientModule::register,
             NineBladesClientModule::register,
             ThousandshardClientModule::register,
+            MotherShellClientModule::register,
             QuietOneClientModule::register,
             CinderClientModule::register,
             BestiaryClientModule::register,

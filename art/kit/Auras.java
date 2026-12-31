@@ -24,7 +24,8 @@ final class Auras {
         new Style("stormheron", true, new String[][] {{"..b", ".bc", "cc.", ".cb", "b.."}, {"b.", "cc", ".b"}, {".c", "b."}, {"c"}}, "#2E6A9A", "#6FC7F2", "#F2FCFF"),
         new Style("thousandshard", false, new String[][] {{".c.", "cbc", "bba", ".a."}, {"c.", "bb", ".a"}, {"c", "b"}, {"b"}}, "#4A2FA8", "#A77BFF", "#F3E9FF"),
         new Style("cinder", false, new String[][] {{".b.", "bcb", "aba", ".a."}, {"b.", "cb", ".a"}, {"c", "a"}, {"a"}}, "#8E1408", "#FF7A1C", "#FFE08A"),
-        new Style("quiet_one", false, new String[][] {{"b..b", "cbbc", ".aa.", "b..b"}, {"b.b", ".a."}, {"c.", ".b"}, {"b"}}, "#423958", "#A294B8", "#F6EEDC")};
+        new Style("quiet_one", false, new String[][] {{"b..b", "cbbc", ".aa.", "b..b"}, {"b.b", ".a."}, {"c.", ".b"}, {"b"}}, "#423958", "#A294B8", "#F6EEDC"),
+        new Style("mother_shell", false, new String[][] {{".bb", "bcb", "ab."}, {"bb", "ab"}, {".b", "a."}, {"a"}}, "#4C5A31", "#839353", "#FFC58A")};
 
     static void all() {
         for (Style style : STYLES) Main.save(paint(style), Mods.asset("textures/entity/aura/" + style.name + ".png"));

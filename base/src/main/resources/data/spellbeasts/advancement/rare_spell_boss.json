@@ -80,6 +80,22 @@
           }
         ]
       }
+    },
+    "mother_shell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:mother_shell",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -88,7 +104,8 @@
       "nine_blades",
       "thousandshard",
       "cinder",
-      "quiet_one"
+      "quiet_one",
+      "mother_shell"
     ]
   ],
   "display": {

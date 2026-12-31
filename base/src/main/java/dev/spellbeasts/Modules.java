@@ -14,6 +14,7 @@ import dev.spellbeasts.beast.lavalizard.LavaLizardModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
+import dev.spellbeasts.beast.mothershell.MotherShellModule;
 import dev.spellbeasts.beast.newt.NewtModule;
 import dev.spellbeasts.beast.nineblades.NineBladesModule;
 import dev.spellbeasts.beast.owl.OwlModule;
@@ -86,6 +87,7 @@ final class Modules {
             FloorMarks::register,
             NineBladesModule::register,
             ThousandshardModule::register,
+            MotherShellModule::register,
             QuietOneModule::register,
             CinderModule::register,
             Bestiary::register,

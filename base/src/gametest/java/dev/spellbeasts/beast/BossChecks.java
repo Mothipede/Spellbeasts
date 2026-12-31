@@ -30,6 +30,10 @@ public final class BossChecks {
                 player.snapTo(helper.absoluteVec(place).add(side.scale(random.nextInt(10))));
             } else {
                 seen.add(beast.currentAttack());
+                if (Poses.attackTicks(beast) == beast.currentAttack().windUp() - 1 && random.nextBoolean()) {
+                    // Gets out of the way of every second one.
+                    player.snapTo(helper.absoluteVec(place).add(Vec3.directionFromRotation(0, beast.yBodyRot + 100).scale(8)));
+                }
             }
         });
         helper.succeedWhen(() -> {
