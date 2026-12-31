@@ -157,6 +157,17 @@ public final class Site {
         return context.validBiome().test(biome(across, y, in));
     }
 
+    /** Whether a lair could be at home at any height here. Asking for biomes is far quicker than measuring the land, so ask this first. */
+    boolean mayBeHome() {
+        // The game keeps one biome for every four blocks.
+        for (int y = bottom(); y <= context.heightAccessor().getMaxY(); y += QuartPos.SIZE) {
+            if (isHome(0, y, 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * For a lair whose gate is in the wall of a cave: whether there is a cave in front of the door that leads somewhere, and mostly
      * rock where its rooms will be. Looks at the likeliest reasons against it first.
