@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -21,6 +22,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,6 +34,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
 
 /** Runesilver: how high its enchantments go, what they do there, and that other gear stays as it is. */
 public final class RunesilverTests {
@@ -80,26 +83,53 @@ public final class RunesilverTests {
     }
 
     @GameTest
-    public void theLastLevelComesOnce(GameTestHelper helper) {
+    public void theLastLevelRaisesTheLimitOfAllGear(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        ItemStack sword = with(helper, BookwildItems.RUNESILVER_SWORD, Enchantments.SHARPNESS, 6);
-        sword.enchant(holder(helper, Enchantments.MENDING), 1);
-        ItemStack netherite = with(helper, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 4);
-        ItemStack noRune = with(helper, BookwildItems.RUNESILVER_AXE, Enchantments.SHARPNESS, 6);
-        Runes.apply(sword);
-        Runes.apply(netherite);
-        player.getInventory().setItem(0, sword);
-        player.getInventory().setItem(1, netherite);
-        player.getInventory().setItem(2, noRune);
+        ItemStack old = with(helper, BookwildItems.RUNESILVER_SWORD, Enchantments.SMITE, 2);
+        old.enchant(holder(helper, Enchantments.SHARPNESS), 6);
+        ItemStack noRune = with(helper, BookwildItems.RUNESILVER_AXE, Enchantments.SHARPNESS, 2);
+        Runes.apply(old);
+        player.getInventory().setItem(0, old);
+        player.getInventory().setItem(1, noRune);
         helper.assertTrue(LastLevel.give(player), "the first win");
         helper.assertFalse(LastLevel.give(player), "the second win gives nothing");
-        helper.assertValueEqual(level(helper, sword, Enchantments.SHARPNESS), 7, "Sharpness on runesilver");
-        helper.assertValueEqual(level(helper, sword, Enchantments.MENDING), 1, "Mending gains nothing from a level");
-        helper.assertValueEqual(level(helper, netherite, Enchantments.SHARPNESS), 4, "Sharpness on netherite");
-        helper.assertValueEqual(level(helper, noRune, Enchantments.SHARPNESS), 6, "Sharpness without a rune");
-        ItemStack later = new ItemStack(BookwildItems.RUNESILVER_SWORD);
-        win(player, later, 5);
-        helper.assertValueEqual(level(helper, later, Enchantments.SMITE), 7, "Smite on a sword made later");
+        helper.assertValueEqual(level(helper, old, Enchantments.SMITE), 5, "The win gives three levels");
+        helper.assertValueEqual(level(helper, old, Enchantments.SHARPNESS), 7, "but no more than the new limit");
+        helper.assertValueEqual(level(helper, noRune, Enchantments.SHARPNESS), 2, "and nothing without a rune");
+        win(player, old, 3);
+        helper.assertValueEqual(level(helper, old, Enchantments.SMITE), 7, "Smite on runesilver");
+        ItemStack netherite = new ItemStack(Items.NETHERITE_SWORD);
+        win(player, netherite, 5);
+        helper.assertValueEqual(level(helper, netherite, Enchantments.SMITE), 6, "Smite on netherite");
+        ItemStack book = with(helper, Items.ENCHANTED_BOOK, Enchantments.SMITE, 4);
+        win(player, book, 2);
+        helper.assertValueEqual(level(helper, book, Enchantments.SMITE), 5, "Smite on a book");
+        helper.assertValueEqual(Runesilver.highest(old, holder(helper, Enchantments.MENDING)), 1, "Mending gains nothing from a level");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fortuneAndSilkTouchShareAPickaxe(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack pickaxe = combine(player, with(helper, BookwildItems.RUNESILVER_PICKAXE, Enchantments.FORTUNE, 4),
+                with(helper, Items.ENCHANTED_BOOK, Enchantments.SILK_TOUCH, 1));
+        helper.assertValueEqual(level(helper, pickaxe, Enchantments.FORTUNE), 4, "Fortune beside Silk Touch");
+        helper.assertValueEqual(level(helper, pickaxe, Enchantments.SILK_TOUCH), 1, "Silk Touch beside Fortune");
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        BlockPos ore = new BlockPos(5, 2, 5);
+        for (int i = 0; i < 10; i++) {
+            helper.setBlock(ore, Blocks.DIAMOND_ORE);
+            player.gameMode.destroyBlock(helper.absolutePos(ore));
+        }
+        int diamonds = Fixtures.count(helper, Items.DIAMOND);
+        helper.assertTrue(diamonds > 10, "Fortune should give more than 10 diamonds from 10 ores, not " + diamonds);
+        helper.assertValueEqual(Fixtures.count(helper, Items.DIAMOND_ORE), 0, "ores without sneaking");
+        player.setShiftKeyDown(true);
+        helper.setBlock(ore, Blocks.DIAMOND_ORE);
+        player.gameMode.destroyBlock(helper.absolutePos(ore));
+        helper.assertValueEqual(Fixtures.count(helper, Items.DIAMOND_ORE), 1, "ores while sneaking");
+        helper.assertValueEqual(Fixtures.count(helper, Items.DIAMOND), diamonds, "diamonds after sneaking");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -113,8 +143,6 @@ public final class RunesilverTests {
         ItemStack netherite = with(helper, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 5);
         win(player, netherite, 1);
         helper.assertValueEqual(level(helper, netherite, Enchantments.SMITE), 0, "Smite beside Sharpness on netherite");
-        helper.assertFalse(Runesilver.mixes(new ItemStack(BookwildItems.RUNESILVER_PICKAXE), holder(helper, Enchantments.FORTUNE),
-                holder(helper, Enchantments.SILK_TOUCH)), "Fortune and Silk Touch stay apart");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -131,7 +159,7 @@ public final class RunesilverTests {
         }
         ItemStack netherite = with(helper, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 6);
         helper.assertValueEqual(EnchantmentHelper.modifyDamage(helper.getLevel(), netherite, husk, husk.damageSources().generic(), 8), 11.5F,
-                "Sharpness VI on netherite, from a hammer");
+                "Sharpness VI on netherite, by the game's count");
         helper.succeed();
     }
 
@@ -182,6 +210,10 @@ public final class RunesilverTests {
         helper.assertValueEqual(level(helper, both, Enchantments.SMITE), 5, "Smite from a book beside Sharpness");
         helper.assertValueEqual(level(helper, both, Enchantments.SHARPNESS), 6, "Sharpness beside the new Smite");
         helper.assertTrue(combine(player, with(helper, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 5), smite).isEmpty(), "Netherite doesn't mix");
+        ItemStack netherite = with(helper, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 6);
+        helper.assertValueEqual(level(helper, combine(player, netherite, book), Enchantments.SHARPNESS), 6, "Netherite keeps the level of the last win");
+        helper.assertValueEqual(level(helper, combine(player, new ItemStack(Items.NETHERITE_SWORD), with(helper, Items.ENCHANTED_BOOK, Enchantments.SHARPNESS, 6)),
+                Enchantments.SHARPNESS), 5, "but takes none from a book");
         Fixtures.leave(player);
         helper.succeed();
     }

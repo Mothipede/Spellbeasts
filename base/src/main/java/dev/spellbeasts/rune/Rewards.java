@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -81,16 +80,11 @@ public final class Rewards {
      * @return whether anything was improved
      */
     public static boolean raiseAll(ServerPlayer player, int levels) {
-        return raiseAll(player, levels, stack -> true);
-    }
-
-    /** The same, but only on the items that {@code which} picks. */
-    public static boolean raiseAll(ServerPlayer player, int levels, Predicate<ItemStack> which) {
         if (!SpellbeastsConfig.get().runes) {
             return false;
         }
         Set<ItemStack> raised = new LinkedHashSet<>();
-        for (ItemStack stack : Runes.carried(player).stream().filter(which).toList()) {
+        for (ItemStack stack : Runes.carried(player)) {
             // A copy, because raising changes the set.
             for (Holder<Enchantment> one : List.copyOf(EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet())) {
                 if (canRaise(player, stack, one)) {

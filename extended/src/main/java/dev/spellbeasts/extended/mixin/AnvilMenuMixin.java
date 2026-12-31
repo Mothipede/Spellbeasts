@@ -33,7 +33,7 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
         super(type, id, inventory, access, slots);
     }
 
-    /** Lets improved anvils go one past the limit, and keeps the higher levels of runesilver. */
+    /** Lets improved anvils go one past the limit, and keeps the higher levels that beasts have given. */
     @ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
     private int spellbeasts$raiseLimit(int limit, @Local(ordinal = 0) Holder<Enchantment> enchantment) {
@@ -44,7 +44,7 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
     @WrapOperation(method = "createResult", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/item/enchantment/Enchantment;areCompatible(Lnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)Z"))
     private boolean spellbeasts$mix(Holder<Enchantment> one, Holder<Enchantment> other, Operation<Boolean> original) {
-        return original.call(one, other) || Runesilver.mixes(inputSlots.getItem(0), one, other);
+        return original.call(one, other) || Runesilver.isGear(inputSlots.getItem(0));
     }
 
     /** The third 40 in the method is the one that takes the result away. The others price stacks and cap renaming. */

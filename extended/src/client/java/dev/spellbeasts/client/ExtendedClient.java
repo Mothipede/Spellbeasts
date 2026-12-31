@@ -27,6 +27,7 @@ public final class ExtendedClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BeastTooltips.register();
+        EnchantmentTooltips.register();
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ThrownChainedBook.TYPE, ThrownItemRenderer::new);
         WarmAirClient.register();
         ThrowingClient.register();

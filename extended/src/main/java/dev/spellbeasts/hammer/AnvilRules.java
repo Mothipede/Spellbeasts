@@ -25,17 +25,17 @@ public final class AnvilRules {
     }
 
     /**
-     * The highest level of this enchantment that an anvil leaves on the result, where vanilla has {@code usual}. An anvil never makes a
-     * level that only runesilver can have, but it keeps one that either item already has.
+     * The highest level of this enchantment that an anvil leaves on the result, where vanilla has {@code usual}. Apart from
+     * that one level of an improved anvil, it never makes a higher level than vanilla, but keeps one that beasts have given. From a book
+     * only runesilver takes one.
      */
     public static int limit(ItemStack input, ItemStack addition, Holder<Enchantment> enchantment, int usual) {
         int limit = enchantment.equals(pastLimit(input, addition)) ? usual + 1 : usual;
-        if (!Runesilver.isGear(input)) {
-            return limit;
+        int there = EnchantmentHelper.getEnchantmentsForCrafting(input).getLevel(enchantment);
+        if (Runesilver.isGear(input) || !addition.is(Items.ENCHANTED_BOOK)) {
+            there = Math.max(there, EnchantmentHelper.getEnchantmentsForCrafting(addition).getLevel(enchantment));
         }
-        int there = Math.max(EnchantmentHelper.getEnchantmentsForCrafting(input).getLevel(enchantment),
-                EnchantmentHelper.getEnchantmentsForCrafting(addition).getLevel(enchantment));
-        return Math.max(limit, Math.min(there, Runesilver.highest(enchantment)));
+        return Math.max(limit, Math.min(there, Runesilver.highest(input, enchantment)));
     }
 
     /**

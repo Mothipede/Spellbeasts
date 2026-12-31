@@ -12,10 +12,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** Pictures of what the enchantments of runesilver read like, before and after the last level. */
+/** Pictures of what the enchantments of runesilver read like, before and after the first win over the boss of the bosses. */
 public final class RunesilverPictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -34,14 +35,15 @@ public final class RunesilverPictures implements FabricClientGameTest {
             world.getServer().runCommand("gamemode survival @a");
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                give(player, 0, BookwildItems.RUNESILVER_SWORD, Enchantments.SHARPNESS, 6, Enchantments.SMITE, 6, Enchantments.FIRE_ASPECT, 3, Enchantments.MENDING, 1);
-                give(player, 1, BookwildItems.RUNESILVER_CHESTPLATE, Enchantments.PROTECTION, 5, Enchantments.FIRE_PROTECTION, 5, Enchantments.UNBREAKING, 4);
+                give(player, 0, BookwildItems.RUNESILVER_CHESTPLATE, Enchantments.PROTECTION, 2, Enchantments.FIRE_PROTECTION, 5, Enchantments.MENDING, 1);
+                give(player, 1, Items.NETHERITE_CHESTPLATE, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1);
+                give(player, 2, BookwildItems.RUNESILVER_PICKAXE, Enchantments.EFFICIENCY, 6, Enchantments.FORTUNE, 4, Enchantments.SILK_TOUCH, 1);
             });
-            tooltips(context, sheet, "one past the maximum");
+            tooltips(context, sheet, "before");
             world.getServer().runCommand("execute as @p run spellbeasts last_level");
             context.waitTicks(5);
-            sheet.shoot("the last level");
-            tooltips(context, sheet, "with the last level");
+            sheet.shoot("the first win over the boss of the bosses");
+            tooltips(context, sheet, "after");
             sheet.save();
         }
     }
@@ -49,8 +51,10 @@ public final class RunesilverPictures implements FabricClientGameTest {
     private static void tooltips(ClientGameTestContext context, Sheet sheet, String when) {
         context.getInput().pressKey(options -> options.keyInventory);
         context.waitForScreen(InventoryScreen.class);
-        ItemPictures.point(context, sheet, "sword, " + when, 0);
-        ItemPictures.point(context, sheet, "chestplate, " + when, 1);
+        String[] items = {"runesilver chestplate", "netherite chestplate", "runesilver pickaxe"};
+        for (int slot = 0; slot < items.length; slot++) {
+            ItemPictures.point(context, sheet, items[slot] + ", " + when, slot);
+        }
         context.setScreen(() -> null);
     }
 

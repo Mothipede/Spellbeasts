@@ -1,5 +1,11 @@
 {
-  "spellbeasts.reward.last_level": "Your runesilver can now go one level higher than ever",
+  "spellbeasts.reward.last_level": "Max potential unlocked",
+  "spellbeasts.runesilver.sneak": "Sneak for Silk Touch",
+  "spellbeasts.runesilver.runed": "Has a rune",
+  "spellbeasts.runesilver.locked": "not unlocked",
+  "spellbeasts.runesilver.unlocked": "unlocked",
+  "spellbeasts.runesilver.potential": "Max potential: %s",
+  "spellbeasts.enchantment.out_of": "%1$s / %2$s",
   "commands.spellbeasts.last_level.had": "You already have the last level, and it only comes once",
   "commands.spellbeasts.last_level.taken": "You can win the last level again. Your gear keeps its levels."
 }
