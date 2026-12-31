@@ -40,7 +40,6 @@ import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.item.Heating;
 import dev.spellbeasts.item.ModComponents;
 import dev.spellbeasts.journal.JournalKeeper;
-import dev.spellbeasts.places.ExtendedPlaces;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.runesilver.Runesilver;
 import dev.spellbeasts.shapeshifter.ShapeshifterModule;
@@ -95,7 +94,6 @@ public final class SpellbeastsExtended implements ModInitializer {
         GateModule.register();
         Fortresses.register();
         WildSites.register();
-        ExtendedPlaces.register();
         GoneCatModule.register();
         ClingerModule.register();
         GluttonHoundModule.register();

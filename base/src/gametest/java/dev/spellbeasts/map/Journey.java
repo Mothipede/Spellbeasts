@@ -117,7 +117,7 @@ public final class Journey implements FabricClientGameTest {
     }
 
     private static void measureOwnSearch(MinecraftServer server, String seed) {
-        for (String name : List.of("binder_camp", "keymaster_hold", "hunters_hide", "broken_wagon")) {
+        for (String name : List.of("binder_camp", "keymaster_hold")) {
             long before = System.nanoTime();
             BlockPos at = locate(server.overworld(), name, player(server).blockPosition());
             Spellbeasts.LOGGER.info("JOURNEY {}: {} {} blocks away, the game's own search took {} ms", seed, name,

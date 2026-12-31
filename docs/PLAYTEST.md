@@ -302,20 +302,13 @@ A small hut with red banners and smoke over its roof leads down to four or five 
 
 ### Places to find
 
-Small places in newly made land. Each has four looks, and neighbours never look the same. They lead on: hide, den, beast; wagon, camp; reading room, fortress.
-
 | Place | Command | What is there |
 |---|---|---|
-| Hunter's hide | `/locate structure spellbeasts:hunters_hide` | A look-out over a trodden run. Up the ladder lie notes on a beast from around there, and in the barrel is a map to a den. The fire heats a weapon, and there is a target to shoot at |
-| Beast den | `/locate structure spellbeasts:beast_den` | A heap of rock with bones before its mouth. The beast is at home by day too, one level stronger than others there. What lies in the den tells its kind. At the back is somebody's pack |
-| Broken wagon | `/locate structure spellbeasts:broken_wagon` | A Binders' wagon with a torn cage. A Catcher guards it, and the driver's box has a map to a camp |
-| Drowned reading room | in the Bookwild, `/locate structure spellbeasts:drowned_reading_room` | A house in a black lake with a giant open book for a roof. Dive under the lamp: the chest has a map to a fortress |
 | Binders' camp | `/locate structure spellbeasts:binder_camp` | A red flag or the red roof of a look-out shows above the trees. Others have the Scribe's desk or a yard to practise in |
 
 - [ ] Do you see each from far enough away to want to go there?
-- [ ] Does each map lead where it says?
-- [ ] Is the den worth the fight, and can you tell the beast before you see it?
-- [ ] Do you meet these places too often or too rarely?
+- [ ] Do you meet camps too often or too rarely?
+- [ ] Do old chests, such as those in dungeons and mineshafts, have a lair map often enough? It should be about one in eight.
 
 ## 6. Please look at this especially
 

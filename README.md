@@ -32,7 +32,6 @@ Heat your sword at a campfire, track a burning wolf through the night, and land 
 - **Archivists**, who camp in the wild and steal beasts from your weapon
 - **The Bookwild**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal
 - **Five bosses** in fortresses there. Their hammers improve anvils, smithing tables, enchanting tables and grindstones for the whole world
-- **Small places to discover**: hides, dens, broken wagons and drowned reading rooms
 - **Bait**, and beasts that remember whom they have beaten
 - **A journal** that writes itself as you learn
 
