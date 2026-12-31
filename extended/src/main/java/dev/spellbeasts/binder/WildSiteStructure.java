@@ -23,6 +23,8 @@ public final class WildSiteStructure extends Structure {
     private static final int MAX_SLOPE = 7;
     /** Between the places where the height of the land is asked for. */
     private static final int GRID = 10;
+    /** The same for the altar's lake, and how many of the 25 places may be dry land. */
+    private static final int LAKE_GRID = 7, MAX_DRY = 5;
 
     private final Kind kind;
 
@@ -51,14 +53,15 @@ public final class WildSiteStructure extends Structure {
         return Optional.of(new GenerationStub(at.offset(half, 0, half), pieces -> pieces.addPiece(kind.make(at, ahead))));
     }
 
-    /** Only where the lake reaches a good way past the island. */
+    /** Only where nearly all of the island is in the ink. The lakes are ragged, so asking for all of it leaves hardly any altars. */
     private Optional<GenerationStub> onLake(GenerationContext context) {
         BlockPos middle = context.chunkPos().getBlockAt(8, context.chunkGenerator().getSeaLevel(), 8);
+        int dry = 0;
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
-                int bed = context.chunkGenerator().getFirstFreeHeight(middle.getX() + i * GRID, middle.getZ() + j * GRID,
+                int bed = context.chunkGenerator().getFirstFreeHeight(middle.getX() + i * LAKE_GRID, middle.getZ() + j * LAKE_GRID,
                         Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-                if (bed >= middle.getY()) {
+                if (bed >= middle.getY() && ++dry > MAX_DRY) {
                     return Optional.empty();
                 }
             }

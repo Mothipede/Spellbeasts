@@ -25,7 +25,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 final class AltarPiece extends BuiltPiece {
     static final int SIZE = 45;
     private static final int C = SIZE / 2;
-    private static final int BELOW = 40;
+    /** Less than the ink lies above the bottom of the world, or nothing of the island is made. */
+    private static final int BELOW = 30;
     private static final int ABOVE = 16;
     private static final double LAND = 19;
     private static final double FLOOR = 11.5;
