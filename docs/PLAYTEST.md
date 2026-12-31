@@ -356,7 +356,7 @@ No test can judge these.
 
 ### Listening to the creatures
 
-All voices are made by a program and were only measured: length, loudness, pitch, no clipping, no clicks. **Nobody has heard them.** A sound can pass all of that and still be silly. Turn on subtitles and play them one by one, several times each, because most have two to five takes:
+Every sound is made of the game's own recordings, lower or higher and several at once (`docs/SOUND.md`). They were only measured: length, loudness, how deep they are. **Nobody has heard them all.** Turn on subtitles and play them one by one, several times each:
 
 `/playsound spellbeasts:binder.ambient hostile @s`
 
@@ -392,15 +392,13 @@ All voices are made by a program and were only measured: length, loudness, pitch
 
 Bold ones are warnings or tell you that something has changed. Please ask yourself: does it fit the body? Would you know who it is with your eyes shut? Do you hear the bold ones in the middle of a fight? Is anything so loud, shrill or frequent that it gets on your nerves? Start with the Binders, `beast.open` and the Emberwolf, which you will hear most.
 
-Stone, chains, water, fire, bells and swinging weapons are still the game's own sounds.
-
 **With shaders.** Look at the ring of a Stormheron on snow at noon: it should be a bright line with a dark edge. Three things may look different, depending on the shader pack, and are no fault of a fight. The Bookwild and a cursed night may get the pack's own sky and fog. Old Cinder's power may no longer let you see through lava, though you still swim in it. Ink may look clear from inside, but it still blinds you.
 
 ## 7. Known limits
 
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
-- Shaders are untested, and nobody has listened to the sounds. The voices come from a program, not from animals.
+- Shaders are untested, and the sounds were measured, not listened to.
 - Enchanting tables stay weak until you have beaten a boss and used its hammer on one.
 - Camps and the other places only appear in land that is newly made. `/locate` and the maps can point to one that was left out because a ravine runs through its ground. Then look for the next one.
 - A beast is lost if its item breaks in a dispenser or on a mob.

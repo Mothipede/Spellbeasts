@@ -2,7 +2,6 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.power.Swing;
-import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -138,7 +137,7 @@ public final class Guard extends Binder {
             setDeltaMovement(Vec3.ZERO);
             strikeAround(position(), SMASH_RADIUS, SMASH);
             playSound(BinderSounds.SMASH, 1.2F, 1);
-            playSound(ModSounds.BEAST_OPEN, 1, 1);
+            stagger();
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()),
                     getX(), getY(), getZ(), 60, SMASH_RADIUS / 2, 0.1, SMASH_RADIUS / 2, 0.15);
         } else if (tick > landing && tick % 5 == 0) {
