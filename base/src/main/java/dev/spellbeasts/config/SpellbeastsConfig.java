@@ -21,6 +21,8 @@ public final class SpellbeastsConfig implements ConfigFile.Settings {
     public boolean librarianRunes = true;
     /** Of how many lairs one holds a rare beast. 0 for none. */
     public int rareLairOneIn = 20;
+    /** After how many beaten lairs without a spell boss the next one is sure to hold one. 0 for no spell bosses. */
+    public int spellBossAfterAtMost = 40;
     /** Whether the walls of a lair can't be mined while its beast lives. */
     public boolean lairWallsHold = true;
     /** Whether a player who is killed by a beast or a Binder is cursed and their runes lose a use. */
@@ -48,6 +50,7 @@ public final class SpellbeastsConfig implements ConfigFile.Settings {
         blocksPerLevel = Math.max(blocksPerLevel, 1);
         maxWildLevel = Math.clamp(maxWildLevel, 1, 7);
         runeCost = Math.clamp(runeCost, 1, 39);
+        spellBossAfterAtMost = Math.max(spellBossAfterAtMost, 0);
         rareLairOneIn = Math.max(rareLairOneIn, 0);
     }
 }

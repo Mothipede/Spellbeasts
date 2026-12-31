@@ -46,7 +46,7 @@ public final class AssetTests {
         BuiltInRegistries.ENTITY_TYPE.stream().filter(type -> isOurs(BuiltInRegistries.ENTITY_TYPE.getKey(type)))
                 .forEach(type -> checkName(type.getDescription(), lang, missing));
         // The clue on its page of the bestiary.
-        BeastTypes.all().stream().filter(type -> type.group() != null).map(type -> "journal." + type.id().toLanguageKey() + ".signs")
+        BeastTypes.all().stream().filter(type -> type.hasLairs()).map(type -> "journal." + type.id().toLanguageKey() + ".signs")
                 .filter(key -> !lang.has(key)).forEach(missing::add);
         helper.assertTrue(missing.isEmpty(), "Missing: " + missing.stream().distinct().toList());
         helper.succeed();

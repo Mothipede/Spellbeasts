@@ -14,6 +14,7 @@ import dev.spellbeasts.client.beast.leadtoad.LeadtoadClientModule;
 import dev.spellbeasts.client.beast.mendingstag.MendingStagClientModule;
 import dev.spellbeasts.client.beast.mockmonkey.MockmonkeyClientModule;
 import dev.spellbeasts.client.beast.newt.NewtClientModule;
+import dev.spellbeasts.client.beast.nineblades.NineBladesClientModule;
 import dev.spellbeasts.client.beast.owl.OwlClientModule;
 import dev.spellbeasts.client.beast.penguin.PenguinClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
@@ -29,6 +30,7 @@ import dev.spellbeasts.client.beast.switchtail.SwitchtailClientModule;
 import dev.spellbeasts.client.beast.webspider.WebSpiderClientModule;
 import dev.spellbeasts.client.bestiary.BestiaryClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
+import dev.spellbeasts.client.boss.FloorMarksClientModule;
 import dev.spellbeasts.client.curse.DeathCurseClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
 import dev.spellbeasts.client.map.MapsClientModule;
@@ -70,6 +72,8 @@ final class ClientModules {
             MapsClientModule::register,
             SquidClientModule::register,
             TrophyClientModule::register,
+            FloorMarksClientModule::register,
+            NineBladesClientModule::register,
             BestiaryClientModule::register,
             RuneStoneRenderer::register,
     };

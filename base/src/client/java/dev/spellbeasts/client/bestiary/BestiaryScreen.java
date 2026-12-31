@@ -25,6 +25,10 @@ final class BestiaryScreen extends BookViewScreen {
     private static final int TOP = 2;
     private static final int PICTURE_TOP = TOP + 26;
     private static final int PICTURE_HEIGHT = 48;
+    private static final int BOSS_PICTURE_HEIGHT = 9 * BestiaryPages.BOSS_PICTURE_LINES - 4;
+    private static final int NIGHT = 0xFF14121F;
+    private static final int GOLD = 0xFFC28F2A;
+    private static final int BRIGHT_GOLD = 0xFFFBE58C;
 
     private final Player reader;
     private Bestiary known;
@@ -108,12 +112,27 @@ final class BestiaryScreen extends BookViewScreen {
         int left = (width - 192) / 2 + 20;
         graphics.blit(GuiPipeline.TEXTURED, BOOK, left, TOP, 0, 0, BOOK_WIDTH, BOOK_HEIGHT, BOOK_WIDTH, BOOK_HEIGHT);
         if (model != null) {
-            drawModel(graphics, left + 10, PICTURE_TOP);
+            boolean isBoss = written.pictures.get(page).isBoss();
+            if (isBoss) {
+                frame(graphics, left + 10, PICTURE_TOP, left + BOOK_WIDTH - 10, PICTURE_TOP + BOSS_PICTURE_HEIGHT);
+            }
+            drawModel(graphics, left + 10, PICTURE_TOP, isBoss ? BOSS_PICTURE_HEIGHT : PICTURE_HEIGHT);
+        }
+    }
+
+    /** A spell boss stands before the night, in a golden frame. */
+    private static void frame(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
+        graphics.fill(left, top, right, bottom, GOLD);
+        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, NIGHT);
+        for (int x : new int[] {left - 1, right - 2}) {
+            for (int y : new int[] {top - 1, bottom - 2}) {
+                graphics.fill(x, y, x + 3, y + 3, BRIGHT_GOLD);
+            }
         }
     }
 
     /** It turns slowly. */
-    private void drawModel(GuiGraphicsExtractor graphics, int x, int y) {
+    private void drawModel(GuiGraphicsExtractor graphics, int x, int y, int height) {
         model.tickCount = age;
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         if (minecraft.getEntityRenderDispatcher().getRenderer(model).createRenderState(model, partialTick)
@@ -121,14 +140,14 @@ final class BestiaryScreen extends BookViewScreen {
             state.shadowPieces.clear();
             state.outlineColor = 0;
             // Room for antlers, wings and tails, which stand out of the box in which it can be hit.
-            float size = Math.min(PICTURE_HEIGHT / (state.boundingBoxHeight / state.scale * 1.7F),
+            float size = Math.min(height / (state.boundingBoxHeight / state.scale * 1.7F),
                     (BOOK_WIDTH - 20) / (state.boundingBoxWidth / state.scale * 2.2F));
             state.scale = 1;
             state.bodyRot = 215 + (age + partialTick) * 1.5F;
             state.yRot = 0;
             state.xRot = 0;
-            graphics.entity(state, size, new Vector3f(0, (PICTURE_HEIGHT / 2F - 3) / size, 0), new Quaternionf().rotateZ((float) Math.PI), null,
-                    x, y, x + BOOK_WIDTH - 20, y + PICTURE_HEIGHT);
+            graphics.entity(state, size, new Vector3f(0, (height / 2F - 3) / size, 0), new Quaternionf().rotateZ((float) Math.PI), null,
+                    x, y, x + BOOK_WIDTH - 20, y + height);
         }
     }
 }

@@ -1,0 +1,96 @@
+{
+  "parent": "spellbeasts:beast",
+  "criteria": {
+    "stormheron": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:stormheron",
+                "rare": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stormheron_rare": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:stormheron",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nine_blades": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:nine_blades",
+                "rare": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "nine_blades_rare": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:nine_blades",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stormheron",
+      "stormheron_rare",
+      "nine_blades",
+      "nine_blades_rare"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancements.spellbeasts.spell_boss.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.spell_boss.description"
+    },
+    "icon": {
+      "id": "spellbeasts:trophy",
+      "components": {
+        "spellbeasts:trophy": {
+          "beast": "spellbeasts:stormheron",
+          "rare": false
+        }
+      }
+    },
+    "frame": "goal",
+    "hidden": true
+  }
+}

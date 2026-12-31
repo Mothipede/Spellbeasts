@@ -41,7 +41,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
             world.getServer().runOnServer(server -> Bestiary.note(player(server.getPlayerList().getPlayers()), Set.of(
                     Bestiary.met(RazorbackModule.TYPE), Bestiary.livesIn(RazorbackModule.TYPE, BeastGroup.PLAINS), Bestiary.gives(RazorbackModule.TYPE, Enchantments.SHARPNESS),
                     Bestiary.met(GravemareModule.TYPE), Bestiary.gives(GravemareModule.TYPE, Enchantments.SMITE), Bestiary.livesIn(GravemareModule.TYPE, BeastGroup.NETHER),
-                    Bestiary.met(StormheronModule.TYPE), Bestiary.livesIn(StormheronModule.TYPE, BeastGroup.WATER), Bestiary.gives(StormheronModule.TYPE, Enchantments.LURE),
+                    Bestiary.met(StormheronModule.TYPE), Bestiary.livesIn(StormheronModule.TYPE, BeastGroup.WATER), Bestiary.gives(StormheronModule.TYPE, Enchantments.FORTUNE),
                     Bestiary.met(OwlModule.TYPE), Bestiary.mapItem(BeastGroup.PLAINS), Bestiary.mapItem(BeastGroup.WATER))));
             context.waitTicks(10);
             int pages = context.computeOnClient(client -> {

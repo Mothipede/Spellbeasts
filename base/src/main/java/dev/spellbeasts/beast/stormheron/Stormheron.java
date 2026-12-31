@@ -1,8 +1,8 @@
 package dev.spellbeasts.beast.stormheron;
 
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.GroundMark;
+import dev.spellbeasts.beast.SpellBoss;
 import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.util.Later;
@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -28,22 +29,21 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Keeps its distance and calls lightning on its prey. A lightning rod sends the bolt back into it. A rare one also fences its
- * prey in with bolts, lets them march across the land, and comes down from above with its beak first.
+ * The spell boss of the water, the wetlands and the mountains. It keeps its distance and calls lightning on its prey, fences it in
+ * with bolts, lets them march across the land, and comes down from above with its beak first. A lightning rod sends the bolt back
+ * into it.
  */
-public final class Stormheron extends BeastEntity {
-    static final Attack CALL = new Attack("call", 30, 1, 20, 24, 17);
-    static final Attack THREE_STEPS = new Attack("call_triple", 24, 25, 24, 24, 12);
-    static final Attack SPEAR = new Attack("spear", 14, 4, 20, 4, 13);
-    /** Rare: bolts all round its prey, and then one in their middle. */
-    static final Attack CAGE = new Attack("call_cage", 30, 21, 20, 24, 14);
-    /** Rare: a row of bolts that walks from the bird through its prey and on. */
-    static final Attack MARCH = new Attack("call_march", 30, 29, 16, 24, 14);
-    /** Rare: up into the air and down where its prey will be. */
-    static final Attack DIVE = new Attack("dive", 22, 14, 26, 16, 16);
+public final class Stormheron extends SpellBoss {
+    static final Attack CALL = new Attack("call", 30, 1, 20, 24, 19);
+    static final Attack THREE_STEPS = new Attack("call_triple", 24, 25, 24, 24, 14);
+    static final Attack SPEAR = new Attack("spear", 14, 4, 20, 4, 15);
+    /** Bolts all round its prey, and then one in their middle. */
+    static final Attack CAGE = new Attack("call_cage", 30, 21, 20, 24, 16);
+    /** A row of bolts that walks from the bird through its prey and on. */
+    static final Attack MARCH = new Attack("call_march", 30, 29, 16, 24, 16);
+    /** Up into the air and down where its prey will be. */
+    static final Attack DIVE = new Attack("dive", 22, 14, 26, 16, 18);
 
-    /** Every second call is the three steps, from this level on. They are for someone who just keeps running. */
-    private static final int THREE_STEPS_FROM_LEVEL = 3;
     /** The rings of the three steps appear with the three jerks of the crest, and strike with the three stabs of the beak. */
     private static final int FIRST_STEP = 4;
     private static final int BETWEEN_STEPS = 8;
@@ -66,7 +66,7 @@ public final class Stormheron extends BeastEntity {
     /** Blocks a tick, straight up at first and straight down in the end. */
     private static final double DIVE_LEAP = 0.75;
 
-    /** When the quills of a rare one catch the charge for its call, as in the animation. */
+    /** When its quills catch the charge for its call, as in the animation. */
     private static final int CHARGED_AT = 4;
     /** From how high it comes. */
     private static final double CHARGE_FALLS = 9;
@@ -83,6 +83,9 @@ public final class Stormheron extends BeastEntity {
 
     private static final double NEAREST = 10;
     private static final double FURTHEST = 14;
+
+    /** How far the floor of a room may rise or fall from one place to the next. */
+    private static final int STEP_UP = 3;
 
     private static final int ROD_RANGE = 6;
     /** How close to the rod the bird must be for the charge to jump back. */
@@ -116,7 +119,7 @@ public final class Stormheron extends BeastEntity {
     }
 
     /**
-     * From afar it calls lightning, and a rare one dives. Whoever comes close gets its beak, and if they stay there, the
+     * From afar it calls lightning or dives. Whoever comes close gets its beak, and if they stay there, the
      * thunder comes down on its own feet and throws them away from it.
      */
     @Override
@@ -133,10 +136,10 @@ public final class Stormheron extends BeastEntity {
                 .add(isNear, SPEAR, 3)
                 // Once it has used its beak, whoever is still there gets the thunder.
                 .add(canCall && (!isNear || canCallOn(this)), CALL, !isNear ? 3 : isCrowded() || lastAttack() == SPEAR ? 6 : 1)
-                .add(isOnLand && (isRare() || beastLevel() >= THREE_STEPS_FROM_LEVEL), THREE_STEPS, 3)
-                .add(isOnLand && isRare(), CAGE, 4)
-                .add(canCall && !isNear && calls > 0 && isRare(), MARCH, isKeptAway() ? 6 : 4)
-                .add(isRare() && calls > 0 && lastAttack() != DIVE && distance > DIVE_NEAREST && distance < DIVE.reach() && hasLineOfSight(target), DIVE, 5)
+                .add(isOnLand, THREE_STEPS, 3)
+                .add(isOnLand, CAGE, 4)
+                .add(canCall && !isNear && calls > 0, MARCH, isKeptAway() ? 6 : 4)
+                .add(calls > 0 && lastAttack() != DIVE && distance > DIVE_NEAREST && distance < DIVE.reach() && hasLineOfSight(target), DIVE, 5)
                 .pick();
         isSlam = isNear && next == CALL;
         return next;
@@ -198,9 +201,9 @@ public final class Stormheron extends BeastEntity {
         return getEyePosition().add(0, 0.45 * getScale(), 0);
     }
 
-    /** What one sees of its call: sparks climb its quills, more and more of them, and on a rare one a charge comes down into them first. */
+    /** What one sees of its call: sparks climb its quills, more and more of them, after a charge has come down into them. */
     private void gatherCharge(ServerLevel level, Attack attack, int tick) {
-        if (isRare() && tick == CHARGED_AT) {
+        if (tick == CHARGED_AT && !isHelper()) {
             Vec3 quills = position().add(0, getBbHeight() * 0.8, 0).subtract(aim().scale(0.3));
             if (attack == CAGE || attack == MARCH) {
                 Lightning.strike(level, quills);
@@ -349,9 +352,27 @@ public final class Stormheron extends BeastEntity {
         }
     }
 
-    /** What lightning from above would hit in this column: ground, roof or water. Leaves let it through. */
-    private static Vec3 onGround(ServerLevel level, Vec3 at) {
-        return new Vec3(at.x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)), at.z);
+    /**
+     * What its lightning would hit in this column: ground, roof or water. Leaves let it through. Under a roof, such as that of a
+     * lair, it doesn't need the sky, and its bolts come down on the floor of the room.
+     */
+    private Vec3 onGround(ServerLevel level, Vec3 at) {
+        if (!isUnderARoof()) {
+            return new Vec3(at.x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)), at.z);
+        }
+        BlockPos.MutableBlockPos pos = BlockPos.containing(at.x, Math.max(at.y, getY()) + STEP_UP, at.z).mutable();
+        for (int down = 0; down < 2 * STEP_UP + 2; down++) {
+            BlockState below = level.getBlockState(pos.move(Direction.DOWN));
+            if (!below.getCollisionShape(level, pos).isEmpty() && !below.is(BlockTags.LEAVES) || !below.getFluidState().isEmpty()) {
+                return new Vec3(at.x, pos.getY() + 1, at.z);
+            }
+        }
+        return at;
+    }
+
+    /** One that helps a player can't do that: they could use it anywhere. */
+    private boolean isUnderARoof() {
+        return !isHelper() && level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ()) > getY() + getBbHeight();
     }
 
     /** A click when a ring stands still, and sparks to the rod if one is going to catch the bolt. */
@@ -378,7 +399,7 @@ public final class Stormheron extends BeastEntity {
             DamageSource source = isHelper() ? strikeSource() : Lightning.damage(ring, this);
             float radius = ring.radius();
             AABB box = AABB.ofSize(at, radius * 2, 6, radius * 2);
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, Stormheron::canCallOn)) {
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, this::canCallOn)) {
                 if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(radius)
                         && strike(victim, attack, source) && radius > RADIUS) {
                     toss(victim, victim.position().subtract(at), SLAM_THROW);
@@ -414,7 +435,7 @@ public final class Stormheron extends BeastEntity {
             if (level.getBlockState(pos).is(BlockTags.LIGHTNING_RODS)
                     && Vec3.atCenterOf(pos).distanceTo(at) <= ROD_RANGE
                     && restingRods.getOrDefault(pos, 0L) <= level.getGameTime()
-                    && level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY() + 1) {
+                    && (isUnderARoof() || level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY() + 1)) {
                 return pos.immutable();
             }
         }
@@ -422,13 +443,13 @@ public final class Stormheron extends BeastEntity {
     }
 
     /**
-     * Whether a bolt from the sky would reach it. Leaves and up to three blocks of water don't help. High on a ladder or over
+     * Whether a bolt would reach it. Leaves and up to three blocks of water don't help. High on a ladder or over
      * the edge of a pillar the bolt would land far below, so there it is out of reach like for any other beast.
      */
-    private static boolean canCallOn(LivingEntity target) {
-        BlockPos sky = target.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.blockPosition());
-        double above = sky.getY() - target.getY();
-        return above >= -2 && (above <= 1 || above <= 3 && !target.level().getFluidState(sky.below()).isEmpty());
+    private boolean canCallOn(LivingEntity target) {
+        BlockPos ground = BlockPos.containing(onGround((ServerLevel) level(), target.position()));
+        double above = ground.getY() - target.getY();
+        return above >= -2 && (above <= 1 || above <= 3 && !level().getFluidState(ground.below()).isEmpty());
     }
 
     @Override

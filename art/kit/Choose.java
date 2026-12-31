@@ -43,7 +43,6 @@ public final class Choose {
         new Beast("Anvilback", SAND, "anvilback|B|rare|rare B", "stamp", "quake", ", hot", 1.15),
         new Beast("Scorpion", SAND, "usual|B|rare|rare B", "sting", "twin_sting", ", venom", 1.25),
         new Beast("Riptail", SEA, "riptail|riptail_b|riptail_rare|riptail_rare_b", "bite", "maelstrom", "_saw", 1.4),
-        new Beast("Stormheron", SEA, "stormheron|b|rare|rare_b", "call", "call_cage", "_calling", 1.35),
         new Beast("Squid", DEPTHS, "squid|squid_b|squid_rare|squid_rare_b", "dart", "dart", "_hood", 1.3),
         new Beast("Gravemare", SWAMP, "usual|b|rare|rare_b", "rear", "grave_fire", "_flare", 1.1),
         new Beast("Newt", SWAMP, "usual|b|rare|rare_b", "snap", "flail", "_mend", 1.25),
@@ -58,9 +57,6 @@ public final class Choose {
         new Beast("Bat", DEEP, "usual|b|rare|rare_b", "shriek", "echo", "", 1.3),
         new Beast("Emberwolf", NETHER, "packmate|packmate, second skin|rare|rare, second skin", "howl", "harry", "", 1.2),
         new Beast("LavaLizard", NETHER, "usual|usual, second skin|rare|rare, second skin", "furnace", "eruption", "", 1.35));
-
-    /** Those whose rare ones have a shape of their own, with the painter of that and how large the game draws it. */
-    private static final Map<String, Map.Entry<String, Double>> OTHER_SHAPE = Map.of("Stormheron", Map.entry("StormheronRare", 0.7));
 
     /** How far above the ground some of them hang, in pixels. */
     private static final Map<String, Double> HANG = Map.of("Squid", 9.0, "Hushmoth", 5.0);
@@ -77,10 +73,9 @@ public final class Choose {
         }
         for (Beast b : BEASTS) {
             if (!only.isEmpty() && !only.contains(b.painter)) continue;
-            Map.Entry<String, Double> other = OTHER_SHAPE.getOrDefault(b.painter, Map.entry(b.painter, 1.0));
-            Creature usual = creature(b.painter), rare = creature(other.getKey());
-            Model usualModel = model(usual), rareModel = model(rare);
-            double rareSize = b.size * other.getValue();
+            Creature usual = creature(b.painter), rare = usual;
+            Model usualModel = model(usual), rareModel = usualModel;
+            double rareSize = b.size;
             String[] looks = b.looks.split("\\|");
             BufferedImage sheet = new BufferedImage(WIDE * 4, HIGH * 2, BufferedImage.TYPE_INT_RGB);
             StringBuilder said = new StringBuilder(String.format("%-12s", b.painter));
@@ -169,7 +164,7 @@ public final class Choose {
 
     /** Some name the light of their first skin without the skin: "flare", not "usual_flare". */
     private static String alone(String name, String lit) {
-        return List.of("usual", "owl", "goldwing", "stormheron", "mockmonkey", "rock_beetle", "web_spider").contains(name) ? lit.replaceFirst("^[ _,]+", "") : "";
+        return List.of("usual", "owl", "goldwing", "mockmonkey", "rock_beetle", "web_spider").contains(name) ? lit.replaceFirst("^[ _,]+", "") : "";
     }
 
     private static Tex paint(Creature c, Model m, Creature.Look look) {

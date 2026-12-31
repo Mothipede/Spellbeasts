@@ -36,7 +36,7 @@ public final class SquidModule {
             .color(0x48617B)
             .attacks(Squid.LASH, Squid.JET, Squid.DART, Squid.WHIRL, Squid.INK_RAIN, Squid.GRASP, Squid.CRUSH, Squid.BITE)
             .rareAttacks(Squid.INK_RAIN, Squid.GRASP, Squid.CRUSH).rareScale(1.3F)
-            .gives(BeastGroup.WATER, Enchantments.RIPTIDE, Enchantments.LOYALTY, Enchantments.RESPIRATION)
+            .gives(BeastGroup.WATER, Enchantments.RIPTIDE, Enchantments.LOYALTY, Enchantments.RESPIRATION, Enchantments.CHANNELING)
             .register();
 
     /** The end of its tentacle. Part of the squid, so it is never saved. */

@@ -12,13 +12,22 @@ import kit.Tex;
  * all over its wings. Sparks jump along its quills, and while it gathers lightning the quills and the burns light up.
  */
 public class LongThunder implements Creature {
-    /** The colours of one skin: feathers, flight feathers and quills, throat and belly, beak and legs. */
-    record Colours(Ramp storm, Ramp dark, Ramp pale, Ramp beak, Ramp leg) { }
+    private static final Ramp SPARK = Ramp.of("#1F4E6E", "#2F7BA8", "#6FC7F2", "#B4E6FF", "#F2FCFF");
+
+    /**
+     * The colours of one skin: feathers, flight feathers and quills, throat and belly, beak and legs, and its lightning.
+     *
+     * @param burns whether the burns on its wings always glow
+     */
+    record Colours(Ramp storm, Ramp dark, Ramp pale, Ramp beak, Ramp leg, Ramp spark, boolean burns) {
+        Colours(Ramp storm, Ramp dark, Ramp pale, Ramp beak, Ramp leg) {
+            this(storm, dark, pale, beak, leg, SPARK, false);
+        }
+    }
 
     static final Colours STORM = new Colours(Ramp.of("#1F2837", "#2E3A4F", "#3A495F", "#465872", "#587089", "#6B82A0", "#8499B3"),
         Ramp.of("#10141D", "#19202D", "#232C3D", "#2E3A4F"), Ramp.of("#71808F", "#94A5B3", "#B0C1CD", "#C9D8E2", "#E6EFF4"),
         Ramp.of("#6E5020", "#A67B28", "#D9A62E", "#EFCB69"), Ramp.of("#2F2E2A", "#45433A", "#5E5B4C", "#7B7761"));
-    private static final Ramp SPARK = Ramp.of("#1F4E6E", "#2F7BA8", "#6FC7F2", "#B4E6FF", "#F2FCFF");
 
     /** Set at the start of each painting. */
     private Colours c;
@@ -83,7 +92,7 @@ public class LongThunder implements Creature {
             double length = 14.5 - Math.max(0, p.fx - 13) * 1.5;
             return across < -7 || p.fx > 18 ? 0 : p.back < 3 && p.fx < 10 ? c.storm.at(0.5 + 0.2 * Pattern.scales(p.fx, p.back, 4, 3)) : feather(across + 8, p.back, length);
         });
-        t.fill("coverts_l:top,primaries_l:top", p -> t.base[p.v * t.w + p.u] != 0 && burn(p) ? c.pale.at(p.back < 7 ? 0.2 : 0.05) : Tex.KEEP);
+        t.fill("coverts_l:top,primaries_l:top", p -> t.base[p.v * t.w + p.u] != 0 && burn(p) ? c.burns ? c.spark.at(0.3) : c.pale.at(p.back < 7 ? 0.2 : 0.05) : Tex.KEEP);
     }
 
     /** Whether a pixel of a wing lies on a burn: a crooked line out from the shoulder with branches to the hem. */
@@ -107,7 +116,7 @@ public class LongThunder implements Creature {
         t.fill("skull", p -> c.pale.at(p.tone() + (p.up > 0.5 ? 0.2 : 0.12)));
         t.fill("cap", p -> c.dark.at(p.tone() - 0.05));
         t.fringe("beard:left", c.pale, true, 0.6);
-        t.pens("k", "#10141D", "w", "#C9D8E2", "g", "#94A5B3", "e", asleep ? "#465872" : "#6FC7F2/#B4E6FF", "o", asleep ? "#465872" : "#2F7BA8/#2F7BA8");
+        t.pens("k", "#10141D", "w", "#C9D8E2", "g", "#94A5B3", "e", asleep ? "#465872" : c.burns ? "#FFC02E/#FFE48A" : "#6FC7F2/#B4E6FF", "o", asleep ? "#465872" : c.burns ? "#C27A08/#C27A08" : "#2F7BA8/#2F7BA8");
         t.flanks("skull", 0, 0, "kkkkkkkk", "keokkkkk", "wkkkkkk.", "wwggk...");
         t.stamp("skull", Face.FRONT, 0, 0, "kkkkkk", "e....e", "kw..wk");
         t.fill("beak,beak_base", p -> p.z < -27 ? c.dark.at(0.5) : c.beak.at(p.tone() + 0.3 - (p.side() && p.fy == p.fh - 1 ? 0.2 : 0) + 0.12 * Pattern.patches(p.x, p.y, p.z, 2.5, 41)));
@@ -116,20 +125,23 @@ public class LongThunder implements Creature {
 
     /** The comb. At rest the tips glow and a spark climbs one quill after another; charged, every quill is lit and crackles. Asleep, only the last bit of each tip is lit, and dimly. */
     private void sparks(Tex t, boolean charged, boolean asleep, int frame) {
-        t.fill("quill_*", p -> p.back > p.box.d - 3 ? SPARK.at(p.back > p.box.d - 2 ? 0.6 : 0.3) : c.dark.at(p.back % 4 == 3 ? 0.2 : 0.55));
+        t.fill("quill_*", p -> p.back > p.box.d - 3 ? c.spark.at(p.back > p.box.d - 2 ? 0.6 : 0.3) : c.dark.at(p.back % 4 == 3 ? 0.2 : 0.55));
         if (asleep) {
-            t.light("quill_*", p -> p.back > p.box.d - 2 ? Ramp.hex("#1F4C69") : 0);
+            t.light("quill_*", p -> p.back > p.box.d - 2 ? c.burns ? c.spark.at(0) : Ramp.hex("#1F4C69") : 0);
             return;
         }
         t.light("quill_*", p -> {
             int number = p.box.name.charAt(6) - '0', length = p.box.d;
             boolean hot = Pattern.hash(p.back / 2, number, 50 + frame) > 0.72;
-            if (charged) return SPARK.at(hot ? 1 : 0.4 + 0.25 * p.back / length);
-            if (p.back > length - 3) return SPARK.at(0.5);
-            return number % 4 == frame && p.back / 3 == 1 + number % 3 ? SPARK.at(0.75) : 0;
+            if (charged) return c.spark.at(hot ? 1 : 0.4 + 0.25 * p.back / length);
+            if (p.back > length - 3) return c.spark.at(0.5);
+            return number % 4 == frame && p.back / 3 == 1 + number % 3 ? c.spark.at(0.75) : 0;
         });
-        if (!charged) return;
-        t.light("coverts_l:top,primaries_l:top", p -> t.base[p.v * t.w + p.u] != 0 && burn(p) ? SPARK.at(0.2 + 0.6 * Pattern.hash(p.fx / 3, p.back / 3, 60 + frame)) : 0);
-        t.light("neck_*:front", p -> p.v % 5 < 3 && (p.fx == 1 || p.fx == p.fw - 2) ? SPARK.at(0.45) : 0);
+        if (!charged) {
+            if (c.burns) t.light("coverts_l:top,primaries_l:top", p -> t.base[p.v * t.w + p.u] != 0 && burn(p) ? c.spark.at(0.05 + 0.35 * Pattern.hash(p.fx / 3, p.back / 3, 60 + frame)) : 0);
+            return;
+        }
+        t.light("coverts_l:top,primaries_l:top", p -> t.base[p.v * t.w + p.u] != 0 && burn(p) ? c.spark.at(0.2 + 0.6 * Pattern.hash(p.fx / 3, p.back / 3, 60 + frame)) : 0);
+        t.light("neck_*:front", p -> p.v % 5 < 3 && (p.fx == 1 || p.fx == p.fw - 2) ? c.spark.at(0.45) : 0);
     }
 }

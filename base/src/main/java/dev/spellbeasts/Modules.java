@@ -14,6 +14,7 @@ import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.newt.NewtModule;
+import dev.spellbeasts.beast.nineblades.NineBladesModule;
 import dev.spellbeasts.beast.owl.OwlModule;
 import dev.spellbeasts.beast.penguin.PenguinModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
@@ -29,6 +30,7 @@ import dev.spellbeasts.beast.switchtail.SwitchtailModule;
 import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.boss.FloorMarks;
 import dev.spellbeasts.curse.DeathCurse;
 import dev.spellbeasts.lair.Lairs;
 import dev.spellbeasts.lightning.LightningModule;
@@ -78,6 +80,8 @@ final class Modules {
             DartfrogModule::register,
             SquidModule::register,
             Trophies::register,
+            FloorMarks::register,
+            NineBladesModule::register,
             Bestiary::register,
     };
 

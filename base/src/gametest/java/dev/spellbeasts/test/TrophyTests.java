@@ -57,7 +57,7 @@ public final class TrophyTests {
     /** What a touch plays is found by its name. */
     @GameTest
     public void everyBeastOnAPlinthHasAVoice(GameTestHelper helper) {
-        BeastTypes.all().stream().filter(type -> type.group() != null).forEach(type ->
+        BeastTypes.all().stream().filter(type -> type.hasLairs()).forEach(type ->
                 helper.assertTrue(new Trophy(type.id(), false).voice().isPresent(), type.id() + " has none"));
         helper.succeed();
     }

@@ -29,7 +29,7 @@ public final class RiptailModule {
             .color(0x2F9E9A)
             .attacks(Riptail.SKIP, Riptail.SPIN, Riptail.SLAP, Riptail.BITE, Riptail.FRENZY, Riptail.MAELSTROM)
             .rareAttacks(Riptail.FRENZY, Riptail.MAELSTROM).rareScale(1.4F)
-            .gives(BeastGroup.WATER, Enchantments.IMPALING, Enchantments.AQUA_AFFINITY, Enchantments.DEPTH_STRIDER)
+            .gives(BeastGroup.WATER, Enchantments.IMPALING, Enchantments.AQUA_AFFINITY, Enchantments.DEPTH_STRIDER, Enchantments.LUCK_OF_THE_SEA)
             .register();
 
     /** Its stone. Part of the otter and no item, so it is never saved. */

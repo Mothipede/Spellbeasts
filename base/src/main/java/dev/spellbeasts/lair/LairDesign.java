@@ -53,6 +53,11 @@ public abstract class LairDesign {
         return group.beasts();
     }
 
+    /** Whether a spell boss may move in. Not where only one kind of beast can fight. */
+    protected boolean hasRoomForABoss() {
+        return true;
+    }
+
     /** Whether it is built wherever it fits, before the others of its group: for one that needs a special spot, or it would be too rare. */
     protected boolean isPickedFirst() {
         return false;

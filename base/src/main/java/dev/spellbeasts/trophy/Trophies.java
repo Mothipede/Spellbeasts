@@ -3,6 +3,7 @@ package dev.spellbeasts.trophy;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
@@ -55,7 +56,7 @@ public final class Trophies {
     public static void register() {
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
             for (boolean isRare : new boolean[] {false, true}) {
-                BeastTypes.all().stream().filter(type -> type.group() != null).forEach(type -> output.accept(of(new Trophy(type.id(), isRare))));
+                BeastTypes.all().stream().filter(BeastType::hasLairs).forEach(type -> output.accept(of(new Trophy(type.id(), isRare))));
             }
         });
     }

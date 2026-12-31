@@ -5,6 +5,7 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
+import dev.spellbeasts.beast.nineblades.NineBladesModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.rune.Rewards;
@@ -81,6 +82,7 @@ public final class BestiaryTests {
     @GameTest
     public void theNetherIsAHomeToo(GameTestHelper helper) {
         helper.assertValueEqual(Bestiary.landsOf(GravemareModule.TYPE), List.of(BeastGroup.SWAMP, BeastGroup.NETHER), "lands of the Gravemare");
+        helper.assertValueEqual(Bestiary.landsOf(NineBladesModule.TYPE), List.of(BeastGroup.PLAINS, BeastGroup.SNOW), "lands of a spell boss");
         helper.succeed();
     }
 }

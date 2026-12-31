@@ -30,7 +30,7 @@ public final class TrophyPictures implements FabricClientGameTest {
             server.runCommand("gamerule minecraft:advance_time false");
             server.runCommand("time set noon");
             server.runCommand("gamemode creative @a");
-            List<BeastType<?>> types = BeastTypes.all().stream().filter(type -> type.group() != null).toList();
+            List<BeastType<?>> types = BeastTypes.all().stream().filter(type -> type.hasLairs()).toList();
             server.runOnServer(running -> {
                 ServerLevel level = running.overworld();
                 for (int i = 0; i < 2 * types.size(); i++) {

@@ -19,9 +19,9 @@ public final class OldBlade implements Creature {
             boolean edge = p.fx == 0 || p.fx == p.fw - 1;
             // Eaten away by rust near the guard, brighter towards the point.
             double rust = Pattern.hash(p.fx / 2, p.fy / 2, 12) + 0.045 * (p.y - 6);
-            return rust > 0.62 ? NineSwords.RUST.at(0.35 + 0.4 * Pattern.hash(p.u, p.v, 13)) : STEEL.at(edge ? 0.95 : 0.5);
+            return rust > 0.62 ? NineBlades.RUST.at(0.35 + 0.4 * Pattern.hash(p.u, p.v, 13)) : STEEL.at(edge ? 0.95 : 0.5);
         });
-        t.fill("guard,pommel", p -> NineSwords.RUST.at(p.tone() + 0.15 + 0.4 * (Pattern.hash(p.u, p.v, 31) - 0.5)));
+        t.fill("guard,pommel", p -> NineBlades.RUST.at(p.tone() + 0.15 + 0.4 * (Pattern.hash(p.u, p.v, 31) - 0.5)));
         t.fill("grip", p -> Ramp.hex(p.fy % 2 == 0 ? "#4A2F1F" : "#6B4730"));
     }
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import org.jspecify.annotations.Nullable;
 
 /** The kinds of land that beasts have their lairs in. Each has its own map, trail colour and lair. */
 public enum BeastGroup implements StringRepresentable {
@@ -72,12 +73,18 @@ public enum BeastGroup implements StringRepresentable {
 
     /** The beasts that can live in its lairs. */
     public List<BeastType<?>> beasts() {
-        return BeastTypes.all().stream().filter(type -> type.group() == this || isVisitor(type)).<BeastType<?>>map(type -> type).toList();
+        return BeastTypes.all().stream().filter(type -> type.group() == this || type.alsoIn() == this || isVisitor(type)).<BeastType<?>>map(type -> type).toList();
     }
 
     /** Those that can live in one of its lairs in this biome: some of the Nether only like the soul sand. */
     public List<BeastType<?>> beastsIn(Holder<Biome> biome) {
         return beasts().stream().filter(type -> !isVisitor(type) || biome.is(Biomes.SOUL_SAND_VALLEY)).toList();
+    }
+
+    /** The spell boss that a lair in this biome holds now and then, or null. The meadows count as grassland for it. */
+    public @Nullable BeastType<?> bossIn(Holder<Biome> biome) {
+        BeastGroup land = this == MOUNTAIN && biome.is(Biomes.MEADOW) ? PLAINS : this;
+        return BeastTypes.all().stream().filter(type -> type.bossOf().contains(land)).findFirst().orElse(null);
     }
 
     /** The beasts that have their lairs in this biome, above the ground and out of the water. */

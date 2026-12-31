@@ -1,5 +1,8 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.lair.LairPictures;
+import org.jspecify.annotations.Nullable;
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
@@ -33,7 +36,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Films a fight against each creature: somebody in diamond sticks to it and hits it, then keeps away, then comes back. The name
- * over it is what it is doing. Only with {@code -Pbeast=clip_newt}, and it takes single pictures, ten for each second.
+ * over it is what it is doing. Only with {@code -Pbeast=clip_newt}, or {@code clip_newt@swamp} for a fight in the lair of that land,
+ * and it takes single pictures, ten for each second.
  */
 public final class FightClips implements FabricClientGameTest {
     private static final String CLIP = "clip_";
@@ -50,6 +54,10 @@ public final class FightClips implements FabricClientGameTest {
     private static final double SWIMS_AT = 3;
     private static final double ARM = 3;
 
+    /** Where they fight. */
+    private Vec3 middle = MIDDLE;
+    /** Where the camera stands in a lair, or null if it follows them. */
+    private @Nullable Vec3 corner;
     private ServerPlayer player;
     private Legs legs;
     private Fighter foe;
@@ -65,6 +73,11 @@ public final class FightClips implements FabricClientGameTest {
             return;
         }
         context.runOnClient(client -> client.options.chatVisibility().set(ChatVisiblity.HIDDEN));
+        List<String> inLairs = only.stream().filter(name -> name.contains("@")).toList();
+        if (!inLairs.isEmpty()) {
+            filmInLairs(context, inLairs);
+            return;
+        }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
             for (String rule : List.of("spawn_mobs false", "advance_time false", "advance_weather false", "mob_griefing false")) {
@@ -92,6 +105,32 @@ public final class FightClips implements FabricClientGameTest {
         }
     }
 
+    /** In a normal world, each in the first lair of its land that is found. */
+    private void filmInLairs(ClientGameTestContext context, List<String> names) {
+        try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> settings.setSeed("lairs")).create()) {
+            for (String rule : List.of("spawn_mobs false", "advance_time false", "advance_weather false")) {
+                world.getServer().runCommand("gamerule minecraft:" + rule);
+            }
+            world.getServer().runCommand("gamemode spectator @a");
+            world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+            world.getServer().runCommand("time set 6000");
+            context.runOnClient(client -> {
+                client.options.renderDistance().set(6);
+                client.options.broadcastOptions();
+            });
+            for (String name : names) {
+                String[] parts = name.split("@");
+                Vec3[] room = world.getServer().computeOnServer(server -> LairPictures.room(server, BeastGroup.valueOf(parts[1].toUpperCase(Locale.ROOT))));
+                middle = room[0];
+                corner = room[1];
+                world.getServer().runCommand(String.format(Locale.ROOT, "tp @p[gamemode=spectator] %.3f %.3f %.3f", corner.x, corner.y, corner.z));
+                context.waitTicks(20);
+                world.getConnection().waitForChunksRender(true, 20 * 60);
+                film(context, world, BuiltInRegistries.ENTITY_TYPE.getValue(Spellbeasts.id(parts[0])), parts[0] + "_" + parts[1], false);
+            }
+        }
+    }
+
     private void film(ClientGameTestContext context, TestSingleplayerContext world, EntityType<?> type, String name, boolean isRare) {
         world.getServer().runOnServer(server -> begin(server.overworld(), type, isRare));
         for (int tick = 0; tick < TICKS; tick++) {
@@ -99,7 +138,7 @@ public final class FightClips implements FabricClientGameTest {
             world.getServer().runOnServer(server -> fight(now));
             // Along with them, and further off the further they are from each other.
             world.getServer().runCommand(String.format(Locale.ROOT, "tp @p[gamemode=spectator] %.3f %.3f %.3f facing %.3f %.3f %.3f",
-                    seen.x, seen.y + 1 + 0.45 * width, seen.z + 1 + width, seen.x, seen.y, seen.z));
+                    camera().x, camera().y, camera().z, seen.x, seen.y, seen.z));
             context.waitTick();
             if (tick % 2 == 0) {
                 context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, CLIP + "%s_%03d", name, tick / 2)).withSize(480, 270).disableCounterPrefix());
@@ -111,8 +150,12 @@ public final class FightClips implements FabricClientGameTest {
         world.getServer().runCommand("kill @e[type=!player]");
     }
 
+    private Vec3 camera() {
+        return corner != null ? corner : seen.add(0, 1 + 0.45 * width, 1 + width);
+    }
+
     private void begin(ServerLevel level, EntityType<?> type, boolean isRare) {
-        player = Fixtures.player(level, MIDDLE.add(4, 0, 0), new GameProfile(UUID.randomUUID(), "hunter"));
+        player = Fixtures.player(level, middle.add(4, 0, 0), new GameProfile(UUID.randomUUID(), "hunter"));
         legs = new Legs(player);
         equip(EquipmentSlot.HEAD, Items.DIAMOND_HELMET);
         equip(EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE);
@@ -120,7 +163,7 @@ public final class FightClips implements FabricClientGameTest {
         equip(EquipmentSlot.FEET, Items.DIAMOND_BOOTS);
         equip(EquipmentSlot.MAINHAND, Items.DIAMOND_SWORD);
         foe = (Fighter) type.create(level, EntitySpawnReason.COMMAND);
-        foe.snapTo(MIDDLE.x - 4, MIDDLE.y, MIDDLE.z, -90, 0);
+        foe.snapTo(middle.x - 4, middle.y, middle.z, -90, 0);
         foe.setBeastLevel(3);
         foe.finalizeSpawn(level, level.getCurrentDifficultyAt(foe.blockPosition()), EntitySpawnReason.COMMAND, null);
         foe.setPersistenceRequired();
@@ -128,6 +171,9 @@ public final class FightClips implements FabricClientGameTest {
             beast.setRare(true);
         }
         foe.setCustomNameVisible(true);
+        if (corner != null) {
+            LairPictures.settle(level, (BeastEntity) foe);
+        }
         level.addFreshEntity(foe);
         foe.setTarget(player);
     }
@@ -151,11 +197,11 @@ public final class FightClips implements FabricClientGameTest {
         Vec3 out = player.position().subtract(foe.position()).multiply(1, 0, 1);
         Vec3 way = out.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : out.normalize();
         Vec3 goal = foe.position().add(isAway ? way.yRot(0.4F).scale(FAR) : way.scale(foe.getBbWidth() / 2 + 1.5));
-        Vec3 fromMiddle = goal.subtract(MIDDLE).multiply(1, 0, 1);
+        Vec3 fromMiddle = goal.subtract(middle).multiply(1, 0, 1);
         legs.drift();
-        goal = fromMiddle.length() > FAR ? MIDDLE.add(fromMiddle.normalize().scale(FAR)) : goal;
+        goal = fromMiddle.length() > FAR ? middle.add(fromMiddle.normalize().scale(FAR)) : goal;
         if (player.isInWater()) {
-            Vec3 stroke = goal.with(Direction.Axis.Y, MIDDLE.y + SWIMS_AT).subtract(player.position());
+            Vec3 stroke = goal.with(Direction.Axis.Y, middle.y + SWIMS_AT).subtract(player.position());
             player.setSprinting(isAway);
             player.move(MoverType.SELF, stroke.length() < SWIM ? stroke : stroke.normalize().scale(SWIM));
             player.setAirSupply(player.getMaxAirSupply());
@@ -163,6 +209,10 @@ public final class FightClips implements FabricClientGameTest {
             legs.walkTo(goal, 0, false);
         }
         player.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
+        if (tick % 12 == 0 && player.distanceTo(foe) < ARM) {
+            // Somebody who knows its trick.
+            player.interactOn(foe, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        }
         if (foe.getBoundingBox().distanceToSqr(player.getEyePosition()) < ARM * ARM && player.getAttackStrengthScale(0) >= 1) {
             player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             player.attack(foe);
