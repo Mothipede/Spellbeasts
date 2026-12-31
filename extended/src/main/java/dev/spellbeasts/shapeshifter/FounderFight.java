@@ -2,6 +2,7 @@ package dev.spellbeasts.shapeshifter;
 
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.colosseum.Islands;
+import dev.spellbeasts.gate.ColosseumWay;
 import java.util.List;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -47,26 +48,31 @@ final class FounderFight {
         founder.snapTo(ColosseumModule.MIDDLE, 0, 0);
         founder.setYBodyRot(0);
         founder.setYHeadRot(0);
-        level.addFreshEntity(founder);
+        // The way back is in the middle too, so it has to be shut before he sits there.
         prepare(level);
+        level.addFreshEntity(founder);
     }
 
-    /** All islands are whole again. */
+    /** All islands are whole again, and the way back is shut. */
     static void prepare(ServerLevel level) {
         if (isColosseum(level)) {
             Islands.restore(level);
+            ColosseumWay.closeWayBack(level);
         }
     }
 
     /** @param left the health of the shape that this island belongs to, 1 to 0. At 0 it blows up. */
     static void setIsland(ServerLevel level, Lands lands, float left) {
         if (isColosseum(level)) {
-            lands.island().ifPresent(island -> Islands.setHealth(level, island, left));
+            Islands.setHealth(level, lands.island(), left);
         }
     }
 
-    /** The way out opens. */
+    /** The way back opens, in the middle of the arena. */
     static void won(ServerLevel level) {
+        if (isColosseum(level)) {
+            ColosseumWay.openWayBack(level);
+        }
     }
 
     private static boolean isColosseum(ServerLevel level) {

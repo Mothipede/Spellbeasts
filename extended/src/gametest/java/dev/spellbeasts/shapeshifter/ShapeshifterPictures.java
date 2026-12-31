@@ -10,12 +10,13 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.phys.Vec3;
 
-/** Goes through both fights: "-Pbeast=shapeshifter" in an open arena, and "-Pbeast=founder" in the colosseum. */
+/** Goes through both fights: "-Pbeast=shapeshifter_fight" in an open arena, and "-Pbeast=founder_fight" in the colosseum. */
 public final class ShapeshifterPictures implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -24,8 +25,8 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         asked = System.getProperty("spellbeasts.beast", "");
-        boolean isFounder = asked.equals("founder");
-        if (!isFounder && !asked.equals("shapeshifter")) {
+        boolean isFounder = asked.equals("founder_fight");
+        if (!isFounder && !asked.equals("shapeshifter_fight")) {
             return;
         }
         this.context = context;
@@ -33,10 +34,12 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
             client.options.renderDistance().set(isFounder ? 12 : 8);
             client.options.chatVisibility().set(ChatVisiblity.HIDDEN);
         });
-        try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+        try (TestSingleplayerContext singleplayer = builder(isFounder).create()) {
             world = singleplayer;
             run("gamemode creative @a");
-            run("execute as @a at @s run spellbeasts " + (isFounder ? "colosseum" : "bookwild open_arena"));
+            run("execute as @a at @s run spellbeasts " + (isFounder ? "colosseum" : "bookwild arena"));
+            context.waitTicks(100);
+            shoot("arrives");
             until("It should be there", one -> true);
             look(isFounder ? 9 : 6);
             shoot("waits");
@@ -72,9 +75,14 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
         }
     }
 
+    /** The arenas are in a real world only. */
+    private TestWorldBuilder builder(boolean isFounder) {
+        TestWorldBuilder builder = context.worldBuilder();
+        return isFounder ? builder : builder.setUseConsistentSettings(false).adjustSettings(state -> state.setSeed("tryout"));
+    }
+
     private void beat(BeastEntity one) {
-        one.invulnerableTime = 0;
-        one.hurtServer((net.minecraft.server.level.ServerLevel) one.level(), one.damageSources().playerAttack(player(one)), 100000);
+        one.hurtServer((net.minecraft.server.level.ServerLevel) one.level(), one.damageSources().genericKill(), Float.MAX_VALUE);
     }
 
     private static ServerPlayer player(BeastEntity near) {

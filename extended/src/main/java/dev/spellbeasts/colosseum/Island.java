@@ -9,16 +9,28 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The islands around the colosseum. Each stands for a group of lands and for the shape of the boss that rules them, and lives as
- * long as that shape does. The order is saved with the world, so new ones come at the end.
+ * The islands around the colosseum. Each stands for a group of lands and for the spell boss that rules them, and lives as long as
+ * the final boss's shape of that spell boss does. The order is saved with the world, so new ones come at the end.
+ *
+ * <p>To give an island another boss, swap the names of the bosses here. Nothing else knows about the pairs.
  */
 public enum Island {
-    FOREST(90, 86, 17, 19, 0x9CF08A, ForestIsland::build),
-    NETHER(270, 86, 15, 19, 0xFF8A3C, NetherIsland::build);
+    /** Forests, jungles and grasslands. */
+    FOREST("mother_shell", 98, 86, 17, 19, 0x9CF08A, ForestIsland::build),
+    NETHER("cinder", 258, 86, 15, 19, 0xFF8A3C, NetherIsland::build),
+    /** Deserts and badlands. */
+    DRY("nine_blades", 140, 88, 21, 18, 0xFFC95C, DryIsland::build),
+    /** Oceans, rivers and wetlands. */
+    WATER("stormheron", 213, 88, 16, 18, 0x6FE3FF, WaterIsland::build),
+    /** Mountains and cold lands. */
+    MOUNTAINS("quiet_one", 294, 100, 21, 19, 0xE6F2FF, MountainIsland::build),
+    CAVES("thousandshard", 66, 98, 25, 18, 0xC88CFF, CaveIsland::build);
 
     /** Where its beams come from and its explosion starts, below the middle of its ground. */
     private static final int HEART = 4;
 
+    /** The id of the spell boss it belongs to. */
+    public final String boss;
     /** The middle of its ground, in the world. */
     private final BlockPos middle;
     public final int radius;
@@ -28,7 +40,8 @@ public enum Island {
     private SoftReference<Map<BlockPos, BlockState>> blocks = new SoftReference<>(null);
 
     /** @param degrees clockwise from the north, as seen from the middle of the arena @param height above the floor of the arena */
-    Island(int degrees, int distance, int height, int radius, int color, Consumer<IslandShape> builder) {
+    Island(String boss, int degrees, int distance, int height, int radius, int color, Consumer<IslandShape> builder) {
+        this.boss = boss;
         double angle = degrees * Mth.DEG_TO_RAD;
         middle = new BlockPos((int) Math.round(Math.sin(angle) * distance), ColosseumModule.FLOOR + height, (int) Math.round(-Math.cos(angle) * distance));
         this.radius = radius;

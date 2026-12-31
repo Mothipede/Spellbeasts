@@ -10,9 +10,7 @@ import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.squid.SquidModule;
 import dev.spellbeasts.colosseum.Island;
 import dev.spellbeasts.item.ModItems;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
@@ -22,33 +20,31 @@ import net.minecraft.world.item.Rarity;
 
 /**
  * The groups of lands in the Bookwild. Each has a shapeshifter, who turns into the beasts of its lands and leaves a piece of the
- * altar, and one spell boss, which the boss of the bosses turns into while an island of its own floats beside the colosseum.
+ * altar, and an {@link Island} beside the colosseum with the spell boss that the boss of the bosses turns into.
  *
- * <p>This is the only place that says what belongs together. To move a land or a spell boss, change its line here. In the
- * lairs of the normal world nothing changes with it.
+ * <p>This is the only place that says what belongs together. To move a land, change its line here. To swap two spell
+ * bosses, swap them in {@link Island}. In the lairs of the normal world nothing changes with it.
  */
 public enum Lands implements StringRepresentable {
-    GREEN("green", "FOREST", "mother_shell", FOREST, JUNGLE, PLAINS),
-    DRY("dry", "DRY", "nine_blades", DESERT, SNOW),
-    WATER("water", "WATER", "stormheron", BeastGroup.WATER, SWAMP),
-    CAVES("caves", "CAVES", "thousandshard", BeastGroup.CAVES, DEEP_CAVES),
-    HIGHLANDS("highlands", "MOUNTAINS", "quiet_one", MOUNTAIN),
-    NETHER("nether", "NETHER", "cinder", BeastGroup.NETHER);
+    GREEN("green", Island.FOREST, FOREST, JUNGLE, PLAINS),
+    DRY("dry", Island.DRY, DESERT, SNOW),
+    WATER("water", Island.WATER, BeastGroup.WATER, SWAMP),
+    CAVES("caves", Island.CAVES, BeastGroup.CAVES, DEEP_CAVES),
+    HIGHLANDS("highlands", Island.MOUNTAINS, MOUNTAIN),
+    NETHER("nether", Island.NETHER, BeastGroup.NETHER);
 
     public static final Codec<Lands> CODEC = StringRepresentable.fromEnum(Lands::values);
     /** All the pieces: {@code data/spellbeasts/tags/item/altar_pieces.json}. */
     public static final TagKey<Item> PIECES = TagKey.create(Registries.ITEM, Spellbeasts.id("altar_pieces"));
 
     private final String name;
-    private final String island;
-    private final String spellBoss;
+    private final Island island;
     private final List<BeastGroup> groups;
     private final Item piece;
 
-    Lands(String name, String island, String spellBoss, BeastGroup... groups) {
+    Lands(String name, Island island, BeastGroup... groups) {
         this.name = name;
         this.island = island;
-        this.spellBoss = spellBoss;
         this.groups = List.of(groups);
         this.piece = ModItems.register("altar_piece_" + name, Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
     }
@@ -60,12 +56,12 @@ public enum Lands implements StringRepresentable {
 
     /** The strongest beast of these lands. The boss of the bosses turns into it. */
     public BeastType<?> spellBoss() {
-        return BeastTypes.get(Spellbeasts.id(spellBoss));
+        return BeastTypes.get(Spellbeasts.id(island.boss));
     }
 
-    /** The one beside the colosseum that lives as long as the {@link #spellBoss}. Empty until it is built. */
-    public Optional<Island> island() {
-        return Arrays.stream(Island.values()).filter(one -> one.name().equals(island)).findAny();
+    /** The one beside the colosseum that lives as long as the {@link #spellBoss}. */
+    public Island island() {
+        return island;
     }
 
     /** What its shapeshifter turns into. The squid stays out of it, because the arenas are dry. */
