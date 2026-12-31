@@ -78,7 +78,7 @@ public final class NineBladesTests {
                 bull.setHealth(bull.getMaxHealth() * 0.7F);
             }
             // Before each attack it is beside it, or further off, or in front of it.
-            if (bull.currentAttack() == null && helper.getTick() % 3 == 0) {
+            if (bull.currentAttack() == null) {
                 int turn = !seen.contains(NineBlades.HORN_HIGH) ? 0 : seen.contains(NineBlades.WALLOW_LEFT) ? 90 : -90;
                 Vec3 side = Vec3.directionFromRotation(0, bull.yBodyRot + turn).scale(random.nextInt(3) > 0 ? 2.5 : 9);
                 player.snapTo(bull.position().add(side));
