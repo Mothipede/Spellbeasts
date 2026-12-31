@@ -17,6 +17,7 @@ public final class WildSites {
     static final StructurePieceType KEEP = piece("wild_keep", KeepRuin::new);
     static final StructurePieceType HAMLET = piece("wild_hamlet", HamletRuin::new);
     static final StructurePieceType ARENA = piece("wild_arena", WildArenaPiece::new);
+    static final StructurePieceType CAVE_ARENA = piece("cave_arena", CaveArenaPiece::new);
     static final StructurePieceType ALTAR = piece("altar", AltarPiece::new);
 
     private static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {
@@ -27,6 +28,9 @@ public final class WildSites {
     public static BlockPos entrance(StructureStart start) {
         if (start.getPieces().getFirst() instanceof AltarPiece altar) {
             return altar.front();
+        }
+        if (start.getPieces().getFirst() instanceof CaveArenaPiece arena) {
+            return arena.front();
         }
         SitePiece site = (SitePiece) start.getPieces().getFirst();
         return site.world((site instanceof ArchivistRuin ? ArchivistRuin.SIZE : WildArenaPiece.SIZE) / 2, 0, 0);

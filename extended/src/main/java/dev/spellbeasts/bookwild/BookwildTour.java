@@ -30,7 +30,8 @@ public enum BookwildTour {
     GOLDEN_PLAINS(BookwildModule.GOLDEN_PLAINS, null),
     CAVES(null, null),
     RUIN(null, "archivist_ruin"),
-    ARENA(null, "open_arena");
+    ARENA(null, "open_arena"),
+    CAVE_ARENA(null, "cave_arena");
 
     /** In the game's own steps of chunks, as for {@code /locate}. */
     private static final int SITE_SEARCH = 100;
@@ -56,7 +57,7 @@ public enum BookwildTour {
                 return;
             }
             BlockPos entrance = WildSites.entrance(site);
-            spot = search(entrance, column -> {
+            spot = this == CAVE_ARENA ? entrance : search(entrance, column -> {
                 int feet = top(wild, column.getX(), column.getZ()) + 1;
                 return Math.abs(feet - entrance.getY()) <= 2 && isFree(wild, column.setY(feet));
             });

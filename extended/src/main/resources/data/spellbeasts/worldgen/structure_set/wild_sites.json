@@ -12,10 +12,14 @@
   "structures": [
     {
       "structure": "spellbeasts:archivist_ruin",
-      "weight": 2
+      "weight": 3
     },
     {
       "structure": "spellbeasts:open_arena",
+      "weight": 3
+    },
+    {
+      "structure": "spellbeasts:cave_arena",
       "weight": 1
     }
   ]

@@ -19,15 +19,11 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  *
  * <p>The floor is flat and empty, because the fight needs all of it.
  */
-final class WildArenaPiece extends SitePiece {
+final class WildArenaPiece extends RuneArena {
     static final int SIZE = 87;
     /** The middle, across and ahead. */
     private static final int C = SIZE / 2;
     private static final int DEPTH = 7;
-    /** The floor for the fight. */
-    static final double FLOOR = 22;
-    /** The wall around it is higher than a jump. */
-    private static final int WALL = 3;
     private static final double RIM = 31;
     private static final double YARD = 38;
     /** Half the width of the stair at the front. */
@@ -37,11 +33,8 @@ final class WildArenaPiece extends SitePiece {
     /** Where the steps have slid down, in degrees from ahead to the right. */
     private static final int SLIDE = 62;
 
-    private static final Mix STONE = Mix.of(RuinBlocks.PALE_STONE);
-    private static final Mix GROUND = Mix.of(RuinBlocks.SMOOTH_BLACK_STONE);
-
     WildArenaPiece(BlockPos corner, Direction ahead) {
-        super(WildSites.ARENA, corner, SIZE, 14, 24, ahead, 0);
+        super(WildSites.ARENA, corner, SIZE, 14, 24, ahead);
     }
 
     WildArenaPiece(CompoundTag tag) {
@@ -130,25 +123,7 @@ final class WildArenaPiece extends SitePiece {
         if (slide > 0 && out > 21.5 - 6 * slide - 5 * noise(x, z, 4, 5)) {
             return BookwildBlocks.PRESSED_PAPER;
         }
-        if (out > 20 && out <= 21 || out > 9.5 && out <= 10.5) {
-            return RuinBlocks.PALE_STONE;
-        }
-        int across = x - C;
-        int along = z - C;
-        if (out < 9.5 && OldRunes.isCarved(0, Math.floorDiv(across + 1, 2), Math.floorDiv(along + 7, 2))) {
-            return RuinBlocks.OLD_RUNE;
-        }
-        if (out > 10.5 && out <= 20) {
-            // Four lines and four runes between the two circles.
-            if (across == 0 || along == 0) {
-                return RuinBlocks.PALE_STONE;
-            }
-            int side = (across > 0 ? 1 : 0) + (along > 0 ? 2 : 0);
-            if (OldRunes.isCarved(side + 1, Math.abs(across) - 11, Math.abs(along) - 8)) {
-                return RuinBlocks.OLD_RUNE;
-            }
-        }
-        return GROUND.main();
+        return pattern(x - C, z - C);
     }
 
     // The stones
@@ -190,31 +165,6 @@ final class WildArenaPiece extends SitePiece {
                     if (isHere(chunk, atX, atZ) && atX >= 0 && atZ >= 0 && atX < SIZE && atZ < SIZE) {
                         int y = top(atX, atZ);
                         mix(level, chunk, STONE, atX, y - 1, atZ, atX, y + (along == 8 && side > 0 ? 0 : 1), atZ);
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * One upright stone, 7 wide and 3 thick, with a glowing rune on both sides.
-     *
-     * @param isAcross whether its broad side is along x
-     * @param slant    how much its top falls for each block to the right
-     */
-    private void slab(WorldGenLevel level, BoundingBox chunk, int x, int z, boolean isAcross, int tall, int rune, double slant) {
-        for (int side = -3; side <= 3; side++) {
-            for (int deep = -1; deep <= 1; deep++) {
-                int atX = isAcross ? x + side : x + deep;
-                int atZ = isAcross ? z + deep : z + side;
-                if (!isHere(chunk, atX, atZ)) {
-                    continue;
-                }
-                int top = (int) Math.round(tall - 1 - slant * (side + 3));
-                mix(level, chunk, STONE, atX, -4, atZ, atX, top, atZ);
-                for (int y = 4; y <= top && deep != 0; y++) {
-                    if (tall > 9 && OldRunes.isCarved(rune, side, y - 4)) {
-                        put(level, chunk, RuinBlocks.OLD_RUNE, atX, y, atZ);
                     }
                 }
             }
