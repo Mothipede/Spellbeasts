@@ -1,7 +1,6 @@
 {
   "spellbeasts.reward.last_level": "Max potential unlocked",
-  "spellbeasts.runesilver.sneak": "Sneak for Silk Touch",
-  "spellbeasts.runesilver.runed": "Has a rune",
+  "spellbeasts.runesilver.sneak": "%s (while sneaking)",
   "spellbeasts.runesilver.locked": "not unlocked",
   "spellbeasts.runesilver.unlocked": "unlocked",
   "spellbeasts.runesilver.potential": "Max potential: %s",
