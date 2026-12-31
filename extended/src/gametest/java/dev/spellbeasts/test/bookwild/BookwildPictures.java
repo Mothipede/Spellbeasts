@@ -273,7 +273,7 @@ public class BookwildPictures implements FabricClientGameTest {
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
     }
 
-    static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String name) {
+    public static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String name) {
         // Only after the client has moved, or it would count the chunks of the place before.
         world.getConnection().waitForClientboundPackets();
         context.waitFor(BookwildPictures::hasLandInView, 20 * 90);
