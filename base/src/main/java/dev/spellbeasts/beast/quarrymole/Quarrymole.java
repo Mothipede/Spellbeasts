@@ -97,7 +97,7 @@ public final class Quarrymole extends BeastEntity {
     /** How far one leap goes, and how near its body has to come to hit. */
     static final double LEAP = LEAP_SPEED * BURST.active();
     static final double TOUCH = 0.3;
-    private static final double MOUND_SPEED = 0.4;
+    private static final double MOUND_SPEED = 0.6;
     /** How far the mound bends after its target, in degrees a tick. */
     private static final float MOUND_TURNS = 3;
     private static final int POUND_PAUSE = 7 * 20;

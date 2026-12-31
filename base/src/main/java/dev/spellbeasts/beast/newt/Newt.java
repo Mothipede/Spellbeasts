@@ -35,7 +35,7 @@ public class Newt extends BeastEntity {
     /** A cloud of poison bubbles, for as long as its breath lasts. */
     static final Attack BREATH = new Attack("breath", 20, 26, 18, 6, 8);
     // Only a rare one has these.
-    static final Attack FLAIL = new Attack("flail", 16, 24, 16, 3.4F, 9);
+    static final Attack FLAIL = new Attack("flail", 16, 24, 16, 3.4F, 7);
     static final Attack CAST = new Attack("cast", 18, 6, 16, 14, 8);
 
     /** A little less than usual, so that it stays on whoever it fights. */

@@ -57,7 +57,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     static final Attack TOSS = new Attack("antler_toss", 16, 4, 18, 3, 12);
     static final Attack VAULT = new Attack("vault_kick", 14, 14, 16, 4, 14);
     static final Attack TILT = new Attack("tilt", 20, 24, 16, 16, 13);
-    static final Attack WHIRL = new Attack("whirl", 18, 8, 18, 3.6F, 14);
+    static final Attack WHIRL = new Attack("whirl", 18, 8, 18, 3.6F, 11);
     static final Attack STAMP = new Attack("stamp", 18, 14, 18, 7, 9);
     // Only a rare one has these.
     static final Attack ROAR = new Attack("roar", 22, 12, 16, 9, 7);

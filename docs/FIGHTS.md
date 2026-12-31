@@ -56,29 +56,29 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 
 | Beast | Health | You won't leave it alone | You keep away |
 |---|---|---|---|
-| Anvilback | 200 | stamp; rare: quake | boulder; rare: spin, rockslide |
-| Bat | 120 | clap, and then the shriek for the dive; rare: drop | shriek; rare: echo |
+| Anvilback | 200 | stamp; rare: quake | boulder, three stones at once; rare: spin |
+| Bat | 120 | clap, a wail, and then the shriek for the dive; rare: drop | shriek, echo |
 | Dartfrog | 100 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
-| Emberwolf | 70 | rare: encircle | rare: harry |
-| Goldwing | 130 | rare: whirl | feathers; rare: storm, reap |
-| Gravemare | 170 | hind kick | pass; rare: grave fire, also under runners |
-| Hushmoth | 100 | needle, mirage; rare: gale | scale cloud; rare: brood |
+| Emberwolf | 70 | shakes embers off all round; rare: encircle | three leaps |
+| Goldwing | 130 | rare: whirl | feathers, three fans, three dives; rare: two rows of falling blades |
+| Gravemare | 170 | hind kick | pass, grave fire, also under runners; rare: with two ghost horses |
+| Hushmoth | 100 | needle, mirage, gale | scale cloud, falling scales; rare: brood |
 | Ice bear | 120 | slam, breath | ice wall behind you, and then a slide; rare: right through the wall |
 | Kitefox | 120 | whirl, updraft | gust and dive; rare: razor |
 | Lava lizard | 110 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
-| Leadtoad | 160 | heavy instead of the hop that opens it; rare: lash, quake | high hop, tongue |
-| Stag | 170 | vault; rare: whirl | tilt; rare: roar |
-| Mockmonkey | 44 | rare: frenzy | stones, swing; rare: barrage, slam |
-| Newt | 150 | arch, sweep; rare: flail | slide; rare: cast |
+| Leadtoad | 160 | heavy instead of the hop that opens it, quake; rare: lash | high hop, tongue |
+| Stag | 170 | vault, stamp, whirl | tilt; rare: a circle of thorns, roar |
+| Mockmonkey | 44 | frenzy | stones, swing; rare: barrage, slam |
+| Newt | 150 | arch, sweep, breath of poison; rare: flail | slide; rare: cast |
 | Owl | 125 | hides under its wings, and whoever hits it gets the claws; shout, and then it takes off | swoop, or three of them; rare: stare, snatch |
-| Penguin | 115 | slap, and it slides after you; rare: bray | slide, plunge; rare: rift |
-| Quarrymole | 115 | digs in sooner; rare: fissure | mound run; rare: upheaval |
+| Penguin | 115 | slap, and it slides after you; twirls on its belly; rare: bray | slide, plunge, rift; rare: a crack that hunts you, rebound |
+| Quarrymole | 115 | pounds the ground, digs in sooner, fissure | mound run; rare: upheaval |
 | Rattlequill | 120 | rush; rare: burst | volley, rain; rare: lances |
 | Razorback | 180 | throws itself on its side, quake; rare: spins after you like a top | charge, three in a row |
-| Rimehare | 150 | rare: thorns | the track; rare: frenzy |
+| Rimehare | 150 | thorns | the track, three leaps; rare: kicks plates of ice |
 | Riptail | 170 | slap, two rings of water; rare: whirlpool | stone, spin, wave, three rolls |
 | Rock beetle | 170 | bite; rare: shatter | rush, spew, rockfall, a heap of stone that it shoves; rare: rampage |
-| Scorpion | 125 | burrow; rare: whirl | burrow; rare: venom |
+| Scorpion | 125 | burrow, whirl; rare: two stings | burrow, venom; rare: stings along your tracks |
 | Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
 | Stormheron (spell boss) | 300 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
 | Nine Swords (spell boss) | 290, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
@@ -86,8 +86,8 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Old Cinder (spell boss) | 240 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
 | The Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
 | Grandmother Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
-| Switchtail | 120 | a ring under your feet; rare: lash | rings and trades; rare: cage, juggle |
-| Web spider | 160 | rare: flurry | snare, web, pounce; rare: net, brood |
+| Switchtail | 120 | a ring under your feet, lash | rings and trades; rare: cage, juggle |
+| Web spider | 160 | rare: flurry | snare, web, pounce, a ring of webs; rare: brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
 | Guard | 66 | shove, and the smash once there is room | smash |
 | Scribe | 36 | burn | ink shot; blot under whoever settles down |
@@ -207,9 +207,10 @@ The usual Shriekwing is also a third bigger than its model.
 | Snap | 12/3/10 | 2 | 7 | Head pulls back | Step back |
 | Howl (leader, every 14 s) | 24/10/20 | Pack | - | Leader stops, head up | Hit it to cancel, or face two lunges from opposite sides |
 | Encircle (rare) | 20/44/18 | A ring 3.6 wide round where you are | 6 for touching the wolf or its fire, burns 4 s | Looks round, the tail flares up | Get out before the ring is closed, or jump the low fire. When it is closed the wolf lunges through the middle |
-| Harry (rare) | 16/50/30 | Three leaps of 5, one every 20 t | 12 each, burns 4 s | Crouch, hackles up | Step aside three times. Then it pants with its fire low: that is your chance. A shield opens it as with the lunge |
+| Shake (leader) | 20/16/16 | A ring of embers to 4.5 | 8, burns 4 s | Shakes itself like a wet dog, embers fly | Step back |
+| Harry (leader, every 9 s, rare 6 s) | 16/50/30 | Three leaps of 5, one every 20 t | 7 each, burns 4 s | Crouch, hackles up | Step aside three times. Then it pants with its fire low: that is your chance. A shield opens it as with the lunge |
 
-**Rare:** a heavier wolf with hackles that rise before it attacks, more fire on neck, back and tail, blue, and a coat of ash. 6 s between its two rare attacks, never while wet. Water also puts out the ring it has made. The rest of the pack is ordinary.
+**Rare:** a heavier wolf with hackles that rise before it attacks, more fire on neck, back and tail, blue, and a coat of ash. 6 s between encircling and harrying, never while wet. Water also puts out the ring it has made. The rest of the pack is ordinary.
 
 They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
@@ -237,9 +238,9 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Rampage | 16/20/8 | 16, up to three runs, each with a new aim | 14 | One scrape | Step aside each time, best with a wall behind you |
-| Sword spin (close) | 14/10/16 | 2.6 all round | 14 | Winds itself up. The swords fly out level | Step back |
-| Quake (up to 5.5) | 20/14/26 | 8, a ring along the ground | 12 | Rears up and throws itself on its back, onto the swords | Jump the ring, then run in: for 24 t it is belly up and takes x1.5 |
+| Rampage (all) | 16/20/8 | 16 at 0.9 b/t, up to three runs, each bends after you 3 degrees a tick | 14 | One scrape | Step aside each time, best with a wall behind you |
+| Spin like a top | 20/50/24 | 1.5 round it, after you at 0.34 b/t, turns 4 degrees a tick | 8, twice | On its back, the swords fly out level | Lead it into a wall: it lies there |
+| Quake (all, up to 5.5) | 20/14/26 | 8, a ring along the ground | 12 | Rears up and throws itself on its back, onto the swords | Jump the ring, then run in: for 24 t it is belly up and takes x1.5 |
 
 **The swords.** Landing on them drives them in deeper, and for 10 s it hardly rests and only runs, tusks or wallows. A wall that holds its tusks jolts them loose again.
 
@@ -260,6 +261,10 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 | Swoop (steals) | 20/12/30 | Dives from 6 up | 2.5 | Circles once, a gold glint, wings fold | Hit it or raise a shield: it steals nothing and is open for 40 t |
 | Feather fan (near its nest) | 16/2/20 | 5 feathers, 16 far | 4 | Wings spread, edges glow | Stand between two feathers |
 | Peck (on the ground) | 12/3/10 | 2 | 4 | Beak pulls back | Step back |
+| Reap | 20/64/26 | Three dives without a rest | 12 | Calls, and turns round between the dives | One hit ends all three |
+| Storm | 18/26/22 | Three fans, the second through the gaps of the others. Two feathers of a rare one are blades | 7 | Wings spread wide, edges glow | Stand in a gap, then step aside |
+| Whirl (rare) | 14/10/18 | 2.6 all round | 13 | Winds itself up | Step back |
+| Falling blades (rare, every 15 s) | 20/48/24 | Two rows of 16 blades under its way, at 0.8 b/t, the second across the first | 10 | Hangs level in the air, a gold glint | One step to the side |
 
 It takes one gem or ingot from your inventory, 2 from level III. Then it flies to its nest in short hops, resting 50 t on each perch, never more than 64 blocks. **Your things always end up in the nest or drop from the bird.** If you carry nothing it wants, it leaves you alone unless you go to its nest.
 
@@ -303,6 +308,7 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 | Stamp (within 4, every 90 t) | 34/12/30 | A ground ring to 6 blocks | 10.5 | Rears up on its back legs | **Hit the belly**, then jump the ring |
 | Headbutt (in front) | 14/4/16 | 2.5 | 6.5 | Neck pulls in | Step to the side |
 | Boulder (5 or more away) | 22/32/20 | Rolls 16 in a line. Every second one goes to where you are running | 8 | Rakes the ground, a stone rises | Step aside; if you run, turn round |
+| Three stones | 26/32/20 | Three boulders, 24 degrees apart | 13 | Digs its plough in three times | Stand between two |
 
 **Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A fifth of its health in one rearing (18 HP at level III, two good hits with an iron sword) topples it: **open 100 t**, on its back.
 **Low health:** it stamps twice in a row, belly showing both times. **Extras:** iron ingots, turtle scutes.
@@ -321,9 +327,10 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 |---|---|---|---|---|---|
 | Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 16 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
 | Rake (twice) | 12/4/8 | 2.5 | 11 | A paw lifts high, then sparks where the claws scrape the stone | Step back |
-| Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 15, throws you up | A hump of earth comes at you | Step aside |
-| Fissure (rare, within 9, every 8 s) | 22/28/18 | Three lines, 40 degrees apart, 11 long | 14, throws you up | Reaches over its shoulders and tears two shovels out of its back, then drives them into the ground, which cracks 8 t before it bursts | Stand between two lines |
-| Upheaval (rare, often instead of digging in) | 16/40/22 | Follows you below the ground for 20 t, then radius 2.2 | 16, throws you up | It dives until only the shafts in its back cut through the ground like fins, they run to you, and a round patch cracks for 20 t | Walk off the patch |
+| Mound run (you are away from walls) | 24/30/20 | 12 at 0.6 b/t on natural ground, bends after you 3 degrees a tick | 15, throws you up | A hump of earth comes at you | Step aside |
+| Fissure (within 9, every 8 s) | 22/28/18 | Three lines, 40 degrees apart, 11 long | 14, throws you up | Drives both paws into the ground, a rare one two of the shovels from its back, which cracks 8 t before it bursts | Stand between two lines |
+| Pound (within 4.5, every 7 s) | 18/14/18 | A ground ring to 7 | 10 | Up on its hind legs | Jump the ring |
+| Upheaval (rare, often instead of digging in) | 16/40/22 | Follows you below the ground for 20 t, then radius 2.2 | 12, throws you up | It dives until only the shafts in its back cut through the ground like fins, they run to you, and a round patch cracks for 20 t | Walk off the patch |
 
 It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and fights on foot where it finds no rock to burst out of.
 
@@ -346,7 +353,8 @@ It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and
 | Scale cloud (as it tears loose, from III) | 14/40/0 | Radius 2.5 | 5 every 20 t | Wings tremble, dust pours off | Step out |
 | Needle (as it tears loose while you still stare) | 14/8/12 | 7.5 at 0.9 b/t, to where you are running | 14 | Wings fold back, the tongue points at you | Step aside, then hit it before it is dust |
 | Mirage (as it tears loose, from III, within 10) | 16, then 44 in the ring | It and three images of dust fly round you at 3.4, and the ring follows you at 0.1 b/t. Then all four shoot at you with the needle | 14 from the real one, Darkness 1 s from an image | It spins in a whirl of its dust | **Find the one that dust falls from** (the others are a little thin and throw no shadow) and strike it: the images fall apart, and it sags for 22 t and takes double damage. An image that you strike bursts in your face: Darkness 1.5 s |
-| Gale (**rare**) | 18/6/18 | 7, 80 degrees | 11, throws you back, burns 3 s | Three slow beats, embers flare up, then the wings and the tails behind them crack forward | Get out from in front of it |
+| Gale | 18/6/18 | 7, 80 degrees | 11, throws you back. A rare one burns you 3 s | Three slow beats, then the wings and the tails behind them crack forward | Get out from in front of it |
+| Falling scales | 20/42/12 | Four clouds, radius 1.6, one every 9 t, each where you are running to | 7 each | Beats its wings high over its head. A ring of dust marks each place for 14 t | Turn at every mark |
 | Brood (**rare**) | 20/2/14 | - | - | Wraps itself in its wings | Two false moths fly out, and theirs bite for a third: strike them |
 
 **Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **36 t** or until it has lost a third of its health. Then it answers, first with the cloud, the next time with the needle, then with a mirage, and so on; a rare one puts an answer of its own before each of these. Then it falls to dust and comes back after 50 t. Who looks away early is spared the needle.
@@ -365,11 +373,13 @@ With several players it goes for someone nobody is covering.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Tilt | 20/24/16 | Three passes straight through you at 0.65 b/t, four at low health | 16 | Lowers its antlers and scrapes the ground | Sidestep, get behind a tree, or raise a shield |
+| Tilt | 20/24/16 | Three passes through you at 0.7 b/t, four at low health. Each bends after you 2.5 degrees a tick | 13 | Lowers its antlers and scrapes the ground | Sidestep late, get behind a tree, or raise a shield |
 | Antler toss | 16/4/18 | 3, 100 degrees | 12, throws you up. **Tears a raised shield aside** for 5 s | Head goes down into the grass | Step back |
 | Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 14 | Sits back on its haunches | Run under it |
 | Roar (rare) | 22/12/16 | 9, 100 degrees, not through trees | 7, pushes you off and slows you 2.5 s. The tilts follow at once | Head up and back, breath like smoke | Get beside it or behind a tree |
-| Whirl (rare) | 18/8/18 | 3.6 all round | 14. **The brambles drag you in** and slow you 1.5 s, and the toss follows at once | Lays its antlers down and winds itself up to one side | Step back or raise a shield. Once caught, get behind it before the toss |
+| Whirl | 18/8/18 | 3.6 all round | 11, throws you away. **The brambles of a rare one drag you in** and slow you 1.5 s, and its toss follows at once | Lays its antlers down and winds itself up to one side | Step back or raise a shield. Once caught, get behind it before the toss |
+| Stamp (every 6 s) | 18/14/18 | A ground ring to 7 | 9 | Rears up | Jump the ring |
+| Thorns (rare, every 15 s) | 16/44/14 | Gallops once round you, 5 blocks away. Thorns grow behind it and stand for 6 s | 9 | Shakes its hedge and sets off sideways | One blow cuts a gap |
 
 After its tilts it comes close for two attacks, and then makes room again for the next run. At somebody 8 or more blocks away it tilts at once.
 
@@ -397,7 +407,7 @@ On the ground it takes **40 %** of the damage, and nothing pushes it.
 | High hop (from III, in the base mod at any level, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 18 | It is gone, and a shadow runs just ahead of you. For the last 20 t the shadow stands still, and cracks fill a ring round it | Don't run into it, or shoot it down |
 | Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 7, pulls you 4 blocks, and it attacks again after 6 t | Its throat swells | Sidestep, or raise a shield. Caught: get away from it at once |
 | Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 13 | Small stones roll towards it, and it swells with the air it draws in | Walk away |
-| Quake (rare) | 26/22/16 | A ground ring to 9 blocks | 14 | Flips over backwards onto the spiked ball on its back | Jump the ring, then hit it: until it rolls back over, 28 t after it lands, no lead covers its belly |
+| Quake | 26/22/16 | A ground ring to 9 blocks | 14 | Flips over backwards onto its back | Jump the ring, then hit it: until it rolls back over, 28 t after it lands, no lead covers its belly |
 | Lash (rare) | 18/24/16 | Its tongue goes round once to its right, 6 long | 11, throws you 3 blocks | Its throat swells, the ball flies off its back, the tongue catches it, and it turns to its left | Jump over the tongue, or step back |
 
 The high hop and the heavy only come after a small attack. At a target more than 7 away the high hop may come first.
@@ -427,10 +437,11 @@ It runs round you and in under your feet, and leaves a track of ice plates. Then
 | Leap (after the ice shatters, if you got off it) | 16/9/14 | 8 in a line, 0.9 b/t | 12 | Ears up, a high thump, and turns to you | Step aside |
 | Kick (up close) | 12/3/12 | 2 | 11, long throw | Turns its back and looks over its shoulder | Step away |
 | Boxing (after a kick, up to 3.6 away; then it makes room) | 12/8/10 | 3 in a line | 9 | Stands up tall on its hind legs, forepaws raised, then drums with them | Step aside |
-| Rare: frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, antlers lowered, a snarl before each leap | Step aside three times. Stand in front of a wall: its antlers get stuck in it, **open 50 t** |
-| Rare: thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Rams its antlers into the ground. They are gone from its head, and the ice spreads from it like a star and lights up. They grow back at the end | Stand between two rays, or break the plates near you |
+| Frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, head down, a snarl before each leap | Step aside three times. Stand in front of a wall: it runs its head into it, **open 50 t** |
+| Thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Strikes its head against the ground (a rare one rams its antlers in, and they are gone from its head), and the ice spreads from it like a star and lights up. They grow back at the end | Stand between two rays, or break the plates near you |
+| Rare: kicks its ice | 16/26/16 | Three plates, 10 t apart, 14 at 0.7 b/t | 6 each | Turns its back, and a plate freezes behind its feet before each kick | Step aside, or hit the plate in the air |
 
-A rare one uses one of these every 8 s at most.
+It uses one of these three every 8 s at most.
 
 **Trick: cut its track.** Any hit breaks a plate, also an arrow. If there is a gap in the ice when it shatters, the hare goes head over heels: **open 70 t**.
 **Extras:** snowballs, rabbit hide.
@@ -453,13 +464,14 @@ It swims round you, 4 to 8 blocks off, and after about every second attack it co
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Skipping stone | 18/40/0 | 24, 0.9 b/t, aimed where you will be | 12, soaks | Rears up, whets the stone on its teeth three times, each higher | Turn round after the last tap, or raise a shield |
-| Roll | 16/20/24 | 11, 0.58 b/t. Its aim is fixed 8 t before it rolls, then turns after you 3 degrees a tick | 15, soaks | Coils into a ring of spray | Step aside late |
+| Skipping stone | 18/40/0 | 24, 0.9 b/t, aimed where you will be | 9, soaks | Rears up, whets the stone on its teeth three times, each higher | Turn round after the last tap, or raise a shield |
+| Roll | 16/20/24 | 11, 0.7 b/t. Its aim is fixed 8 t before it rolls, then turns after you 3 degrees a tick | 15, soaks | Coils into a ring of spray | Step aside late |
 | Bites (close) | 12/10/12 | 2.4, two of them, 7 t apart | 8 each | Head back and to one side, jaws wide open | Step back twice |
 | Tail slap | 12/24/6 | 2.8 in front | 9, long throw, soaks | Lifts its tail | Step back |
 | ...and its wave (from III) | the same | 12, 7 wide, 0.55 b/t | 9, throw, soaks | A line of spray rolls at you | Jump over it. In the water, dive under it |
-| Rare: frenzy | 18/55/24 | Three rolls of 8 blocks, aimed anew each time, 21 t apart | 12 each | Snarls, tail up, jaws wide open | Step aside three times |
-| Rare: maelstrom | 20/36/16 | Two rings of water to 9 blocks, 14 t apart, 0.42 b/t | 11 each | Tail over its back like a scorpion | Jump each of them |
+| Frenzy | 18/55/24 | Three rolls of 8 blocks, aimed anew each time, 21 t apart | 7 each | Snarls, tail up, jaws wide open | Step aside three times |
+| Maelstrom | 20/36/16 | Two rings of water to 9 blocks, 14 t apart, 0.42 b/t | 7 each | Tail over its back like a scorpion | Jump each of them |
+| Rare: whirlpool (every 12 s) | 20/64/16 | Races round you, 3.6 away, and the water draws everyone within 6 to the middle | 6 every 16 t in the middle | Rings of foam round you | Sprint out |
 
 **Trick: strand it.** A roll or a frenzy that hits nobody and ends on dry land leaves it lying there: **open 60 t**. In the water nothing happens.
 **Its stone brings it ashore.** It skips up to 6 blocks past you and lies there in a ring of bubbles; the otter leaves it for 50 t. Touch it first and it hovers over your head: for up to 200 t the otter does nothing but roll at you, with only 8 t of rest, wherever you run, until it has hit you or reached you. A shield drops the stone 3 blocks in front of you, and stops a roll: open 30 t.
@@ -904,7 +916,7 @@ Shortly after you, each one sneaks when you sneak and jumps when you jump. They 
 | Drop (you stand under it) | 14/10/24 | Straight down | 13 | Hangs by its tail, looks down | Step away, then hit it |
 | Barrage (**rare**, with three arrows or more in its back) | 20/30/16 | 20, three in a row, each to where you are running by then | 7 each | Reaches over its shoulder and tears an arrow out of its own back for each throw | Turn with each one. Count the arrows that are left |
 | Slam (**rare**) | 20/12/24 | Like the pounce, and 3.5 all round where it lands | 14, throws you up | Both fists over its head | Get well away |
-| Frenzy (**rare**, on the ground) | 14/24/16 | 2.6, three blows with a step after each | 8 each | One arm out wide, screaming teeth | Walk round it or back off |
+| Frenzy (on the ground) | 14/24/16 | 2.6, three blows with a step after each | 8 each | One arm out wide, screaming teeth | Walk round it or back off |
 
 In the trees it swings from one to the next on a liana as well. After a pounce or a swing it fights on the ground for 5 s, then climbs again. That is the time to hit it.
 
@@ -919,7 +931,7 @@ Each of them catches one arrow in its life, the first that comes while it has it
 **It rides at where you will be. When it rests, get on.**
 
 **Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`, low at rest. **They flare up for every attack**, white at the root, and the fire shows between its ribs and in its nostrils; most of all where the attack comes from, like the front hooves for the stamp and the hind ones for the kick. After the stamp they burn down to almost nothing: then it is tired. It is undead.
-**Rare:** it is burning up from inside. The fire always shows between its ribs, stands along its croup and is higher behind the hooves, and it feeds the two rare attacks. It still wears a saddle, with empty stirrups that swing: a hint at the trick.
+**Rare:** it is burning up from inside. The fire always shows between its ribs, stands along its croup and is higher behind the hooves, and it feeds its ghosts and its threefold stamp. It still wears a saddle, with empty stirrups that swing: a hint at the trick.
 **Sound:** the skeleton horse, lower (0.7). Before a pass a hoof tears at the ground twice. When it rears, it neighs.
 **Lives in** plains, savanna, dark forest and swamp, where horses once lived. Night.
 **Health** 170. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
@@ -930,8 +942,9 @@ Each of them catches one arrow in its life, the first that comes while it has it
 | Rear (within 4.5) | 26/10/30 | A ring of soul fire that runs out to 9 at 0.85 b/t | 12 | Neighs, up on its hind legs | **Jump** as the hooves come down |
 | Hind kick (you stand or creep behind it, or are still beside it when it has rested after the stamp) | 12/3/12 | 2 | 12, long throw | Whirls round, ears flat, looks over its shoulder, hind fetlocks flare | Step away. Get on it or get away before its head comes up |
 | Buck (you sit on it) | 18/5/17 | Its rider | 9, throws you off | Its head turns to one side and stays there | Hold the key to that side |
-| Threefold stamp (rare) | 26/44/30 | Three rings to 9, 16 t apart | 11 each | Rears and stays up longer | Jump three times. Then get on |
-| Grave fire (rare) | 20/50/14 | Four fires, 1.6 wide, where you are running to, one every 10 t | 10 each, throws you up | Screams with its mane straight up and beats the ground. Fire runs from the hoof to a ring of small flames, 14 t before each fire | Turn round when a ring appears |
+| Threefold stamp (rare) | 26/44/30 | Three rings to 9, 16 t apart | 7 each | Rears and stays up longer | Jump three times. Then get on |
+| Grave fire (every 12 s) | 20/50/14 | Four fires, 1.6 wide, where you are running to, one every 10 t | 10 each, throws you up | Screams with its mane straight up and beats the ground. Fire runs from the hoof to a ring of small flames, 14 t before each fire | Turn round when a ring appears |
+| Ghost horses (rare, every 13 s) | 20/28/16 | The pass, and two likenesses of it from both sides to where you will be | 8 each | As for the pass, and two pale horses beside you | Out of all three lines |
 
 **A pass aims ahead:** at the place where you are when it gets there, if you run on like that. If it misses it wheels round and comes a second time, 24 t later. So who only runs is ridden down, and who turns at the right moment isn't.
 

@@ -38,16 +38,16 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Scorpion extends BeastEntity {
     static final Attack SNIP = new Attack("snip", 12, 3, 17, 1.9F, 7);
-    static final Attack STING = new Attack("sting", 16, 3, 26, 2, 9);
+    static final Attack STING = new Attack("sting", 16, 3, 26, 2, 8);
     /** The way under the ground. Only the spines of a rare one hurt on it. {@link #ERUPT} follows. */
     static final Attack BURROW = new Attack("burrow", 16, 60, 1, 24, 6);
     static final Attack ERUPT = new Attack("erupt", 18, 4, 20, 2.2F, 10);
     static final Attack VENOM = new Attack("venom", 20, 10, 16, 10, 6);
     static final Attack WHIRL = new Attack("whirl", 14, 6, 22, 2.6F, 8);
     // Only the rare one has these.
-    static final Attack TWIN_STING = new Attack("twin_sting", 14, 14, 24, 2, 5);
+    static final Attack TWIN_STING = new Attack("twin_sting", 14, 14, 24, 2, 4);
     /** Its stinger works its way under the ground and comes up again and again, everywhere its target has just been. */
-    static final Attack TRAIL = new Attack("trail", 18, 50, 20, 14, 7);
+    static final Attack TRAIL = new Attack("trail", 18, 50, 20, 14, 6);
 
     /** In degrees. A stab is narrow: one step aside is enough. */
     private static final float SNIP_WIDTH = 100;

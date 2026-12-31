@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * having hit anyone leaves it stranded. Whoever takes its stone has it at their heels, blind with rage, wherever they run.
  */
 public final class Riptail extends BeastEntity {
-    static final Attack SKIP = new Attack("skip", 18, 40, 0, 24, 12);
+    static final Attack SKIP = new Attack("skip", 18, 40, 0, 24, 9);
     static final Attack SPIN = new Attack("spin", 16, 20, 24, 11, 15);
     /** The tail and, from level III on, the wave that it starts. The reach is that of the wave. */
     static final Attack SLAP = new Attack("slap", 12, 24, 6, 12, 9);
