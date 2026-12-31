@@ -33,6 +33,7 @@ import dev.spellbeasts.boss.quietone.TheQuietOneModule;
 import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.config.ExtendedConfig;
+import dev.spellbeasts.gate.GateModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.ExtendedItems;
@@ -91,6 +92,7 @@ public final class SpellbeastsExtended implements ModInitializer {
         ShapeshifterModule.register();
         Runesilver.register();
         ColosseumModule.register();
+        GateModule.register();
         Fortresses.register();
         WildSites.register();
         ExtendedPlaces.register();

@@ -10,9 +10,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
-/** Finds dry and nearly level ground for a big place in the Bookwild. Where and how often is plain data, as for every structure. */
+/** Finds room for a big place in the Bookwild: dry and nearly level ground, or a lake for the altar. Where and how often is plain data, as for every structure. */
 public final class WildSiteStructure extends Structure {
     static final MapCodec<WildSiteStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             settingsCodec(instance),
@@ -33,6 +34,9 @@ public final class WildSiteStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         int half = kind.size / 2;
+        if (kind == Kind.ALTAR) {
+            return onLake(context);
+        }
         BlockPos corner = context.chunkPos().getBlockAt(8 - half, 0, 8 - half);
         int[] heights = IntStream.rangeClosed(0, (kind.size - 1) / GRID).flatMap(i -> IntStream.rangeClosed(0, (kind.size - 1) / GRID)
                 .map(j -> context.chunkGenerator().getFirstFreeHeight(corner.getX() + i * GRID, corner.getZ() + j * GRID,
@@ -47,6 +51,23 @@ public final class WildSiteStructure extends Structure {
         return Optional.of(new GenerationStub(at.offset(half, 0, half), pieces -> pieces.addPiece(kind.make(at, ahead))));
     }
 
+    /** Only where the lake reaches a good way past the island. */
+    private Optional<GenerationStub> onLake(GenerationContext context) {
+        BlockPos middle = context.chunkPos().getBlockAt(8, context.chunkGenerator().getSeaLevel(), 8);
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                int bed = context.chunkGenerator().getFirstFreeHeight(middle.getX() + i * GRID, middle.getZ() + j * GRID,
+                        Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+                if (bed >= middle.getY()) {
+                    return Optional.empty();
+                }
+            }
+        }
+        Direction ahead = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
+        int half = kind.size / 2;
+        return Optional.of(new GenerationStub(middle, pieces -> pieces.addPiece(kind.make(middle.offset(-half, 0, -half), ahead))));
+    }
+
     @Override
     public StructureType<?> type() {
         return WildSites.SITE;
@@ -55,7 +76,8 @@ public final class WildSiteStructure extends Structure {
     /** What to build. The names are used in {@code worldgen/structure}. */
     enum Kind implements StringRepresentable {
         RUIN("ruin", RuinPiece.SIZE),
-        ARENA("arena", WildArenaPiece.SIZE);
+        ARENA("arena", WildArenaPiece.SIZE),
+        ALTAR("altar", AltarPiece.SIZE);
 
         private final String name;
         private final int size;
@@ -65,8 +87,12 @@ public final class WildSiteStructure extends Structure {
             this.size = size;
         }
 
-        private SitePiece make(BlockPos corner, Direction ahead) {
-            return this == RUIN ? new RuinPiece(corner, ahead) : new WildArenaPiece(corner, ahead);
+        private StructurePiece make(BlockPos corner, Direction ahead) {
+            return switch (this) {
+                case RUIN -> new RuinPiece(corner, ahead);
+                case ARENA -> new WildArenaPiece(corner, ahead);
+                case ALTAR -> new AltarPiece(corner, ahead);
+            };
         }
 
         @Override

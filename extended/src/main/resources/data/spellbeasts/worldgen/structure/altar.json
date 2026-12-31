@@ -1,0 +1,7 @@
+{
+  "type": "spellbeasts:wild_site",
+  "site": "altar",
+  "biomes": "#spellbeasts:has_structure/altar",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

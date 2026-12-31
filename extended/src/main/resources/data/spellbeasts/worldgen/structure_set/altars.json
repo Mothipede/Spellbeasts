@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 518320467,
+    "spacing": 12,
+    "separation": 5
+  },
+  "structures": [
+    {
+      "structure": "spellbeasts:altar",
+      "weight": 1
+    }
+  ]
+}

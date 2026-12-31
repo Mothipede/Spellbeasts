@@ -3,6 +3,8 @@ package dev.spellbeasts.bookwild;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.config.ExtendedConfig;
+import dev.spellbeasts.gate.GateModule;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.journal.Deed;
 import dev.spellbeasts.places.BuiltPiece;
@@ -53,7 +55,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The way in and out. A beast book used on one of two chiseled bookshelves, one block apart, opens a page between them for
+ * The pages that lead home from the Bookwild, and the old way in, which {@link ExtendedConfig#bookshelfDoorways} turns back on. By
+ * default one comes in by a portal: see {@link dev.spellbeasts.gate.Gate}.
+ *
+ * <p>The old way: a beast book used on one of two chiseled bookshelves, one block apart, opens a page between them for
  * half a minute. The first trip builds a permanent page on the other side, so there is always a way home.
  */
 public final class Doorways {
@@ -108,7 +113,7 @@ public final class Doorways {
             if (dead instanceof ServerPlayer player) {
                 boolean there = player.level().dimension() == BookwildModule.DIMENSION;
                 player.setAttached(DIED_THERE, there ? true : null);
-                if (there) {
+                if (there && ExtendedConfig.get().bookshelfDoorways) {
                     player.sendSystemMessage(Component.translatable("message.spellbeasts.doorway.died_there"));
                 }
             }
@@ -117,9 +122,9 @@ public final class Doorways {
 
     /** Whether this player can open a page with this. Clients aren't told whether the page after a death is used up, so they only guess. */
     private static boolean opens(Player player, ItemStack book) {
-        return book.is(OPENS) || book.is(ExtendedItems.CHAINED_BOOK) && (player.level().isClientSide()
+        return ExtendedConfig.get().bookshelfDoorways && (book.is(OPENS) || book.is(ExtendedItems.CHAINED_BOOK) && (player.level().isClientSide()
             ? player.getLastDeathLocation().filter(place -> place.dimension() == BookwildModule.DIMENSION).isPresent()
-            : player.hasAttached(DIED_THERE));
+            : player.hasAttached(DIED_THERE)));
     }
 
     /**
@@ -213,14 +218,26 @@ public final class Doorways {
             // It brings its owner along.
             travellers = Stream.concat(travellers, ownerOf(entity));
         }
-        travellers.forEach(traveller -> {
-            traveller.setAttached(LAST_ENTRY, outside);
-            if (traveller instanceof ServerPlayer player) {
-                Deed.BOOKWILD_ENTERED.done(player);
-            }
-        });
+        travellers.forEach(traveller -> remember(traveller, outside));
         Vec3 spot = safeSpot(wild, entity, link.wild(), link.facing());
         return arriveAt(wild, spot != null ? spot : Vec3.atBottomCenterOf(link.wild()), link.facing().toYRot());
+    }
+
+    private static void remember(Entity traveller, GlobalPos outside) {
+        traveller.setAttached(LAST_ENTRY, outside);
+        if (traveller instanceof ServerPlayer player) {
+            Deed.BOOKWILD_ENTERED.done(player);
+        }
+    }
+
+    /** For those who come by a portal: every page in the Bookwild then leads them back to it. */
+    public static void rememberEntry(Entity entity, GlobalPos portal) {
+        entity.getSelfAndPassengers().forEach(traveller -> remember(traveller, portal));
+    }
+
+    /** The page or portal outside that this came in by, or null. */
+    public static @Nullable GlobalPos lastEntry(Entity entity) {
+        return entity.getAttached(LAST_ENTRY);
     }
 
     /** Whoever tamed or threw this, wherever they are now. */
@@ -267,7 +284,8 @@ public final class Doorways {
     private static @Nullable Vec3 safeSpot(ServerLevel level, Entity entity, BlockPos foot, Direction front) {
         for (BlockPos pos : BlockPos.withinManhattan(foot.relative(front), 2)) {
             // Never in the page itself, or you'd stand in the way of the next one through.
-            Vec3 spot = level.getBlockState(pos).is(BookwildBlocks.DOORWAY) ? null
+            BlockState there = level.getBlockState(pos);
+            Vec3 spot = there.is(BookwildBlocks.DOORWAY) || there.is(GateModule.PORTAL) ? null
                 : DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
             if (spot != null) {
                 return spot;

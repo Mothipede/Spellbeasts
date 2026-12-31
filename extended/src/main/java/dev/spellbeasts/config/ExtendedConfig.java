@@ -22,6 +22,16 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. They have at least level 3. */
     public boolean nightHunters = true;
 
+    /**
+     * How many blocks at home one block in the Bookwild counts for. Decide on it before anybody builds a portal, because a change
+     * moves where new ones lead. Portals that somebody has gone through already keep their other end.
+     */
+    public double bookwildScale = 16;
+    /** Whether a portal to the Bookwild only opens in a world whose Ender Dragon has been beaten. */
+    public boolean portalNeedsDragon = true;
+    /** The old way into the Bookwild: a beast book used on one of two chiseled bookshelves. It goes around the portal and all it takes. */
+    public boolean bookshelfDoorways = false;
+
     public static ExtendedConfig get() {
         return instance;
     }
@@ -33,6 +43,7 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     @Override
     public void clamp() {
         heatSeconds = Math.clamp(heatSeconds, 5, 86400);
+        bookwildScale = Double.isFinite(bookwildScale) ? Math.clamp(bookwildScale, 1, 128) : 16;
         spawnRate = Double.isFinite(spawnRate) ? Math.clamp(spawnRate, 0.0, 20.0) : 1.0;
     }
 }
