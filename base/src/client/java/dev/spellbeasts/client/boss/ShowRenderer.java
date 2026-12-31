@@ -130,7 +130,7 @@ final class ShowRenderer extends EntityRenderer<Show, ShowRenderer.State> {
                 state.moths = MothShow.look(show, age);
             }
             case ECHO -> echo(show, state, partialTicks);
-            case SLASH, SWARM, EYE -> state.moths = MothShow.look(show, age);
+            case SLASH, SWARM, EYE, BEAM -> state.moths = MothShow.look(show, age);
         }
     }
 
