@@ -8,8 +8,11 @@ import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.squid.SquidModule;
+import dev.spellbeasts.colosseum.Island;
 import dev.spellbeasts.item.ModItems;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
@@ -25,24 +28,26 @@ import net.minecraft.world.item.Rarity;
  * lairs of the normal world nothing changes with it.
  */
 public enum Lands implements StringRepresentable {
-    GREEN("green", "mother_shell", FOREST, JUNGLE, PLAINS),
-    DRY("dry", "nine_blades", DESERT, SNOW),
-    WATER("water", "stormheron", BeastGroup.WATER, SWAMP),
-    CAVES("caves", "thousandshard", BeastGroup.CAVES, DEEP_CAVES),
-    HIGHLANDS("highlands", "quiet_one", MOUNTAIN),
-    NETHER("nether", "cinder", BeastGroup.NETHER);
+    GREEN("green", "FOREST", "mother_shell", FOREST, JUNGLE, PLAINS),
+    DRY("dry", "DRY", "nine_blades", DESERT, SNOW),
+    WATER("water", "WATER", "stormheron", BeastGroup.WATER, SWAMP),
+    CAVES("caves", "CAVES", "thousandshard", BeastGroup.CAVES, DEEP_CAVES),
+    HIGHLANDS("highlands", "MOUNTAINS", "quiet_one", MOUNTAIN),
+    NETHER("nether", "NETHER", "cinder", BeastGroup.NETHER);
 
     public static final Codec<Lands> CODEC = StringRepresentable.fromEnum(Lands::values);
     /** All the pieces: {@code data/spellbeasts/tags/item/altar_pieces.json}. */
     public static final TagKey<Item> PIECES = TagKey.create(Registries.ITEM, Spellbeasts.id("altar_pieces"));
 
     private final String name;
+    private final String island;
     private final String spellBoss;
     private final List<BeastGroup> groups;
     private final Item piece;
 
-    Lands(String name, String spellBoss, BeastGroup... groups) {
+    Lands(String name, String island, String spellBoss, BeastGroup... groups) {
         this.name = name;
+        this.island = island;
         this.spellBoss = spellBoss;
         this.groups = List.of(groups);
         this.piece = ModItems.register("altar_piece_" + name, Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
@@ -56,6 +61,11 @@ public enum Lands implements StringRepresentable {
     /** The strongest beast of these lands. The boss of the bosses turns into it. */
     public BeastType<?> spellBoss() {
         return BeastTypes.get(Spellbeasts.id(spellBoss));
+    }
+
+    /** The one beside the colosseum that lives as long as the {@link #spellBoss}. Empty until it is built. */
+    public Optional<Island> island() {
+        return Arrays.stream(Island.values()).filter(one -> one.name().equals(island)).findAny();
     }
 
     /** What its shapeshifter turns into. The squid stays out of it, because the arenas are dry. */

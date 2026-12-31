@@ -106,7 +106,7 @@ public final class ShapeshifterTests {
     }
 
     /** Whoever leaves or dies finds it waiting again, unhurt and with nothing left of the fight. */
-    @GameTest(structure = ARENA, maxTicks = 400)
+    @GameTest(structure = ARENA, environment = "spellbeasts_test:alone", maxTicks = 400)
     public void waitsAgainWhenNobodyIsLeft(GameTestHelper helper) {
         ServerPlayer player = enter(helper);
         Shapeshifter one = place(helper, ShapeshifterModule.SHAPESHIFTER);

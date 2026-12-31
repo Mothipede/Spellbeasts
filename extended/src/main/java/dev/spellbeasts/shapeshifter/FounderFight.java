@@ -1,6 +1,7 @@
 package dev.spellbeasts.shapeshifter;
 
 import dev.spellbeasts.colosseum.ColosseumModule;
+import dev.spellbeasts.colosseum.Islands;
 import java.util.List;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -50,16 +51,26 @@ final class FounderFight {
         prepare(level);
     }
 
-    /** All islands are whole again, and nobody walks out in the middle of the fight. */
+    /** All islands are whole again. */
     static void prepare(ServerLevel level) {
+        if (isColosseum(level)) {
+            Islands.restore(level);
+        }
     }
 
     /** @param left the health of the shape that this island belongs to, 1 to 0. At 0 it blows up. */
     static void setIsland(ServerLevel level, Lands lands, float left) {
+        if (isColosseum(level)) {
+            lands.island().ifPresent(island -> Islands.setHealth(level, island, left));
+        }
     }
 
     /** The way out opens. */
     static void won(ServerLevel level) {
+    }
+
+    private static boolean isColosseum(ServerLevel level) {
+        return level.dimension() == ColosseumModule.DIMENSION;
     }
 
     private FounderFight() {
