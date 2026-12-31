@@ -2,11 +2,15 @@ package dev.spellbeasts.test.bookwild;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
 import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
-import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
+import dev.spellbeasts.beast.graverat.GraveRatModule;
 import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
+import dev.spellbeasts.beast.hornsnail.HornSnailModule;
+import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import java.util.List;
 import java.util.Set;
@@ -20,6 +24,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /** The curse beasts where they roam: those of the land and those of the caves. Only with "-Pbeast=curse_beasts". */
@@ -40,12 +47,15 @@ public class CurseBeastPictures implements FabricClientGameTest {
             state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }).create()) {
             world.getServer().runCommand("gamerule send_command_feedback false");
-            shoot(context, world, "black_spires", List.of(GrudgeGoatModule.TYPE, BoneVultureModule.TYPE));
-            shoot(context, world, "golden_plains", List.of(GluttonHoundModule.TYPE, BoneVultureModule.TYPE));
-            shoot(context, world, "red_forest", List.of(PaleAdderModule.TYPE, GrudgeGoatModule.TYPE));
+            shoot(context, world, "black_spires", List.of(GrudgeGoatModule.TYPE, GoneCatModule.TYPE));
+            shoot(context, world, "golden_plains", List.of(BoneVultureModule.TYPE, PaleAdderModule.TYPE));
+            shoot(context, world, "red_forest", List.of(GluttonHoundModule.TYPE, PaleAdderModule.TYPE));
+            shoot(context, world, "white_grove", List.of(GoneCatModule.TYPE, GluttonHoundModule.TYPE));
+            shootLake(context, world);
             // Or nothing could be seen but eyes.
             world.getServer().runCommand("effect give @a night_vision infinite 0 true");
-            shoot(context, world, "caves", List.of(ClingerModule.TYPE, PaleAdderModule.TYPE, GoneCatModule.TYPE));
+            shoot(context, world, "caves", List.of(BloatLeechModule.TYPE, GraveRatModule.TYPE, HornSnailModule.TYPE));
+            shootDrinkingLeech(context, world);
         }
     }
 
@@ -61,6 +71,45 @@ public class CurseBeastPictures implements FabricClientGameTest {
         });
         context.waitTicks(30);
         BookwildPictures.shoot(context, world, "curse_beasts_" + place);
+        world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=!player]");
+    }
+
+    /** One angler calls the others, and the picture is taken from above the lake. */
+    private static void shootLake(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("execute as @a at @s run spellbeasts bookwild black_lakes");
+        context.waitTicks(100);
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            ServerLevel level = player.level();
+            BlockPos lake = BlockPos.betweenClosedStream(player.blockPosition().offset(-48, -6, -48), player.blockPosition().offset(48, 2, 48))
+                .map(BlockPos::immutable).filter(pos -> level.getBlockState(pos.above()).isAir()
+                && BlockPos.betweenClosedStream(pos.offset(-4, -2, -4), pos.offset(4, 0, 4)).allMatch(around -> !level.getFluidState(around).isEmpty())).findFirst().orElseThrow();
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            player.teleportTo(level, lake.getX() + 0.5, lake.getY() + 2, lake.getZ() - 5.5, Set.of(), 0, 14, true);
+            LureAnglerModule.TYPE.entity().spawn(level, lake.below(), EntitySpawnReason.NATURAL);
+        });
+        context.waitTicks(60);
+        BookwildPictures.shoot(context, world, "curse_beasts_black_lakes");
+        world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=!player]");
+    }
+
+    /** On the back of somebody who stands still in the caves. */
+    private static void shootDrinkingLeech(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            float turn = player.getYRot();
+            LivingEntity victim = EntityTypes.MANNEQUIN.spawn(player.level(), BlockPos.containing(place(player, turn, 3, 0)), EntitySpawnReason.COMMAND);
+            victim.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+            victim.setYRot(turn + 60);
+            victim.setYBodyRot(turn + 60);
+            victim.setYHeadRot(turn + 60);
+            BeastEntity leech = BloatLeechModule.TYPE.entity().spawn(player.level(), BlockPos.containing(place(player, turn, 3, -4)), EntitySpawnReason.COMMAND);
+            leech.setTarget(victim);
+            Poses.attack(leech, BloatLeechModule.TYPE.attacks().getFirst());
+        });
+        context.waitTicks(50);
+        BookwildPictures.shoot(context, world, "curse_beasts_drinking_leech");
         world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=!player]");
     }
 

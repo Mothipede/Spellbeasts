@@ -3,6 +3,7 @@ package dev.spellbeasts.curse;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.spellbeasts.Spellbeasts;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Affliction {
     private static final Map<String, Affliction> ALL = new LinkedHashMap<>();
+    /** What a beast leaves, by the path of its id, if that isn't the one named after it. */
+    private static final Map<String, Affliction> LEFT_BY = new HashMap<>();
     static final Codec<Affliction> CODEC = Codec.STRING.comapFlatMap(
             name -> ALL.containsKey(name) ? DataResult.success(ALL.get(name)) : DataResult.error(() -> "Unknown affliction " + name),
             Affliction::name);
@@ -33,7 +36,7 @@ public final class Affliction {
     /** Something hangs on to them: slower. */
     public static final Affliction CLINGER = new Affliction("clinger", 0xB7A3A0, (effect, id) ->
             effect.addAttributeModifier(Attributes.MOVEMENT_SPEED, id, -0.15, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-    /** A cat has nine lives, and this one took some of theirs: two hearts fewer. */
+    /** Something drinks from them: two hearts fewer. */
     public static final Affliction GONE_CAT = new Affliction("gone_cat", 0x5F6B7A, (effect, id) ->
             effect.addAttributeModifier(Attributes.MAX_HEALTH, id, -4, AttributeModifier.Operation.ADD_VALUE));
     /** Something eats with them: hungry twice as fast, see {@link DeathCurse#exhaustion}. */
@@ -62,12 +65,24 @@ public final class Affliction {
      * @param change gives the effect what it changes about whoever has it, under this id
      */
     public static Affliction leftOnlyBy(Identifier beast, int color, BiConsumer<MobEffect, Identifier> change) {
-        return new Affliction(beast.getPath(), color, change);
+        return leftOnlyBy(beast, beast.getPath(), color, change);
     }
 
-    /** The one that is named after this beast, or null. */
+    /** As above, but under a name of its own, because there is one named after the beast already. */
+    public static Affliction leftOnlyBy(Identifier beast, String name, int color, BiConsumer<MobEffect, Identifier> change) {
+        Affliction made = new Affliction(name, color, change);
+        made.alsoLeftBy(beast);
+        return made;
+    }
+
+    /** From now on this beast leaves this one, and not the one named after it. */
+    public void alsoLeftBy(Identifier beast) {
+        LEFT_BY.put(beast.getPath(), this);
+    }
+
+    /** The one that this beast leaves, or null if it has none of its own. */
     static @Nullable Affliction of(Identifier beast) {
-        return ALL.get(beast.getPath());
+        return LEFT_BY.getOrDefault(beast.getPath(), ALL.get(beast.getPath()));
     }
 
     public Holder<MobEffect> effect() {
@@ -93,7 +108,7 @@ public final class Affliction {
         });
     }
 
-    /** The same word as in the id of the beast. */
+    /** The word in the ids of its effect and its texts. Mostly the same as in the id of the beast. */
     public String name() {
         return name;
     }

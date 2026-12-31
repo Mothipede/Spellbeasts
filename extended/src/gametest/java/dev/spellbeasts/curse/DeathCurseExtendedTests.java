@@ -1,11 +1,13 @@
 package dev.spellbeasts.curse;
 
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
+import dev.spellbeasts.beast.hornsnail.HornSnailModule;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
@@ -23,15 +25,15 @@ public final class DeathCurseExtendedTests {
     @GameTest
     public void theNightHuntersLeaveTheirOwn(GameTestHelper helper) {
         double speed = 0;
-        for (BeastType<?> hunter : List.of(ClingerModule.TYPE, GoneCatModule.TYPE, GluttonHoundModule.TYPE)) {
+        for (BeastType<?> hunter : List.of(ClingerModule.TYPE, GoneCatModule.TYPE, GluttonHoundModule.TYPE, BloatLeechModule.TYPE, HornSnailModule.TYPE)) {
             ServerPlayer player = DeathCurseTests.victim(helper);
             speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
             player = DeathCurseTests.dieBy(helper, hunter, player);
             Affliction affliction = DeathCurse.of(player).getFirst().affliction().orElseThrow();
-            helper.assertValueEqual(affliction.name(), hunter.id().getPath(), "affliction");
+            helper.assertValueEqual(affliction, Affliction.of(hunter.id()), "what " + hunter.id() + " leaves");
             helper.assertTrue(DeathCurse.isByKin(player), "The next hunter should come sooner");
-            boolean isClinger = affliction == Affliction.CLINGER;
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * (isClinger ? 0.85 : 1)) < 0.001, "speed");
+            boolean isSlow = affliction == Affliction.CLINGER;
+            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * (isSlow ? 0.85 : 1)) < 0.001, "speed");
             helper.assertValueEqual(player.getMaxHealth(), affliction == Affliction.GONE_CAT ? 16F : 20F, "most health");
             helper.assertValueEqual(DeathCurse.exhaustion(player, 1), affliction == Affliction.GLUTTON_HOUND ? 2F : 1F, "hunger");
             Fixtures.kill(player, Fixtures.beast(helper, GoneCatModule.TYPE, 1, Fixtures.MIDDLE));

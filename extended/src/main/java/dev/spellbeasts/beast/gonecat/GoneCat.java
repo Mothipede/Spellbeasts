@@ -178,9 +178,9 @@ public final class GoneCat extends BeastEntity {
         }
     }
 
-    /** The tail, which is half smoke already, dissolves first. */
+    /** The tail dissolves first. */
     private void smoke(ServerLevel level) {
-        Vec3 tail = position().subtract(Vec3.directionFromRotation(0, yBodyRot).scale(0.95 * getScale()));
+        Vec3 tail = position().subtract(Vec3.directionFromRotation(0, yBodyRot).scale(0.8 * getScale()));
         int count = 1 + (SMOKES - seenTicks) / 5;
         WarningParticles.send(level, ParticleTypes.SMOKE, tail.x, getY(0.8), tail.z, count, 0.08, 0.08, 0.08, 0.01);
     }

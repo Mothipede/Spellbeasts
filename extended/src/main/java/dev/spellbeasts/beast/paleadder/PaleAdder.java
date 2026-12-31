@@ -12,15 +12,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A viper as long as three people. It strikes farther than one thinks, and whoever it bites heals badly from then on.
+ * A fat viper with a head too big for it. It strikes farther than one thinks, and whoever it bites heals badly from then on.
  *
  * <p><b>Its trick is its own reach.</b> A strike that finds nobody leaves it stretched out with its head flat on the ground. Whoever
  * jumps on the head then pins it down.
  */
 public final class PaleAdder extends BeastEntity {
-    static final Attack STRIKE = new Attack("strike", 16, 5, 30, 3.2F, 12);
+    static final Attack STRIKE = new Attack("strike", 16, 5, 30, 2.8F, 12);
     /** All the way round with its tail, close over the ground. */
-    static final Attack SWEEP = new Attack("sweep", 14, 6, 16, 2.6F, 9);
+    static final Attack SWEEP = new Attack("sweep", 14, 6, 16, 2.4F, 9);
     /** Shoots along the ground at whoever keeps away. */
     static final Attack DART = new Attack("dart", 18, 14, 22, 0.4F, 11);
 
@@ -32,7 +32,7 @@ public final class PaleAdder extends BeastEntity {
     private static final double TAIL_HEIGHT = 0.45;
 
     /** From its middle to its head while it lies stretched out, and how near one has to land, in blocks. */
-    private static final double TO_HEAD = 2.7;
+    private static final double TO_HEAD = 2.3;
     private static final double HEAD_SIZE = 0.8;
     private static final double HEAD_HEIGHT = 1.5;
     private static final int PINNED = 80;

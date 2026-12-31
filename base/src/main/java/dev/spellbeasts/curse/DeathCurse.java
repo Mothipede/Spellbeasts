@@ -188,7 +188,7 @@ public final class DeathCurse {
         }
         Predicate<Affliction> isFree = affliction -> curses.stream().noneMatch(curse -> curse.affliction().equals(Optional.of(affliction)));
         List<Affliction> free = Affliction.LEFT_BY_ANY.stream().filter(isFree).toList();
-        // One that an affliction is named after leaves that, the others any.
+        // One that has an affliction of its own leaves that, the others any.
         Affliction own = Affliction.of(type.id());
         Affliction affliction = own != null && isFree.test(own) ? own : free.isEmpty() ? null : Util.getRandom(free, player.getRandom());
         if (affliction == null) {
@@ -201,7 +201,7 @@ public final class DeathCurse {
     }
 
     /**
-     * Gives a player the affliction that is named after this beast for a while, or adds that time to what is left of it. Nothing
+     * Gives a player the affliction that this beast leaves for a while, or adds that time to what is left of it. Nothing
      * happens to someone who suffers from it until they win. Milk and death don't end it, a win does.
      */
     public static void prolong(ServerPlayer player, BeastType<?> type, int ticks) {

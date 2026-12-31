@@ -1,10 +1,13 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
 import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
+import dev.spellbeasts.beast.graverat.GraveRatModule;
 import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
+import dev.spellbeasts.beast.hornsnail.HornSnailModule;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -54,5 +57,23 @@ public final class MovingPlayerExtendedTests {
     public void boneVulture(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, BoneVultureModule.TYPE);
         rates.measure(() -> rates.assertFair("swoop"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void bloatLeech(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, BloatLeechModule.TYPE);
+        rates.measure(() -> rates.assertFair("latch"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void graveRat(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, GraveRatModule.TYPE);
+        rates.measure(() -> rates.assertFair("gnaw"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void hornSnail(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, HornSnailModule.TYPE);
+        rates.measure(() -> rates.assertFair("gore"));
     }
 }

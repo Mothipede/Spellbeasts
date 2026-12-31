@@ -22,7 +22,7 @@ public final class PaleAdderModule {
     static final SoundEvent DEATH = ModSounds.register("beast.pale_adder.death");
 
     public static final BeastType<PaleAdder> TYPE = BeastType.builder("pale_adder", PaleAdder::new)
-            .size(1.4F, 0.9F).health(100).speed(3.3F)
+            .size(1.2F, 0.8F).health(100).speed(3.3F)
             .sounds(HISS, HURT, DEATH)
             .color(RED)
             .attacks(PaleAdder.STRIKE, PaleAdder.SWEEP, PaleAdder.DART)
@@ -40,7 +40,7 @@ public final class PaleAdderModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().onlyInBookwild().spawns((level, pos, hunter) -> true));
+        BeastTraits.add(TYPE, curse -> curse.curse().onlyInBookwild().spawns((level, pos, hunter) -> true));
     }
 
     private PaleAdderModule() {

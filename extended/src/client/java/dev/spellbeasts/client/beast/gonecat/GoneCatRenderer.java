@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
 /** Draws the Gone Cat, and nothing of it but its eyes while it is unseen. */
 final class GoneCatRenderer extends BeastRenderer<GoneCat, GoneCatRenderer.State> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(GoneCatAnimations.ALL,
-            new Gait(GoneCatAnimations.WALK, 12, 0.58F),
-            new Gait(GoneCatAnimations.RUN, 13, 0.32F));
+            new Gait(GoneCatAnimations.WALK, 9, 0.58F),
+            new Gait(GoneCatAnimations.RUN, 9.75F, 0.32F));
     private static final float SHADOW = 0.35F;
 
     GoneCatRenderer(EntityRendererProvider.Context context) {
