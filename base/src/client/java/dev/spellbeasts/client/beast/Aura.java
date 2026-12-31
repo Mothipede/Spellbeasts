@@ -16,8 +16,8 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 /**
- * What tells a spell boss from any other beast before the fight. A few flecks rise round the usual one. A super rare one stands
- * in a storm of gold, and the halo over its head, which is part of its model, turns and blazes up when it attacks. The flecks and
+ * What tells a spell boss from any other beast before the fight. A few flecks rise round the usual one. A super rare one has
+ * golden ones, and a halo over its head, which is part of its model, turns and blazes up when it attacks. The flecks and
  * what bursts out of the ground come from one picture for each of them, {@code textures/entity/aura/<id>.png}, drawn by the art
  * kit's Auras.
  */
@@ -31,7 +31,7 @@ public final class Aura {
     private static final int FRAMES = 4;
 
     private static final int FLECKS = 12;
-    private static final int GOLDEN_FLECKS = 34;
+    private static final int GOLDEN_FLECKS = 10;
     /** Ticks from the ground until it goes out. */
     private static final int FLECK_LIVES = 46;
     /** How much larger the halo is while it attacks. */

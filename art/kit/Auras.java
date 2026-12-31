@@ -10,8 +10,8 @@ import java.awt.image.BufferedImage;
  */
 final class Auras {
     static final int SIZE = 256, FLOOR = 48, PILLAR_WIDTH = 32, PILLAR = 96, FLECK = 8;
-    /** Black, two golds and white, as on every super rare one. */
-    private static final int BLACK = Ramp.hex("#16121A"), DEEP = Ramp.hex("#8A5208"), GOLD = Ramp.hex("#F0AE2C"), PALE = Ramp.hex("#FFE28A"), WHITE = Ramp.hex("#FFFDF2");
+    /** Black, golds and white, as on every super rare one. */
+    private static final int BLACK = Ramp.hex("#16121A"), DEEP = Ramp.hex("#8A5208"), AMBER = Ramp.hex("#B87410"), HONEY = Ramp.hex("#D9921A"), GOLD = Ramp.hex("#F0AE2C"), PALE = Ramp.hex("#FFE28A"), WHITE = Ramp.hex("#FFFDF2");
 
     /**
      * @param jagged whether a bolt stands on the floor, or a blade of light
@@ -37,10 +37,11 @@ final class Auras {
             for (int x = 0; x < PILLAR_WIDTH; x++) for (int y = 0; y < PILLAR; y++) set(img, i * PILLAR_WIDTH + x, FLOOR + y, pillar(s, i, x, PILLAR - 1 - y));
             fleck(img, s.flecks[i], 4 * FLOOR + i * FLECK, 0, Ramp.hex(s.a), Ramp.hex(s.b), Ramp.hex(s.c));
         }
-        fleck(img, new String[] {"..b..", "..c..", "bcccb", "..c..", "..b.."}, 4 * FLOOR, FLECK, GOLD, GOLD, WHITE);
-        fleck(img, new String[] {".b.", "bcb", ".b."}, 4 * FLOOR + FLECK, FLECK, GOLD, GOLD, PALE);
-        fleck(img, new String[] {".a.", "aba", ".a."}, 4 * FLOOR + 2 * FLECK, FLECK, BLACK, GOLD, PALE);
-        fleck(img, new String[] {"b"}, 4 * FLOOR + 3 * FLECK, FLECK, GOLD, PALE, PALE);
+        // Deep gold that shrinks, and is almost white before it is gone. No black: that is hard on the eyes when there are many.
+        fleck(img, new String[] {"..a..", "..b..", "abbba", "..b..", "..a.."}, 4 * FLOOR, FLECK, AMBER, HONEY, HONEY);
+        fleck(img, new String[] {".b.", "bcb", ".b."}, 4 * FLOOR + FLECK, FLECK, HONEY, GOLD, GOLD);
+        fleck(img, new String[] {"bc", "cb"}, 4 * FLOOR + 2 * FLECK, FLECK, GOLD, PALE, PALE);
+        fleck(img, new String[] {"c"}, 4 * FLOOR + 3 * FLECK, FLECK, PALE, PALE, WHITE);
         return img;
     }
 
