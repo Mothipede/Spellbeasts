@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=true,tip=true": {
+      "model": "spellbeasts:block/wax_spike_tip"
+    },
+    "hanging=true,tip=false": {
+      "model": "spellbeasts:block/wax_spike_base"
+    },
+    "hanging=false,tip=true": {
+      "model": "spellbeasts:block/wax_spike_up"
+    },
+    "hanging=false,tip=false": {
+      "model": "spellbeasts:block/wax_spike_up"
+    }
+  }
+}

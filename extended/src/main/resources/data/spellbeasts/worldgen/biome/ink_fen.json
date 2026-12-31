@@ -33,7 +33,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "spellbeasts:caves"
+    ],
     [],
     [],
     [

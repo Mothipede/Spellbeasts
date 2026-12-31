@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=true,tip=true": {
+      "model": "spellbeasts:block/crimson_vine_tip"
+    },
+    "hanging=true,tip=false": {
+      "model": "spellbeasts:block/crimson_vine"
+    },
+    "hanging=false,tip=true": {
+      "model": "spellbeasts:block/crimson_vine_tip"
+    },
+    "hanging=false,tip=false": {
+      "model": "spellbeasts:block/crimson_vine"
+    }
+  }
+}
