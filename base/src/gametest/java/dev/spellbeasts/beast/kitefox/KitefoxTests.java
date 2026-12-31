@@ -92,9 +92,9 @@ public final class KitefoxTests {
         helper.succeed();
     }
 
-    /** A gust comes every second time, the whirl only once in a while, and a dive after every gust that hit. */
-    @GameTest(structure = ARENA, maxTicks = 1500)
-    public void everySecondAttackIsAGust(GameTestHelper helper) {
+    /** Between two gusts there is one other attack, or the updraft and one more, and a dive after every gust that hit. */
+    @GameTest(structure = ARENA, maxTicks = 2500)
+    public void aGustBeginsEveryRound(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Kitefox fox = fox(helper, player, 3);
         Legs legs = new Legs(player);
@@ -104,7 +104,8 @@ public final class KitefoxTests {
         helper.onEachTick(() -> {
             Attack now = fox.currentAttack();
             if (now != null && now != last[0]) {
-                helper.assertTrue((attacks.size() % 2 == 0) == (now == Kitefox.GUST), "After " + attacks.size() + " came " + now.name());
+                boolean isGustNext = attacks.isEmpty() || attacks.getLast() != Kitefox.GUST && attacks.getLast() != Kitefox.UPDRAFT;
+                helper.assertTrue(isGustNext == (now == Kitefox.GUST), "After " + attacks + " came " + now.name());
                 helper.assertFalse(wasHit[0] && last[0] == null && now == Kitefox.WHIRL, "It should dive after someone in the air");
                 attacks.add(now);
                 wasHit[0] = false;
@@ -112,10 +113,10 @@ public final class KitefoxTests {
             last[0] = now;
             wasHit[0] |= now == Kitefox.GUST && player.getHealth() < 20;
             // Hops whenever it can, so that some gusts miss and there is time for a whirl.
-            legs.walkTo(player.position(), 0, attacks.size() % 4 == 1);
+            legs.walkTo(player.position(), 0, attacks.size() % 3 == 1);
             player.setHealth(20);
             player.damageCooldownTime = 0;
-            if (attacks.size() >= 10) {
+            if (attacks.size() >= 20) {
                 helper.assertTrue(attacks.contains(Kitefox.DIVE) && attacks.contains(Kitefox.WHIRL), "Only " + attacks);
                 Fixtures.leave(player);
                 helper.succeed();
@@ -151,7 +152,7 @@ public final class KitefoxTests {
     // The rare one
 
     @GameTest(structure = ARENA, maxTicks = 5000)
-    public void aRareOneHasTwoMoreAttacks(GameTestHelper helper) {
+    public void aRareOneHasOneMoreAttack(GameTestHelper helper) {
         RareFights.assertUsesAll(helper, KitefoxModule.TYPE, true, 4800);
     }
 
@@ -160,7 +161,7 @@ public final class KitefoxTests {
         RareFights.assertUsesAll(helper, KitefoxModule.TYPE, false, 1600);
     }
 
-    @GameTest(structure = ARENA, maxTicks = 80)
+    @GameTest(structure = ARENA, maxTicks = 100)
     public void thereIsRoomBetweenTheBladesOfWind(GameTestHelper helper) {
         ServerPlayer inTheWay = arena(helper);
         Vec3 from = CENTRE.add(0, 0, -7);
@@ -168,40 +169,40 @@ public final class KitefoxTests {
         Kitefox fox = fox(helper, inTheWay, 3);
         fox.setRare(true);
         Poses.attack(fox, Kitefox.RAZOR);
-        helper.runAfterDelay(Kitefox.RAZOR.windUp() + Kitefox.RAZOR.active() + 1, () -> {
+        helper.runAfterDelay(Kitefox.RAZOR.windUp() + Kitefox.RAZOR_OUT + 1, () -> {
             helper.assertTrue(inTheWay.getHealth() < 20, "The middle blade should hit");
             helper.assertValueEqual(between.getHealth(), 20F, "health between two blades");
+            inTheWay.setHealth(20);
+            inTheWay.damageCooldownTime = 0;
+        });
+        helper.runAfterDelay(Kitefox.RAZOR.windUp() + Kitefox.RAZOR.active(), () -> {
+            helper.assertTrue(inTheWay.getHealth() < 20, "They should have come back through its target");
             Fixtures.leave(inTheWay);
             Fixtures.leave(between);
             helper.succeed();
         });
     }
 
-    /** It comes down on one player. The ring gets the second, who stands, and not the third, who jumps. */
-    @GameTest(structure = ARENA, maxTicks = 120)
-    public void aJumpLetsTheRingPass(GameTestHelper helper) {
-        ServerPlayer under = arena(helper);
-        ServerPlayer stands = Fixtures.player(helper, CENTRE.add(4.5, 0, 0));
-        ServerPlayer jumps = Fixtures.player(helper, CENTRE.add(-4.5, 0, 0));
-        Kitefox fox = fox(helper, under, 3);
-        fox.setRare(true);
-        Poses.attack(fox, Kitefox.DOWNBURST);
-        Legs still = new Legs(stands);
-        Legs legs = new Legs(jumps);
-        int[] tick = {0};
-        helper.onEachTick(() -> {
-            int ring = tick[0]++ - Kitefox.DOWNBURST.windUp() - Kitefox.FALL_TICKS;
-            still.walkTo(stands.position(), 0, false);
-            stands.setOnGround(still.isStanding());
-            legs.walkTo(jumps.position(), 0, ring >= 4 && ring <= 5);
-            jumps.setOnGround(legs.isStanding());
-            if (tick[0] == Kitefox.DOWNBURST.windUp() + Kitefox.DOWNBURST.active()) {
-                helper.assertTrue(under.getHealth() < 20, "It should come down on its target");
-                helper.assertTrue(stands.getHealth() < 20, "The ring should hit whoever stands");
-                helper.assertValueEqual(jumps.getHealth(), 20F, "health of the one who jumped");
-                List.of(under, stands, jumps).forEach(Fixtures::leave);
-                helper.succeed();
-            }
+    /** A column hurts whoever is in it when it breaks out. Whoever steps into one later is only carried, higher than the fox. */
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void aColumnOfWindCarriesWhoeverStepsIntoIt(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Kitefox fox = fox(helper, player, 3);
+        Poses.attack(fox, Kitefox.UPDRAFT);
+        helper.runAfterDelay(Kitefox.UPDRAFT.windUp() - 2, () -> helper.assertValueEqual(player.getHealth(), 20F, "health during the wind-up"));
+        helper.runAfterDelay(Kitefox.UPDRAFT.windUp() + 3, () -> {
+            helper.assertTrue(player.getHealth() < 20, "It should break out under its target");
+            player.snapTo(helper.absoluteVec(CENTRE));
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setOnGround(true);
+            player.setHealth(20);
+            player.damageCooldownTime = 0;
+        });
+        helper.runAfterDelay(Kitefox.UPDRAFT.windUp() + 6, () -> {
+            helper.assertTrue(player.getDeltaMovement().y > 0.5, "It should carry whoever steps into it, not at " + player.getDeltaMovement());
+            helper.assertValueEqual(player.getHealth(), 20F, "health after stepping into it");
+            Fixtures.leave(player);
+            helper.succeed();
         });
     }
 

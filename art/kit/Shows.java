@@ -5,7 +5,7 @@ import java.awt.image.BufferedImage;
 /**
  * What fills the room in the fights of The Quiet One and Nine Swords, in one picture of 256 x 128 pixels: an eye that opens in five
  * pictures of 48 x 32, one row for each look of The Quiet One. Below them for each look a wing of 8 x 8 for the small moths and one
- * block of a beam, 8 x 16. In the last row two crescents of 48 x 16, of steel and of gold.
+ * block of a beam, 8 x 16. In the last row three crescents of 48 x 16, of steel, of gold and of wind.
  */
 final class Shows {
     private static final int EYE_WIDTH = 48, EYE_HEIGHT = 32, FRAMES = 5;
@@ -28,9 +28,11 @@ final class Shows {
             for (int x = 0; x < 8; x++) for (int y = 0; y < 16; y++) set(img, 176 + look * 8 + x, 96 + y, beam(LOOKS[look], x, y));
         }
         int[] steel = {Ramp.hex("#2A201C"), Ramp.hex("#B4552E"), Ramp.hex("#A9B0B4"), Ramp.hex("#F4F6F4")};
+        int[] wind = {Ramp.hex("#8FA3B0"), Ramp.hex("#C3D2DA"), Ramp.hex("#E4EDF1"), Ramp.hex("#FFFFFF")};
         for (int x = 0; x < 48; x++) for (int y = 0; y < 16; y++) {
             set(img, x, 112 + y, crescent(steel, x + 0.5 - 24, y + 0.5));
             set(img, 48 + x, 112 + y, crescent(LOOKS[2], x + 0.5 - 24, y + 0.5));
+            set(img, 96 + x, 112 + y, crescent(wind, x + 0.5 - 24, y + 0.5));
         }
         Main.save(img, Mods.asset("textures/entity/show.png"));
     }

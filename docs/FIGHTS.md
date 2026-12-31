@@ -45,7 +45,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Gravemare | 170 | hind kick | pass; rare: grave fire, also under runners |
 | Hushmoth | 100 | needle, mirage; rare: gale | scale cloud; rare: brood |
 | Ice bear | 120 | slam, breath | ice wall behind you, and then a slide; rare: right through the wall |
-| Kitefox | 150 | whirl; rare: downburst | gust and dive; rare: razor |
+| Kitefox | 150 | whirl, updraft | gust and dive; rare: razor |
 | Lava lizard | 150 | tail, which throws you to where its fire reaches | furnace, spit; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it; rare: lash, quake | high hop, tongue |
 | Stag | 170 | vault; rare: whirl | tilt; rare: roar |
@@ -961,12 +961,12 @@ On foot it is an ordinary fox. In a fight it takes off and circles you, 6.5 away
 | Gust (every second attack) | 16/24/12 | A fan of 50 degrees and 14 long, 0.58 a tick, to where you are running | 7, throws you 2.5 up | It hangs low in the air, and dust runs towards it | Jump into the front, or leave the fan |
 | Dive | 20/14/26 | 2 round the place where you will be | 15 | Rises and folds. A ring of wind marks the place 17 t before it lands | Turn or stop, then hit it on the ground |
 | Whirl (every 10 s, from level III) | 24/30/16 | 1.6, after you at 0.45 a tick | 11, throws you 2.5 up | Spins faster and faster just above the ground | It turns only 4 degrees a tick: go round it close by, or aside late |
-| Rare: razor wind | 22/12/14 | Three blades of wind, 14 long, 1.2 wide, 24 degrees apart | 11 | Low in the air, skins pulled up and back, a rising hiss | Step between two blades |
-| Rare: downburst | 34/26/24 | Falls 7 on the place where you will be, 2 round it, then a ring to 7, 0.35 b/t | 15 | Climbs high and folds up | Leave the place, then jump over the ring |
+| Updraft (every 13 s) | 26/8/16 | Three columns 1.2 round, 4.5 apart, one where you will be. They stand for 90 t | 10, throws you 4.5 up | Pumps its skins three times. Rings of wind show the places for 14 t | Leave the ring, and then step into a column on purpose: it carries you above the fox and doesn't hurt |
+| Rare: razor wind | 22/34/14 | Three blades of wind, 14 long, 1.2 wide, 24 degrees apart. After 20 t all three come back through where you are then | 11 each way | Low in the air, skins pulled up and back, a rising hiss. Small clouds show both ways | Step between two blades, then look behind you and step aside again |
 
-Every second attack stays a gust, so the trick always comes round.
+Every round begins with a gust, so the trick always comes round.
 
-After a gust that threw somebody it dives at once, 8 t later instead of 28.
+After a gust or an updraft that threw somebody it dives at once, 8 t later instead of 28.
 
-**Trick: jump into its gust.** Whoever is off the ground when the front passes isn't hurt but carried, 3.5 up and over the fox. With nothing but a drop under the fox, only up. A blow by anyone whose feet are higher than its middle knocks it down: **open 70 t**. A ledge or your own wind charge gets you there as well.
+**Trick: jump into its gust.** Whoever is off the ground when the front passes isn't hurt but carried, 3.5 up and over the fox. With nothing but a drop under the fox, only up. A blow by anyone whose feet are higher than its middle knocks it down: **open 70 t**. A ledge, a column of its updraft or your own wind charge gets you there as well.
 **Low health:** it dives twice in a row. **Extras:** wind charges, phantom membrane.
