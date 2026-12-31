@@ -476,7 +476,7 @@ For an operator: `/spellbeasts uncurse`. The code is in `curse/`.
 ### Gone Cat
 **You can't see it. Read the ground.**
 
-**Look:** a thin lynx, 0.7 x 0.9, 1.4 long, whose tail fades to nothing. Body 6x6x16, head 6x5x6, tufted ears, legs 2x9x2, tail 2x2x13. Smoke `#3A434E` `#4C5764` `#5F6B7A`, stripes `#262C34`, eyes `#FFC24A` glowing.
+**Look:** a small black cat, 0.65 x 0.85, whose head is mostly two huge amber eyes and a grin of crooked square teeth. One ear is bent, and no two whiskers are alike.
 **Sound:** only its steps, quiet. Pounce `entity.cat.hiss` (0.6).
 **Health** 75. **Speed** 3.2 stalking.
 
@@ -512,18 +512,39 @@ Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes befor
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
 
 ## The curse beasts of the Bookwild
-Only curse beasts roam the Bookwild: the three night hunters above and the three below, which live nowhere else.
+Only curse beasts roam the Bookwild: the Gone Cat and the Glutton Hound from above, and the seven below, which live nowhere else. The Clinger comes on cursed nights only.
 
-**On the land** roam animals of witchcraft that a curse got into: Grudge Goat (Black Spires, Paper Forest), Bone Vulture (Black Spires, Golden Plains), Glutton Hound (Golden Plains, Ink Fen, Blank Page) and Pale Adder (Paper Forest, Ink Fen, Blank Page). **In the caves** waits what a curse left over: a coat without its owner, the Clinger, and a cat without its body, the Gone Cat. The Pale Adder is at home in both. To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
+| Where | Who |
+|---|---|
+| Black Spires | Grudge Goat, Gone Cat |
+| Red Forest | Glutton Hound, Pale Adder |
+| White Grove | Gone Cat, Glutton Hound |
+| Golden Plains | Bone Vulture, Pale Adder |
+| Black Lakes | only Lure Anglers, in the water |
+| The caves under all of them | Bloat Leech, Grave Rat, Horn Snail |
 
-**Every blow adds one minute** of the beast's own curse to you, and the icon shows how much is left. All six do this, in a cursed night too. Milk and dying to something else don't stop the clock. The setting is `curseMinutesPerBlow`. **Dying to one** costs the same as dying to any other beast: a use of every rune, and its curse stays until you beat any curse beast. A win ends the minutes of all of them as well.
+To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
 
-The three below stay out of the cursed nights, and nobody can catch them, because all they have to give is a curse.
+**Every blow adds one minute** of the beast's own curse to you, and the icon shows how much is left. The Clinger does this too. Milk and dying to something else don't stop the clock. The setting is `curseMinutesPerBlow`. **Dying to one** costs the same as dying to any other beast: a use of every rune, and its curse stays until you beat any curse beast. A win ends the minutes of all of them as well.
+
+| Beast | Curse | What it does |
+|---|---|---|
+| Grudge Goat | Numb Hands | You hit and mine 20 % slower |
+| Pale Adder | Open Wounds | Everything heals you half as much |
+| Bone Vulture | Brittle Bones | Falls hurt you twice as much |
+| Glutton Hound | Hollow Gut | You get hungry twice as fast |
+| Gone Cat | Bad Luck | A quarter of what you mine or kill drops nothing. What somebody owned is never lost: neither what is in a chest, nor what a mob wore |
+| Bloat Leech | Thin Blood | You have two hearts fewer |
+| Horn Snail, Clinger | Heavy Limbs | You move 15 % slower |
+| Grave Rat | Rat Stink | Monsters notice you from twice as far |
+| Lure Angler | Short Breath | Air runs out twice as fast |
+
+The seven below stay out of the cursed nights, and nobody can catch them, because all they have to give is a curse.
 
 ### Grudge Goat
 **It rises to scare you. Scare it first.**
 
-**Look:** an old billy, 1.1 x 1.7, with a skirt of long hair and ribbed horns that sweep back over its neck. Coal black with bone horns, or ash white with black horns; gold eyes.
+**Look:** an old billy, 1.1 x 1.7, with a skirt of long hair and ribbed horns that sweep back over its neck. Coal black with bone horns, or ash white with black horns. Two gold eyes bulge out of the sides of its head and a third out of its forehead, each with a lying black bar.
 **Health** 115. **Speed** 3.5. **Curse: Numb Hands**, 20 % slower to hit and to mine.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -537,13 +558,13 @@ The three below stay out of the cursed nights, and nobody can catch them, becaus
 ### Pale Adder
 **It reaches farther than you think, and then it lies there.**
 
-**Look:** a viper as long as three players, with a flat head and a horn on its nose. Bone white with a red zigzag, or black with a gold one.
+**Look:** a fat viper with a head far too big for it. Bone white with a red zigzag, or black with a gold one.
 **Health** 100. **Speed** 3.3. **Curse: Open Wounds**, everything heals you half as much.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Strike | 16/5/30 | 3.2, 50 degrees | 12 | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
-| Sweep (more often if you crowd it) | 14/6/16 | 2.6 all round, close over the ground | 9 | Lifts its tail and winds it up | Jump over it |
+| Strike | 16/5/30 | 2.8, 50 degrees | 12 | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
+| Sweep (more often if you crowd it) | 14/6/16 | 2.4 all round, close over the ground | 9 | Lifts its tail and winds it up | Jump over it |
 | Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 11 | Presses itself flat, coils gathered | Sidestep |
 
 **Trick: jump on its head.** After a strike that hit nobody its head lies flat on the ground for 30 t. Land on it: **open 80 t**. **Extras:** spider eyes.
@@ -562,6 +583,64 @@ The three below stay out of the cursed nights, and nobody can catch them, becaus
 
 **Trick: take the bone.** It lies there for 160 t. Walk over it, and the vulture comes straight down for it: **open 90 t**.
 **Low health:** it can't get higher than a sword reaches. **Extras:** bones.
+
+### Bloat Leech
+**It wants your back. Give it a wall.**
+
+**Look:** a fat leech as long as a dog, 0.9 x 0.6, that is all mouth in front: thick lips round a ring of teeth, and darker teeth further in.
+**Health** 90. **Speed** 2.8. **Curse: Thin Blood**.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Latch (2 to 7 away) | 16/8/20 | 0.85 b/t | 5, holds on | Bunches up, mouth wide open | Sidestep, or shield |
+| Drink (on your back) | 20/120 | | 3 every 20 t, and heals it 5 % each time | It swells | See below |
+| Slam (within 2.4) | 18/4/24 | 2.4, 60 degrees | 13 | Rears up | Step back |
+
+**Trick: crush it.** Jump against a wall while it drinks, or burn: it falls off, **open 80 t**. Otherwise it lets go when it is full. **Extras:** slime balls.
+
+### Grave Rat
+**It can't turn once it runs.**
+
+**Look:** a mangy brown rat, 0.8 x 0.8, with long front teeth and three tails that have grown into one knot.
+**Health** 85. **Speed** 4.2. **Curse: Rat Stink**.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Gnaw (3 to 10 away) | 16/14/22 | 9.8 in a line, 0.7 b/t | 13 | Crouches with its mouth open and squeals | Sidestep in front of a wall |
+| Nip | 12/4/12 | 1.8, and comes 1.2 forward | 8 | Head back | Step back |
+| Flail (more often if you crowd it or stand behind it) | 14/6/18 | 2.4 all round | 11, throws you | Winds up the knot | Step back |
+
+**Trick: its own teeth.** If it runs into a wall it bites into it and is stuck: **open 80 t**. **Extras:** rotten flesh.
+
+### Horn Snail
+**Wait until it looks out.**
+
+**Look:** a snail, 1 x 1.1, whose shell is a ram's horn that ends in a long point, with white eyes on stalks.
+**Health** 120. **Speed** 2.0. **Curse: Heavy Limbs**.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Bite | 12/4/14 | 1.7 | 9 | Stretches up | Step back |
+| Gore | 20/5/26 | 2.6, 45 degrees | 17, throws you | Tips the horn back, it creaks | Sidestep |
+| Whirl (within 9, every 8 s) | 18/40/30 | 1.6 all round, 0.24 b/t, turns after you | 11, throws you | Pulls itself into its shell | Walk away. Nothing hurts it now |
+
+**Trick: hit its eyes.** For 24 t after the whirl it is dizzy. Hit it then: **open 90 t**. **Extras:** bone meal.
+
+### Lure Angler
+**Don't look into the light.**
+
+**Look:** a round black anglerfish, 0.9 x 1, all teeth, with blind white eyes. The eye it sees with hangs glowing from its rod.
+**Health** 38. It swims at 4 b/s and never leaves the water, but its teeth and its rod stick out of the ink. **Curse: Short Breath**.
+
+They come in groups of 3 to 6. A small lake has one group, a middle one two and a large one three (from about 2000 and 5000 blocks of open water), and no more come while one is near. At most two attack you at once.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Bite | 12/4/16 | 1.7 | 8 | Its jaw drops open | Swim back |
+| Rush (2.5 to 8 away, only in the water) | 18/14/20 | 8.4 in a line, 0.6 b/t | 10 | Draws back, fins spread | Swim aside, or get out |
+| Stare (every 10 s) | 20/30/16 | 10 | none, but it pulls whoever looks at it | The eye on the rod opens and glitters | Look away |
+
+**Trick: put the eye out.** Hit or shoot it while it stares: **open 70 t**. **Extras:** glow ink.
 
 ---
 
