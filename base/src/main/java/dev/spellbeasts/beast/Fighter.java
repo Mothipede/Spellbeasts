@@ -94,6 +94,7 @@ public abstract class Fighter extends Monster {
     /** How much deeper than its usual cry of pain it groans when it loses its footing. */
     private static final float GROAN = 0.8F;
     private static final int OPEN_IMMUNITY = 60;
+    private static final int HEAVY_STEP_EVERY = 4;
 
     // What it notices about its target
 
@@ -133,6 +134,7 @@ public abstract class Fighter extends Monster {
     public final AnimationState actionAnimation = new AnimationState();
 
     private @Nullable Attack attack;
+    private int lastHeavyStep;
     private int attackTick;
     private float aimYaw;
     /**
@@ -763,8 +765,10 @@ public abstract class Fighter extends Monster {
     protected void playStepSound(BlockPos pos, BlockState state) {
         super.playStepSound(pos, state);
         float size = bulk();
-        if (size > 1) {
-            playSound(ModSounds.BEAST_STEP, 0.4F * (size - 0.7F), Math.clamp(1.4F - 0.28F * size, 0.8F, 1.2F));
+        // An attack has sounds of its own, and at full speed it would be one long rumble.
+        if (size > 1 && attack == null && tickCount - lastHeavyStep >= HEAVY_STEP_EVERY) {
+            lastHeavyStep = tickCount;
+            playSound(ModSounds.BEAST_STEP, 0.25F * (size - 0.7F), Math.clamp(1.4F - 0.28F * size, 0.8F, 1.2F));
         }
     }
 
