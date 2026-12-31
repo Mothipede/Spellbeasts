@@ -13,8 +13,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.FallingBlock;
-import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -175,10 +173,6 @@ abstract class UndergroundPiece extends LairPiece {
         beam(level, chunk, Blocks.IRON_CHAIN, Direction.Axis.Y, x, bottom, z, x, top, z);
     }
 
-    protected final void hang(WorldGenLevel level, BoundingBox chunk, Block lantern, int x, int y, int z) {
-        put(level, chunk, lantern.defaultBlockState().setValue(LanternBlock.HANGING, true), x, y, z);
-    }
-
     /** A bowl on a post, with a fire that never goes out. */
     protected final void fire(WorldGenLevel level, BoundingBox chunk, Block post, boolean isSoul, int x, int y, int z) {
         put(level, chunk, post, x, y, z);
@@ -193,13 +187,6 @@ abstract class UndergroundPiece extends LairPiece {
     /** @param turn which way it looks, from 0 to 15 */
     protected static BlockState skull(Block skull, int turn) {
         return skull.defaultBlockState().setValue(SkullBlock.ROTATION, turn);
-    }
-
-    /** @param facing away from what it leans on */
-    protected final void ladder(WorldGenLevel level, BoundingBox chunk, Direction facing, int x, int bottom, int top, int z) {
-        for (int y = bottom; y <= top; y++) {
-            put(level, chunk, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, facing), x, y, z);
-        }
     }
 
     /** A cart, loaded with this. */
