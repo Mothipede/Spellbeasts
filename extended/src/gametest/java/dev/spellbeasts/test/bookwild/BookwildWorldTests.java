@@ -326,8 +326,9 @@ public class BookwildWorldTests {
         Map<String, Integer> seen = new TreeMap<>();
         Vec3 ground = player.position();
         for (int i = 0; i < 40; i++) {
-            // Every other time from below, like someone in a cave. The beast still waits outside.
-            player.setPos(i % 2 == 0 ? ground : ground.with(Direction.Axis.Y, 30));
+            // Every other time from below, like someone in a cellar. The beast still waits outside.
+            Vec3 below = ground.with(Direction.Axis.Y, 30);
+            player.setPos(i % 2 == 0 || isCave(player.level(), below) ? ground : below);
             BeastEntity beast = Hunts.start(player);
             if (beast == null) {
                 continue;
@@ -341,6 +342,46 @@ public class BookwildWorldTests {
         helper.assertTrue(seen.keySet().containsAll(living), "some that live in " + name + " never come: " + seen);
         helper.assertTrue(seen.values().stream().mapToInt(Integer::intValue).sum() >= 30, "hunts in " + name + " find hardly any place: " + seen);
         return seen;
+    }
+
+    private static boolean isCave(ServerLevel wild, Vec3 feet) {
+        BlockPos pos = BlockPos.containing(feet);
+        return wild.getBlockState(pos).is(Blocks.CAVE_AIR) || wild.getBlockState(pos.above()).is(Blocks.CAVE_AIR);
+    }
+
+    /** Down in the caves come those of the caves, and they come in the caves. */
+    @GameTest(maxTicks = 20000)
+    public void cavesHaveTheirOwnBeasts(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 4.5));
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        Fixtures.run(player, "spellbeasts bookwild caves");
+        ChunkPos[] awake = {null};
+        helper.startSequence()
+            .thenWaitUntil(() -> Fixtures.assertInTime(helper, player.level() == wild && isCave(wild, player.position()), "the command should lead to the caves"))
+            .thenExecute(() -> {
+                awake[0] = ChunkPos.containing(player.blockPosition());
+                wild.getChunkSource().addTicketWithRadius(TicketType.FORCED, awake[0], 6);
+            })
+            .thenWaitUntil(() -> Fixtures.assertInTime(helper, BlockPos.betweenClosedStream(-3, 0, -3, 3, 0, 3)
+                .allMatch(chunk -> wild.isPositionEntityTicking(player.blockPosition().offset(chunk.getX() * 16, 0, chunk.getZ() * 16))), "the caves aren't awake yet"))
+            .thenExecute(() -> {
+                Map<String, Integer> seen = new TreeMap<>();
+                for (int i = 0; i < 40; i++) {
+                    BeastEntity beast = Hunts.start(player);
+                    if (beast != null) {
+                        seen.merge(beast.beastType().id().getPath(), 1, Integer::sum);
+                        helper.assertTrue(isCave(wild, beast.position()), "it came outside the caves, at " + beast.position());
+                        beast.discard();
+                    }
+                }
+                System.out.println("BOOKWILD 40 hunts in the caves: " + seen);
+                helper.assertValueEqual(seen.keySet(), Set.of("clinger", "gone_cat", "pale_adder"), "beasts of the caves");
+                helper.assertTrue(seen.values().stream().mapToInt(Integer::intValue).sum() >= 30, "hardly any place in the caves: " + seen);
+                wild.getChunkSource().removeTicketWithRadius(TicketType.FORCED, awake[0], 6);
+                Fixtures.leave(player);
+            })
+            .thenSucceed();
     }
 
     /** The test command goes there from anywhere, and home from anywhere there. */

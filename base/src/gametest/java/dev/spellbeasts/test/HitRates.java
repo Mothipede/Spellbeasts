@@ -306,11 +306,12 @@ final class HitRates {
         if (player.getHealth() < player.getMaxHealth()) {
             countHit(player.getLastDamageSource().getEntity());
         }
-        player.setHealth(player.getMaxHealth());
         player.damageCooldownTime = 0;
         // The burning after a hit is no second hit.
         player.clearFire();
         player.removeAllEffects();
+        // Last, because the Gone Cat's curse takes hearts away, and that is no hit either.
+        player.setHealth(player.getMaxHealth());
         player.doTick();
         Fighter nearest = nearest(beasts);
         // First all of them, because each call also notes what the player sees of that beast.

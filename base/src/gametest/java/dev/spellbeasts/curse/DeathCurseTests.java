@@ -76,7 +76,8 @@ public final class DeathCurseTests {
         helper.assertFalse(find(helper, Items.DIAMOND_PICKAXE).has(CurseMark.COMPONENT), "It wasn't at hand");
         clear(helper);
         player.getInventory().setItem(3, sword);
-        helper.runAfterDelay(25, () -> {
+        // Before the Scribe in the next test dies, whose defeat counts for everyone within 32 blocks.
+        helper.runAfterDelay(21, () -> {
             helper.assertTrue(has(helper, sword, Enchantments.VANISHING_CURSE), "The sword should have Curse of Vanishing");
             ServerPlayer again = respawn(player, () -> { }, helper);
             helper.assertTrue(lying(helper).isEmpty(), "The sword should be gone");

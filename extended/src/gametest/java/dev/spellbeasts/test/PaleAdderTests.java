@@ -37,7 +37,7 @@ public final class PaleAdderTests {
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
     public void openWoundsHealBadly(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
-        DeathCurse.curse(player, PaleAdderModule.TYPE);
+        DeathCurse.prolong(player, PaleAdderModule.TYPE, 1200);
         helper.runAfterDelay(21, () -> {
             player.setHealth(4);
             player.heal(6);
@@ -118,7 +118,7 @@ public final class PaleAdderTests {
         Poses.attack(adder, DART);
         helper.runAfterDelay(DART.length() - 1, () -> {
             helper.assertValueEqual(player.getHealth(), 9F, "health after the dart");
-            helper.assertFalse(player.hasEffect(PaleAdderModule.CURSE.effect()), "Only the strike leaves the curse");
+            helper.assertTrue(player.hasEffect(PaleAdderModule.CURSE.effect()), "Every blow leaves the curse");
             Fixtures.leave(player);
             helper.succeed();
         });

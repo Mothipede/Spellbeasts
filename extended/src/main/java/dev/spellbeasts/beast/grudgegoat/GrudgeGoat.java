@@ -2,11 +2,9 @@ package dev.spellbeasts.beast.grudgegoat;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.curse.DeathCurse;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -143,9 +141,6 @@ public final class GrudgeGoat extends BeastEntity {
         if (attack == RAM) {
             playSound(GrudgeGoatModule.IMPACT, 1.3F, 1);
             toss(victim, aim(), RAM_THROW);
-            if (victim instanceof ServerPlayer player) {
-                DeathCurse.curse(player, beastType());
-            }
         }
     }
 

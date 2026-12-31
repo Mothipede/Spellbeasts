@@ -74,10 +74,16 @@ public final class Affliction {
         return effect;
     }
 
-    /** Gives the player the effect if they don't have it, and all of it: milk leaves the effect alone, but not what it changes. */
-    void keepOn(ServerPlayer player) {
-        if (!player.hasEffect(effect)) {
-            player.addEffect(new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
+    /**
+     * Gives the player the effect if they don't have it for this long, and all of it: milk leaves the effect alone, but not what it changes.
+     *
+     * @param ticks how long it still lasts, or {@link MobEffectInstance#INFINITE_DURATION}
+     */
+    void keepOn(ServerPlayer player, int ticks) {
+        MobEffectInstance now = player.getEffect(effect);
+        // The game keeps the longer of the two, so this never cuts it short.
+        if (now == null || !now.isInfiniteDuration() && (ticks == MobEffectInstance.INFINITE_DURATION || ticks > now.getDuration())) {
+            player.addEffect(new MobEffectInstance(effect, ticks, 0, false, false, true));
         }
         effect.value().createModifiers(0, (attribute, modifier) -> {
             AttributeInstance changed = player.getAttribute(attribute);

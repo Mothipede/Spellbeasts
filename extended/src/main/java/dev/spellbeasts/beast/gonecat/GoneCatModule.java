@@ -33,7 +33,7 @@ public final class GoneCatModule {
             .register();
 
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().spawns((level, pos, hunter) -> true).power(new GoneCatPower()));
+        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().spawns((level, pos, hunter) -> true).power(new GoneCatPower()));
         Hiding.register();
     }
 

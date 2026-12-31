@@ -40,7 +40,7 @@ public final class PaleAdderModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().onlyInBookwild().spawns((level, pos, hunter) -> true));
+        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().onlyInBookwild().spawns((level, pos, hunter) -> true));
     }
 
     private PaleAdderModule() {

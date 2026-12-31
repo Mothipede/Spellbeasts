@@ -2,9 +2,7 @@ package dev.spellbeasts.beast.paleadder;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.curse.DeathCurse;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -140,9 +138,6 @@ public final class PaleAdder extends BeastEntity {
         if (attack == STRIKE) {
             hasBitten = true;
             playSound(PaleAdderModule.BITE, 1, 1);
-            if (victim instanceof ServerPlayer player) {
-                DeathCurse.curse(player, beastType());
-            }
         } else if (attack == SWEEP) {
             toss(victim, victim.position().subtract(position()), 0.6);
         }

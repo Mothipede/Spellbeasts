@@ -261,7 +261,9 @@ You can catch a curse like any beast. It has a gift and a catch.
 
 To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound`.
 
-**Three more roam the Bookwild,** and nothing roams there but these six. The three new ones can't be caught. Their main attack leaves a curse on you that shows up like a potion effect. It never runs out, and neither milk nor dying ends it. Beat any curse beast to lift it.
+**Three more roam the Bookwild,** and nothing roams there but these six. The three new ones can't be caught. On the land you meet the Grudge Goat, the Bone Vulture, the Glutton Hound and the Pale Adder. In the caves you meet the Clinger, the Gone Cat and the Pale Adder again.
+
+**Every blow of any of the six adds one minute of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, its curse stays. Beat any curse beast to lift them all.
 
 | Beast | Its curse | Its trick |
 |---|---|---|

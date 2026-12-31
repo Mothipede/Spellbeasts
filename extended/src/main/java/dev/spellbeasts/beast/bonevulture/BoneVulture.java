@@ -3,7 +3,6 @@ package dev.spellbeasts.beast.bonevulture;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.WingControl;
-import dev.spellbeasts.curse.DeathCurse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -11,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
@@ -255,9 +253,6 @@ public final class BoneVulture extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == SWOOP) {
             Targets.lift(victim, THROWS_UP);
-            if (victim instanceof ServerPlayer player) {
-                DeathCurse.curse(player, beastType());
-            }
         }
     }
 

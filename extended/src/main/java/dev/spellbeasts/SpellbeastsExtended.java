@@ -3,6 +3,7 @@ package dev.spellbeasts;
 import dev.spellbeasts.beast.BeastExtra;
 import dev.spellbeasts.beast.CurseRemoval;
 import dev.spellbeasts.beast.CursedNight;
+import dev.spellbeasts.beast.CursingBlows;
 import dev.spellbeasts.beast.ExtendedBeast;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.LostBeasts;
@@ -93,6 +94,7 @@ public final class SpellbeastsExtended implements ModInitializer {
         PaleAdderModule.register();
         BoneVultureModule.register();
         CurseRemoval.register();
+        CursingBlows.register();
         CursedNight.register();
     }
 }

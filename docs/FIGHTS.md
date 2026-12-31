@@ -512,7 +512,13 @@ Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes befor
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
 
 ## The curse beasts of the Bookwild
-Only curse beasts roam the Bookwild: the three night hunters above and the three below, which live nowhere else. They stay out of the cursed nights. Nobody can catch them, because all they have to give is a curse. **They leave it with a blow, not only with a death:** the attack marked "curse" does it. It is the same curse as in "The death curse" above, so it lasts until you beat any curse beast.
+Only curse beasts roam the Bookwild: the three night hunters above and the three below, which live nowhere else.
+
+**On the land** roam animals of witchcraft that a curse got into: Grudge Goat (Black Spires, Paper Forest), Bone Vulture (Black Spires, Golden Plains), Glutton Hound (Golden Plains, Ink Fen, Blank Page) and Pale Adder (Paper Forest, Ink Fen, Blank Page). **In the caves** waits what a curse left over: a coat without its owner, the Clinger, and a cat without its body, the Gone Cat. The Pale Adder is at home in both. To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
+
+**Every blow adds one minute** of the beast's own curse to you, and the icon shows how much is left. All six do this, in a cursed night too. Milk and dying to something else don't stop the clock. The setting is `curseMinutesPerBlow`. **Dying to one** costs the same as dying to any other beast: a use of every rune, and its curse stays until you beat any curse beast. A win ends the minutes of all of them as well.
+
+The three below stay out of the cursed nights, and nobody can catch them, because all they have to give is a curse.
 
 ### Grudge Goat
 **It rises to scare you. Scare it first.**
@@ -522,7 +528,7 @@ Only curse beasts roam the Bookwild: the three night hunters above and the three
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Ram (2.5 to 11 away) | 18/12/24 | 8.4 in a line, 0.7 b/t | 14, throws you, **curse** | Head down, a hoof paws the ground twice | Sidestep |
+| Ram (2.5 to 11 away) | 18/12/24 | 8.4 in a line, 0.7 b/t | 14, throws you | Head down, a hoof paws the ground twice | Sidestep |
 | Rear (within 5) | 20/4/20 | 2.4, and comes 1.8 forward | 17 | Bleats and rises on its hind legs | Step back, or run at it |
 | Kick (at who stands behind it) | 12/3/14 | 2.2 behind it | 9 | Looks back over its shoulder | Don't stay behind it |
 
@@ -536,7 +542,7 @@ Only curse beasts roam the Bookwild: the three night hunters above and the three
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Strike | 16/5/30 | 3.2, 50 degrees | 12, **curse** | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
+| Strike | 16/5/30 | 3.2, 50 degrees | 12 | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
 | Sweep (more often if you crowd it) | 14/6/16 | 2.6 all round, close over the ground | 9 | Lifts its tail and winds it up | Jump over it |
 | Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 11 | Presses itself flat, coils gathered | Sidestep |
 
@@ -550,7 +556,7 @@ Only curse beasts roam the Bookwild: the three night hunters above and the three
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Swoop | 20/12/30 | A straight line, 1 b/t | 10, throws you 6 up, **curse** | Hangs in the air with its claws open | Sidestep. It sits on the ground afterwards |
+| Swoop | 20/12/30 | A straight line, 1 b/t | 10, throws you 6 up | Hangs in the air with its claws open | Sidestep. It sits on the ground afterwards |
 | Drop (every 6 s, with 4 blocks of air above you) | 24/2/22 | 1.7 round the place where the bone lands, about 9 t later | 15 | Climbs above you with a great bone. A ring marks the place | Walk out of the ring |
 | Peck (on the ground) | 12/3/12 | 1.8 | 10 | Stretches up, wings half open | Step back |
 

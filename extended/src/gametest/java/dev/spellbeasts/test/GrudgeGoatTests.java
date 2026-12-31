@@ -87,7 +87,7 @@ public final class GrudgeGoatTests {
             helper.assertValueEqual(goat.isOpen(), sprints, "whether it has fainted");
             helper.assertValueEqual(Fixtures.trickWorked(goat), sprints, "whether that was the trick");
             helper.assertValueEqual(player.getHealth(), sprints ? 20F : 3F, "health");
-            helper.assertFalse(player.hasEffect(GrudgeGoatModule.CURSE.effect()), "Only the ram leaves the curse");
+            helper.assertValueEqual(player.hasEffect(GrudgeGoatModule.CURSE.effect()), !sprints, "whether the blow has cursed");
             Fixtures.leave(player);
             helper.succeed();
         });
