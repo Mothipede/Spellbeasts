@@ -206,6 +206,17 @@
           ]
         }
       }
+    },
+    "spellbeasts:colosseum": {
+      "type": "spellbeasts:colosseum",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "spellbeasts:colosseum",
+        "biome_source": {
+          "type": "minecraft:fixed",
+          "biome": "spellbeasts:colosseum"
+        }
+      }
     }
   }
 }

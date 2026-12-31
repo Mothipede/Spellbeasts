@@ -18,6 +18,7 @@ import dev.spellbeasts.client.boss.nineswords.NineSwordsClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
 import dev.spellbeasts.client.boss.quietone.TheQuietOneClientModule;
 import dev.spellbeasts.client.boss.slowwinter.SlowWinterClientModule;
+import dev.spellbeasts.client.colosseum.IslandEffects;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
 import dev.spellbeasts.client.shapeshifter.ShapeshifterClientModule;
@@ -53,6 +54,7 @@ public final class ExtendedClient implements ClientModInitializer {
         BoneVultureClientModule.register();
         BookwildClientModule.register();
         ShapeshifterClientModule.register();
+        IslandEffects.register();
         CursedSky.register();
     }
 }

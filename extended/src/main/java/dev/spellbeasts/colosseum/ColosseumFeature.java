@@ -20,6 +20,9 @@ record ColosseumFeature() implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        if (origin.closerThan(BlockPos.ZERO.atY(origin.getY()), 160)) {
+            placeIslands(level, origin);
+        }
         if (Math.abs(origin.getX()) > ColosseumPlan.REACH + 16 || Math.abs(origin.getZ()) > ColosseumPlan.REACH + 16) {
             return false;
         }
@@ -39,5 +42,15 @@ record ColosseumFeature() implements Feature {
             }
         }
         return true;
+    }
+
+    private static void placeIslands(WorldGenLevel level, BlockPos origin) {
+        for (Island island : Island.values()) {
+            island.blocks().forEach((pos, state) -> {
+                if (pos.getX() >> 4 == origin.getX() >> 4 && pos.getZ() >> 4 == origin.getZ() >> 4) {
+                    level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            });
+        }
     }
 }
