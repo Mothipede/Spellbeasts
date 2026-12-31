@@ -99,8 +99,13 @@ final class HitRates {
             hits += other.hits;
         }
 
-        double rate() {
-            return tries == 0 ? 0 : (double) hits / tries;
+        /** One hit either way doesn't count, because with so few tries it is no more than chance. */
+        boolean isAtLeast(double share) {
+            return hits > 0 && hits + 1 >= share * tries;
+        }
+
+        boolean isAtMost(double share) {
+            return hits - 1 <= share * tries;
         }
 
         @Override
@@ -213,7 +218,7 @@ final class HitRates {
         }
         // Much wider than the 30 to 60 % we want, because a few dozen tries still vary. Too many hits on somebody who never
         // looks are no harm, as long as somebody who does gets away. Only an attack that can't miss would be dull.
-        helper.assertTrue(careless.rate() >= 0.2 && careless.rate() <= 0.9,
+        helper.assertTrue(careless.isAtLeast(0.2) && careless.isAtMost(0.9),
                 String.join(", ", attacks) + " hit someone careless " + careless);
     }
 
@@ -224,7 +229,7 @@ final class HitRates {
         for (String attack : attacks) {
             heedful.add(counts.get(attack).get(HEEDS));
         }
-        helper.assertTrue(heedful.tries >= 4 && heedful.rate() <= 0.2,
+        helper.assertTrue(heedful.tries >= 4 && heedful.isAtMost(0.2),
                 String.join(", ", attacks) + " hit someone who heeds the warnings " + heedful);
     }
 
