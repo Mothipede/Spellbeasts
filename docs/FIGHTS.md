@@ -49,7 +49,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Stag | 170 | vault; rare: whirl | tilt; rare: roar |
 | Mockmonkey | 44 | rare: frenzy | stones, swing; rare: barrage, slam |
 | Newt | 150 | arch, sweep; rare: flail | slide; rare: cast |
-| Owl | 125 | gust, and then it takes off | swoop; rare: stare, snatch |
+| Owl | 125 | shout, and then it takes off | swoop; rare: stare, snatch |
 | Penguin | 115 | slap, and it slides after you; rare: bray | slide, plunge; rare: rift |
 | Quarrymole | 115 | digs in sooner; rare: fissure | mound run; rare: upheaval |
 | Rattlequill | 120 | rush; rare: burst | volley, rain; rare: lances |
@@ -135,7 +135,7 @@ Every beast has two skins, A and B, with the same shape and movements. Which one
 | Beast | A | B | A rare one | Rare size |
 |---|---|---|---|---|
 | Emberwolf | charred black | rust brown | blue fire, on black or on ash | x1.2 |
-| Razorback | brown | grey | black or dark red, red eyes, nine swords | x1.15 (the swords don't grow) |
+| Razorback | brown | grey | black or dark red, red eyes, three razors | x1.15 |
 | Goldwing | black and white | black and grey | black or dark brown, long gold blades in wings and tail | x1.5 |
 | Stormheron | storm blue with a comb of quills | black as night | the tall shape of Long Thunder, with long sparking quills on head and neck | x1.35 |
 | Anvilback | iron | bronze | charred and glowing inside, a helmet, spikes, a hammer in its crown | x1.15 |
@@ -367,7 +367,7 @@ On the ground it takes **40 %** of the damage, and nothing pushes it.
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Hop | 14/18/12 | 6, lands in radius 1.8 | 14 | Squats down | Step aside, or hit it in the air |
-| High hop (from III, in the base mod at any level, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 18 | It is gone, and a shadow runs just ahead of you. For the last 20 t the shadow stands still in a ring of light | Don't run into it, or shoot it down |
+| High hop (from III, in the base mod at any level, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 18 | It is gone, and a shadow runs just ahead of you. For the last 20 t the shadow stands still, and cracks fill a ring round it | Don't run into it, or shoot it down |
 | Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 7, pulls you 4 blocks, and it attacks again after 6 t | Its throat swells | Sidestep, or raise a shield. Caught: get away from it at once |
 | Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 13 | Small stones roll towards it, and it swells with the air it draws in | Walk away |
 | Quake (rare) | 26/22/16 | A ground ring to 9 blocks | 14 | Flips over backwards onto the spiked ball on its back | Jump the ring, then hit it: until it rolls back over, 28 t after it lands, no lead covers its belly |
@@ -384,30 +384,29 @@ The high hop and the heavy only come after a small attack. At a target more than
 ## 2c. The beasts of the snow
 
 ### Rimehare
-**It races back along the ice it has just laid. Break the ice.**
+**It lays ice round you and under you, hops off, and a second later all of it shatters.**
 
-**Look:** a big, muscular mountain hare in its winter coat, crouched to jump, ears laid back, with amber eyes and black ear tips. Its ice does the work: boots and spurs of ice on its hind feet thump, kick and lay the track, and grow with every thump. The frozen crest on its back swells up, goes into the plates for the frost bloom, and grows back after it. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
+**Look:** a big, muscular mountain hare in its winter coat, crouched to jump, ears laid back, with amber eyes and black ear tips. Its ice does the work: boots and spurs of ice on its hind feet thump, kick and lay the track, and grow with every thump. The frozen crest on its back swells up, grows back when it is spent. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
 **A rare one** is nearly black, with antlers of ice, which it gores with and rams into the ground. Its ice is deep blue.
 **Sound:** it snarls, its paws drum, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
 **Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
 **Health** 150. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
 
-It runs past you in a curve and leaves a track of ice plates, up to 24. At the far end it thumps three times, then races back along the same line. Standing on the plates freezes you slowly, like powder snow.
+It runs round you and in under your feet, and leaves a track of ice plates. Then it hops off and thumps three times, and the ice shatters. You slide on the plates as on any ice, and standing on them freezes you slowly, like powder snow.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Track run | 24/50/20 | The whole track, 0.7 b/t | 14 | Three thumps, the plates light up one by one | Break the ice, or get off it and watch for the leap |
-| Leap (out of the race, if you are off the ice and within 8) | 16/9/14 | 8 in a line, 0.9 b/t | 12 | Skids to a halt where it is nearest to you, ears up, a high thump, and turns to you | Step aside |
+| Track | track, then 22 t | Every plate | 14 | It curves round you, hops off and thumps three times | Get off the ice, or break a plate |
+| Leap (after the ice shatters, if you got off it) | 16/9/14 | 8 in a line, 0.9 b/t | 12 | Ears up, a high thump, and turns to you | Step aside |
 | Kick (up close) | 12/3/12 | 2 | 11, long throw | Turns its back and looks over its shoulder | Step away |
 | Boxing (after a kick, up to 3.6 away; then it makes room) | 12/8/10 | 3 in a line | 9 | Stands up tall on its hind legs, forepaws raised, then drums with them | Step aside |
-| Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/8/12 | 1 round each plate | 12 | All plates shine and hum | Get off the ice |
 | Rare: frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, antlers lowered, a snarl before each leap | Step aside three times. Stand in front of a wall: its antlers get stuck in it, **open 50 t** |
 | Rare: thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Rams its antlers into the ground. They are gone from its head, and the ice spreads from it like a star and lights up. They grow back at the end | Stand between two rays, or break the plates near you |
 
 A rare one uses one of these every 8 s at most.
 
-**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. It never leaps while a plate ahead of it is broken, so a cut always works. Gaps from before the first thump it can still mend.
-**Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
+**Trick: cut its track.** Any hit breaks a plate, also an arrow. If there is a gap in the ice when it shatters, the hare goes head over heels: **open 70 t**.
+**Extras:** snowballs, rabbit hide.
 Plates are small entities, gone after 10 s, never saved, and change no blocks.
 
 ---

@@ -41,7 +41,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `mending_stag` | mending | flower forest, birch, meadow | Heals its herd. A goat horn scatters the herd, so you can catch it alone. |
 | `leadtoad` | weight | Nether: basalt deltas, nether wastes, crimson forest | Heavy on the ground, light in the air: hit it while it hops. |
 | `mockmonkey` | multishot | jungles; three in the trees | Copies you. Jump just after one has landed, and it misses its branch. |
-| `rimehare` | ice | snowy land, ice caves | Races back along the ice it has laid. Break the ice and it falls. |
+| `rimehare` | ice | snowy land, ice caves | Lays ice round you and under you, and shatters it. Break a piece first and it falls. |
 
 **The curses** (the mid-game Banemoor idea: random fights, strong loot with a nasty catch). After a player has caught 3 beasts, a night can be cursed, at most every third. A curse then comes for that player, besides whatever else is about. The sky warns when it begins. Ten seconds of fire lift any curse from an item.
 | Id | Gift and catch | Fight |
