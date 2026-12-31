@@ -10,6 +10,7 @@ RES = sys.argv[1] + '/extended/src/main/resources/'
 A, D, B = RES + 'assets/spellbeasts/', RES + 'data/spellbeasts/', 'spellbeasts:block/'
 STONE = ramp('#231B19 #2E2523 #3A2F2C #463A36 #56483F')
 PALE = ramp('#B3A694 #C9BDAA #D9CEBC #E5DBCA #F0E8DA')
+BRASS = ramp('#5E3F16 #85601F #B0842B #D3A83F #EDCB6C')
 RUNE = ramp('#8A1016 #B31A1B #D62A22 #EE4431 #FF7C58')
 
 def write(path, o):
@@ -36,13 +37,13 @@ def bricks(seed, cracked=False):
                 x += R.choice((-1, 0, 1))
     return im
 
-def smooth(seed):
-    """One cut stone with an edge all around."""
-    im = shapes(STONE, seed, [(3, 1), (4, 1), (2, 2)], .2, (2, 2, 2, 3), 2, .15); p = im.load()
+def smooth(seed, colors=STONE):
+    """One cut stone, or one sheet of metal, with an edge all around."""
+    im = shapes(colors, seed, [(3, 1), (4, 1), (2, 2)], .2, (2, 2, 2, 3), 2, .15); p = im.load()
     for i in range(16):
-        p[i, 0] = p[0, i] = STONE[4 if i % 5 else 3]
-        p[i, 15] = p[15, i] = STONE[0]
-    for i in range(1, 15): p[i, 14] = p[14, i] = STONE[1]
+        p[i, 0] = p[0, i] = colors[4 if i % 5 else 3]
+        p[i, 15] = p[15, i] = colors[0]
+    for i in range(1, 15): p[i, 14] = p[14, i] = colors[1]
     return im
 
 def glow(seed): return shapes(RUNE, seed, [(2, 2), (3, 2), (2, 3), (1, 2)], .4, (2, 2, 3), 2, .4)
@@ -77,9 +78,21 @@ def slab(name, of):
     write(A + f'blockstates/{name}.json', dict(variants={'type=bottom': dict(model=B + name), 'type=double': dict(model=B + of), 'type=top': dict(model=B + name + '_top')}))
     finish(name); recipe(name, of, ['###'], 6)
 
+def make(file, of, how):
+    """A recipe, and the advancement that shows it in the recipe book as soon as a player has the material."""
+    write(D + f'recipe/{file}.json', how)
+    write(D + f'advancement/recipes/{file}.json', dict(parent='minecraft:recipes/root', criteria=dict(has_it=dict(trigger='minecraft:inventory_changed', conditions=dict(items=[dict(items=['spellbeasts:' + of])]))), rewards=dict(recipes=['spellbeasts:' + file])))
+
 def recipe(name, of, pattern, count):
-    write(D + f'recipe/{name}.json', dict(type='minecraft:crafting_shaped', category='building', key={'#': 'spellbeasts:' + of}, pattern=pattern, result=dict(id='spellbeasts:' + name, count=count)))
-    write(D + f'advancement/recipes/{name}.json', dict(parent='minecraft:recipes/root', criteria=dict(has_it=dict(trigger='minecraft:inventory_changed', conditions=dict(items=[dict(items=['spellbeasts:' + of])]))), rewards=dict(recipes=['spellbeasts:' + name])))
+    make(name, of, dict(type='minecraft:crafting_shaped', category='building', key={'#': 'spellbeasts:' + of}, pattern=pattern, result=dict(id='spellbeasts:' + name, count=count)))
+
+def cut(name, *stones, count=1):
+    """In the stonecutter, out of any of these."""
+    for of in stones:
+        make(f'{name}_from_{of}_stonecutting', of, dict(type='minecraft:stonecutting', ingredient='spellbeasts:' + of, result=dict(id='spellbeasts:' + name, count=count)))
+
+def smelt(name, of):
+    make(name, of, dict(type='minecraft:smelting', category='blocks', cookingtime=200, experience=.1, ingredient='spellbeasts:' + of, result=dict(id='spellbeasts:' + name)))
 
 def tag(path, *names):
     path = RES + 'data/minecraft/tags/' + path + '.json'
@@ -94,10 +107,21 @@ slab('black_brick_slab', 'black_bricks')
 full('pale_stone', pick(lambda s: rock(PALE, s)), (0, 90, 180, 270))
 stairs('pale_stone_stairs', 'pale_stone')
 full('old_rune', pick(glow), (0, 90))
+full('brass', [smooth(6, BRASS)])
 recipe('black_bricks', 'pressed_paper', ['##', '##'], 4)
 recipe('smooth_black_stone', 'black_bricks', ['##', '##'], 4)
+# Everything comes from the Bookwild's own rock, which burns pale.
+smelt('cracked_black_bricks', 'black_bricks')
+smelt('pale_stone', 'pressed_paper')
+cut('black_bricks', 'pressed_paper', 'smooth_black_stone')
+cut('smooth_black_stone', 'pressed_paper', 'black_bricks')
+cut('black_brick_stairs', 'pressed_paper', 'black_bricks', 'smooth_black_stone')
+cut('black_brick_slab', 'pressed_paper', 'black_bricks', 'smooth_black_stone', count=2)
+cut('pale_stone_stairs', 'pale_stone')
+make('brass', 'pale_stone', dict(type='minecraft:crafting_shapeless', category='building', ingredients=['minecraft:copper_ingot'] * 3 + ['minecraft:gold_nugget'], result=dict(id='spellbeasts:brass', count=2)))
+make('old_rune', 'pale_stone', dict(type='minecraft:crafting_shapeless', category='building', ingredients=['spellbeasts:pale_stone', 'minecraft:glowstone_dust', 'minecraft:red_dye'], result=dict(id='spellbeasts:old_rune')))
 
-FULL = 'black_bricks cracked_black_bricks smooth_black_stone pale_stone old_rune'.split()
+FULL = 'black_bricks cracked_black_bricks smooth_black_stone pale_stone old_rune brass'.split()
 STAIRS = ['black_brick_stairs', 'pale_stone_stairs']
 tag('block/mineable/pickaxe', *FULL, *STAIRS, 'black_brick_slab')
 tag('block/blocks_motion_no_leaves', *FULL, *STAIRS, 'black_brick_slab')

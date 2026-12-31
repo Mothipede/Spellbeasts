@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "spellbeasts:pale_stone",
+    "minecraft:glowstone_dust",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "spellbeasts:old_rune"
+  }
+}
