@@ -6,11 +6,15 @@ import dev.spellbeasts.beast.Breakout;
 import dev.spellbeasts.beast.clinger.Grip;
 import dev.spellbeasts.beast.hushmoth.HushmothPower;
 import dev.spellbeasts.beast.kitefox.KitefoxPower;
+import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.power.PowerEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -53,5 +57,18 @@ abstract class PlayerMixin {
     private Entity.MovementEmission spellbeasts$silentSteps(Entity.MovementEmission emission) {
         return emission == Entity.MovementEmission.ALL && HushmothPower.stepsSilently((Player) (Object) this)
                 ? Entity.MovementEmission.SOUNDS : emission;
+    }
+
+    /** Both sides ask this before a block breaks, so in the colosseum there aren't even cracks. */
+    @ModifyReturnValue(method = "blockActionRestricted", at = @At("RETURN"))
+    private boolean spellbeasts$breakNothingInColosseum(boolean restricted, Level level, BlockPos pos, GameType mode) {
+        return restricted || ColosseumModule.isUntouchable(level, (Player) (Object) this);
+    }
+
+    /** Asked for buckets and everything else that chooses its own place. */
+    @ModifyReturnValue(method = "mayUseItemAt", at = @At("RETURN"))
+    private boolean spellbeasts$pourNothingInColosseum(boolean allowed) {
+        Player player = (Player) (Object) this;
+        return allowed && !ColosseumModule.isUntouchable(player.level(), player);
     }
 }

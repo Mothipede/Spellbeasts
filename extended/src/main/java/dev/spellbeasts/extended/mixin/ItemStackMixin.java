@@ -3,11 +3,13 @@ package dev.spellbeasts.extended.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.spellbeasts.beast.Breakout;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
+import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.power.PowerEvents;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,6 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ItemStack.class)
 abstract class ItemStackMixin {
+    /** In the colosseum no item does anything to a block. Eating, drawing a bow and raising a shield still work, because they come after this. */
+    @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
+    private void spellbeasts$placeNothingInColosseum(UseOnContext context, CallbackInfoReturnable<InteractionResult> info) {
+        if (context.getPlayer() != null && ColosseumModule.isUntouchable(context.getLevel(), context.getPlayer())) {
+            info.setReturnValue(InteractionResult.PASS);
+        }
+    }
+
     /** Lets beasts save durability, after Unbreaking has had its say. */
     @ModifyReturnValue(method = "processDurabilityChange", at = @At("RETURN"))
     private int spellbeasts$onDurabilityLoss(int amount) {
