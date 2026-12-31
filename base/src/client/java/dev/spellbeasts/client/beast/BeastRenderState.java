@@ -17,6 +17,8 @@ public class BeastRenderState extends LivingEntityRenderState {
     public float sleeping;
     /** How much of its flying animation to show, 0 on the ground to 1 in the air. */
     public float flight;
+    /** Only spell bosses have one. */
+    final Aura aura = new Aura();
     /** How long the attack or the open state has been going. */
     public final AnimationState action = new AnimationState();
 

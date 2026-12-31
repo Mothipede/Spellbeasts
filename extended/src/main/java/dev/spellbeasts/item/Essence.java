@@ -72,7 +72,7 @@ public final class Essence extends Item {
         BeastItems.put(holder, grown);
         slot.setChanged();
         player.playSound(SoundEvents.GENERIC_EAT.value(), 0.6F, 1.4F);
-        player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1);
+        player.playSound(SoundEvents.SOUL_ESCAPE.value(), 1, 0.8F);
         if (player instanceof ServerPlayer serverPlayer) {
             JournalKeeper.fed(serverPlayer, holder, grown);
         }

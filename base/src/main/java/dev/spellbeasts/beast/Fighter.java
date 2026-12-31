@@ -91,7 +91,10 @@ public abstract class Fighter extends Monster {
     private static final double FURTHEST_AHEAD = 10;
     /** How much the newest tick counts for {@link #targetPace}. It has forgotten a change of direction after about 5 ticks. */
     private static final double PACE_NEWEST = 0.4;
+    /** How much deeper than its usual cry of pain it groans when it loses its footing. */
+    private static final float GROAN = 0.8F;
     private static final int OPEN_IMMUNITY = 60;
+    private static final int HEAVY_STEP_EVERY = 4;
 
     // What it notices about its target
 
@@ -131,6 +134,7 @@ public abstract class Fighter extends Monster {
     public final AnimationState actionAnimation = new AnimationState();
 
     private @Nullable Attack attack;
+    private int lastHeavyStep;
     private int attackTick;
     private float aimYaw;
     /**
@@ -730,11 +734,42 @@ public abstract class Fighter extends Monster {
         getNavigation().stop();
         openTicks = ticks;
         play(CODE_OPEN);
-        playSound(ModSounds.BEAST_OPEN, 1, 1);
+        stagger();
         if (!byChance) {
             trickWorked();
         }
         return true;
+    }
+
+    /**
+     * What it sounds like when it loses its footing: its weight comes down on the ground, its feet stumble, and it groans in
+     * its own voice. The bigger it is, the deeper all of that.
+     */
+    protected final void stagger() {
+        float size = bulk();
+        float pitch = Math.clamp(1.35F - 0.27F * size, 0.8F, 1.25F);
+        playSound(ModSounds.BEAST_OPEN, 1.3F, pitch);
+        SoundEvent voice = getHurtSound(damageSources().generic());
+        if (voice != null) {
+            playSound(voice, 1.3F, GROAN * getVoicePitch());
+        }
+    }
+
+    /** How wide it would be as a cube, in blocks. */
+    private float bulk() {
+        return (float) Math.cbrt(getBbWidth() * getBbWidth() * getBbHeight());
+    }
+
+    /** The block it walks on, and the weight on its feet if it is big. */
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        super.playStepSound(pos, state);
+        float size = bulk();
+        // An attack has sounds of its own, and at full speed it would be one long rumble.
+        if (size > 1 && attack == null && tickCount - lastHeavyStep >= HEAVY_STEP_EVERY) {
+            lastHeavyStep = tickCount;
+            playSound(ModSounds.BEAST_STEP, 0.25F * (size - 0.7F), Math.clamp(1.4F - 0.28F * size, 0.8F, 1.2F));
+        }
     }
 
     /** The same as {@link #open}, for a mistake that isn't the trick, like running into a shield. {@link #TRICK_WORKED} stays silent. */

@@ -1,13 +1,20 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.boss.Burst;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.BinaryAnimator;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * One of the few creatures that hardly anyone has ever seen. It lives in a lair and fights like any other beast, but it is far
@@ -18,20 +25,55 @@ public abstract class SpellBoss extends BeastEntity {
     private static final double SEEN_FROM = 40;
     /** Ticks for which it stays after the fight. */
     private static final int STAYS = 100;
+    private static final int BLAZES_UP = 8;
+    private static final float TURNS = 1;
+    private static final float BLAZING_TURNS = 9;
+    /** So fast it leaves a trail, in blocks a tick, with one burst every so many ticks. */
+    private static final double FAST = 0.3;
+    private static final int TRAIL_EVERY = 4;
+    /** Blows that reach no further than this land in front of its feet. */
+    private static final double SHORT = 6;
 
     private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), beastType().displayName(),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     private int alone = STAYS;
+    /** Client: how far the halo of a super rare one has turned, in degrees, and how much it blazes up in an attack. */
+    private float turned;
+    private float turnedBefore;
+    public final BinaryAnimator blaze = new BinaryAnimator(BLAZES_UP);
 
     protected SpellBoss(EntityType<? extends SpellBoss> type, Level level) {
         super(type, level);
     }
 
+    /** Whether this is a super rare one. Its attacks are the same, but all of them are made of white, gold and black. */
+    public static boolean isGodly(Fighter fighter) {
+        return fighter instanceof SpellBoss boss && boss.isRare();
+    }
+
+    /** Works on the client, for its halo. */
+    public final float turned(float partialTicks) {
+        return Mth.lerp(partialTicks, turnedBefore, turned);
+    }
+
+    /** Client: once a tick. One on a trophy does nothing else. */
+    public final void turnHalo() {
+        blaze.tick(shownAttack() != null);
+        turnedBefore = turned;
+        turned += Mth.lerp(blaze.getFactor(1), TURNS, BLAZING_TURNS);
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level().isClientSide()) {
+            turnHalo();
+        } else if (isRare() && currentAttack() != null) {
+            showOff(currentAttack(), attackTicks() - currentAttack().windUp());
+        }
         if (level() instanceof ServerLevel level && isAlive()) {
             alone = getTarget() == null ? alone + 1 : 0;
+            bar.setColor(isRare() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE);
             bar.setProgress(getHealth() / getMaxHealth());
             if (tickCount % 10 == 0) {
                 boolean isFighting = alone < STAYS && !isHelper();
@@ -43,8 +85,30 @@ public abstract class SpellBoss extends BeastEntity {
         }
     }
 
+    /** @param since ticks since the blow began */
+    private void showOff(Attack attack, int since) {
+        if (since == 1 && attack.reach() > 0 && attack.reach() < SHORT) {
+            Burst.show(this, position().add(aim().scale(getBbWidth() / 2 + 1)), 1.4F);
+        } else if (since > 0 && since < attack.active() && since % TRAIL_EVERY == 0 && getDeltaMovement().horizontalDistance() > FAST) {
+            Burst.show(this, position(), 1);
+        }
+    }
+
     private boolean sees(ServerPlayer player) {
         return player.level() == level() && player.distanceTo(this) < SEEN_FROM;
+    }
+
+    /** The floor under this place, or this place if there is none near it. */
+    protected final Vec3 floor(Vec3 at) {
+        BlockHitResult hit = level().clip(new ClipContext(at.add(0, 1.5, 0), at.subtract(0, 6, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return hit.getType() == HitResult.Type.MISS ? at : hit.getLocation();
+    }
+
+    /** So far along the ground from here, or to the wall in between. */
+    protected final Vec3 wayTo(Vec3 from, Vec3 way, double length) {
+        Vec3 start = from.add(0, 1.2, 0);
+        return level().clip(new ClipContext(start, start.add(way.scale(length)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
+                .getLocation().subtract(0, 1.2, 0);
     }
 
     @Override

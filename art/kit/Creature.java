@@ -27,7 +27,7 @@ public interface Creature {
     void paint(Tex t, Look look, int frame);
 
     /** Boxes hidden by the game in this look, for the preview. "guard_*" stands for every box that starts that way. */
-    default List<String> hidden(Look look) { return List.of(); }
+    default List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of(Halo.BOXES + "*"); }
 
     /** The part that stands for the creature in the journal. No picture is made when the model has no part of this name. */
     default String head() { return "head"; }

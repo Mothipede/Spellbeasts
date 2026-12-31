@@ -4,5 +4,6 @@
   "spellbeasts.beast_with_level": "%s %s",
   "commands.spellbeasts.peaceful": "Beasts vanish in Peaceful",
   "subtitles.spellbeasts.beast.bind": "Beast enters an item",
+  "subtitles.spellbeasts.beast.step": "Heavy footsteps",
   "subtitles.spellbeasts.beast.open": "Beast is open"
 }

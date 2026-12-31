@@ -74,6 +74,9 @@ part whole 0 32 0
           box toe_in_l 2.9 0 -5 1 1 5 grow=-0.14
   mirror thigh_l
 
+# For the Stormheron. Long Thunder is never rare.
+halo head bolt 8 0 63 -4 -45 7
+
 leg l thigh_l shin_l foot_l
 leg r thigh_r shin_r foot_r
 

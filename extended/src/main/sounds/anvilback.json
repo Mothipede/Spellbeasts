@@ -1,3 +1,4 @@
 {
-  "power.anvilback": {"subtitle": "subtitles.spellbeasts.power.anvilback", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.6, "volume": 0.2}]}
+  "power.anvilback": {"subtitle": "subtitles.spellbeasts.power.anvilback", "sounds": [{"name": "minecraft:entity.iron_golem.damage", "type": "event", "pitch": 0.864, "volume": 0.35}, {"name": "minecraft:entity.iron_golem.damage", "type": "event", "pitch": 0.9, "volume": 0.35}, {"name": "minecraft:entity.iron_golem.damage", "type": "event", "pitch": 0.936, "volume": 0.35}],
+    "layers": [{"name": "minecraft:block.chain.hit", "pitch": 0.7, "volume": 0.6}]}
 }

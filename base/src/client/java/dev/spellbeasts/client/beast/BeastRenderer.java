@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.beast.SpellBoss;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,8 +15,10 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -47,6 +50,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     private final boolean hasSecondGlow;
     private final boolean hasSecondRareSkin;
     private final boolean hasSecondRareGlow;
+    private final boolean hasAura;
     private final EntityRendererProvider.Context context;
     /** Which glows of {@link #flare} there are, by file name. */
     private final Map<String, Boolean> flares = new HashMap<>();
@@ -66,6 +70,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         glowsAsleep = has(context, "_asleep_glow");
         hasRareSkin = has(context, "_rare");
         hasRareGlow = has(context, glowMoves ? "_rare_glow_0" : "_rare_glow");
+        hasAura = context.getResourceManager().getResource(id.withPath(name -> "textures/entity/aura/" + name + ".png")).isPresent();
         hasSecondSkin = has(context, "_b");
         hasSecondGlow = has(context, glowMoves ? "_b_glow_0" : "_b_glow");
         hasSecondRareSkin = has(context, "_rare_b");
@@ -177,9 +182,24 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
             state.sleeping = beast.sleeping.getFactor(partialTicks);
         }
         state.action.copyFrom(fighter.actionAnimation);
+        if (hasAura && fighter instanceof SpellBoss boss) {
+            state.aura.extract(boss, partialTicks);
+            if (boss.isRare()) {
+                // It stands in its own light.
+                state.lightCoords = LightCoordsUtil.FULL_BRIGHT;
+            }
+        } else {
+            state.aura.hide();
+        }
         state.flight = flight(fighter, partialTicks);
         // No steps in the air.
         state.walkAnimationSpeed *= 1 - state.flight;
+    }
+
+    @Override
+    public void submit(S state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        super.submit(state, pose, collector, camera);
+        state.aura.submit(id, state, pose, collector, camera);
     }
 
     @Override

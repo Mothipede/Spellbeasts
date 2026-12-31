@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss;
 
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.beast.SpellBoss;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -32,7 +33,7 @@ public final class FloorRing extends ArenaThing {
         FloorRing ring = new FloorRing(FloorMarks.RING, owner.level());
         ring.entityData.set(DATA_RADIUS, radius);
         ring.entityData.set(DATA_LIFE, life);
-        ring.entityData.set(DATA_LOOK, look.ordinal());
+        ring.entityData.set(DATA_LOOK, (SpellBoss.isGodly(owner) ? MarkLook.GOLD : look).ordinal());
         ring.snapTo(middle);
         ring.appear(owner);
         return ring;

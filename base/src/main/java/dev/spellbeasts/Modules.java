@@ -2,6 +2,7 @@ package dev.spellbeasts;
 
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.bat.BatModule;
+import dev.spellbeasts.beast.cinder.CinderModule;
 import dev.spellbeasts.beast.dartfrog.DartfrogModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
@@ -13,11 +14,13 @@ import dev.spellbeasts.beast.lavalizard.LavaLizardModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
+import dev.spellbeasts.beast.mothershell.MotherShellModule;
 import dev.spellbeasts.beast.newt.NewtModule;
 import dev.spellbeasts.beast.nineblades.NineBladesModule;
 import dev.spellbeasts.beast.owl.OwlModule;
 import dev.spellbeasts.beast.penguin.PenguinModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.quietone.QuietOneModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
@@ -27,6 +30,7 @@ import dev.spellbeasts.beast.scorpion.ScorpionModule;
 import dev.spellbeasts.beast.squid.SquidModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
+import dev.spellbeasts.beast.thousandshard.ThousandshardModule;
 import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.binder.BinderModule;
@@ -82,6 +86,10 @@ final class Modules {
             Trophies::register,
             FloorMarks::register,
             NineBladesModule::register,
+            ThousandshardModule::register,
+            MotherShellModule::register,
+            QuietOneModule::register,
+            CinderModule::register,
             Bestiary::register,
     };
 
