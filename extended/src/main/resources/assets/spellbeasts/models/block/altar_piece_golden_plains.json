@@ -1,7 +1,7 @@
 {
   "textures": {
-    "piece": "spellbeasts:block/altar_piece_water",
-    "particle": "spellbeasts:block/altar_piece_water"
+    "piece": "spellbeasts:block/altar_piece_golden_plains",
+    "particle": "spellbeasts:block/altar_piece_golden_plains"
   },
   "elements": [
     {

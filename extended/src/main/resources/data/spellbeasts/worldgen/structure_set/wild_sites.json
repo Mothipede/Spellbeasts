@@ -2,21 +2,25 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 702915901,
-    "spacing": 20,
+    "spacing": 18,
     "separation": 13,
     "exclusion_zone": {
       "other_set": "spellbeasts:fortresses",
-      "chunk_count": 11
+      "chunk_count": 9
     }
   },
   "structures": [
     {
       "structure": "spellbeasts:archivist_ruin",
-      "weight": 2
+      "weight": 1
     },
     {
       "structure": "spellbeasts:open_arena",
       "weight": 1
+    },
+    {
+      "structure": "spellbeasts:arena_in_lakes_or_spires",
+      "weight": 8
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
   "values": [
-    "spellbeasts:altar_piece_green",
-    "spellbeasts:altar_piece_dry",
-    "spellbeasts:altar_piece_water",
+    "spellbeasts:altar_piece_red_forest",
+    "spellbeasts:altar_piece_golden_plains",
+    "spellbeasts:altar_piece_black_lakes",
     "spellbeasts:altar_piece_caves",
-    "spellbeasts:altar_piece_highlands",
-    "spellbeasts:altar_piece_nether"
+    "spellbeasts:altar_piece_white_grove",
+    "spellbeasts:altar_piece_black_spires"
   ]
 }

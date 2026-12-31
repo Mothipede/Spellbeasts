@@ -140,7 +140,7 @@ public final class WildSiteTests {
         for (int x = -9; x <= 9; x++) {
             for (int z = -9; z <= 9; z++) {
                 ChunkPos chunk = placement.getPotentialStructureChunk(wild.getSeed(), x * placement.spacing(), z * placement.spacing());
-                for (String name : List.of("archivist_ruin", "open_arena")) {
+                for (String name : List.of("archivist_ruin", "open_arena", "arena_in_lakes_or_spires")) {
                     var structure = structures.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(name)));
                     // A test world has no structures of its own.
                     StructureStart start = structure.value().generate(structure, wild.dimension(), wild.registryAccess(), generator, generator.getBiomeSource(),
@@ -148,7 +148,7 @@ public final class WildSiteTests {
                     if (start != null) {
                         BlockPos middle = start.getBoundingBox().getCenter();
                         found.merge(start.getPieces().getFirst().getClass().getSimpleName(), 1, Integer::sum);
-                        found.merge(name + " in " + wild.getBiome(middle).unwrapKey().orElseThrow().identifier().getPath(), 1, Integer::sum);
+                        found.merge((name.equals("archivist_ruin") ? "ruin" : "arena") + " in " + wild.getBiome(middle).unwrapKey().orElseThrow().identifier().getPath(), 1, Integer::sum);
                         if (start.getPieces().getFirst() instanceof ArchivistRuin) {
                             ruin = start;
                         }
@@ -158,7 +158,7 @@ public final class WildSiteTests {
         }
         System.out.println("WILD SITES that fit in 361 places: " + found);
         for (var part : List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.INK_FEN, BookwildModule.BLACK_SPIRES, BookwildModule.GOLDEN_PLAINS)) {
-            helper.assertTrue(found.containsKey("open_arena in " + part.identifier().getPath()), "No arena in " + part.identifier());
+            helper.assertTrue(found.containsKey("arena in " + part.identifier().getPath()), "No arena in " + part.identifier());
         }
         for (var kind : ArchivistRuin.KINDS) {
             String name = kind.apply(BlockPos.ZERO, Direction.NORTH).getClass().getSimpleName();

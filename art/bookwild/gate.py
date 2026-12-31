@@ -11,7 +11,7 @@ B = 'spellbeasts:block/'
 STONE = ramp('#231B19 #2E2523 #3A2F2C #463A36 #56483F')
 RUNE = ramp('#8A1016 #B31A1B #D62A22 #EE4431 #FF7C58')
 IRON = ramp('#2B2A2E #45434A #66636C #8D8994 #B9B5BE')
-LANDS = 'green dry water caves highlands nether'.split()  # as in Lands.java
+LANDS = 'red_forest golden_plains black_lakes caves white_grove black_spires'.split()  # as in Lands.java
 
 def write(path, o):
     os.makedirs(os.path.dirname(path), exist_ok=True)

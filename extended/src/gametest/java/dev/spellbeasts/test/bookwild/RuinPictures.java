@@ -103,7 +103,7 @@ public class RuinPictures implements FabricClientGameTest {
             shoot(context, world, "archivist_ruin", "ObservatoryRuin", BookwildModule.GOLDEN_PLAINS, "observatory", OBSERVATORY);
             shoot(context, world, "archivist_ruin", "KeepRuin", BookwildModule.PAPER_FOREST, "keep", KEEP);
             shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.GOLDEN_PLAINS, "arena", ARENA);
-            shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.BLACK_SPIRES, "arena_in_spires", ARENA_IN_SPIRES);
+            shoot(context, world, "arena_in_lakes_or_spires", "WildArenaPiece", BookwildModule.BLACK_SPIRES, "arena_in_spires", ARENA_IN_SPIRES);
         }
     }
 

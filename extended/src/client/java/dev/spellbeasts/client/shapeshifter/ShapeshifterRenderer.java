@@ -56,7 +56,7 @@ final class ShapeshifterRenderer extends BeastRenderer<Shapeshifter, Shapeshifte
         super.extractRenderState(shapeshifter, state, partialTicks);
         state.isFounder = shapeshifter instanceof Founder;
         Lands lands = shapeshifter.lands();
-        state.skin = state.isFounder ? "founder" : "shifter_" + (lands == null ? Lands.HIGHLANDS : lands).getSerializedName();
+        state.skin = state.isFounder ? "founder" : "shifter_" + (lands == null ? Lands.WHITE_GROVE : lands).getSerializedName();
         state.isWaiting = shapeshifter.isWaiting();
     }
 

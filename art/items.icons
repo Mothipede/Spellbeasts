@@ -505,8 +505,8 @@ show pawprint*#FF7A1F
 show pawprint*#A9DDF0
 
 # ---- Pieces of the altar: a corner broken out of a pale tablet, with a rune in the light of its lands.
-pens o #2B2830 d #6E6872 m #A29BA3 l #D8D2D2 w #F6F2EC g #5FD068 h #D2FFC4
-icon altar_piece_green
+pens o #2B2830 d #6E6872 m #A29BA3 l #D8D2D2 w #F6F2EC g #E03030 h #FFB4A8
+icon altar_piece_red_forest
 ................
 ..oooooooo......
 .owwwwwwwlo.....
@@ -523,8 +523,8 @@ icon altar_piece_green
 ...oddoodo......
 ....oo..o.......
 ................
-icon altar_piece_dry like altar_piece_green g #E8863C h #FFE3B0
-icon altar_piece_water like altar_piece_green g #3FA7D6 h #CFF3FF
-icon altar_piece_caves like altar_piece_green g #8A6BEA h #E6DAFF
-icon altar_piece_highlands like altar_piece_green g #C9CCDD h #FFFFFF
-icon altar_piece_nether like altar_piece_green g #E03030 h #FFC46B
+icon altar_piece_golden_plains like altar_piece_red_forest g #E8C547 h #FFF6C8
+icon altar_piece_black_lakes like altar_piece_red_forest g #3FA7D6 h #CFF3FF
+icon altar_piece_caves like altar_piece_red_forest g #8A6BEA h #E6DAFF
+icon altar_piece_white_grove like altar_piece_red_forest g #C9CCDD h #FFFFFF
+icon altar_piece_black_spires like altar_piece_red_forest g #FF7A1C h #FFE08A

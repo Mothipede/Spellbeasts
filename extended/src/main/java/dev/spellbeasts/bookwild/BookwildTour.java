@@ -30,7 +30,8 @@ public enum BookwildTour {
     GOLDEN_PLAINS(BookwildModule.GOLDEN_PLAINS, null),
     CAVES(null, null),
     RUIN(null, "archivist_ruin"),
-    ARENA(null, "open_arena");
+    ARENA(null, "open_arena"),
+    ARENA_IN_LAKES_OR_SPIRES(null, "arena_in_lakes_or_spires");
 
     /** In the game's own steps of chunks, as for {@code /locate}. */
     private static final int SITE_SEARCH = 100;
