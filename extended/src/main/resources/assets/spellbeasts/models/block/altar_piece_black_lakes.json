@@ -1,7 +1,7 @@
 {
   "textures": {
-    "piece": "spellbeasts:block/altar_piece_highlands",
-    "particle": "spellbeasts:block/altar_piece_highlands"
+    "piece": "spellbeasts:block/altar_piece_black_lakes",
+    "particle": "spellbeasts:block/altar_piece_black_lakes"
   },
   "elements": [
     {

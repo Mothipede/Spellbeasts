@@ -207,12 +207,12 @@ public final class WildSiteTests {
         for (int x = -9; x <= 9; x++) {
             for (int z = -9; z <= 9; z++) {
                 ChunkPos chunk = placement.getPotentialStructureChunk(wild.getSeed(), x * placement.spacing(), z * placement.spacing());
-                for (String name : List.of("archivist_ruin", "open_arena", "cave_arena")) {
+                for (String name : List.of("archivist_ruin", "open_arena", "arena_in_lakes_or_spires", "cave_arena")) {
                     StructureStart start = find(wild, name, chunk);
                     if (start != null) {
                         BlockPos middle = start.getBoundingBox().getCenter();
                         found.merge(start.getPieces().getFirst().getClass().getSimpleName(), 1, Integer::sum);
-                        found.merge(name + " in " + wild.getBiome(middle).unwrapKey().orElseThrow().identifier().getPath(), 1, Integer::sum);
+                        found.merge((name.equals("archivist_ruin") ? "ruin" : name.equals("cave_arena") ? "cave arena" : "arena") + " in " + wild.getBiome(middle).unwrapKey().orElseThrow().identifier().getPath(), 1, Integer::sum);
                         if (start.getPieces().getFirst() instanceof ArchivistRuin) {
                             ruin = start;
                         }
@@ -222,7 +222,7 @@ public final class WildSiteTests {
         }
         System.out.println("WILD SITES that fit in 361 places: " + found);
         for (var part : List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.INK_FEN, BookwildModule.BLACK_SPIRES, BookwildModule.GOLDEN_PLAINS)) {
-            helper.assertTrue(found.containsKey("open_arena in " + part.identifier().getPath()), "No arena in " + part.identifier());
+            helper.assertTrue(found.containsKey("arena in " + part.identifier().getPath()), "No arena in " + part.identifier());
         }
         helper.assertTrue(found.getOrDefault("CaveArenaPiece", 0) > 100, "Hardly any arena in the caves");
         for (var kind : ArchivistRuin.KINDS) {

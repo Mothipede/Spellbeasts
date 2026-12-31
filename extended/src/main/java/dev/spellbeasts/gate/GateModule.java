@@ -71,8 +71,10 @@ public final class GateModule {
     public static final Block ALTAR_SEAL = ModBlocks.register("altar_seal", Block::new, unbreakable().mapColor(MapColor.COLOR_BLACK));
     public static final Block COLOSSEUM_WAY = ModBlocks.register("colosseum_way", ColosseumWayBlock::new, hole(MapColor.COLOR_BLACK, 11));
 
-    /** The first four come from Keymasters. In the Bookwild one can make them from runesilver. */
-    public static final Item GATE_KEY = ModItems.register("gate_key", Item::new, new Item.Properties().stacksTo(16).fireResistant());
+    /** Every Keymaster of a hold leaves one. Four make a {@link #GATE_KEY}. */
+    public static final Item KEY_FRAGMENT = ModItems.register("gate_key_fragment", Item::new, new Item.Properties().stacksTo(16).fireResistant());
+    /** One is enough for all portals, because it is never used up. */
+    public static final Item GATE_KEY = ModItems.register("gate_key", Item::new, new Item.Properties().stacksTo(1).fireResistant());
     public static final Item KEY_BLOCK_ITEM = ModItems.register("key_block", p -> new BlockItem(KEY_BLOCK, p), new Item.Properties().useBlockDescriptionPrefix());
     static final Item SPLASH_DRAGON_BREATH = ModItems.register("splash_dragon_breath", DragonBreathItem::new, new Item.Properties().stacksTo(1)
         .component(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(0xC44BD6),
@@ -95,9 +97,11 @@ public final class GateModule {
 
     public static void register() {
         Arrivals.register();
+        WildBorder.register();
         ColosseumWay.register();
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
             output.accept(KEY_BLOCK_ITEM);
+            output.accept(KEY_FRAGMENT);
             output.accept(GATE_KEY);
             output.accept(SPLASH_DRAGON_BREATH);
         });
@@ -163,7 +167,7 @@ public final class GateModule {
 
     /** {@code /spellbeasts portal}: everything one portal takes. */
     private static int givePortal(CommandSourceStack source) throws CommandSyntaxException {
-        give(source, new ItemStack(KEY_BLOCK_ITEM, 4), new ItemStack(GATE_KEY, 4), new ItemStack(SPLASH_DRAGON_BREATH));
+        give(source, new ItemStack(KEY_BLOCK_ITEM, 4), new ItemStack(GATE_KEY), new ItemStack(SPLASH_DRAGON_BREATH));
         return 1;
     }
 

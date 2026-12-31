@@ -369,8 +369,8 @@ public final class FortressKeymaster extends Keymaster {
     protected void dropKey(ServerLevel level, int shares) {
         if (fortress() == null) {
             super.dropKey(level, shares);
-            // One of four that the first portal to the Bookwild takes.
-            dropForGood(level, GateModule.GATE_KEY, 1);
+            // Four of them make the key to the Bookwild.
+            dropForGood(level, GateModule.KEY_FRAGMENT, 1);
         } else {
             dropForGood(level, fortress().key(), shares);
         }

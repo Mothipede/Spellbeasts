@@ -98,6 +98,13 @@ public class RuinPictures implements FabricClientGameTest {
         new Shot("above", new double[] {-10, 46, -4}, new double[] {43, -5, 43}),
         new Shot("floor", new double[] {30, -5.3, 33}, new double[] {56, 1, 56}),
     };
+    private static final Shot[] ARENA_AT_LAKE = {
+        new Shot("above", new double[] {-14, 40, -10}, new double[] {43, -5, 43}),
+        new Shot("above_back", new double[] {100, 40, 97}, new double[] {43, -5, 43}),
+        new Shot("above_right", new double[] {100, 34, -10}, new double[] {43, -5, 43}),
+        new Shot("shore", new double[] {-6, 6, 43}, new double[] {30, 2, 50}),
+        new Shot("floor", new double[] {30, -5.3, 33}, new double[] {56, 1, 56}),
+    };
     private static final Shot[] FROM_ABOVE = {
         new Shot("above", new double[] {60, 34, 6}, new double[] {31, 6, 30}),
         new Shot("front", new double[] {33, 2.2, -3}, new double[] {30, 9, 12}),
@@ -126,7 +133,8 @@ public class RuinPictures implements FabricClientGameTest {
             shoot(context, world, "archivist_ruin", "HamletRuin", BookwildModule.GOLDEN_PLAINS, "hamlet", HAMLET);
             shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.GOLDEN_PLAINS, "arena", ARENA);
             shoot(context, world, "cave_arena", "CaveArenaPiece", BookwildModule.GOLDEN_PLAINS, "cave_arena", CAVE_ARENA);
-            shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.BLACK_SPIRES, "arena_in_spires", ARENA_IN_SPIRES);
+            shoot(context, world, "arena_in_lakes_or_spires", "WildArenaPiece", BookwildModule.BLACK_SPIRES, "arena_in_spires", ARENA_IN_SPIRES);
+            shoot(context, world, "arena_in_lakes_or_spires", "WildArenaPiece", BookwildModule.INK_FEN, "arena_at_lake", ARENA_AT_LAKE);
         }
     }
 

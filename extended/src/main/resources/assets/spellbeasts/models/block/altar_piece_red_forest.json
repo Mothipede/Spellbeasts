@@ -1,7 +1,7 @@
 {
   "textures": {
-    "piece": "spellbeasts:block/altar_piece_dry",
-    "particle": "spellbeasts:block/altar_piece_dry"
+    "piece": "spellbeasts:block/altar_piece_red_forest",
+    "particle": "spellbeasts:block/altar_piece_red_forest"
   },
   "elements": [
     {

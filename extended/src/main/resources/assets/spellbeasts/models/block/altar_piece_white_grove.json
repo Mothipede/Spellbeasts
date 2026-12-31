@@ -1,7 +1,7 @@
 {
   "textures": {
-    "piece": "spellbeasts:block/altar_piece_nether",
-    "particle": "spellbeasts:block/altar_piece_nether"
+    "piece": "spellbeasts:block/altar_piece_white_grove",
+    "particle": "spellbeasts:block/altar_piece_white_grove"
   },
   "elements": [
     {

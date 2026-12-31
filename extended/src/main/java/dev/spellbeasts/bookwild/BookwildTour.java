@@ -31,6 +31,7 @@ public enum BookwildTour {
     CAVES(null, null),
     RUIN(null, "archivist_ruin"),
     ARENA(null, "open_arena"),
+    ARENA_IN_LAKES_OR_SPIRES(null, "arena_in_lakes_or_spires"),
     CAVE_ARENA(null, "cave_arena");
 
     /** In the game's own steps of chunks, as for {@code /locate}. */

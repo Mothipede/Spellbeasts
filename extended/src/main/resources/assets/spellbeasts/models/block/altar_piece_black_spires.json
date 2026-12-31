@@ -1,7 +1,7 @@
 {
   "textures": {
-    "piece": "spellbeasts:block/altar_piece_green",
-    "particle": "spellbeasts:block/altar_piece_green"
+    "piece": "spellbeasts:block/altar_piece_black_spires",
+    "particle": "spellbeasts:block/altar_piece_black_spires"
   },
   "elements": [
     {

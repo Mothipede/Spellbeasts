@@ -1,0 +1,7 @@
+{
+  "type": "spellbeasts:wild_site",
+  "site": "arena",
+  "biomes": "#spellbeasts:has_structure/arena_in_lakes_or_spires",
+  "spawn_overrides": {},
+  "step": "underground_decoration"
+}

@@ -15,14 +15,15 @@ import net.minecraft.world.phys.Vec3;
  * <p>To give an island another boss, swap the names of the bosses here. Nothing else knows about the pairs.
  */
 public enum Island {
-    /** Forests, jungles and grasslands. */
+    /** For the Red Forest. */
     FOREST("mother_shell", 98, 86, 17, 19, 0x9CF08A, ForestIsland::build),
+    /** For the Black Spires. */
     NETHER("cinder", 258, 86, 15, 19, 0xFF8A3C, NetherIsland::build),
-    /** Deserts and badlands. */
+    /** For the Golden Plains. */
     DRY("nine_blades", 140, 88, 21, 18, 0xFFC95C, DryIsland::build),
-    /** Oceans, rivers and wetlands. */
+    /** For the Black Lakes. */
     WATER("stormheron", 213, 88, 16, 18, 0x6FE3FF, WaterIsland::build),
-    /** Mountains and cold lands. */
+    /** For the White Grove. */
     MOUNTAINS("quiet_one", 294, 100, 21, 19, 0xE6F2FF, MountainIsland::build),
     CAVES("thousandshard", 66, 98, 25, 18, 0xC88CFF, CaveIsland::build);
 

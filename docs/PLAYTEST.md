@@ -275,7 +275,7 @@ To meet one at once: `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bon
 
 Another world: a red forest, a white grove, black spires, golden plains and lakes of black oil, with caves of red wax below.
 
-- **In:** a portal. Put four key blocks round an empty block, one on each side, turn a key in each of them, and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Bookwild is 16 blocks at home.
+- **In:** a portal. Put four key blocks round an empty block, one on each side, turn a gate key in each of them (one key does all four and is never used up; it is made of four fragments, one from each Keymaster of a hold), and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Bookwild is 128 blocks at home, so 16 in the Nether.
 - **Out:** through the portal at the other end, which builds itself.
 - **The altar:** in the Black Lakes. Six shapeshifters wait in the arenas, and each leaves a piece. With all six on the stands, the altar opens the way to the colosseum and to The Founder.
 - **From start to end in half an hour:** see [TRY_EXTENDED.md](TRY_EXTENDED.md).
