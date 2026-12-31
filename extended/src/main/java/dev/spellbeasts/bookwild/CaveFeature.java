@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The caves of the Bookwild: one level of round halls just under the land, joined by wide passages, with slopes that lead down
@@ -43,6 +44,22 @@ public class CaveFeature implements Feature {
     @Override
     public MapCodec<CaveFeature> codec() {
         return CODEC;
+    }
+
+    /** The middle of the nearest hall with a way out, and the direction of that way, for the test command. The height isn't known here. */
+    static Vec3[] nearestHall(long worldSeed, double x, double z) {
+        int seed = Long.hashCode(worldSeed), cellX = Mth.floor(x / CELL), cellZ = Mth.floor(z / CELL);
+        Hall best = null;
+        for (int i = -3; i <= 3; i++) {
+            for (int j = -3; j <= 3; j++) {
+                Hall hall = Hall.of(seed, cellX + i, cellZ + j);
+                if (hall.hasWay && (best == null || Math.hypot(hall.x - x, hall.z - z) < Math.hypot(best.x - x, best.z - z))) {
+                    best = hall;
+                }
+            }
+        }
+        // Of 49 halls, some always have one.
+        return new Vec3[] {new Vec3(best.x, 0, best.z), new Vec3(Math.cos(best.turn), 0, Math.sin(best.turn))};
     }
 
     @Override

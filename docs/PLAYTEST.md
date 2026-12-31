@@ -267,7 +267,7 @@ Another world: a red forest, a white grove, black spires, golden plains and lake
 
 - **In:** place two chiseled bookshelves with one block between them and two blocks of air in the gap. Use any beast book on one of them. A page opens for 30 seconds: stand in it. The first time it can take a few seconds until you go through.
 - **Out:** through the page where you arrived, or any page between two bookshelves with candles. It takes you back to where you came in. If you die in there, your next chained book opens one page back to your things.
-- **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home.
+- **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home. To go straight to a place: `/spellbeasts bookwild red_forest`, `white_grove`, `black_spires`, `black_lakes`, `golden_plains` or `caves`, from home or from one to the next.
 - **Places:** Red Forest, White Grove, Black Spires, Golden Plains and Black Lakes. Some plants hurt: brambles scratch, black mushrooms with green spots poison, ember blooms burn. Don't swim in the lakes. It is always late afternoon, so beasts come at any time, at level III to V.
 - **Runesilver** ore grows only in the walls of the caves. Runesilver tools and weapons hold 5 beasts. At a smithing table improved by a hammer it also tempers netherite gear.
 - **Page glider:** from page leaves, a string and a stick. Hold use in the air to glide where you look. It lasts 24 seconds of flight.
