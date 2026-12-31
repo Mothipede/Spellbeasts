@@ -60,6 +60,15 @@ Each beast defines one `BeastPower` with one effect for each item family. Every 
 ## The Bookwild (dimension)
 Generated from code and data, never by hand. Five biomes: Red Forest (`paper_forest`), White Grove (`blank_page`), Black Spires (`black_spires`), Golden Plains (`golden_plains`) and Black Lakes (`ink_fen`), with round caves of red wax below. The lakes are thick oil that nobody should swim in. **Runesilver ore** grows only in the caves. Every beast that lives here keeps to the biomes that fit it, at levels III to V.
 
+**Runesilver gear** has the raw strength of diamond. Its enchantments go one level past their maximum, and one more for a player who has beaten the boss of the bosses (`LastLevel`; he isn't built yet). They count on as the game does, except these two:
+
+| | Maximum | +1 | +2 |
+|---|---|---|---|
+| Sharpness | V: +3 damage | VI: +5 | VII: +7 |
+| Protection, full set | IV: 64% blocked | V: 85% | VI: 90% |
+
+Curses and the enchantments that a higher level would do nothing for stay at their maximum: Channeling, Depth Strider, Flame, Infinity, Mending and Silk Touch (tag `stays_at_maximum`). Enchantments that clash go together, all but Fortune with Silk Touch. An anvil keeps levels past the maximum but never makes them on runesilver.
+
 **Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up. After a death in the Bookwild an empty chained book does it too, once.
 **Way back:** any beast book works on the same shape there, and a permanent return page stands at the arrival spot, so nobody can be stranded.
 

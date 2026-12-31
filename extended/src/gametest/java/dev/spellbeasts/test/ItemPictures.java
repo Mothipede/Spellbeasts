@@ -114,7 +114,7 @@ public final class ItemPictures implements FabricClientGameTest {
     }
 
     /** Holds the mouse over a hotbar slot of the open inventory, so that its tooltip shows. */
-    private static void point(ClientGameTestContext context, Sheet sheet, String label, int slot) {
+    static void point(ClientGameTestContext context, Sheet sheet, String label, int slot) {
         double[] cursor = context.computeOnClient(client -> {
             var window = client.getWindow();
             // The inventory is 176 x 166 in the middle of the screen; the hotbar is its lowest row.

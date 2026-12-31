@@ -1,6 +1,7 @@
 package dev.spellbeasts.hammer;
 
 import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.runesilver.Runesilver;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,11 +25,25 @@ public final class AnvilRules {
     }
 
     /**
+     * The highest level of this enchantment that an anvil leaves on the result, where vanilla has {@code usual}. An anvil never makes a
+     * level that only runesilver can have, but it keeps one that either item already has.
+     */
+    public static int limit(ItemStack input, ItemStack addition, Holder<Enchantment> enchantment, int usual) {
+        int limit = enchantment.equals(pastLimit(input, addition)) ? usual + 1 : usual;
+        if (!Runesilver.isGear(input)) {
+            return limit;
+        }
+        int there = Math.max(EnchantmentHelper.getEnchantmentsForCrafting(input).getLevel(enchantment),
+                EnchantmentHelper.getEnchantmentsForCrafting(addition).getLevel(enchantment));
+        return Math.max(limit, Math.min(there, Runesilver.highest(enchantment)));
+    }
+
+    /**
      * The one enchantment that may be a level past its limit when these two are combined: the one that already is, or the
      * only one that both books hold at its limit. Null if there is none.
      */
     @Nullable
-    public static Holder<Enchantment> pastLimit(ItemStack input, ItemStack addition) {
+    static Holder<Enchantment> pastLimit(ItemStack input, ItemStack addition) {
         if (TieredBlock.ANVIL.tier() < 2) {
             return null;
         }
@@ -65,7 +80,7 @@ public final class AnvilRules {
     @Nullable
     public static Component refusal(ItemStack input, ItemStack addition, boolean creative) {
         Component loss = loss(input, addition);
-        if (loss != null || TieredBlock.ANVIL.tier() < 2) {
+        if (loss != null || TieredBlock.ANVIL.tier() < 2 || Runesilver.isGear(input)) {
             return loss;
         }
         Holder<Enchantment> held = findPast(input);

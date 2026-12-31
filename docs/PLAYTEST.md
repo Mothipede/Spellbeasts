@@ -270,6 +270,7 @@ Another world: a red forest, a white grove, black spires, golden plains and lake
 - **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home.
 - **Places:** Red Forest, White Grove, Black Spires, Golden Plains and Black Lakes. Some plants hurt: brambles scratch, black mushrooms with green spots poison, ember blooms burn. Don't swim in the lakes. It is always late afternoon, so beasts come at any time, at level III to V.
 - **Runesilver** ore grows only in the walls of the caves. Runesilver tools and weapons hold 5 beasts. At a smithing table improved by a hammer it also tempers netherite gear.
+- **Runesilver's enchantments:** the metal is as strong as diamond, but beasts can raise its enchantments one level past the normal maximum, and enchantments that clash elsewhere go together (all but Fortune with Silk Touch). One more level will come from the boss of the bosses, who isn't built yet. `/spellbeasts last_level` gives what his first win will give: your runesilver with a rune goes up a level, and from then on beasts can raise all of it that far. `/spellbeasts last_level take` lets you try it again.
 - **Page glider:** from page leaves, a string and a stick. Hold use in the air to glide where you look. It lasts 24 seconds of flight.
 - You can swim in ink, but you can't see in it.
 

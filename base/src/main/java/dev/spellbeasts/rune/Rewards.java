@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -59,15 +60,15 @@ public final class Rewards {
         List<ItemStack> runed = Runes.carried(player);
         List<Holder<Enchantment>> useful = new ArrayList<>();
         // A data pack may have taken one out of the game.
-        gives.forEach(key -> all.get(key).filter(one -> runed.stream().anyMatch(stack -> canRaise(stack, one))).ifPresent(useful::add));
+        gives.forEach(key -> all.get(key).filter(one -> runed.stream().anyMatch(stack -> canRaise(player, stack, one))).ifPresent(useful::add));
         if (useful.isEmpty()) {
             player.sendSystemMessage(Component.translatable(runed.isEmpty() ? "spellbeasts.reward.no_rune" : "spellbeasts.reward.nothing"));
             return false;
         }
         Holder<Enchantment> chosen = Util.getRandom(useful, player.getRandom());
-        List<ItemStack> raised = runed.stream().filter(stack -> canRaise(stack, chosen)).limit(prize.items())
+        List<ItemStack> raised = runed.stream().filter(stack -> canRaise(player, stack, chosen)).limit(prize.items())
                 .map(stack -> Runes.asEnchantable(player, stack)).toList();
-        raised.forEach(stack -> raise(stack, chosen, prize.levels()));
+        raised.forEach(stack -> raise(player, stack, chosen, prize.levels()));
         chosen.unwrapKey().ifPresent(key -> Bestiary.note(player, Set.of(Bestiary.gives(type, key))));
         celebrate(player, raised, Component.translatable("spellbeasts.reward.raised", chosen.value().description(), names(raised)));
         raised.forEach(Runes::wear);
@@ -80,15 +81,20 @@ public final class Rewards {
      * @return whether anything was improved
      */
     public static boolean raiseAll(ServerPlayer player, int levels) {
+        return raiseAll(player, levels, stack -> true);
+    }
+
+    /** The same, but only on the items that {@code which} picks. */
+    public static boolean raiseAll(ServerPlayer player, int levels, Predicate<ItemStack> which) {
         if (!SpellbeastsConfig.get().runes) {
             return false;
         }
         Set<ItemStack> raised = new LinkedHashSet<>();
-        for (ItemStack stack : Runes.carried(player)) {
+        for (ItemStack stack : Runes.carried(player).stream().filter(which).toList()) {
             // A copy, because raising changes the set.
             for (Holder<Enchantment> one : List.copyOf(EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet())) {
-                if (canRaise(stack, one)) {
-                    raise(stack, one, levels);
+                if (canRaise(player, stack, one)) {
+                    raise(player, stack, one, levels);
                     raised.add(stack);
                 }
             }
@@ -101,17 +107,17 @@ public final class Rewards {
         return true;
     }
 
-    /** By the rules of the game: the item is made for it (a plain book for all, an enchanted one for what it holds), has nothing that clashes with it, and isn't at its limit. */
-    private static boolean canRaise(ItemStack stack, Holder<Enchantment> enchantment) {
+    /** By the {@link EnchantmentRules}: the item is made for it (a plain book for all, an enchanted one for what it holds), has nothing that clashes with it, and isn't at its limit. */
+    private static boolean canRaise(ServerPlayer player, ItemStack stack, Holder<Enchantment> enchantment) {
         var present = EnchantmentHelper.getEnchantmentsForCrafting(stack);
         int level = present.getLevel(enchantment);
-        return level < enchantment.value().getMaxLevel() && (level > 0 || (stack.is(Items.BOOK) || enchantment.value().canEnchant(stack))
-                && present.keySet().stream().allMatch(other -> Enchantment.areCompatible(enchantment, other)));
+        return level < EnchantmentRules.get().limit(player, stack, enchantment) && (level > 0 || (stack.is(Items.BOOK) || enchantment.value().canEnchant(stack))
+                && present.keySet().stream().allMatch(other -> EnchantmentRules.get().goTogether(stack, enchantment, other)));
     }
 
-    private static void raise(ItemStack stack, Holder<Enchantment> enchantment, int levels) {
+    private static void raise(ServerPlayer player, ItemStack stack, Holder<Enchantment> enchantment, int levels) {
         EnchantmentHelper.updateEnchantments(stack, now ->
-                now.set(enchantment, Math.min(now.getLevel(enchantment) + levels, enchantment.value().getMaxLevel())));
+                now.set(enchantment, Math.min(now.getLevel(enchantment) + levels, EnchantmentRules.get().limit(player, stack, enchantment))));
     }
 
     /** The names of the items, one after the other. */

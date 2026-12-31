@@ -9,6 +9,7 @@ import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ExtendedItems;
+import dev.spellbeasts.runesilver.LastLevel;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.Items;
 final class ExtendedCommand {
     private static final SimpleCommandExceptionType CANT_HEAT = SpellbeastsCommand.error("cant_heat");
     private static final SimpleCommandExceptionType NOTHING_FITS = SpellbeastsCommand.error("nothing_fits");
+    private static final SimpleCommandExceptionType HAS_LAST_LEVEL = SpellbeastsCommand.error("last_level.had");
 
     static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
@@ -34,6 +36,9 @@ final class ExtendedCommand {
                         .then(SpellbeastsCommand.forEachBeast("give", ExtendedCommand::give))
                         .then(Commands.literal("heat").executes(context -> heat(context.getSource())))
                         .then(Commands.literal("tracks").executes(context -> startHunt(context.getSource())))
+                        .then(Commands.literal("last_level")
+                                .executes(context -> lastLevel(context.getSource()))
+                                .then(Commands.literal("take").executes(context -> takeLastLevel(context.getSource()))))
                         // Comes after the base mod's and takes its place.
                         .then(Commands.literal("kit").executes(context -> kit(context.getSource().getPlayerOrException())))));
     }
@@ -68,6 +73,21 @@ final class ExtendedCommand {
         }
         source.sendSuccess(() -> Component.translatable("commands.spellbeasts.tracks", beast.getDisplayName(),
                 Math.round(beast.distanceTo(player))), false);
+        return 1;
+    }
+
+    /** What the first win over the boss of the bosses will give. */
+    private static int lastLevel(CommandSourceStack source) throws CommandSyntaxException {
+        if (!LastLevel.give(source.getPlayerOrException())) {
+            throw HAS_LAST_LEVEL.create();
+        }
+        return 1;
+    }
+
+    /** As if the player had never won, to try it again. The levels on the gear stay. */
+    private static int takeLastLevel(CommandSourceStack source) throws CommandSyntaxException {
+        LastLevel.take(source.getPlayerOrException());
+        source.sendSuccess(() -> Component.translatable("commands.spellbeasts.last_level.taken"), false);
         return 1;
     }
 
