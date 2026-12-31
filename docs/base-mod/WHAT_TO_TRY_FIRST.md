@@ -38,11 +38,12 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - Either way, every rune you carry loses a use, and books with a rune become cursed books.
 - **The Ender Dragon and the Wither** fight in new ways, and raise every enchantment on your runed items.
 - **Every beast has one trick** that makes it easier. None is needed. Try what feels sensible: water on fire, a wall in front of something that charges.
+- **Your bestiary** comes to you with your first find, or make it from a book and a bone. It fills in as you fight, win and make maps. Use it on another player to share what you know.
 - **A small extra** is waiting after your first win. Put it on a shelf and touch it.
 - **Another small one:** take a tamed wolf with you when you explore, and watch it when it stops.
 
 ## If something is too much
-Close the game and open `config/spellbeasts.json`. Every change has its own switch there. The old catching of beasts is a mod of its own now, Spellbeasts Extended. Put its jar next to this one to have it back.
+Close the game and open `config/spellbeasts.json`. Nearly every change has its own switch there. The old catching of beasts is a mod of its own now, Spellbeasts Extended. Put its jar next to this one to have it back.
 
 ## What to tell me
 Which fights are too easy or too hard in diamond gear, which sounds are annoying, and which lairs look wrong. Those three are what I couldn't judge myself: I have looked at pictures of everything and the tests play the fights, but nobody has played it yet.
