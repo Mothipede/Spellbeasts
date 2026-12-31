@@ -4,7 +4,6 @@ import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.boss.TestBoss;
-import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.AirMoves;
 import dev.spellbeasts.power.BeastPower;
@@ -42,8 +41,6 @@ public final class ExtendedTestMod implements ModInitializer {
     public void onInitialize() {
         // Only for the server tests. It has no renderer, so a client couldn't show it.
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
-            // The old way in still has its tests.
-            ExtendedConfig.get().bookshelfDoorways = true;
             testBeast = BeastType.builder("test_beast", Emberwolf::new).health(30).speed(5).register();
             BeastTraits.add(testBeast, beast -> beast.power(new TestPower()).noticesWithin(0));
             TestBoss.register();

@@ -1,0 +1,161 @@
+package dev.spellbeasts.shapeshifter;
+
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.runesilver.LastLevel;
+import dev.spellbeasts.test.Fixtures;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** The fights of the shapeshifters and of the boss of the bosses, from the first step to what they leave. */
+public final class ShapeshifterTests {
+    private static final String ARENA = "spellbeasts_test:arena";
+    private static final int SIZE = 24;
+    private static final Vec3 MIDDLE = new Vec3(12, 2, 12);
+
+    private static ServerPlayer enter(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 6));
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100000, 4));
+        return player;
+    }
+
+    private static <T extends Shapeshifter> T place(GameTestHelper helper, BeastType<T> type) {
+        T one = helper.spawn(type.entity(), MIDDLE);
+        one.setBeastLevel(ShapeshifterModule.LEVEL);
+        return one;
+    }
+
+    /** Beats every shape as soon as it has fought for a moment, then the shapeshifter, and notes what it has turned into. */
+    private static void fight(GameTestHelper helper, ServerPlayer player, Shapeshifter one, List<BeastType<?>> met, Set<BeastType<?>> attacked, int shapeFightsFor) {
+        int[] since = {0};
+        BeastEntity[] last = {null};
+        helper.onEachTick(() -> {
+            if (!one.isAlive()) {
+                return;
+            }
+            BeastEntity shape = one.shape();
+            if (shape != null && shape != last[0]) {
+                last[0] = shape;
+                since[0] = 0;
+                met.add(shape.beastType());
+                helper.assertTrue(one.isInvisible() && !one.isPickable(), "Only the shape is there");
+            }
+            if (shape != null) {
+                if (shape.currentAttack() != null) {
+                    attacked.add(shape.beastType());
+                }
+                if (++since[0] > shapeFightsFor) {
+                    Fixtures.kill(player, shape);
+                }
+            } else if (one.isOpen() || one instanceof Founder && !one.isInvisible() && !one.isWaiting()) {
+                if (one instanceof Founder || met.size() >= 2) {
+                    if (++since[0] > shapeFightsFor + 150) {
+                        Fixtures.kill(player, one);
+                    } else if (one.isOpen() && since[0] > shapeFightsFor + 40) {
+                        Fixtures.kill(player, one);
+                    }
+                }
+            }
+        });
+    }
+
+    /** Each piece can be won: the shapeshifter turns into beasts of its lands and leaves its piece, once. */
+    @GameTest(structure = ARENA, maxTicks = 1500)
+    public void leavesItsPiece(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        Shapeshifter one = place(helper, ShapeshifterModule.SHAPESHIFTER);
+        one.setLands(Lands.GREEN);
+        List<BeastType<?>> met = new ArrayList<>();
+        fight(helper, player, one, met, new HashSet<>(), 60);
+        helper.succeedWhen(() -> {
+            helper.assertFalse(one.isAlive(), "It is still alive after " + met);
+            helper.assertTrue(met.size() >= 2 && Lands.GREEN.beasts().containsAll(met), "It turned into " + met);
+            List<ItemEntity> pieces = helper.getLevel().getEntitiesOfClass(ItemEntity.class, one.getBoundingBox().inflate(16), item -> item.getItem().is(Lands.PIECES));
+            helper.assertTrue(pieces.size() == 1 && pieces.getFirst().getItem().is(Lands.GREEN.piece()), "It left " + pieces);
+            helper.assertTrue(WonLands.of(player).contains(Lands.GREEN), "The next arena should have other lands");
+            pieces.forEach(ItemEntity::discard);
+            Fixtures.leave(player);
+        });
+    }
+
+    /** All six spell bosses, himself, and the last level for whoever beats him the first time. */
+    @GameTest(structure = ARENA, maxTicks = 2500)
+    public void founderTurnsIntoAllSpellBosses(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        Founder founder = place(helper, ShapeshifterModule.FOUNDER);
+        List<BeastType<?>> met = new ArrayList<>();
+        fight(helper, player, founder, met, new HashSet<>(), 100);
+        helper.succeedWhen(() -> {
+            helper.assertFalse(founder.isAlive(), "He is still alive after " + met);
+            helper.assertValueEqual(met, java.util.Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList(), "his shapes");
+            helper.assertTrue(LastLevel.has(player), "The first win gives the last level");
+            Fixtures.leave(player);
+        });
+    }
+
+    /** Whoever leaves or dies finds it waiting again, unhurt and with nothing left of the fight. */
+    @GameTest(structure = ARENA, environment = "spellbeasts_test:alone", maxTicks = 400)
+    public void waitsAgainWhenNobodyIsLeft(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        Shapeshifter one = place(helper, ShapeshifterModule.SHAPESHIFTER);
+        one.setLands(Lands.DRY);
+        BeastEntity[] shape = {null};
+        helper.startSequence().thenWaitUntil(() -> {
+            shape[0] = one.shape();
+            helper.assertTrue(shape[0] != null, "It should have woken");
+        }).thenExecute(() -> Fixtures.leave(player)).thenWaitUntil(() -> {
+            helper.assertTrue(one.isWaiting() && !one.isInvisible(), "It should wait again");
+            helper.assertTrue(shape[0].isRemoved(), "The beast should be gone");
+            helper.assertValueEqual(one.getHealth(), one.getMaxHealth(), "health");
+        }).thenSucceed();
+    }
+
+    /** No shape just stands there: each of them attacks on dry, flat ground, without its pack and its lair. */
+    @GameTest(structure = ARENA, maxTicks = 6000)
+    public void everyShapeAttacks(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        Shapeshifter stand = place(helper, ShapeshifterModule.SHAPESHIFTER);
+        stand.discard();
+        List<BeastType<?>> left = new ArrayList<>();
+        for (Lands lands : Lands.values()) {
+            lands.beasts().stream().filter(type -> !left.contains(type)).forEach(left::add);
+        }
+        BeastEntity[] now = {null};
+        int[] since = {0};
+        List<String> idle = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (now[0] != null && (now[0].currentAttack() != null || ++since[0] > 300)) {
+                if (now[0].currentAttack() == null) {
+                    idle.add(now[0].beastType().id().getPath());
+                }
+                now[0].discard();
+                now[0] = null;
+            }
+            if (now[0] == null && !left.isEmpty()) {
+                BeastEntity next = helper.spawn(left.removeFirst().entity(), MIDDLE.add(0, 0, -4));
+                dev.spellbeasts.beast.ExtendedBeast.of(next).standFor(stand);
+                next.setBeastLevel(4);
+                next.setTarget(player);
+                now[0] = next;
+                since[0] = 0;
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(left.isEmpty() && now[0] == null, left.size() + " to go");
+            helper.assertTrue(idle.isEmpty(), "These never attacked: " + idle);
+            Fixtures.leave(player);
+        });
+    }
+}

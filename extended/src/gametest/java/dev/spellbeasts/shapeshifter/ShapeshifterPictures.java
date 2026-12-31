@@ -1,0 +1,139 @@
+package dev.spellbeasts.shapeshifter;
+
+import dev.spellbeasts.beast.BeastEntity;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.phys.Vec3;
+
+/** Goes through both fights: "-Pbeast=shapeshifter_fight" in an open arena, and "-Pbeast=founder_fight" in the colosseum. */
+public final class ShapeshifterPictures implements FabricClientGameTest {
+    private ClientGameTestContext context;
+    private TestSingleplayerContext world;
+    private String asked;
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        asked = System.getProperty("spellbeasts.beast", "");
+        boolean isFounder = asked.equals("founder_fight");
+        if (!isFounder && !asked.equals("shapeshifter_fight")) {
+            return;
+        }
+        this.context = context;
+        context.runOnClient(client -> {
+            client.options.renderDistance().set(isFounder ? 12 : 8);
+            client.options.chatVisibility().set(ChatVisiblity.HIDDEN);
+        });
+        try (TestSingleplayerContext singleplayer = builder(isFounder).create()) {
+            world = singleplayer;
+            run("gamemode creative @a");
+            run("execute as @a at @s run spellbeasts " + (isFounder ? "colosseum" : "bookwild arena"));
+            context.waitTicks(100);
+            shoot("arrives");
+            until("It should be there", one -> true);
+            look(isFounder ? 9 : 6);
+            shoot("waits");
+            run("gamemode survival @a");
+            run("effect give @a resistance infinite 4 true");
+            run("give @a netherite_sword");
+            for (int shape = 1; shape <= (isFounder ? 6 : 3); shape++) {
+                until("It should have a shape", one -> one.shape() != null);
+                look(isFounder ? 14 : 9);
+                context.waitTicks(30);
+                look(isFounder ? 14 : 9);
+                shoot("shape_" + shape);
+                if (isFounder) {
+                    each(one -> one.shape().setHealth(one.shape().getMaxHealth() * 0.05F));
+                    context.waitTicks(20);
+                    shoot("shape_" + shape + "_nearly");
+                }
+                each(one -> beat(one.shape()));
+                context.waitTicks(isFounder ? 12 : 20);
+                shoot("after_" + shape);
+            }
+            if (isFounder) {
+                for (int i = 0; i < 6; i++) {
+                    context.waitTicks(14);
+                    look(10);
+                    shoot("himself_" + i);
+                }
+            }
+            until("It should lie open", one -> one.isOpen() || isFounder);
+            each(this::beat);
+            context.waitTicks(30);
+            shoot("won");
+        }
+    }
+
+    /** The arenas are in a real world only. */
+    private TestWorldBuilder builder(boolean isFounder) {
+        TestWorldBuilder builder = context.worldBuilder();
+        return isFounder ? builder : builder.setUseConsistentSettings(false).adjustSettings(state -> state.setSeed("tryout"));
+    }
+
+    private void beat(BeastEntity one) {
+        one.hurtServer((net.minecraft.server.level.ServerLevel) one.level(), one.damageSources().genericKill(), Float.MAX_VALUE);
+    }
+
+    private static ServerPlayer player(BeastEntity near) {
+        return ((net.minecraft.server.level.ServerLevel) near.level()).players().getFirst();
+    }
+
+    private void until(String what, java.util.function.Predicate<Shapeshifter> isTrue) {
+        for (int waited = 0; waited < 60; waited++) {
+            boolean[] found = {false};
+            each(one -> found[0] = isTrue.test(one));
+            if (found[0]) {
+                return;
+            }
+            context.waitTicks(10);
+        }
+        throw new AssertionError(what);
+    }
+
+    /** Puts the player in front of what fights now, looking at it. */
+    private void look(double away) {
+        each(one -> {
+            BeastEntity seen = one.shape() == null ? one : one.shape();
+            Vec3 at = seen.position().add(away * 0.4, 0, away * 0.9);
+            ServerPlayer player = player(one);
+            player.teleportTo(at.x, one.getY() + 0.1, at.z);
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, seen.position().add(0, seen.getBbHeight() * 0.6, 0));
+        });
+        context.waitTicks(4);
+        world.getConnection().waitForChunksRender(false, 20 * 30);
+    }
+
+    private void each(Consumer<Shapeshifter> what) {
+        world.getServer().runOnServer(server -> server.getAllLevels().forEach(level -> {
+            for (ServerPlayer player : level.players()) {
+                level.getEntitiesOfClass(Shapeshifter.class, player.getBoundingBox().inflate(120), Shapeshifter::isAlive).stream()
+                        .min(java.util.Comparator.comparingDouble(player::distanceToSqr)).ifPresent(what);
+            }
+        }));
+    }
+
+    private void run(String command) {
+        world.getServer().runCommand(command);
+    }
+
+    private void shoot(String name) {
+        Path file = context.takeScreenshot(TestScreenshotOptions.of(asked + "_" + name).disableCounterPrefix().withSize(1600, 900));
+        try {
+            Path folder = Files.createDirectories(Path.of(System.getProperty("spellbeasts.pictures")));
+            Files.copy(file, folder.resolve(asked + "_" + name + ".png"), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}
