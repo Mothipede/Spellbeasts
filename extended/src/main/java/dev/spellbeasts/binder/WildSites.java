@@ -1,8 +1,10 @@
 package dev.spellbeasts.binder;
 
 import dev.spellbeasts.Spellbeasts;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
@@ -15,6 +17,12 @@ public final class WildSites {
 
     private static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {
         return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Spellbeasts.id(path), type);
+    }
+
+    /** The ground right in front of the way into this ruin or arena. */
+    public static BlockPos entrance(StructureStart start) {
+        SitePiece site = (SitePiece) start.getPieces().getFirst();
+        return site.world((site instanceof RuinPiece ? RuinPiece.SIZE : WildArenaPiece.SIZE) / 2, 0, 0);
     }
 
     /** Does nothing itself: calling it loads this class, and that registers the fields above. */

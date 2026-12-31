@@ -40,6 +40,7 @@ public class TourPictures implements FabricClientGameTest {
                 String name = stop.name().toLowerCase(Locale.ROOT);
                 world.getServer().runCommand("execute as @a at @s run spellbeasts bookwild " + name);
                 context.waitTicks(100);
+                System.out.println("TOUR " + name + " " + world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().position()));
                 BookwildPictures.shoot(context, world, "tour_" + name);
             }
             world.getServer().runCommand("execute as @a at @s run spellbeasts bookwild");

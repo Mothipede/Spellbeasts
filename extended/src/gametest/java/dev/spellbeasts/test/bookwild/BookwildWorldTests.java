@@ -422,7 +422,7 @@ public class BookwildWorldTests {
         helper.succeed();
     }
 
-    /** {@code /spellbeasts bookwild <place>} for every place, from home and from one to the next. */
+    /** {@code /spellbeasts bookwild <place>} for every place but the ruin and the arena, which the test server never makes. From home and from one to the next. */
     @GameTest(maxTicks = 2400)
     public void theTourGoesEverywhere(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 3.5));

@@ -1,21 +1,35 @@
 package dev.spellbeasts.binder;
 
+import com.mojang.authlib.GameProfile;
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.bookwild.CaveSpores;
 import dev.spellbeasts.lair.LairTests;
 import dev.spellbeasts.places.PlaceTests;
+import dev.spellbeasts.test.Fixtures;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** The ruins with their dungeons and the open arenas of the Bookwild, each built on level earth. */
 public final class WildSiteTests {
@@ -88,6 +102,27 @@ public final class WildSiteTests {
                 ground(level, corner, RuinPiece.SIZE);
             }
         });
+    }
+
+    /** The Archivists keep them out, but a cave that touches the dungeon has them. */
+    @GameTest
+    public void noSporesInTheDungeon(GameTestHelper helper) {
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        BlockPos corner = new BlockPos(6001, 48, 6001);
+        BlockPos room = corner.offset(RUIN_MIDDLE, -24, RUIN_MIDDLE);
+        var structure = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValueOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("archivist_ruin")));
+        ChunkAccess chunk = wild.getChunk(room);
+        chunk.setStartForStructure(structure, new StructureStart(structure, chunk.getPos(), 0, new PiecesContainer(List.of(new RuinPiece(corner, Direction.EAST)))));
+        chunk.addReferenceForStructure(structure, chunk.getPos().pack());
+        ServerPlayer player = Fixtures.player(wild, Vec3.atBottomCenterOf(room), new GameProfile(UUID.randomUUID(), "digger"));
+        for (Block air : List.of(Blocks.AIR, Blocks.CAVE_AIR)) {
+            wild.setBlockAndUpdate(room, air.defaultBlockState());
+            wild.setBlockAndUpdate(room.above(), air.defaultBlockState());
+            CaveSpores.second(wild, player);
+            helper.assertValueEqual(CaveSpores.breathed(player), air == Blocks.AIR ? 0 : 1, "seconds of spores in " + air);
+        }
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     private static void onLevelEarth(GameTestHelper helper, BlockPos corner, int size, Consumer<ServerLevel> test) {
