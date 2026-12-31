@@ -19,7 +19,8 @@ public final class RareFights {
     /**
      * Against somebody who walks up to it and away from it again, so that it has a use for everything it knows.
      *
-     * @param rare whether it is a rare one. Then it has to use all its rare attacks, and otherwise none
+     * @param rare whether it is a rare one. Then it has to use all its rare attacks at some point, and otherwise none
+     * @param ticks how long it has for that
      */
     public static <T extends BeastEntity> void assertUsesAll(GameTestHelper helper, BeastType<T> type, boolean rare, int ticks) {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
@@ -33,6 +34,10 @@ public final class RareFights {
             player.setHealth(player.getMaxHealth());
             if (beast.currentAttack() != null) {
                 used.add(beast.currentAttack());
+                if (rare && used.containsAll(type.rareAttacks())) {
+                    Fixtures.leave(player);
+                    helper.succeed();
+                }
             } else if (helper.getTick() % 100 == 0) {
                 // By turns next to it and at the other end.
                 boolean isNear = helper.getTick() % 200 == 0;

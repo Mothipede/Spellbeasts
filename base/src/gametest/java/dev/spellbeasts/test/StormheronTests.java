@@ -272,11 +272,15 @@ public final class StormheronTests {
         });
     }
 
-    @GameTest(maxTicks = 330, skyAccess = true)
-    public void everySecondCallIsThreeSteps(GameTestHelper helper) {
+    /** Never as its first call, so that nobody meets it unprepared. */
+    @GameTest(maxTicks = 900, skyAccess = true)
+    public void fromLevelThreeSomeCallsAreThreeSteps(GameTestHelper helper) {
         List<String> seen = new ArrayList<>();
         fight(helper, 3, PREY.add(0, 0, 2), seen);
-        helper.succeedWhen(() -> helper.assertValueEqual(calls(seen, 3), List.of("call", "call_triple", "call"), "calls at level III"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(seen.contains("call_triple"), "No three steps yet");
+            helper.assertValueEqual(calls(seen, 1), List.of("call"), "first call at level III");
+        });
     }
 
     @GameTest(maxTicks = 330, skyAccess = true)

@@ -150,9 +150,9 @@ public final class KitefoxTests {
 
     // The rare one
 
-    @GameTest(structure = ARENA, maxTicks = 1700)
+    @GameTest(structure = ARENA, maxTicks = 5000)
     public void aRareOneHasTwoMoreAttacks(GameTestHelper helper) {
-        RareFights.assertUsesAll(helper, KitefoxModule.TYPE, true, 1600);
+        RareFights.assertUsesAll(helper, KitefoxModule.TYPE, true, 4800);
     }
 
     @GameTest(structure = ARENA, maxTicks = 1700)

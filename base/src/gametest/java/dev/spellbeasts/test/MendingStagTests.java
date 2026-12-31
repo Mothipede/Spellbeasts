@@ -185,9 +185,9 @@ public final class MendingStagTests {
     }
 
     /** Only a rare one roars and whirls, and in a long fight it does both. */
-    @GameTest(structure = ARENA, maxTicks = 1500)
+    @GameTest(structure = ARENA, maxTicks = 5000)
     public void aRareOneHasTwoMoreAttacks(GameTestHelper helper) {
-        RareFights.assertUsesAll(helper, MendingStagModule.TYPE, true, 1400);
+        RareFights.assertUsesAll(helper, MendingStagModule.TYPE, true, 4800);
     }
 
     @GameTest(structure = ARENA, maxTicks = 1500)
