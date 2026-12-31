@@ -1,7 +1,7 @@
 {
   "type": "spellbeasts:fortress",
   "elder": "long_thunder",
-  "biomes": "spellbeasts:shelf_cliffs",
+  "biomes": "spellbeasts:golden_plains",
   "spawn_overrides": {},
   "step": "top_layer_modification"
 }

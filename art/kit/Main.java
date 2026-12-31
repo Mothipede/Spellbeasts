@@ -13,8 +13,7 @@ import javax.imageio.ImageIO;
 /**
  * Runs the kit from the project folder. See art/README.md.
  * {@code Main <beast>} paints and draws the preview sheets;
- * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet;
- * {@code Main voices} makes the sounds, which take a minute and so are not part of "all".
+ * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet.
  */
 public final class Main {
     private static final Path PREVIEW = Path.of("build/art");
@@ -53,14 +52,14 @@ public final class Main {
             save(Render.grid(columns, tiles, captions), Path.of("art/contact_sheet.png"));
             items();
             Marks.all();
+            Auras.all();
         } else if (args[0].equals("items")) {
             items();
         } else if (args[0].equals("marks")) {
             Marks.all();
+            Auras.all();
         } else if (args[0].equals("choose")) {
             Choose.main(java.util.Arrays.copyOfRange(args, 1, args.length));
-        } else if (args[0].equals("voices")) {
-            voices.Main.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else {
             List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
             Ready r = make(args[0]);
@@ -90,6 +89,7 @@ public final class Main {
             for (int i = 0; i < look.frames(); i++) {
                 Tex t = new Tex(m);
                 c.paint(t, look, i);
+                if (m.parts.containsKey("halo") && look.name().startsWith("rare")) Halo.paint(t);
                 t.finish();
                 frames.add(t);
                 if (look.glow() != null) save(t.image(t.glow), Mods.asset(folder + look.glow() + (look.frames() > 1 ? "_" + i : "") + ".png"));

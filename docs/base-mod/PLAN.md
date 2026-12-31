@@ -79,13 +79,16 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 |---|---|---|---|
 | Stormheron | water, wetlands, mountains | Fortune, Looting, Feather Falling | in the mod |
 | Nine Swords (`nine_blades`) | grasslands, meadows, cold lands | Sharpness, Sweeping Edge, Thorns | in the mod |
-| Grandmother Shell | dry lands, jungles, forests | Protection, Unbreaking, Power | new look drawn, waits for moth |
-| The Quiet One | upper caves | Efficiency, Swift Sneak, Silk Touch | new look drawn, waits for moth |
-| Crystal centipede, no name yet | deep caves | Efficiency, Density, Bane of Arthropods | first look drawn, waits for moth |
-| Old Cinder | Nether | Fire Protection, Fire Aspect, Soul Speed | new look drawn, waits for moth |
+| Grandmother Shell (`mother_shell`) | dry lands, jungles, forests | Protection, Unbreaking, Power | in the mod |
+| The Quiet One (`quiet_one`) | upper caves | Efficiency, Swift Sneak, Silk Touch | in the mod |
+| Thousandshard (`thousandshard`, a crystal centipede) | deep caves | Efficiency, Density, Bane of Arthropods | in the mod |
+| Old Cinder (`cinder`) | Nether | Fire Protection, Fire Aspect, Soul Speed | in the mod |
 
 - **How often:** each beaten lair makes one likelier in every lair that nobody has been to. On average there are 27 lairs from one boss to the next, never more than 40 (`spellBossAfterAtMost` in the config). My numbers.
-- **Super rare version:** 1 boss in 20. White and gold, the same attacks, only stronger. It gives a trophy of its own (drawn, waits for moth).
+- **Super rare version:** 1 boss in 20. White, gold and black, the same attacks, only stronger.
+- **Halo (moth):** a super rare one has a flat halo that spins behind its head. It is only gold and glowing white gold, and its shape alone tells which boss it is: bolts, swords, crystals, flames, moth antennae, shell plates. The few sparks around it are only filler, never black, and shrink from a gold star to a single pale dot.
+- **Trophy:** the first win over each super rare one gives a living one on a great plinth (`boss_trophy`): its halo turns, it looks at you, and it attacks when touched. The plaque says who won it and on which day.
+- **Their tricks:** Thousandshard bites into its own crystal if one stands between you. Old Cinder is pulled down by its chain while it crouches. The Quiet One falls if you turn round and look at it when you hear your heart. Grandmother Shell's tusks get stuck when her charge misses: then jump and strike down into the crack on her back.
 - The Stormheron of before is gone as an ordinary beast. What was its rare version is the boss.
 
 ## Fights

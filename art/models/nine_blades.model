@@ -100,6 +100,8 @@ part whole 0 0 0
         box hoof_back_l 3.1 -0.4 8.5 5 3 5
   mirror haunch_l
 
+halo head sword 9 0 36 -2 30 5
+
 leg front_l foreleg_l forearm_l hoof_l
 leg front_r foreleg_r forearm_r hoof_r
 leg back_l haunch_l shank_l hock_l

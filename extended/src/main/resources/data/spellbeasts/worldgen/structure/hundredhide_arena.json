@@ -1,6 +1,6 @@
 {
   "type": "spellbeasts:hundredhide_arena",
-  "biomes": "spellbeasts:blank_page",
+  "biomes": "spellbeasts:golden_plains",
   "spawn_overrides": {},
   "step": "top_layer_modification"
 }

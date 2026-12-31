@@ -220,7 +220,7 @@ It folds itself from one shape into another, and always after its trick has work
 
 **It leaves** its hammer, 8 to 16 runesilver ingots and 4 essence each of eight beasts. The weapon that kills it, hot or not, can hold one of every beast from then on.
 
-**Find it:** in the Bookwild, on the Blank Page, `/locate structure spellbeasts:hundredhide_arena`.
+**Find it:** in the Bookwild, on the Golden Plains, `/locate structure spellbeasts:hundredhide_arena`.
 
 - [ ] Can you see in time where it will land, and is there always a way out while you keep moving?
 - [ ] Is it clear without this page what the pools, the belly and the quills are for?
@@ -263,13 +263,13 @@ To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound
 
 ### The Bookwild
 
-Another world of giant bookcases, paper trees and ink.
+Another world: a red forest, a white grove, black spires, golden plains and lakes of black oil, with caves of red wax below.
 
 - **In:** place two chiseled bookshelves with one block between them and two blocks of air in the gap. Use any beast book on one of them. A page opens for 30 seconds: stand in it. The first time it can take a few seconds until you go through.
 - **Out:** through the page where you arrived, or any page between two bookshelves with candles. It takes you back to where you came in. If you die in there, your next chained book opens one page back to your things.
 - **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home.
-- **Places:** Shelf Cliffs, Paper Forest, Ink Fen and the Blank Page. It is always late afternoon, so beasts come at any time, at level III to V.
-- **Runesilver** ore sits in the wood of the giant bookcases. Runesilver tools and weapons hold 5 beasts. At a smithing table improved by a hammer it also tempers netherite gear.
+- **Places:** Red Forest, White Grove, Black Spires, Golden Plains and Black Lakes. Some plants hurt: brambles scratch, black mushrooms with green spots poison, ember blooms burn. Don't swim in the lakes. It is always late afternoon, so beasts come at any time, at level III to V.
+- **Runesilver** ore grows only in the walls of the caves. Runesilver tools and weapons hold 5 beasts. At a smithing table improved by a hammer it also tempers netherite gear.
 - **Page glider:** from page leaves, a string and a stick. Hold use in the air to glide where you look. It lasts 24 seconds of flight.
 - You can swim in ink, but you can't see in it.
 
@@ -279,9 +279,9 @@ A small hut with red banners and smoke over its roof leads down to four or five 
 
 | Fortress | Place |
 |---|---|
-| Old Cinder, Long Thunder | Shelf Cliffs |
-| Grandmother Shell, Father Fathom | Ink Fen |
-| The Quiet One | Paper Forest |
+| Old Cinder, Long Thunder | Golden Plains |
+| Grandmother Shell, Father Fathom | Black Lakes |
+| The Quiet One | Red Forest |
 | Nine Swords | Dark forest and old growth taiga in the normal world |
 | Slow Winter | Snowy plains, snowy taiga and groves in the normal world |
 
@@ -296,7 +296,7 @@ Small places in newly made land. Each has four looks, and neighbours never look 
 | Hunter's hide | `/locate structure spellbeasts:hunters_hide` | A look-out over a trodden run. Up the ladder lie notes on a beast from around there, and in the barrel is a map to a den. The fire heats a weapon, and there is a target to shoot at |
 | Beast den | `/locate structure spellbeasts:beast_den` | A heap of rock with bones before its mouth. The beast is at home by day too, one level stronger than others there. What lies in the den tells its kind. At the back is somebody's pack |
 | Broken wagon | `/locate structure spellbeasts:broken_wagon` | A Binders' wagon with a torn cage. A Catcher guards it, and the driver's box has a map to a camp |
-| Drowned reading room | in the Bookwild, `/locate structure spellbeasts:drowned_reading_room` | A house in an ink lake with a giant open book for a roof. Dive under the lamp: the chest has a map to a fortress |
+| Drowned reading room | in the Bookwild, `/locate structure spellbeasts:drowned_reading_room` | A house in a black lake with a giant open book for a roof. Dive under the lamp: the chest has a map to a fortress |
 | Binders' camp | `/locate structure spellbeasts:binder_camp` | A red flag or the red roof of a look-out shows above the trees. Others have the Scribe's desk or a yard to practise in |
 
 - [ ] Do you see each from far enough away to want to go there?
@@ -356,7 +356,7 @@ No test can judge these.
 
 ### Listening to the creatures
 
-All voices are made by a program and were only measured: length, loudness, pitch, no clipping, no clicks. **Nobody has heard them.** A sound can pass all of that and still be silly. Turn on subtitles and play them one by one, several times each, because most have two to five takes:
+Every sound is made of the game's own recordings, lower or higher and several at once (`docs/SOUND.md`). They were only measured: length, loudness, how deep they are. **Nobody has heard them all.** Turn on subtitles and play them one by one, several times each:
 
 `/playsound spellbeasts:binder.ambient hostile @s`
 
@@ -392,15 +392,13 @@ All voices are made by a program and were only measured: length, loudness, pitch
 
 Bold ones are warnings or tell you that something has changed. Please ask yourself: does it fit the body? Would you know who it is with your eyes shut? Do you hear the bold ones in the middle of a fight? Is anything so loud, shrill or frequent that it gets on your nerves? Start with the Binders, `beast.open` and the Emberwolf, which you will hear most.
 
-Stone, chains, water, fire, bells and swinging weapons are still the game's own sounds.
-
 **With shaders.** Look at the ring of a Stormheron on snow at noon: it should be a bright line with a dark edge. Three things may look different, depending on the shader pack, and are no fault of a fight. The Bookwild and a cursed night may get the pack's own sky and fog. Old Cinder's power may no longer let you see through lava, though you still swim in it. Ink may look clear from inside, but it still blinds you.
 
 ## 7. Known limits
 
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
-- Shaders are untested, and nobody has listened to the sounds. The voices come from a program, not from animals.
+- Shaders are untested, and the sounds were measured, not listened to.
 - Enchanting tables stay weak until you have beaten a boss and used its hammer on one.
 - Camps and the other places only appear in land that is newly made. `/locate` and the maps can point to one that was left out because a ravine runs through its ground. Then look for the next one.
 - A beast is lost if its item breaks in a dispenser or on a mob.

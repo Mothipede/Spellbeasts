@@ -1,3 +1,4 @@
 {
-  "power.gravemare": {"subtitle": "subtitles.spellbeasts.power.gravemare", "sounds": [{"name": "minecraft:particle.soul_escape", "type": "event", "pitch": 0.7, "volume": 1}]}
+  "power.gravemare": {"subtitle": "subtitles.spellbeasts.power.gravemare", "sounds": [{"name": "minecraft:entity.horse.breathe", "type": "event", "pitch": 0.48}, {"name": "minecraft:entity.horse.breathe", "type": "event", "pitch": 0.5}, {"name": "minecraft:entity.horse.breathe", "type": "event", "pitch": 0.52}],
+    "layers": [{"name": "minecraft:particle.soul_escape", "pitch": 0.6}, {"name": "minecraft:entity.horse.angry", "pitch": 0.5, "volume": 0.2}]}
 }

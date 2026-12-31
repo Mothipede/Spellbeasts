@@ -1,1 +1,6 @@
-{"values": ["spellbeasts:shelf_cliffs", "spellbeasts:blank_page"]}
+{
+  "values": [
+    "spellbeasts:black_spires",
+    "spellbeasts:golden_plains"
+  ]
+}

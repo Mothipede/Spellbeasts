@@ -10,6 +10,7 @@ import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.places.PlaceTests;
 import dev.spellbeasts.map.MapsModule;
 import dev.spellbeasts.test.Fixtures;
+import java.util.EnumMap;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.util.RandomSource;
 import dev.spellbeasts.rune.Prize;
@@ -329,8 +330,9 @@ public final class LairTests {
     /** Each spell boss in the lairs of its own lands, and never one under water, where only the squid can fight. */
     @GameTest
     public void spellBossesHaveTheirOwnLands(GameTestHelper helper) {
-        Map<BeastGroup, String> bosses = Map.of(BeastGroup.WATER, "stormheron", BeastGroup.SWAMP, "stormheron", BeastGroup.MOUNTAIN, "stormheron",
-                BeastGroup.PLAINS, "nine_blades", BeastGroup.SNOW, "nine_blades");
+        Map<BeastGroup, String> bosses = new EnumMap<>(Map.of(BeastGroup.WATER, "stormheron", BeastGroup.SWAMP, "stormheron", BeastGroup.MOUNTAIN, "stormheron",
+                BeastGroup.PLAINS, "nine_blades", BeastGroup.SNOW, "nine_blades", BeastGroup.DEEP_CAVES, "thousandshard", BeastGroup.CAVES, "quiet_one", BeastGroup.NETHER, "cinder"));
+        List.of(BeastGroup.DESERT, BeastGroup.JUNGLE, BeastGroup.FOREST).forEach(group -> bosses.put(group, "mother_shell"));
         var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
         for (LairDesign design : Lairs.all()) {
             BeastType<?> boss = design.group().bossIn(biomes.getOrThrow(Biomes.THE_VOID));

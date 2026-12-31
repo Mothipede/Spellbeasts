@@ -107,7 +107,7 @@ public class CaveFeature implements Feature {
             }
         }
         // The way in: a slope from the open to the hall.
-        if (slope > 0 && land > DRY_LAND && !level.getBiome(pos.set(x, land, z)).is(BookwildModule.SHELF_CLIFFS)) {
+        if (slope > 0 && land > DRY_LAND) {
             double height = slope;
             int foot = Mth.floor(height);
             double wide = 5.5 + 2 * noise(seed + 8, x / 8.0, 0, z / 8.0);
@@ -169,9 +169,6 @@ public class CaveFeature implements Feature {
     }
 
     private static void ceiling(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int y, int z, double wax) {
-        if (level.getBlockState(pos.set(x, y + 1, z)).is(BookwildBlocks.SHELF_PLANKS)) {
-            return;
-        }
         double roll = random(seed + 20, x, y, z);
         int free = 0;
         while (free < 14 && level.getBlockState(pos.set(x, y - free, z)).is(Blocks.CAVE_AIR)) {

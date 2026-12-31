@@ -16,11 +16,11 @@
   "material_rule": "spellbeasts:bookwild",
   "noise_router": {
     "temperature": "spellbeasts:bookwild/kind",
-    "vegetation": "spellbeasts:bookwild/cliff_near",
+    "vegetation": "spellbeasts:bookwild/plains",
     "depth": 0.0,
     "ridges": 0.0,
     "chunk_surface_level": 0.0,
-    "continents": "spellbeasts:bookwild/cliff",
+    "continents": "spellbeasts:bookwild/plains",
     "erosion": "spellbeasts:bookwild/mood",
     "final_density": {
       "type": "minecraft:add",
@@ -32,17 +32,9 @@
         "min": -1.0,
         "max": 1.0,
         "input": {
-          "type": "minecraft:min",
-          "left": "spellbeasts:bookwild/worm_holes",
-          "right": {
-            "type": "minecraft:sub",
-            "left": {
-              "type": "minecraft:max",
-              "left": "spellbeasts:bookwild/ground",
-              "right": "spellbeasts:bookwild/case_top"
-            },
-            "right": "minecraft:y"
-          }
+          "type": "minecraft:sub",
+          "left": "spellbeasts:bookwild/ground",
+          "right": "minecraft:y"
         }
       }
     }

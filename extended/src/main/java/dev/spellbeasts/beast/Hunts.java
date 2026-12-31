@@ -60,7 +60,7 @@ public final class Hunts {
     /** Spots looked at for one hunt. Several, so that a lake or a field of leaves nearby doesn't spoil it. */
     private static final int SPOTS = 10;
     private static final int TRIES_PER_SPOT = 16;
-    /** Ground that looks fine but is no place for a hunt, such as the tops of the bookcases in the Bookwild. */
+    /** Ground that looks fine but is no place for a hunt. */
     private static final TagKey<Block> NEVER_ON = TagKey.create(Registries.BLOCK, Spellbeasts.id("beasts_never_appear_on"));
     /** Until a player has taken a beast, this many nights surely bring one. */
     private static final int FIRST_NIGHTS = 3;

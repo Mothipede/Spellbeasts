@@ -286,14 +286,13 @@ public class BookwildWorldTests {
     }
 
     /**
-     * In each biome beasts really come by the way they come in play, through {@link Hunts}: strong ones, and never
-     * on top of a bookcase. Each biome is home to at least two kinds. The test server has a view distance of 0, so the test itself
+     * In each biome beasts really come by the way they come in play, through {@link Hunts}: strong ones. Each biome is home to at least two kinds. The test server has a view distance of 0, so the test itself
      * keeps the land around the player awake.
      */
     @GameTest(maxTicks = 100000)
     public void beastsAppearInEveryBiome(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
-        List<ResourceKey<Biome>> biomes = List.of(BookwildModule.SHELF_CLIFFS, BookwildModule.PAPER_FOREST, BookwildModule.INK_FEN, BookwildModule.BLANK_PAGE);
+        List<ResourceKey<Biome>> biomes = List.of(BookwildModule.GOLDEN_PLAINS, BookwildModule.BLACK_SPIRES, BookwildModule.PAPER_FOREST, BookwildModule.INK_FEN, BookwildModule.BLANK_PAGE);
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
         Map<String, Integer> all = new TreeMap<>();
         GameTestSequence sequence = helper.startSequence();
@@ -327,7 +326,7 @@ public class BookwildWorldTests {
         Map<String, Integer> seen = new TreeMap<>();
         Vec3 ground = player.position();
         for (int i = 0; i < 40; i++) {
-            // Every other time from below, like someone in a room inside a case. The beast still waits outside.
+            // Every other time from below, like someone in a cave. The beast still waits outside.
             player.setPos(i % 2 == 0 ? ground : ground.with(Direction.Axis.Y, 30));
             BeastEntity beast = Hunts.start(player);
             if (beast == null) {
@@ -335,7 +334,6 @@ public class BookwildWorldTests {
             }
             seen.merge(beast.beastType().id().getPath(), 1, Integer::sum);
             helper.assertTrue(beast.level() == player.level() && beast.beastLevel() >= 3, "a weak beast in " + name + ": level " + beast.beastLevel());
-            helper.assertFalse(beast.level().getBlockState(beast.blockPosition().below()).is(BookwildBlocks.SHELF_PLANKS), "a beast on top of a bookcase");
             beast.discard();
         }
         System.out.println("BOOKWILD 40 hunts in " + name + ", where " + living + " live: " + seen);
@@ -397,7 +395,7 @@ public class BookwildWorldTests {
         for (long seed = 1; seed <= 4; seed++) {
             Map<String, Integer> shares = BookwildSurvey.shares(wild, seed);
             System.out.println("BOOKWILD percent of land on seed " + seed + ": " + shares);
-            helper.assertTrue(shares.size() == 6, "a biome is missing on seed " + seed + ": " + shares);
+            helper.assertTrue(shares.size() == 5, "a biome is missing on seed " + seed + ": " + shares);
         }
         System.out.println("BOOKWILD ms per chunk: " + BookwildSurvey.generate(wild, -12, -12, 24));
         BookwildSurvey land = BookwildSurvey.of(wild, -12, -12, 24);
@@ -407,17 +405,14 @@ public class BookwildWorldTests {
             System.out.println("BOOKWILD ground in " + biome + ": " + land.height(biome, 0) + " to " + land.height(biome, 0.999) + ", tenths "
                 + land.height(biome, 0.1) + " / " + land.height(biome, 0.5) + " / " + land.height(biome, 0.9));
         }
-        int fen = land.biomes.getOrDefault("ink_fen", 0), page = land.biomes.getOrDefault("blank_page", 0);
-        System.out.println("BOOKWILD lakes " + 100 * land.lakeColumns / Math.max(1, fen) + " % of the fen; flat " + 100.0 * land.flatPageColumns / Math.max(1, page)
-            + " % of the Blank Page; ladders " + land.reachableLadders + " of " + land.lowestLadders + "; longest dull walk " + land.longestDullWalk + " blocks, starting in " + land.dullWalkStartsIn);
+        int fen = land.biomes.getOrDefault("ink_fen", 0);
+        System.out.println("BOOKWILD lakes " + 100 * land.lakeColumns / Math.max(1, fen) + " % of the fen; longest dull walk " + land.longestDullWalk + " blocks, starting in " + land.dullWalkStartsIn);
         helper.assertTrue(land.lakeColumns * 4 > fen, "less than a quarter of the fen is ink");
         helper.assertTrue(land.height("black_spires", 0.95) - land.height("black_spires", 0.1) >= 15, "the spires are low");
         helper.assertTrue(land.height("paper_forest", 0.9) - land.height("paper_forest", 0.1) >= 6, "the forest is flat");
-        helper.assertTrue(land.reachableLadders >= land.lowestLadders * 0.9, "ladders that nobody can step up to");
         // About a minute on foot.
         helper.assertTrue(land.longestDullWalk < 260, "nothing to see for " + land.longestDullWalk + " blocks");
-        helper.assertTrue(land.paperInCases.isEmpty(), "paper blocks inside bookcases: " + land.paperInCases);
-        for (String block : new String[] {"crimson_book", "navy_book", "moss_book", "ochre_book", "plum_book", "runesilver_ore", "ladder", "chest", "barrel",
+        for (String block : new String[] {"runesilver_ore", "chest", "barrel",
             "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "crimson_leaves",
             "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");

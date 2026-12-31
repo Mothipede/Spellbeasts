@@ -23,16 +23,16 @@ import org.jspecify.annotations.Nullable;
  * The Bookwild: its blocks, items, terrain features and the page that leads there.
  *
  * <p>The shape of the land, the biomes and the ores are plain data in {@code data/spellbeasts}. Code only does what data
- * can't: dressing the cliffs as bookcases ({@link BookcaseFeature}) and the small sights ({@link SmallFindFeature}).
+ * can't: the caves ({@link CaveFeature}) and the small sights ({@link SmallFindFeature}).
  *
  * <p>For features that build on it:
  * <ul>
  * <li>Is this the Bookwild? {@code level.dimension() == BookwildModule.DIMENSION}. It is always late afternoon there, so nothing
  *     may wait for night or noon.
- * <li>Beasts and camps: use the four biome keys below, or list the biomes in a {@code spellbeasts:spawns/<id>} tag. The biomes
+ * <li>Beasts and camps: use the biome keys below, or list the biomes in a {@code spellbeasts:spawns/<id>} tag. The biomes
  *     have no vanilla mob spawns. Beasts never go through a page.
- * <li>Fortresses and arenas: add them as structures with {@code "terrain_adaptation"}; the terrain already honours it. Cases stand
- *     on y 47 and the ground before them is one step lower. The whole Blank Page biome is flat, and you stand at y 54.
+ * <li>Fortresses and arenas: add them as structures with {@code "terrain_adaptation"}; the terrain already honours it. The
+ *     golden plains are the flattest land.
  * <li>Moving players: {@link Doorways#enter} gives the trip in from any position and always leaves a way back.
  * </ul>
  */
@@ -40,7 +40,6 @@ public final class BookwildModule {
     /** The dimension. Compare with {@code level.dimension()} to know whether something is in the Bookwild. */
     public static final ResourceKey<Level> DIMENSION = ResourceKey.create(Registries.DIMENSION, Spellbeasts.id("bookwild"));
 
-    public static final ResourceKey<Biome> SHELF_CLIFFS = biome("shelf_cliffs");
     public static final ResourceKey<Biome> PAPER_FOREST = biome("paper_forest");
     public static final ResourceKey<Biome> INK_FEN = biome("ink_fen");
     public static final ResourceKey<Biome> BLANK_PAGE = biome("blank_page");
@@ -60,7 +59,6 @@ public final class BookwildModule {
         CaveBlocks.register();
         CaveSpores.register();
         BookwildItems.register();
-        Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("bookcases"), BookcaseFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("caves"), CaveFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("small_find"), SmallFindFeature.CODEC);
         Doorways.register();

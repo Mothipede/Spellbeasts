@@ -154,7 +154,7 @@ public class BookwildPictures implements FabricClientGameTest {
         trip(context, world);
         gear(context, world);
 
-        for (ResourceKey<Biome> biome : List.of(BookwildModule.SHELF_CLIFFS, BookwildModule.PAPER_FOREST, BookwildModule.INK_FEN, BookwildModule.BLANK_PAGE)) {
+        for (ResourceKey<Biome> biome : List.of(BookwildModule.GOLDEN_PLAINS, BookwildModule.BLACK_SPIRES, BookwildModule.PAPER_FOREST, BookwildModule.INK_FEN, BookwildModule.BLANK_PAGE)) {
             String name = biome.identifier().getPath();
             for (int spot = 0; spot < SPOTS_PER_BIOME; spot++) {
                 int index = spot;
@@ -179,12 +179,6 @@ public class BookwildPictures implements FabricClientGameTest {
         });
         look(world, camp.getX() + 0.5, camp.getY() + 8, camp.getZ() - 13.5, 0, 32);
         shoot(context, world, "camp");
-        // The drawings are rare, so this puts one in view.
-        View page = world.getServer().computeOnServer(server -> findView(server.getLevel(BookwildModule.DIMENSION), BookwildModule.BLANK_PAGE, 1));
-        BlockPos spot = BlockPos.containing(new Vec3(page.x, page.y, page.z).add(Vec3.directionFromRotation(0, page.yaw).scale(14)));
-        world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run place feature spellbeasts:drawings %d %d %d", spot.getX(), spot.getY(), spot.getZ()));
-        look(world, page.x, page.y + 4, page.z, page.yaw, 22);
-        shoot(context, world, "drawing");
     }
 
     /** Goes there and back as a player would: opens the page with a book, walks in, turns round and walks home. */
@@ -308,27 +302,26 @@ public class BookwildPictures implements FabricClientGameTest {
     record View(double x, double y, double z, float yaw) {
     }
 
-    /** A place on the ground in this biome with nothing close in front of it. In the cliffs, one that looks at a bookcase. */
+    /** A place on the ground in this biome with nothing close in front of it. */
     static View findView(ServerLevel level, ResourceKey<Biome> biome, int index) {
         BlockPos start = new BlockPos(index * 700 - 300, 48, index * 450);
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(b -> b.is(biome), start, 2000, 32, 64);
         BlockPos centre = found == null ? start : found.getFirst();
         View best = new View(centre.getX(), 70, centre.getZ(), 0);
-        double bestScore = Double.NEGATIVE_INFINITY;
+        int bestScore = -1;
         for (int dx = -48; dx <= 48; dx += 8) {
             for (int dz = -48; dz <= 48; dz += 8) {
                 BlockPos column = centre.offset(dx, 0, dz);
                 BlockPos ground = column.atY(level.getChunk(column).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) + 1);
-                // Not on top of a bookcase, and in the right biome.
+                // Not on top of a rock, and in the right biome.
                 if (ground.getY() > 55 || !level.getBiome(ground).is(biome)) {
                     continue;
                 }
                 for (int yaw = 0; yaw < 360; yaw += 45) {
                     int ahead = freeLine(level, ground, yaw);
                     int narrowest = Math.min(ahead, Math.min(freeLine(level, ground, yaw - 30), freeLine(level, ground, yaw + 30)));
-                    double score = biome == BookwildModule.SHELF_CLIFFS ? narrowest - 2 * Math.abs(ahead - 16) : narrowest;
-                    if (score > bestScore) {
-                        bestScore = score;
+                    if (narrowest > bestScore) {
+                        bestScore = narrowest;
                         best = new View(ground.getX() + 0.5, ground.getY() + 0.3, ground.getZ() + 0.5, yaw);
                     }
                 }

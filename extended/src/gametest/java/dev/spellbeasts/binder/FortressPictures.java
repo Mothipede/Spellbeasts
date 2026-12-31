@@ -93,7 +93,7 @@ public final class FortressPictures implements FabricClientGameTest {
         Spellbeasts.LOGGER.info("The fortress of {} is complete {}", fortress.id(), when);
     }
 
-    /** Hundredhide's arena belongs to no fortress. It lies open on the Blank Page, so its ground has to be flat. */
+    /** Hundredhide's arena belongs to no fortress. It lies open on the Golden Plains, so its ground has to be flat. */
     private void visitTheLastArena() {
         BoundingBox box = world.getServer().computeOnServer(server -> locate(server.getLevel(BookwildModule.DIMENSION), "hundredhide_arena").getBoundingBox());
         BlockPos middle = box.getCenter().atY(box.minY() + 2);

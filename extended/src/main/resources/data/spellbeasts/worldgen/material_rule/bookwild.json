@@ -6,28 +6,6 @@
       "type": "minecraft:condition",
       "if_true": {
         "type": "minecraft:biome",
-        "biome_is": "spellbeasts:shelf_cliffs"
-      },
-      "then_run": {
-        "type": "minecraft:condition",
-        "if_true": {
-          "type": "minecraft:y_above",
-          "anchor": {
-            "absolute": 47
-          },
-          "surface_depth_multiplier": 0,
-          "add_stone_depth": false
-        },
-        "then_run": {
-          "type": "minecraft:block",
-          "result_state": "spellbeasts:shelf_planks"
-        }
-      }
-    },
-    {
-      "type": "minecraft:condition",
-      "if_true": {
-        "type": "minecraft:biome",
         "biome_is": "spellbeasts:black_spires"
       },
       "then_run": {

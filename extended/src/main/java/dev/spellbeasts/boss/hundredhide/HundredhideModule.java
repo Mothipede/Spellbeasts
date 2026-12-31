@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.MapColor;
 
-/** Hundredhide, the first beast, with its arena on the Blank Page and the stands for the four keys that wake it. */
+/** Hundredhide, the first beast, with its arena on the Golden Plains and the stands for the four keys that wake it. */
 public final class HundredhideModule {
     static final SoundEvent RUSTLE = ModSounds.register("boss.hundredhide.rustle");
     static final SoundEvent HURT = ModSounds.register("boss.hundredhide.hurt");

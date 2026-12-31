@@ -9,7 +9,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 | `art/items.icons` | Item icons, block and particle textures and the journal's small pictures, drawn with letters |
 | `art/mod.icons` | The picture of the mod for lists, drawn the same way; `run.ps1 items` makes it too |
 | `art/kit/` | The tools |
-| `art/voices/` | The creatures' sounds: `Recipes.java` has one short recipe for each |
+| `art/sounds/listen.py` | Makes a sound of the mod as the game would play it, to hear or measure it: see `docs/SOUND.md` |
 | `art/contact_sheet.png` | Every creature, by day and night |
 
 ## Run it
@@ -20,11 +20,8 @@ art\run.ps1 Emberwolf lunge:12-20    eight frames between two ticks
 art\run.ps1 Emberwolf lunge from=-40   seen from 40 degrees to its right
 art\run.ps1 items                  only the item icons
 art\run.ps1 all                    everything, the item icons and the contact sheet
-                                   (not the sounds, which take over a minute)
-art\run.ps1 voices                 all sounds
-art\run.ps1 voices emberwolf/howl  only sounds with this in their name
 ```
-It writes into the base mod, `base/`, or into `extended/` if the file is there already. So move a new picture or sound of Extended there once:
+It writes into the base mod, `base/`, or into `extended/` if the file is there already. So move a new picture of Extended there once:
 - `<mod>/src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
 - `<mod>/src/main/resources/assets/spellbeasts/textures/item/*.png`, `block/` and `particle/` from `art/items.icons`, and `build/art/items.png` to look at.
 - `<mod>/src/main/resources/assets/spellbeasts/textures/gui/sprites/journal/`: `<id>.png`, a painted head made from the model (or what `head()` names in the painter), the open book, and the small pictures from `art/items.icons`.
@@ -82,15 +79,6 @@ One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet d
 Copy `beasts/Emberwolf.java` and add its name to `beasts/All.java`. `fill("body,leg_*:front+top", p -> colour)` colours boxes; the pixel `p` knows its place, and `p.tone()` gives the light a painter would start from. Pick colours from a `Ramp` and add a `Pattern` in a small dose. `stamp` and `flanks` draw by hand with letters. `fringe` gives flat sheets a ragged end of hair. `light` paints the glow layer, and a pen `"#base/#glow"` paints both.
 
 Style: 16 pixels to a block. Four or five tones to a colour, light from above, one glowing accent. Clusters and strokes, not noise. Flat sheets have ragged ends. It must be known by its black shape.
-
-## Voices
-No recordings: `Recipes.java` builds each sound from a throat (`Voice`: pitch, size of the mouth, vowels, breath, growl), noise, struck metal and thuds, and `Vorbis.java` writes it as OGG, mono, 32 kHz. The same recipe always gives the same file.
-
-`make("razorback/hurt", 3, HURT, t -> ...)` writes three takes to `<mod>/src/main/resources/assets/spellbeasts/sounds/razorback/hurt1.ogg` to `hurt3.ogg`. Name them in `base/src/main/sounds/razorback.json`: `"sounds": ["spellbeasts:razorback/hurt1", ...]`. A game test finds files that are missing or that nothing plays.
-
-- **Size** of the mouth, against a human's, says more about the body than the pitch does. **Curves** are `"0:120 .3:180 1:90"`: how far through the sound, and the value there.
-- It prints length, peak, loudness, pitch at the loudest moment (0: none, or too rough to tell) and the ten pairs of creatures that sound most alike. `build/art/voices/<creature>.png` shows each take, time to the right and pitch upwards.
-- Loudness is measured against the game's own mobs: use `IDLE`, `HURT`, `DEATH`, `WARNING` and `BOSS`.
 
 ## In the game
 - Draw the base texture with the normal entity cutout, and the glow file with the vanilla `eyes` render type. No shaders of our own.

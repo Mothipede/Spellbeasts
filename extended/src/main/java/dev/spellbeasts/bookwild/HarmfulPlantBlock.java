@@ -2,7 +2,6 @@ package dev.spellbeasts.bookwild;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -13,37 +12,48 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** A plant you'd rather walk around: thorns that catch and scratch you, or a mushroom that is poisonous to touch. Beasts don't mind either. */
+/** A plant you'd rather walk around: thorns that scratch, a mushroom that is poisonous to touch, or a flower that burns. Beasts don't mind them. */
 public class HarmfulPlantBlock extends PaperPlantBlock {
+    enum Harm { THORNS, POISON, FIRE }
+
     private static final int POISON_TICKS = 70;
-    private final boolean thorns;
+    /** Fire hurts once a second, so this is two hits. */
+    private static final int FIRE_TICKS = 40;
+    private final Harm harm;
 
-    private HarmfulPlantBlock(boolean thorns, BlockBehaviour.Properties properties) {
+    HarmfulPlantBlock(Harm harm, BlockBehaviour.Properties properties) {
         super(properties);
-        this.thorns = thorns;
-    }
-
-    static HarmfulPlantBlock thorny(BlockBehaviour.Properties properties) {
-        return new HarmfulPlantBlock(true, properties);
-    }
-
-    static HarmfulPlantBlock poisonous(BlockBehaviour.Properties properties) {
-        return new HarmfulPlantBlock(false, properties);
+        this.harm = harm;
     }
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
-        if (!(entity instanceof Player)) {
+        if (!(entity instanceof Player player)) {
             return;
         }
-        if (thorns) {
-            entity.makeStuckInBlock(state, new Vec3(0.8, 0.75, 0.8));
-            // Like a berry bush, it only scratches those who move.
-            if (level instanceof ServerLevel server && entity.getKnownMovement().horizontalDistanceSqr() > 1.0E-5) {
-                entity.hurtServer(server, level.damageSources().sweetBerryBush(), 1.0F);
+        if (harm == Harm.THORNS) {
+            player.makeStuckInBlock(state, new Vec3(0.8, 0.75, 0.8));
+        }
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        switch (harm) {
+            case THORNS -> {
+                // Like a berry bush, it only scratches those who move.
+                if (player.getKnownMovement().horizontalDistanceSqr() > 1.0E-5) {
+                    player.hurtServer(server, level.damageSources().sweetBerryBush(), 1.0F);
+                }
             }
-        } else if (entity instanceof ServerPlayer player && !player.hasEffect(MobEffects.POISON)) {
-            player.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS));
+            case POISON -> {
+                if (!player.hasEffect(MobEffects.POISON)) {
+                    player.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS));
+                }
+            }
+            case FIRE -> {
+                if (player.getRemainingFireTicks() <= 0) {
+                    player.igniteForTicks(FIRE_TICKS);
+                }
+            }
         }
     }
 }

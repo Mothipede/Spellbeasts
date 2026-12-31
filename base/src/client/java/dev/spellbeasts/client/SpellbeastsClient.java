@@ -15,6 +15,7 @@ public final class SpellbeastsClient implements ClientModInitializer {
         ParticleProviderRegistry.getInstance().register(TrailRunes.RUNE, sprites ->
                 (rune, level, x, y, z, aheadX, danger, aheadZ, random) ->
                         new RuneParticle(level, x, y, z, danger, rune, sprites.get(random)));
+        SoundLayers.register();
         ClientModules.registerAll();
     }
 }

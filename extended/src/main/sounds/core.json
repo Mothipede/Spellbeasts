@@ -1,5 +1,8 @@
 {
-  "item.heat": {"subtitle": "subtitles.spellbeasts.item.heat", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 0.7, "volume": 0.8}]},
-  "item.quench": {"subtitle": "subtitles.spellbeasts.item.quench", "sounds": [{"name": "minecraft:block.fire.extinguish", "type": "event", "pitch": 1, "volume": 0.7}]},
-  "beast.breakout": {"subtitle": "subtitles.spellbeasts.beast.breakout", "sounds": ["spellbeasts:beast/breakout"]}
+  "item.heat": {"subtitle": "subtitles.spellbeasts.item.heat", "sounds": [{"name": "minecraft:block.lava.pop", "type": "event", "pitch": 0.672}, {"name": "minecraft:block.lava.pop", "type": "event", "pitch": 0.7}, {"name": "minecraft:block.lava.pop", "type": "event", "pitch": 0.728}],
+    "layers": [{"name": "minecraft:item.firecharge.use", "pitch": 0.6, "volume": 0.35}, {"name": "minecraft:block.fire.ambient", "pitch": 0.8, "volume": 0.6, "after": 4}]},
+  "item.quench": {"subtitle": "subtitles.spellbeasts.item.quench", "sounds": [{"name": "minecraft:block.fire.extinguish", "type": "event", "pitch": 0.768, "volume": 0.6}, {"name": "minecraft:block.fire.extinguish", "type": "event", "pitch": 0.8, "volume": 0.6}, {"name": "minecraft:block.fire.extinguish", "type": "event", "pitch": 0.832, "volume": 0.6}],
+    "layers": [{"name": "minecraft:block.lava.extinguish", "pitch": 0.8, "volume": 0.3}]},
+  "beast.breakout": {"subtitle": "subtitles.spellbeasts.beast.breakout", "sounds": [{"name": "minecraft:entity.breeze.wind_burst", "type": "event", "pitch": 0.576, "volume": 0.8}, {"name": "minecraft:entity.breeze.wind_burst", "type": "event", "pitch": 0.6, "volume": 0.8}, {"name": "minecraft:entity.breeze.wind_burst", "type": "event", "pitch": 0.624, "volume": 0.8}],
+    "layers": [{"name": "minecraft:block.chain.break", "pitch": 0.6}, {"name": "minecraft:entity.ravager.step", "pitch": 0.7, "volume": 0.6, "after": 5}, {"name": "ground", "pitch": 0.6, "after": 5}, {"name": "ground", "pitch": 0.7, "volume": 0.8, "after": 8}]}
 }

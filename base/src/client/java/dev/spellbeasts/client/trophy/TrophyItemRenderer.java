@@ -23,7 +23,12 @@ import org.jspecify.annotations.Nullable;
 final class TrophyItemRenderer implements SpecialModelRenderer<Trophy> {
     /** One for each kind, because every slot that shows one asks in every frame. */
     private final Map<Trophy, BeastEntity> figures = new HashMap<>();
+    private final GreatTrophy great;
     private @Nullable ClientLevel level;
+
+    private TrophyItemRenderer(GreatTrophy great) {
+        this.great = great;
+    }
 
     @Override
     public @Nullable Trophy extractArgument(ItemStack stack) {
@@ -42,7 +47,12 @@ final class TrophyItemRenderer implements SpecialModelRenderer<Trophy> {
         }
         BeastEntity beast = figures.computeIfAbsent(trophy, key -> TrophyBlockEntity.figure(key, now));
         if (beast != null) {
-            TrophyRenderer.draw(TrophyRenderer.look(beast, 0, light), TrophyRenderer.scale(beast), 0, poses, collector, new CameraRenderState());
+            float scale = trophy.isGreat() ? GreatTrophy.scale(beast) : TrophyRenderer.scale(beast);
+            if (trophy.isGreat()) {
+                great.draw(trophy, now.getGameTime() % 72, 0, light, poses, collector);
+            }
+            TrophyRenderer.draw(TrophyRenderer.look(beast, 0, light), trophy.isGreat() ? GreatTrophy.TOP : TrophyRenderer.PLINTH, scale, 0,
+                    poses, collector, new CameraRenderState());
         }
     }
 
@@ -57,7 +67,7 @@ final class TrophyItemRenderer implements SpecialModelRenderer<Trophy> {
 
         @Override
         public SpecialModelRenderer<Trophy> bake(BakingContext context) {
-            return new TrophyItemRenderer();
+            return new TrophyItemRenderer(new GreatTrophy(context.entityModelSet()));
         }
 
         @Override

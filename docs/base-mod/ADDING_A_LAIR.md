@@ -43,4 +43,4 @@ Beasts are up to 2.5 blocks wide, charge up to 16 blocks and have to see whom th
 - `sh ./gradlew :base:runClientGameTest -Pbeast=lair_<group>` finds two in a normal world and puts pictures on one sheet, `base/build/pictures/lair_<group>.png`. It also logs how often there is one (`LAIRS`). Add your own views to `VIEWS` in `LairPictures`, and biomes to `BIOMES` if you build differently there.
 - In the game: `/locate structure spellbeasts:lair_<group>`.
 
-For other threads: `Lairs.isBeaten(level, start)`, `Lairs.entrance(start)`, `Lairs.at(level, pos)`.
+For use elsewhere in the code: `Lairs.isBeaten(level, start)`, `Lairs.entrance(start)`, `Lairs.at(level, pos)`.

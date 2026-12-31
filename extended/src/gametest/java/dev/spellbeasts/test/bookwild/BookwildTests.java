@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
-import dev.spellbeasts.bookwild.BookBlock;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.bookwild.DoorwayBlock;
@@ -142,34 +141,6 @@ public class BookwildTests {
         });
     }
 
-    @GameTest
-    public void stackedBooksJoin(GameTestHelper helper) {
-        BlockState book = BookwildBlocks.NAVY_BOOK.defaultBlockState();
-        for (int y = 1; y <= 4; y++) {
-            helper.setBlock(3, y, 3, book);
-        }
-        BookBlock.Part[] expected = {BookBlock.Part.BOTTOM, BookBlock.Part.MIDDLE, BookBlock.Part.TITLE, BookBlock.Part.TOP};
-        for (int i = 0; i < 4; i++) {
-            helper.assertBlockProperty(new BlockPos(3, 1 + i, 3), BookBlock.PART, expected[i]);
-        }
-        helper.succeed();
-    }
-
-    @GameTest
-    public void looseBooksCrumbleTogether(GameTestHelper helper) {
-        BlockState loose = BookwildBlocks.PLUM_BOOK.defaultBlockState().setValue(BookBlock.LOOSE, true);
-        for (int y = 1; y <= 3; y++) {
-            helper.setBlock(3, y, 3, loose);
-        }
-        helper.setBlock(4, 1, 3, BookwildBlocks.PLUM_BOOK);
-        helper.useBlock(new BlockPos(3, 2, 3));
-        for (int y = 1; y <= 3; y++) {
-            helper.assertBlockPresent(Blocks.AIR, 3, y, 3);
-        }
-        helper.assertBlockPresent(BookwildBlocks.PLUM_BOOK, 4, 1, 3);
-        helper.succeed();
-    }
-
     /**
      * The game takes a block for ground only if it is in this tag, whatever its shape. Without it nothing grows on the block, fluids
      * wash through it and nobody can arrive on it. Looks at every block of the mod, because it's so easy to forget.
@@ -231,8 +202,8 @@ public class BookwildTests {
             "ingot_from_block", "ingot_from_smelting", "ingot_from_blasting"}) {
             assertRecipe(helper, "runesilver_" + name);
         }
-        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "page_block", "crimson_book", "navy_book", "moss_book",
-            "ochre_book", "plum_book", "paper_from_page_block", "paper_from_paper_log", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
+        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "page_block", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
+            "orange_dye_from_ember_bloom", "paper_from_page_block", "paper_from_paper_log", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
             assertRecipe(helper, name);
         }
         helper.succeed();
@@ -259,7 +230,7 @@ public class BookwildTests {
     public void chestsHoldLoot(GameTestHelper helper) {
         LootParams params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
         boolean stacked = false;
-        for (String name : new String[] {"small", "room", "ink"}) {
+        for (String name : new String[] {"small", "ink"}) {
             LootTable table = helper.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/bookwild_" + name)));
             for (int i = 0; i < 20; i++) {
@@ -313,6 +284,21 @@ public class BookwildTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void plantsHurtWhoTouchesThem(GameTestHelper helper) {
+        BlockPos plant = new BlockPos(3, 2, 3), at = helper.absolutePos(plant);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2.0, 3.5));
+        for (Block block : List.of(BookwildBlocks.EMBER_BLOOM, BookwildBlocks.POISON_CAP)) {
+            helper.setBlock(plant.below(), BookwildBlocks.CRIMSON_MOSS);
+            helper.setBlock(plant, block);
+            helper.getLevel().getBlockState(at).entityInside(helper.getLevel(), at, player, InsideBlockEffectApplier.NOOP, true);
+        }
+        helper.assertValueEqual(player.getRemainingFireTicks(), 40, "ticks on fire from an ember bloom");
+        helper.assertTrue(player.hasEffect(MobEffects.POISON), "a poison cap should poison");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     @GameTest
