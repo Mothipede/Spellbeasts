@@ -6,7 +6,9 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.dartfrog.Dart;
 import dev.spellbeasts.beast.dartfrog.Dartfrog;
 import dev.spellbeasts.beast.dartfrog.DartfrogModule;
+import dev.spellbeasts.boss.Show;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -35,6 +37,7 @@ public final class DartfrogTests {
 
     private static final Attack TONGUE = DartfrogModule.TYPE.attacks().get(6);
     private static final Attack KICK = DartfrogModule.TYPE.attacks().get(7);
+    private static final Attack BOUNCE = DartfrogModule.TYPE.attacks().get(8);
 
     /** 24 x 8 x 24 blocks of air. */
     private static final String ARENA = "spellbeasts_test:arena";
@@ -401,15 +404,64 @@ public final class DartfrogTests {
         });
     }
 
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void theBonesStayInTheGroundAndBreak(GameTestHelper helper) {
+        floor(helper);
+        Dartfrog frog = frog(helper, AT.add(0, 0, 8));
+        frog.setRare(true);
+        Poses.attack(frog, SPINES);
+        ServerPlayer[] late = {null};
+        helper.runAfterDelay(SPINES.windUp() + 15, () -> {
+            List<Show> bones = helper.getLevel().getEntitiesOfClass(Show.class, frog.getBoundingBox().inflate(5));
+            helper.assertTrue(bones.size() >= 8, bones.size() + " bones");
+            late[0] = Fixtures.player(helper, helper.relativeVec(bones.getFirst().position()));
+            bones.getLast().hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(late[0]), 1);
+            helper.assertTrue(bones.getLast().isRemoved(), "One blow should break a bone");
+        });
+        helper.runAfterDelay(SPINES.windUp() + 20, () -> {
+            assertLost(helper, late[0], 9 * 1.15F);
+            Fixtures.leave(late[0]);
+            helper.succeed();
+        });
+    }
+
+    /** With a wall on one side and nothing on the other. */
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void itJumpsToAWallAndThenAtItsTarget(GameTestHelper helper) {
+        floor(helper);
+        for (int z = 6; z < 18; z++) {
+            for (int y = 2; y < 7; y++) {
+                helper.setBlock(7, y, z, Blocks.STONE);
+            }
+        }
+        Dartfrog frog = frog(helper, AT.add(0, 0, 2));
+        ServerPlayer player = Fixtures.player(helper, AT.add(0, 0, 8));
+        frog.setTarget(player);
+        Poses.attack(frog, BOUNCE);
+        double[] highest = {0};
+        helper.onEachTick(() -> {
+            if (helper.relativeVec(frog.position()).x < 9) {
+                highest[0] = Math.max(highest[0], helper.relativeVec(frog.position()).y);
+            }
+        });
+        helper.runAfterDelay(BOUNCE.windUp() + BOUNCE.active() - 10, () -> assertLost(helper, player, 0));
+        helper.runAfterDelay(BOUNCE.windUp() + BOUNCE.active() + 1, () -> {
+            helper.assertTrue(highest[0] > 3.5, "It should have clung to the wall, not " + highest[0]);
+            helper.assertTrue(player.getHealth() < 20, "It should come down on its target");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     // Its own choice
 
     @GameTest(maxTicks = 9000, skyAccess = true)
-    public void anOrdinaryOneUsesItsSixAttacks(GameTestHelper helper) {
-        watch(helper, false, Set.of(DARTS, LEAP, LASH, BARRAGE, TONGUE, KICK));
+    public void anOrdinaryOneUsesItsSevenAttacks(GameTestHelper helper) {
+        watch(helper, false, Set.of(DARTS, LEAP, LASH, BARRAGE, TONGUE, KICK, BOUNCE));
     }
 
     @GameTest(maxTicks = 9000, skyAccess = true)
-    public void aRareOneUsesAllEight(GameTestHelper helper) {
+    public void aRareOneUsesAllNine(GameTestHelper helper) {
         watch(helper, true, Set.copyOf(DartfrogModule.TYPE.attacks()));
     }
 

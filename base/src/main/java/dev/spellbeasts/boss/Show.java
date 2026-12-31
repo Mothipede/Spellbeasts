@@ -6,14 +6,21 @@ import dev.spellbeasts.util.Fleeting;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,6 +65,8 @@ public final class Show extends Fleeting {
 
     /** As in {@link dev.spellbeasts.beast.GroundRing}: a wave hits so many ticks after it has passed under someone who didn't jump. */
     private static final int GRACE = 3;
+    /** Of one that stands. A little less than a block, so that five in a row look like a wall and one can slip past the end. */
+    private static final float WIDTH = 0.95F;
 
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(Show.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(Show.class, EntityDataSerializers.INT);
@@ -65,6 +74,9 @@ public final class Show extends Fleeting {
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(Show.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_WIDE = SynchedEntityData.defineId(Show.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockState> DATA_BLOCK = SynchedEntityData.defineId(Show.class, EntityDataSerializers.BLOCK_STATE);
+    /** Whether players can hit it, and whether they have to go round it. */
+    private static final EntityDataAccessor<Boolean> DATA_STANDS = SynchedEntityData.defineId(Show.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SOLID = SynchedEntityData.defineId(Show.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Vector3fc> DATA_FROM = SynchedEntityData.defineId(Show.class, EntityDataSerializers.VECTOR3);
 
     private @Nullable Fighter owner;
@@ -72,6 +84,8 @@ public final class Show extends Fleeting {
     private final Set<Entity> isDone = new HashSet<>();
     private @Nullable BeastEntity likeness;
     private int blowAt;
+    /** Blows it still takes, if it stands. */
+    private int holds;
 
     Show(EntityType<? extends Show> type, Level level) {
         super(type, level);
@@ -114,6 +128,19 @@ public final class Show extends Fleeting {
     /** Called once for everyone it reaches. With null it only looks like it. A wave doesn't reach whoever jumps. */
     public Show hits(@Nullable Consumer<LivingEntity> onHit) {
         this.onHit = onHit;
+        return this;
+    }
+
+    /**
+     * For a spike: it stands there until a player has hit it this often, and it falls when its owner does.
+     *
+     * @param isSolid whether players have to go round it. Beasts never do.
+     */
+    public Show stands(int blows, boolean isSolid) {
+        holds = blows;
+        entityData.set(DATA_SOLID, isSolid);
+        entityData.set(DATA_STANDS, true);
+        refreshDimensions();
         return this;
     }
 
@@ -172,6 +199,11 @@ public final class Show extends Fleeting {
         return likeness;
     }
 
+    /** Of a spike. Small ones are thinner. */
+    public float thickness() {
+        return Math.min(1, size() * size() / 4);
+    }
+
     /** Which way it goes or looks. */
     public Vec3 way() {
         return Vec3.directionFromRotation(0, getYRot());
@@ -191,8 +223,55 @@ public final class Show extends Fleeting {
         }
         if (tickCount >= life() + (kind() == Kind.WAVE ? GRACE : 0)) {
             discard();
+        } else if (entityData.get(DATA_STANDS) && (owner == null || !owner.isAlive())) {
+            crumble();
         } else if (onHit != null && owner != null && owner.isAlive()) {
             hit(onHit);
+        }
+    }
+
+    /** Breaks one that stands. */
+    public void crumble() {
+        if (level() instanceof ServerLevel level && !isRemoved()) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block()), getX(), getY() + size() / 2, getZ(), 40, 0.35, size() / 4, 0.35, 0.1);
+            block().getSounds(level).breakSound().ifPresent(sound -> playSound(sound, 1.2F, 0.8F));
+            discard();
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (!entityData.get(DATA_STANDS) || isRemoved() || !(source.getEntity() instanceof Player)) {
+            return false;
+        }
+        if (--holds <= 0) {
+            crumble();
+        } else {
+            block().getSounds(level).hitSound().ifPresent(sound -> playSound(sound, 1, 0.8F));
+        }
+        return true;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !isRemoved() && entityData.get(DATA_STANDS);
+    }
+
+    @Override
+    public boolean canBeCollidedWith(@Nullable Entity other) {
+        return entityData.get(DATA_SOLID) && other instanceof Player;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return entityData.get(DATA_STANDS) ? EntityDimensions.scalable(WIDTH, size()) : super.getDimensions(pose);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_STANDS.equals(accessor) || DATA_SIZE.equals(accessor)) {
+            refreshDimensions();
         }
     }
 
@@ -231,6 +310,9 @@ public final class Show extends Fleeting {
                 Vec3 middle = way().scale(size() * tickCount / life());
                 return to.distanceTo(middle) < wide() + victim.getBbWidth() / 2 && Math.abs(victim.getY() - getY()) < 2;
             }
+            case SPIKE -> {
+                return to.length() < WIDTH * thickness() / 2 + victim.getBbWidth() / 2 && victim.getY() < getY() + size() && victim.getY(1) > getY();
+            }
             default -> {
                 return false;
             }
@@ -255,6 +337,8 @@ public final class Show extends Fleeting {
         builder.define(DATA_SIZE, 1F);
         builder.define(DATA_WIDE, 180F);
         builder.define(DATA_BLOCK, Blocks.AIR.defaultBlockState());
+        builder.define(DATA_STANDS, false);
+        builder.define(DATA_SOLID, false);
         builder.define(DATA_FROM, new Vector3f());
     }
 }

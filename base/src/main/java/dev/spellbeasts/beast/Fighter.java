@@ -559,7 +559,12 @@ public abstract class Fighter extends Monster {
      * @return whether it was hurt
      */
     protected final boolean strike(LivingEntity victim, Attack attack, DamageSource source) {
-        if (!mayStrike(victim) || !struck.add(victim) || !(level() instanceof ServerLevel level)) {
+        return mayStrike(victim) && struck.add(victim) && strikeLate(victim, attack, source);
+    }
+
+    /** For what stays behind when the attack is long over, like a spike in the ground. It has to know by itself whom it has hit. */
+    protected final boolean strikeLate(LivingEntity victim, Attack attack, DamageSource source) {
+        if (!mayStrike(victim) || !(level() instanceof ServerLevel level)) {
             return false;
         }
         victim.stopRiding();

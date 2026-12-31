@@ -1,6 +1,6 @@
 # The Icemaul: a polar bear under plates of ice, in the shape of the boss Slow Winter. High shoulders and a long low neck.
 # Its ice works with it: the plates are its armour and the runners of its slide, and the spikes feed its breath. All the rare_*
-# parts are ice too and break off with the plates: a spine of ice on its back that it throws in splinters when it shakes itself, and
+# parts are ice too and break off with the plates: a spine of ice on its back that stands up as a wall together with them when it shakes itself, and
 # clubs of ice round its forepaws that burst when it slams them down.
 model ice_bear
 class IceBear dev.spellbeasts.client.beast.icebear
@@ -231,6 +231,21 @@ anim rebound 54 marks=14,20,20
   plate_side_l,plate_side_r scale 0:1,1,1 10:1,1,1 16:1.15,1.3,1.1/l 34:1.15,1.3,1.1 48:1,1,1 54:1,1,1
   spike_1,spike_2,spike_3,spike_4 rot 0:0,0,0 12:14,0,0 16:-26,0,0/l 34:-26,0,0 48:0,0,0 54:0,0,0
 
+# As the slide, but head first through its own ice: it swings its head low before it goes, and keeps it down.
+anim breach 64 marks=24,20,20 look=rare
+  whole pos 0:0,0,0 12:0,-3,6 19:0,-4,8 22:0,2,0/l 24:0,-10,-3/l 26:0,-11,-3/l 44:0,-11,-3 52:0,-9,0 59:0,-2,0 64:0,0,0
+  whole rot 0:0,0,0 12:-4,0,0 19:-7,0,0 22:-8,0,0/l 24:4,0,0/l 27:0,0,0 44:0,0,0 50:3,0,0 64:0,0,0
+  whole wave rot 0,0,2 times=2 from=26 to=44
+  neck rot 0:0,0,0 6:26,0,16 12:26,0,-16 17:24,0,8 20:18,0,0 24:-2,0,0/l 44:-4,0,0 52:8,0,0 64:0,0,0
+  head rot 0:0,0,0 19:-12,0,0 24:6,0,0/l 44:6,0,0 52:0,8,0 57:0,-8,0 64:0,0,0
+  jaw rot 0:0,0,0 19:10,0,0 26:28,0,0 44:24,0,0 64:0,0,0
+  ear_l,ear_r rot 0:0,0,0 14:-26,0,0 48:-26,0,0 64:0,0,0
+  foot front_l,front_r path 0:0,0,0 19:0,0,0 22:0,8,-8/l 24:0,3,-12/l 26:0,1,-13 44:0,1,-13 52:0,0,-9 57:0,3,-3 60:0,0,0/l 64:0,0,0/l
+  foot back_l,back_r path 0:0,0,0 19:0,0,0 22:0,1,4/l 24:0,2,8/l 26:0,1,9 44:0,1,9 52:0,0,4 57:0,2,1 60:0,0,0/l 64:0,0,0/l
+  plate_brow scale 0:1,1,1 18:1.15,1.5,1.3 44:1.15,1.5,1.3 58:1,1,1 64:1,1,1
+  plate_side_l,plate_side_r scale 0:1,1,1 20:1,1,1 26:1.15,1.3,1.1/l 44:1.15,1.3,1.1 58:1,1,1 64:1,1,1
+  spike_1,spike_2,spike_3,spike_4 rot 0:0,0,0 22:14,0,0 26:-26,0,0/l 44:-26,0,0 58:0,0,0 64:0,0,0
+
 # The chest fills until it stands tall and the ice on its back grows. Then the head goes down and the cold comes out, and the
 # spikes melt away with every breath until they are used up.
 anim breath 82 marks=24,40,18
@@ -247,28 +262,20 @@ anim breath 82 marks=24,40,18
   spike_1,spike_2,spike_3,spike_4 scale 0:1,1,1 24:1.5,2.2,1.5 28:1.5,2.2,1.5 62:0.7,0.15,0.7 82:1,1,1
   plate_back_1,plate_back_2,plate_back_3 scale 0:1,1,1 24:1.08,1.5,1.05 28:1.08,1.5,1.05 62:1,0.8,1 82:1,1,1
 
-# Shakes itself from the nose to the tail like a wet dog, and three times ice flies: first from its rump, then from its shoulders,
-# and at last all that is left. Until it grows again, nothing protects it.
-anim shake 74 marks=18,46,10 look=rare
-  whole pos 0:0,0,0 14:0,-4,1 18:0,-4.4,1 50:0,-4,1 74:0,0,0
-  whole rot 0:0,0,0 12:3,0,0 18:3,0,-9 21:3,0,10/l 24:3,0,-10/l 27:3,0,10/l 30:3,0,-10/l 33:3,0,10/l 36:3,0,-10/l 39:3,0,10/l 42:3,0,-6/l 46:3,0,3 52:2,0,0 74:0,0,0
-  neck rot 0:0,0,0 12:16,0,0 17:18,0,22 20:18,0,-26/l 23:18,0,26/l 26:18,0,-26/l 29:18,0,26/l 32:18,0,-26/l 35:18,0,26/l 38:18,0,-26/l 41:18,0,16/l 45:18,0,-6 54:12,0,0 74:0,0,0
-  jaw rot 0:0,0,0 18:8,0,0 42:8,0,0 54:16,0,0 74:0,0,0
-  ear_l,ear_r rot 0:0,0,0 14:-26,0,0 44:-26,0,0 60:0,0,0 74:0,0,0
-  foot front_l path 0:0,0,0 12:2,0,-2 62:2,0,-2 74:0,0,0
-  foot front_r path 0:0,0,0 12:-2,0,-2 62:-2,0,-2 74:0,0,0
+# Shakes itself like a wet dog, and all the ice breaks off at once: it stands up again as a wall behind its prey.
+anim wall 44 marks=24,6,14
+  whole pos 0:0,0,0 10:0,-4,1 22:0,-4.4,1 24:0,-1,-1/l 30:0,-3,0 44:0,0,0
+  whole rot 0:0,0,0 8:3,0,0 11:3,0,9 14:3,0,-10/l 17:3,0,10/l 20:3,0,-10/l 23:3,0,8/l 26:-4,0,0 34:2,0,0 44:0,0,0
+  neck rot 0:0,0,0 8:16,0,0 11:18,0,22 14:18,0,-26/l 17:18,0,26/l 20:18,0,-26/l 23:18,0,16/l 26:-10,0,0 34:4,0,0 44:0,0,0
+  jaw rot 0:0,0,0 20:8,0,0 26:30,0,0 34:14,0,0 44:0,0,0
+  ear_l,ear_r rot 0:0,0,0 10:-26,0,0 34:-26,0,0 44:0,0,0
+  foot front_l path 0:0,0,0 10:2,0,-2 36:2,0,-2 44:0,0,0
+  foot front_r path 0:0,0,0 10:-2,0,-2 36:-2,0,-2 44:0,0,0
   foot back_l,back_r stay
-  rare_4,rare_5 pos 0:0,0,0 18:0,0,0 22:0,5,0/l 23:0,0,0/l 74:0,0,0
-  rare_4,rare_5 scale 0:1,1,1 12:1.15,1.2,1.15 18:1.15,1.2,1.15 21:0.9,0.9,0.9/l 22:0.01,0.01,0.01/l 58:0.01,0.01,0.01 74:1,1,1
-  rare_2,rare_3 pos 0:0,0,0 28:0,0,0 32:0,5,0/l 33:0,0,0/l 74:0,0,0
-  rare_2,rare_3 scale 0:1,1,1 12:1.15,1.2,1.15 28:1.15,1.2,1.15 31:0.9,0.9,0.9/l 32:0.01,0.01,0.01/l 58:0.01,0.01,0.01 74:1,1,1
-  rare_1 pos 0:0,0,0 38:0,0,0 42:0,5,0/l 43:0,0,0/l 74:0,0,0
-  rare_1 scale 0:1,1,1 12:1.15,1.2,1.15 38:1.15,1.2,1.15 41:0.9,0.9,0.9/l 42:0.01,0.01,0.01/l 58:0.01,0.01,0.01 74:1,1,1
-  spike_1,spike_2,spike_3,spike_4,plate_back_1,plate_back_2,plate_back_3,plate_brow,plate_side_l,plate_side_r,plate_hip_l,plate_hip_r scale 0:1,1,1 38:1,1,1 41:0.8,0.1,0.8/l 42:0.01,0.01,0.01/l 58:0.01,0.01,0.01 74:1,1,1
 
 # Rears up as high as it can, as it does to break through the ice to a seal, and the ice round its paws grows into clubs. They
 # burst as they come down, and the ground answers.
-anim slam 58 marks=20,18,20 look=rare
+anim slam 58 marks=20,18,20
   whole pos 0:0,0,0 10:0,8,-2 17:0,10.5,-4 20:0,-4,-3/l 24:0,-3.4,-3 40:0,-3,-2 58:0,0,0
   whole rot 0:0,0,0 10:-34,0,0 17:-42,0,0 20:9,0,0/l 24:6,0,0 40:4,0,0 58:0,0,0
   neck rot 0:0,0,0 10:14,0,0 17:22,0,0 20:16,0,0/l 28:14,0,0 40:10,6,0 58:0,0,0

@@ -4,9 +4,11 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.beast.IceShards;
+import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -17,18 +19,23 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A polar bear whose coat of ice takes the force out of every blow. Any fire melts the coat: then it is open, and easier to hurt
- * until the ice has grown again. A rare one also throws its ice, and has none for a moment. It fights like the boss Slow Winter, whose shape it has, but needs no arena and no hot weapon.
+ * until the ice has grown again. It also shakes the plates off by itself: they stand up as a wall behind its target, and it has
+ * no coat while they stand. A rare one charges through that wall, and the pieces fly. It fights like the boss Slow Winter, whose shape it has, but needs no arena and no hot weapon.
  */
 public final class IceBear extends BeastEntity {
     static final Attack PAW = new Attack("paw", 16, 4, 4, 3.5F, 10);
@@ -36,11 +43,16 @@ public final class IceBear extends BeastEntity {
     static final Attack OTHER_PAW = new Attack("other_paw", 14, 4, 18, 3.5F, 12);
     static final Attack SLIDE = new Attack("slide", 22, 20, 20, 15, 15);
     static final Attack BREATH = new Attack("breath", 24, 40, 18, 8, 4);
+    static final Attack SLAM = new Attack("slam", 20, 18, 20, 10, 13);
+    /** Its own: a wall of ice behind its target. The damage is for whoever stands where the wall comes up. */
+    static final Attack WALL = new Attack("wall", 24, 6, 14, 12, 8);
     // Only the rare one has these.
     /** Out of a slide that has ended at a wall. */
     static final Attack REBOUND = new Attack("rebound", 14, 20, 20, 15, 15);
-    static final Attack SLAM = new Attack("slam", 20, 18, 20, 10, 13);
-    static final Attack SHAKE = new Attack("shake", 18, 46, 10, 14, 8);
+    /** A slide through its own wall of ice. */
+    static final Attack BREACH = new Attack("breach", 24, 20, 20, 15, 15);
+    /** Not an attack that it chooses, only what a piece of the broken wall does. */
+    private static final Attack PIECES = new Attack("pieces", Attack.SHORTEST_WIND_UP, 0, 0, 9, 8);
 
     static final SoundEvent AMBIENT = sound("ambient");
     static final SoundEvent HURT = sound("hurt");
@@ -55,7 +67,7 @@ public final class IceBear extends BeastEntity {
     private static final SoundEvent COAT_MELTS = sound("coat_melts");
     private static final SoundEvent COAT_GROWS = sound("coat_grows");
 
-    /** Whether its coat of ice is gone. Clients hide the plates. */
+    /** Whether its coat of ice is gone, melted or thrown off. Clients hide the plates. */
     private static final EntityDataAccessor<Boolean> DATA_BARE = SynchedEntityData.defineId(IceBear.class, EntityDataSerializers.BOOLEAN);
 
     // Coat
@@ -100,10 +112,30 @@ public final class IceBear extends BeastEntity {
     /** Three breaths freeze someone, as if they stood in powder snow. */
     private static final int CHILL = 60;
 
+    // Wall of ice
+    private static final int PLATES = 5;
+    /** With less room than this behind its target it makes no wall. */
+    private static final int FEWEST_PLATES = 4;
+    private static final double PLATES_APART = 1.05;
+    /** How far behind its target it comes up, and how long it stands. */
+    private static final double WALL_BEHIND = 2.5;
+    private static final int WALL_STANDS = 180;
+    private static final int WALL_PAUSE = 320;
+    /** From the moment its place is fixed until it comes up. */
+    private static final int WALL_WARNS = 12;
+    private static final float PLATE_HEIGHT = 2.2F;
+    /** Its body breaks every plate this near to it. */
+    private static final double BREAKS_WITHIN = 1.9;
+
     private final GroundRing ring = new GroundRing(this, SLAM);
-    private final IceShards shards = new IceShards(this, SHAKE, this::startFan);
+    private final IceShards pieces = new IceShards(this, PIECES);
+    /** Where the plates are about to come up, and those that stand. */
+    private final List<Vec3> spots = new ArrayList<>();
+    private final List<Show> plates = new ArrayList<>();
     /** Ticks until its coat grows again. */
     private int bareTicks;
+    /** Whether this {@link #BREACH} has reached the wall. */
+    private boolean hasBrokenThrough;
     private Vec3 slidFrom = Vec3.ZERO;
     /** How far its head is turned away from its body while it breathes, and where it looked a tick ago. */
     private float headTurn;
@@ -125,19 +157,14 @@ public final class IceBear extends BeastEntity {
 
     // The coat of ice
 
-    /** Whether its coat has melted. Works on both sides. */
+    /** Whether it has no coat now. Works on both sides. */
     public boolean isBare() {
         return entityData.get(DATA_BARE);
     }
 
     @Override
     protected float damageTaken(DamageSource source, float amount) {
-        return super.damageTaken(source, isBare() || hasThrownItsIce() ? amount : amount * WITH_COAT);
-    }
-
-    /** Whether it has shaken off all its ice and new ice hasn't grown yet. The animation shows it. */
-    private boolean hasThrownItsIce() {
-        return currentAttack() == SHAKE && attackTicks() >= SHAKE.windUp() + IceShards.LAST_FAN;
+        return super.damageTaken(source, isBare() ? amount : amount * WITH_COAT);
     }
 
     @Override
@@ -202,23 +229,34 @@ public final class IceBear extends BeastEntity {
     // Choosing
 
     /**
-     * It hits with its paws, and slides at whoever gives it the room. Its breath is for those near enough to get round it. A rare
-     * one slams the ice when somebody won't leave it alone, and shakes its ice off at those who keep away.
+     * It hits with its paws, and slides at whoever gives it the room. Its breath is for those near enough to get round it, and the
+     * slam for those who won't leave it alone. The wall keeps somebody from backing away, so a slide follows it, and a rare one
+     * goes right through.
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
             return null;
         }
+        plates.removeIf(Entity::isRemoved);
+        boolean hasWall = !plates.isEmpty();
         boolean canSlide = distance >= CLOSEST_SLIDE && distance < SLIDE.reach() - 1 && Math.abs(target.getY() - getY()) < DEEPEST_DROP;
         boolean hasSlid = lastAttack() == SLIDE || lastAttack() == REBOUND;
         return choose()
                 .add(distance < PAW.reach() + 1, PAW, lastAttack() == OTHER_PAW ? 1 : 4)
-                .add(canSlide, SLIDE, hasSlid ? 1 : 6)
+                .add(canSlide, SLIDE, hasWall ? 9 : hasSlid ? 1 : 6)
                 .add(distance < BREATH.reach() - 2, BREATH, isCrowded() ? 5 : 3)
-                .add(isRare() && distance < SLAM.reach() - 1, SLAM, isCrowded() ? 8 : 3)
-                .add(isRare() && distance < SHAKE.reach() - 2, SHAKE, isKeptAway() || distance > 6 ? 5 : 2)
+                .add(distance < SLAM.reach() - 1, SLAM, isCrowded() ? 6 : 2)
+                .add(distance < WALL.reach() && !isBare() && hasRested(WALL, WALL_PAUSE) && spotsBehind(target).size() >= FEWEST_PLATES, WALL, 5)
+                .add(isRare() && hasWall && distance < BREACH.reach() - 4, BREACH, 14)
                 .pick();
+    }
+
+    /** It breaks through the plate nearest to its target. */
+    @Override
+    protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
+        return attack != BREACH ? super.aimedPlace(attack, target) : plates.stream().filter(Entity::isAlive)
+                .min(Comparator.comparingDouble(target::distanceToSqr)).map(Entity::position).orElse(target.position());
     }
 
     @Override
@@ -243,20 +281,20 @@ public final class IceBear extends BeastEntity {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == PAW || attack == OTHER_PAW) {
             tickPaw(attack, tick);
-        } else if (attack == SLIDE || attack == REBOUND) {
+        } else if (attack == SLIDE || attack == REBOUND || attack == BREACH) {
             tickSlide(level, attack, tick);
         } else if (attack == BREATH) {
             tickBreath(level, tick);
         } else if (attack == SLAM) {
             tickSlam(level, tick);
-        } else if (attack == SHAKE) {
-            tickShake(level, tick);
+        } else if (attack == WALL) {
+            tickWall(level, tick);
         }
     }
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == SLIDE || attack == REBOUND) {
+        if (attack == SLIDE || attack == REBOUND || attack == BREACH) {
             toss(victim, aim(), SLIDE_THROW);
         } else if (attack == OTHER_PAW) {
             toss(victim, victim.position().subtract(position()), PAW_THROW);
@@ -285,9 +323,13 @@ public final class IceBear extends BeastEntity {
     // Slide
 
     private void tickSlide(ServerLevel level, Attack slide, int tick) {
+        if (slide == BREACH) {
+            pieces.tick(level, tick);
+        }
         int slid = tick - slide.windUp();
         if (slid < 0) {
             if (tick == 0) {
+                hasBrokenThrough = false;
                 playSound(ROAR, 1.5F, getVoicePitch());
             }
             if (tick % 3 == 0) {
@@ -308,6 +350,9 @@ public final class IceBear extends BeastEntity {
             slidFrom = position();
             dash(isInWater() ? SLIDE_SPEED / 2 : SLIDE_SPEED);
             strikeAround(position(), SLIDE_HALF_WIDTH, slide);
+            if (slide == BREACH) {
+                breakPlates(tick);
+            }
             level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.2, getZ(), 8, 0.7, 0.1, 0.7, 0.05);
         } else if (isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP)) {
             // On ice it goes on by itself.
@@ -387,7 +432,7 @@ public final class IceBear extends BeastEntity {
         }
     }
 
-    // What only the rare one does
+    // Slam and wall
 
     private void tickSlam(ServerLevel level, int tick) {
         if (tick == 0) {
@@ -400,17 +445,72 @@ public final class IceBear extends BeastEntity {
         ring.tick(level, tick);
     }
 
-    private void tickShake(ServerLevel level, int tick) {
+    private void tickWall(ServerLevel level, int tick) {
+        LivingEntity target = getTarget();
         if (tick == 0) {
+            spots.clear();
             playSound(COAT_GROWS, 1.5F, 0.8F);
+        } else if (tick == WALL.windUp() - WALL_WARNS && target != null) {
+            spots.addAll(spotsBehind(target));
+        } else if (tick == WALL.windUp()) {
+            throwOffCoat(level);
+            raisePlates();
         }
-        shards.tick(level, tick);
+        if (tick < WALL.windUp()) {
+            for (Vec3 spot : spots) {
+                WarningParticles.send(level, IceShards.FROST, spot.x, spot.y + 0.15, spot.z, 2, 0.25, 0.02, 0.25, 0);
+            }
+        }
     }
 
-    private void startFan(ServerLevel level, int fan) {
-        playSound(SHARDS, 1.5F, 1 + 0.1F * fan);
-        // The ice that breaks off its rump, then its shoulders, and at last all over, as in the animation.
-        Vec3 breaks = position().add(aim().scale(fan * 0.6 - 0.8));
-        level.sendParticles(IceShards.ICE, breaks.x, getY(1), breaks.z, 40, 0.5, 0.4, 0.5, 0.2);
+    /** A row across the way on which its target could back off, on solid ground and not inside a wall of the room. */
+    private List<Vec3> spotsBehind(LivingEntity target) {
+        List<Vec3> found = new ArrayList<>();
+        Vec3 away = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+        Vec3 across = away.yRot(Mth.HALF_PI);
+        for (int i = 0; i < PLATES; i++) {
+            double side = i - (PLATES - 1) / 2.0;
+            // The ends come forward a little, so that it closes round its target.
+            Vec3 spot = target.position().add(away.scale(WALL_BEHIND - 0.15 * side * side)).add(across.scale(side * PLATES_APART));
+            Vec3 above = new Vec3(spot.x, target.getY() + 1, spot.z);
+            BlockHitResult floor = level().clip(new ClipContext(above, above.subtract(0, 4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (floor.getType() != HitResult.Type.MISS && !floor.isInside()) {
+                found.add(floor.getLocation());
+            }
+        }
+        return found;
+    }
+
+    private void raisePlates() {
+        float yaw = (float) Math.toDegrees(Mth.atan2(-aim().x, aim().z));
+        for (Vec3 spot : spots) {
+            strikeAround(spot, 0.7, WALL);
+            plates.add(Show.of(this, Show.Kind.SPIKE, spot, yaw, WALL_STANDS).size(PLATE_HEIGHT + 0.5F * getRandom().nextFloat()).wide(6)
+                    .block(Blocks.PACKED_ICE.defaultBlockState()).stands(1, true).appear());
+        }
+        playSound(CRASH, 1.5F, 1.2F);
+    }
+
+    /** Its coat now stands there as a wall. */
+    private void throwOffCoat(ServerLevel level) {
+        entityData.set(DATA_BARE, true);
+        bareTicks = WALL_STANDS;
+        playSound(SHARDS, 1.5F, 0.9F);
+        level.sendParticles(IceShards.ICE, getX(), getY(0.7), getZ(), 60, 0.8, 0.5, 0.8, 0.2);
+    }
+
+    private void breakPlates(int tick) {
+        for (Show plate : plates) {
+            if (plate.isAlive() && plate.distanceTo(this) < BREAKS_WITHIN) {
+                if (!hasBrokenThrough) {
+                    hasBrokenThrough = true;
+                    // Whoever the bear itself has hit can still be hit by a piece.
+                    nextStrike();
+                    playSound(SHARDS, 2, 0.8F);
+                    pieces.burst(plate.position(), tick);
+                }
+                plate.crumble();
+            }
+        }
     }
 }

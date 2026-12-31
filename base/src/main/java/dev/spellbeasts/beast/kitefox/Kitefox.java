@@ -2,13 +2,15 @@ package dev.spellbeasts.beast.kitefox;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -30,16 +33,18 @@ import org.jspecify.annotations.Nullable;
  * A fox with the skins of a flying squirrel. It glides round its target, fills its skins with wind and throws that, and comes down
  * on people with both forepaws, as foxes do on a mouse under the snow. Whoever jumps into its gust is carried up and over it, and a
  * blow from above knocks it out of the air. On the ground it is an ordinary fox: only a fight makes it fly.
- * A rare one has three sails on its back. Each throws a blade of wind, and when it falls out of the sky with all of them they send the
- * wind outwards along the ground.
+ * It also makes columns of wind rise out of the ground. One throws whoever is in it when it breaks out, and carries everyone who steps
+ * into it later, which is the other way to get above the fox.
+ * A rare one has three sails on its back. Each throws a blade of wind that turns and comes back.
  */
 public final class Kitefox extends BeastEntity {
     static final Attack GUST = new Attack("gust", 16, 24, 12, 14, 7);
     static final Attack DIVE = new Attack("dive", 20, 14, 26, 2, 15);
     static final Attack WHIRL = new Attack("whirl", 24, 30, 16, 1.9F, 11);
-    // Only a rare one has these.
-    static final Attack RAZOR = new Attack("razor", 22, 12, 14, 14, 11);
-    static final Attack DOWNBURST = new Attack("downburst", 34, 26, 24, 7, 15);
+    /** Its own. The reach is how far away its target may be, the damage is for whoever is in a column when it breaks out. */
+    static final Attack UPDRAFT = new Attack("updraft", 26, 8, 16, 14, 10);
+    /** Only a rare one has this. */
+    static final Attack RAZOR = new Attack("razor", 22, 34, 14, 14, 11);
 
     // Gliding. Speeds are blocks a tick.
 
@@ -92,26 +97,31 @@ public final class Kitefox extends BeastEntity {
     /** Degrees a tick. Too little to follow someone who runs round it close by. */
     private static final float WHIRL_TURN = 4;
 
+    // The columns of wind
+
+    private static final int UPDRAFT_INTERVAL = 260;
+    /** From the moment their places are fixed until they break out. */
+    static final int UPDRAFT_WARNS = 14;
+    static final int UPDRAFT_STANDS = 90;
+    private static final double UPDRAFT_WIDE = 1.2;
+    /** How far the other two are from the one under its target. */
+    private static final double UPDRAFT_APART = 4.5;
+    /** Higher than the fox glides. */
+    private static final double UPDRAFT_LIFTS = 4.5;
+
     private static final int KNOCKED_DOWN = 70;
     private static final int REST = 28;
 
-    // The attacks of a rare one
+    // The blades of a rare one
 
     private static final double RAZOR_HEIGHT = 1.2;
-    private static final double RAZOR_SPEED = (double) RAZOR.reach() / RAZOR.active();
+    /** Ticks for the way out, and those they stand still before they come back. */
+    static final int RAZOR_OUT = 12;
+    private static final int RAZOR_TURNS = 8;
     /** Between two of the three blades, in degrees. */
     static final int RAZOR_ANGLE = 24;
     /** To each side of the way of a blade. */
     private static final double RAZOR_WIDTH = 0.6;
-    private static final double DOWNBURST_HEIGHT = 7;
-    /** How many ticks it falls. */
-    static final int FALL_TICKS = 8;
-    /** Whoever is this near to the place gets it on the head. Jumping doesn't help them. */
-    private static final double DOWNBURST_CORE = 2;
-    /** The ring that runs out from there: how far in a tick, and how wide it is. */
-    private static final double FASTEST_FALL = 1.6;
-    private static final double RING_SPEED = 0.35;
-    private static final double RING_WIDTH = 0.6;
 
     // The light in its skins, in ticks: how long they take to fill, and how long the flash lasts when they empty.
 
@@ -135,8 +145,12 @@ public final class Kitefox extends BeastEntity {
     private Vec3 dive = Vec3.ZERO;
     private boolean isSecondDive;
     private long whirlAgainAt;
-    /** Where the wind blades started. */
-    private Vec3 razorFrom = Vec3.ZERO;
+    /** Where the columns of wind are or are about to be, and for how many ticks they still rise. */
+    private final List<Vec3> columns = new ArrayList<>();
+    private int columnTicks;
+    /** Where the wind blades have turned. */
+    private final List<Vec3> turned = new ArrayList<>();
+    private Vec3 comesBackTo = Vec3.ZERO;
 
     /** Client: how much it is gliding, 0 to 1, now and a tick ago, so that it spreads its skins smoothly. */
     private float flight;
@@ -158,6 +172,10 @@ public final class Kitefox extends BeastEntity {
         super.customServerAiStep(level);
         setNoGravity(isCarried);
         isCarried = false;
+        if (columnTicks > 0) {
+            columnTicks--;
+            carryInColumns(level);
+        }
     }
 
     private void ride(Vec3 motion) {
@@ -217,8 +235,8 @@ public final class Kitefox extends BeastEntity {
     // Attacks
 
     /**
-     * Its gust begins every round, and it dives at whoever has been blown off their feet. At the others it whirls or dives. A
-     * rare one comes down on those who stay under it, and throws its blade at those who keep away.
+     * Its gust begins every round, and it dives at whoever has been blown off their feet. At the others it whirls or dives, or lets
+     * the wind rise under them. A rare one throws its blades, most of all at those who keep away.
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
@@ -232,18 +250,17 @@ public final class Kitefox extends BeastEntity {
             return GUST;
         }
         boolean canWhirl = beastLevel() >= WHIRL_LEVEL && level().getGameTime() >= whirlAgainAt;
-        boolean canDoMore = isRare() && !hasBlownAway;
         return choose()
                 .add(true, DIVE, 2)
                 .add(canWhirl && !hasBlownAway, WHIRL, 4)
-                .add(canDoMore, RAZOR, isKeptAway() || distance > 8 ? 5 : 3)
-                .add(canDoMore, DOWNBURST, distance > 8 ? 2 : 4)
+                .add(!hasBlownAway && hasRested(UPDRAFT, UPDRAFT_INTERVAL), UPDRAFT, 5)
+                .add(isRare() && !hasBlownAway, RAZOR, isKeptAway() || distance > 8 ? 6 : 4)
                 .pick();
     }
 
     @Override
     protected int restAfter(Attack attack) {
-        return attack == GUST && hasBlownAway ? REST_AFTER_HIT : REST;
+        return (attack == GUST || attack == UPDRAFT) && hasBlownAway ? REST_AFTER_HIT : REST;
     }
 
     @Override
@@ -252,9 +269,9 @@ public final class Kitefox extends BeastEntity {
             return AIM_LOCK + distance / GUST_SPEED;
         }
         if (attack == RAZOR) {
-            return AIM_LOCK + distance / RAZOR_SPEED;
+            return AIM_LOCK + distance * RAZOR_OUT / RAZOR.reach();
         }
-        return attack == DIVE ? AIM_LOCK + DIVE_TICKS : attack == DOWNBURST ? AIM_LOCK + FALL_TICKS : 0;
+        return attack == DIVE ? AIM_LOCK + DIVE_TICKS : 0;
     }
 
     @Override
@@ -265,7 +282,8 @@ public final class Kitefox extends BeastEntity {
         }
         if (tick == 0) {
             side = -side;
-            isGustNext = attack != GUST;
+            // Whoever is thrown up by a column gets the dive, as after a gust.
+            isGustNext = attack != GUST && attack != UPDRAFT;
         }
         if (attack == GUST) {
             tickGust(level, tick);
@@ -273,8 +291,8 @@ public final class Kitefox extends BeastEntity {
             tickDive(level, tick);
         } else if (attack == RAZOR) {
             tickRazor(level, tick);
-        } else if (attack == DOWNBURST) {
-            tickDownburst(level, tick);
+        } else if (attack == UPDRAFT) {
+            tickUpdraft(level, tick);
         } else {
             tickWhirl(level, tick);
         }
@@ -286,7 +304,7 @@ public final class Kitefox extends BeastEntity {
         if (attack != DIVE && attack != RAZOR || isHelper()) {
             // Forgets the push that the game gives with every blow.
             victim.setDeltaMovement(victim.getKnownMovement());
-            Targets.lift(victim, BLOWN_UP);
+            Targets.lift(victim, attack == UPDRAFT ? UPDRAFT_LIFTS : BLOWN_UP);
         }
     }
 
@@ -375,7 +393,7 @@ public final class Kitefox extends BeastEntity {
             divesTo = new Vec3(place.x, ground, place.z);
         }
         if (tick >= DIVE.windUp() - AIM_LOCK && tick % 2 == 0 && tick <= DIVE.windUp() + DIVE_TICKS) {
-            showLanding(level, DIVE.reach());
+            showRing(level, divesTo, DIVE.reach());
         }
         if (tick < DIVE.windUp()) {
             keepUp(DIVE_HEIGHT);
@@ -392,10 +410,10 @@ public final class Kitefox extends BeastEntity {
         }
     }
 
-    /** A ring of small whirls round the place where it will come down. */
-    private void showLanding(ServerLevel level, double radius) {
+    /** A ring of small whirls round the place where it will come down, or where the wind is about to rise. */
+    private static void showRing(ServerLevel level, Vec3 middle, double radius) {
         for (int i = 0; i < 8; i++) {
-            Vec3 at = divesTo.add(Vec3.directionFromRotation(0, i * 45).scale(radius));
+            Vec3 at = middle.add(Vec3.directionFromRotation(0, i * 45).scale(radius));
             level.sendParticles(ParticleTypes.SMALL_GUST, at.x, at.y + 0.2, at.z, 1, 0, 0, 0, 0);
         }
     }
@@ -437,45 +455,99 @@ public final class Kitefox extends BeastEntity {
         }
     }
 
+    // The columns of wind
+
+    /** One where its target will be, and one to each side. A ring of small whirls shows each of them first. */
+    private void tickUpdraft(ServerLevel level, int tick) {
+        keepUp(CIRCLE_HEIGHT);
+        LivingEntity target = getTarget();
+        int left = UPDRAFT.windUp() - tick;
+        if (tick == 0) {
+            hasBlownAway = false;
+            columns.clear();
+            columnTicks = 0;
+            playSound(KitefoxModule.INHALE, 1.5F, 0.7F);
+        } else if (left == UPDRAFT_WARNS && target != null) {
+            Vec3 middle = ahead(target, UPDRAFT_WARNS);
+            Vec3 aside = aim().yRot(Mth.HALF_PI).scale(UPDRAFT_APART);
+            for (int i = -1; i <= 1; i++) {
+                Vec3 at = middle.add(aside.scale(i));
+                columns.add(new Vec3(at.x, ground, at.z));
+            }
+        } else if (left == 0) {
+            playSound(KitefoxModule.GUST, 2, 0.7F);
+            columnTicks = UPDRAFT_STANDS;
+            for (Vec3 column : columns) {
+                hasBlownAway |= strikeAround(column, UPDRAFT_WIDE, UPDRAFT);
+            }
+        }
+        if (left > 0 && tick % 2 == 0) {
+            for (Vec3 column : columns) {
+                showRing(level, column, UPDRAFT_WIDE);
+            }
+        }
+    }
+
+    /** Whoever steps into a column goes up with it, without being hurt. */
+    private void carryInColumns(ServerLevel level) {
+        for (Vec3 column : columns) {
+            // It winds upwards.
+            for (int strand = 0; strand < 3; strand++) {
+                Vec3 at = column.add(Vec3.directionFromRotation(0, columnTicks * 35F + strand * 120).scale(UPDRAFT_WIDE * 0.8));
+                WarningParticles.send(level, ParticleTypes.CLOUD, at.x, at.y + 0.2, at.z, 0, 0, 1, 0, 0.35);
+            }
+            if (columnTicks % 10 == 0) {
+                WarningParticles.send(level, ParticleTypes.SMALL_GUST, column.x, column.y + 1.5, column.z, 2, 0.4, 1, 0.4, 0);
+            }
+            for (Player player : level.getEntitiesOfClass(Player.class, AABB.ofSize(column, 2 * UPDRAFT_WIDE, 2, 2 * UPDRAFT_WIDE))) {
+                if (player.onGround() && !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying) {
+                    player.setDeltaMovement(player.getKnownMovement());
+                    Targets.lift(player, UPDRAFT_LIFTS);
+                    player.setIgnoreFallDamageFromCurrentImpulse(true, player.position());
+                }
+            }
+        }
+    }
+
     // What only a rare one does
 
-    /** Three blades of wind, one at where its target runs to and one to each side. There is room between them. */
+    /**
+     * Three blades of wind, one at where its target runs to and one to each side. There is room between them. Out there they turn, and
+     * all of them come back through the place where its target is by then.
+     */
     private void tickRazor(ServerLevel level, int tick) {
-        if (tick < RAZOR.windUp()) {
-            if (tick == 0) {
-                playSound(KitefoxModule.RAZOR, 1.5F, 1);
-            }
-            keepUp(RAZOR_HEIGHT);
-            if (tick >= RAZOR.windUp() - AIM_LOCK && tick % 2 == 0) {
-                // The aim is fixed now, so this shows where they will go.
-                for (double far = 2; far < RAZOR.reach(); far += 1.5) {
-                    showBlades(level, position(), far, ParticleTypes.CLOUD);
-                }
-            }
-            return;
-        }
         hover(RAZOR_HEIGHT);
-        if (!RAZOR.isActive(tick)) {
-            return;
-        }
-        if (tick == RAZOR.windUp()) {
-            razorFrom = position();
-            playSound(KitefoxModule.GUST, 1.5F, 1.5F);
-        }
-        double far = (tick - RAZOR.windUp() + 1) * RAZOR_SPEED;
-        showBlades(level, razorFrom, far, ParticleTypes.SWEEP_ATTACK);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class,
-                AABB.ofSize(razorFrom, 2 * RAZOR.reach(), 6, 2 * RAZOR.reach()), this::mayStrike)) {
-            Vec3 to = victim.position().subtract(razorFrom).multiply(1, 0, 1);
-            double half = victim.getBbWidth() / 2;
+        int since = tick - RAZOR.windUp();
+        if (tick == 0) {
+            playSound(KitefoxModule.RAZOR, 1.5F, 1);
+        } else if (since < 0 && since >= -AIM_LOCK && tick % 2 == 0) {
+            // The aim is fixed now, so this shows where they will go.
             for (int blade = -1; blade <= 1; blade++) {
-                Vec3 way = blade(blade);
-                double along = to.dot(way);
-                if (along > far - RAZOR_SPEED - half && along < far + half && to.distanceTo(way.scale(along)) < RAZOR_WIDTH + half) {
-                    strike(victim, RAZOR);
-                }
+                showWay(level, ground(position()), blade(blade), RAZOR.reach());
             }
+        } else if (since == 0) {
+            turned.clear();
+            playSound(KitefoxModule.GUST, 1.5F, 1.5F);
+            for (int blade = -1; blade <= 1; blade++) {
+                Vec3 end = ground(position()).add(blade(blade).scale(RAZOR.reach()));
+                turned.add(end);
+                throwBlade(ground(position()), end, RAZOR_OUT);
+            }
+        } else if (since == RAZOR_OUT) {
+            LivingEntity target = getTarget();
+            comesBackTo = ground(target == null ? position() : target.position());
+            playSound(KitefoxModule.RAZOR, 1.5F, 1.3F);
+        } else if (since > RAZOR_OUT && since < RAZOR_OUT + RAZOR_TURNS && tick % 2 == 0) {
+            turned.forEach(from -> showWay(level, from, comesBackTo.subtract(from).normalize(), RAZOR.reach()));
+        } else if (since == RAZOR_OUT + RAZOR_TURNS) {
+            nextStrike();
+            playSound(KitefoxModule.GUST, 1.5F, 1.7F);
+            turned.forEach(from -> throwBlade(from, from.add(comesBackTo.subtract(from).normalize().scale(RAZOR.reach())), RAZOR_OUT));
         }
+    }
+
+    private Vec3 ground(Vec3 at) {
+        return new Vec3(at.x, ground, at.z);
     }
 
     /** The way of a blade: -1, 0 or 1. */
@@ -483,64 +555,16 @@ public final class Kitefox extends BeastEntity {
         return aim().yRot((float) Math.toRadians(number * RAZOR_ANGLE));
     }
 
-    private void showBlades(ServerLevel level, Vec3 from, double far, ParticleOptions particle) {
-        for (int blade = -1; blade <= 1; blade++) {
-            Vec3 at = from.add(blade(blade).scale(far));
-            WarningParticles.send(level, particle, at.x, ground + 0.7, at.z, 1, 0, 0, 0, 0);
-        }
+    private void throwBlade(Vec3 from, Vec3 to, int ticks) {
+        Vec3 way = to.subtract(from);
+        Show.of(this, Show.Kind.SLASH, from, (float) Math.toDegrees(Mth.atan2(-way.x, way.z)), ticks).size(way.length()).wide(RAZOR_WIDTH).block(Blocks.POWDER_SNOW.defaultBlockState())
+                .hits(victim -> strike(victim, RAZOR)).appear();
     }
 
-    /** Climbs high, comes down like a stone, and the wind runs out from there in a ring. Whoever is off the ground lets it pass. */
-    private void tickDownburst(ServerLevel level, int tick) {
-        if (tick == 0) {
-            playSound(KitefoxModule.INHALE, 1.5F, 0.7F);
-        }
-        if (tick == DOWNBURST.windUp() - AIM_LOCK) {
-            playSound(KitefoxModule.FOLD, 1.5F, 0.8F);
-            LivingEntity target = getTarget();
-            Vec3 place = target == null ? position() : aimedPlace(DOWNBURST, target);
-            divesTo = new Vec3(place.x, ground, place.z);
-        }
-        int fallen = tick - DOWNBURST.windUp();
-        if (fallen >= -AIM_LOCK && fallen <= FALL_TICKS && tick % 2 == 0) {
-            showLanding(level, DOWNBURST_CORE);
-        }
-        if (fallen < 0) {
-            keepUp(DOWNBURST_HEIGHT);
-        } else if (fallen < FALL_TICKS) {
-            isCarried = true;
-            // What is left of the way, in what is left of the time. It ends just above the ground.
-            Vec3 way = divesTo.add(0, 0.1, 0).subtract(position()).scale(1.0 / (FALL_TICKS - fallen));
-            setDeltaMovement(way.length() > FASTEST_FALL ? way.normalize().scale(FASTEST_FALL) : way);
-        } else if (DOWNBURST.isActive(tick)) {
-            setDeltaMovement(Vec3.ZERO);
-            isCarried = false;
-            spreadRing(level, fallen - FALL_TICKS);
-        }
-    }
-
-    private void spreadRing(ServerLevel level, int ticks) {
-        if (ticks == 0) {
-            divesTo = position();
-            playSound(KitefoxModule.LAND, 2, 0.6F);
-            level.sendParticles(ParticleTypes.GUST_EMITTER_LARGE, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-            strikeAround(divesTo, DOWNBURST_CORE, DOWNBURST);
-            return;
-        }
-        double radius = Math.min(DOWNBURST_CORE + ticks * RING_SPEED, DOWNBURST.reach());
-        if (ticks % 2 == 0) {
-            int points = (int) (radius * 5);
-            for (int i = 0; i < points; i++) {
-                Vec3 at = divesTo.add(Vec3.directionFromRotation(0, i * 360F / points).scale(radius));
-                WarningParticles.send(level, ParticleTypes.SMALL_GUST, at.x, at.y + 0.2, at.z, 1, 0, 0, 0, 0);
-            }
-        }
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class,
-                AABB.ofSize(divesTo, 2 * radius + 2, 3, 2 * radius + 2), this::mayStrike)) {
-            double distance = victim.position().subtract(divesTo).horizontalDistance();
-            if (victim.onGround() && Math.abs(distance - radius) < RING_WIDTH) {
-                strike(victim, DOWNBURST);
-            }
+    private static void showWay(ServerLevel level, Vec3 from, Vec3 way, double length) {
+        for (double far = 1; far < length; far += 1.5) {
+            Vec3 at = from.add(way.scale(far));
+            WarningParticles.send(level, ParticleTypes.CLOUD, at.x, at.y + 0.7, at.z, 1, 0, 0, 0, 0);
         }
     }
 
@@ -612,7 +636,7 @@ public final class Kitefox extends BeastEntity {
 
     /** The tick of an attack at which the wind is out of its skins. */
     private static int letsGo(Attack attack) {
-        return attack.windUp() + (attack == WHIRL ? WHIRL.active() : attack == DOWNBURST ? FALL_TICKS + EMPTIES : EMPTIES);
+        return attack.windUp() + (attack == WHIRL ? WHIRL.active() : EMPTIES);
     }
 
     /**
