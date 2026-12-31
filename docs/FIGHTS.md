@@ -60,10 +60,10 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Scorpion | 125 | burrow; rare: whirl | burrow; rare: venom |
 | Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
 | Stormheron (spell boss) | 250 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
-| Nine Swords (spell boss) | 260, takes 0.7 of the damage | horns, or rolls over onto whoever stands beside it | gallop, clods, its own blades from the ground |
+| Nine Swords (spell boss) | 260, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
 | Thousandshard (spell boss) | 250 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
 | Old Cinder (spell boss) | 260 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
-| The Quiet One (spell boss) | 230 | reaps with its front legs, which sends out blades of light | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of eyes, turns into a swarm and comes to kiss you |
+| The Quiet One (spell boss) | 200, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
 | Grandmother Shell (spell boss) | 270, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
 | Switchtail | 120 | a ring under your feet; rare: lash | rings and trades; rare: cage, juggle |
 | Web spider | 160 | rare: flurry | snare, web, pounce; rare: net, brood |
@@ -314,7 +314,7 @@ It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and
 ### Hushmoth
 **It is only there when you aren't looking. Look, strike, and get out of the way.**
 
-**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, two hooked forelegs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. They glimmer, and flare up when it strikes or is caught. Dust falls from its wings all the time and pours off them in an attack.
+**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, thin hairy legs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. They glimmer, and flare up when it strikes or is caught. Dust falls from its wings all the time and pours off them in an attack.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** the lairs of the upper caves.
 **Health** 100. **Speed** 5.3, flying: it catches a walking player, and only just not a sprinting one.

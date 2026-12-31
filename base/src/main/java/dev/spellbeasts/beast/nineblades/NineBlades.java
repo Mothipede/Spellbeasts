@@ -1,13 +1,16 @@
 package dev.spellbeasts.beast.nineblades;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.SpellBoss;
 import dev.spellbeasts.boss.FloorLine;
 import dev.spellbeasts.boss.FloorRing;
 import dev.spellbeasts.boss.MarkLook;
+import dev.spellbeasts.boss.Show;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -67,7 +70,25 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
     /** It doesn't step into somebody who is as close as this. */
     private static final double CLOSE_ENOUGH = 1.8;
 
+    private static final double CUT_FLIES = 6;
+    /** The last one tears the ground open in front of it. */
+    private static final int FURROW = 9;
+    private static final float FURROW_WIDTH = 1;
+    private static final int FURROW_WARNS = 14;
+
     // Gallop
+    /** Blades shoot up out of its tracks, one every so many ticks, and this long after it has been there. */
+    private static final int TRACK_EVERY = 5;
+    private static final int TRACK_AFTER = 14;
+    private static final float TRACK_RADIUS = 1.1F;
+    private static final double BRAKE_WAVE = 7;
+
+    // Roll
+    private static final int ROLLED_UP = 5;
+    private static final double ROLLED_AT = 4.6;
+    private static final int ROLLED_AFTER = 5;
+    private static final double ROLL_WAVE = 7;
+
     private static final double SPEED = 0.6;
     /** How far it turns while it runs, in degrees a tick. Somebody who crosses its nose late is faster. */
     private static final float GALLOP_TURN = 2;
@@ -316,6 +337,12 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
             playSound(hook == HORN_HIGH ? NineBladesModule.SNORT : NineBladesModule.GRUNT, 1.5F, 1);
         } else if (tick == hook.windUp()) {
             playSound(NineBladesModule.SWING, 1.5F, hook == HORN_HIGH ? 0.8F : 1);
+            if (hook != HORN_HIGH) {
+                Show.of(this, Show.Kind.SLASH, position().add(0, 0.4, 0), yawOf(aim()), 9).size(CUT_FLIES).wide(1.8).hits(victim -> strike(victim, hook)).appear();
+            }
+        }
+        if (hook == HORN_HIGH && tick == hook.windUp() - FURROW_WARNS) {
+            tearOpen(aim());
         }
         int end = hook.windUp() + hook.active();
         if (hook.isActive(tick)) {
@@ -336,6 +363,42 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         }
     }
 
+    /** A furrow runs away from it, with blades and earth standing up out of it. */
+    private void tearOpen(Vec3 way) {
+        Vec3 from = position();
+        double length = wayTo(from, way, FURROW).distanceTo(from);
+        FloorLine.draw(this, MarkLook.IRON, from, from.add(way.scale(length)), FURROW_WIDTH, FURROW_WARNS + (int) length);
+        for (int i = 2; i <= length; i++) {
+            Vec3 at = from.add(way.scale(i));
+            double height = 1.4 + 0.22 * i;
+            boolean isBlade = i % 3 == 0;
+            later(FURROW_WARNS + i / 2, () -> {
+                if (isBlade) {
+                    blade(at, yawOf(way), height + 1, 30);
+                } else {
+                    spike(at, yawOf(way), height, 26);
+                }
+                strikeAround(floor(at), FURROW_WIDTH, HORN_HIGH);
+            });
+        }
+    }
+
+    /** One old blade that shoots up out of the ground, point first. */
+    private void blade(Vec3 at, float yaw, double height, int life) {
+        Show.of(this, Show.Kind.BLADE, floor(at), yaw, life).size(height).wide(8 + random.nextFloat() * 18).appear();
+        level().playSound(null, BlockPos.containing(at), NineBladesModule.STUCK, getSoundSource(), 1.5F, 0.8F);
+    }
+
+    /** A blade that shoots up at a mark after a while. */
+    private void bladeAt(Attack attack, Vec3 place, float yaw, int after) {
+        Vec3 at = floor(place);
+        GroundMark.place(this, attack, GroundMark.Style.EARTH, at, TRACK_RADIUS, after);
+        later(after, () -> {
+            blade(at, yaw, 3 + random.nextFloat(), 34);
+            strikeAround(at, TRACK_RADIUS, attack);
+        });
+    }
+
     private void tickGallop(ServerLevel level, Attack gallop, int tick) {
         int left = gallop.windUp() - tick;
         if (left > 0) {
@@ -352,6 +415,8 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
             if (tick == gallop.windUp() + gallop.active()) {
                 playSound(NineBladesModule.BRAKE, 2, 1);
                 kickUpDust(level, 40);
+                // It stops, but the ground in front of it doesn't.
+                wave(position().add(aim()), yawOf(aim()), 65, BRAKE_WAVE, 11, gallop).appear();
                 if (gallop == GALLOP_BACK) {
                     loosen(RIGHT);
                 }
@@ -379,6 +444,15 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
             return;
         }
         dash(SPEED);
+        if ((attackTicks() - gallop.windUp()) % TRACK_EVERY == 2) {
+            bladeAt(gallop, position(), random.nextInt(360), TRACK_AFTER);
+        }
+        if (tickCount % 2 == 0) {
+            for (int side = -1; side <= 1; side += 2) {
+                Vec3 out = aim().yRot(side * Mth.HALF_PI);
+                spike(position().add(out.scale(1.6)), yawOf(out), 0.9 + random.nextFloat() * 0.6, 18);
+            }
+        }
         if (tickCount % 3 == 0) {
             playSound(NineBladesModule.HOOVES, 1.5F, 1);
             kickUpDust(level, 5);
@@ -389,9 +463,15 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
     private void tickWallow(ServerLevel level, Attack wallow, int tick) {
         if (tick == 0) {
             playSound(NineBladesModule.GRUNT, 1.5F, 0.8F);
+            // The weight of its body drives the blades through the ground, and they come up again beside it.
+            for (int i = 0; i < ROLLED_UP; i++) {
+                Vec3 out = side(wallow).yRot((i - (ROLLED_UP - 1) / 2F) * 0.5F);
+                bladeAt(wallow, position().add(out.scale(ROLLED_AT)), yawOf(out), wallow.windUp() + ROLLED_AFTER);
+            }
         } else if (tick == wallow.windUp()) {
             playSound(NineBladesModule.THUD, 2, 1);
             kickUpDust(level, 30);
+            wave(position(), yawOf(side(wallow)), 80, ROLL_WAVE, 11, wallow).appear();
         }
         if (wallow.isActive(tick)) {
             strikeToward(side(wallow), wallow, 170);
