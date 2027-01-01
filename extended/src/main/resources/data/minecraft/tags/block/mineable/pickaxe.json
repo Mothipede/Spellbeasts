@@ -23,6 +23,10 @@
     "spellbeasts:smooth_pale_stone_stairs",
     "spellbeasts:pale_stone_slab",
     "spellbeasts:pale_stone_brick_slab",
-    "spellbeasts:smooth_pale_stone_slab"
+    "spellbeasts:smooth_pale_stone_slab",
+    "spellbeasts:black_brick_wall",
+    "spellbeasts:pale_stone_wall",
+    "spellbeasts:pale_stone_brick_wall",
+    "spellbeasts:smooth_pale_stone_wall"
   ]
 }

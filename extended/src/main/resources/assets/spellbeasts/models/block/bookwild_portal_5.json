@@ -1,36 +1,106 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "top": "spellbeasts:block/bookwild_portal_large",
-    "particle": "spellbeasts:block/bookwild_portal",
-    "light": "spellbeasts:block/bookwild_portal_light"
+    "particle": "spellbeasts:block/bookwild_portal_wall",
+    "wall": "spellbeasts:block/bookwild_portal_wall",
+    "light": "spellbeasts:block/bookwild_portal_light",
+    "a": "spellbeasts:block/bookwild_portal_a",
+    "b": "spellbeasts:block/bookwild_portal_b",
+    "c": "spellbeasts:block/bookwild_portal_c",
+    "d": "spellbeasts:block/bookwild_portal_d"
   },
   "elements": [
     {
       "from": [
         0,
-        15,
+        2,
         0
       ],
       "to": [
         16,
-        15,
+        2,
         16
       ],
       "shade": false,
       "light_emission": 15,
       "faces": {
         "up": {
-          "texture": "#top",
+          "texture": "#d",
           "uv": [
             5.333333333333333,
             5.333333333333333,
             10.666666666666666,
             10.666666666666666
           ]
-        },
-        "down": {
-          "texture": "#top",
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        0
+      ],
+      "to": [
+        16,
+        7,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#c",
+          "uv": [
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666,
+            10.666666666666666
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        0
+      ],
+      "to": [
+        16,
+        11,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#b",
+          "uv": [
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666,
+            10.666666666666666
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14.5,
+        0
+      ],
+      "to": [
+        16,
+        14.5,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#a",
           "uv": [
             5.333333333333333,
             5.333333333333333,

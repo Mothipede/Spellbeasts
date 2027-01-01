@@ -99,7 +99,10 @@ public final class BookwildBlocks {
     public static final Block CRIMSON_FERN = ModBlocks.register("crimson_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block WHITE_LILY = ModBlocks.register("white_lily", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block GOLDEN_BELL = ModBlocks.register("golden_bell", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    // The game's own leaf litter in the colours of our leaves. The client gives them their colours.
     public static final Block CRIMSON_LITTER = ModBlocks.register("crimson_litter", LeafLitterBlock::new, plant().replaceable());
+    public static final Block WHITE_LITTER = ModBlocks.register("white_litter", LeafLitterBlock::new, plant().replaceable());
+    public static final Block GOLDEN_LITTER = ModBlocks.register("golden_litter", LeafLitterBlock::new, plant().replaceable());
 
     public static final Block TALL_CRIMSON_FERN = ModBlocks.register("tall_crimson_fern", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     // Glows between the spires, and burns whoever touches it.
@@ -124,12 +127,12 @@ public final class BookwildBlocks {
     public static final Block RUNESILVER_BLOCK = ModBlocks.register("runesilver_block", Block::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).requiresCorrectToolForDrops().strength(10.0F, 600.0F).sound(BlockSoundSets.METAL));
 
-    /** Blocks that have an item, in the order of the creative tab. */
+    /** Blocks that have an item, in the order of the creative tab. What is made of wood is in {@link WoodSet}. */
     static final List<Block> WITH_ITEMS = List.of(
-        SHELF_PLANKS, SHELF_STAIRS, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
+        PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAGE_LEAVES,
         PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED,
-        CRIMSON_MOSS, BLACK_LOG, BLEACHED_LOG, THORNY_BLEACHED_LOG, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
-        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
+        CRIMSON_MOSS, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
+        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_LITTER, GOLDEN_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
         CaveBlocks.RED_WAX, CaveBlocks.RED_SPIKE, CaveBlocks.BLACK_SPIKE, CaveBlocks.CRIMSON_VINE,
         RUNESILVER_ORE, RUNESILVER_BLOCK);
 

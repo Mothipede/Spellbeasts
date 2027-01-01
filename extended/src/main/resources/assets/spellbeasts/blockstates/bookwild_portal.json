@@ -1,8 +1,5 @@
 {
   "variants": {
-    "part=0": {
-      "model": "spellbeasts:block/bookwild_portal"
-    },
     "part=1": {
       "model": "spellbeasts:block/bookwild_portal_1"
     },

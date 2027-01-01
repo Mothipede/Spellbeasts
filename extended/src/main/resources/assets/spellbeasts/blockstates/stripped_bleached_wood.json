@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "spellbeasts:block/stripped_bleached_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "spellbeasts:block/stripped_bleached_wood"
+    },
+    "axis=z": {
+      "model": "spellbeasts:block/stripped_bleached_wood",
+      "x": 90
+    }
+  }
+}

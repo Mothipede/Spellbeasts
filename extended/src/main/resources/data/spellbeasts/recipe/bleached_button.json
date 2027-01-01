@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "spellbeasts:bleached_planks"
+  ],
+  "result": {
+    "id": "spellbeasts:bleached_button"
+  }
+}

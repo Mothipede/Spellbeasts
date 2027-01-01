@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "spellbeasts:block/duskwood_slab"
+    },
+    "type=double": {
+      "model": "spellbeasts:block/shelf_planks"
+    },
+    "type=top": {
+      "model": "spellbeasts:block/duskwood_slab_top"
+    }
+  }
+}

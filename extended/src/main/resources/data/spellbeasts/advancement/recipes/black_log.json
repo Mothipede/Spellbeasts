@@ -6,9 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "spellbeasts:black_log"
-            ]
+            "items": "#spellbeasts:duskwood_logs"
           }
         ]
       }

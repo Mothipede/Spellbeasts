@@ -3,7 +3,7 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "spellbeasts:black_log"
+    "#spellbeasts:duskwood_logs"
   ],
   "result": {
     "id": "spellbeasts:shelf_planks",

@@ -3,6 +3,9 @@
     "spellbeasts:paper_log",
     "spellbeasts:black_log",
     "spellbeasts:bleached_log",
-    "spellbeasts:thorny_bleached_log"
+    "spellbeasts:thorny_bleached_log",
+    "#spellbeasts:duskwood_logs",
+    "#spellbeasts:whitewood_logs",
+    "#spellbeasts:bleached_logs"
   ]
 }

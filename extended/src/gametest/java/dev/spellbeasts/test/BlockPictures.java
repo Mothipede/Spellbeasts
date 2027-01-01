@@ -74,6 +74,8 @@ public final class BlockPictures implements FabricClientGameTest {
         final List<Put> puts = new ArrayList<>();
         Trophy trophy;
         String data;
+        /** What stands there instead of a block, or null. */
+        String entity;
         /** Blocks that only hold something up, and don't have to be seen whole. */
         int props;
         double bigger = 1;
@@ -175,20 +177,21 @@ public final class BlockPictures implements FabricClientGameTest {
 
     private void tiles() {
         for (String name : List.of("paper_turf", "paper_soil", "crimson_moss", "pressed_paper", "red_wax", "white_ice", "runesilver_ore", "runesilver_block",
-            "shelf_planks", "black_bricks", "cracked_black_bricks", "smooth_black_stone", "pale_stone", "pale_stone_bricks", "cracked_pale_stone_bricks", "smooth_pale_stone", "old_rune", "brass",
+            "shelf_planks", "whitewood_planks", "bleached_planks", "black_bricks", "cracked_black_bricks", "smooth_black_stone", "pale_stone", "pale_stone_bricks", "cracked_pale_stone_bricks", "smooth_pale_stone", "old_rune", "brass",
             "page_leaves", "crimson_leaves", "golden_leaves")) {
             cube(name);
         }
-        for (String name : List.of("paper_log", "black_log", "thorny_bleached_log", "petrified_bone")) {
+        for (String name : List.of("paper_log", "black_log", "bleached_log", "duskwood_wood", "whitewood_wood", "bleached_wood", "stripped_duskwood_log", "stripped_whitewood_log", "stripped_bleached_log",
+            "stripped_duskwood_wood", "stripped_whitewood_wood", "stripped_bleached_wood", "thorny_bleached_log", "petrified_bone")) {
             pillar(name);
         }
-        for (String name : List.of("shelf_stairs", "black_brick_stairs", "pale_stone_stairs", "pale_stone_brick_stairs", "smooth_pale_stone_stairs")) {
+        for (String name : List.of("shelf_stairs", "whitewood_stairs", "bleached_stairs", "black_brick_stairs", "pale_stone_stairs", "pale_stone_brick_stairs", "smooth_pale_stone_stairs")) {
             tile(name, "straight").put(0, 0, 0, state(name, "facing=north"));
             tile(name, "outer corner").put(0, 0, 0, state(name, "facing=north,shape=outer_left"));
             tile(name, "inner corner").put(0, 0, 0, state(name, "facing=north,shape=inner_left"));
             tile(name, "upside down").put(0, 0, 0, state(name, "facing=north,half=top"));
         }
-        for (String name : List.of("black_brick_slab", "pale_stone_slab", "pale_stone_brick_slab", "smooth_pale_stone_slab")) {
+        for (String name : List.of("duskwood_slab", "whitewood_slab", "bleached_slab", "black_brick_slab", "pale_stone_slab", "pale_stone_brick_slab", "smooth_pale_stone_slab")) {
             tile(name, "lower half").put(0, 0, 0, state(name, "type=bottom"));
             tile(name, "upper half").put(0, 0, 0, state(name, "type=top"));
             tile(name, "both halves").put(0, 0, 0, state(name, "type=double"));
@@ -214,8 +217,24 @@ public final class BlockPictures implements FabricClientGameTest {
         tile("bramble", "on the side of a log").prop(-1, 0, 0, state("black_log", "axis=z")).put(0, 0, 0, state("bramble", "facing=east"));
         tile("bramble", "under a log").prop(0, 1, 0, state("black_log", "axis=z")).put(0, 0, 0, state("bramble", "facing=down"));
         patch("bramble");
-        for (int many = 1; many <= 4; many++) {
-            tile("crimson_litter", many + (many == 1 ? " piece" : " pieces")).put(0, 0, 0, state("crimson_litter", "segment_amount=" + many));
+        for (String name : List.of("crimson_litter", "white_litter", "golden_litter")) {
+            for (int many = 1; many <= 4; many++) {
+                tile(name, many + (many == 1 ? " piece" : " pieces")).put(0, 0, 0, state(name, "segment_amount=" + many));
+            }
+            Tile floor = tile(name, "a patch, with the game's own brown ones");
+            for (int i = 0; i < 25; i++) {
+                String how = "segment_amount=" + (2 + i * 7 % 3) + ",facing=" + List.of("north", "east", "south", "west").get(i * 5 % 4);
+                floor.put(i % 5, 0, i / 5, i % 3 == 1 ? changed(Blocks.LEAF_LITTER.defaultBlockState(), how) : state(name, how));
+            }
+        }
+        for (String wood : List.of("duskwood", "whitewood", "bleached")) {
+            wood(wood + "_");
+        }
+        for (String name : List.of("black_brick_wall", "pale_stone_wall", "pale_stone_brick_wall", "smooth_pale_stone_wall")) {
+            tile(name, "a post").put(0, 0, 0, state(name, ""));
+            tile(name, "a piece of wall").put(0, 0, 0, state(name, "up=true,east=low")).put(1, 0, 0, state(name, "up=false,east=low,west=low")).put(2, 0, 0, state(name, "up=true,west=low"));
+            tile(name, "two high").put(0, 0, 0, state(name, "up=true,east=tall")).put(1, 0, 0, state(name, "up=false,east=tall,west=tall")).put(2, 0, 0, state(name, "up=true,west=tall"))
+                .put(0, 1, 0, state(name, "up=true,east=low")).put(1, 1, 0, state(name, "up=false,east=low,west=low")).put(2, 1, 0, state(name, "up=true,west=low"));
         }
         tile("red_lily_pad", "plain").prop(0, -1, 0, Blocks.WATER.defaultBlockState()).put(0, 0, 0, state("red_lily_pad", ""), 0);
         tile("red_lily_pad", "with a blossom, 1 in 8").prop(0, -1, 0, Blocks.WATER.defaultBlockState()).put(0, 0, 0, state("red_lily_pad", ""), 1);
@@ -252,18 +271,24 @@ public final class BlockPictures implements FabricClientGameTest {
         Tile flow = tile("ink", "flowing").put(0, 0, 0, GROUND.defaultBlockState()).put(0, 1, 0, state("ink", "")).bigger(1.5);
         flow.wait = 25;
         tile("key_block", "empty").put(0, 0, 0, state("key_block", "lock=empty"));
-        tile("key_block", "key turned").put(0, 0, 0, state("key_block", "lock=turned"));
+        String key = "{Key:{id:\"spellbeasts:gate_key\",count:1}}";
+        tile("key_block", "key inside").with(key).put(0, 0, 0, state("key_block", "lock=empty")).bigger(1.3);
+        tile("key_block", "key turned").with(key).put(0, 0, 0, state("key_block", "lock=turned")).bigger(1.3);
+        tile("key_block", "key taken out").put(0, 0, 0, state("key_block", "lock=turned"));
         tile("key_block", "portal open").put(0, 0, 0, state("key_block", "lock=open"));
-        tile("bookwild_portal", "one").put(0, -1, 0, state("bookwild_portal", "part=0"));
-        Tile portal = tile("bookwild_portal", "with its four key blocks");
-        int[][] around = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
-        portal.put(0, -1, 0, state("bookwild_portal", "part=0"));
-        for (int[] side : around) {
-            portal.put(side[0], -1, side[1], state("key_block", "lock=open"));
-        }
-        Tile way = tile("bookwild_portal", "the large one in the colosseum");
-        for (int i = 0; i < 9; i++) {
-            way.put(i % 3, -1, i / 3, state("bookwild_portal", "part=" + (i + 1)));
+        for (boolean isOpen : new boolean[] {false, true}) {
+            Tile ring = tile("bookwild_portal", isOpen ? "open" : "the ring, with the key in one of its locks");
+            for (int i = 0; i < 25; i++) {
+                int x = i % 5 - 2, z = i / 5 - 2, far = Math.max(Math.abs(x), Math.abs(z));
+                if (far < 2 && isOpen) {
+                    ring.put(x, -1, z, state("bookwild_portal", "part=" + (x + 2 + 3 * (z + 1))));
+                } else if (far < 2) {
+                    ring.put(x, -1, z, Blocks.AIR.defaultBlockState());
+                } else if (Math.abs(x) != Math.abs(z)) {
+                    ring.put(x, -1, z, x == 0 || z == 0 ? state("key_block", "facing=" + (x == 0 ? "north" : "east") + ",lock=" + (isOpen ? "open" : z == 2 ? "turned" : "empty"))
+                        : Blocks.REDSTONE_BLOCK.defaultBlockState());
+                }
+            }
         }
         altar("without tablets", 0);
         altar("three tablets", 7);
@@ -284,6 +309,50 @@ public final class BlockPictures implements FabricClientGameTest {
             if (type.isBoss()) {
                 trophy("boss_trophy", new Trophy(type.id(), true), type, "");
             }
+        }
+    }
+
+    /** All that is made of a wood and isn't a cube, a pillar, stairs or a slab. */
+    private void wood(String wood) {
+        String fence = wood + "fence", gate = wood + "fence_gate", door = wood + "door", trapdoor = wood + "trapdoor", shelf = wood + "shelf";
+        tile(fence, "a post").put(0, 0, 0, state(fence, ""));
+        tile(fence, "a corner").put(0, 0, 0, state(fence, "east=true,south=true")).put(1, 0, 0, state(fence, "west=true")).put(0, 0, 1, state(fence, "north=true"));
+        for (String open : new String[] {"closed", "open"}) {
+            String is = ",open=" + open.equals("open");
+            tile(gate, open).put(0, 0, 0, state(gate, "facing=south" + is));
+            tile(gate, open + ", between walls").put(0, 0, 0, state(gate, "facing=south,in_wall=true" + is));
+            Tile pair = tile(door, "a pair, " + open);
+            for (int y = 0; y < 2; y++) {
+                String half = "facing=north,half=" + (y == 0 ? "lower" : "upper") + is;
+                pair.put(0, y, 0, state(door, half + ",hinge=right")).put(1, y, 0, state(door, half + ",hinge=left"));
+            }
+        }
+        tile(trapdoor, "at the bottom").put(0, 0, 0, state(trapdoor, "facing=north,half=bottom"));
+        tile(trapdoor, "at the top").put(0, 0, 0, state(trapdoor, "facing=north,half=top"));
+        tile(trapdoor, "open").put(0, 0, 0, state(trapdoor, "facing=south,open=true"));
+        for (String down : new String[] {"", "pressed"}) {
+            String is = "powered=" + !down.isEmpty();
+            tile(wood + "button", down.isEmpty() ? "on the ground" : down).put(0, 0, 0, state(wood + "button", "face=floor," + is));
+            tile(wood + "pressure_plate", down.isEmpty() ? "plain" : down).put(0, 0, 0, state(wood + "pressure_plate", is));
+        }
+        String words = "{front_text:{messages:[\"\",\"Spellbeasts\",\"\",\"\"]}}", dark = words.replace("messages", "color:\"" + (wood.startsWith("duskwood") ? "white" : "black") + "\",messages");
+        BlockState back = GROUND.defaultBlockState();
+        for (int turn = 0; turn < 4; turn++) {
+            tile(wood + "sign", turn == 0 ? "on the ground" : "turned, " + turn).with(dark).put(0, 0, 0, state(wood + "sign", "rotation=" + turn));
+            tile(wood + "hanging_sign", turn == 0 ? "on chains" : "on chains, turned, " + turn).with(dark).prop(0, 1, 0, back).put(0, 0, 0, state(wood + "hanging_sign", "rotation=" + turn));
+            tile(wood + "hanging_sign", turn == 0 ? "on one point" : "on one point, turned, " + turn).with(dark).prop(0, 1, 0, state(fence, "")).put(0, 0, 0, state(wood + "hanging_sign", "attached=true,rotation=" + turn));
+        }
+        tile(wood + "wall_sign", "on a wall").with(dark).prop(0, 0, -1, back).put(0, 0, 0, state(wood + "wall_sign", "facing=south"));
+        tile(wood + "wall_hanging_sign", "on the side of a wall").with(dark).prop(-1, 0, 0, back).put(0, 0, 0, state(wood + "wall_hanging_sign", "facing=south"));
+        String things = "{Items:[{Slot:0b,id:\"spellbeasts:rune\",count:1},{Slot:2b,id:\"spellbeasts:white_lily\",count:1}]}";
+        tile(shelf, "with two things on it").with(things).prop(0, 0, -1, back).put(0, 0, 0, state(shelf, "facing=south"));
+        tile(shelf, "powered").prop(0, 0, -1, back).put(0, 0, 0, state(shelf, "facing=south,powered=true"));
+        tile(shelf, "three powered, side by side").prop(0, 0, -1, back).prop(1, 0, -1, back).prop(2, 0, -1, back).put(0, 0, 0, state(shelf, "facing=south,powered=true,side_chain=left"))
+            .put(1, 0, 0, state(shelf, "facing=south,powered=true,side_chain=center")).put(2, 0, 0, state(shelf, "facing=south,powered=true,side_chain=right"));
+        for (String boat : new String[] {"boat", "chest_boat"}) {
+            Tile tile = tile(wood + "pressure_plate", boat.replace('_', ' ')).put(0, 0, 0, Blocks.AIR.defaultBlockState()).bigger(1.5);
+            tile.entity = "spellbeasts:" + wood + boat;
+            tile.wait = 8;
         }
     }
 
@@ -352,7 +421,10 @@ public final class BlockPictures implements FabricClientGameTest {
 
     /** A block with some of its values changed, written like in a command: {@code "axis=x,half=top"}. */
     private static BlockState state(String name, String values) {
-        BlockState state = block(name).defaultBlockState();
+        return changed(block(name).defaultBlockState(), values);
+    }
+
+    private static BlockState changed(BlockState state, String values) {
         for (String value : values.isEmpty() ? new String[0] : values.split(",")) {
             String[] parts = value.split("=");
             state = with(state, state.getBlock().getStateDefinition().getProperty(parts[0]), parts[1]);
@@ -409,6 +481,11 @@ public final class BlockPictures implements FabricClientGameTest {
     }
 
     private static boolean fits(BlockState state, JsonObject when) {
+        if (when.has("AND") || when.has("OR")) {
+            boolean all = when.has("AND");
+            var conditions = when.getAsJsonArray(all ? "AND" : "OR").asList().stream().map(JsonElement::getAsJsonObject);
+            return all ? conditions.allMatch(one -> fits(state, one)) : conditions.anyMatch(one -> fits(state, one));
+        }
         return when.entrySet().stream().allMatch(entry -> Arrays.asList(entry.getValue().getAsString().split("\\|"))
             .contains(value(state, state.getBlock().getStateDefinition().getProperty(entry.getKey()))));
     }
@@ -423,6 +500,11 @@ public final class BlockPictures implements FabricClientGameTest {
             }
         }
         return different;
+    }
+
+    /** Like the above, but what is put together from parts, like a fence, counts as its parts. */
+    private List<String> parts(BlockState state) {
+        return different(state).stream().flatMap(model -> Arrays.stream(model.split("\\+"))).filter(model -> !model.isEmpty()).toList();
     }
 
     private int looks(Block block, BlockState state) {
@@ -457,13 +539,15 @@ public final class BlockPictures implements FabricClientGameTest {
                 // Drawn by the game without a model.
                 continue;
             }
-            block.getStateDefinition().getPossibleStates().forEach(state -> different(state).forEach(model -> forgotten.add(id(block) + " " + model)));
+            block.getStateDefinition().getPossibleStates().forEach(state -> parts(state).forEach(model -> forgotten.add(id(block) + " " + model)));
         }
         for (Tile tile : tiles) {
             for (Put put : tile.puts) {
                 if (put.state.is(tile.block) && !put.state.liquid()) {
                     List<String> models = different(put.state);
-                    if (put.look >= 0 || models.size() == 1) {
+                    if (models.size() == 1) {
+                        parts(put.state).forEach(model -> forgotten.remove(id(tile.block) + " " + model));
+                    } else if (put.look >= 0) {
                         forgotten.remove(id(tile.block) + " " + models.get(Math.max(put.look, 0)));
                     }
                 }
@@ -493,6 +577,9 @@ public final class BlockPictures implements FabricClientGameTest {
                 level.sendBlockUpdated(at, entity.getBlockState(), entity.getBlockState(), 3);
             }
         });
+        if (tile.entity != null) {
+            world.getServer().runCommand("summon " + tile.entity + " " + (at.getX() + 0.5) + " " + at.getY() + " " + (at.getZ() + 0.5) + " {Rotation:[30f,0f],Tags:[\"pictured\"]}");
+        }
         if (tile.data != null) {
             world.getServer().runCommand("data merge block " + at.getX() + " " + at.getY() + " " + at.getZ() + " " + tile.data);
         }
@@ -511,6 +598,8 @@ public final class BlockPictures implements FabricClientGameTest {
         world.getConnection().waitForChunksRender(false);
         Path picture = context.takeScreenshot(TestScreenshotOptions.of("block").withSize(SIZE, SIZE));
         world.getServer().runOnServer(server -> before.forEach((pos, state) -> server.overworld().setBlock(pos, state, QUIETLY)));
+        // Also what fell out of a block that held something.
+        world.getServer().runCommand("kill @e[type=!player]");
         if (tile.wait > 20) {
             world.getServer().runCommand("fill -30 -60 -30 30 -57 30 air");
         }

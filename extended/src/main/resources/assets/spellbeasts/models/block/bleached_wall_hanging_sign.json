@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_wall_hanging_sign",
+  "textures": {
+    "all": "spellbeasts:block/bleached_hanging_sign",
+    "particle": "spellbeasts:block/stripped_bleached_log"
+  }
+}

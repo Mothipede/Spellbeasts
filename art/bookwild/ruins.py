@@ -78,6 +78,18 @@ def slab(name, of):
     write(A + f'blockstates/{name}.json', dict(variants={'type=bottom': dict(model=B + name), 'type=double': dict(model=B + of), 'type=top': dict(model=B + name + '_top')}))
     finish(name); recipe(name, of, ['###'], 6)
 
+def wall(name, of):
+    skin = dict(wall=B + of)
+    for kind, parent in (('_post', 'template_wall_post'), ('_side', 'template_wall_side'), ('_side_tall', 'template_wall_side_tall'), ('_inventory', 'wall_inventory')):
+        write(A + f'models/block/{name}{kind}.json', dict(parent='minecraft:block/' + parent, textures=skin))
+    parts = [dict(apply=dict(model=B + name + '_post'), when=dict(up='true'))]
+    for height, model in (('low', '_side'), ('tall', '_side_tall')):
+        for i, side in enumerate(('north', 'east', 'south', 'west')):
+            parts.append(dict(apply=dict(model=B + name + model, uvlock=True, **({'y': 90 * i} if i else {})), when={side: height}))
+    write(A + f'blockstates/{name}.json', dict(multipart=parts))
+    finish(name); recipe(name, of, ['###', '###'], 6)
+    write(A + f'items/{name}.json', dict(model=dict(type='minecraft:model', model=B + name + '_inventory')))
+
 def make(file, of, how):
     """A recipe, and the advancement that shows it in the recipe book as soon as a player has the material."""
     write(D + f'recipe/{file}.json', how)
@@ -114,6 +126,10 @@ slab('pale_stone_brick_slab', 'pale_stone_bricks')
 full('smooth_pale_stone', [smooth(5, PALE)])
 stairs('smooth_pale_stone_stairs', 'smooth_pale_stone')
 slab('smooth_pale_stone_slab', 'smooth_pale_stone')
+wall('black_brick_wall', 'black_bricks')
+wall('pale_stone_wall', 'pale_stone')
+wall('pale_stone_brick_wall', 'pale_stone_bricks')
+wall('smooth_pale_stone_wall', 'smooth_pale_stone')
 full('old_rune', pick(glow), (0, 90))
 full('brass', [smooth(6, BRASS)])
 recipe('black_bricks', 'pressed_paper', ['##', '##'], 4)
@@ -125,14 +141,16 @@ cut('black_bricks', 'pressed_paper', 'smooth_black_stone')
 cut('smooth_black_stone', 'pressed_paper', 'black_bricks')
 cut('black_brick_stairs', 'pressed_paper', 'black_bricks', 'smooth_black_stone')
 cut('black_brick_slab', 'pressed_paper', 'black_bricks', 'smooth_black_stone', count=2)
+cut('black_brick_wall', 'pressed_paper', 'black_bricks', 'smooth_black_stone')
 cut('pale_stone_stairs', 'pale_stone')
+cut('pale_stone_wall', 'pale_stone')
 cut('pale_stone_slab', 'pale_stone', count=2)
 recipe('pale_stone_bricks', 'pale_stone', ['##', '##'], 4)
 recipe('smooth_pale_stone', 'pale_stone_bricks', ['##', '##'], 4)
 smelt('cracked_pale_stone_bricks', 'pale_stone_bricks')
 cut('pale_stone_bricks', 'pale_stone', 'smooth_pale_stone')
 cut('smooth_pale_stone', 'pale_stone', 'pale_stone_bricks')
-for shape, count in (('stairs', 1), ('slab', 2)):
+for shape, count in (('stairs', 1), ('slab', 2), ('wall', 1)):
     cut('pale_stone_brick_' + shape, 'pale_stone', 'pale_stone_bricks', 'smooth_pale_stone', count=count)
     cut('smooth_pale_stone_' + shape, 'pale_stone', 'pale_stone_bricks', 'smooth_pale_stone', count=count)
 # Brass has no recipe: nobody knows how to make it any more, so it is only found in the observatory.
@@ -141,8 +159,10 @@ make('old_rune', 'pale_stone', dict(type='minecraft:crafting_shapeless', categor
 FULL = 'black_bricks cracked_black_bricks smooth_black_stone pale_stone old_rune brass pale_stone_bricks cracked_pale_stone_bricks smooth_pale_stone'.split()
 STAIRS = [name + '_stairs' for name in ('black_brick', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')]
 SLABS = [name + '_slab' for name in ('black_brick', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')]
-tag('block/mineable/pickaxe', *FULL, *STAIRS, *SLABS)
-tag('block/blocks_motion_no_leaves', *FULL, *STAIRS, *SLABS)
+WALLS = [name + '_wall' for name in ('black_brick', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')]
+tag('block/mineable/pickaxe', *FULL, *STAIRS, *SLABS, *WALLS)
+tag('block/blocks_motion_no_leaves', *FULL, *STAIRS, *SLABS, *WALLS)
 for kind in ('block', 'item'):
     tag(kind + '/stairs', *STAIRS)
     tag(kind + '/slabs', *SLABS)
+    tag(kind + '/walls', *WALLS)

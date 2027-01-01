@@ -56,11 +56,6 @@ for x, foot, top, lean in ((4, 31, 9, -1), (8, 31, 3, 0), (11, 31, 12, 1), (6, 3
 for x0, d in ((7, -1), (9, 1), (5, -1), (11, 1)):
     for k in range(9 + x0 % 3): p[max(0, min(15, x0 + d * (k * k // 22))), 31 - k] = GG[min(3, k // 3)]
 save(reed.crop((0, 0, 16, 16)), 'quill_reed_top'); save(reed.crop((0, 16, 16, 32)), 'quill_reed_bottom')
-R = random.Random(6); im = new(); p = im.load()
-for q in range(4):
-    for _ in range(4):
-        x, y = q % 2 * 8 + R.randint(0, 5), q // 2 * 8 + R.randint(0, 5); t = R.choice((2, 3, 3, 4)); p[x, y] = p[x + 1, y] = CRIMSON[t]; p[x + R.choice((0, 1)), y + 1] = CRIMSON[t - 1]
-save(im, 'crimson_litter')
 # Black water, warm instead of violet.
 for n in ('ink_still', 'ink_flow'):
     im = Image.open(A + f'textures/block/{n}.png').convert('RGBA'); p = im.load(); M = {'#25213A': '#1F1815', '#1B1826': '#1B1512', '#16141D': '#181210', '#121018': '#15100E'}; M = {hx(k): hx(v) for k, v in M.items()}
@@ -80,11 +75,6 @@ state('crimson_moss', **turns('crimson_moss'))
 for n in ('crimson_grass', 'crimson_fern', 'white_lily', 'golden_bell'): model(n, 'cross', cross=n); state(n, **{'': dict(model=B + n)})
 for v in ('bottom', 'top'): model('tall_golden_grass_' + v, 'cross', cross='tall_golden_grass_' + v)
 state('tall_golden_grass', **{'half=lower': dict(model=B + 'tall_golden_grass_bottom'), 'half=upper': dict(model=B + 'tall_golden_grass_top')})
-parts = []
-for s in range(1, 5): model(f'crimson_litter_{s}', f'template_leaf_litter_{s}', texture='crimson_litter')
-for f_, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-    for s in range(1, 5): parts.append(dict(apply=dict(model=B + f'crimson_litter_{s}', **({'y': y} if y else {})), when=dict(facing=f_, segment_amount=str(s))))
-wj(A + 'blockstates/crimson_litter.json', dict(multipart=parts))
 # ---------- the shape of the land ----------
 DF = G + 'density_function/bookwild/'; DN = S_ + 'bookwild/'; T = 'minecraft:'
 def op(t, l, r): return dict(type=T + t, left=l, right=r)
@@ -173,7 +163,7 @@ wj(p, d)
 def tag(path, *names):
     p = RES + 'data/minecraft/tags/block/' + path + '.json'; t = load(p); t['values'] += [S_ + n for n in names if S_ + n not in t['values']]; wj(p, t)
 tag('supports_vegetation', 'crimson_moss'); tag('blocks_motion_no_leaves', 'crimson_moss', 'black_log'); tag('logs_that_burn', 'black_log'); tag('leaves', 'crimson_leaves', 'golden_leaves')
-tag('washed_away_by_fluids', 'tall_golden_grass', 'crimson_grass', 'crimson_fern', 'white_lily', 'golden_bell', 'crimson_litter')
+tag('washed_away_by_fluids', 'tall_golden_grass', 'crimson_grass', 'crimson_fern', 'white_lily', 'golden_bell')
 # ========== richer plants ==========
 def strands(r, seed):
     """Hanging strands: thin threads with small leaves at the sides. The body tiles downwards, the tip runs out at different heights."""
@@ -302,7 +292,7 @@ wj(G + 'feature/boulder.json', dict(type=T + 'block_blob', can_place_on=dict(typ
 wj(G + 'placed_feature/boulders.json', dict(feature=S_ + 'boulder', placement=[rare(5), dict(type=T + 'in_square'), dict(type=T + 'heightmap', heightmap='WORLD_SURFACE_WG'), dict(type=T + 'biome')]))
 b = load(G + 'biome/golden_plains.json'); b['features'][4].append(S_ + 'boulders'); wj(G + 'biome/golden_plains.json', b)
 # ---------- items, drops, recipes, tags ----------
-FLAT = ['crimson_grass', 'crimson_fern', 'white_lily', 'golden_bell', 'crimson_litter', 'red_lily_pad', 'ember_bloom', 'bramble', 'poison_cap', 'crimson_sapling', 'golden_sapling']; CUBES = ['black_log', 'crimson_moss', 'crimson_leaves', 'golden_leaves']
+FLAT = ['crimson_grass', 'crimson_fern', 'white_lily', 'golden_bell', 'red_lily_pad', 'ember_bloom', 'bramble', 'poison_cap', 'crimson_sapling', 'golden_sapling']; CUBES = ['black_log', 'crimson_moss', 'crimson_leaves', 'golden_leaves']
 FLAT_AS = {**{n: n for n in FLAT}, **{n: n + '_tip' for n in HANG}, 'tall_golden_grass': 'tall_golden_grass_top', 'tall_crimson_fern': 'tall_crimson_fern_top'}
 for n, t in FLAT_AS.items(): wj(A + f'models/item/{n}.json', dict(parent='minecraft:item/generated', textures=dict(layer0=B + t))); wj(A + f'items/{n}.json', dict(model=dict(type=T + 'model', model=S_ + 'item/' + n)))
 for n in CUBES: wj(A + f'items/{n}.json', dict(model=dict(type=T + 'model', model=B + n)))
@@ -318,12 +308,10 @@ for c in ('crimson', 'golden'):
     loot(c + '_leaves', 'page_leaves', paper_sapling=c + '_sapling'); t = load(L + c + '_leaves.json'); ch = t['pools'][0]['entries'][0]['children']; ch[:] = [x for x in ch if x['name'] != 'minecraft:paper']; wj(L + c + '_leaves.json', t)
 for n in ('tall_golden_grass', 'tall_crimson_fern'):
     loot(n, 'quill_reed'); t = load(L + n + '.json'); t['pools'][0]['condition']['terms'][0] = 'minecraft:tool/can_shear'; wj(L + n + '.json', t)
-t = json.loads(open(L + 'wax_bloom.json').read().replace('wax_bloom', 'crimson_litter')); e = t['pools'][0]['entries'][0]
-e['modifiers' if False else 'functions'] = [dict(function=T + 'set_count', add=False, count=float(k), condition=dict(type=T + 'match_block', blocks=S_ + 'crimson_litter', state=dict(segment_amount=str(k)))) for k in (2, 3, 4)]; wj(L + 'crimson_litter.json', t)
 def recipe(n, give, out, count=1, cat='misc'): wj(D + f'recipe/{n}.json', dict(type=T + 'crafting_shapeless', category=cat, ingredients=[S_ + give], result=dict(id=T + out, count=count)))
 def know(item, *recipes): wj(D + f'advancement/recipes/{item}.json', json.loads(open(D + 'advancement/recipes/wax_bloom.json').read().replace(S_ + 'wax_bloom', S_ + item).replace('"' + S_ + 'red_dye_from_wax_bloom"', ', '.join('"' + S_ + r + '"' for r in recipes))))
-recipe('planks_from_black_log', 'black_log', 'dark_oak_planks', 4, 'building'); recipe('white_dye_from_white_lily', 'white_lily', 'white_dye'); recipe('yellow_dye_from_golden_bell', 'golden_bell', 'yellow_dye'); recipe('orange_dye_from_ember_bloom', 'ember_bloom', 'orange_dye')
-know('black_log', 'planks_from_black_log'); know('white_lily', 'white_dye_from_white_lily'); know('golden_bell', 'yellow_dye_from_golden_bell'); know('ember_bloom', 'orange_dye_from_ember_bloom')
+recipe('white_dye_from_white_lily', 'white_lily', 'white_dye'); recipe('yellow_dye_from_golden_bell', 'golden_bell', 'yellow_dye'); recipe('orange_dye_from_ember_bloom', 'ember_bloom', 'orange_dye')
+know('white_lily', 'white_dye_from_white_lily'); know('golden_bell', 'yellow_dye_from_golden_bell'); know('ember_bloom', 'orange_dye_from_ember_bloom')
 tag('washed_away_by_fluids', 'tall_crimson_fern', 'ember_bloom', 'bramble', 'poison_cap', 'crimson_sapling', 'golden_sapling', *HANG)
 p = RES + 'data/minecraft/tags/fluid/supports_lily_pad.json'; wj(p, dict(values=[S_ + 'ink']))
 p = RES + 'data/minecraft/tags/item/logs_that_burn.json'; t = load(p); t['values'].append(S_ + 'black_log'); wj(p, t)

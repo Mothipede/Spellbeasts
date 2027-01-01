@@ -64,6 +64,8 @@ public final class GateModule {
     public static final Block KEY_BLOCK = ModBlocks.register("key_block", KeyBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_BLACK).requiresCorrectToolForDrops().strength(10, 1200).sound(BlockSoundSets.DEEPSLATE_BRICKS)
         .lightLevel(state -> state.getValue(KeyBlock.LOCK) == KeyBlock.Lock.EMPTY ? 0 : 10));
+    public static final BlockEntityType<KeyBlockEntity> KEY_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Spellbeasts.id("key_block"),
+        new BlockEntityType<>(KeyBlockEntity::new, Set.of(KEY_BLOCK)));
     public static final Block PORTAL = ModBlocks.register("bookwild_portal", PortalBlock::new, unbreakable()
         .mapColor(MapColor.COLOR_RED).noCollision().lightLevel(state -> 14));
 
@@ -101,6 +103,7 @@ public final class GateModule {
     private static final int PULL_AGAIN = 40;
 
     public static void register() {
+        KeyBlock.register();
         Arrivals.register();
         WildBorder.register();
         ColosseumWay.register();
@@ -172,18 +175,18 @@ public final class GateModule {
 
     /** {@code /spellbeasts portal}: everything one portal takes. */
     private static int givePortal(CommandSourceStack source) throws CommandSyntaxException {
-        give(source, new ItemStack(KEY_BLOCK_ITEM, 4), new ItemStack(GATE_KEY), new ItemStack(SPLASH_DRAGON_BREATH));
+        give(source, new ItemStack(KEY_BLOCK_ITEM, 4), new ItemStack(Items.REDSTONE_BLOCK, 8), new ItemStack(GATE_KEY), new ItemStack(SPLASH_DRAGON_BREATH));
         return 1;
     }
 
-    /** {@code /spellbeasts portal open}: a finished one, three blocks ahead. */
+    /** {@code /spellbeasts portal open}: a finished one, two blocks ahead. */
     private static int openPortal(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (!GateTravel.canStandIn(player.level())) {
             source.sendFailure(Component.translatable("message.spellbeasts.portal.wrong_place"));
             return 0;
         }
-        Gate.build(player.level(), player.blockPosition().relative(player.getDirection(), 4));
+        Gate.build(player.level(), player.blockPosition().relative(player.getDirection(), 5));
         return 1;
     }
 

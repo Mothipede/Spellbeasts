@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_wall_hanging_sign",
+  "textures": {
+    "all": "spellbeasts:block/duskwood_hanging_sign",
+    "particle": "spellbeasts:block/stripped_duskwood_log"
+  }
+}

@@ -17,8 +17,7 @@
   },
   "rewards": {
     "recipes": [
-      "spellbeasts:thorny_bleached_log",
-      "spellbeasts:oak_planks_from_thorny_bleached_log"
+      "spellbeasts:thorny_bleached_log"
     ]
   }
 }

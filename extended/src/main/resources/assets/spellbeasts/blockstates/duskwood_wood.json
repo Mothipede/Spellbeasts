@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "spellbeasts:block/duskwood_wood",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_3",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_4",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "spellbeasts:block/duskwood_wood"
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_2"
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_3"
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_4"
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "spellbeasts:block/duskwood_wood",
+        "x": 90
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_2",
+        "x": 90
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_3",
+        "x": 90
+      },
+      {
+        "model": "spellbeasts:block/duskwood_wood_4",
+        "x": 90
+      }
+    ]
+  }
+}
