@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.runesilver.LastLevel;
+import dev.spellbeasts.test.DodgeReportTests;
 import dev.spellbeasts.test.FightReportTests;
 import dev.spellbeasts.test.FightReportTests.Fight;
 import dev.spellbeasts.test.FightReportTests.Style;
@@ -72,6 +73,17 @@ public final class ShapeshifterFightReportTests {
         report(helper, null);
     }
 
+    /** Which ways there are out of his own attacks: -Ptests=shapeshifter_fight_report -Pfights -Pof=founder_dodge. */
+    @GameTest(structure = GROUND, maxTicks = FightReportTests.AT_MOST, skyAccess = true)
+    public void founderDodge(GameTestHelper helper) {
+        DodgeReportTests.report(helper, "founder_dodge", () -> {
+            Founder founder = ShapeshifterModule.FOUNDER.entity().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            founder.setLands(Lands.RED_FOREST);
+            founder.enter(Shapeshifter.State.ITSELF);
+            return founder;
+        });
+    }
+
     /** @param lands of a shapeshifter, or null for The Founder */
     private static void report(GameTestHelper helper, @Nullable Lands lands) {
         String name = lands == null ? "founder" : lands.getSerializedName();
@@ -81,6 +93,12 @@ public final class ShapeshifterFightReportTests {
         }
         helper.getLevel().getServer().tickRateManager().requestGameToSprint(FightReportTests.AT_MOST);
         BlockPos.betweenClosed(0, 1, 0, FightReportTests.SIZE - 1, 3, FightReportTests.SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        // As the steps around an arena do, this keeps the shapes in.
+        BlockPos.betweenClosed(0, 4, 0, FightReportTests.SIZE - 1, 13, FightReportTests.SIZE - 1).forEach(pos -> {
+            if (pos.getX() % (FightReportTests.SIZE - 1) == 0 || pos.getZ() % (FightReportTests.SIZE - 1) == 0) {
+                helper.setBlock(pos, Blocks.BARRIER);
+            }
+        });
         List<WholeFight> fights = new ArrayList<>(FightReportTests.styles().stream().map(style -> new WholeFight(helper, lands, name, style)).toList());
         List<WholeFight> over = new ArrayList<>();
         boolean[] hasBegun = {false};
@@ -120,7 +138,7 @@ public final class ShapeshifterFightReportTests {
         /** Ticks. A shape that lasts longer than this is written down. */
         private static final int STUCK_AFTER = 4000;
         /** From the middle to where the ground ends, in blocks. */
-        private static final double EDGE = 21;
+        private static final double EDGE = 20.5;
 
         private final @Nullable Lands lands;
         private final String name;
