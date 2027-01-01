@@ -11,7 +11,7 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
 4. **A ruin.** `/spellbeasts rune_wilds ruin`. There are four kinds, each with a dungeon below. Its chests hold runesilver upgrades, which turn diamond gear into runesilver.
 5. **A shapeshifter.** `/spellbeasts rune_wilds arena` (or `arena_in_lakes_or_spires`, or `cave_arena`), then walk to the middle, in survival. Beat a shape, and hit the shapeshifter while it kneels. It leaves a piece for the altar. `/spellbeasts shapeshifter red_forest` brings a chosen one, also `golden_plains`, `black_lakes`, `caves`, `white_grove` or `black_spires`.
-6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you to the foot of the nearest temple. Climb the stair and use each piece on the altar. With the last one the tablets come together, and a few seconds later you are in the colosseum. The tablets are used up once you beat The Founder. Until then a touch on the altar brings you back to him.
+6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you to the foot of the nearest temple. Climb the stair and use each piece on the altar. With the last one the tablets come together, and a few seconds later you are in the colosseum. The tablets are used up once you beat The Founder. Until then a touch on the altar brings you back to it.
 7. **The Founder.** You are in the colosseum now. Walk through the gate and over the inner ring. `/spellbeasts colosseum` takes you straight there, and to fight again, leave and come back.
 8. **Max potential.** Wear runesilver when you win. Everything with a rune gets three levels, and runesilver goes two past the normal maximum. Hold H over an item to see what its enchantments do. `/spellbeasts last_level` gives the same without the fight.
 9. **Home.** Drop into the hole in the middle of the arena, then `/spellbeasts rune_wilds`. Stuck in the colosseum? `/spellbeasts way_back`.
@@ -41,10 +41,10 @@ Tell Claude what to change.
 - Every arena has the shapeshifter of the place it stands in, so you need one in each of the six places.
 
 **The Founder and the colosseum**
-- His name, his black and gold clothes, and four attacks of his own.
-- He hits 2.3 times as hard as a wild beast.
+- Its name, its look (a floating body of night sky in white plates, with the six tablets behind it), its aura, and four attacks of its own.
+- It hits 2.3 times as hard as a wild beast.
 - It is always sunset. Nobody can build or break anything there outside creative.
-- Each island stands for one part of the world, and it falls apart as he loses that shape. `/spellbeasts colosseum explosion tnt` switches to a more ordinary explosion, and `explosion own` back.
+- Each island stands for one part of the world, and it falls apart as it loses that shape. `/spellbeasts colosseum explosion tnt` switches to a more ordinary explosion, and `explosion own` back.
 - If you die there, your things wait at the entrance.
 
 ## Not checked yet

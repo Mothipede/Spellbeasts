@@ -50,6 +50,9 @@ public class Shapeshifter extends SpellBoss {
     private static final int PARTS = 5;
     private static final int DAZED_FOR = 100;
 
+    /** Its runes rise round each of its shapes as well, so wide. */
+    private static final float SHAPE_AURA = 2.2F;
+
     private static final double WAKES_WITHIN = 20;
     /** Whoever still stands on the steps above the arena only looks. */
     private static final double SAME_FLOOR = 2.5;
@@ -154,6 +157,16 @@ public class Shapeshifter extends SpellBoss {
 
     protected boolean isRareShape(int number) {
         return number >= RARE_FROM;
+    }
+
+    @Override
+    public float auraWidth() {
+        return isInvisible() ? SHAPE_AURA : getBbWidth();
+    }
+
+    @Override
+    public int auraFlecks() {
+        return 16;
     }
 
     protected double wakesWithin() {

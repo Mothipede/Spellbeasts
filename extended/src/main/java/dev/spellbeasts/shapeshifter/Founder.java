@@ -19,27 +19,27 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The boss of the bosses, in the middle of the colosseum. He turns into the six spell bosses, one after another in the order of
- * {@link Lands}, and each time the island of those lands is tied to the health of the shape. After the last one he fights as
- * himself.
+ * The boss of the bosses, in the middle of the colosseum: the first of the shapeshifters, and no archivist. It turns into the
+ * six spell bosses, one after another in the order of {@link Lands}, and each time the island of those lands is tied to the health
+ * of the shape. After the last one it fights as itself.
  *
- * <p>His own attacks: cuts that fly out like a fan, a sweep of his chain, stones that fall where his enemy goes, and waves of the
- * floor. Whoever keeps away finds him right in front of them.
+ * <p>Its own attacks: cuts that fly out like a fan, a sweep of its tail, stones that fall where its enemy goes, and waves of the
+ * floor. Whoever keeps away finds it right in front of them.
  */
 public final class Founder extends Shapeshifter {
-    // The times belong to the movements of the Keymaster, whose shape he has.
+    // The times belong to the movements in art/models/extended/founder.model.
     static final Attack CUTS = new Attack("cuts", 16, 2, 16, 18, 14);
     static final Attack SWEEP = new Attack("sweep", 20, 14, 18, 7, 16);
     static final Attack RAIN = new Attack("rain", 50, 20, 0, 24, 14);
     static final Attack SLAM = new Attack("slam", 30, 14, 16, 16, 16);
 
     // How hard the fight is: 5 on the ladder of docs/FIGHTS.md for somebody in the best gear, and far too much in diamond.
-    /** The health of the spell bosses he turns into, compared with wild ones. */
+    /** The health of the spell bosses it turns into, compared with wild ones. */
     private static final float SHAPE_HEALTH = 0.9F;
-    /** How hard everything hits, his own attacks too. */
+    /** How hard everything hits, its own attacks too. */
     private static final float DAMAGE = 2.3F;
 
-    /** How far from the middle of the arena he and his shapes may go, in blocks. */
+    /** How far from the middle of the arena it and its shapes may go, in blocks. */
     static final int STAYS_WITHIN = 36;
     private static final int CUT_FLIES = 14;
     private static final int STONE_EVERY = 8;
@@ -55,7 +55,7 @@ public final class Founder extends Shapeshifter {
         super(type, level);
     }
 
-    // His shapes
+    // Its shapes
 
     @Override
     protected List<BeastType<?>> chooseShapes() {
@@ -75,6 +75,17 @@ public final class Founder extends Shapeshifter {
     @Override
     protected boolean isRareShape(int number) {
         return false;
+    }
+
+    /** The spell bosses that it turns into have auras of their own. */
+    @Override
+    public float auraWidth() {
+        return isInvisible() ? 0 : 1.6F * getBbWidth();
+    }
+
+    @Override
+    public int auraFlecks() {
+        return 32;
     }
 
     @Override
@@ -99,7 +110,7 @@ public final class Founder extends Shapeshifter {
         return false;
     }
 
-    /** In the fight his lands are those of his shape, which gives him their colour. While he waits, those of the first one. */
+    /** In the fight its lands are those of its shape, which gives it their colour. While it waits, those of the first one. */
     @Override
     protected void lookAround(ServerLevel level) {
         setLands(Lands.values()[0]);
@@ -122,7 +133,7 @@ public final class Founder extends Shapeshifter {
             setLands(island());
             change(level);
         } else {
-            // As himself, in the middle, and for everyone to see.
+            // As itself, in the middle, and for everyone to see.
             enter(State.ITSELF);
             setTarget(level.getNearestPlayer(this, fightsWithin()));
             Burst.show(this, position(), 5);
@@ -142,7 +153,7 @@ public final class Founder extends Shapeshifter {
         FounderFight.won(level);
     }
 
-    // Himself
+    // Itself
 
     @Override
     protected float damageOf(Attack attack) {
@@ -168,7 +179,7 @@ public final class Founder extends Shapeshifter {
         return isWeak() ? 8 : 18;
     }
 
-    /** Gone, and there again five blocks in front of his enemy. */
+    /** Gone, and there again five blocks in front of its enemy. */
     private void stepTo(LivingEntity target) {
         steppedAt = tickCount;
         Vec3 from = position();

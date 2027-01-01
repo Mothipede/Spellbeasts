@@ -67,33 +67,33 @@ part whole 0 0 0
         part shard_1 0 33 6 0 0 0
           box arc_1 -5.5 32.5 -4 11 1 1 grow=-0.1
           part shard_1_turn 0 33 -10
-            box shard_1 -2.5 32.5 -14 5 1 8
-            box shard_tip_1 -1.5 32.5 -16 3 1 2
+            box shard_1 -3.5 32.5 -15 7 1 9
+            box shard_tip_1 -2.5 32.5 -17 5 1 2
         part shard_2 0 33 6 0 60 0
           box arc_2 -5.5 32.5 -4 11 1 1 grow=-0.02 like=arc_1
           part shard_2_turn 0 33 -10
-            box shard_2 -2.5 32.5 -14 5 1 8
-            box shard_tip_2 -1.5 32.5 -16 3 1 2 like=shard_tip_1
+            box shard_2 -3.5 32.5 -15 7 1 9
+            box shard_tip_2 -2.5 32.5 -17 5 1 2 like=shard_tip_1
         part shard_3 0 33 6 0 120 0
           box arc_3 -5.5 32.5 -4 11 1 1 grow=-0.1 like=arc_1
           part shard_3_turn 0 33 -10
-            box shard_3 -2.5 32.5 -14 5 1 8
-            box shard_tip_3 -1.5 32.5 -16 3 1 2 like=shard_tip_1
+            box shard_3 -3.5 32.5 -15 7 1 9
+            box shard_tip_3 -2.5 32.5 -17 5 1 2 like=shard_tip_1
         part shard_4 0 33 6 0 180 0
           box arc_4 -5.5 32.5 -4 11 1 1 grow=-0.02 like=arc_1
           part shard_4_turn 0 33 -10
-            box shard_4 -2.5 32.5 -14 5 1 8
-            box shard_tip_4 -1.5 32.5 -16 3 1 2 like=shard_tip_1
+            box shard_4 -3.5 32.5 -15 7 1 9
+            box shard_tip_4 -2.5 32.5 -17 5 1 2 like=shard_tip_1
         part shard_5 0 33 6 0 240 0
           box arc_5 -5.5 32.5 -4 11 1 1 grow=-0.1 like=arc_1
           part shard_5_turn 0 33 -10
-            box shard_5 -2.5 32.5 -14 5 1 8
-            box shard_tip_5 -1.5 32.5 -16 3 1 2 like=shard_tip_1
+            box shard_5 -3.5 32.5 -15 7 1 9
+            box shard_tip_5 -2.5 32.5 -17 5 1 2 like=shard_tip_1
         part shard_6 0 33 6 0 300 0
           box arc_6 -5.5 32.5 -4 11 1 1 grow=-0.02 like=arc_1
           part shard_6_turn 0 33 -10
-            box shard_6 -2.5 32.5 -14 5 1 8
-            box shard_tip_6 -1.5 32.5 -16 3 1 2 like=shard_tip_1
+            box shard_6 -3.5 32.5 -15 7 1 9
+            box shard_tip_6 -2.5 32.5 -17 5 1 2 like=shard_tip_1
 
 # It hangs in the air, and its tail never lies still.
 anim idle 80 loop
@@ -133,10 +133,11 @@ anim wait 120 loop
   whole wave pos 0,0.5,0 bias=0,-1,0
   torso wave rot 1.5,0,0 bias=8,0,0
   head wave rot 2,0,0 bias=20,0,0 phase=0.15
-  arm_l wave rot 2,0,0 bias=-34,36,0
-  arm_r same arm_l
-  fore_l rot 0:-84,0,26
-  fore_r rot 0:-78,0,-26
+  arm_l wave rot 2,0,0 bias=-26,62,-4
+  arm_r wave rot 2,0,0 bias=-14,-62,4
+  fore_l rot 0:-82,0,0
+  fore_r rot 0:-86,0,0
+  claws_l,claws_r rot 0:-24,0,0
   tail_1 rot 0:-6,0,0
   tail_2 rot 0:4,0,22
   tail_3 wave rot 0,0,3 bias=6,0,44

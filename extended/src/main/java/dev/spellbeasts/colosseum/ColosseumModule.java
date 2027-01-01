@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Where the boss of the bosses is fought: a half-broken colosseum on a floating rock under a black sky full of stars.
  *
- * <p>For whoever builds the fight: he sits at {@link #MIDDLE}, a player arrives at {@link #ENTRANCE} and looks north, and he
+ * <p>For whoever builds the fight: it sits at {@link #MIDDLE}, a player arrives at {@link #ENTRANCE} and looks north, and it
  * wakes when somebody comes closer to the middle than {@link #WAKING_DISTANCE}, which is the dark ring in the floor.
  */
 public final class ColosseumModule {

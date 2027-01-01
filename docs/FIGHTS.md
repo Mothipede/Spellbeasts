@@ -757,15 +757,18 @@ One waits in the middle of every open arena of the Rune Wilds. The groups of lan
 
 ### The Founder (`founder`)
 
-The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around him).
+The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around it). It is the first of the
+shapeshifters and no archivist: a tall floating body of night sky under white plates, with a horned mask, a long tail, and the six tablets
+of the altar in a golden ring behind it. Its aura has runes in the colours of all six lands. The shapeshifters have one of red runes, which
+stays round their shapes too.
 
 * Wakes when a player steps over the inner ring. Everything hits 2.3 times as hard as a wild one, because it is made for the best gear there is.
 * Turns into the six spell bosses in the order of `Lands`: 90% of their health. The island of the shape follows its
   health, so it breaks open in the last tenth and blows up at the end.
-* Then he fights as himself: a fan of cuts, a sweep with a wave behind it, falling stones, and a slam with two rings of waves.
-  Whoever keeps more than ten blocks away finds him right in front of them.
+* Then it fights as itself: a fan of cuts, a sweep of its tail with a wave behind it, falling stones, and a slam with two rings of waves.
+  Whoever keeps more than ten blocks away finds it right in front of them.
 * Everybody in the colosseum gets the last level and runesilver's max potential the first time. The way back opens.
-* To fight him again, go out and come in once more. He sits there again, the islands are back, and there is no second reward.
+* To fight it again, go out and come in once more. It sits there again, the islands are back, and there is no second reward.
 
 ## 6. Game tests
 

@@ -67,6 +67,15 @@ public abstract class SpellBoss extends BeastEntity {
         return fighter instanceof SpellBoss boss && boss.isRare();
     }
 
+    /** How wide the flecks are spread that rise round it, in blocks, and 0 while there are none. */
+    public float auraWidth() {
+        return isInvisible() ? 0 : getBbWidth();
+    }
+
+    public int auraFlecks() {
+        return 12;
+    }
+
     /** Works on the client, for its halo. */
     public final float turned(float partialTicks) {
         return Mth.lerp(partialTicks, turnedBefore, turned);

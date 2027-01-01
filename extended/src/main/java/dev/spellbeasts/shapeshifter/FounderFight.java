@@ -15,11 +15,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.entity.EntityTypeTest;
 
 /**
- * What the colosseum does around the fight of the {@link Founder}: he sits there again whenever somebody comes in who is alone
- * there, the islands are back then, and the way out is shut until he is beaten. So to fight him again, one goes in once more.
+ * What the colosseum does around the fight of the {@link Founder}: it sits there again whenever somebody comes in who is alone
+ * there, the islands are back then, and the way out is shut until it is beaten. So to fight it again, one goes in once more.
  */
 final class FounderFight {
-    /** Whether somebody has just come in, and he may have to come too. */
+    /** Whether somebody has just come in, and it may have to come too. */
     private static boolean isExpected;
 
     static void register() {
@@ -50,7 +50,7 @@ final class FounderFight {
     private static void sitDown(ServerLevel level) {
         List<? extends Founder> there = level.getEntities(EntityTypeTest.forClass(Founder.class), Founder::isAlive);
         if (!there.isEmpty()) {
-            // The last fight may have ended without him, for example with the server.
+            // The last fight may have ended without it, for example with the server.
             if (there.stream().allMatch(Founder::isWaiting)) {
                 prepare(level);
             }
@@ -62,7 +62,7 @@ final class FounderFight {
         founder.snapTo(ColosseumModule.MIDDLE, 0, 0);
         founder.setYBodyRot(0);
         founder.setYHeadRot(0);
-        // The way back is in the middle too, so it has to be shut before he sits there.
+        // The way back is in the middle too, so it has to be shut before it sits there.
         prepare(level);
         level.addFreshEntity(founder);
     }
