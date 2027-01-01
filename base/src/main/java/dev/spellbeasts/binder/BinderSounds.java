@@ -25,9 +25,8 @@ public final class BinderSounds {
     /** The Catcher whirls his chain, a few times before each throw. */
     static final SoundEvent WHIRL = ModSounds.register("binder.whirl");
     static final SoundEvent THROW = ModSounds.register("binder.throw");
-    /** A chain closes round a player, or comes off. */
-    static final SoundEvent CHAIN_ON = ModSounds.register("binder.chain_on");
-    static final SoundEvent CHAIN_OFF = ModSounds.register("binder.chain_off");
+    /** The Catcher's chain closes round what a player holds. */
+    static final SoundEvent SNATCH = ModSounds.register("binder.snatch");
     /** The Scribe flicks his quill. */
     static final SoundEvent INK_SHOT = ModSounds.register("binder.ink_shot");
     static final SoundEvent INK_SPLASH = ModSounds.register("binder.ink_splash");

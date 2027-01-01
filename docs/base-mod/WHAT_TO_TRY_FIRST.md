@@ -33,7 +33,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 
 ## Also worth finding
 - **Rune stone:** craft one from three polished blackstone bricks, three slabs of them and a redstone dust (bricks, redstone, bricks in the top row, one brick below the redstone, the slabs at the bottom), and hold right click on it with four fragments.
-- **Archivists:** walk into a camp. They leave you alone and their barrel is locked, until you hit one. Let a Catcher put three chains on you with a sword in your hand. Half of the camps have a lore page in the barrel, which goes into your bestiary by itself, and some barrels a map to the Keymaster.
+- **Archivists:** walk into a camp. They leave you alone and their barrel is locked, until you hit one. Let a Catcher hit you with his chain while you hold a sword, and go and get it back. Half of the camps have a lore page in the barrel, which goes into your bestiary by itself, and some barrels a map to the Keymaster.
 - **The Keymaster** in his hold: `/locate structure spellbeasts:keymaster_hold`. Camps: `/locate structure spellbeasts:binder_camp`.
 - **Dying to a beast** curses you: you are slower, have two hearts fewer or get hungry twice as fast. Beating one of its kind lifts it.
 - **Dying to an Archivist or the Keymaster** curses something you wear or have in your hotbar: Binding on armor, Vanishing on anything else. Beating any Archivist lifts it.
