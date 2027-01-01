@@ -68,19 +68,19 @@ final class MothShow {
         quads.add(new Quad(middle.add(0, 0.25, 0), new Vec3(0, show.wide() * 0.75, 0), way.scale(show.wide() * 0.5), left, 112, 48, 16));
     }
 
-    /** From the eye to the ground, in pieces of one block. It gets thinner until it is gone. */
+    /** From the eye to the ground, in pieces of one block. It stays thick for its first half, and then gets thinner until it is gone. */
     private static void beam(Show show, float age, int skin, List<Quad> quads) {
         Vec3 from = new Vec3(show.from());
         Vec3 way = from.normalize();
-        double thick = show.wide() / 2 * Math.clamp((show.life() - age) / show.life(), 0, 1) * (1 + 0.15 * Mth.sin(age * 5));
+        double thick = show.wide() / 2 * Math.clamp(2 * (show.life() - age) / show.life(), 0, 1) * (1 + 0.15 * Mth.sin(age * 5));
         Vec3 right = way.cross(new Vec3(0, 1, 0)).normalize().scale(thick);
         Vec3 up = right.cross(way);
         int pieces = Mth.ceil(from.length() / 2);
         Vec3 half = from.scale(0.5 / pieces);
         for (int i = 0; i < pieces; i++) {
             Vec3 at = half.scale(2 * i + 1);
-            quads.add(new Quad(at, right, half, 176 + skin * 8, 96, 8, 16));
-            quads.add(new Quad(at, up, half, 176 + skin * 8, 96, 8, 16));
+            quads.add(new Quad(at, right, half, 176 + skin * 16, 96, 16, 16));
+            quads.add(new Quad(at, up, half, 176 + skin * 16, 96, 16, 16));
         }
     }
 

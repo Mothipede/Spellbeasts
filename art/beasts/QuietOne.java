@@ -9,7 +9,7 @@ import kit.Tex;
 
 /**
  * The first Hushmoth. Its wings carry a face with open eyes. The second skin has the brown and the
- * yellow of a death's-head moth. A super rare one is white, with black bones, and its eyes are golden.
+ * yellow of a death's-head moth, and purple eyes instead of red ones. A super rare one is white, with black bones, and its eyes are golden.
  */
 public final class QuietOne implements Creature {
     /** The colours of one skin: its hair, its bones, its borders and holes, and its eyes. */
@@ -18,7 +18,7 @@ public final class QuietOne implements Creature {
     private static final Colours GREY = new Colours(Ramp.of("#15121F", "#211C30", "#302943", "#423958", "#574C70", "#75688E", "#A294B8"),
         Ramp.of("#4B4438", "#80745F", "#B5A78D", "#DBCFB6", "#F6EEDC"), Ramp.of("#07060B", "#0E0B16", "#171225", "#231B36", "#33284A"), Ramp.of("#5A1030", "#B01F48", "#F0486A", "#FF9A9C", "#FFF0E2"));
     private static final Colours BROWN = new Colours(Ramp.of("#1A100A", "#2C1B10", "#43291A", "#5E3C24", "#7E5430", "#A47642", "#D3AC66"),
-        Ramp.of("#4A4030", "#7E7052", "#B4A47C", "#DCCFA6", "#F8F0D2"), Ramp.of("#080504", "#100A07", "#1C120C", "#2B1C12", "#3D2A1B"), Ramp.of("#1B4A3A", "#2F9A72", "#5FE0A6", "#B4FFD6", "#F2FFF6"));
+        Ramp.of("#4A4030", "#7E7052", "#B4A47C", "#DCCFA6", "#F8F0D2"), Ramp.of("#080504", "#100A07", "#1C120C", "#2B1C12", "#3D2A1B"), Ramp.of("#35145C", "#7430C4", "#AC66F2", "#DDBCFF", "#FAF3FF"));
     private static final Colours WHITE = new Colours(Ramp.of("#97918F", "#B4AEAB", "#CCC7C3", "#DFDBD7", "#ECE9E5", "#F6F4F1", "#FFFFFF"),
         Ramp.of("#0C0B10", "#1E1B23", "#322E39", "#4A4553", "#6E6878"), Ramp.of("#0C0A10", "#17141C", "#25212C", "#8A5208", "#C27A08"), Ramp.of("#7A4300", "#C27A08", "#FFC02E", "#FFE48A", "#FFFDF0"));
 

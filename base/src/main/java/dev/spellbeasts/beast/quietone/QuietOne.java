@@ -33,7 +33,7 @@ public final class QuietOne extends SpellBoss {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 11, 10);
     static final Attack BEAT = new Attack("beat", 18, 8, 18, 6.5F, 9);
     static final Attack GALE = new Attack("gale", 24, 6, 18, 8, 4);
-    static final Attack STARE = new Attack("stare", 32, 64, 16, 0, 4);
+    static final Attack STARE = new Attack("stare", 32, 68, 16, 0, 6);
     static final Attack KISS = new Attack("kiss", 24, 3, 20, 2.5F, 12);
     /** Falls apart into dust and small moths, and is somewhere else. */
     static final Attack SCATTER = new Attack("scatter", 20, 0, 16, 0, 0);
@@ -63,15 +63,15 @@ public final class QuietOne extends SpellBoss {
     private static final double GREAT_EYE = 7;
     private static final double STARE_REACH = 18;
     /** So many shots in all. One eye after another shoots, again and again, and the great one comes last. */
-    private static final int SHOTS = 20;
-    private static final int SHOOTS_EVERY = 3;
+    private static final int SHOTS = 13;
+    private static final int SHOOTS_EVERY = 5;
     /** Each shot goes to where its target stood so long before. Whoever keeps moving is no longer there. */
     private static final int AIMS_FOR = 10;
-    private static final int BEAM_FOR = 4;
+    private static final int BEAM_FOR = 8;
     private static final float BEAM_RADIUS = 1;
     private static final float GREAT_BEAM_RADIUS = 1.8F;
-    /** How thick a beam is, as a part of what it hits. */
-    private static final double BEAM_WIDTH = 0.5;
+    /** How thick a beam is, for each block of its radius. */
+    private static final double BEAM_WIDTH = 1.5;
     private static final float BEAM_BURNS = 2.5F;
     private static final int DAZED = 60;
 
