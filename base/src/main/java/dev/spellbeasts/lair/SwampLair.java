@@ -151,6 +151,15 @@ final class SwampLair extends LairDesign {
             }
         }
 
+        /** Mushrooms stand out more than grass does: half as many, and no clumps of them. */
+        private boolean isLoneMushroom(int x, int z) {
+            return hasMushroom(x, z) && !hasMushroom(x - 1, z) && !hasMushroom(x - 1, z - 1) && !hasMushroom(x, z - 1) && !hasMushroom(x + 1, z - 1);
+        }
+
+        private boolean hasMushroom(int x, int z) {
+            return chance(x, 22, z, 2) == 0 && chance(x, 21, z, 3 * look.plants.size()) < look.plants.size();
+        }
+
         // Above
 
         /** A pond, one block deep, with a bank of moss, which lies on the roof of the cave, and an old tree with its roots in it. */
@@ -176,9 +185,11 @@ final class SwampLair extends LairDesign {
                         if (out < 9.5 || noise(x, z, 4, 78) > 0.55) {
                             put(level, chunk, look.moss, x, y - 1, z);
                         }
-                        // Mushrooms stand out more than grass does, so half as many are enough.
-                        if (look.leaves != null || chance(x, 22, z, 2) == 0) {
+                        if (look.leaves != null || isLoneMushroom(x, z)) {
                             plant(level, chunk, x, y, z);
+                        } else {
+                            // Not seen or felt by anybody, but the patches of mushrooms that the world grows afterwards need air.
+                            put(level, chunk, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 0), x, y, z);
                         }
                     }
                 }
