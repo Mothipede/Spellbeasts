@@ -40,13 +40,39 @@ def beam(rnd, weight, tear, ring, notes, rings_for, deep=(190, 48), seconds=.75,
     s = np.tanh(drive * (weight * one(blast) + tear * one(torn))) + ring * one(rings)
     return finish(hall(one(s), rnd, .5, .22, .002), loudness)
 
+def god_beam(rnd, holds, notes=(2350, 3730, 5290, 6870), loudness=-9):
+    """
+    A pillar of sunlight that burns: it hits with the blast of a heavy beam, roars and crackles for as long as it holds, and snaps off.
+
+    :param holds: for how long, in seconds
+    """
+    n, m = int((holds + .25) * RATE), int(holds * RATE); t = np.arange(n) / RATE
+    # It is fully there at once, sinks a little, and then it is cut off.
+    shape = np.interp(t, (0, .004, .08, holds - .012, holds + .012, holds + .1, n / RATE), (0, 1, .8, .9, .12, .02, 0))
+    # Electricity: torn air and a deep growl, both chopped 58 times a second, never evenly.
+    beat = (np.cumsum(58 * (1 + .07 * one(band(rnd.normal(0, 1, n), 1, 25)))) / RATE) % 1
+    chop = .3 + .7 * np.exp(-5 * beat)
+    deep = sum(1 - 2 * ((f * t + rnd.random()) % 1) for f in (43.5, 58, 58.7, 87.4))
+    growl = one(band(deep, 30, 420))
+    roar = one(band(rnd.normal(0, 1, n), 130, 1500)) * 1.3
+    sizzle = one(band(rnd.normal(0, 1, n), 1800, 7500)) * chop ** 1.5
+    sparks = one(band((rnd.random(n) < 90 / RATE) * rnd.normal(0, 1, n), 1200, 9000))
+    held = np.tanh(2.2 * shape * (growl * (.7 + .3 * chop) + roar * chop + .95 * sizzle + .8 * sparks))
+    # The blow with which it lands.
+    fall = 40 + 130 * np.exp(-t / .05)
+    blast = np.tanh(3 * (np.sin(2 * np.pi * np.cumsum(fall) / RATE) * fades(n, .16) + .7 * one(band(rnd.normal(0, 1, n), 80, 2500) * fades(n, .04, .0008))))
+    off = rnd.uniform(.985, 1.015)
+    rings = sum(a * np.sin(2 * np.pi * f * off * t + 2.5 * one(band(rnd.normal(0, 1, n), 20, 90))) for f, a in zip(notes, (1, .6, .4, .25))) * shape
+    return finish(hall(one(band(held, 40, 9000) + .35 * band(held, 700, 9000) * 2 + .85 * blast + .2 * one(rings)), rnd, .9, .2, .002), loudness)
+
 KINDS = {
+    "god": dict(holds=.33),
     "a_heavy": dict(weight=1, tear=.5, ring=.35, notes=(2350, 3730, 5290, 6870), rings_for=.16),
     "b_searing": dict(weight=.55, tear=1, ring=.5, notes=(3140, 4630, 6410, 7900), rings_for=.12, deep=(260, 70)),
     "c_ringing": dict(weight=.95, tear=.45, ring=1, notes=(1870, 3010, 4390, 6130), rings_for=.28, drive=2),
 }
 
-CHOSEN = "c_ringing"
+CHOSEN = "god"
 
 if __name__ == "__main__":
     folder = sys.argv[1] if len(sys.argv) > 1 else None
@@ -54,4 +80,4 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     for k, (name, how) in enumerate(KINDS.items()):
         for i in range(1, 5):
-            if folder or name == CHOSEN: write(f"{out}/{name}_{i}.wav" if folder else f"{out}/beam_{i}.ogg", beam(np.random.default_rng(10 * k + i), **how))
+            if folder or name == CHOSEN: write(f"{out}/{name}_{i}.wav" if folder else f"{out}/beam_{i}.ogg", (god_beam if "holds" in how else beam)(np.random.default_rng(10 * k + i), **how))
