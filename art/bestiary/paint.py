@@ -65,7 +65,8 @@ def beast(name, seed, to=None):
 def lore():
     scenes.old_door(f'{POSES}/old_door')
     pages = {1: [('scribe', 128, 146, 0, 2)], 2: [('catcher', 62, 76, 2, 0), ('guard', 70, 92, 58, 30), ('scribe', 58, 72, 4, 78)],
-             3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)]}
+             3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)],
+             5: [('shapeshifter', 90, 138, 2, 2), ('scribe', 46, 66, 80, 82)]}
     for page, people in pages.items():
         sheet = Image.new('RGBA', (2 * PERSON[0], PERSON[1]))
         for name, width, height, x, y in people:
@@ -74,7 +75,11 @@ def lore():
             heard = Pose(f'{POSES}/{name}_heard') if name == 'old_door' else pose
             place(sheet, rough(heard, size, page + 3), x, y, (width, height))
             place(sheet, inked(pose, size, page + 3, step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
-        save(sheet, f'gui/bestiary/lore/{page}.png')
+        # The fifth lies in the ruins of Extended.
+        if page == 5:
+            save_extended(sheet, f'lore/{page}')
+        else:
+            save(sheet, f'gui/bestiary/lore/{page}.png')
         yield sheet
 
 

@@ -27,6 +27,13 @@
         {"type": "minecraft:item", "name": "spellbeasts:runesilver_upgrade"},
         {"type": "minecraft:empty"}
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "spellbeasts:ruin_lore_page"},
+        {"type": "minecraft:empty", "weight": 2}
+      ]
     }
   ]
 }

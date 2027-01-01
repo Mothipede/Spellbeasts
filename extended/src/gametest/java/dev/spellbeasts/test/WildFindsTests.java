@@ -8,7 +8,9 @@ import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
 import dev.spellbeasts.bestiary.Bestiary;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
+import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.shapeshifter.Lands;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /** What the bestiary learns about the Rune Wilds and the curses, and that all its pages about them are written. */
 public final class WildFindsTests {
@@ -83,6 +86,34 @@ public final class WildFindsTests {
         }
         needed.removeIf(key -> Language.getInstance().has("spellbeasts.bestiary." + key));
         helper.assertTrue(needed.isEmpty(), "No text for " + needed);
+        helper.succeed();
+    }
+
+    /** The page from the ruins comes out of its own item first, and only out of that one. */
+    @GameTest
+    public void theRuinsHaveALorePageOfTheirOwn(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        String own = Bestiary.lorePage(LorePageItem.all());
+        ItemStack usual = new ItemStack(LorePageItem.ITEM, LorePageItem.PAGES + 1);
+        for (int i = 0; i <= LorePageItem.PAGES; i++) {
+            usual.inventoryTick(helper.getLevel(), player, null);
+        }
+        helper.assertTrue(usual.getCount() == 1 && !Bestiary.of(player).knows(own), "The usual ones don't bring it");
+        ItemStack found = new ItemStack(ExtendedItems.RUIN_LORE_PAGE);
+        found.inventoryTick(helper.getLevel(), player, null);
+        helper.assertTrue(found.isEmpty() && Bestiary.of(player).knows(own), "It goes into the book");
+        Fixtures.leave(player);
+
+        ServerPlayer other = Fixtures.player(helper, MIDDLE);
+        ItemStack two = new ItemStack(ExtendedItems.RUIN_LORE_PAGE, 2);
+        two.inventoryTick(helper.getLevel(), other, null);
+        helper.assertValueEqual(Bestiary.of(other).finds(), Set.of(own), "the first one from a ruin");
+        two.inventoryTick(helper.getLevel(), other, null);
+        helper.assertTrue(two.isEmpty() && Bestiary.of(other).finds().size() == 2, "The second one is one of the others");
+        Fixtures.leave(other);
+        for (String key : List.of("", ".title")) {
+            helper.assertTrue(Language.getInstance().has("spellbeasts.lore." + LorePageItem.all() + key), "No text for the page");
+        }
         helper.succeed();
     }
 }

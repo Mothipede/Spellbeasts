@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.bestiary.BestiaryItem;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.shapeshifter.Lands;
 import java.util.HashSet;
@@ -53,6 +54,7 @@ public final class WildPagePictures implements FabricClientGameTest {
                 context.clickScreenButton(TEXT + "back");
                 shoot(context, heard);
             }
+            leaf(context, heard, "lore", 5);
             heard.save();
 
             world.getServer().runOnServer(server -> Bestiary.note(server.getPlayerList().getPlayers().getFirst(), everything()));
@@ -67,6 +69,9 @@ public final class WildPagePictures implements FabricClientGameTest {
             Sheet curses = new Sheet(context, "bestiary_curses", 1280, 960);
             leaf(context, curses, "curses", 11);
             curses.save();
+            Sheet lore = new Sheet(context, "bestiary_ruin_lore_page", 1280, 960);
+            leaf(context, lore, "lore", 1);
+            lore.save();
             context.setScreen(() -> null);
             context.getInput().resizeWindow(854, 480);
         }
@@ -93,7 +98,7 @@ public final class WildPagePictures implements FabricClientGameTest {
     }
 
     private static Set<String> everything() {
-        Set<String> all = new HashSet<>(Set.of(WildFinds.RUIN, WildFinds.ARENA, WildFinds.TEMPLE, WildFinds.SHAPESHIFTER));
+        Set<String> all = new HashSet<>(Set.of(WildFinds.RUIN, WildFinds.ARENA, WildFinds.TEMPLE, WildFinds.SHAPESHIFTER, Bestiary.lorePage(LorePageItem.all())));
         List<BeastType<?>> cursing = BeastTypes.all().stream().<BeastType<?>>map(type -> type).filter(WildFinds::isCurseBeast).toList();
         for (Lands lands : Lands.values()) {
             all.add(WildFinds.been(lands));
