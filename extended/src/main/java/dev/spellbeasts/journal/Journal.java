@@ -6,59 +6,41 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
-import dev.spellbeasts.util.ModSounds;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 /**
- * What a player knows about the creatures of this mod. It belongs to the player and not to the item, so losing the book
- * costs nothing. The server writes it, and only the player's own client gets a copy. {@link JournalKeeper} decides what is
- * written.
+ * What a player has done with the creatures of this mod, which the advancements and the hints ask for. Nobody sees it: what there is
+ * to read is in the {@link dev.spellbeasts.bestiary.Bestiary}. {@link JournalKeeper} decides what is written.
  *
  * @param pages  by the id of the creature. One that isn't installed any more keeps its page
  * @param pairs  the tooltip lines of the pairs the player has had in an item, by their text key
- * @param latest the page written last, where the book opens
  */
-public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs, Optional<Identifier> latest) {
-    public static final Journal EMPTY = new Journal(Map.of(), Map.of(), Optional.empty());
+public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs) {
+    public static final Journal EMPTY = new Journal(Map.of(), Map.of());
 
     private static final Codec<Journal> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.unboundedMap(Identifier.CODEC, Page.CODEC).optionalFieldOf("pages", Map.of()).forGetter(Journal::pages),
             Codec.unboundedMap(Codec.STRING, ComponentSerialization.CODEC).optionalFieldOf("pairs", Map.of())
-                    .forGetter(Journal::pairs),
-            Identifier.CODEC.optionalFieldOf("latest").forGetter(Journal::latest)
+                    .forGetter(Journal::pairs)
     ).apply(instance, Journal::new));
 
     private static final AttachmentType<Journal> TYPE = AttachmentRegistry.create(Spellbeasts.id("journal"), builder -> builder
-            .persistent(CODEC).copyOnDeath()
-            .syncWith(ByteBufCodecs.fromCodecWithRegistries(CODEC), AttachmentSyncPredicate.targetOnly()));
+            .persistent(CODEC).copyOnDeath());
 
-    /** Something new is in the journal. Only the player hears it. */
-    private static final SoundEvent WRITE_SOUND = ModSounds.register("journal.write");
-
-    /** Loads this class, which registers the attachment and the sound. */
+    /** Loads this class, which registers the attachment. */
     static void register() {
     }
 
-    /** On the client, only the journal of the player who sits there is known. */
     public static Journal of(Player player) {
         return player.getAttachedOrElse(TYPE, EMPTY);
     }
@@ -77,14 +59,8 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
         return (int) counted().stream().filter(type -> page(type.id()).has(note)).count();
     }
 
-    /** Whether every beast there is has been taken, and beaten without a scratch. */
-    public boolean isComplete() {
-        int beasts = counted().size();
-        return count(Page.Note.TAKEN) == beasts && count(Page.Note.CLEAN) == beasts;
-    }
-
     /**
-     * Changes one page. The first thing ever written brings the book itself.
+     * Changes one page.
      *
      * @return whether that was news
      */
@@ -96,15 +72,15 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
         }
         Map<Identifier, Page> pages = new LinkedHashMap<>(old.pages);
         pages.put(creature, page);
-        save(player, new Journal(pages, old.pairs, Optional.of(creature)));
+        player.setAttached(TYPE, new Journal(pages, old.pairs));
         if (old.pages.isEmpty()) {
-            give(player);
+            Deed.JOURNAL_BEGUN.done(player);
         }
         return true;
     }
 
     /**
-     * Notes a pair that this player has in an item now. One that is there already only gets its new numbers, without a sound.
+     * Notes a pair that this player has in an item now. One that is there already only gets its new numbers.
      *
      * @return whether the player has it for the first time
      */
@@ -116,43 +92,7 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
         }
         Map<String, Component> pairs = new LinkedHashMap<>(old.pairs);
         pairs.put(key, line);
-        Journal now = new Journal(old.pages, pairs, old.latest);
-        if (before == null) {
-            save(player, now);
-        } else {
-            player.setAttached(TYPE, now);
-        }
+        player.setAttached(TYPE, new Journal(old.pages, pairs));
         return before == null;
-    }
-
-    private static void save(ServerPlayer player, Journal journal) {
-        player.setAttached(TYPE, journal);
-        player.connection.send(new ClientboundSoundEntityPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(WRITE_SOUND),
-                SoundSource.PLAYERS, player, 1, 1, player.getRandom().nextLong()));
-    }
-
-    /**
-     * Never the slot in use, because this happens in the middle of a fight. -1 if there is none, also for a dead player: the
-     * first thing in the journal may be what killed them, and then it lies with the rest of what they carried.
-     */
-    private static int freeSlot(ServerPlayer player) {
-        Inventory inventory = player.getInventory();
-        for (int slot = 0; player.isAlive() && slot < Inventory.INVENTORY_SIZE; slot++) {
-            if (slot != inventory.getSelectedSlot() && inventory.getItem(slot).isEmpty()) {
-                return slot;
-            }
-        }
-        return -1;
-    }
-
-    private static void give(ServerPlayer player) {
-        ItemStack book = new ItemStack(JournalItem.JOURNAL);
-        int slot = freeSlot(player);
-        if (slot >= 0) {
-            player.getInventory().setItem(slot, book);
-        } else {
-            player.spawnAtLocation(player.level(), book);
-        }
-        Deed.JOURNAL_BEGUN.done(player);
     }
 }

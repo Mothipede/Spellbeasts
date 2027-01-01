@@ -1,6 +1,6 @@
 {
   "display": {
-    "icon": {"id": "spellbeasts:journal"},
+    "icon": {"id": "minecraft:book", "components": {"minecraft:item_model": "spellbeasts:bestiary"}},
     "title": {"translate": "advancements.spellbeasts.something_out_there.title"},
     "description": {"translate": "advancements.spellbeasts.something_out_there.description"},
     "background": "minecraft:block/dark_oak_planks",

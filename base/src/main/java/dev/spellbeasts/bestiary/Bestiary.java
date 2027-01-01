@@ -25,7 +25,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.jspecify.annotations.Nullable;
 
@@ -43,7 +42,6 @@ public record Bestiary(Set<String> finds) {
             .syncWith(ByteBufCodecs.fromCodecWithRegistries(CODEC), AttachmentSyncPredicate.targetOnly()));
 
     public static void register() {
-        BestiaryItem.register();
         LorePageItem.register();
         ReadPages.register();
         // A blow that kills is not among the first ones. A win is noted with its reward.
@@ -128,10 +126,7 @@ public record Bestiary(Set<String> finds) {
             }
         }
         if (old.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("spellbeasts.bestiary.begun"));
-            if (!player.getInventory().contains(stack -> stack.is(BestiaryItem.ITEM))) {
-                player.handleExtraItemsCreatedOnUse(new ItemStack(BestiaryItem.ITEM));
-            }
+            player.sendSystemMessage(Component.translatable("spellbeasts.bestiary.begun", Component.keybind("key.spellbeasts.bestiary")));
         }
         return all.size() - old.size();
     }

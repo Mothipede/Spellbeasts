@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.bestiary.Bestiary;
-import dev.spellbeasts.bestiary.BestiaryItem;
 import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.shapeshifter.Lands;
@@ -14,8 +13,6 @@ import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
 
 /** What only Extended adds to the bestiary: the old portal, the key fragments, the Rune Wilds and the curses. Written to {@code build/pictures/bestiary_portal.png} and {@code bestiary_wilds*.png}. */
 public final class WildPagePictures implements FabricClientGameTest {
@@ -29,10 +26,8 @@ public final class WildPagePictures implements FabricClientGameTest {
         }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
-            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BestiaryItem.ITEM)));
-            context.waitTicks(10);
             context.getInput().resizeWindow(1280, 960);
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.getInput().pressKey(InputConstants.KEY_B);
             context.waitTicks(5);
             context.clickScreenButton("spellbeasts.bestiary.chapter.portal");
             Sheet sheet = new Sheet(context, "bestiary_portal", 1280, 960);

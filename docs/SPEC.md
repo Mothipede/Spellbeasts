@@ -77,7 +77,7 @@ Curses and the enchantments that a higher level would do nothing for stay at the
 **Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull the strongest beast out of the item in your hand; kill him to get it back in a book), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
 
 ## Code contracts
-Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. The powers, the journal, heat and all that is caught are Extended.
+Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. The powers, heat and all that is caught are Extended.
 
 - **Feature modules.** Each feature registers itself through one class with `public static void register()` (`beast/emberwolf/EmberwolfModule`, and `client/beast/emberwolf/EmberwolfClientModule`). `Modules.java` and `ClientModules.java` hold the only shared lists, and only the lead edits them.
 - **Beasts.** `beast/BeastEntity` (extends `Monster`) holds level, the place it appeared, its helper timer (when called from a book) and how it is caught. What it shares with Binders and bosses is in its parent `beast/Fighter`: attacks, the open state (`isOpen()`) and synced animation. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.

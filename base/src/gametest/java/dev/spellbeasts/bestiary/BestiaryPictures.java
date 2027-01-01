@@ -20,8 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The bestiary with nothing found, with a few finds and with everything, opened with the real button. Written to {@code build/pictures/bestiary*.png}. */
@@ -37,11 +36,27 @@ public final class BestiaryPictures implements FabricClientGameTest {
         }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
-            world.getServer().runOnServer(server -> player(server.getPlayerList().getPlayers()).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BestiaryItem.ITEM)));
-            context.waitTicks(10);
+            Sheet where = new Sheet(context, "bestiary_button", 1280, 960);
+            context.getInput().resizeWindow(1280, 960);
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitTicks(3);
+            where.shoot("the book in the inventory");
+            context.clickScreenButton("spellbeasts.bestiary");
+            context.waitTicks(60);
+            where.shoot("after a click");
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            context.waitTicks(3);
+            where.shoot("after Escape");
+            context.runOnClient(client -> {
+                if (!(client.gui.screen() instanceof AbstractContainerScreen<?>)) {
+                    throw new AssertionError("Escape leads to " + client.gui.screen() + " and not back to the inventory");
+                }
+            });
+            context.setScreen(() -> null);
+            where.save();
             // A screen has no less room than this, whatever the size of the window.
             context.getInput().resizeWindow(1280, 960);
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.getInput().pressKey(InputConstants.KEY_B);
             context.waitTicks(3);
 
             Sheet first = new Sheet(context, "bestiary_first_look", 1280, 960);

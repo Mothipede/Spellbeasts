@@ -33,7 +33,6 @@ Heat your sword at a campfire, track a burning wolf through the night, and land 
 - **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal
 - **Shapeshifters** in the arenas there, and The Founder, the boss of the bosses, in its colosseum
 - **Bait**, and beasts that remember whom they have beaten
-- **A journal** that writes itself as you learn
 
 ### Your first hunt
 

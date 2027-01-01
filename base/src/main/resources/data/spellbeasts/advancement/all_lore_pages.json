@@ -36,7 +36,10 @@
       "translate": "advancements.spellbeasts.all_lore_pages.description"
     },
     "icon": {
-      "id": "spellbeasts:bestiary"
+      "components": {
+        "minecraft:item_model": "spellbeasts:bestiary"
+      },
+      "id": "minecraft:book"
     },
     "frame": "goal"
   }

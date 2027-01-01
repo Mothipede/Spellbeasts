@@ -38,7 +38,7 @@ public final class BestiaryTests {
     private static final String SMITE = Bestiary.gives(GravemareModule.TYPE, Enchantments.SMITE);
 
     @GameTest
-    public void aBlowIsAMeetingAndBringsTheBookOnce(GameTestHelper helper) {
+    public void aBlowIsAMeeting(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ServerPlayer watcher = Fixtures.player(helper, MIDDLE.add(2, 0, 0));
         BeastEntity mare = Fixtures.beast(helper, GravemareModule.TYPE, 3, MIDDLE.add(1, 0, 0));
@@ -49,7 +49,6 @@ public final class BestiaryTests {
         helper.assertTrue(Bestiary.of(watcher).finds().isEmpty(), "Each player has their own");
         player.hurtServer(helper.getLevel(), mare.damageSources().mobAttack(mare), 1);
         Bestiary.note(player, Set.of(Bestiary.livesIn(GravemareModule.TYPE, BeastGroup.SWAMP)));
-        helper.assertValueEqual(player.getInventory().countItem(BestiaryItem.ITEM), 1, "books");
         mare.discard();
         Fixtures.leave(player);
         Fixtures.leave(watcher);

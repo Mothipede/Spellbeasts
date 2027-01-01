@@ -1,6 +1,7 @@
 {
-  "item.spellbeasts.bestiary": "Bestiary",
-  "spellbeasts.bestiary.begun": "You start a bestiary. It fills in as you find beasts",
+  "key.spellbeasts.bestiary": "Open Bestiary",
+  "spellbeasts.bestiary": "Bestiary",
+  "spellbeasts.bestiary.begun": "You start a bestiary. Open it with the red book in your inventory, or press %s",
   "spellbeasts.bestiary.chapter.beasts": "Beasts",
   "spellbeasts.bestiary.chapter.legends": "Legends",
   "spellbeasts.bestiary.chapter.enchantments": "Enchantments",

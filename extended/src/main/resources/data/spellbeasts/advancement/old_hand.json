@@ -1,7 +1,7 @@
 {
   "parent": "spellbeasts:so_thats_how",
   "display": {
-    "icon": {"id": "spellbeasts:journal", "components": {"minecraft:item_model": "spellbeasts:journal_gold"}},
+    "icon": {"id": "minecraft:book", "components": {"minecraft:item_model": "spellbeasts:bestiary"}},
     "title": {"translate": "advancements.spellbeasts.old_hand.title"},
     "description": {"translate": "advancements.spellbeasts.old_hand.description"},
     "frame": "goal"

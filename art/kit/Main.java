@@ -75,8 +75,6 @@ public final class Main {
     }
 
     private static void items() throws IOException {
-        save(Journal.book(false), Mods.asset(Journal.FOLDER + "book.png"));
-        save(Journal.book(true), Mods.asset(Journal.FOLDER + "book_gold.png"));
         for (String file : new String[] {"items", "mod", "curse"}) save(Icons.make(Path.of("art/" + file + ".icons")), PREVIEW.resolve(file + ".png"));
     }
 
@@ -101,8 +99,6 @@ public final class Main {
             save(frames.getFirst().image(frames.getFirst().base), Mods.asset(folder + look.base() + ".png"));
             looks.put(look, frames);
         }
-        BufferedImage head = Journal.head(c, looks.get(c.looks().getFirst()).getFirst());
-        if (head != null) save(head, Mods.asset(Journal.FOLDER + c.folder() + ".png"));
         return new Ready(c, m, looks);
     }
 

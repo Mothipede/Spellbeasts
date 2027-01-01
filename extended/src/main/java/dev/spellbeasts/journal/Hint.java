@@ -16,8 +16,6 @@ import net.minecraft.util.StringRepresentable;
  * the config can turn them all off. The names are saved with the player; the texts are {@code spellbeasts.hint.<name>}.
  */
 public enum Hint implements StringRepresentable {
-    /** What the journal is, at the first quiet moment after the player got it. */
-    JOURNAL("journal", 1),
     /** At a blow with a cold weapon: it won't catch the beast. */
     COLD("cold", 1),
     /** At the sight of a fire, with a weapon in hand: how to heat it. Three times, because it is easily missed. */

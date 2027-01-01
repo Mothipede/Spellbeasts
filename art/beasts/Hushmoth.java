@@ -44,11 +44,6 @@ public final class Hushmoth implements Creature {
 
     @Override public String id() { return "hushmoth"; }
 
-    /** In the journal it lies spread out like a pinned moth, because the face people remember is the one on its wings. */
-    @Override public String head() { return "body"; }
-
-    @Override public double[] headTurn() { return new double[] {180, 90}; }
-
     /**
      * The false moths are told by their shut eye spots, which don't glow. Each "flare" is what lies over a skin while it strikes;
      * its base is the same picture once more.
