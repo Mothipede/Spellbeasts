@@ -1,9 +1,9 @@
-"""Paints the blocks, items and armor of runesilver from runesilver.txt.   python3 art/runesilver/paint.py   (needs Pillow)"""
+"""Paints the blocks, items and armor of runesilver from runesilver.txt, and the netherite upgrade to match.   python3 art/runesilver/paint.py   (needs Pillow)"""
 from pathlib import Path
 from PIL import Image
 
 here = Path(__file__).resolve().parent
-textures = here.parents[1] / 'extended/src/main/resources/assets/spellbeasts/textures'
+assets = here.parents[1] / 'extended/src/main/resources/assets'
 pens = {}
 after_picture = True
 lines = iter((here / 'runesilver.txt').read_text().splitlines())
@@ -22,6 +22,8 @@ for line in lines:
             for x, letter in enumerate(next(lines)):
                 if letter != '.':
                     picture.putpixel((x, y), tuple(bytes.fromhex(pens[letter][1:])) + (255,))
-        file = textures / f'{rest[0]}.png'
+        # 'minecraft:' in front of a name replaces a picture of the game itself.
+        namespace, _, name = rest[0].rpartition(':')
+        file = assets / (namespace or 'spellbeasts') / f'textures/{name}.png'
         file.parent.mkdir(parents=True, exist_ok=True)
         picture.save(file)

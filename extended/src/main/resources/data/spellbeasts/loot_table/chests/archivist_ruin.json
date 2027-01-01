@@ -15,7 +15,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spellbeasts:runic_upgrade"
+          "name": "spellbeasts:runesilver_upgrade"
         },
         {
           "type": "minecraft:empty"
