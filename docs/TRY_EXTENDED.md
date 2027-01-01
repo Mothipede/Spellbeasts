@@ -6,7 +6,7 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 
 ## Steps
 
-1. **The portal.** `/spellbeasts portal` gives you all you need. Build a ring around a hole of three by three blocks, like the one of the End portal: a block of redstone in each corner, and on each side a keystone between two polished blackstone bricks. Click a keystone with the key to put it in, click again to turn it, and once more to take it out. Do that with all four, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
+1. **The portal.** `/spellbeasts portal` gives you all you need. Build a ring around a hole of three by three blocks, like the one of the End portal: a block of redstone in each corner, and on each side a keystone between two polished blackstone bricks. Click a keystone with the key to put it in, click again to turn it, and once more to take it out. Do that with all four, so that their strips point at the hole, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
 2. **The Rune Wilds.** `/spellbeasts rune_wilds red_forest` takes you there. The other places are `white_grove`, `black_spires`, `black_lakes`, `golden_plains` and `caves`.
 3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
 4. **A ruin.** `/spellbeasts rune_wilds ruin`. There are four kinds, each with a dungeon below. Its chests hold runesilver upgrades, which turn diamond gear into runesilver.
@@ -44,7 +44,7 @@ Tell Claude what to change.
 **The Founder and the colosseum**
 - Its name, its look (a white and gold robe with an empty hood and the six tablets in a ring), its aura, and four attacks of its own, each with a part of a boss.
 - Before each boss the ring turns to its rune, and something of that boss grows out of it.
-- It hits 2.3 times as hard as a wild beast.
+- It hits 2.6 times as hard as a wild beast.
 - It is always sunset. Nobody can build or break anything there outside creative.
 - Each island stands for one part of the world, and it falls apart as it loses that shape. `/spellbeasts colosseum explosion tnt` switches to a more ordinary explosion, and `explosion own` back.
 - If you die there, your things wait at the entrance.
