@@ -6,7 +6,7 @@ shapeshifters. All of it is calculated here. None of it is taken from the game o
     python3 art/sounds/voices.py folder     writes them as .wav into a folder, to try something out
 
 A voice is a buzz (the vocal cords) and a hiss (the breath), shaped by a mouth that moves from one vowel to the next. What makes it
-sound like something in a mask: the pitch stands still or steps instead of gliding, and a metal tube behind the mouth rings along.
+sound like something in a mask: a metal tube behind the mouth rings along.
 """
 import os, subprocess, sys
 import numpy as np
@@ -56,45 +56,40 @@ def tube(s, millis, back):
         out[i:i + d] += back * part[:len(out[i:i + d])]
     return out
 
-def finish(s, loud):
-    """Takes out the rumble, brings it to this loudness (of its loudest fifth of a second) and softens the edges."""
+def finish(s, loud, low=55):
+    """Takes out the rumble below this many Hz, brings it to this loudness (of its loudest fifth of a second) and softens the edges."""
     spectrum, hertz = np.fft.rfft(s), np.fft.rfftfreq(len(s), 1 / RATE)
-    s = np.fft.irfft(spectrum * (hertz ** 4 / (hertz ** 4 + 55 ** 4)), len(s))
+    s = np.fft.irfft(spectrum * (hertz ** 4 / (hertz ** 4 + low ** 4)), len(s))
     power = np.convolve(s * s, np.ones(4800) / 4800, "same").max()
     s = np.tanh(s * 10 ** (loud / 20) / np.sqrt(power))
     edge = int(.006 * RATE)
     s[:edge] *= np.linspace(0, 1, edge); s[-edge:] *= np.linspace(1, 0, edge)
     return s * .95
 
-def voice(seconds, pitch, loud, shapes, rnd, size=1.0, rasp=.0, breath=.1, ring=4.3, back=.45, tuned=(1,), bright=.7, loudness=-13):
+def voice(seconds, pitch, loud, shapes, rnd, size=1.0, rasp=.0, breath=.1, ring=4.3, back=.45, tuned=(1,), bright=.7, loudness=-13, shaky=.0, drive=2.2, low=55):
     """
     :param pitch: (seconds, Hz) points
     :param loud: (seconds, 0 to 1) points
+    :param shaky: how unsteady the pitch is, as in every living throat
     :param tuned: the same voice at these multiples of the pitch at once, like a choir in one helmet
     """
     n = int(seconds * RATE)
     hertz = curve(pitch, n)
+    if shaky:
+        every = np.arange(0, seconds + .05, .03)
+        hertz *= 1 + shaky * np.interp(np.arange(n) / RATE, every, rnd.normal(0, 1, len(every)))
     cords = sum(buzz(hertz * t, rasp, rnd) for t in tuned) / len(tuned) ** .5
     air = rnd.normal(0, .5, n)
     # The breath comes in beats with the voice.
     s = (cords * (1 - breath) + air * breath * (.6 + .4 * np.sin(2 * np.pi * np.cumsum(hertz) / RATE))) * curve(loud, n) ** 1.5
     s = mouth(s, shapes, size, bright=bright)
-    return finish(np.tanh(2.2 * tube(s, ring, back) / np.abs(s).max()), loudness)
-
-def steps(pitches, each):
-    """A pitch that jumps and then stands still."""
-    return [p for i, hertz in enumerate(pitches) for p in ((i * each, hertz), ((i + 1) * each - .004, hertz))]
+    return finish(np.tanh(drive * tube(s, ring, back) / np.abs(s).max()), loudness, low)
 
 def breath(seconds, loud, colour, rnd, back):
     """Air through a mask: two resonances, a tube and a little flutter of its valve."""
     n = int(seconds * RATE)
     flutter = 1 + .18 * np.sin(2 * np.pi * np.cumsum(np.linspace(27, 21, n)) / RATE)
     return tube(mouth(rnd.normal(0, 1, n) * curve(loud, n) * flutter, colour, 1.0, sharp=.7), 3.1, back)
-
-def valve(rnd):
-    """The click with which the mask shuts."""
-    n = int(.03 * RATE)
-    return tube(rnd.normal(0, 1, n) * np.exp(-np.arange(n) / 130), 1.3, .6)
 
 def joined(parts, seconds):
     out = np.zeros(int(seconds * RATE))
@@ -170,51 +165,69 @@ def whispers():
     for i, said in enumerate([["ha", "sa", "a", "u", "fu", "-"], ["he", "se", "a", "o", "su", "-"]], 1):
         yield f"death_{i}", many(said, .3, 175, r, 4, .4, .75, -14, .06)
 
+def mutter(syllables, each, hertz, rnd, falls=.84, **how):
+    """
+    Talks to himself behind a mask, half swallowed: the mouth hardly opens, and the voice sinks towards the end.
+
+    :param syllables: shapes of the mouth, "-" is a pause
+    """
+    loud, shapes, pitch, at, seconds = [(0, 0)], [], [], 0, sum(rnd.uniform(.8, 1.25) for _ in syllables) * each
+    long = np.array([rnd.uniform(.7, 1.3) for _ in syllables]); long *= seconds / long.sum()
+    for k, (mouthful, each) in enumerate(zip(syllables, long)):
+        sinks = 1 - (1 - falls) * at / seconds
+        if mouthful == "-":
+            loud += [(at + .02, .02), (at + each - .02, .02)]
+        else:
+            stress = rnd.choice([.6, .8, 1])
+            loud += [(at + each * .3, stress), (at + each * .7, stress * .8), (at + each * .97, .3)]
+            shapes += [(at, "m"), (at + each * .45, mouthful)]
+            pitch += [(at, hertz * sinks * .97), (at + each * .35, hertz * sinks * (1 + .13 * stress * rnd.uniform(.4, 1)))]
+        at += each
+    return voice(seconds + .12, pitch + [(seconds + .12, hertz * falls * .9)], loud + [(seconds + .12, 0)], shapes + [(seconds + .12, "m")], rnd, shaky=.025, **how)
+
 def archivists():
+    # All of them have the Guard's throat, in other sizes: breath and gravel, and never a clean note.
+    catcher = dict(size=1.16, rasp=.7, breath=.36, ring=5.1, back=.45, bright=.4)
+    guard = dict(size=1.3, rasp=.85, breath=.34, ring=6.1, back=.5)
+    scribe = dict(size=1.06, rasp=.42, breath=.5, ring=4.2, back=.35, bright=.1, drive=1.5)
+    keymaster = dict(size=1.2, rasp=.6, breath=.42, ring=7.3, back=.6, bright=.5, drive=1.5, low=95)
     for i in range(1, 4):
         r = lambda salt: np.random.default_rng(100 * salt + i)
         up = [1, 1.07, .94][i - 1]
-        # The Catcher is the plain one.
-        yield f"catcher_hurt_{i}", voice(.34, [(0, 128 * up), (.08, 118 * up), (.34, 84 * up)], [(0, 0), (.02, 1), (.13, .8), (.34, 0)],
-            [(0, "h"), (.07, "ao"[i % 2]), (.34, "u")], r(1), 1.05, .3, .2)
-        # The Guard is the biggest, and his throat is full of gravel.
+        yield f"catcher_hurt_{i}", voice(.4, [(0, 112 * up), (.09, 104 * up), (.4, 74 * up)], [(0, 0), (.025, 1), (.17, .85), (.4, 0)],
+            [(0, "u"), (.09, "oao"[i - 1]), (.4, "u")], r(1), shaky=.02, **catcher)
         yield f"guard_hurt_{i}", voice(.46, [(0, 88 * up), (.1, 80 * up), (.46, 56 * up)], [(0, 0), (.03, 1), (.2, .85), (.46, 0)],
-            [(0, "u"), (.1, "oao"[i - 1]), (.46, "u")], r(2), 1.3, .85, .34, ring=6.1, back=.5)
-        # The Scribe is offended: short, through the nose, and up at the end.
-        yield f"scribe_hurt_{i}", voice(.25, [(0, 205 * up), (.1, 198 * up), (.25, 262 * up)], [(0, 0), (.012, 1), (.12, .75), (.25, 0)],
-            [(0, "h"), (.05, "eie"[i - 1]), (.25, "m")], r(3), .86, .08, .16, ring=2.7, back=.4, bright=1.3, loudness=-15)
-        # The gravel under the Guard's mutter.
-        yield f"guard_rasp_{i}", voice(1.3, [(0, 62 * up), (.35, 70 * up), (.8, 58 * up), (1.3, 50 * up)], [(0, 0), (.08, .9), (.4, .5), (.55, 1), (.95, .55), (1.3, 0)],
-            [(0, "m"), (.25, "o"), (.5, "u"), (.75, "a"), (1.3, "m")], r(8), 1.35, 1, .5, ring=6.1, back=.5, loudness=-20)
-        # The Keymaster hardly shows it. Two voices a fifth apart.
-        yield f"keymaster_hurt_{i}", voice(.5, steps([98 * up, 87 * up, 73 * up], .17), [(0, 0), (.02, 1), (.28, .8), (.5, 0)],
-            [(0, "o"), (.15, "a"), (.5, "u")], r(4), 1.2, .25, .2, ring=5.2, back=.62, tuned=(1, 1.5, .5), loudness=-12)
+            [(0, "u"), (.1, "oao"[i - 1]), (.46, "u")], r(2), **guard)
+        # The Scribe keeps his mouth almost shut: a short, offended breath with a little voice in it.
+        yield f"scribe_hurt_{i}", voice(.33, [(0, 150 * up), (.07, 146 * up), (.33, 112 * up)], [(0, 0), (.03, 1), (.12, .7), (.33, 0)],
+            [(0, "m"), (.08, "uou"[i - 1]), (.33, "m")], r(3), shaky=.02, loudness=-17, **scribe)
+        yield f"keymaster_hurt_{i}", voice(.52, [(0, 98 * up), (.12, 92 * up), (.52, 70 * up)], [(0, 0), (.03, 1), (.22, .8), (.52, 0)],
+            [(0, "o"), (.12, "aoa"[i - 1]), (.52, "u")], r(4), shaky=.02, loudness=-14, **keymaster)
+        yield f"catcher_mutter_{i}", mutter(["uo-au", "ou-o", "aou-uo"][i - 1], .2, 98 * up, r(9), loudness=-20, **catcher)
+        yield f"guard_mutter_{i}", mutter(["ou-o", "uo", "ao-u"][i - 1], .27, 72 * up, r(10), loudness=-19, **guard)
+        # Quick, light and through his nose.
+        yield f"scribe_mutter_{i}", mutter(["eue-oe", "uoe-ue", "oeu-e"][i - 1], .15, 138 * up, r(11), falls=.9, loudness=-22, **scribe)
+        # Slow. He takes his time, because nobody interrupts him.
+        yield f"keymaster_speaks_{i}", mutter(["ao-uo", "oau-o", "uo-a"][i - 1], .34, 88 * up, r(12), falls=.8, loudness=-16, **keymaster)
+        # One long, heavy breath out through iron, with the throat in it.
+        seconds = [1.5, 1.3, 1.7][i - 1]
+        air = breath(seconds, [(0, 0), (.25, .9), (.5, 1), (seconds, 0)], [(0, "o"), (.5, "a"), (seconds, "u")], r(13), .4)
+        throat = voice(seconds, [(0, 62), (.4, 70), (seconds, 52)], [(0, 0), (.3, .8), (.6, 1), (seconds, 0)], [(0, "u"), (.5, "o"), (seconds, "u")], r(14), shaky=.04,
+            **{**keymaster, "rasp": 1, "breath": .6})
+        yield f"keymaster_breath_{i}", finish(joined([(0, air, 1), (0, throat, .45)], seconds), -20, 95)
     for i in range(1, 3):
         r = lambda salt: np.random.default_rng(100 * salt + i)
         up = [1, .93][i - 1]
-        yield f"catcher_death_{i}", voice(.95, [(0, 140 * up), (.2, 122 * up), (.95, 58 * up)], [(0, 0), (.03, 1), (.4, .7), (.95, 0)],
-            [(0, "a"), (.3, "o"), (.95, "u")], r(5), 1.05, .45, .25)
+        yield f"catcher_death_{i}", voice(1.05, [(0, 118 * up), (.25, 102 * up), (1.05, 50 * up)], [(0, 0), (.035, 1), (.5, .75), (1.05, 0)],
+            [(0, "o"), (.3, "a"), (1.05, "u")], r(5), shaky=.02, **{**catcher, "rasp": .85})
         yield f"guard_death_{i}", voice(1.25, [(0, 92 * up), (.3, 78 * up), (1.25, 40)], [(0, 0), (.04, 1), (.6, .75), (1.25, 0)],
-            [(0, "o"), (.35, "a"), (1.25, "u")], r(6), 1.3, .95, .4, ring=6.1, back=.5)
-        yield f"scribe_death_{i}", voice(.85, [(0, 250 * up), (.15, 285 * up), (.85, 120 * up)], [(0, 0), (.02, 1), (.35, .7), (.85, 0)],
-            [(0, "h"), (.1, "e"), (.45, "a"), (.85, "m")], r(7), .86, .2, .25, ring=2.7, back=.4, bright=1, loudness=-14)
+            [(0, "o"), (.35, "a"), (1.25, "u")], r(6), **{**guard, "rasp": .95, "breath": .4})
+        yield f"scribe_death_{i}", voice(.95, [(0, 158 * up), (.2, 140 * up), (.95, 78 * up)], [(0, 0), (.04, 1), (.4, .7), (.95, 0)],
+            [(0, "u"), (.25, "o"), (.95, "m")], r(7), shaky=.03, loudness=-16, **{**scribe, "rasp": .6})
     r = np.random.default_rng(900)
-    out = lambda rnd: breath(1.35, [(0, 0), (.08, 1), (.5, .8), (1.35, 0)], [(0, "a"), (1.35, "u")], rnd, .6)
-    into = lambda rnd: breath(1.05, [(0, 0), (.25, .55), (.85, 1), (1.05, 0)], [(0, "u"), (1.05, "e")], rnd, .68)
-    for i in range(1, 4):
-        # In, the valve, out.
-        yield f"keymaster_breath_{i}", finish(joined([(0, into(r), .7), (1.06, valve(r), .3), (1.16, out(r), 1)], 2.55), -19)
-    for i, (notes, shapes) in enumerate([((87, 87, 78, 73), "oumao"), ((73, 82, 82, 65, 65), "uomaou"), ((92, 78, 78, 69), "aumou")], 1):
-        # In, the valve, and then he speaks: notes that stand still, one for each sound of his mouth.
-        each = .19
-        said = len(notes) * each + .15
-        loud = [(0, 0)] + [p for k in range(len(notes)) for p in ((k * each + .03, 1), ((k + 1) * each - .035, .75), ((k + 1) * each, .22))] + [(said, 0)]
-        words = voice(said, steps(notes, each) + [(said, notes[-1] * .94)], loud, [(k * each, v) for k, v in enumerate(shapes)], r, 1.22, .22, .18,
-            ring=5.2, back=.62, tuned=(1, 1.5, .5))
-        yield f"keymaster_speaks_{i}", finish(joined([(0, into(r), .28), (1.06, valve(r), .15), (1.14, words, 1)], 1.2 + said), -15)
-    fall = voice(1.5, steps([110, 98, 87, 73, 61, 49], .2) + [(1.5, 36)], [(0, 0), (.03, 1), (.9, .8), (1.5, 0)], [(0, "a"), (.5, "o"), (1.5, "u")], r, 1.25, .5, .3,
-        ring=5.2, back=.66, tuned=(1, 1.5, .5))
-    yield "keymaster_death_1", finish(joined([(0, fall, 1), (1.3, out(r), .45)], 2.7), -12)
+    fall = voice(1.6, [(0, 108), (.35, 92), (1.6, 46)], [(0, 0), (.04, 1), (.9, .75), (1.6, 0)], [(0, "a"), (.5, "o"), (1.6, "u")], r, shaky=.025, **{**keymaster, "rasp": .8})
+    last = breath(1.3, [(0, 0), (.2, 1), (1.3, 0)], [(0, "a"), (1.3, "u")], r, .4)
+    yield "keymaster_death_1", finish(joined([(0, fall, 1), (1.35, last, .35)], 2.7), -14, 95)
 
 def write(file, s):
     """As .wav, or as .ogg for the game."""
