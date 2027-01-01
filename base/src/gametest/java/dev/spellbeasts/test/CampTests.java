@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.binder.BinderCommands;
 import dev.spellbeasts.binder.BinderModule;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -103,6 +105,11 @@ public final class CampTests {
             helper.assertTrue(beasts.getFirst().isNoAi() && beasts.getFirst().isPermanentlyInvulnerable(), "It should be shut in");
             for (Binder binder : at(level, CAMP, Binder.class)) {
                 helper.assertTrue(binder.isPersistenceRequired() && binder.hasHome(), binder + " should live here");
+            }
+
+            for (ItemFrame page : at(level, CAMP, ItemFrame.class)) {
+                helper.assertTrue(level.getBlockState(page.getPos().below()).is(Blocks.BOOKSHELF), "A lore page lies on their desk");
+                helper.assertTrue(page.getItem().is(LorePageItem.ITEM) && page.survives(), "It should stay there");
             }
 
             BlockPos barrel = find(level, CAMP, state -> state.is(Blocks.BARREL)).getFirst();

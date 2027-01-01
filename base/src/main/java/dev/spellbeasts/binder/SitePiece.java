@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.lair.LandPiece;
 import dev.spellbeasts.lair.Rooms;
 import java.util.HashSet;
@@ -14,14 +15,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -34,8 +33,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
  * ground that it makes for itself. Towards its edge that runs out into the land as it was.
  */
 abstract class SitePiece extends LandPiece {
-    /** How many different books lie on their lecterns. */
-    private static final int LORE_BOOKS = 4;
     private static final int BELOW = 10;
     private static final int ABOVE = 28;
     private static final List<BeastGroup> LAND = List.of(BeastGroup.PLAINS, BeastGroup.FOREST, BeastGroup.SWAMP, BeastGroup.SNOW,
@@ -200,21 +197,12 @@ abstract class SitePiece extends LandPiece {
         return choice.get(random.nextInt(choice.size()));
     }
 
-    /**
-     * A lectern, which has one of the {@link #LORE_BOOKS} in every second place. They say who the Archivists are and what they
-     * want with the beasts. Call it once in each place.
-     *
-     * @param facing where whoever reads it stands, in the coordinates of the piece
-     */
-    final void loreBook(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, Direction facing) {
-        put(level, chunk, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing), x, y, z);
+    /** A low shelf that is their desk, with a lore page on it in every second place. Call it once in each place. */
+    final void desk(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
+        put(level, chunk, Blocks.BOOKSHELF, x, y, z);
         BlockPos pos = world(x, y, z);
-        int book = chance(x, y, z, LORE_BOOKS * 2) + 1;
-        if (book <= LORE_BOOKS && chunk.isInside(pos)) {
-            String key = "book.spellbeasts.archivists." + book;
-            // The piece knows how to turn it, and the book needs to be told.
-            lectern(level, pos, level.getBlockState(pos).getValue(LecternBlock.FACING), Component.translatable(key + ".title"),
-                    Component.translatable(key + ".1"), Component.translatable(key + ".2"), Component.translatable(key + ".3"));
+        if (chunk.isInside(pos) && chance(x, y, z, 2) == 0) {
+            LorePageItem.lie(level, pos, chance(x, y + 1, z, 8));
         }
     }
 }

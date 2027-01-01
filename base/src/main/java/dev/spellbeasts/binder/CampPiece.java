@@ -172,7 +172,7 @@ public final class CampPiece extends SitePiece {
             // They make runes themselves.
             put(level, chunk, RuneItems.STONE, at.x(1, 2), 0, at.z(1, 2));
         }
-        loreBook(level, chunk, at.x - at.stepX(), 0, at.z - at.stepZ(), at.toFire);
+        desk(level, chunk, at.x - at.stepX(), 0, at.z - at.stepZ());
         hang(level, chunk, at.x, 4, at.z);
     }
 

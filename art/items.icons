@@ -368,6 +368,26 @@ icon bestiary
 ...ooorroooo....
 ......r.........
 
+# ---- A lore page: torn on the left, a wax seal at the foot, and a small drawing of a beast above the writing.
+pens o #7A6546 P #F0E7D0 p #E3D7B9 q #C7B58F i #4A392B r #8C2F2A h #B94A3E
+icon lore_page
+................
+....oooooooo....
+...oPPPPPPPpo...
+..oPPiPPiPPPpo..
+...oPiiiiPPPpo..
+...oPPiiiiiPpo..
+..oPPPiPPiPPpo..
+..oPPPPPPPPPpo..
+...oPiiiiiiPpo..
+...oPPPPPPPPpo..
+..oPPiiiiPPPpo..
+..oPPPPPPPrrqo..
+...oPiiiPrhrro..
+...opppppprrqo..
+....oooooooooo..
+................
+
 # ---- On the journal's pages. An unknown beast is a smudge; the print is tinted, ink brown when tracked and the beast's colour once met.
 pens a #C9B993 b #B3A17B
 gui smudge
@@ -493,6 +513,8 @@ show goldwing_nest_twigs
 show goldwing_nest_grass
 show den_bed
 show journal
+show bestiary
+show lore_page
 show journal_gold
 show smudge
 show print*#4A392B
