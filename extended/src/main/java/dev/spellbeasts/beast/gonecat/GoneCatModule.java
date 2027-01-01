@@ -14,6 +14,8 @@ import net.minecraft.sounds.SoundEvent;
 /** The Omen Cat: a curse that can't be seen, only tracked. Whoever a black cat has scratched has bad luck. */
 public final class GoneCatModule {
     private static final int BLACK = 0x2A2730;
+    /** Of its eyes. Its name is written in this, because nobody could read black in the chat. */
+    private static final int AMBER = 0xF2B233;
 
     static final SoundEvent HISS = ModSounds.register("beast.gone_cat.hiss");
     static final SoundEvent HURT = ModSounds.register("beast.gone_cat.hurt");
@@ -29,7 +31,7 @@ public final class GoneCatModule {
     public static final BeastType<GoneCat> TYPE = BeastType.builder("gone_cat", GoneCat::new)
             .size(0.65F, 0.85F).health(145).rareHealth(1.8F).strength(1.9F).speed(3.2F)
             .sounds(null, HURT, DEATH)
-            .color(BLACK)
+            .color(AMBER)
             .attacks(GoneCat.POUNCE, GoneCat.RAKE, GoneCat.HISS)
             .register();
 
