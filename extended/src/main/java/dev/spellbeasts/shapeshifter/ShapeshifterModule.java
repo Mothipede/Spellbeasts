@@ -21,7 +21,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
-/** The shapeshifters in the arenas of the Bookwild, and the boss of the bosses. */
+/** The Shifters in the arenas of the Bookwild, and the boss of the bosses. */
 public final class ShapeshifterModule {
     static final SoundEvent WAKES = ModSounds.register("shapeshifter.wakes");
     // They speak runic, a language that nobody knows any more.
