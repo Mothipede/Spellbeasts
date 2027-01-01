@@ -66,6 +66,17 @@
       }
     ]
   },
+  "block.bookwild_portal.fade": {
+    "subtitle": "subtitles.spellbeasts.bookwild_portal.fade",
+    "sounds": [
+      {
+        "name": "minecraft:block.portal.trigger",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ]
+  },
   "block.bookwild_portal.open": {
     "subtitle": "subtitles.spellbeasts.bookwild_portal.open",
     "sounds": [

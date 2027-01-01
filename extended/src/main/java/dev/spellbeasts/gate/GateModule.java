@@ -70,7 +70,7 @@ public final class GateModule {
     public static final BlockEntityType<KeystoneBlockEntity> KEYSTONE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Spellbeasts.id("keystone"),
         new BlockEntityType<>(KeystoneBlockEntity::new, Set.of(KEYSTONE)));
     public static final Block PORTAL = ModBlocks.register("bookwild_portal", PortalBlock::new, unbreakable()
-        .mapColor(MapColor.COLOR_RED).noCollision().lightLevel(state -> 14));
+        .mapColor(MapColor.COLOR_RED).noCollision().lightLevel(state -> state.getValue(PortalBlock.IS_OPEN) ? 14 : 7));
 
     /** Can't be broken, or its tablets could be lost. */
     public static final Block ALTAR = ModBlocks.register("altar", AltarBlock::new, unbreakable()
@@ -83,13 +83,13 @@ public final class GateModule {
     /** One is enough for all portals, because it is never used up. */
     public static final Item RUNE_KEY = ModItems.register("rune_key", Item::new, new Item.Properties().stacksTo(1).fireResistant());
     public static final Item KEYSTONE_ITEM = ModItems.register("keystone", p -> new BlockItem(KEYSTONE, p), new Item.Properties().useBlockDescriptionPrefix());
-    static final Item SPLASH_DRAGON_BREATH = ModItems.register("splash_dragon_breath", DragonBreathItem::new, new Item.Properties().stacksTo(1)
-        .component(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(0xC44BD6),
-            List.of(new MobEffectInstance(MobEffects.INSTANT_DAMAGE)), Optional.empty())));
+    static final Item SPLASH_DRAGON_BREATH = ModItems.register("splash_dragon_breath", DragonBreathItem::new, breath());
+    static final Item LINGERING_DRAGON_BREATH = ModItems.register("lingering_dragon_breath", LingeringDragonBreathItem::new, breath());
 
     static final SoundEvent KEY_TURNS = sound("keystone.turn");
     static final SoundEvent KEYSTONE_HUMS = sound("keystone.hum");
     static final SoundEvent GROUND_TREMBLES = sound("bookwild_portal.tremble");
+    static final SoundEvent PORTAL_FADES = sound("bookwild_portal.fade");
     static final SoundEvent PORTAL_OPENS = sound("bookwild_portal.open");
     static final SoundEvent TABLET_LAID = sound("altar.lay");
     static final SoundEvent TABLETS_SHAKE = sound("altar.shake");
@@ -107,6 +107,11 @@ public final class GateModule {
 
     /** One of the old runes, which rises out of the portal. */
     public static final SimpleParticleType PORTAL_RUNE = FabricParticleTypes.simple();
+
+    private static Item.Properties breath() {
+        return new Item.Properties().stacksTo(1).component(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(0xC44BD6),
+            List.of(new MobEffectInstance(MobEffects.INSTANT_DAMAGE)), Optional.empty()));
+    }
 
     public static void register() {
         RuneStoneBlock.addRecipe(KEY_FRAGMENT, RUNE_KEY);
@@ -127,6 +132,7 @@ public final class GateModule {
             output.accept(KEY_FRAGMENT);
             output.accept(RUNE_KEY);
             output.accept(SPLASH_DRAGON_BREATH);
+            output.accept(LINGERING_DRAGON_BREATH);
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
             if (level.dimension() == Level.END && entity instanceof EnderDragon dragon && dragon.getRemovalReason() == Entity.RemovalReason.KILLED) {

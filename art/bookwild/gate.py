@@ -237,7 +237,7 @@ def rune_key():
     paint(new(), broken, 0, 0, tones).save(A + 'textures/item/rune_key_fragment.png')
     write(A + 'models/item/rune_key_fragment.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/rune_key_fragment')))
     write(A + 'items/rune_key_fragment.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/rune_key_fragment')))
-    write(A + 'items/splash_dragon_breath.json', dict(model=dict(type='minecraft:model', model='minecraft:item/splash_potion', tints=[dict(type='minecraft:potion', default=-3912746)])))
+    for kind in ('splash', 'lingering'): write(A + f'items/{kind}_dragon_breath.json', dict(model=dict(type='minecraft:model', model=f'minecraft:item/{kind}_potion', tints=[dict(type='minecraft:potion', default=-3912746)])))
 
 def rune_particles():
     """The same runes as on the keystones, for those that rise out of the portal. White, because PortalRuneParticle colours them."""
