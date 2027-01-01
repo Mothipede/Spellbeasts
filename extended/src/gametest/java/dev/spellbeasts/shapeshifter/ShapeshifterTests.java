@@ -75,7 +75,7 @@ public final class ShapeshifterTests {
                 if (++since[0] > shapeFightsFor) {
                     Fixtures.kill(player, shape);
                 }
-            } else if (one.isOpen() || one instanceof Founder && !one.isInvisible() && !one.isWaiting()) {
+            } else if (one.isOpen() || one instanceof Founder founder && founder.isItself()) {
                 if (one instanceof Founder || met.size() >= 2) {
                     if (++since[0] > shapeFightsFor + 150) {
                         Fixtures.kill(player, one);

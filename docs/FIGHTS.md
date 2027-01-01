@@ -757,15 +757,20 @@ One waits in the middle of every open arena of the Rune Wilds. The groups of lan
 
 ### The Founder (`founder`)
 
-The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around it). It is the first of the
-shapeshifters and no archivist: a tall floating body of night sky under white plates, with a horned mask, a long tail, and the six tablets
-of the altar in a golden ring behind it. Its aura has runes in the colours of all six lands. The shapeshifters have one of red runes, which
-stays round their shapes too.
+The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around it). It is a shapeshifter
+and no archivist: a white robe with gold, two eyes in an empty hood, and the six tablets of the altar in a ring behind it. Its aura has
+runes in the colours of all six lands. The shapeshifters wear the same kind of robe in the colour of their lands. Their aura is of red
+runes and stays round their shapes too. Both share the model `art/models/extended/shapeshifter.model`.
+
+White is for those who become a beast, black and red for those who only take its power.
 
 * Wakes when a player steps over the inner ring. Everything hits 2.3 times as hard as a wild one, because it is made for the best gear there is.
+* Before each boss it stands there for 3.5 seconds and can't be hurt. The ring turns until the rune of that boss's lands is on top, and a
+  part of the boss grows out of it.
 * Turns into the six spell bosses in the order of `Lands`: 90% of their health. The island of the shape follows its
   health, so it breaks open in the last tenth and blows up at the end.
-* Then it fights as itself: a fan of cuts, a sweep of its tail with a wave behind it, falling stones, and a slam with two rings of waves.
+* Then it fights as itself, with something of all six: a fan of cuts with the swords of Nine Swords, a sweep of Crystal Jaw's tail with a
+  wave behind it, falling stones with Old Cinder's fire, and a slam of Grand Shell's arm with two rings of waves.
   Whoever keeps more than ten blocks away finds it right in front of them.
 * Everybody in the colosseum gets the last level and runesilver's max potential the first time. The way back opens.
 * To fight it again, go out and come in once more. It sits there again, the islands are back, and there is no second reward.

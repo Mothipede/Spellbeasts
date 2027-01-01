@@ -8,9 +8,9 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * The Keymaster. In his hold the trim and the light in his keyhole are crimson. His second skin wears the red as his cloth, with black edges. The shapeshifters have his figure too, see {@link Shapeshifter}.
+ * The Keymaster. In his hold the trim and the light in his keyhole are crimson. His second skin wears the red as his cloth, with black edges.
  */
-public class Keymaster implements Creature {
+public final class Keymaster implements Creature {
     private static final Ramp COAT = Ramp.of("#17151C", "#1F1C24", "#2A2631", "#37323F", "#484153", "#5C5468");
     private static final Ramp OXBLOOD = Ramp.of("#1E0A0C", "#2F1012", "#451719", "#5C2122", "#762F2E", "#92433E");
     static final Ramp BRASS = Ramp.of("#4A3518", "#6E5224", "#8F6F30", "#B08D3C", "#D0AE5A", "#ECD38C");
@@ -31,7 +31,7 @@ public class Keymaster implements Creature {
     }
 
     /** @param colours the trim from dark to light, then the edge and the heart of the glow */
-    final void paint(Tex t, Ramp cloth, String... colours) {
+    private void paint(Tex t, Ramp cloth, String... colours) {
         coat = cloth;
         robe(t, Ramp.of(colours[0], colours[1], colours[2], colours[3]));
         mask(t, colours[4], colours[5]);

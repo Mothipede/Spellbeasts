@@ -85,7 +85,12 @@ public abstract class SpellBoss extends BeastEntity {
     public final void turnHalo() {
         blaze.tick(shownAttack() != null);
         turnedBefore = turned;
-        turned += Mth.lerp(blaze.getFactor(1), TURNS, BLAZING_TURNS);
+        turned += haloTurn();
+    }
+
+    /** How far it turns in this tick, in degrees. */
+    protected float haloTurn() {
+        return Mth.lerp(blaze.getFactor(1), TURNS, BLAZING_TURNS);
     }
 
     @Override

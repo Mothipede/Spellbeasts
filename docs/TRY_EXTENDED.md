@@ -42,7 +42,8 @@ Tell Claude what to change.
 - Every arena has the shapeshifter of the place it stands in, so you need one in each of the six places.
 
 **The Founder and the colosseum**
-- Its name, its look (a floating body of night sky in white plates, with the six tablets behind it), its aura, and four attacks of its own.
+- Its name, its look (a white and gold robe with an empty hood and the six tablets in a ring), its aura, and four attacks of its own, each with a part of a boss.
+- Before each boss the ring turns to its rune, and something of that boss grows out of it.
 - It hits 2.3 times as hard as a wild beast.
 - It is always sunset. Nobody can build or break anything there outside creative.
 - Each island stands for one part of the world, and it falls apart as it loses that shape. `/spellbeasts colosseum explosion tnt` switches to a more ordinary explosion, and `explosion own` back.

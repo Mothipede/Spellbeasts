@@ -2,99 +2,103 @@ package beasts;
 
 import java.util.List;
 import kit.Auras;
-import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
 /**
- * The Founder, the first of the shapeshifters. Under its white plates there is no body, only a night sky full of stars. Each of the
- * six tablets behind it has the light of one of the lands in Lands.java. Its mask has six slits, one for each of its shapes.
+ * The Founder, the shapeshifter that turns into bosses: a white robe like those of the others, with gold where they have the colour of
+ * their lands, and an empty hood. What it has of each boss wears the colours of that boss. Each of the six tablets behind it has the
+ * light of one of the lands in Lands.java.
  */
-public final class Founder implements Creature {
-    private static final Ramp NIGHT = Ramp.of("#05060D", "#0A0C1A", "#101328", "#181C39", "#232A4E", "#323B66");
-    private static final Ramp BONE = Ramp.of("#5E5650", "#857B72", "#AEA498", "#CFC7BB", "#E8E2D7", "#FBF8F1");
+public final class Founder extends Shapeshifter {
+    private static final Ramp GOLD = Ramp.of("#5A3E10", "#8E651C", "#C08A28", "#E5AE3E", "#FFDF8A", "#FFF6D0");
     private static final Ramp STONE = Ramp.of("#1E1A22", "#2C2731", "#3C3642", "#504957", "#696172");
-    private static final int SHEEN = 0x66F4EEE2;
-    private static final int STAR = Ramp.hex("#FFF6D8"), DIM_STAR = Ramp.hex("#8EA0DC"), FAINT_STAR = Ramp.hex("#4A5691");
+    private static final Ramp BONE = Ramp.of("#6E6252", "#948671", "#B9AB94", "#DACFBA", "#F2EBDD");
+    // Of the bosses: shell and moss, steel and copper, feathers, carapace and crystal, moth, and soot.
+    private static final Ramp SHELL = Ramp.of("#1B232A", "#28333B", "#37454E", "#4A5B64", "#647781"), MOSS = Ramp.of("#3A4A22", "#56692F", "#76893F");
+    private static final Ramp STEEL = Ramp.of("#4B5058", "#717883", "#9BA3AD", "#C6CDD4", "#F0F4F7"), COPPER = Ramp.of("#5A2C18", "#8A4524", "#B8693A", "#DC8F58");
+    private static final Ramp FEATHER = Ramp.of("#141C28", "#1F2C3D", "#2F4158", "#455D78");
+    private static final Ramp CARAPACE = Ramp.of("#1A1018", "#3A1A1E", "#5E2A28", "#854037"), CRYSTAL = Ramp.of("#2A1A78", "#4A2FA8", "#7A55E0", "#A77BFF", "#E6DAFF");
+    private static final Ramp MOTH = Ramp.of("#15111F", "#241D33", "#362D4B", "#4D4267", "#6A5D86");
     /** The colours of the lands, in their order. Its aura has them too. */
     public static final String[] LANDS = {"#F0403A", "#F5CF4A", "#45B4E8", "#9A78FF", "#F2F2FF", "#FF7A1C"};
 
     /** The first rune that the tablet of each of these lands has in gate.py. */
     public static final int[] RUNES = {0, 3, 4, 2, 7, 1};
 
-    @Override public String id() { return "founder"; }
+    @Override public String folder() { return "founder"; }
 
-    @Override public List<Look> looks() { return List.of(new Look("usual", "founder", "founder_glow", 1)); }
+    @Override public List<Look> looks() { return List.of(new Look("usual", "founder", "founder_glow", 1), new Look("waits", "founder", "founder_glow", 1)); }
+
+    /** While it waits it has nothing of the bosses on it. */
+    @Override public List<String> hidden(Look look) {
+        return look.name().equals("usual") ? List.of() : BOSSES;
+    }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        sky(t);
-        plates(t);
-        mask(t);
+        shapeshifter(t, GOLD, "#FFC94A", "#7A3A10");
+        bosses(t);
         for (int i = 0; i < LANDS.length; i++) tablet(t, "shard_" + (i + 1), LANDS[i], Auras.rune(RUNES[i])[0]);
         t.fill("shard_tip_1", p -> STONE.at(p.tone() + 0.1));
-        // The ring that holds them. It shines.
-        for (boolean glows : new boolean[] {false, true}) {
-            Tex.Paint gold = p -> Ramp.hex(p.side() && p.fx % 4 == 1 ? "#FFE28A" : "#F0AE2C");
-            if (glows) t.light("arc_1", gold);
-            else t.fill("arc_1", gold);
-        }
+        Tex.Paint ring = p -> Ramp.hex(p.side() && p.fx % 4 == 1 ? "#FFE28A" : "#F0AE2C");
+        t.fill("arc_1", ring);
+        t.light("arc_1", ring);
     }
 
-    /** Deep blue with a band of haze across it. Stars stand alone, and hardly ever two near each other. */
-    private static void sky(Tex t) {
-        String body = "pelvis,tail_1,tail_2,tail_3,tail_4,waist,ribs,neck,head,arm_l,fore_l,hand_l";
-        t.fill(body, p -> NIGHT.at(0.3 + 0.3 * p.tone() - 0.1 + 0.2 * Pattern.patches(p.x, p.y + p.x * 0.6, p.z, 5, 3)));
-        t.fill(body, p -> star(p));
-        t.light(body, p -> star(p));
+    private static void bosses(Tex t) {
+        // Grand Shell
+        t.fill("shell_arm,shell_rim", p -> SHELL.at(p.tone() + 0.5 * Pattern.plate(p.fx, p.fy, 4, 5) - 0.2));
+        t.fill("shell_arm,shell_rim", p -> Pattern.patches(p.x, p.y, p.z, 2.4, 8) > 0 && p.up >= 0 ? MOSS.at(p.tone()) : Tex.KEEP);
+        t.fill("shell_fist", p -> COPPER.at(p.tone() - 0.35 + 0.1 * Pattern.patches(p.x, p.y, p.z, 2, 4)));
+        t.fill("shell_spike_a", p -> SHELL.at(p.tone() + 0.3 - 0.06 * p.down));
+        t.pens("o", "#FF7A3C/#FF7A3C");
+        for (Face face : new Face[] {Face.FRONT, Face.BACK, Face.LEFT, Face.RIGHT}) t.stamp("shell_arm", face, 0, 0, "", "", "..o....", "..oo...", "...o...", "...oo..", "....o..");
+        // Nine Swords
+        t.fill("sword_a,sword_b", p -> STEEL.at(p.tone() + 0.15 + (p.fw > 1 && (p.fx == 0 || p.fx == p.fw - 1) ? 0.3 : 0)));
+        t.fill("sword_a:left+right", p -> p.fy == p.fh - 1 && p.fx != 1 && p.fx != 2 ? 0 : p.fw > 3 && (p.fx == 1 || p.fx == 2) && p.fy < p.fh - 4 ? STEEL.at(0.2) : Tex.KEEP);
+        t.fill("sword_hilt", p -> COPPER.at(p.tone() + 0.1 + (p.side() && p.fx % 2 == 0 ? 0.15 : 0)));
+        // Storm Heron
+        t.fill("plume_m", p -> p.fy < 3 && p.side() || p.face == Face.TOP ? Ramp.hex("#7FD8FF") : FEATHER.at(p.tone() + 0.2));
+        t.light("plume_m", p -> p.fy < 3 && p.side() || p.face == Face.TOP ? Ramp.hex("#7FD8FF") : 0);
+        // Crystal Jaw
+        t.fill("tail_1,tail_2,tail_3,leg_a_l", p -> CARAPACE.at(p.tone() + 0.1 + (p.side() && p.fy % 3 == 2 ? -0.3 : 0)));
+        t.fill("tail_shard_*,tail_spike", p -> CRYSTAL.at(p.tone() + 0.15 + (p.fx % 2 == 0 ? 0.2 : 0)));
+        t.light("tail_shard_*,tail_spike", p -> p.fx % 2 == 0 ? CRYSTAL.step(2) : 0);
+        // Quiet One
+        t.fill("wing_l", p -> wing(p.fx, p.fy, p.fw, p.fh));
+        t.light("wing_l", p -> eye(p.fx, p.fy) > 2.2 && eye(p.fx, p.fy) < 4 ? Ramp.hex("#FF8A94") : 0);
+        // Old Cinder
+        Tex.Paint fire = p -> {
+            int height = 3 + (int) (Pattern.hash(p.fx, 3, 5) * (p.fh - 2)), up = p.fh - 1 - p.fy;
+            return up >= height ? 0 : Ramp.hex(up < height * 0.3 ? "#FFE08A" : up < height * 0.65 ? "#FF8A1C" : "#D8330E");
+        };
+        t.fill("flame_back,flame_l", fire);
+        t.light("flame_back,flame_l", fire);
     }
 
-    private static int star(Tex.Px p) {
-        double chance = Pattern.hash(p.u, p.v, 11);
-        return chance > 0.985 ? STAR : chance > 0.955 ? DIM_STAR : chance > 0.91 ? FAINT_STAR : Tex.KEEP;
-    }
+    /** How far this place on a wing is from the middle of its eye spot. */
+    private static double eye(int x, int y) { return Math.hypot(x - 10.5, (y - 9) * 0.85); }
 
-    private static void plates(Tex t) {
-        String plates = "hip_l,scute_*,shoulder_l,shoulder_top_l,spur_l,spur_tip_l,horn_l,horn_mid_l,horn_end_l,bracer_l,claw_a_l,thumb_l,tail_tip,tail_point,brow,chin";
-        // They shine a little themselves, or they would be grey in the dusk of the colosseum.
-        t.light(plates + ",mask", p -> SHEEN);
-        t.fill(plates,
-            p -> BONE.at(p.tone() + 0.32 + 0.1 * Pattern.patches(p.x, p.y, p.z, 2.6, 5) - (p.side() && p.fy == p.fh - 1 && p.fh > 2 ? 0.22 : 0)));
-        // Horns and claws are dark at the root.
-        t.fill("horn_l", p -> p.side() && p.fy > 2 ? BONE.at(p.tone() - 0.3) : Tex.KEEP);
-        t.fill("claw_a_l,thumb_l", p -> p.side() && p.fy == 0 ? BONE.at(0.1) : Tex.KEEP);
-        // Bare ribs, with the sky between them.
-        t.fill("cage", p -> {
-            if (!p.side()) return p.face == Face.TOP && Math.abs(p.x) > 2 ? BONE.at(p.tone()) : 0;
-            boolean isFront = p.face == Face.FRONT, isBack = p.face == Face.BACK;
-            int out = Math.min(p.fx, p.fw - 1 - p.fx);
-            if (isBack && out == 3) return BONE.at(p.tone() + (p.fy % 2 == 0 ? 0.2 : -0.1));
-            if (isFront && out == 3) return p.fy < 2 || p.fy > 6 ? 0 : BONE.at(p.tone());
-            return p.fy % 2 == 0 ? BONE.at(p.tone() + 0.34) : 0;
-        });
-        t.pens("g", "#F0AE2C/#F0AE2C", "w", "#FFFDF2/#FFFDF2");
-        for (Face face : Face.values()) t.stamp("heart", face, 0, 0, "gg", "ww", "gg");
-        // A crack through each of the larger plates, and what shines through it.
-        t.stamp("shoulder_l", Face.FRONT, 0, 0, "..g...", "..g...", "...g..");
-        t.stamp("bracer_l", Face.LEFT, 0, 0, "", ".g..", ".g..", "..g.", "..g.");
-    }
-
-    /** Smooth and white, with three slits on each side, and a crack down from the brow. */
-    private static void mask(Tex t) {
-        t.fill("mask", p -> BONE.at(p.tone() + 0.4 - (p.face == Face.FRONT && (p.fx == 0 || p.fx == 5) ? 0.16 : 0)));
-        t.pens("k", "#0A0C1A", "w", "#FFFDF2/#FFFDF2", "y", "#FFD873/#FFD873", "g", "#F0AE2C/#F0AE2C");
-        t.stamp("mask", Face.FRONT, 0, 0, "..g...", "kkg.kk", "yw..wy", "......", "yw..wy", "......", ".y..y.", "_...._");
-        t.stamp("mask", Face.BACK, 0, 0, "______", "______", "______", "______", "______", "______", "______", "______");
-        t.stamp("chin", Face.FRONT, 0, 0, "...", ".k.", "_._");
-        t.stamp("brow", Face.FRONT, 0, 0, "_.g_", "..g.");
+    private static int wing(int x, int y, int w, int h) {
+        // The fore edge rises to the tip, and the hem hangs in rags.
+        double top = 8 - x * 0.38, bottom = h - Math.abs(x - 8) * 0.6 - Pattern.hash(x, 1, 4) * 4;
+        if (y < top || y > bottom) return 0;
+        double far = eye(x, y);
+        if (far < 2.2) return Ramp.hex("#0C0812");
+        if (far < 4) return Ramp.hex("#FF8A94");
+        if (far < 5.2) return Ramp.hex("#F6EEDC");
+        return y < top + 1 ? BONE.at(0.5) : MOTH.at(0.55 + (x % 4 == 0 ? 0.25 : 0) - 0.02 * y);
     }
 
     /** Dark stone with a light rim and the rune that the tablet of these lands has on the altar. */
     private static void tablet(Tex t, String box, String colour, String[] rune) {
         t.fill(box, p -> STONE.at(p.tone() + (p.side() ? 0.1 : p.fx == 0 || p.fy == 0 || p.fx == p.fw - 1 ? 0.35 : 0)));
         t.pens("c", colour + "/" + colour);
-        t.stamp(box, Face.TOP, 0, 1, rune);
-        t.stamp(box, Face.BOTTOM, 0, 1, rune);
+        // Upright when it hangs at the top of the ring.
+        String[] turned = List.of(rune).reversed().stream().map(row -> new StringBuilder(row).reverse().toString()).toArray(String[]::new);
+        t.stamp(box, Face.TOP, 0, 1, turned);
+        t.stamp(box, Face.BOTTOM, 0, 1, turned);
     }
 }

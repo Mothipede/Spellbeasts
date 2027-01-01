@@ -11,6 +11,7 @@ import dev.spellbeasts.util.ExtendedSounds;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -125,7 +126,7 @@ public class Shapeshifter extends SpellBoss {
     protected final void enter(State state) {
         entityData.set(DATA_STATE, state.ordinal());
         inState = 0;
-        setInvisible(state == State.SHAPED || state == State.CHANGING);
+        setInvisible(state == State.SHAPED || state == State.CHANGING && !isSeenChanging());
         setNoAi(state != State.ITSELF);
     }
 
@@ -181,6 +182,15 @@ public class Shapeshifter extends SpellBoss {
 
     protected double shapesStayWithin() {
         return 30;
+    }
+
+    protected int changesFor() {
+        return CHANGES_FOR;
+    }
+
+    /** Whether it stands there while it changes. */
+    protected boolean isSeenChanging() {
+        return false;
     }
 
     /** While it waits, about twice a second. */
@@ -256,7 +266,7 @@ public class Shapeshifter extends SpellBoss {
         switch (state()) {
             case CHANGING -> {
                 glitter(level, 6);
-                if (inState >= CHANGES_FOR) {
+                if (inState >= changesFor()) {
                     takeShape(level, fighters);
                 }
             }
@@ -298,6 +308,11 @@ public class Shapeshifter extends SpellBoss {
         close();
         enter(State.CHANGING);
         setPos(middle);
+        LivingEntity watcher = nearest(fighters(level), this);
+        if (watcher != null) {
+            lookAt(EntityAnchorArgument.Anchor.EYES, watcher.getEyePosition());
+            setYBodyRot(getYRot());
+        }
         glitter(level, 80);
         playSound(ExtendedSounds.RETURN, 2, 0.7F);
     }

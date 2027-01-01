@@ -5,24 +5,21 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import dev.spellbeasts.client.binder.KeymasterAnimations;
 import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.shapeshifter.Shapeshifter;
 import dev.spellbeasts.shapeshifter.ShapeshifterModule;
-import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Draws a shapeshifter as itself: the shape of the Keymaster without his keys, in white robes with the colour of its lands. */
+/** Draws a shapeshifter as itself: an empty hooded robe, white with the colour of its lands. */
 final class ShapeshifterRenderer extends BeastRenderer<Shapeshifter, ShapeshifterRenderer.State> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            KeymasterAnimations.IDLE,
-            new Gait(KeymasterAnimations.WALK, 16, 0.56F),
+            ShapeshifterAnimations.IDLE,
+            new Gait(ShapeshifterAnimations.WALK, 24, 1),
             null,
-            KeymasterAnimations.OPEN,
-            KeymasterAnimations.DEATH,
+            ShapeshifterAnimations.OPEN,
+            ShapeshifterAnimations.DEATH,
             Map.of());
 
     ShapeshifterRenderer(EntityRendererProvider.Context context) {
@@ -59,8 +56,9 @@ final class ShapeshifterRenderer extends BeastRenderer<Shapeshifter, Shapeshifte
     private static final class Model extends BeastModel<State> {
         private Model(ModelPart root) {
             super(root, ANIMATIONS, "head");
-            Function<String, ModelPart> parts = root.createPartLookup();
-            List.of("keys", "great_key", "chain_a").forEach(part -> parts.apply(part).visible = false);
+            // Only The Founder has these.
+            root.createPartLookup().apply("ring").visible = false;
+            FounderRenderer.bossParts(root).values().forEach(part -> part.visible = false);
         }
     }
 }
