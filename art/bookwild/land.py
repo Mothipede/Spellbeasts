@@ -253,6 +253,7 @@ patches('pale_stone_lower', 4, 52, {'type': 'minecraft:count', 'count': 1}); pat
 for place in ('black_spires', 'blank_page', 'golden_plains', 'ink_fen', 'paper_forest'):
     def stones(o):
         o['features'][6] = ['spellbeasts:pale_stone_lower', 'spellbeasts:pale_stone_upper']
+        o['effects']['dry_foliage_color'] = '#8A5A34'  # Brown leaves, and not the olive that the game works out for this land.
         if place == 'paper_forest': o['features'][9] = ['spellbeasts:crimson_grass' if f == 'spellbeasts:golden_grass' else f for f in o['features'][9]]
     change(W + 'biome/' + place, stones)
 # Fallen leaves: under each kind of tree twice as many in its own color as brown ones.
