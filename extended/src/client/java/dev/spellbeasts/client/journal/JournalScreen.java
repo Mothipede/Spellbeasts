@@ -55,6 +55,8 @@ final class JournalScreen extends Screen {
     private static final int HEADS_IN_ROW = 5;
     private static final int HEAD = 22;
     private static final int HEAD_STEP = 24;
+    /** As many as fit above the arrows. */
+    private static final int HEADS_ON_PAGE = 6 * HEADS_IN_ROW;
 
     private static final int LINE = 9;
     private static final int TEXT_TOP = PAGE_TOP + 13;
@@ -77,7 +79,7 @@ final class JournalScreen extends Screen {
         }
     }
 
-    /** Something with a page of its own. {@code beast} is null for Binders and Elders. */
+    /** Something with a page of its own. {@code beast} is null for Binders. */
     private record Subject(Identifier id, EntityType<?> entity, @Nullable BeastType<?> beast) {
     }
 
@@ -93,6 +95,7 @@ final class JournalScreen extends Screen {
     private final List<List<FormattedCharSequence>> text = new ArrayList<>();
     private Component narration = CommonComponents.EMPTY;
     private int textPage;
+    private int headPage;
     private int age;
 
     JournalScreen(Player reader) {
@@ -114,6 +117,7 @@ final class JournalScreen extends Screen {
         tab = others.stream().anyMatch(subject -> subject.id.equals(latest)) ? Tab.OTHERS : Tab.BEASTS;
         chosen = subjects().stream().filter(subject -> subject.id.equals(latest)).findFirst()
                 .orElseGet(() -> subjects().isEmpty() ? null : subjects().getFirst());
+        headPage = headPageOf(chosen);
     }
 
     private static String textKey(Identifier id, String part) {
@@ -163,9 +167,18 @@ final class JournalScreen extends Screen {
                 x += button.getWidth() + 2;
             }
         }
-        for (int i = 0; i < subjects().size(); i++) {
-            addRenderableWidget(new HeadButton(left() + LEFT_PAGE + i % HEADS_IN_ROW * HEAD_STEP,
-                    top() + PAGE_TOP + i / HEADS_IN_ROW * HEAD_STEP, subjects().get(i)));
+        int firstHead = headPage * HEADS_ON_PAGE;
+        int lastHead = Math.min(firstHead + HEADS_ON_PAGE, subjects().size());
+        for (int i = firstHead; i < lastHead; i++) {
+            int place = i - firstHead;
+            addRenderableWidget(new HeadButton(left() + LEFT_PAGE + place % HEADS_IN_ROW * HEAD_STEP,
+                    top() + PAGE_TOP + place / HEADS_IN_ROW * HEAD_STEP, subjects().get(i)));
+        }
+        if (firstHead > 0) {
+            addRenderableWidget(new PageButton(left() + LEFT_PAGE, top() + BUTTONS_TOP, false, button -> turnHeads(-1), true));
+        }
+        if (lastHead < subjects().size()) {
+            addRenderableWidget(new PageButton(left() + LEFT_PAGE + PAGE_WIDTH - 23, top() + BUTTONS_TOP, true, button -> turnHeads(1), true));
         }
         if (textPage > 0) {
             addRenderableWidget(new PageButton(left() + RIGHT_PAGE, top() + BUTTONS_TOP, false, button -> turn(-1), true));
@@ -187,8 +200,19 @@ final class JournalScreen extends Screen {
         rebuildWidgets();
     }
 
+    private int headPageOf(@Nullable Subject subject) {
+        return subject == null ? 0 : Math.max(0, subjects().indexOf(subject)) / HEADS_ON_PAGE;
+    }
+
+    /** What is written on the right stays. */
+    private void turnHeads(int pages) {
+        headPage += pages;
+        rebuildWidgets();
+    }
+
     private void open(Tab tab, @Nullable Subject subject) {
         this.tab = tab;
+        headPage = headPageOf(subject);
         chosen = subject;
         textPage = 0;
         rebuildWidgets();
@@ -454,7 +478,7 @@ final class JournalScreen extends Screen {
                 graphics.fill(getX() - 1, getY() - 1, getRight() + 1, getBottom() + 1, subject == chosen ? 0x40332010 : 0x20332010);
             }
             Page page = page(subject);
-            // Binders and Elders can't be taken, so theirs is painted at once.
+            // Binders can't be taken, so theirs is painted at once.
             if (page.has(Page.Note.TAKEN) || subject.beast == null && isMet(page)) {
                 graphics.blitSprite(GuiPipeline.TEXTURED, sprite(head()), getX(), getY(), HEAD, HEAD);
             } else if (isMet(page)) {
@@ -470,10 +494,10 @@ final class JournalScreen extends Screen {
             graphics.blitSprite(GuiPipeline.TEXTURED, sprite(name), getX() + 3, getY() + 3, 16, 16, color);
         }
 
-        /** All Binders wear the same hood, and Hundredhide is painted as the wolf, its first shape. */
+        /** All Binders wear the same hood. */
         private String head() {
             String path = subject.id.getPath();
-            return path.startsWith("binder_") ? "binder" : path.equals("hundredhide") ? "hundredhide_wolf" : path;
+            return path.startsWith("binder_") ? "binder" : path;
         }
     }
 

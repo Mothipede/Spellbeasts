@@ -2,13 +2,11 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spellbeasts:crimson_vine"
+          "name": "spellbeasts:crimson_vine",
+          "condition": "minecraft:tool/can_shear"
         }
       ],
       "rolls": 1

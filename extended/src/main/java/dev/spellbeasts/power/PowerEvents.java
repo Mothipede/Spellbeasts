@@ -6,7 +6,6 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.HotHits;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
-import dev.spellbeasts.boss.nineswords.BloodUp;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
@@ -296,9 +295,6 @@ public final class PowerEvents {
             });
         } else {
             runEach(weapon.player(), weapon.stack(), Family.MELEE, (power, use) -> power.onHit(use, hit));
-        }
-        if (!friend) {
-            BloodUp.onHit(weapon.player(), hit);
         }
         return hit;
     }

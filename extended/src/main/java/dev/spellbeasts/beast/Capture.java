@@ -88,7 +88,6 @@ public final class Capture {
         level.playSound(null, victim.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
         level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 40, 0.5, 0.5, 0.5, 1);
         drawIn(level, victim, bound, player);
-        // An Elder has a page of its own, and its power doesn't count as one more kind of beast.
         if (victim instanceof BeastEntity beast) {
             JournalKeeper.taken(player, beast, holder, ExtendedBeast.of(beast).isOwedTo(player));
         }

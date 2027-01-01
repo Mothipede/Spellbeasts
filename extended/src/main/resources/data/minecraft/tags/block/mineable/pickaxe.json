@@ -1,5 +1,6 @@
 {
   "values": [
+    "spellbeasts:trophy",
     "spellbeasts:runesilver_ore",
     "spellbeasts:runesilver_block",
     "spellbeasts:black_spike",
@@ -14,6 +15,14 @@
     "spellbeasts:key_block",
     "spellbeasts:brass",
     "spellbeasts:white_ice",
-    "spellbeasts:white_ice_spike"
+    "spellbeasts:white_ice_spike",
+    "spellbeasts:pale_stone_bricks",
+    "spellbeasts:cracked_pale_stone_bricks",
+    "spellbeasts:smooth_pale_stone",
+    "spellbeasts:pale_stone_brick_stairs",
+    "spellbeasts:smooth_pale_stone_stairs",
+    "spellbeasts:pale_stone_slab",
+    "spellbeasts:pale_stone_brick_slab",
+    "spellbeasts:smooth_pale_stone_slab"
   ]
 }

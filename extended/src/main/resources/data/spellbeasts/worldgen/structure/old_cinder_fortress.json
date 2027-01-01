@@ -1,7 +1,0 @@
-{
-  "type": "spellbeasts:fortress",
-  "elder": "old_cinder",
-  "biomes": "spellbeasts:golden_plains",
-  "spawn_overrides": {},
-  "step": "top_layer_modification"
-}

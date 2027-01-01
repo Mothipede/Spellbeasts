@@ -1,9 +1,7 @@
 package dev.spellbeasts.gate;
 
 import dev.spellbeasts.bookwild.BookwildModule;
-import dev.spellbeasts.bookwild.Doorways;
 import dev.spellbeasts.colosseum.ColosseumModule;
-import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.gate.KeyBlock.Lock;
 import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.test.Fixtures;
@@ -28,6 +26,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** The portal to the Bookwild, the altar and the way to the colosseum, used as a player would. */
@@ -129,6 +128,10 @@ public class GateTests {
             helper.assertTrue(firstExit.distManhattan(GateTravel.scaled(home, wild, first).atY(firstExit.getY())) <= 32, "came out at " + firstExit);
             TeleportTransition back = GateTravel.travel(wild, player, secondExit);
             helper.assertTrue(back.newLevel() == home && back.position().distanceTo(Vec3.atCenterOf(second)) < 6, "came home at " + back.position());
+            // The command goes the same way, and never into the portal, which would take one straight back.
+            GateTravel.goHome(player);
+            helper.assertTrue(player.level() == home && player.position().distanceTo(Vec3.atCenterOf(second)) < 6, "the command came home at " + player.position());
+            helper.assertFalse(new AABB(second).inflate(0, 3, 0).intersects(player.getBoundingBox()), "the command put them into the portal");
             BlockPos farExit = go(helper, player, home, far);
             helper.assertTrue(Math.abs(farExit.getX() - firstExit.getX() - 100) <= 32, "12800 blocks should be 100, not " + (farExit.getX() - firstExit.getX()));
 
@@ -182,7 +185,7 @@ public class GateTests {
                 here.setSize(1000);
                 WildBorder.follow(home.getServer());
                 helper.assertValueEqual(there.getSize(), WildBorder.SMALLEST, "the smallest Bookwild");
-                // By an exit whose place is out there, and by the page or portal one came in by.
+                // By an exit whose place is out there, and by the portal one came in by.
                 BlockPos exit = go(helper, player, wild, outer);
                 helper.assertTrue(here.isWithinBounds(exit), "came out behind the border, at " + exit);
             } finally {
@@ -200,7 +203,7 @@ public class GateTests {
         ServerLevel to = trip.newLevel();
         helper.assertTrue(to.noCollision(player.getDimensions(player.getPose()).makeBoundingBox(trip.position())), "arrived in a wall at " + trip.position());
         if (to.dimension() == BookwildModule.DIMENSION) {
-            helper.assertValueEqual(Doorways.lastEntry(player).pos(), portal, "the way home");
+            helper.assertValueEqual(WayHome.of(player).pos(), portal, "the way home");
         }
         helper.assertTrue(to.getWorldBorder().isWithinBounds(trip.position()), "arrived behind the border at " + trip.position());
         return BlockPos.betweenClosedStream(BlockPos.containing(trip.position()).offset(-5, -4, -5), BlockPos.containing(trip.position()).offset(5, 4, 5))
@@ -255,7 +258,12 @@ public class GateTests {
                 use(helper, player, Items.AIR, MIDDLE);
             })
             .thenWaitUntil(() -> helper.assertTrue(player.level() == colosseum, "a touch should be enough the second time"))
-            .thenExecute(() -> Fixtures.leave(player))
+            .thenExecute(() -> {
+                ColosseumWay.useUpTablets(colosseum);
+                helper.assertValueEqual(tablets.missing(), lands.length, "tablets missing once The Founder is beaten");
+                helper.assertFalse(tablets.isJoined(), "the altar should be empty");
+                Fixtures.leave(player);
+            })
             .thenSucceed();
     }
 
@@ -269,7 +277,7 @@ public class GateTests {
             BlockPos middle = BlockPos.containing(ColosseumModule.MIDDLE).below();
             Block floor = colosseum.getBlockState(middle).getBlock();
             ColosseumWay.openWayBack(colosseum);
-            helper.assertTrue(colosseum.getBlockState(middle).is(GateModule.COLOSSEUM_WAY), "no way back");
+            helper.assertTrue(colosseum.getBlockState(middle).is(GateModule.PORTAL), "no way back");
             ColosseumWay.closeWayBack(colosseum);
             helper.assertTrue(colosseum.getBlockState(middle).is(floor), "the floor is not as it was");
 
@@ -282,11 +290,5 @@ public class GateTests {
             stars.forEach(Entity::discard);
             Fixtures.leave(player);
         });
-    }
-
-    @GameTest
-    public void theOldWayInIsOff(GameTestHelper helper) {
-        helper.assertFalse(new ExtendedConfig().bookshelfDoorways, "bookshelves would go around the portal");
-        helper.succeed();
     }
 }

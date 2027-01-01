@@ -17,11 +17,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,10 +36,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -49,14 +44,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A magpie that dives at players, takes a gem or ingot and flies home with it from perch to perch.
+ * A magpie that dives at players, takes a gem or ingot and flies off with it to the next perch, where it loses it.
  * In the base mod it guards a lair instead: it attacks on sight, and goes on fighting with the loot in its beak until somebody
  * takes that from it. A rare one, armed with blades from its hoard, dives three times in a row with a steel spur on each foot,
  * throws feathers and the blades of its wings three times, through the gaps between the first ones, and spins with wings and tail
  * spread.
  *
  * <p>What it stole is the item in its main hand. So the game itself saves it, and shows it to clients. It leaves the hand
- * in only two ways: into the nest, or onto the ground with {@link #dropLoot}, which every end of the bird goes through.
+ * in only one way: onto the ground with {@link #dropLoot}, which every end of the bird goes through.
  */
 public final class Goldwing extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 1, 13);
@@ -88,7 +83,7 @@ public final class Goldwing extends BeastEntity {
     private static final double HIGHEST = 9;
     /** How long it tries to get to a place from where it can throw. */
     private static final int LANDS_WITHIN = 100;
-    /** Without a nest it comes down this far from its target to throw feathers. */
+    /** It comes down this far from its target to throw feathers. */
     private static final double LANDS_AT = 8;
     /** From one dive of a {@link #REAP} to the next, and from one fan of a {@link #STORM} to the next. */
     private static final int REAP_EVERY = 26;
@@ -112,11 +107,9 @@ public final class Goldwing extends BeastEntity {
     private static final int SHOT_DOWN = 30;
     private static final float HARD_SHOT = 8;
 
-    private static final int NEST_RANGE = 24;
-    private static final int GUARD_RANGE = 8;
-    private static final int LONGEST_TRIP = 64;
     private static final int HOP = 13;
-    private static final int HOP_WITHOUT_NEST = 20;
+    /** How far it carries what it stole. */
+    private static final int ESCAPE = 20;
     private static final int PERCH_TICKS = 50;
     /** How long it leaves everyone's pockets alone after a theft. */
     private static final int NEXT_THEFT = 60 * 20;
@@ -125,8 +118,6 @@ public final class Goldwing extends BeastEntity {
     private final PathNavigation legs;
     private final MoveControl<?> legControl = new MoveControl<>(this);
 
-    private @Nullable BlockPos nest;
-    private boolean lookedForNest;
     private long nextTheft;
     /** Whose things it took last. */
     private @Nullable UUID robbed;
@@ -134,7 +125,7 @@ public final class Goldwing extends BeastEntity {
 
     /** Ticks since the last attack, spent circling or standing guard. */
     private int waited;
-    /** Whether it wants to throw feathers from its nest next, instead of diving. Takes turns. */
+    /** Whether it wants to sit down and throw feathers next, instead of diving. Takes turns. */
     private boolean feathersNext = true;
     /** Where it flies in a straight line, because it found no other way there. */
     private @Nullable Vec3 straightTo;
@@ -185,11 +176,11 @@ public final class Goldwing extends BeastEntity {
         return extra().keepsToLair();
     }
 
-    /** Outside of a lair it leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
+    /** Outside of a lair it leaves everyone in peace who has nothing to steal and didn't hurt it. */
     @Override
     public boolean canAttack(LivingEntity target) {
         return super.canAttack(target) && (isBorrowed() || guardsLair() || !(target instanceof Player player)
-                || wantsToRob(player) || isNear(nest, player, GUARD_RANGE) || getLastHurtByMob() == player);
+                || wantsToRob(player) || getLastHurtByMob() == player);
     }
 
     /**
@@ -207,11 +198,6 @@ public final class Goldwing extends BeastEntity {
                 .filter(stack -> stack.is(LOOT)).toList();
     }
 
-    /** False if there is no such place. */
-    private static boolean isNear(@Nullable BlockPos pos, Entity entity, double range) {
-        return pos != null && pos.closerToCenterThan(entity.position(), range);
-    }
-
     @Override
     protected boolean canReach(LivingEntity target) {
         return isHelper() || canFly() && hasLineOfSight(target) || super.canReach(target);
@@ -220,7 +206,7 @@ public final class Goldwing extends BeastEntity {
     // Attacks
 
     /**
-     * Whoever reaches it on the ground gets the beak, or the whirl of a rare one if they stay there. From its nest it throws
+     * Whoever reaches it on the ground gets the beak, or the whirl of a rare one if they stay there. From the ground it throws
      * feathers, and from the air it dives once it has the room.
      */
     @Override
@@ -261,11 +247,11 @@ public final class Goldwing extends BeastEntity {
     }
 
     /**
-     * Whether it sits down now and throws, rather than circling: on its nest, or, if it guards a lair, anywhere on the ground.
+     * Whether it sits down now and throws, rather than circling: only one that guards a lair does, anywhere on the ground.
      * Gives up when it gets no clear throw.
      */
     private boolean wantsToThrow(LivingEntity target) {
-        return feathersNext && waited < LANDS_WITHIN && (guardsLair() || isNear(nest, target, FEATHERS.reach()));
+        return feathersNext && waited < LANDS_WITHIN && guardsLair();
     }
 
     /** A place on the ground on its own side of the target, at a good distance for throwing. */
@@ -295,10 +281,10 @@ public final class Goldwing extends BeastEntity {
         boolean lands = wantsToThrow(target);
         hovering = !lands;
         if (tickCount % 10 == 0) {
-            Vec3 place = !lands ? placeInTheAir(target) : nest == null ? placeToThrowFrom(target) : above(nest);
+            Vec3 place = !lands ? placeInTheAir(target) : placeToThrowFrom(target);
             // High up, a search for a way often finds none, and it would hang there for ever, out of reach of everybody.
             boolean isTooHigh = getY() > target.getY() + HIGHEST && hasLineOfSight(target);
-            boolean hasWay = !isTooHigh && getNavigation().moveTo(place.x, place.y, place.z, nest == null || !lands ? 1.4 : 1);
+            boolean hasWay = !isTooHigh && getNavigation().moveTo(place.x, place.y, place.z, 1.4);
             straightTo = hasWay ? null : place;
             if (!hasWay) {
                 getNavigation().stop();
@@ -643,15 +629,6 @@ public final class Goldwing extends BeastEntity {
         level.addFreshEntity(item);
     }
 
-    /** What doesn't fit falls beside the nest. */
-    private void putInNest(ServerLevel level, GoldwingNestEntity home) {
-        ItemStack left = HopperBlockEntity.addItem(null, home, takeLoot(), null);
-        if (!left.isEmpty()) {
-            layDown(level, above(home.getBlockPos()), left);
-        }
-        playSound(GoldwingModule.NEST, 1, 1);
-    }
-
     @Override
     public void die(DamageSource source) {
         // Before the usual drops, which treat things in the hand as equipment and may destroy them.
@@ -683,11 +660,6 @@ public final class Goldwing extends BeastEntity {
     @Override
     public void aiStep() {
         if (level() instanceof ServerLevel level && isAlive()) {
-            // A bird that guards a lair needs no other home.
-            if (!lookedForNest && !isBorrowed() && !guardsLair()) {
-                lookedForNest = true;
-                nest = findOrBuildNest(level);
-            }
             useWingsOrLegs();
             if (onGround()) {
                 lastGround = blockPosition();
@@ -766,58 +738,11 @@ public final class Goldwing extends BeastEntity {
         }
     }
 
-    // Nest and perches
+    // Perches
 
-    /** The place in the air above the nest, from where it sinks into the bowl. Paths can't end inside a block. */
-    private static Vec3 above(BlockPos nest) {
-        return Vec3.atBottomCenterOf(nest.above());
-    }
-
-    /**
-     * A nest that is there already, so that they don't pile up, or a new one on natural leaves, or null. Looks once at the top
-     * of each column around.
-     */
-    private @Nullable BlockPos findOrBuildNest(ServerLevel level) {
-        BlockPos best = null;
-        int candidates = 0;
-        for (BlockPos column : BlockPos.betweenClosed(appearedAt().offset(-NEST_RANGE, 0, -NEST_RANGE), appearedAt().offset(NEST_RANGE, 0, NEST_RANGE))) {
-            if (!level.hasChunkAt(column)) {
-                continue;
-            }
-            BlockPos above = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
-            if (!above.closerThan(appearedAt(), NEST_RANGE)) {
-                continue;
-            }
-            // For the heightmap the top is what a nest lies on, so the nest itself is one higher.
-            if (level.getBlockState(above).is(GoldwingModule.NEST_BLOCK)) {
-                return above;
-            }
-            BlockState top = level.getBlockState(above.below());
-            boolean natural = top.is(BlockTags.LEAVES) && !top.getValueOrElse(LeavesBlock.PERSISTENT, true);
-            // Every place gets the same chance.
-            if (natural && level.getBlockState(above).canBeReplaced() && random.nextInt(++candidates) == 0) {
-                best = above;
-            }
-        }
-        if (best == null || !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
-            return null;
-        }
-        level.setBlockAndUpdate(best, GoldwingModule.NEST_BLOCK.defaultBlockState());
-        if (level.getBlockEntity(best) instanceof GoldwingNestEntity home) {
-            home.setLootTable(GoldwingNestEntity.FIRST_CONTENTS, random.nextLong());
-        }
-        return best;
-    }
-
-    /** Its nest's contents, or null if it has none any more, or the way is too far. */
-    private @Nullable GoldwingNestEntity home(ServerLevel level) {
-        return nest != null && nest.closerThan(blockPosition(), LONGEST_TRIP) && level.isLoaded(nest)
-                && level.getBlockEntity(nest) instanceof GoldwingNestEntity home ? home : null;
-    }
-
-    /** Where it goes when nothing is happening: never far from its nest, or from the place where it appeared. */
+    /** Where it goes when nothing is happening: never far from the place where it appeared. */
     private @Nullable Vec3 somewhereToSit() {
-        Vec3 middle = Vec3.atCenterOf(nest == null ? appearedAt() : nest);
+        Vec3 middle = Vec3.atCenterOf(appearedAt());
         return findPerch(middle.subtract(position()).multiply(1, 0, 1).add(random.nextGaussian() * 8, 0, random.nextGaussian() * 8), HOP);
     }
 
@@ -849,10 +774,9 @@ public final class Goldwing extends BeastEntity {
         return best;
     }
 
-    /** Brings the loot home in short hops, with a rest on each perch, so that a player on foot can follow. */
+    /** Takes the loot one flight away from the player, and lets go of it where it lands. */
     private final class CarryGoal extends Goal {
         private @Nullable Vec3 stop;
-        private boolean lastStop;
         private int rest;
         private int flying;
         private int failures;
@@ -898,49 +822,32 @@ public final class Goldwing extends BeastEntity {
                 takeOff(level);
             } else if (position().closerThan(stop, 1) || getNavigation().isDone() && position().closerThan(stop, 2.5)) {
                 // The game's paths may end a good block away from where they lead, and that is close enough.
-                land(level);
+                land();
             } else if (++flying > 200 || flying > 10 && getNavigation().isDone()) {
                 fail();
             }
         }
 
-        /** Chooses the next perch, or the nest if that is close enough. */
+        /** Chooses a perch away from the player. */
         private void takeOff(ServerLevel level) {
-            GoldwingNestEntity home = home(level);
-            if (home == null) {
-                // Nowhere to bring it: one flight away from the player, and that's it.
-                Player follower = level.getNearestPlayer(Goldwing.this, 32);
-                // Not where it looks, because looking up or down would shorten the flight.
-                Vec3 way = follower == null ? Vec3.directionFromRotation(0, getYRot()) : position().subtract(follower.position()).multiply(1, 0, 1);
-                stop = findPerch(way, HOP_WITHOUT_NEST);
-                lastStop = true;
-            } else {
-                Vec3 way = above(home.getBlockPos()).subtract(position());
-                lastStop = way.horizontalDistance() < HOP + 3;
-                stop = lastStop ? above(home.getBlockPos()) : findPerch(way.multiply(1, 0, 1), HOP);
-            }
+            Player follower = level.getNearestPlayer(Goldwing.this, 32);
+            // Not where it looks, because looking up or down would shorten the flight.
+            Vec3 way = follower == null ? Vec3.directionFromRotation(0, getYRot()) : position().subtract(follower.position()).multiply(1, 0, 1);
+            stop = findPerch(way, ESCAPE);
             flying = 0;
             if (stop == null || !getNavigation().moveTo(stop.x, stop.y, stop.z, 1)) {
                 fail();
             }
         }
 
-        /** Rests on the perch. On the last one it lets go of the loot, into the nest if it still has one. */
-        private void land(ServerLevel level) {
+        private void land() {
             getNavigation().stop();
             stop = null;
             failures = 0;
             rest = PERCH_TICKS;
             // The rattle tells a follower where it sits.
             playAmbientSound();
-            if (lastStop) {
-                GoldwingNestEntity home = home(level);
-                if (home == null) {
-                    dropLoot();
-                } else {
-                    putInNest(level, home);
-                }
-            }
+            dropLoot();
         }
 
         /** Tries another perch. After three it gives up: better on the ground here than with a bird that is stuck. */
@@ -959,8 +866,6 @@ public final class Goldwing extends BeastEntity {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.storeNullable("Nest", BlockPos.CODEC, nest);
-        output.putBoolean("LookedForNest", lookedForNest);
         output.putLong("NextTheft", nextTheft);
         output.storeNullable("Robbed", UUIDUtil.CODEC, robbed);
         output.storeNullable("LastGround", BlockPos.CODEC, lastGround);
@@ -969,8 +874,6 @@ public final class Goldwing extends BeastEntity {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        nest = input.read("Nest", BlockPos.CODEC).orElse(null);
-        lookedForNest = input.getBooleanOr("LookedForNest", false);
         nextTheft = input.getLongOr("NextTheft", 0);
         robbed = input.read("Robbed", UUIDUtil.CODEC).orElse(null);
         lastGround = input.read("LastGround", BlockPos.CODEC).orElse(null);

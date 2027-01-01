@@ -3,7 +3,6 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
-import dev.spellbeasts.boss.TestBoss;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.AirMoves;
 import dev.spellbeasts.power.BeastPower;
@@ -32,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import org.jspecify.annotations.Nullable;
 
-/** Adds a beast whose power uses every hook, and a boss, so that the tests don't depend on what the real ones do. */
+/** Adds a beast whose power uses every hook, so that the tests don't depend on what the real ones do. */
 public final class ExtendedTestMod implements ModInitializer {
     static BeastType<Emberwolf> testBeast;
     static BeastType<Emberwolf> testCurse;
@@ -43,7 +42,6 @@ public final class ExtendedTestMod implements ModInitializer {
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
             testBeast = BeastType.builder("test_beast", Emberwolf::new).health(30).speed(5).register();
             BeastTraits.add(testBeast, beast -> beast.power(new TestPower()).noticesWithin(0));
-            TestBoss.register();
             testCurse = BeastType.builder("test_curse", Emberwolf::new).health(30).speed(5).register();
             BeastTraits.add(testCurse, beast -> beast.noticesWithin(0).curse());
         }

@@ -6,6 +6,14 @@
   "block.spellbeasts.black_brick_slab": "Black Brick Slab",
   "block.spellbeasts.pale_stone": "Pale Stone",
   "block.spellbeasts.pale_stone_stairs": "Pale Stone Stairs",
-  "block.spellbeasts.old_rune": "Old Rune",
+  "block.spellbeasts.pale_stone_slab": "Pale Stone Slab",
+  "block.spellbeasts.pale_stone_bricks": "Pale Stone Bricks",
+  "block.spellbeasts.cracked_pale_stone_bricks": "Cracked Pale Stone Bricks",
+  "block.spellbeasts.pale_stone_brick_stairs": "Pale Stone Brick Stairs",
+  "block.spellbeasts.pale_stone_brick_slab": "Pale Stone Brick Slab",
+  "block.spellbeasts.smooth_pale_stone": "Smooth Pale Stone",
+  "block.spellbeasts.smooth_pale_stone_stairs": "Smooth Pale Stone Stairs",
+  "block.spellbeasts.smooth_pale_stone_slab": "Smooth Pale Stone Slab",
+  "block.spellbeasts.old_rune": "Old Rune Sand",
   "block.spellbeasts.brass": "Brass"
 }

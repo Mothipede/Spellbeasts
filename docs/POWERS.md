@@ -18,7 +18,7 @@ An axe is melee against creatures and a tool on blocks.
 
 **Reading the numbers.** Seven numbers are levels I to VII. HP are health points (2 HP = 1 heart). 20 ticks (t) = 1 s.
 
-1. **One of each beast in an item.** Catch the same beast again and the better one stays. Two of the same level become one a level higher, up to V. **Essence** does it too: click essence of its kind onto the item, the way you fill a bundle. It eats 4, 8, 14 or 22 to reach II, III, IV or V. Never past V, never an Elder. Sound `entity.generic.eat` (1.4), then `block.amethyst_block.chime`.
+1. **One of each beast in an item.** Catch the same beast again and the better one stays. Two of the same level become one a level higher, up to V. **Essence** does it too: click essence of its kind onto the item, the way you fill a bundle. It eats 4, 8, 14 or 22 to reach II, III, IV or V. Never past V. Sound `entity.generic.eat` (1.4), then `block.amethyst_block.chime`.
 2. **A full item takes nothing.** Hitting a beast with a full hot item shows "Your sword is full".
 3. **Everything adds to vanilla enchantments.** Only Fortune and Looting don't add: the higher one counts.
 4. **The same beast in several armour pieces doesn't add.** The highest level counts.
@@ -267,40 +267,12 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 - At 0 HP it goes back into the book and rests twice as long. It is never lost.
 - It can't be caught, drops nothing and never hurts players, pets or villagers.
 - More than 24 blocks away, it comes back to your side. It returns to the book when you die, change dimension or log out. It isn't saved with the world: the book always holds the beast.
-- Bosses can be fought with it. The Keymaster and Binders can't take it.
+- Bosses can be fought with it. Binders can't take it.
 - **Curses refuse:** "It won't serve you."
 
 **Sneak and use it: set it free.** The beast comes out wild, at full health and its own level, and only a plain book is left. Finish it with a hot item to put it there. This is how you move a beast into an item. Curses can be set free too.
 
-## 6. Elder powers
-
-The hot item that finishes an Elder takes it. It counts as its beast at level VII, and its own power works while the item is worn or in either hand. Elders don't fit in a book, and a Catcher can't take them. The one exception is the book that brings back an Elder the Keymaster took: it can only be set free. If you die or set it free, it comes out as a level VII beast of its kind, and gives the Elder back when you finish it hot.
-
-| Elder | Power |
-|---|---|
-| `old_cinder` | **Swim in lava.** Fire and lava can't hurt you. You swim in lava as in water and see 16 blocks through it |
-| `grandmother_shell` | **Shrug off a hit.** While you sneak, the next hit does nothing. Once every 20 s |
-| `the_quiet_one` | **Silence.** You make no vibrations. Wardens don't hear or smell you unless you hit them |
-| `long_thunder` | **Leap into the sky.** In rain under open sky, sneak and jump to fly up about 13 blocks (upward speed 1.6), without fall damage on the next landing. Once every 5 s |
-| `hundredhide` | **Every hide.** The weapon that kills it can hold one of every beast. It takes no slot and the weapon needn't be hot |
-| `father_fathom` | **At home in the deep.** Under water you breathe, see clearly and dig faster, as near a conduit |
-| `slow_winter` | **Hard winter.** When you shatter a frozen creature, the ice jumps to the hostile ones within 3 blocks and freezes them too. Not wild beasts, Binders and bosses, and not what was frozen less than 8 s ago |
-| `nine_swords` | **Blood up.** Each hit you land without being hurt adds 1 damage to the next, up to 5. Being hurt ends it. The limit of 20 for all bonuses still counts |
-
-## 7. Hammers
-
-Each boss except Slow Winter and Nine Swords drops a hammer. Use an Elder's hammer on an anvil, smithing table, enchanting table or grindstone, and **every block of that kind in the world** goes up a tier, for everyone, forever. Each kind has two tiers. **Hundredhide's hammer raises all four kinds at once.** On a finished kind the hammer isn't used up.
-
-| Block | Tier 1 | Tier 2 |
-|---|---|---|
-| Anvil | Never wears, and "Too Expensive" is gone | Two books at an enchantment's limit combine to one level past it. One such enchantment for each item |
-| Smithing table | **Tempered:** netherite or runesilver gear + 1 netherite ingot + 1 runesilver ingot gives +25 % durability and +1 attack damage or +1 armour toughness | Tempered tools and weapons hold 2 more beasts, tempered armour 1 more |
-| Enchanting table | Full vanilla levels, whatever the config says | Shows every enchantment of an offer before you pay |
-| Grindstone | Moves one enchantment onto a book instead of destroying it | Moves one beast from an item into an empty chained book |
-
-Everyone gets a message and hears `block.anvil.use` pitch 0.5. The tiers are saved with the world.
-
-## 8. Game tests
+## 6. Game tests
 
 1. Each family effect of each beast works at level III, checked once for each family.
 2. No hit gains more than 20 HP. Power damage never sets off a second power.
@@ -309,11 +281,10 @@ Everyone gets a message and hears `block.anvil.use` pitch 0.5. The tiers are sav
 5. Anvilback items stop at 1 durability.
 6. Two worn pieces with the same beast give the higher number.
 7. Beast book: one beast out at a time, back in the book after its time, at 0 HP, on death and after a restart. The rest covers all books. Curses refuse. Sneak-use sets it free.
-8. Hammers: tiers survive a restart, and Hundredhide's hammer raises all four.
-9. Essence: the right cost for each level, nothing past V, nothing for an Elder.
-10. A wild beast, a Binder and a boss take a power's damage but none of its holds, stuns, theft, slowing or forgetting. An area effect leaves a calm zombified piglin alone and hits an angry one.
+8. Essence: the right cost for each level, nothing past V.
+9. A wild beast, a Binder and a boss take a power's damage but none of its holds, stuns, theft, slowing or forgetting. An area effect leaves a calm zombified piglin alone and hits an angry one.
 
-## 9. The beasts of the expansion
+## 7. The beasts of the expansion
 
 ### Mockmonkey: multishot
 Colour `#D98A3D`. Particles `cloud`. Sound `item.trident.throw` pitch 1.3.
@@ -365,9 +336,9 @@ Colour `#B4E07A`. Particles `small_gust`. Sound `kitefox/burst`.
 
 In boots it is the beast for falls: the Hushmoth does less, and only the Gone Cat, a curse, does more. Wild beasts and Binders are thrown a third as fast, and bosses not at all.
 
-## 10. Which beast for which enchantment
+## 8. Which beast for which enchantment
 
-What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 9. "Partly" means close, but not the same. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
+What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 7. "Partly" means close, but not the same. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
 
 | Enchantment | Beast | Put it in | How close |
 |---|---|---|---|
@@ -381,7 +352,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Efficiency | Quarrymole | Tool | Like it |
 | Feather Falling | Kitefox | Boots | Like it. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
 | Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
-| Fire Protection | Emberwolf | Chestplate, elytra | Like it. Old Cinder's elder power makes fire harmless |
+| Fire Protection | Emberwolf | Chestplate, elytra | Like it. |
 | Flame | Emberwolf | Bow | Like it |
 | Fortune | Goldwing | Tool | Like it |
 | Frost Walker | Rimehare | Armour | Like it, but magma still burns you |
@@ -412,5 +383,5 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | **No beast yet** | | | |
 | Bane of Arthropods | - | Weapon | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
-| Riptide | - | Trident | Gap. Long Thunder's elder power leaps into the sky in the rain |
+| Riptide | - | Trident | Gap. |
 | Curse of Vanishing | - | Anything | Gap on purpose: nobody wants it |

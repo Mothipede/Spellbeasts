@@ -43,12 +43,6 @@ public enum Deed implements StringRepresentable {
     CHAINED("chained"),
     /** Went into the Bookwild. */
     BOOKWILD_ENTERED("bookwild_entered"),
-    /** Fought a Keymaster until he fell. */
-    KEYMASTER_BEATEN("keymaster_beaten"),
-    /** Was in the arena when an Elder fell. */
-    ELDER_BEATEN("elder_beaten"),
-    /** Improved a kind of block with a hammer. */
-    HAMMER_USED("hammer_used"),
     /** Has taken every beast there is. */
     ALL_TAKEN("all_taken");
 

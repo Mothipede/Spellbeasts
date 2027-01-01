@@ -59,7 +59,7 @@ public final class ThrownChainedBook extends ThrowableItemProjectile {
             level.playSound(null, blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
             level.sendParticles(ParticleTypes.ENCHANT, beast.getX(), beast.getY(0.5), beast.getZ(), 40, 0.5, 0.5, 0.5, 1);
         } else if (beast != null && thrower != null) {
-            // An Elder, a packmate or a helper can't be caught at all, so nobody should go on hitting it for that.
+            // A packmate or a helper can't be caught at all, so nobody should go on hitting it for that.
             thrower.sendOverlayMessage(Component.translatable(
                     beast.isWeak() ? "spellbeasts.chained_book.no_hold" : "spellbeasts.chained_book.too_strong"));
         }

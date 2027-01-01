@@ -2,9 +2,8 @@ package dev.spellbeasts.test.bookwild;
 
 import com.mojang.datafixers.util.Pair;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
-import dev.spellbeasts.bookwild.Doorways;
+import dev.spellbeasts.gate.GateModule;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -25,7 +24,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -36,8 +34,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Looks at the Bookwild the way a player would, for people to check by eye: a trip through the doorway and
- * back, a flight over land that nobody has seen, and several spots in each biome. Then it saves the world and opens it again,
+ * Looks at the Bookwild the way a player would, for people to check by eye: a trip there and back, a flight over land that nobody has seen, and several spots in each biome. Then it saves the world and opens it again,
  * so the land really is made in the background and written to disk, which the test server never does. It also times chunk generation against the Overworld on three seeds.
  * The pictures land in {@code build/run/clientGameTest/screenshots}.
  */
@@ -50,7 +47,7 @@ public class BookwildPictures implements FabricClientGameTest {
     /** Length of the flight over new land. */
     private static final int JOURNEY = 320;
 
-    /** Where the first trip came out, beside the permanent page. */
+    /** Where the first trip came out, beside the portal home. */
     private BlockPos arrival;
 
     @Override
@@ -82,18 +79,18 @@ public class BookwildPictures implements FabricClientGameTest {
         }
     }
 
-    /** The player was in the Bookwild when the world closed. They are still there, and so are the page and the way home. */
+    /** The player was in the Bookwild when the world closed. They are still there, and so are the portal and the way home. */
     private void afterTheRestart(ClientGameTestContext context, TestSingleplayerContext world) {
         shoot(context, world, "after_restart");
-        boolean isPageThere = world.getServer().computeOnServer(server -> {
+        boolean isPortalThere = world.getServer().computeOnServer(server -> {
             ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
             return server.getPlayerList().getPlayers().getFirst().level() == wild
-                && BlockPos.betweenClosedStream(arrival.offset(-3, -2, -3), arrival.offset(3, 2, 3)).anyMatch(pos -> wild.getBlockState(pos).is(BookwildBlocks.DOORWAY));
+                && BlockPos.betweenClosedStream(arrival.offset(-5, -4, -5), arrival.offset(5, 4, 5)).anyMatch(pos -> wild.getBlockState(pos).is(GateModule.PORTAL));
         });
         world.getServer().runCommand("execute as @p run spellbeasts bookwild");
         boolean isHome = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().level() == server.overworld());
-        if (!isPageThere || !isHome) {
-            throw new AssertionError("After the restart: page there " + isPageThere + ", went home " + isHome);
+        if (!isPortalThere || !isHome) {
+            throw new AssertionError("After the restart: portal there " + isPortalThere + ", went home " + isHome);
         }
     }
 
@@ -181,64 +178,19 @@ public class BookwildPictures implements FabricClientGameTest {
         shoot(context, world, "camp");
     }
 
-    /** Goes there and back as a player would: opens the page with a book, walks in, turns round and walks home. */
+    /** Goes there by the command, looks round and goes home. */
     private void trip(ClientGameTestContext context, TestSingleplayerContext world) {
-        BlockPos gap = world.getServer().computeOnServer(server -> {
-            ServerLevel level = server.overworld();
-            BlockPos foot = new BlockPos(4, 150, 4);
-            BlockPos.betweenClosed(foot.offset(-4, -1, -5), foot.offset(4, -1, 5)).forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
-            level.setBlockAndUpdate(foot.west(), Blocks.CHISELED_BOOKSHELF.defaultBlockState());
-            level.setBlockAndUpdate(foot.east(), Blocks.CHISELED_BOOKSHELF.defaultBlockState());
-            return foot;
-        });
-        world.getServer().runCommand("item replace entity @p weapon.mainhand with spellbeasts:beast_book");
-        world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 40", gap.getX() + 1, gap.getY(), gap.getZ() + 2));
-        context.waitTicks(20);
-        context.getInput().pressKey(options -> options.keyUse);
-        context.waitTicks(5);
-        world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 0", gap.getX(), gap.getY(), gap.getZ() + 3));
-        shoot(context, world, "doorway");
-        // The Bookwild has no nights, but the way in has to look right in the dark too.
-        world.getServer().runCommand("execute in overworld run time set 18000");
-        shoot(context, world, "doorway_night");
-        world.getServer().runCommand("execute in overworld run time set 6000");
-        walkInto(context, BookwildModule.DIMENSION);
+        go(context, world, BookwildModule.DIMENSION);
         shoot(context, world, "arrival");
         arrival = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());
-        Vec3 look = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getLookAngle());
         journey(context, world, arrival);
-        world.getServer().runCommand(String.format(Locale.ROOT, "execute as @p at @s run tp @s ~ ~ ~ %.1f 0", Math.toDegrees(Math.atan2(-look.x, look.z))));
-
-        world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~180 0");
-        shoot(context, world, "arrival_page");
-        walkInto(context, Level.OVERWORLD);
-        double away = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().position().distanceTo(Vec3.atBottomCenterOf(gap)));
-        if (away > 4) {
-            throw new AssertionError("Came home " + away + " blocks away from the bookshelves");
-        }
-        // With the way home walled in, the page has to lead to the spawn point.
-        world.getServer().runOnServer(server -> {
-            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-            player.teleport(Doorways.enter(server.overworld(), player, gap));
-            BlockPos.betweenClosed(gap.offset(-4, -4, -4), gap.offset(4, 4, 4)).forEach(pos -> server.overworld().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
-        });
-        context.waitTicks(20);
-        world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~180 0");
-        walkInto(context, Level.OVERWORLD);
-        boolean stuck = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().isInWall());
-        if (stuck) {
-            throw new AssertionError("Came home inside a wall");
-        }
+        go(context, world, Level.OVERWORLD);
     }
 
-    private static void walkInto(ClientGameTestContext context, ResourceKey<Level> dimension) {
-        long start = System.nanoTime();
-        context.getInput().holdKey(options -> options.keyUp);
+    private static void go(ClientGameTestContext context, TestSingleplayerContext world, ResourceKey<Level> dimension) {
+        world.getServer().runCommand("execute as @p run spellbeasts rune_wilds");
         // The land on the other side may have to be made first.
         context.waitFor(client -> client.level != null && client.level.dimension() == dimension, 20 * 60);
-        System.out.printf(Locale.ROOT, "BOOKWILD walked into %s in %.1f s%n", dimension.identifier(), (System.nanoTime() - start) / 1e9);
-        context.getInput().releaseKey(options -> options.keyUp);
-        context.waitTicks(10);
     }
 
     /** Runesilver as it's worn and held, on a grown-up and a baby, beside the page glider and one of each block. */

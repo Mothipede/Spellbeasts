@@ -17,16 +17,25 @@ public final class RuinBlocks {
     public static final Block SMOOTH_BLACK_STONE = ModBlocks.register("smooth_black_stone", Block::new, black());
     public static final Block BLACK_BRICK_STAIRS = ModBlocks.register("black_brick_stairs", p -> new StairBlock(BLACK_BRICKS.defaultBlockState(), p), black());
     public static final Block BLACK_BRICK_SLAB = ModBlocks.register("black_brick_slab", SlabBlock::new, black());
-    /** For the rings in the observatory. */
+    /** For the rings in the observatory, the only place where there is any. */
     public static final Block BRASS = ModBlocks.register("brass", Block::new, black().mapColor(MapColor.GOLD).sound(BlockSoundSets.COPPER));
 
     // The people before them used these. The runes they carved still glow.
     public static final Block PALE_STONE = ModBlocks.register("pale_stone", Block::new, pale());
     public static final Block PALE_STONE_STAIRS = ModBlocks.register("pale_stone_stairs", p -> new StairBlock(PALE_STONE.defaultBlockState(), p), pale());
+    public static final Block PALE_STONE_SLAB = ModBlocks.register("pale_stone_slab", SlabBlock::new, pale());
+    public static final Block PALE_STONE_BRICKS = ModBlocks.register("pale_stone_bricks", Block::new, pale());
+    public static final Block CRACKED_PALE_STONE_BRICKS = ModBlocks.register("cracked_pale_stone_bricks", Block::new, pale());
+    public static final Block PALE_STONE_BRICK_STAIRS = ModBlocks.register("pale_stone_brick_stairs", p -> new StairBlock(PALE_STONE_BRICKS.defaultBlockState(), p), pale());
+    public static final Block PALE_STONE_BRICK_SLAB = ModBlocks.register("pale_stone_brick_slab", SlabBlock::new, pale());
+    public static final Block SMOOTH_PALE_STONE = ModBlocks.register("smooth_pale_stone", Block::new, pale());
+    public static final Block SMOOTH_PALE_STONE_STAIRS = ModBlocks.register("smooth_pale_stone_stairs", p -> new StairBlock(SMOOTH_PALE_STONE.defaultBlockState(), p), pale());
+    public static final Block SMOOTH_PALE_STONE_SLAB = ModBlocks.register("smooth_pale_stone_slab", SlabBlock::new, pale());
     public static final Block OLD_RUNE = ModBlocks.register("old_rune", Block::new, pale().mapColor(MapColor.COLOR_RED).lightLevel(state -> 9).emissiveRendering(state -> true));
 
     static final List<Block> WITH_ITEMS = List.of(BLACK_BRICKS, CRACKED_BLACK_BRICKS, SMOOTH_BLACK_STONE, BLACK_BRICK_STAIRS, BLACK_BRICK_SLAB,
-        PALE_STONE, PALE_STONE_STAIRS, OLD_RUNE, BRASS);
+        PALE_STONE, PALE_STONE_STAIRS, PALE_STONE_SLAB, PALE_STONE_BRICKS, CRACKED_PALE_STONE_BRICKS, PALE_STONE_BRICK_STAIRS, PALE_STONE_BRICK_SLAB,
+        SMOOTH_PALE_STONE, SMOOTH_PALE_STONE_STAIRS, SMOOTH_PALE_STONE_SLAB, OLD_RUNE, BRASS);
 
     private RuinBlocks() {
     }

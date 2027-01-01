@@ -1,12 +1,12 @@
 package dev.spellbeasts.gate;
 
-import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.RuinBlocks;
 import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.gate.KeyBlock.Lock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -106,7 +106,7 @@ public final class Gate {
         GateLinks.of(level.getServer()).add(level.dimension(), middle);
         GateTravel.prepare(level, middle);
         level.playSound(null, middle, GateModule.PORTAL_OPENS, SoundSource.BLOCKS, 2, 1);
-        level.sendParticles(BookwildModule.PAGE_SCRAP, middle.getX() + 0.5, middle.getY() + 1, middle.getZ() + 0.5, 80, 0.4, 1.2, 0.4, 0.2);
+        level.sendParticles(new DustParticleOptions(0xFF5A3C, 1.4F), middle.getX() + 0.5, middle.getY() + 1, middle.getZ() + 0.5, 80, 0.4, 1.2, 0.4, 0.2);
         level.sendParticles(ParticleTypes.EXPLOSION, middle.getX() + 0.5, middle.getY() + 1, middle.getZ() + 0.5, 1, 0, 0, 0, 0);
         dust(level, middle, 100);
     }

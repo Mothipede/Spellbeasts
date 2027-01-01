@@ -162,11 +162,11 @@ def biome(n, sky, fog, veg, local, base=None):
     if n != 'shelf_cliffs': a.pop('minecraft:visual/ambient_particles', None)
     while len(b['features']) < 10: b['features'].append([])
     b['features'][4] = [S_ + v for v in local]; b['features'][9] = [S_ + v for v in veg]; wj(G + f'biome/{n}.json', b)
-biome('black_spires', '#8e6153', '#b98465', ['spire_trees', 'crimson_grass'], ['way_out'], 'paper_forest')
-biome('paper_forest', '#b58d74', '#dbad80', ['forest_trees', 'red_flowers', 'forest_ferns', 'golden_grass'], ['way_out'])
-biome('blank_page', '#a68d83', '#cfb3a4', ['white_grove_trees', 'white_lilies', 'crimson_grass'], ['way_out'])
-biome('ink_fen', '#8a7461', '#b59a78', ['fen_trees', 'quill_reeds', 'golden_bells', 'golden_grass'], ['way_out', 'ink_chests'])
-biome('shelf_cliffs', '#957a6b', '#cf9f72', ['cliff_trees', 'red_flowers', 'golden_grass'], ['cliff_finds', 'way_out'])
+biome('black_spires', '#8e6153', '#b98465', ['spire_trees', 'crimson_grass'], [], 'paper_forest')
+biome('paper_forest', '#b58d74', '#dbad80', ['forest_trees', 'red_flowers', 'forest_ferns', 'golden_grass'], [])
+biome('blank_page', '#a68d83', '#cfb3a4', ['white_grove_trees', 'white_lilies', 'crimson_grass'], [])
+biome('ink_fen', '#8a7461', '#b59a78', ['fen_trees', 'quill_reeds', 'golden_bells', 'golden_grass'], ['ink_chests'])
+biome('shelf_cliffs', '#957a6b', '#cf9f72', ['cliff_trees', 'red_flowers', 'golden_grass'], ['cliff_finds'])
 p = D + 'dimension_type/bookwild.json'; d = load(p); a = d['attributes']; v = 'minecraft:visual/'
 a[v + 'sky_color'], a[v + 'fog_color'], a[v + 'sky_light_color'], a[v + 'sunrise_sunset_color'], a[v + 'water_fog_color'] = '#a5836f', '#d6a878', '#ffe6c8', '#80ff9a55', '#0a0706'
 wj(p, d)
@@ -289,7 +289,7 @@ patch('brambles', [(st('bramble'), 1)], cnt(1), 12, 4); patch('few_brambles', [(
 patch('plains_grass', [(st('page_grass'), 3), (st('tall_golden_grass', half='lower'), 2)], cnt(7), 32, 7)
 placed('plains_trees', 'golden_tree_flat', rare(4)); placed('plains_bushes', 'golden_bush', rare(3))
 # The golden plains: open grass with a lone tree here and there, on the half of the far forest that is next to the white grove.
-biome('golden_plains', '#a98d68', '#dcb880', [], ['way_out'], 'paper_forest')
+biome('golden_plains', '#a98d68', '#dcb880', [], [], 'paper_forest')
 dim = load(D + 'dimension/bookwild.json'); bs = dim['generator']['biome_source']['biomes']; i = next(i for i, b in enumerate(bs) if b['parameters']['humidity'] == [-.2, 2])
 q = json.loads(json.dumps(bs[i])); q['biome'] = S_ + 'golden_plains'; q['parameters']['temperature'] = [-2, 0.0]; bs[i]['parameters']['temperature'] = [0.0, 2]; bs.insert(i, q); wj(D + 'dimension/bookwild.json', dim)
 grow('paper_forest', 'forest_trees', 'fallen_black_trees', 'crimson_bushes', 'crimson_strands', 'red_flowers', 'tall_ferns', 'forest_ferns', 'inkcaps', 'poison_caps', 'brambles', 'golden_grass')

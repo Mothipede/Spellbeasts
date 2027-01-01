@@ -109,7 +109,7 @@ public final class JournalTests {
     public void helpersAndLentBeastsAreNotForTheJournal(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         BeastEntity lent = Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT);
-        ExtendedBeast.of(lent).pullOut(new BoundBeast(ExtendedTestMod.testBeast, 3), 1);
+        ExtendedFixtures.borrow(lent);
         hit(player, lent);
         hurtBy(player, lent, 1);
         lent.open(20);
@@ -587,7 +587,7 @@ public final class JournalTests {
     public void everyAdvancementLoads(GameTestHelper helper) {
         for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how",
                 "not_just_for_swords", "better_together", "it_remembers_you", "on_a_short_chain", "old_hand", "the_whole_alphabet",
-                "between_the_lines", "wheres_the_fire", "respect_your_elders", "everyone_heard_that"}) {
+                "between_the_lines"}) {
             var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
             helper.assertTrue(advancement != null, "Didn't load: " + name);
             var display = advancement.value().display().orElseThrow();

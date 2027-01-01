@@ -20,16 +20,6 @@
         ]
       }
     },
-    "trophy": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy"
-          }
-        ]
-      }
-    },
     "camp": {
       "trigger": "minecraft:location",
       "conditions": {
@@ -49,7 +39,6 @@
     [
       "fragment",
       "map",
-      "trophy",
       "camp"
     ]
   ],

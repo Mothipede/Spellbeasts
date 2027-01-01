@@ -82,10 +82,11 @@ final class FounderFight {
         }
     }
 
-    /** The way back opens, in the middle of the arena. */
+    /** The way back opens, in the middle of the arena, and the altar is empty again. */
     static void won(ServerLevel level) {
         if (isColosseum(level)) {
             ColosseumWay.openWayBack(level);
+            ColosseumWay.useUpTablets(level);
         }
     }
 

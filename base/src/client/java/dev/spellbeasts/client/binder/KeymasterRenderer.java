@@ -8,8 +8,6 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.Map;
-import net.minecraft.client.animation.KeyframeAnimation;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 
@@ -23,10 +21,10 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
             KeymasterAnimations.OPEN,
             KeymasterAnimations.DEATH,
             Map.of("key_fan", KeymasterAnimations.KEY_FAN, "chain_sweep", KeymasterAnimations.CHAIN_SWEEP,
-                    "turnkey", KeymasterAnimations.TURNKEY, "shut", KeymasterAnimations.SHUT));
+                    "shut", KeymasterAnimations.SHUT));
 
     KeymasterRenderer(EntityRendererProvider.Context context) {
-        super(context, ID, Keymaster.ATTACKS, new Model(context.bakeLayer(BinderClientModule.KEYMASTER)), 0.5F);
+        super(context, ID, Keymaster.ATTACKS, new BeastModel<>(context.bakeLayer(BinderClientModule.KEYMASTER), ANIMATIONS, "head"), 0.5F);
     }
 
     @Override
@@ -48,31 +46,10 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
     public void extractRenderState(Keymaster keymaster, State state, float partialTicks) {
         super.extractRenderState(keymaster, state, partialTicks);
         state.skin = keymaster.skin();
-        state.isWaiting = keymaster.isWaiting();
     }
 
     /** What to draw in one frame. */
     static final class State extends BeastRenderState {
         private String skin = "hold";
-        private boolean isWaiting;
-    }
-
-    /** Stands back while something fights for him. */
-    private static final class Model extends BeastModel<State> {
-        private final KeyframeAnimation wait;
-
-        private Model(ModelPart root) {
-            super(root, ANIMATIONS, "head");
-            wait = KeymasterAnimations.WAIT.bake(root);
-        }
-
-        @Override
-        public void setupAnim(State state) {
-            super.setupAnim(state);
-            if (state.isWaiting && state.attack == null && !state.isOpen && state.deathTime == 0) {
-                resetPose();
-                wait.apply((long) (state.ageInTicks * 50), 1);
-            }
-        }
     }
 }

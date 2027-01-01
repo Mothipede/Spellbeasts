@@ -68,9 +68,9 @@ public final class OldFoeTests {
     public void beastsFromItemsAreNotRemembered(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, MIDDLE, new GameProfile(UUID.randomUUID(), "loser"));
-        BeastEntity pulled = killer(helper, 3);
-        ExtendedBeast.of(pulled).pullOut(new BoundBeast(EmberwolfModule.TYPE, 3), 1);
-        player = dieBy(pulled, player);
+        BeastEntity shape = killer(helper, 3);
+        ExtendedFixtures.borrow(shape);
+        player = dieBy(shape, player);
         BeastEntity escaped = killer(helper, 3);
         // Of somebody who isn't here, so that it stays theirs.
         ExtendedBeast.of(escaped).escapeFrom(SOMEBODY, new BoundBeast(EmberwolfModule.TYPE, 3), List.of());
@@ -78,7 +78,7 @@ public final class OldFoeTests {
         BeastEntity freed = killer(helper, 3);
         ExtendedBeast.of(freed).release(new BoundBeast(EmberwolfModule.TYPE, 3));
         player = dieBy(freed, player);
-        helper.assertTrue(ExtendedPoses.oldFoes(player).isEmpty(), "Those belong to an item, or never leave");
+        helper.assertTrue(ExtendedPoses.oldFoes(player).isEmpty(), "Those are only here for a fight, or never leave");
         Fixtures.leave(player);
         helper.succeed();
     }

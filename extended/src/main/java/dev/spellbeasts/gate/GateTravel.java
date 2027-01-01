@@ -1,12 +1,14 @@
 package dev.spellbeasts.gate;
 
 import dev.spellbeasts.bookwild.BookwildModule;
-import dev.spellbeasts.bookwild.Doorways;
+import dev.spellbeasts.bookwild.BookwildSounds;
 import dev.spellbeasts.config.ExtendedConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
@@ -111,10 +113,10 @@ public final class GateTravel {
             exit = findOrBuildExit(from, to, here);
         }
         if (to.dimension() == BookwildModule.DIMENSION) {
-            Doorways.rememberEntry(entity, here);
+            WayHome.remember(entity, here);
         }
         return new TeleportTransition(to, spotBeside(to, entity, exit), Vec3.ZERO, entity.getYRot(), entity.getXRot(),
-            TeleportTransition.PLACE_PORTAL_TICKET.then(Doorways::playTravelSound));
+            TeleportTransition.PLACE_PORTAL_TICKET.then(GateTravel::playSound));
     }
 
     /** Several portals at home can share one in the Bookwild. Then everybody comes out of the one they went in by. */
@@ -125,7 +127,7 @@ public final class GateTravel {
 
     /** Where they last went in, if that leads to this portal. It may be gone. */
     private static @Nullable BlockPos linkedEntry(ServerLevel from, ServerLevel to, Entity entity, BlockPos portal) {
-        GlobalPos entry = Doorways.lastEntry(entity);
+        GlobalPos entry = WayHome.of(entity);
         return entry != null && entry.dimension() == to.dimension() && portal.equals(GateLinks.of(from.getServer()).other(entry)) ? entry.pos() : null;
     }
 
@@ -177,11 +179,56 @@ public final class GateTravel {
     }
 
     private static BlockPos surface(ServerLevel level, BlockPos column) {
-        return Doorways.surface(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+        // Asks the chunk, because the level answers with the bottom of the world while no player is near.
+        return column.atY(level.getChunk(column).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) + 1);
+    }
+
+    private static void playSound(Entity entity) {
+        entity.level().playSound(null, entity.blockPosition(), BookwildSounds.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.8F, 1);
+    }
+
+    // For the command
+
+    /**
+     * Takes a player to the Rune Wilds as if there were a portal where they stand, so there is one for the way home on the other
+     * side. They wait here until the land there is made.
+     */
+    public static void visit(ServerPlayer player, Runnable then) {
+        ServerLevel level = player.level();
+        // No portal stands in the Nether or the End, so from there it is the same place in the Overworld.
+        ServerLevel from = canStandIn(level) ? level : level.getServer().overworld();
+        ServerLevel wild = otherSide(from);
+        if (wild == null) {
+            return;
+        }
+        BlockPos here = player.blockPosition();
+        BlockPos exit = knownExit(from, wild, here);
+        Arrivals.make(wild, exit != null ? exit : scaled(from, wild, here)).thenRunAsync(() -> {
+            TeleportTransition trip = player.level() == level && !player.hasDisconnected() ? travel(from, player, here) : null;
+            if (trip != null) {
+                player.teleport(trip);
+                then.run();
+            }
+        }, level.getServer());
+    }
+
+    /** Takes a player home to where they came in, or to their spawn point if there is no room. */
+    public static void goHome(ServerPlayer player) {
+        GlobalPos entry = WayHome.of(player);
+        ServerLevel level = entry == null ? null : player.level().getServer().getLevel(entry.dimension());
+        // Not into the portal itself, or it takes them straight back.
+        Vec3 spot = level == null ? null : freeSpotBeside(level, player, entry.pos());
+        player.teleport(spot == null ? player.findRespawnPositionAndUseSpawnBlock(false, GateTravel::playSound)
+            : new TeleportTransition(level, spot, Vec3.ZERO, player.getYRot(), 0, TeleportTransition.PLACE_PORTAL_TICKET.then(GateTravel::playSound)));
     }
 
     /** Beside the key blocks, or on top of one if there is no room. */
     private static Vec3 spotBeside(ServerLevel level, Entity entity, BlockPos portal) {
+        Vec3 spot = freeSpotBeside(level, entity, portal);
+        return spot != null ? spot : Vec3.atBottomCenterOf(portal.south().above());
+    }
+
+    private static @Nullable Vec3 freeSpotBeside(ServerLevel level, Entity entity, BlockPos portal) {
         for (BlockPos pos : BlockPos.withinManhattan(portal, 4)) {
             boolean isInside = Math.abs(pos.getX() - portal.getX()) <= 1 && Math.abs(pos.getZ() - portal.getZ()) <= 1;
             Vec3 spot = isInside ? null : DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
@@ -189,7 +236,7 @@ public final class GateTravel {
                 return spot;
             }
         }
-        return Vec3.atBottomCenterOf(portal.south().above());
+        return null;
     }
 
     private GateTravel() {

@@ -15,7 +15,7 @@ import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.rune.Runes;
-import dev.spellbeasts.trophy.Trophies;
+import dev.spellbeasts.item.BeastTrophies;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -83,7 +83,7 @@ public final class CaptureTests {
         Runes.apply(sword);
         Fixtures.kill(player, Fixtures.beast(helper, WOLF, 3, MIDDLE.add(1, 0, 0)));
         helper.assertFalse(sword.getEnchantments().isEmpty(), "No enchantment");
-        helper.assertValueEqual(player.getInventory().countItem(Trophies.ITEM), 1, "trophies");
+        helper.assertValueEqual(player.getInventory().countItem(BeastTrophies.ITEM), 1, "trophies");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -176,13 +176,13 @@ public final class CaptureTests {
     }
 
     @GameTest
-    public void chainedBookLeavesAPulledOutBeastAlone(GameTestHelper helper) {
+    public void chainedBookLeavesAShapeAlone(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         BeastEntity beast = Fixtures.beast(helper, WOLF, 4, MIDDLE.add(2, 0, 0));
-        ExtendedBeast.of(beast).pullOut(new BoundBeast(WOLF, 4), 1);
+        ExtendedFixtures.borrow(beast);
         beast.setHealth(1);
         throwBook(helper, player, beast);
-        helper.assertTrue(beast.isAlive(), "Its real place is an item, so a book would make two of it");
+        helper.assertTrue(beast.isAlive(), "It is a shapeshifter, and no beast");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -338,10 +338,10 @@ public final class CaptureTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         BeastEntity beast = Fixtures.beast(helper, WOLF, 4, MIDDLE.add(2, 0, 0));
         throwBook(helper, player, beast);
-        ExtendedBeast.of(beast).release(new BoundBeast(WOLF.id(), 4, true));
+        ExtendedFixtures.borrow(beast);
         beast.setHealth(1);
         throwBook(helper, player, beast);
-        helper.assertTrue(beast.isAlive(), "An Elder can't be caught");
+        helper.assertTrue(beast.isAlive(), "A shape can't be caught");
         helper.assertValueEqual(Fixtures.messages(player), List.<Component>of(
                 Component.translatable("spellbeasts.chained_book.too_strong"),
                 Component.translatable("spellbeasts.chained_book.no_hold")), "messages");
@@ -496,8 +496,6 @@ public final class CaptureTests {
         helper.assertValueEqual(essence.getCount(), 2, "essence left");
         slot.set(ExtendedFixtures.with(Items.IRON_SWORD, WOLF, 5));
         helper.assertFalse(feed(Essence.of(WOLF, 64), slot, player), "V is the end");
-        BeastItems.put(slot.getItem(), new BoundBeast(WOLF.id(), 4, true));
-        helper.assertFalse(feed(Essence.of(WOLF, 64), slot, player), "An Elder eats nothing");
         Fixtures.leave(player);
         helper.succeed();
     }
