@@ -224,15 +224,16 @@ public final class WildPages {
         drawing(pen, nameOf(type), BestiaryPages.pictureOf(type), isMet, words);
         int y = pen.heading(text("fights"), RIGHT, FIRST_LINE);
         y = pen.text(text(words + (isMet ? ".fights" : ".rumour")), RIGHT, y, WIDTH, isMet ? INK : HEARD);
-        y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 3, 108));
+        Map<Entry, String> homes = homesOf(type);
+        // Higher up for those with many homes, or the last one would be below the page.
+        y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 3, homes.size() > 2 ? 94 : 108));
         boolean isFelt = book.known.knows(WildFinds.cursedBy(type));
         Affliction affliction = Affliction.of(type.id());
         y = boxes(pen, List.of(new Entry(isFelt ? affliction.effect().value().getDisplayName() : null, null)), y);
         if (isFelt) {
-            pen.text(text(words + ".curse"), RIGHT + 15, y - 1, WIDTH - 15, INK);
+            y = pen.text(text(words + ".curse"), RIGHT + 2, y - 1, WIDTH - 2, INK);
         }
-        // So high up because one of them has four homes.
-        y = pen.heading(text("lives"), RIGHT, 151);
-        boxes(pen, homesOf(type).entrySet().stream().map(home -> book.known.knows(home.getValue()) ? home.getKey() : new Entry(null, home.getKey().open())).toList(), y);
+        y = pen.heading(text("lives"), RIGHT, Math.max(y + 4, homes.size() > 2 ? 137 : 151));
+        boxes(pen, homes.entrySet().stream().map(home -> book.known.knows(home.getValue()) ? home.getKey() : new Entry(null, home.getKey().open())).toList(), y);
     }
 }
