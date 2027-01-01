@@ -224,6 +224,7 @@ def paint(w):
 # ---- Files ----
 game = zipfile.ZipFile(GAME)
 def write(path, o):
+    if '/recipe/' in path: o = {'type': o['type'], 'show_notification': False, **o}  # No pop-up.
     os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'w').write(json.dumps(o, indent=2) + '\n')
 
 def files(w):

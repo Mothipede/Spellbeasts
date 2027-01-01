@@ -1,5 +1,6 @@
 {
   "type": "minecraft:blasting",
+  "show_notification": false,
   "category": "misc",
   "group": "runesilver_ingot",
   "cookingtime": 100,

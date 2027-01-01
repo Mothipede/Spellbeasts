@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The boss of the bosses, in the middle of the colosseum: the first of the shapeshifters, and no archivist. It is one of
+ * The boss of the bosses, in the middle of the colosseum: the first of the Shifters, and no archivist. It is one of
  * the six spell bosses for a while, then itself for a move or two, and then another boss. Each of them comes back with the health
  * that it had left, and the island of its lands is tied to that. As long as one of them is left, hardly anything hurts The Founder
  * itself. Once all are beaten, it only fights as itself, and every blow counts. Beaten, it kneels and fades away, and the way back

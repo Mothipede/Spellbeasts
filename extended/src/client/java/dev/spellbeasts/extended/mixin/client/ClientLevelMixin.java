@@ -1,6 +1,8 @@
 package dev.spellbeasts.extended.mixin.client;
 
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.client.CursedSky;
+import dev.spellbeasts.client.bookwild.ToxicFog;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.colosseum.Sunset;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -13,16 +15,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Lets a cursed night change the colours of the sky, in the same way as the game's own lightning does. And at the colosseum the
- * light comes from the west.
+ * Lets a cursed night change the colours of the sky, in the same way as the game's own lightning does. The caves of the Rune Wilds
+ * get their toxic fog that way too. And at the colosseum the light comes from the west.
  */
 @Mixin(ClientLevel.class)
 abstract class ClientLevelMixin {
     @Inject(method = "addEnvironmentAttributeLayers", at = @At("RETURN"))
     private void spellbeasts$colorCursedSky(EnvironmentAttributeSystem.Builder builder,
                                             CallbackInfoReturnable<EnvironmentAttributeSystem.Builder> info) {
-        // Not in the Nether, the End or the colosseum, where a cursed player may flee to.
         ClientLevel level = (ClientLevel) (Object) this;
+        if (level.dimension() == BookwildModule.DIMENSION) {
+            builder.addTimeBasedLayer(EnvironmentAttributes.FOG_COLOR, (color, tick) -> ToxicFog.color(color));
+            builder.addTimeBasedLayer(EnvironmentAttributes.FOG_START_DISTANCE, (distance, tick) -> ToxicFog.start(distance));
+            builder.addTimeBasedLayer(EnvironmentAttributes.FOG_END_DISTANCE, (distance, tick) -> ToxicFog.end(distance));
+            builder.addTimeBasedLayer(EnvironmentAttributes.SKY_FOG_END_DISTANCE, (distance, tick) -> ToxicFog.end(distance));
+        }
+        // Not in the Nether, the End or the colosseum, where a cursed player may flee to.
         if (level.dimensionType().hasFixedTime() || level.dimension() == ColosseumModule.DIMENSION) {
             return;
         }

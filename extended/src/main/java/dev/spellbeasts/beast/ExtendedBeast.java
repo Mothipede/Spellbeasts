@@ -29,7 +29,7 @@ public final class ExtendedBeast extends BeastExtra {
     private @Nullable String givenName;
     private @Nullable UUID foeOf;
 
-    /** The shapeshifter that has turned into it, or null. */
+    /** The Shifter that has turned into it, or null. */
     private @Nullable Shapeshifter shapeOf;
 
     public ExtendedBeast(BeastEntity beast) {
@@ -169,7 +169,7 @@ public final class ExtendedBeast extends BeastExtra {
     // Here only for a while
 
     /**
-     * Makes this one of the shapes of a shapeshifter. It exists only for that fight, and leaves nothing. Called before it gets its
+     * Makes this one of the shapes of a Shifter. It exists only for that fight, and leaves nothing. Called before it gets its
      * level.
      */
     public void standFor(Shapeshifter shapeshifter) {

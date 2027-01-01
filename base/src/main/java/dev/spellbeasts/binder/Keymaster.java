@@ -41,7 +41,6 @@ import org.jspecify.annotations.Nullable;
  * keys rises round his enemy and snaps shut.
  */
 public class Keymaster extends Binder {
-    private static final FighterSounds SOUNDS = new FighterSounds(BinderSounds.KEYMASTER_AMBIENT, BinderSounds.KEYMASTER_HURT, BinderSounds.KEYMASTER_DEATH);
     public static final Attack KEY_FAN = new Attack("key_fan", 16, 2, 16, 16, 6);
     public static final Attack CHAIN_SWEEP = new Attack("chain_sweep", 20, 14, 18, 5, 8);
     /** He stabs the floor at {@link #STAB}, and turns the key when the ring shuts. Active for as long as a second one may take. */
@@ -372,6 +371,6 @@ public class Keymaster extends Binder {
 
     @Override
     protected FighterSounds sounds() {
-        return SOUNDS;
+        return BinderSounds.KEYMASTER;
     }
 }

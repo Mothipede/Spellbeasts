@@ -31,12 +31,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.rare_spell_boss.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.rare_spell_boss.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:golden_sword",
       "components": {

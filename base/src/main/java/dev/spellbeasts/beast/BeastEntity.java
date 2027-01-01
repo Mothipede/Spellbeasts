@@ -1,6 +1,5 @@
 package dev.spellbeasts.beast;
 
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.Daytime;
@@ -25,7 +24,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -131,7 +129,7 @@ public abstract class BeastEntity extends Fighter {
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, BeastEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> !isHelper() && !isDistracted() && target.distanceToSqr(this) < Mth.square(extra.noticeRange())).setUnseenMemoryTicks(REMEMBERS));
+                (target, level) -> !isDistracted() && target.distanceToSqr(this) < Mth.square(extra.noticeRange())).setUnseenMemoryTicks(REMEMBERS));
     }
 
     // Level
@@ -251,14 +249,8 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     protected final boolean canStrike(LivingEntity victim) {
-        // Wild beasts leave each other alone; a helper only touches what threatens players.
-        return isHelper() ? Targets.isHostile(victim) : !(victim instanceof BeastEntity other) || other.isHelper();
-    }
-
-    /** So that the owner's sweeping blows spare a helper, like a pet. */
-    @Override
-    protected boolean considersEntityAsAlly(Entity other) {
-        return isHelper() && other == owner() || super.considersEntityAsAlly(other);
+        // Beasts leave each other alone.
+        return !(victim instanceof BeastEntity);
     }
 
     @Override
@@ -578,19 +570,6 @@ public abstract class BeastEntity extends Fighter {
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
-    }
-
-    // Fighting for a player
-    // No beast of this mod does so, but one built on it may let them.
-
-    /** Whether it fights for {@link #owner} and not for itself. Server only. */
-    public final boolean isHelper() {
-        return owner() != null;
-    }
-
-    /** The player it helps, or null. Server only. */
-    public final @Nullable ServerPlayer owner() {
-        return extra.owner();
     }
 
     @Override

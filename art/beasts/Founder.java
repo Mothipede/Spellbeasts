@@ -9,7 +9,7 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * The Founder, the shapeshifter that turns into bosses: the same white robe with red runes as the others, but it crumbles away from its
+ * The Founder, the Shifter that turns into bosses: the same white robe with red runes as the others, but it crumbles away from its
  * right side, and its eyes are drawn together in pain.
  */
 public final class Founder extends Shapeshifter {

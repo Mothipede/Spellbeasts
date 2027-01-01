@@ -20,7 +20,7 @@ abstract class FishingHookMixin {
     @Inject(method = "retrieve", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lnet/minecraft/world/entity/projectile/FishingHook;pullEntity(Lnet/minecraft/world/entity/Entity;)V"))
     private void spellbeasts$onReel(ItemStack rod, CallbackInfoReturnable<Integer> info) {
-        if (hookedIn instanceof BeastEntity beast && !beast.isHelper() && ((FishingHook) (Object) this).getOwner() instanceof ServerPlayer player) {
+        if (hookedIn instanceof BeastEntity beast && ((FishingHook) (Object) this).getOwner() instanceof ServerPlayer player) {
             beast.onReeled(player);
         }
     }

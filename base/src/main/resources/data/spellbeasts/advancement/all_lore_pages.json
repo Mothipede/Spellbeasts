@@ -29,12 +29,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.all_lore_pages.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.all_lore_pages.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:book",
       "components": {

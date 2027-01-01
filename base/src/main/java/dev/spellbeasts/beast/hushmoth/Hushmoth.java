@@ -285,11 +285,11 @@ public final class Hushmoth extends BeastEntity {
                 discard();
                 return;
             }
-            entityData.set(DATA_PREY, getTarget() instanceof Player prey && !isHelper() ? prey.getId() : 0);
+            entityData.set(DATA_PREY, getTarget() instanceof Player prey ? prey.getId() : 0);
             // Before the attack goes on, so that a player who has turned round in time is safe.
             if (isDust()) {
                 tickDust(level);
-            } else if (!isHelper() && !isDistracted() && !(isFalseMoth() && tickCount < FLIT) && isOnTheProwl()) {
+            } else if (!isDistracted() && !(isFalseMoth() && tickCount < FLIT) && isOnTheProwl()) {
                 tickWatched(level);
             }
         }
@@ -887,7 +887,7 @@ public final class Hushmoth extends BeastEntity {
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (distance > TOO_FAR && !isHelper() && level() instanceof ServerLevel level) {
+        if (distance > TOO_FAR && level() instanceof ServerLevel level) {
             turnToDust(level, false);
             return;
         }

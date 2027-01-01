@@ -52,8 +52,7 @@ public class LavaLizard extends BeastEntity {
     static final Attack ERUPTION = new Attack("eruption", 22, 64, 14, 20, 9);
 
     /** It is a big beast, so it leaves less time than others. */
-    private static final int WILD_REST = 24;
-    private static final int HELPER_REST = 10;
+    private static final int REST = 24;
 
     /** It runs like a lizard: off at once, and then dead still for a moment. In ticks. */
     private static final int DART = 34;
@@ -149,12 +148,7 @@ public class LavaLizard extends BeastEntity {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        return isHelper() ? pickToHelp(distance) : pickWild(target, distance);
-    }
-
-    /** From a book it only bites and spits: the others take too long, or hurt whoever stands next to it. */
-    private static @Nullable Attack pickToHelp(double distance) {
-        return distance < BITE_FROM ? BITE : distance <= SPIT.reach() ? SPIT : null;
+        return pickWild(target, distance);
     }
 
     /**
@@ -194,7 +188,7 @@ public class LavaLizard extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? HELPER_REST : WILD_REST;
+        return REST;
     }
 
     /** It stands with its back to whoever the tail is meant for. */
@@ -238,7 +232,7 @@ public class LavaLizard extends BeastEntity {
 
     private void tickBlow(Attack attack, int tick, SoundEvent sound, float degrees) {
         if (tick == 0) {
-            playSound(LavaLizardModule.HISS, 1, getVoicePitch());
+            playSound(LavaLizardModule.CHARGE, 1, getVoicePitch());
         } else if (tick == attack.windUp()) {
             playSound(sound, 1, getVoicePitch());
         }
@@ -269,11 +263,9 @@ public class LavaLizard extends BeastEntity {
             playSound(LavaLizardModule.SPIT, 1.5F, getVoicePitch());
             Vec3 mouth = position().add(aim().scale(1.5 * getScale())).add(0, 0.8 * getScale(), 0);
             MoltenGlob.spit(level, this, mouth, spitAt);
-            if (!isHelper()) {
-                Vec3 way = spitAt.subtract(position());
-                MoltenGlob.spit(level, this, mouth, position().add(way.yRot(SPREAD * Mth.DEG_TO_RAD)));
-                MoltenGlob.spit(level, this, mouth, position().add(way.yRot(-SPREAD * Mth.DEG_TO_RAD)));
-            }
+            Vec3 way = spitAt.subtract(position());
+            MoltenGlob.spit(level, this, mouth, position().add(way.yRot(SPREAD * Mth.DEG_TO_RAD)));
+            MoltenGlob.spit(level, this, mouth, position().add(way.yRot(-SPREAD * Mth.DEG_TO_RAD)));
         }
     }
 
@@ -311,7 +303,7 @@ public class LavaLizard extends BeastEntity {
 
     private void tickCrust(ServerLevel level, int tick) {
         if (tick == 0) {
-            playSound(LavaLizardModule.HISS, 1.5F, getVoicePitch() * 0.6F);
+            playSound(LavaLizardModule.CHARGE, 1.5F, getVoicePitch() * 0.6F);
         } else if (tick == CRUST.windUp()) {
             playSound(LavaLizardModule.SLAM, 1.5F, 0.6F);
         }
@@ -340,7 +332,7 @@ public class LavaLizard extends BeastEntity {
         int flown = tick - POUNCE.windUp();
         if (tick == 0) {
             landed = false;
-            playSound(LavaLizardModule.HISS, 1.5F, getVoicePitch() * 0.8F);
+            playSound(LavaLizardModule.CHARGE, 1.5F, getVoicePitch() * 0.8F);
         } else if (flown == 0) {
             playSound(LavaLizardModule.LASH, 1.2F, getVoicePitch() * 0.8F);
             setDeltaMovement(0, POUNCE_RISE, 0);

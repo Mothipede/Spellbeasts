@@ -220,7 +220,7 @@ public class Newt extends BeastEntity {
             }
         } else if (tick == SLIDE.windUp() + SLIDE.active()) {
             setDeltaMovement(Vec3.ZERO);
-        } else if (tick == SLIDE.length() - 1 && isWeak() && !isHelper() && slidesInRow < WEAK_SLIDES
+        } else if (tick == SLIDE.length() - 1 && isWeak() && slidesInRow < WEAK_SLIDES
                 && getTarget() != null && canSlideTo(getTarget())) {
             startAttack(SLIDE);
         }
@@ -306,7 +306,7 @@ public class Newt extends BeastEntity {
         Vec3 from = tail.position().add(0, 0.5, 0);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, tail.getBoundingBox().inflate(BURST_RADIUS, 1.5, BURST_RADIUS),
                 victim -> mayStrike(victim) && isWithin(victim, tail.position(), BURST_RADIUS) && ServerExplosion.getSeenPercent(from, victim) > 0)) {
-            strike(victim, CAST, isHelper() ? strikeSource() : damageSources().mobProjectile(tail, this));
+            strike(victim, CAST, damageSources().mobProjectile(tail, this));
         }
     }
 

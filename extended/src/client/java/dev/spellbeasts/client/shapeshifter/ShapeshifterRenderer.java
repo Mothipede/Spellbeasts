@@ -11,7 +11,7 @@ import dev.spellbeasts.shapeshifter.ShapeshifterModule;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Draws a shapeshifter as itself: an empty hooded robe, white with the colour of its lands. */
+/** Draws a Shifter as itself: an empty hooded robe, white with the colour of its lands. */
 final class ShapeshifterRenderer extends BeastRenderer<Shapeshifter, ShapeshifterRenderer.State> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             ShapeshifterAnimations.IDLE,

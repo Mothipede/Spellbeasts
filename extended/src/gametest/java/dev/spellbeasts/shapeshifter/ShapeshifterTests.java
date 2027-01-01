@@ -35,7 +35,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-/** The fights of the shapeshifters and of the boss of the bosses, from the first step to what they leave. */
+/** The fights of the Shifters and of the boss of the bosses, from the first step to what they leave. */
 public final class ShapeshifterTests {
     private static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
@@ -54,7 +54,7 @@ public final class ShapeshifterTests {
         return one;
     }
 
-    /** Beats every shape as soon as it has fought for a moment, then the shapeshifter, and notes what it has turned into. */
+    /** Beats every shape as soon as it has fought for a moment, then the Shifter, and notes what it has turned into. */
     private static void fight(GameTestHelper helper, ServerPlayer player, Shapeshifter one, List<BeastType<?>> met, Set<BeastType<?>> attacked, int shapeFightsFor) {
         int[] since = {0};
         BeastEntity[] last = {null};
@@ -83,7 +83,7 @@ public final class ShapeshifterTests {
         });
     }
 
-    /** Each piece can be won: the shapeshifter turns into beasts of its lands and leaves its piece, once. */
+    /** Each piece can be won: the Shifter turns into beasts of its lands and leaves its piece, once. */
     @GameTest(structure = ARENA, maxTicks = 1500)
     public void leavesItsPiece(GameTestHelper helper) {
         ServerPlayer player = enter(helper);

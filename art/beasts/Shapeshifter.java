@@ -9,7 +9,7 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** A shapeshifter as itself: a white robe with the colour of its lands and red runes, and an empty hood. {@link Founder} is another. */
+/** A Shifter as itself: a white robe with the colour of its lands and red runes, and an empty hood. {@link Founder} is another. */
 public class Shapeshifter implements Creature {
     static final Ramp CLOTH = Ramp.of("#6A6058", "#8C8278", "#B4AA9E", "#D2CABD", "#EAE4D9", "#FBF8F1");
     static final Ramp LINING = Ramp.of("#1E0608", "#3A0C10", "#62141A", "#8C1E22", "#B52C2C");

@@ -276,7 +276,7 @@ public final class Mockmonkey extends BeastEntity {
         if (fellows.isEmpty() || tickCount - fellowsFoundAt >= 10) {
             fellowsFoundAt = tickCount;
             fellows = level().getEntitiesOfClass(Mockmonkey.class, getBoundingBox().inflate(RANGE),
-                    monkey -> monkey.isAlive() && !monkey.isHelper() && monkey.getTarget() == getTarget());
+                    monkey -> monkey.isAlive() && monkey.getTarget() == getTarget());
         }
         return fellows;
     }
@@ -295,7 +295,7 @@ public final class Mockmonkey extends BeastEntity {
         }
         fellows = List.of();
         targetWasOnGround = false;
-        if (before == null && !isHelper()) {
+        if (before == null) {
             if (nextThree == 0) {
                 nextThree = level().getGameTime() + FIRST_THREE;
                 nextPounce = level().getGameTime() + FIRST_POUNCE;
@@ -351,9 +351,6 @@ public final class Mockmonkey extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean inRange = distance <= STONE.reach() && hasLineOfSight(target);
-        if (isHelper()) {
-            return inRange ? throwing(STONE, List.of(0), Vec3.ZERO) : null;
-        }
         long now = level().getGameTime();
         boolean isBusy = fellows().stream().anyMatch(monkey -> monkey.isAlive() && now < monkey.busyUntil);
         Vec3 hanging = isBusy ? null : hangingOver(target);
@@ -428,10 +425,6 @@ public final class Mockmonkey extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        if (isHelper()) {
-            // One stone every 1.5 s, because it has only a short time to be useful in.
-            return 1;
-        }
         return attack.damage() > 0 || attack == CATCH ? super.restAfter(attack) : 10;
     }
 
@@ -445,12 +438,12 @@ public final class Mockmonkey extends BeastEntity {
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
         long now = level().getGameTime();
-        if (isHelper() ? distance > 8 || !hasLineOfSight(target) : isStranded || isDown(now)) {
+        if (isStranded || isDown(now)) {
             super.moveInFight(target, distance);
         } else if (tickCount % 10 == 0) {
             getNavigation().stop();
         }
-        if (sawJump && now >= nextCopy && !isHelper() && onGround()) {
+        if (sawJump && now >= nextCopy && onGround()) {
             nextCopy = now + COPY_PAUSE;
             startAttack(leaping(JUMP, position()));
         }
@@ -468,7 +461,7 @@ public final class Mockmonkey extends BeastEntity {
         // Only on for the ticks of a leap, whatever ends it.
         noPhysics = false;
         sawJump = false;
-        LivingEntity model = isHelper() ? owner() : getTarget();
+        LivingEntity model = getTarget();
         if (level() instanceof ServerLevel && isAlive()) {
             if (model != null) {
                 watch(model);
@@ -484,7 +477,7 @@ public final class Mockmonkey extends BeastEntity {
             if (tickCount % ARROW_EVERY == 0 && currentAttack() != BARRAGE) {
                 setArrows(arrows() + 1);
             }
-            if (tickCount % 40 == 0 && getTarget() != null && !isHelper()
+            if (tickCount % 40 == 0 && getTarget() != null
                     && (getTarget().level() != level() || distanceTo(getTarget()) > GIVE_UP)) {
                 // The game does this only for one that found the player itself, not for one that another called.
                 setTarget(null);
@@ -738,9 +731,6 @@ public final class Mockmonkey extends BeastEntity {
                 }
                 playSound(MockmonkeyModule.THROW, 1, getVoicePitch());
             }
-            if (isHelper()) {
-                endEarly();
-            }
         }
     }
 
@@ -765,7 +755,7 @@ public final class Mockmonkey extends BeastEntity {
 
     void onStoneHit(MonkeyStone stone, LivingEntity victim) {
         if (isAlive()) {
-            strike(victim, stone.isArrow() ? BARRAGE : STONE, isHelper() ? strikeSource() : damageSources().mobProjectile(stone, this));
+            strike(victim, stone.isArrow() ? BARRAGE : STONE, damageSources().mobProjectile(stone, this));
         }
     }
 
