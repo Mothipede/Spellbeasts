@@ -158,8 +158,9 @@ public final class LongThunder extends Boss {
 
     // The arena
 
+    /** Of the arena. One that was summoned somewhere else has none, and fights around itself. */
     private Vec3 middle() {
-        return arena().standAt(0, 1, 0);
+        return arena() == null ? position() : arena().standAt(0, 1, 0);
     }
 
     /** The nearest place on the floor that isn't too close to a wall. */
@@ -663,7 +664,7 @@ public final class LongThunder extends Boss {
         if (tickCount % 20 == 0) {
             ball.playSound(LongThunderModule.HUM, 1, 1);
         }
-        for (int number = 1; number <= LongThunderArena.RODS; number++) {
+        for (int number = 1; arena() != null && number <= LongThunderArena.RODS; number++) {
             BlockPos rod = LongThunderArena.rod(arena(), number);
             Vec3 tip = Vec3.atCenterOf(rod.above());
             if (StormRodBlock.isRaised(level, rod) && tip.subtract(ball.position()).horizontalDistance() < ROD_CATCHES) {

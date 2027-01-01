@@ -17,6 +17,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -650,6 +651,30 @@ public final class LongThunderTests {
                     fight.leave();
                 })
                 .thenSucceed();
+    }
+
+    /** A command can put one anywhere. That once stopped the whole game as soon as it attacked. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 800)
+    public void fightsWithoutAnArenaOfItsOwn(GameTestHelper helper) {
+        // The room is only there to stand in. Its lectern knows nothing of this one.
+        ArenaLecternBlockEntity lectern = BossTests.arena(helper, LongThunderModule.TYPE);
+        ServerPlayer player = BossTests.playerIn(helper, lectern);
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, -1, 4));
+        LongThunder boss = LongThunderModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        boss.snapTo(lectern.arena().standAt(0, 1, -5));
+        helper.getLevel().addFreshEntity(boss);
+        GameTestSequence fight = helper.startSequence();
+        for (Attack attack : List.of(LongThunder.VOLLEY, LongThunder.DIVE, LongThunder.GALE, LongThunder.SPOKES, LongThunder.BALLS)) {
+            fight.thenExecute(() -> {
+                boss.setTarget(player);
+                Poses.attack(boss, attack);
+            }).thenIdle(attack.length() + 1);
+        }
+        fight.thenExecute(() -> {
+            helper.assertTrue(boss.isAlive(), "It is still there");
+            boss.discard();
+            BossTests.leave(player, lectern);
+        }).thenSucceed();
     }
 
     // The power
