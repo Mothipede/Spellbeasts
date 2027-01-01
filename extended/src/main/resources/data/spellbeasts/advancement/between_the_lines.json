@@ -1,5 +1,5 @@
 {
-  "parent": "spellbeasts:into_the_blade",
+  "parent": "spellbeasts:keymaster",
   "display": {
     "icon": {"id": "minecraft:chiseled_bookshelf"},
     "title": {"translate": "advancements.spellbeasts.between_the_lines.title"},
