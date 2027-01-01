@@ -35,12 +35,12 @@ public final class Keymaster implements Creature {
 
     static {
         // One for each of the lands in Lands.java.
-        ELDERS.put("shifter_green", new String[] {"#1E3D1C", "#33652B", "#4C9A2A", "#7CC95A", "#4C9A2A", "#D2FFC4"});
-        ELDERS.put("shifter_dry", new String[] {"#5A2C12", "#8E4A20", "#C96A30", "#E99A5A", "#E07B39", "#FFE3B0"});
-        ELDERS.put("shifter_water", new String[] {"#17415A", "#236A8E", "#3FA7D6", "#7FD0F0", "#3FA7D6", "#CFF3FF"});
+        ELDERS.put("shifter_red_forest", new String[] {"#4E0E0E", "#861818", "#D62828", "#F0645A", "#D62828", "#FFB4A8"});
+        ELDERS.put("shifter_golden_plains", new String[] {"#6A4E10", "#9C7A1E", "#E8C547", "#FFE48A", "#E8C547", "#FFF6C8"});
+        ELDERS.put("shifter_black_lakes", new String[] {"#17415A", "#236A8E", "#3FA7D6", "#7FD0F0", "#3FA7D6", "#CFF3FF"});
         ELDERS.put("shifter_caves", new String[] {"#2C2463", "#463C96", "#6A5ACD", "#998CEB", "#6A5ACD", "#E6DAFF"});
-        ELDERS.put("shifter_highlands", new String[] {"#4E4E5C", "#74748A", "#A9A9B8", "#D4D4E2", "#A9A9C8", "#FFFFFF"});
-        ELDERS.put("shifter_nether", new String[] {"#4E0E0E", "#861818", "#D62828", "#F0645A", "#D62828", "#FFC46B"});
+        ELDERS.put("shifter_white_grove", new String[] {"#4E4E5C", "#74748A", "#A9A9B8", "#D4D4E2", "#A9A9C8", "#FFFFFF"});
+        ELDERS.put("shifter_black_spires", new String[] {"#1A1518", "#3A2A28", "#C24E16", "#FF9A4A", "#FF7A1C", "#FFE08A"});
         ELDERS.put("founder", new String[] {"#5A3E10", "#8E651C", "#D09A30", "#FFDF8A", "#F0AE2C", "#FFFDF2"});
     }
 

@@ -10,7 +10,7 @@
         "piece": "1"
       },
       "apply": {
-        "model": "spellbeasts:block/altar_piece_green"
+        "model": "spellbeasts:block/altar_piece_red_forest"
       }
     },
     {
@@ -18,7 +18,7 @@
         "piece": "2"
       },
       "apply": {
-        "model": "spellbeasts:block/altar_piece_dry"
+        "model": "spellbeasts:block/altar_piece_golden_plains"
       }
     },
     {
@@ -26,7 +26,7 @@
         "piece": "3"
       },
       "apply": {
-        "model": "spellbeasts:block/altar_piece_water"
+        "model": "spellbeasts:block/altar_piece_black_lakes"
       }
     },
     {
@@ -42,7 +42,7 @@
         "piece": "5"
       },
       "apply": {
-        "model": "spellbeasts:block/altar_piece_highlands"
+        "model": "spellbeasts:block/altar_piece_white_grove"
       }
     },
     {
@@ -50,7 +50,7 @@
         "piece": "6"
       },
       "apply": {
-        "model": "spellbeasts:block/altar_piece_nether"
+        "model": "spellbeasts:block/altar_piece_black_spires"
       }
     }
   ]

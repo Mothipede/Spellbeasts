@@ -11,7 +11,7 @@ B = 'spellbeasts:block/'
 STONE = ramp('#231B19 #2E2523 #3A2F2C #463A36 #56483F')
 RUNE = ramp('#8A1016 #B31A1B #D62A22 #EE4431 #FF7C58')
 IRON = ramp('#2B2A2E #45434A #66636C #8D8994 #B9B5BE')
-LANDS = 'green dry water caves highlands nether'.split()  # as in Lands.java
+LANDS = 'red_forest golden_plains black_lakes caves white_grove black_spires'.split()  # as in Lands.java
 
 def write(path, o):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -124,6 +124,12 @@ def gate_key():
     paint(new(), rows, 0, 0, {'k': IRON[0], 'H': IRON[3], 'M': IRON[1], '*': RUNE[3], '+': RUNE[1]}).save(A + 'textures/item/gate_key.png')
     write(A + 'models/item/gate_key.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/gate_key')))
     write(A + 'items/gate_key.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/gate_key')))
+    # Its lower half, broken off slantwise.
+    broken = ['................', '................', '................', '................', '.....k..........', '....kHk.........', '....kMHk........', '.....kkHk.......',
+              '.......kHMk.....', '........kHMkkk..', '.........kHMMHk.', '..........kHMkk.', '.........kMkHMk.', '..........kkkMk.', '.............k..', '................']
+    paint(new(), broken, 0, 0, {'k': IRON[0], 'H': IRON[3], 'M': IRON[1]}).save(A + 'textures/item/gate_key_fragment.png')
+    write(A + 'models/item/gate_key_fragment.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/gate_key_fragment')))
+    write(A + 'items/gate_key_fragment.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/gate_key_fragment')))
     write(A + 'items/splash_dragon_breath.json', dict(model=dict(type='minecraft:model', model='minecraft:item/splash_potion', tints=[dict(type='minecraft:potion', default=-3912746)])))
 
 key_block(); portal(); stars(); altar(); gate_key()
