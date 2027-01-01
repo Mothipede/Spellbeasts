@@ -94,7 +94,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | The Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
 | Grandmother Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
 | Switchtail | 90 | a ring under your feet, lash | rings and trades; rare: cage, juggle |
-| Web spider | 140 | rare: flurry | snare, web, pounce, a ring of webs, a leap onto whoever is stuck in a web (marked, 2.6 round); rare: brood |
+| Web spider | 140 | rare: flurry | snare, web, pounce, a ring of webs; its pounce comes next once you are in a web; rare: brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
 | Guard | 66 | shove, and the smash once there is room | smash |
 | Scribe | 36 | burn | ink shot; blot under whoever settles down |
