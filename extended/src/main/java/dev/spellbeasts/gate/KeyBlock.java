@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -101,10 +102,20 @@ public final class KeyBlock extends Block implements EntityBlock {
         return found;
     }
 
-    /** The strip on its top runs away from whoever places it. Once the key has turned, it lies across. */
+    /** The strip on its top lies across for whoever places it, unless the bricks beside it are there already. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+        return alongTheRing(defaultBlockState().setValue(FACING, context.getHorizontalDirection().getClockWise()), context.getLevel(), context.getClickedPos());
+    }
+
+    /** The strip runs along the ring, from one brick to the other. Once the key has turned, it points at the portal. */
+    private static BlockState alongTheRing(BlockState state, LevelReader level, BlockPos pos) {
+        Direction along = state.getValue(FACING), across = along.getClockWise();
+        return hasBricks(level, pos, across) && !hasBricks(level, pos, along) ? state.setValue(FACING, across) : state;
+    }
+
+    private static boolean hasBricks(LevelReader level, BlockPos pos, Direction side) {
+        return level.getBlockState(pos.relative(side)).is(Blocks.POLISHED_BLACKSTONE_BRICKS) || level.getBlockState(pos.relative(side.getOpposite())).is(Blocks.POLISHED_BLACKSTONE_BRICKS);
     }
 
     @Override
@@ -178,13 +189,13 @@ public final class KeyBlock extends Block implements EntityBlock {
         }
     }
 
-    /** Once the portal is gone, it is locked again. */
+    /** Once the portal is gone, it is locked again. It also turns to fit into the ring. */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
         boolean isLeftAlone = state.getValue(LOCK) == Lock.OPEN
             && Direction.Plane.HORIZONTAL.stream().noneMatch(side -> level.getBlockState(pos.relative(side)).is(GateModule.PORTAL));
-        return isLeftAlone ? state.setValue(LOCK, Lock.EMPTY) : state;
+        return alongTheRing(isLeftAlone ? state.setValue(LOCK, Lock.EMPTY) : state, level, pos);
     }
 
     @Override

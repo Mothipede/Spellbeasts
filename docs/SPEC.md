@@ -70,7 +70,7 @@ Generated from code and data, never by hand. Five biomes: Red Forest (`paper_for
 
 Curses and the enchantments that a higher level would do nothing for stay at their maximum: Channeling, Depth Strider, Flame, Infinity, Mending and Silk Touch (tag `stays_at_maximum`). On runesilver all enchantments go together. With both Fortune and Silk Touch, a player gets Silk Touch while sneaking and Fortune otherwise. An anvil keeps levels past the maximum, but never makes them.
 
-**Way in and back:** a Rune Portal: a ring round a hole of three by three blocks, with a key block between two blocks of redstone on each side, a gate key turned in each key block, and a splash bottle of dragon's breath thrown into the middle. The portal at the other end builds itself.
+**Way in and back:** a Rune Portal: a ring round three by three empty blocks, with redstone in the corners and a key block between two polished blackstone bricks on each side, a gate key turned in each key block, and a splash bottle of dragon's breath thrown into the middle. The portal at the other end builds itself.
 
 **Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull the strongest beast out of the item in your hand; kill him to get it back in a book), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
 

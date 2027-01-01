@@ -284,9 +284,9 @@ public final class BlockPictures implements FabricClientGameTest {
                     ring.put(x, -1, z, state("bookwild_portal", "part=" + (x + 2 + 3 * (z + 1))));
                 } else if (far < 2) {
                     ring.put(x, -1, z, Blocks.AIR.defaultBlockState());
-                } else if (Math.abs(x) != Math.abs(z)) {
-                    ring.put(x, -1, z, x == 0 || z == 0 ? state("key_block", "facing=" + (x == 0 ? "north" : "east") + ",lock=" + (isOpen ? "open" : z == 2 ? "turned" : "empty"))
-                        : Blocks.REDSTONE_BLOCK.defaultBlockState());
+                } else {
+                    ring.put(x, -1, z, x == 0 || z == 0 ? state("key_block", "facing=" + (x == 0 ? "east" : "north") + ",lock=" + (isOpen ? "open" : z == 2 ? "turned" : "empty"))
+                        : (Math.abs(x) == Math.abs(z) ? Blocks.REDSTONE_BLOCK : Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState());
                 }
             }
         }

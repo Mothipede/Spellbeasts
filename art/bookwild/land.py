@@ -244,14 +244,15 @@ def ground(o):
     rules[0]['then_run']['sequence'][1]['if_true']['min_threshold'] = 0.12
     rules[1]['if_true']['biome_is'] = ['spellbeasts:blank_page', 'spellbeasts:paper_forest']
 change(W + 'material_rule/bookwild_top', ground)
-# White stone in the rock, in patches as big as those of diorite. The spires have rock higher up too.
+# White stone deep in the rock, in patches as big as those of diorite. It shows in caves, but never on the surface or in the spires:
+# below everything one walks on, and well below the beds of the lakes.
 write(W + 'feature/pale_stone_patch', {'type': 'minecraft:ore', 'discard_chance_on_air_exposure': 0.0, 'size': 64, 'targets': [{'state': 'spellbeasts:pale_stone', 'target': {'predicate_type': 'minecraft:block_match', 'block': 'spellbeasts:pressed_paper'}}]})
-def patches(name, low, high, how): write(W + 'placed_feature/' + name, {'feature': 'spellbeasts:pale_stone_patch', 'placement': [how, {'type': 'minecraft:in_square'},
-    {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': low}, 'max_inclusive': {'absolute': high}}}, {'type': 'minecraft:biome'}]})
-patches('pale_stone_lower', 4, 52, {'type': 'minecraft:count', 'count': 1}); patches('pale_stone_upper', 53, 110, {'type': 'minecraft:rarity_filter', 'chance': 2})
+write(W + 'placed_feature/pale_stone_deep', {'feature': 'spellbeasts:pale_stone_patch', 'placement': [{'type': 'minecraft:count', 'count': 1}, {'type': 'minecraft:in_square'},
+    {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': 4}, 'max_inclusive': {'absolute': 30}}},
+    {'type': 'minecraft:surface_relative_threshold_filter', 'heightmap': 'OCEAN_FLOOR_WG', 'max_inclusive': -10}, {'type': 'minecraft:biome'}]})
 for place in ('black_spires', 'blank_page', 'golden_plains', 'ink_fen', 'paper_forest'):
     def stones(o):
-        o['features'][6] = ['spellbeasts:pale_stone_lower', 'spellbeasts:pale_stone_upper']
+        o['features'][6] = ['spellbeasts:pale_stone_deep']
         o['effects']['dry_foliage_color'] = '#8A5A34'  # Brown leaves, and not the olive that the game works out for this land.
         if place == 'paper_forest': o['features'][9] = ['spellbeasts:crimson_grass' if f == 'spellbeasts:golden_grass' else f for f in o['features'][9]]
     change(W + 'biome/' + place, stones)
