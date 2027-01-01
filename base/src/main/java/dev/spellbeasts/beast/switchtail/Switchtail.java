@@ -374,11 +374,10 @@ public final class Switchtail extends BeastEntity {
     }
 
     /**
-     * Whether both would arrive safely. It only trades with what it sees, so a tree in between is an answer too. A helper never
-     * does, because it would put its owner's enemy next to its owner.
+     * Whether both would arrive safely. It only trades with what it sees, so a tree in between is an answer too.
      */
     private boolean canTrade(LivingEntity target) {
-        return !isHelper() && mayStrike(target) && (target instanceof Player || Targets.canControl(target))
+        return mayStrike(target) && (target instanceof Player || Targets.canControl(target))
                 && distanceTo(target) <= SWAP.reach() && hasLineOfSight(target)
                 && !Abyss.isBelow(level(), target.position()) && !Abyss.isBelow(level(), position())
                 && hasRoom(this, target.position()) && hasRoom(target, position());

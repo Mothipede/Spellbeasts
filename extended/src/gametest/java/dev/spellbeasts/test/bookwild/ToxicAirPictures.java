@@ -12,7 +12,8 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * The meter and the green view in the caves, from clean air to an empty meter, and then beside a torch. Runs with -Pbeast=toxic_air.
  * "-Pbeast=toxic_film" films it in real time, about three pictures a second, until the meter is
- * empty. "-Pbeast=toxic_film_torch" goes on from there beside a torch. They are apart because a run may only take 6 minutes.
+ * empty. "-Pbeast=toxic_film_torch" goes on from there beside a torch.
+ * "-Pbeast=toxic_film_choke" shows how someone in full Protection V dies of it. They are apart because a run may only take 6 minutes.
  */
 public class ToxicAirPictures implements FabricClientGameTest {
     @Override
@@ -41,6 +42,16 @@ public class ToxicAirPictures implements FabricClientGameTest {
             world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ ~180 0");
             world.getServer().runCommand("gamemode survival @a");
             if (isFilm) {
+                if (System.getProperty("spellbeasts.beast", "").equals("toxic_film_choke")) {
+                    world.getServer().runCommand("gamerule spawn_mobs false");
+                    world.getServer().runCommand("difficulty normal");
+                    for (String piece : new String[] {"head with netherite_helmet", "chest with netherite_chestplate", "legs with netherite_leggings", "feet with netherite_boots"}) {
+                        world.getServer().runCommand("item replace entity @a armor." + piece + "[enchantments={protection:5}]");
+                    }
+                    breathed(context, world, CaveSpores.HARMLESS - 6);
+                    film(context, 84, 97);
+                    return;
+                }
                 if (!System.getProperty("spellbeasts.beast", "").equals("toxic_film_torch")) {
                     film(context, 0, 96);
                     return;

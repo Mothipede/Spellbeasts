@@ -125,7 +125,7 @@ public abstract class SpellBoss extends BeastEntity {
 
     /** Whether its name doesn't stand over the fight, although it fights. */
     protected boolean hidesBar() {
-        return isHelper();
+        return false;
     }
 
     /** @param since ticks since the blow began */

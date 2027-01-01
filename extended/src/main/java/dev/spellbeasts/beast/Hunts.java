@@ -120,7 +120,7 @@ public final class Hunts {
      * hunts around it, and one in the caves is nothing to somebody on the surface.
      */
     private static boolean isHunt(BeastEntity beast, boolean inCave) {
-        return !beast.isHelper() && !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
+        return !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
                 && (isBookwild(beast.level()) ? isInBookwildCave(beast.level(), beast.blockPosition()) == inCave
                 : beast.level().dimensionType().hasCeiling() || isAtHome(beast.beastType(), inCave, beast.level().getBiome(beast.blockPosition())));
     }

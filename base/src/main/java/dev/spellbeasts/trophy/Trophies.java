@@ -19,7 +19,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -112,7 +111,6 @@ public final class Trophies {
             int day = (int) (player.level().getDefaultClockTime() / DAY);
             trophy = new Trophy(trophy.beast(), true, Optional.of(new Trophy.Win(player.getScoreboardName(), day)));
         }
-        player.sendSystemMessage(Component.translatable("spellbeasts.trophy.won", trophy.name()));
         player.handleExtraItemsCreatedOnUse(of(trophy));
     }
 

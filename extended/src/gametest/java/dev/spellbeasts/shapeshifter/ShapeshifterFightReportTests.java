@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The report of {@link FightReportTests} for whole fights against shapeshifters and The Founder, from the first shape to the win.
+ * The report of {@link FightReportTests} for whole fights against Shifters and The Founder, from the first shape to the win.
  * It also tells how much each shape costs. Only runs when asked: {@code gradlew :extended:runGameTest
  * -Ptests=shapeshifter_fight_report -Pfights=6000 -Pof=red_forest,founder}. Each player fights to the end of the fight that is
  * going on after so many ticks.
@@ -84,7 +84,7 @@ public final class ShapeshifterFightReportTests {
         });
     }
 
-    /** @param lands of a shapeshifter, or null for The Founder */
+    /** @param lands of a Shifter, or null for The Founder */
     private static void report(GameTestHelper helper, @Nullable Lands lands) {
         String name = lands == null ? "founder" : lands.getSerializedName();
         if (FightReportTests.TICKS == 0 || FightReportTests.ONLY != null && !List.of(FightReportTests.ONLY.split(",")).contains(name)) {

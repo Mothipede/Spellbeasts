@@ -1,8 +1,13 @@
 {
   "entity.spellbeasts.gone_cat": "Omen Cat",
   "effect.spellbeasts.curse_of_the_black_cat": "Ill Luck",
-  "spellbeasts.death_curse.black_cat": "a quarter of what you mine or kill drops nothing",
   "subtitles.spellbeasts.beast.gone_cat.hiss": "Something hisses close by",
+  "subtitles.spellbeasts.beast.gone_cat.leap": "Omen Cat pounces",
+  "subtitles.spellbeasts.beast.gone_cat.land": "Omen Cat lands",
+  "subtitles.spellbeasts.beast.gone_cat.rake": "Omen Cat claws",
+  "subtitles.spellbeasts.beast.gone_cat.smoke": "Omen Cat breathes smoke",
+  "subtitles.spellbeasts.beast.gone_cat.vanish": "Something vanishes",
+  "subtitles.spellbeasts.beast.gone_cat.stalk": "Something stalks closer",
   "subtitles.spellbeasts.beast.gone_cat.hurt": "Omen Cat hurts",
   "subtitles.spellbeasts.beast.gone_cat.death": "Omen Cat dies"
 }

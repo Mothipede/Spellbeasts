@@ -90,8 +90,7 @@ public final class MonkeyStone extends ThrowableProjectile {
     }
 
     /**
-     * Flies past the other monkeys, and that of a helper past everyone who isn't hostile. A pet or villager in the way of a
-     * wild one's stone isn't hurt either, but the stone bursts there.
+     * Flies past the other beasts. A pet or villager in its way isn't hurt either, but the stone bursts there.
      */
     @Override
     protected boolean canHitEntity(Entity entity) {

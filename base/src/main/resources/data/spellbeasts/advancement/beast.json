@@ -11,12 +11,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.beast.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.beast.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:iron_sword"
     }

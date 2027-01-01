@@ -11,8 +11,6 @@ import net.minecraft.sounds.SoundEvent;
  * {@code src/main/sounds/<module>.json}, which the build merges into {@code sounds.json}.
  */
 public final class ModSounds {
-    /** A beast goes into the item that killed it. */
-    public static final SoundEvent BEAST_BIND = register("beast.bind");
     /** The weight on the feet of a big beast. */
     public static final SoundEvent BEAST_STEP = register("beast.step");
     /** A trick has worked: the beast is open and takes double damage. */

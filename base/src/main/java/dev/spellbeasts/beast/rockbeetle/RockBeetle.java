@@ -429,7 +429,7 @@ public class RockBeetle extends BeastEntity {
     }
 
     private DamageSource stoneSource(BeetleStone stone) {
-        return isHelper() ? strikeSource() : damageSources().mobProjectile(stone, this);
+        return damageSources().mobProjectile(stone, this);
     }
 
     @Override

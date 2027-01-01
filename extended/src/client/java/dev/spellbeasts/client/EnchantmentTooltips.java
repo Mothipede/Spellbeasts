@@ -93,10 +93,6 @@ final class EnchantmentTooltips {
         if (last < 0) {
             return;
         }
-        if (Runesilver.hasBothMiningEnchantments(stack)) {
-            lines.add(last + 1, Component.translatable("spellbeasts.runesilver.sneak").withStyle(ChatFormatting.GRAY));
-            lines.add(last + 1, CommonComponents.EMPTY);
-        }
         lines.add(first, Component.translatable("spellbeasts.enchantment.list").withStyle(ChatFormatting.GRAY));
         lines.add(first, CommonComponents.EMPTY);
         removeAttributes(lines, explained);
@@ -108,10 +104,6 @@ final class EnchantmentTooltips {
             lines.add(name);
             lines.addAll(list);
             return;
-        }
-        if (!withStats && !STATS.isUnbound()) {
-            lines.add(CommonComponents.EMPTY);
-            lines.add(Component.translatable("spellbeasts.enchantment.hold", STATS.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 

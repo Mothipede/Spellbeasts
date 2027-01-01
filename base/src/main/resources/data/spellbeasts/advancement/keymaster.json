@@ -20,12 +20,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.keymaster.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.keymaster.description"
-    },
+    "description": "",
     "icon": {
       "id": "spellbeasts:cage_key"
     },

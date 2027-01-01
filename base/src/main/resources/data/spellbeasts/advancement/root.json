@@ -43,17 +43,15 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.root.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.root.description"
-    },
+    "description": "",
     "icon": {
       "id": "spellbeasts:rune_fragment"
     },
-    "background": "minecraft:gui/advancements/backgrounds/stone",
-    "show_toast": false,
-    "announce_to_chat": false
+    "background": "minecraft:gui/advancements/backgrounds/stone"
   }
 }

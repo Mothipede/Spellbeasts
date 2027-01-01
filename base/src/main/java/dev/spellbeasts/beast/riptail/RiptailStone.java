@@ -190,7 +190,8 @@ public final class RiptailStone extends Fleeting {
             }
         }
         level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(TAKEN_WITHIN), player -> player.isAlive() && !player.isSpectator())
-                .stream().findFirst().filter(player -> thrower.stoneTaken(player)).ifPresent(player -> {
+                .stream().findFirst().ifPresent(player -> {
+                    thrower.stoneTaken(player);
                     taker = player;
                     restingFor = 0;
                 });

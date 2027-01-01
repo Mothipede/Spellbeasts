@@ -22,12 +22,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.camp.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.camp.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:lectern"
     }
