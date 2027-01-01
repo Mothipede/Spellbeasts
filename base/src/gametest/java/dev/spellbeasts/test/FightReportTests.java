@@ -86,18 +86,25 @@ import org.jspecify.annotations.Nullable;
  * -Ptests=fight_report -Pfights}.
  */
 public final class FightReportTests {
-    /** How the player fights. */
-    private enum Style { HUGS, SHOOTS, HEEDS }
+    /**
+     * How the player fights. Whoever reads also jumps over waves and chains and walks out of marks and blades. That one only shows
+     * what skill is worth, so it comes with "-Preads" and doesn't count for the number.
+     */
+    public enum Style { HUGS, SHOOTS, HEEDS, READS }
 
-    static final int AT_MOST = 200000;
+    private static final boolean WITH_READS = Boolean.getBoolean("spellbeasts.fights.reads");
+
+    public static final int AT_MOST = 200000;
     /** For each way of fighting it, usual and rare. */
-    private static final int TICKS = Integer.getInteger("spellbeasts.fights", 0);
+    public static final int TICKS = Integer.getInteger("spellbeasts.fights", 0);
     /** Only these creatures, with commas between them, or null for all. */
-    private static final @Nullable String ONLY = System.getProperty("spellbeasts.fights.of");
-    private static final boolean BEST_GEAR = "best".equals(System.getProperty("spellbeasts.fights.gear"));
-    private static final int SIZE = 44;
-    private static final Vec3 MIDDLE = new Vec3(22, 4, 22);
-    private static final double RADIUS = 19;
+    public static final @Nullable String ONLY = System.getProperty("spellbeasts.fights.of");
+    public static final String GEAR = System.getProperty("spellbeasts.fights.gear", "");
+    private static final boolean BEST_GEAR = GEAR.equals("best");
+    public static final int SIZE = 44;
+    public static final Vec3 MIDDLE = new Vec3(22, 4, 22);
+    /** From the middle to where the player turns back, in blocks. */
+    private static final double EDGE = 20.5;
     private static final double ARM = 3;
     private static final double SHOOTS_FROM = 11;
     private static final int SHOT_EVERY = 25;
@@ -311,7 +318,7 @@ public final class FightReportTests {
         // As fast as the computer can.
         helper.getLevel().getServer().tickRateManager().requestGameToSprint(AT_MOST);
         List<Fight> fights = new ArrayList<>();
-        for (Style style : Style.values()) {
+        for (Style style : styles()) {
             fights.add(new Fight(helper, kinds, style, false));
             if (hasRare) {
                 fights.add(new Fight(helper, kinds, style, true));
@@ -344,16 +351,22 @@ public final class FightReportTests {
         });
     }
 
+    /** Those that the report is asked for. */
+    public static List<Style> styles() {
+        return WITH_READS ? List.of(Style.values()) : List.of(Style.HUGS, Style.SHOOTS, Style.HEEDS);
+    }
+
     /** With a sword half the players heed its warnings. Everyone takes the better weapon for it, sword or bow, but not always. */
-    private static void logDifficulty(List<Fight> fights, boolean isRare) {
+    public static void logDifficulty(List<? extends Fight> fights, boolean isRare) {
         Map<Style, Double> deaths = new EnumMap<>(Style.class);
         fights.stream().filter(fight -> fight.isRare == isRare).forEach(fight -> deaths.put(fight.style, fight.deathsForAWin()));
         double sword = (deaths.get(Style.HUGS) + deaths.get(Style.HEEDS)) / 2;
         double bow = deaths.get(Style.SHOOTS);
         double usual = (2 * Math.min(sword, bow) + Math.max(sword, bow)) / 3;
-        Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "DIFFICULTY %s%s %.2f (deaths for a win: careless sword %.2f, careful sword %.2f, bow %.2f)",
+        Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "DIFFICULTY %s%s %.2f (deaths for a win: careless sword %.2f, careful sword %.2f, bow %.2f%s)",
                 fights.getFirst().name(), isRare ? "*" : "", Math.sqrt(usual / DEATHS_FOR_ONE),
-                deaths.get(Style.HUGS), deaths.get(Style.HEEDS), bow));
+                deaths.get(Style.HUGS), deaths.get(Style.HEEDS), bow,
+                deaths.containsKey(Style.READS) ? String.format(Locale.ROOT, ", skilled sword %.2f", deaths.get(Style.READS)) : ""));
     }
 
     private static String nameOf(List<EntityType<? extends Fighter>> kinds) {
@@ -373,12 +386,12 @@ public final class FightReportTests {
     }
 
     /** One player against as many of them as it takes to fill the time. */
-    private static final class Fight {
-        private final GameTestHelper helper;
+    public static class Fight {
+        protected final GameTestHelper helper;
         /** All that come at once. */
         private final List<EntityType<? extends Fighter>> kinds;
-        private final Style style;
-        private final boolean isRare;
+        protected final Style style;
+        protected final boolean isRare;
         private final Map<String, Tally> tallies = new TreeMap<>();
         /** How often each attack followed each other one. */
         private final Map<String, Map<String, Integer>> followers = new HashMap<>();
@@ -387,38 +400,44 @@ public final class FightReportTests {
         private final Map<Fighter, Deque<Seen>> seen = new HashMap<>();
         /** Where the middle of each one was in the last ticks, oldest first. */
         private final Map<Fighter, Deque<Vec3>> middles = new HashMap<>();
-        private ServerPlayer player;
+        protected ServerPlayer player;
         private Legs legs;
-        private int ticks;
+        protected int ticks;
         private int side = 1;
         private int turnsIn;
         private int lastBegan;
         private int longestLull;
-        private int kills;
+        protected int kills;
         /** The health of all of them when they came, and how much of the last ones was gone at the end. */
         private float healthAtFirst;
         private float lastProgress;
         private float hurt;
+        private float biggest;
         private @Nullable String last;
 
-        private Fight(GameTestHelper helper, List<EntityType<? extends Fighter>> kinds, Style style, boolean isRare) {
+        protected Fight(GameTestHelper helper, List<EntityType<? extends Fighter>> kinds, Style style, boolean isRare) {
             this.helper = helper;
             this.kinds = kinds;
             this.style = style;
             this.isRare = isRare;
         }
 
-        private void begin() {
+        public final void begin() {
             player = Fixtures.player(helper, MIDDLE);
             legs = new Legs(player);
             player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
             player.setHealth(200);
+            dress();
+            spawn();
+        }
+
+        /** Gives the player everything they wear and hold. */
+        protected void dress() {
             wear(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, Items.NETHERITE_HELMET, Enchantments.PROTECTION, 4);
             wear(EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE, Items.NETHERITE_CHESTPLATE, Enchantments.PROTECTION, 4);
             wear(EquipmentSlot.LEGS, Items.DIAMOND_LEGGINGS, Items.NETHERITE_LEGGINGS, Enchantments.PROTECTION, 4);
             wear(EquipmentSlot.FEET, Items.DIAMOND_BOOTS, Items.NETHERITE_BOOTS, Enchantments.PROTECTION, 4);
             wear(EquipmentSlot.MAINHAND, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 5);
-            spawn();
         }
 
         private void wear(EquipmentSlot slot, Item usual, Item best, ResourceKey<Enchantment> enchantment, int level) {
@@ -429,30 +448,42 @@ public final class FightReportTests {
             player.setItemSlot(slot, stack);
         }
 
-        private double deathsForAWin() {
+        /** In a long fight armor would break and hunger would hurt. The report is about one life after another, so neither may. */
+        private void mend() {
+            player.getFoodData().setFoodLevel(20);
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                player.getItemBySlot(slot).setDamageValue(0);
+            }
+        }
+
+        protected final double deathsForAWin() {
             return hurt / 20 / Math.max(0.1, kills + lastProgress);
         }
 
-        private void end() {
-            float left = (float) creatures().stream().mapToDouble(Fighter::getHealth).sum();
-            lastProgress = Math.max(0, 1 - left / healthAtFirst);
+        /** How much of the last ones is gone. */
+        protected float progress() {
+            return 1 - (float) creatures().stream().mapToDouble(Fighter::getHealth).sum() / healthAtFirst;
+        }
+
+        public void end() {
+            lastProgress = Math.max(0, progress());
             creatures().forEach(Entity::discard);
             Fixtures.leave(player);
             int tries = tallies.values().stream().mapToInt(tally -> tally.tries).sum();
             int same = followers.entrySet().stream().mapToInt(from -> from.getValue().getOrDefault(from.getKey(), 0)).sum();
             int likely = followers.values().stream().mapToInt(next -> next.values().stream().mapToInt(Integer::intValue).max().orElse(0)).sum();
             StringBuilder attacks = new StringBuilder();
-            tallies.forEach((name, tally) -> attacks.append(String.format(Locale.ROOT, " %s %d/%d@%.1f=%.1f", name, tally.hits, tally.tries, tally.distance / tally.tries, tally.hurt / tally.tries)));
-            Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "FIGHT %s%s %s: beaten %d, deaths %.1f, attacks %d, lull %.1f s, same again %d %%, foreseeable %d %% |%s",
-                    name(), isRare ? "*" : "", style, kills, hurt / 20, tries, longestLull / 20.0,
+            tallies.forEach((name, tally) -> attacks.append(String.format(Locale.ROOT, " %s %d/%d@%.1f=%.1f", name, tally.hits, tally.tries, tally.distance / Math.max(1, tally.tries), tally.hurt / Math.max(1, tally.tries))));
+            Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "FIGHT %s%s %s: beaten %d in %d s each, deaths %.1f, biggest blow %.1f, attacks %d, lull %.1f s, same again %d %%, foreseeable %d %% |%s",
+                    name(), isRare ? "*" : "", style, kills, Math.round(ticks / 20 / Math.max(0.1, kills + lastProgress)), hurt / 20, biggest, tries, longestLull / 20.0,
                     100 * same / Math.max(1, tries - 1), 100 * likely / Math.max(1, tries - 1), attacks));
         }
 
-        private String name() {
+        protected String name() {
             return nameOf(kinds);
         }
 
-        private void spawn() {
+        protected void spawn() {
             kinds.forEach(this::spawn);
         }
 
@@ -470,18 +501,37 @@ public final class FightReportTests {
             creature.setTarget(player);
         }
 
-        private List<Fighter> creatures() {
+        protected List<Fighter> creatures() {
             AABB ground = helper.getBounds().inflate(4, 30, 4);
             return helper.getLevel().getEntitiesOfClass(Fighter.class, ground, creature -> kinds.contains(creature.getType()) && creature.isAlive());
         }
 
-        private void tick() {
+        /** Whether it is won when none of them is there. */
+        protected boolean isWon() {
+            return true;
+        }
+
+        /** What the numbers of an attack are kept under. */
+        protected String attackName(Fighter creature, Attack attack) {
+            return attack.name();
+        }
+
+        protected void onHurt(float lost) {
+        }
+
+        public final void tick() {
             ticks++;
+            mend();
             List<Fighter> creatures = creatures();
             if (creatures.isEmpty()) {
-                kills++;
                 lastBegan = ticks;
-                spawn();
+                if (isWon()) {
+                    kills++;
+                    spawn();
+                } else {
+                    countHurt();
+                    player.doTick();
+                }
                 return;
             }
             // The others of a pack come a moment later.
@@ -494,16 +544,7 @@ public final class FightReportTests {
                     last.removeFirst();
                 }
             }
-            if (player.getHealth() < player.getMaxHealth()) {
-                float lost = player.getMaxHealth() - player.getHealth();
-                hurt += lost;
-                if (player.getLastDamageSource() != null && player.getLastDamageSource().getEntity() instanceof Fighter by && doing.containsKey(by)) {
-                    Tally tally = tallies.get(doing.get(by).name());
-                    tally.hits++;
-                    tally.hurt += lost;
-                }
-                player.setHealth(player.getMaxHealth());
-            }
+            countHurt();
             player.doTick();
             Fighter foe = creatures.getFirst();
             for (Fighter creature : creatures) {
@@ -515,8 +556,30 @@ public final class FightReportTests {
                 answer = answer == null ? one : answer;
             }
             legs.drift();
-            walk(foe, style == Style.HEEDS ? answer : null);
+            walk(foe, style == Style.HEEDS || style == Style.READS ? answer : null);
             strike(foe);
+        }
+
+        private void countHurt() {
+            if (player.getHealth() < player.getMaxHealth()) {
+                float lost = player.getMaxHealth() - player.getHealth();
+                hurt += lost;
+                biggest = Math.max(biggest, lost);
+                onHurt(lost);
+                Entity by = player.getLastDamageSource() == null ? null : player.getLastDamageSource().getEntity();
+                // Fire, a fall, or something that one of them has left behind.
+                Tally tally = by instanceof Fighter fighter && doing.containsKey(fighter) ? tallies.get(attackName(fighter, doing.get(fighter)))
+                        : tallies.computeIfAbsent("other_" + (player.getLastDamageSource() == null ? "" : player.getLastDamageSource().getMsgId()), key -> new Tally());
+                tally.hits++;
+                tally.hurt += lost;
+                player.setHealth(player.getMaxHealth());
+            }
+        }
+
+        /** As far towards this goal as the ground goes. Into the corners too, or nobody could reach a creature that stands there. */
+        private Vec3 keepIn(Vec3 goal) {
+            Vec3 middle = helper.absoluteVec(MIDDLE);
+            return new Vec3(Math.clamp(goal.x, middle.x - EDGE, middle.x + EDGE), goal.y, Math.clamp(goal.z, middle.z - EDGE, middle.z + EDGE));
         }
 
         private void walk(Fighter foe, @Nullable Vec3 answer) {
@@ -528,9 +591,17 @@ public final class FightReportTests {
             }
             Vec3 goal = answer != null ? answer : style == Style.SHOOTS
                     ? foe.position().add(away.yRot(side * 0.4F).scale(SHOOTS_FROM)) : foe.position().add(away.scale(foe.getBbWidth() / 2 + 1.5));
-            Vec3 middle = helper.absoluteVec(MIDDLE);
-            Vec3 fromMiddle = goal.subtract(middle).multiply(1, 0, 1);
-            legs.walkTo(fromMiddle.length() > RADIUS ? middle.add(fromMiddle.normalize().scale(RADIUS)) : goal, 0, false);
+            Vec3 there = keepIn(goal);
+            if (style == Style.SHOOTS && out.horizontalDistance() < ARM && there.subtract(player.position()).horizontalDistance() < 1) {
+                // With the back to the wall there is only one way left: past it.
+                there = keepIn(player.position().add(away.yRot(side * Mth.HALF_PI).scale(3)).subtract(away.scale(3)));
+            }
+            if (style == Style.READS) {
+                FloorReader floor = new FloorReader(player, LATE);
+                legs.walkTo(floor.safeWay(there), 0, floor.isTimeToJump());
+            } else {
+                legs.walkTo(there, 0, false);
+            }
             player.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
         }
 
@@ -541,6 +612,10 @@ public final class FightReportTests {
                     arrow.setOwner(player);
                     arrow.setPos(player.getEyePosition());
                     Vec3 to = foe.getBoundingBox().getCenter().subtract(player.getEyePosition());
+                    if (!GEAR.isEmpty()) {
+                        // As Power V does.
+                        arrow.setBaseDamage(5);
+                    }
                     Vec3 way = unsteady(to.add(0, to.horizontalDistance() * 0.03, 0), BOW_OFF);
                     arrow.shoot(way.x, way.y, way.z, 3, 0);
                     helper.getLevel().addFreshEntity(arrow);
@@ -588,7 +663,7 @@ public final class FightReportTests {
             boolean winds = creature.isWindingUp();
             if (attack != null && (attack != doing.get(creature) || winds && !wasWindingUp.getOrDefault(creature, false))) {
                 doing.put(creature, attack);
-                Tally tally = tallies.computeIfAbsent(attack.name(), key -> new Tally());
+                Tally tally = tallies.computeIfAbsent(attackName(creature, attack), key -> new Tally());
                 tally.tries++;
                 tally.distance += creature.distanceTo(player);
                 longestLull = Math.max(longestLull, ticks - lastBegan);
