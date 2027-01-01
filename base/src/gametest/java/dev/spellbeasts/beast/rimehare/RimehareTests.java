@@ -374,9 +374,9 @@ public final class RimehareTests {
         helper.onEachTick(() -> {
             if (hare.currentAttack() == Rimehare.KICK && !kicked[0]) {
                 kicked[0] = true;
-                helper.runAfterDelay(8, () -> player.snapTo(player.position().add(helper.absoluteVec(new Vec3(0, 0, 1.6))
+                helper.startSequence().thenExecuteAfter(8, () -> player.snapTo(player.position().add(helper.absoluteVec(new Vec3(0, 0, 1.6))
                         .subtract(helper.absoluteVec(Vec3.ZERO)))));
-                helper.runAfterDelay(Rimehare.KICK.length(), () -> {
+                helper.startSequence().thenExecuteAfter(Rimehare.KICK.length(), () -> {
                     helper.assertValueEqual(player.getHealth(), 20F, "health out of reach");
                     Fixtures.leave(player);
                     helper.succeed();
@@ -571,7 +571,7 @@ public final class RimehareTests {
         helper.onEachTick(() -> {
             if (!started[0] && hare.currentAttack() == Rimehare.TRACK) {
                 started[0] = true;
-                helper.runAfterDelay(20, action);
+                helper.startSequence().thenExecuteAfter(20, action);
             }
         });
     }

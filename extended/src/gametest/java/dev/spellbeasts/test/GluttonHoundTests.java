@@ -38,12 +38,18 @@ public final class GluttonHoundTests {
         Vec3 beefAt = beef.position();
         Poses.attack(hound, GULP);
         long start = helper.getTick();
-        helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= GULP.windUp(), "It hit too soon"));
+        boolean[] hasGulped = {false};
+        helper.onEachTick(() -> {
+            helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= GULP.windUp(), "It hit too soon");
+            if (hasGulped[0]) {
+                // It would breathe them to death, and then the bread would lie on the ground.
+                player.setHealth(20);
+            }
+        });
         helper.runAfterDelay(GULP.length() - 1, () -> {
             Fixtures.assertTook(helper, player, GluttonHoundModule.TYPE, 10, "health after the gulp");
             Poses.attack(hound, INHALE);
-            // It would breathe them to death, and then the bread would lie on the ground.
-            helper.onEachTick(() -> player.setHealth(20));
+            hasGulped[0] = true;
         });
         helper.runAfterDelay(GULP.length() + INHALE.length(), () -> {
             helper.assertValueEqual(player.getInventory().countItem(Items.BREAD), 10, "bread in the hotbar");
