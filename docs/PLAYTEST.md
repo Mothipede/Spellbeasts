@@ -338,7 +338,7 @@ No test can judge these.
 - [ ] Father Fathom: do you find out by yourself why he chokes? Can you see the gaps in the flood in time, and are the attacks that aim ahead of you fair?
 - [ ] The bosses aim at where you run to: does that feel fair, and do you see in time that you have to stop or turn? Do you get between the lanes of Long Thunder's gale while it pushes you?
 - [ ] Go for a swim in a black lake. Are the Lure Anglers a nasty surprise, and can you still get out?
-- [ ] Let the Pale Adder swallow you. Do you understand quickly enough that you can hit it from inside?
+- [ ] When the Pale Adder bites into the ground, do you see quickly enough that the fangs come from your left and right?
 - [ ] Does each curse beast's own attack feel like something only that animal would do? Can you dodge all of them?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
@@ -400,7 +400,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor; `power.kitefox` |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
-| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, gulp, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, squashed, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, dazed, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, blinded, flop, hurt, death |
+| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, teeth_in, fangs, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, squashed, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, dazed, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, blinded, flop, hurt, death |
 | Old Cinder | `boss.old_cinder.` ambient, hurt, death, **growl**, **roar**, **inhale**, **howl** |
 | Long Thunder | `boss.long_thunder.` croak, hurt, death, flap, gust, **call**, **screech**, **inhale**, **charge**; `power.long_thunder.leap` |
 | Grandmother Shell | `boss.grandmother_shell.` ambient, hurt, death, step, **voice** |

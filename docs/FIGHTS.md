@@ -570,9 +570,9 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 | Strike | 16/5/30 | 2.8, 50 degrees | 10 | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
 | Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 9 | Presses itself flat, coils gathered | Sidestep |
 | Spit (2.8 to 10 away, every 5 s) | 16/4/18 | Five drops in a fan, 20 degrees apart, 0.8 b/t | 9 | Rises high and swells its throat | Stand between two drops |
-| Own: swallow (within 2.8, every 10 s) | 20/60/24 | 1.8, and comes 2 forward | 3.5, then 3.5 more at each of 3 gulps | Its jaws open far too wide | Step back. In its mouth, **hit it three times**: every swing counts, it chokes and spits you out, **open 60 t**. Or sneak, and you just slip out |
+| Own: fangs (2.5 to 8 away, every 7 s) | 20/18/30 | Two fangs 1.5 to your left and right shut 14 t after the blow, 0.6 to the front and back | 13 | Rises high with its teeth bared and rams them into the ground. Two lines of dust run to your sides, and the tips look out | Step forward or back. Then jump on its head: its teeth stick until 36 t after the blow |
 
-**Trick: jump on its head.** After a strike that hit nobody its head lies flat on the ground for 30 t. Land on it: **open 80 t**. **Extras:** spider eyes.
+**Trick: jump on its head.** After a strike that hit nobody its head lies flat on the ground for 30 t. While its teeth stick in the ground it can't lift it either. Land on it: **open 80 t**. **Extras:** spider eyes.
 
 ### Bone Vulture
 **It wants its bone back.**

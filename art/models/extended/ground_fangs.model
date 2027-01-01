@@ -1,0 +1,21 @@
+# The Pale Adder's teeth where they come out of the ground again, one to each side of somebody, bent towards each other.
+model ground_fangs
+class GroundFangs dev.spellbeasts.client.beast.paleadder
+texture 64 64
+
+part whole 0 0 0
+  part fang_l 24 0 0
+    box gum_l 20.5 -6 -3.5 7 8 7
+    box root_l 21.5 2 -2.5 5 11 5
+    part middle_l 24 12 0 0 0 -24
+      box middle_l 22 11 -2 4 10 4
+      part tip_l 24 20 0 0 0 -22
+        box tip_l 22.5 19 -1.5 3 8 3 grow=-0.1
+        box point_l 23.5 26.5 -0.5 1 5 1 grow=0.1
+  mirror fang_l
+
+# Deep in the ground, then only the tips look out. They shoot up leaning apart, snap shut, and sink again.
+anim idle 36 loop
+  fang_l pos 0:0,-36,0 4:0,-36,0 6:0,-26,0 10:0,-24,0 12:0,0,0/l 24:0,0,0 33:0,-38,0 36:0,-38,0
+  fang_l rot 0:0,0,12 10:0,0,14 12:0,0,20 14:0,0,-34/l 16:0,0,-29/l 24:0,0,-29 32:0,0,0 36:0,0,0
+  fang_r same fang_l
