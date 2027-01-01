@@ -1,5 +1,6 @@
 package dev.spellbeasts.client.map;
 
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.map.MapTableMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -13,8 +14,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * The enchanting table that makes maps: lapis, a natural thing and an empty map around the book, and the finished map next to them. No
- * text says what belongs into the slots. The book opens once the natural thing is right.
+ * The enchanting table that makes maps: lapis, a natural thing and an empty map around the book, and the finished map next to them. It
+ * names the land, but never what lives there or what that gives, because players find that out themselves. No text says what belongs
+ * into the slots. The empty ones only show how much, if it is more than one.
  *
  * <p>It is drawn only from the game's own pictures and in the game's own colours, so resource packs that change those, such as dark
  * ones, change this screen too.
@@ -29,6 +31,12 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     private static final int PLAIN_HEIGHT = 8;
     /** From here on the window is as in the picture: the word above the inventory, and the inventory. */
     private static final int INVENTORY_TOP = 72;
+
+    private static final int LABEL = 0xFF404040;
+    private static final int COST = 0xFF6F6F6F;
+    /** The right end and the top of the name of the land, left of the empty map. */
+    private static final int NAME_RIGHT = 72;
+    private static final int NAME_TOP = 55;
 
     private BookModel book;
     /** How far the book is open, now and a tick ago. */
@@ -73,5 +81,31 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
             graphics.blit(GuiPipeline.TEXTURED, WINDOW, leftPos, topPos + y, 0, PLAIN_TOP, imageWidth, Math.min(PLAIN_HEIGHT, INVENTORY_TOP - y), 256, 256);
         }
         graphics.blit(GuiPipeline.TEXTURED, WINDOW, leftPos, topPos + INVENTORY_TOP, 0, INVENTORY_TOP, imageWidth, imageHeight - INVENTORY_TOP, 256, 256);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
+        cost(graphics, MapTableMenu.LAPIS, menu.lapisCost());
+        cost(graphics, MapTableMenu.PLACE, menu.placeCost());
+        BeastGroup group = menu.group();
+        if (group != null) {
+            Component name = name(group);
+            graphics.text(font, name, NAME_RIGHT - font.width(name), NAME_TOP, LABEL, false);
+        }
+    }
+
+    /** Where the game writes how many of an item there are. */
+    private void cost(GuiGraphicsExtractor graphics, int index, int cost) {
+        Slot slot = menu.getSlot(index);
+        if (cost > 1 && !slot.hasItem()) {
+            String number = Integer.toString(cost);
+            graphics.text(font, number, slot.x + 17 - font.width(number), slot.y + 9, COST, false);
+        }
+    }
+
+    /** Without the colour of the land, which would be hard to read on some windows. */
+    private static Component name(BeastGroup group) {
+        return Component.translatable("group.spellbeasts." + group.getSerializedName());
     }
 }
