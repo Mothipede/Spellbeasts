@@ -34,7 +34,7 @@ Beasts are up to 2.5 blocks wide, charge up to 16 blocks and have to see whom th
 - A flat floor with nothing on it that is higher than one block. No pillars, bays or niches: one could stand behind them until the beast gives up. Pillars become `Arena.ribs`, which begin 5 blocks above the floor.
 - Altars, thrones and shelves stand on a sill 3 high (`Arena.sill`), because nobody can jump on that. The chest is in its front.
 - Ways lead straight towards the middle. At an angle they leave a wedge of rock beside their mouth to hide behind.
-- No open water one block deep where heavy beasts walk: they swim on the spot in it. Waterlogged mangrove roots look wet and carry them.
+- No open water one block deep where heavy beasts walk: they swim on the spot in it. Waterlogged mangrove roots look wet and carry them. Waterlogged bottom slabs look like open water and carry them too (`SwampLair`).
 - The Keymaster's hold is the exception: its pillars are meant to be cover from his keys.
 
 ## Checking

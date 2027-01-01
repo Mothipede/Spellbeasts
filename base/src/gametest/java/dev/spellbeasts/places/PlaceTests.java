@@ -43,7 +43,7 @@ public final class PlaceTests {
         }
         for (BlockPos pos : blocks(around)) {
             BlockState state = level.getBlockState(pos);
-            helper.assertTrue(!isThing(level, pos) || held.contains(pos), name + state + " floats at " + pos);
+            helper.assertTrue(!isThing(level, pos) || held.contains(pos) || state.is(Blocks.LILY_PAD) && state.canSurvive(level, pos), name + state + " floats at " + pos);
             helper.assertTrue(!(state.getBlock() instanceof LanternBlock) || state.canSurvive(level, pos), name + "nothing holds the lantern at " + pos);
             // One that lies on the ground needs no holding.
             if (state.getBlock() instanceof ChainBlock && (state.getValue(ChainBlock.AXIS) == Direction.Axis.Y || !isThing(level, pos.below()))) {
