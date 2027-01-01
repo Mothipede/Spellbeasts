@@ -34,7 +34,7 @@ moth's ladder (1 January 2027). The number is for the whole fight: health, damag
 
     ./gradlew :base:runGameTest -Ptests=fight_report -Pfights=2400 -Pof=ice_bear,cinder
 
-After any change to an attack, measure again and set `health` in the module of the beast until it fits. If it would need far more health than suits its size, use `strength` too, which multiplies all its damage.
+After any change to an attack, measure again and set `health` in the module of the beast until it fits, and `rareHealth` for the rare one (1.5 times as much unless it says otherwise). If it would need far more health than suits its size, use `strength` too, which multiplies all its damage.
 
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.

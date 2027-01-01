@@ -25,7 +25,7 @@ public final class BoneVultureModule {
     static final SoundEvent DEATH = ModSounds.register("beast.bone_vulture.death");
 
     public static final BeastType<BoneVulture> TYPE = BeastType.builder("bone_vulture", BoneVulture::new)
-            .size(1.2F, 1.4F).health(150).strength(1.5F).speed(3)
+            .size(1.2F, 1.4F).health(150).rareHealth(1.8F).strength(1.5F).speed(3)
             .sounds(CRY, HURT, DEATH)
             .color(RUST)
             .attacks(BoneVulture.SWOOP, BoneVulture.DROP, BoneVulture.BONES, BoneVulture.PECK)

@@ -24,7 +24,7 @@ public final class GrudgeGoatModule {
     static final SoundEvent DEATH = ModSounds.register("beast.grudge_goat.death");
 
     public static final BeastType<GrudgeGoat> TYPE = BeastType.builder("grudge_goat", GrudgeGoat::new)
-            .size(1.1F, 1.7F).health(150).strength(1.15F).speed(3.5F)
+            .size(1.1F, 1.7F).health(150).rareHealth(1.8F).strength(1.15F).speed(3.5F)
             .sounds(BLEAT, HURT, DEATH)
             .color(GOLD)
             .attacks(GrudgeGoat.RAM, GrudgeGoat.REAR, GrudgeGoat.JUGGLE, GrudgeGoat.KICK)
