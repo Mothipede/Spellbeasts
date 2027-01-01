@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Heaves whoever it bites over its back, as stag beetles do, rushes at its target on short wings, and every now and then tears a
  * mouthful out of the floor, chews it and spits it. A blow in the face while it chews makes it choke. It brings down the ceiling
- * with its fists, and shoves a heap of stone at people that no arrow gets through. The rare one also rushes three times in a row and bursts the crystals on its back. New ones only grow out of a
- * meal, so whoever makes it choke keeps it bare.
+ * with its fists, and shoves a heap of stone at people that no arrow gets through. The rare one also rushes three
+ * times in a row and bursts the crystals on its back. New ones only grow out of a meal, so whoever makes it choke keeps it bare.
  */
 public class RockBeetle extends BeastEntity {
     static final Attack BITE = new Attack("bite", 14, 4, 14, 2.4F, 11);

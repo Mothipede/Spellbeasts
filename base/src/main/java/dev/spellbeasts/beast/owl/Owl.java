@@ -461,7 +461,6 @@ public final class Owl extends BeastEntity {
         }
     }
 
-    /** Light runs from the eyes on its wings to its own, and they flare up. Whoever is looking at them then sees nothing else for a while. */
     /** From the moment its wings are spread it looks straight on. */
     @Override
     protected float turnSpeed() {
@@ -472,6 +471,7 @@ public final class Owl extends BeastEntity {
         return victim.position().subtract(position()).multiply(1, 0, 1).normalize().dot(aim()) > Math.cos(GLARE * Mth.DEG_TO_RAD);
     }
 
+    /** Light runs from the eyes on its wings to its own, and they flare up. Whoever is looking at them then sees nothing else for a while. */
     private void tickStare(ServerLevel level, int tick) {
         if (tick == 0) {
             stareNext = false;

@@ -28,9 +28,6 @@ public final class IceShards {
     /** They fly this high over the ground. */
     private static final double HEIGHT = 1;
 
-    /** When the last fan flies, in ticks after the wind-up. */
-    public static final int LAST_FAN = (FANS - 1) * FAN_EVERY;
-
     public static final ParticleOptions FROST = new DustParticleOptions(0xEAF9FE, 1.6F);
     public static final ParticleOptions ICE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
 

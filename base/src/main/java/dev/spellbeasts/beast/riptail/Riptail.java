@@ -6,7 +6,6 @@ import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Wet;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

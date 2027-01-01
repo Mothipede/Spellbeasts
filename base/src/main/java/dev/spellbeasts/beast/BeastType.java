@@ -199,7 +199,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
-        /** The two or three attacks that only a rare one has. They must be among the {@link #attacks} too. */
+        /** The attacks that only a rare one has. They must be among the {@link #attacks} too. */
         public Builder<T> rareAttacks(Attack... attacks) {
             this.rareAttacks = List.of(attacks);
             return this;

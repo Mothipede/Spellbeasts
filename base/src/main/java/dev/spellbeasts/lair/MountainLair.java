@@ -103,7 +103,6 @@ final class MountainLair extends LairDesign {
         /** Inside, where no weather gets at it. */
         private static final Mix CAVE_ROCK = Mix.of(Blocks.STONE, Blocks.ANDESITE);
         private static final Mix CAVE_FLOOR = Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.GRAVEL);
-        private static final Mix LIGHT = Mix.of(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_DIORITE, Blocks.ANDESITE);
         private static final Mix STEPS = Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE, Blocks.MOSSY_STONE_BRICKS);
         private static final Mix TRODDEN = Mix.of(Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.PACKED_MUD, Blocks.GRAVEL);
         private static final Way STAIRS = new Way(2.5, 5, new double[][] {{C, 0, D - 1}, {C, FLOOR, F - 1}, {C, FLOOR, F + 1}});
