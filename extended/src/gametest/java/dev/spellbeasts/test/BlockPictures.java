@@ -270,12 +270,12 @@ public final class BlockPictures implements FabricClientGameTest {
         }
         Tile flow = tile("ink", "flowing").put(0, 0, 0, GROUND.defaultBlockState()).put(0, 1, 0, state("ink", "")).bigger(1.5);
         flow.wait = 25;
-        tile("key_block", "empty").put(0, 0, 0, state("key_block", "lock=empty"));
-        String key = "{Key:{id:\"spellbeasts:gate_key\",count:1}}";
-        tile("key_block", "key inside").with(key).put(0, 0, 0, state("key_block", "lock=empty")).bigger(1.3);
-        tile("key_block", "key turned").with(key).put(0, 0, 0, state("key_block", "lock=turned")).bigger(1.3);
-        tile("key_block", "key taken out").put(0, 0, 0, state("key_block", "lock=turned"));
-        tile("key_block", "portal open").put(0, 0, 0, state("key_block", "lock=open"));
+        tile("keystone", "empty").put(0, 0, 0, state("keystone", "lock=empty"));
+        String key = "{Key:{id:\"spellbeasts:rune_key\",count:1}}";
+        tile("keystone", "key inside").with(key).put(0, 0, 0, state("keystone", "lock=empty")).bigger(1.3);
+        tile("keystone", "key turned").with(key).put(0, 0, 0, state("keystone", "lock=turned")).bigger(1.3);
+        tile("keystone", "key taken out").put(0, 0, 0, state("keystone", "lock=turned"));
+        tile("keystone", "portal open").put(0, 0, 0, state("keystone", "lock=open"));
         for (boolean isOpen : new boolean[] {false, true}) {
             Tile ring = tile("bookwild_portal", isOpen ? "open" : "the ring, with the key in one of its locks");
             for (int i = 0; i < 25; i++) {
@@ -285,7 +285,7 @@ public final class BlockPictures implements FabricClientGameTest {
                 } else if (far < 2) {
                     ring.put(x, -1, z, Blocks.AIR.defaultBlockState());
                 } else {
-                    ring.put(x, -1, z, x == 0 || z == 0 ? state("key_block", "facing=" + (x == 0 ? "east" : "north") + ",lock=" + (isOpen ? "open" : z == 2 ? "turned" : "empty"))
+                    ring.put(x, -1, z, x == 0 || z == 0 ? state("keystone", "facing=" + (x == 0 ? "east" : "north") + ",lock=" + (isOpen ? "open" : z == 2 ? "turned" : "empty"))
                         : (Math.abs(x) == Math.abs(z) ? Blocks.REDSTONE_BLOCK : Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState());
                 }
             }
@@ -297,6 +297,7 @@ public final class BlockPictures implements FabricClientGameTest {
         for (int fragments = 0; fragments <= 3; fragments++) {
             tile("rune_stone", fragments == 0 ? "empty" : fragments + (fragments == 1 ? " fragment" : " fragments")).put(0, 0, 0, state("rune_stone", "lit=false")).with("{Fragments:" + fragments + "}");
         }
+        tile("rune_stone", "key fragments").put(0, 0, 0, state("rune_stone", "lit=false")).with("{Fragments:4,Piece:\"spellbeasts:rune_key_fragment\"}");
         tile("rune_stone", "carvings lit").put(0, 0, 0, state("rune_stone", "lit=true")).with("{Fragments:4}");
         for (boolean rare : new boolean[] {false, true}) {
             for (BeastType<?> type : BeastTypes.all()) {

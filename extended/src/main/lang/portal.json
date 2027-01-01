@@ -1,9 +1,9 @@
 {
-  "block.spellbeasts.key_block": "Key Block",
+  "block.spellbeasts.keystone": "Keystone",
   "block.spellbeasts.bookwild_portal": "Rune Portal",
   "block.spellbeasts.altar": "Altar",
-  "item.spellbeasts.gate_key": "Gate Key",
-  "item.spellbeasts.gate_key_fragment": "Gate Key Fragment",
+  "item.spellbeasts.rune_key": "Rune Key",
+  "item.spellbeasts.rune_key_fragment": "Rune Key Fragment",
   "item.spellbeasts.splash_dragon_breath": "Splash Potion of Dragon's Breath",
   "message.spellbeasts.portal.ring_open": "All four locks are open, but the ring around them isn't whole. Nothing stirs.",
   "message.spellbeasts.portal.keys_set": "All four locks are open. The ground trembles, holding its breath.",
@@ -15,8 +15,8 @@
   "message.spellbeasts.altar.pulls": "The piece pulls you along",
   "message.spellbeasts.altar.none": "The piece lies still. Nothing near here calls it",
   "commands.spellbeasts.altar.none": "There is no altar near here. The temples only stand in the golden plains of the Rune Wilds",
-  "subtitles.spellbeasts.key_block.turn": "Key turns",
-  "subtitles.spellbeasts.key_block.hum": "Key block hums",
+  "subtitles.spellbeasts.keystone.turn": "Key turns",
+  "subtitles.spellbeasts.keystone.hum": "Keystone hums",
   "subtitles.spellbeasts.bookwild_portal.tremble": "Ground trembles",
   "subtitles.spellbeasts.bookwild_portal.travel": "Portal whooshes",
   "subtitles.spellbeasts.bookwild_portal.open": "Portal opens",
@@ -28,5 +28,5 @@
   "spellbeasts.bestiary.chapter.portal": "The Old Portal",
   "spellbeasts.bestiary.portal.title": "The Old Portal",
   "spellbeasts.bestiary.portal": "I drew it as it lay.\n\nFour locks, and one key still in its place. What the ring is made of, I don't know. Look closely.\n\nThey say it led to the Rune Wilds, a place with golden plains, red forests and black spires, all of it in ruins and full of curses.",
-  "spellbeasts.bestiary.help.key_fragment": "Keymasters drop these. Four make a gate key."
+  "spellbeasts.bestiary.help.key_fragment": "Keymasters drop these. Put four on a Rune Stone to make a Rune Key."
 }

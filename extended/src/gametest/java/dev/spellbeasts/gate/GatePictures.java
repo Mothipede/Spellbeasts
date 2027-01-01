@@ -3,6 +3,7 @@ package dev.spellbeasts.gate;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.test.bookwild.BookwildPictures;
+import dev.spellbeasts.rune.RuneItems;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -24,7 +25,7 @@ public final class GatePictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         String beast = System.getProperty("spellbeasts.beast", "");
-        if (!beast.equals("portal") && !beast.equals("altar")) {
+        if (!beast.equals("portal") && !beast.equals("altar") && !beast.equals("rune_key")) {
             return;
         }
         context.runOnClient(client -> {
@@ -40,12 +41,38 @@ public final class GatePictures implements FabricClientGameTest {
             world.getServer().runCommand("gamerule send_command_feedback false");
             if (beast.equals("portal")) {
                 portal(context, world);
+            } else if (beast.equals("rune_key")) {
+                runeKey(context, world);
             } else {
                 world.getServer().runCommand("gamemode spectator @a");
                 world.getServer().runCommand("execute in spellbeasts:bookwild run tp @p 0 60 0");
                 context.waitFor(client -> client.level != null && client.level.dimension() == BookwildModule.DIMENSION, 20 * 60);
                 altar(context, world);
             }
+        }
+    }
+
+    /** Four key fragments become a key on a rune stone, with a keystone beside it. */
+    private static void runeKey(ClientGameTestContext context, TestSingleplayerContext world) {
+        BlockPos stone = world.getServer().computeOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            BlockPos pos = player.blockPosition().above(40);
+            BlockPos.betweenClosed(pos.offset(-6, -1, -6), pos.offset(6, -1, 6)).forEach(ground -> player.level().setBlockAndUpdate(ground, Blocks.GRASS_BLOCK.defaultBlockState()));
+            player.level().setBlockAndUpdate(pos, RuneItems.STONE.defaultBlockState());
+            player.level().setBlockAndUpdate(pos.west(), GateModule.KEYSTONE.defaultBlockState());
+            return pos;
+        });
+        look(world, stone, 0.3, 0.45, -1.3);
+        context.waitTicks(20);
+        for (int frame = 0; frame < 50; frame++) {
+            if (frame == 3 || frame == 8 || frame == 13 || frame == 18) {
+                world.getServer().runOnServer(server -> {
+                    ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                    server.overworld().getBlockState(stone).useItemOn(new ItemStack(GateModule.KEY_FRAGMENT), server.overworld(), player, InteractionHand.MAIN_HAND,
+                        new BlockHitResult(Vec3.atCenterOf(stone), Direction.UP, stone, false));
+                });
+            }
+            film(context, "rune_key", frame);
         }
     }
 
@@ -78,7 +105,7 @@ public final class GatePictures implements FabricClientGameTest {
                 boolean isFirst = frame == 3;
                 world.getServer().runOnServer(server -> {
                     ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                    player.setItemInHand(InteractionHand.MAIN_HAND, isFirst ? new ItemStack(GateModule.GATE_KEY) : ItemStack.EMPTY);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, isFirst ? new ItemStack(GateModule.RUNE_KEY) : ItemStack.EMPTY);
                     server.overworld().getBlockState(lock).useItemOn(player.getMainHandItem(), server.overworld(), player, InteractionHand.MAIN_HAND,
                         new BlockHitResult(Vec3.atCenterOf(lock), Direction.UP, lock, false));
                 });
@@ -88,7 +115,7 @@ public final class GatePictures implements FabricClientGameTest {
         world.getServer().runCommand("clear @a");
         lookAt(world, middle);
         world.getServer().runOnServer(server -> Direction.Plane.HORIZONTAL.forEach(side -> server.overworld()
-            .setBlockAndUpdate(middle.relative(side, 2), server.overworld().getBlockState(middle.relative(side, 2)).setValue(KeyBlock.LOCK, KeyBlock.Lock.TURNED))));
+            .setBlockAndUpdate(middle.relative(side, 2), server.overworld().getBlockState(middle.relative(side, 2)).setValue(KeystoneBlock.LOCK, KeystoneBlock.Lock.TURNED))));
         BookwildPictures.shoot(context, world, "portal_2_keys");
         world.getServer().runOnServer(server -> Gate.breathe(server.overworld(), Vec3.atCenterOf(middle), true));
         context.waitTicks(50);

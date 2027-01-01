@@ -3,8 +3,8 @@ package dev.spellbeasts.client.gate;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.gate.KeyBlock;
-import dev.spellbeasts.gate.KeyBlockEntity;
+import dev.spellbeasts.gate.KeystoneBlock;
+import dev.spellbeasts.gate.KeystoneBlockEntity;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -21,8 +21,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Draws the key that stands in a key block. It sinks into the strip on the top, and turns with it. */
-public final class KeyBlockRenderer implements BlockEntityRenderer<KeyBlockEntity, KeyBlockRenderer.State> {
+/** Draws the key that stands in a keystone. It sinks into the strip on the top, and turns with it. */
+public final class KeystoneRenderer implements BlockEntityRenderer<KeystoneBlockEntity, KeystoneRenderer.State> {
     /** Of an item, which is as big as a block. */
     private static final float SIZE = 0.85F, THICK = 1.6F;
     /** Of the middle of the key above the ground. Its lower part is in the block. */
@@ -31,13 +31,13 @@ public final class KeyBlockRenderer implements BlockEntityRenderer<KeyBlockEntit
 
     private final ItemModelResolver items;
 
-    private KeyBlockRenderer(BlockEntityRendererProvider.Context context) {
+    private KeystoneRenderer(BlockEntityRendererProvider.Context context) {
         items = context.itemModelResolver();
     }
 
     public static void register() {
-        BlockEntityRendererProvider<KeyBlockEntity, State> renderer = KeyBlockRenderer::new;
-        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Spellbeasts.id("key_block"), renderer);
+        BlockEntityRendererProvider<KeystoneBlockEntity, State> renderer = KeystoneRenderer::new;
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Spellbeasts.id("keystone"), renderer);
     }
 
     static final class State extends BlockEntityRenderState {
@@ -53,7 +53,7 @@ public final class KeyBlockRenderer implements BlockEntityRenderer<KeyBlockEntit
     }
 
     @Override
-    public void extractRenderState(KeyBlockEntity lock, State state, float partialTicks, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
+    public void extractRenderState(KeystoneBlockEntity lock, State state, float partialTicks, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(lock, state, partialTicks, camera, breaking);
         state.isThere = !lock.key().isEmpty();
         if (!state.isThere) {
@@ -61,10 +61,10 @@ public final class KeyBlockRenderer implements BlockEntityRenderer<KeyBlockEntit
         }
         // The block itself is dark inside.
         state.lightCoords = lock.getLevel() == null ? LightCoordsUtil.FULL_BRIGHT : LightCoordsUtil.getLightCoords(lock.getLevel(), lock.getBlockPos().above());
-        boolean isLocked = lock.getBlockState().getValue(KeyBlock.LOCK) == KeyBlock.Lock.EMPTY;
-        float turned = !isLocked ? 1 : lock.isTurning() ? smooth(lock.time(partialTicks) / KeyBlockEntity.TURNS) : 0;
-        state.yaw = 90 - 90 * turned - lock.getBlockState().getValue(KeyBlock.FACING).toYRot();
-        state.above = isLocked && !lock.isTurning() ? FALL * (1 - smooth(lock.time(partialTicks) / KeyBlockEntity.SINKS)) : 0;
+        boolean isLocked = lock.getBlockState().getValue(KeystoneBlock.LOCK) == KeystoneBlock.Lock.EMPTY;
+        float turned = !isLocked ? 1 : lock.isTurning() ? smooth(lock.time(partialTicks) / KeystoneBlockEntity.TURNS) : 0;
+        state.yaw = 90 - 90 * turned - lock.getBlockState().getValue(KeystoneBlock.FACING).toYRot();
+        state.above = isLocked && !lock.isTurning() ? FALL * (1 - smooth(lock.time(partialTicks) / KeystoneBlockEntity.SINKS)) : 0;
         items.updateForTopItem(state.key, lock.key(), ItemDisplayContext.NONE, lock.getLevel(), null, 0);
     }
 
