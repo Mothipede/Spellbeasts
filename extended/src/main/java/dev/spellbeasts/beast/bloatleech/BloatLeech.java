@@ -16,18 +16,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A leech as long as a dog. It jumps on people's backs and drinks until it is full, and what it drinks heals it.
- * Now and then it swells up until blood bursts out of it on all sides.
- *
- * <p><b>Its trick is to be crushed.</b> Whoever jumps back against a wall squeezes it, and whoever burns gets rid of it as well, as with
- * any leech.
+ * A leech as long as a dog. It jumps at people. Whoever faces it is only bumped into, but it holds on to whoever has turned their back,
+ * and nothing they do gets it off before it has drunk three times. What it drinks heals it. Now and then it swells up until blood bursts
+ * out of it on all sides.
  */
 public final class BloatLeech extends BackRider {
     static final Attack LATCH = new Attack("latch", 16, 8, 20, 0.3F, 4);
     /** Drops its whole front on whoever is close. */
     static final Attack SLAM = new Attack("slam", 18, 4, 24, 2.4F, 10);
-    /** On somebody's back. */
-    static final Attack DRINK = new Attack("drink", 20, 120, 0, 0, 2);
+    /** On somebody's back. This much with each of its three gulps. */
+    static final Attack DRINK = new Attack("drink", 20, 60, 0, 0, 6);
     static final Attack BURST = new Attack("burst", 24, 4, 20, 9, 10);
 
     private static final double LEAP_SPEED = 0.85;
@@ -42,11 +40,9 @@ public final class BloatLeech extends BackRider {
 
     private static final int GULP_EVERY = 20;
     /** What a gulp gives back to it, as a share of all its health. */
-    private static final float GULP_HEALS = 0.05F;
-    /** Too short for the jump that brought it here to count as an escape. */
-    private static final int FIRM_GRIP = 5;
-    private static final int CRUSHED = 80;
-    private static final int SHIELDED = 30;
+    private static final float GULP_HEALS = 0.1F;
+    /** The cosine of how far somebody may look to the side of the way it flies and still have their back to it: 70 degrees. */
+    private static final double BACK_TURNED = 0.34;
     private static final int REST_AFTER_DRINK = 60;
 
     public BloatLeech(EntityType<? extends BloatLeech> type, Level level) {
@@ -67,25 +63,18 @@ public final class BloatLeech extends BackRider {
                 .add(0, Math.max(0, host.getBbHeight() - 1.4), 0);
     }
 
-    @Override
-    protected boolean isShakenOff(LivingEntity host) {
-        return host.horizontalCollision && !host.onGround() || host.isOnFire();
-    }
-
-    private void tickDrink(ServerLevel level, int tick) {
-        LivingEntity host = tickHold(level, tick, FIRM_GRIP, CRUSHED);
+    private void tickDrink(int tick) {
+        LivingEntity host = tickHold();
         if (host != null && tick >= DRINK.windUp() && tick % GULP_EVERY == 0) {
             nextStrike();
             // Not with its body's centre, which can be in the wall that the host leans on.
             strike(host, DRINK, strikeSource());
-        } else if (host == null && isOpen()) {
-            playSound(BloatLeechModule.SQUASHED, 1.3F, 1);
         }
     }
 
     // Fighting
 
-    /** It jumps at whoever has a free back, drops its front on whoever stands before it, and bursts when it has a crowd round it. */
+    /** It jumps most of all at whoever has turned their back, drops its front on whoever stands before it, and bursts when it has a crowd round it. */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
@@ -95,7 +84,7 @@ public final class BloatLeech extends BackRider {
         return choose()
                 .add(distance - getBbWidth() / 2 < SLAM.reach(), SLAM, isCrowded() ? 5 : 3)
                 .add(distance < BURSTS_WITHIN && hasRested(BURST, 100), BURST, isCrowded() || isAtItsBack(target) ? 6 : 2)
-                .add(canLatch && distance > LEAPS_FROM && distance < LEAPS_WITHIN, LATCH, 5)
+                .add(canLatch && distance > LEAPS_FROM && distance < LEAPS_WITHIN, LATCH, hasBackTurned(target, target.position().subtract(position())) ? 8 : 3)
                 .pick();
     }
 
@@ -112,7 +101,7 @@ public final class BloatLeech extends BackRider {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == DRINK) {
-            tickDrink(level, tick);
+            tickDrink(tick);
         } else if (attack == LATCH) {
             tickLatch(level, tick);
         } else if (attack == BURST) {
@@ -120,6 +109,11 @@ public final class BloatLeech extends BackRider {
         } else {
             tickSlam(level, tick);
         }
+    }
+
+    /** Whether somebody looks the same way as it comes from, so that it gets at their back. */
+    private static boolean hasBackTurned(LivingEntity victim, Vec3 way) {
+        return Vec3.directionFromRotation(0, victim.getYHeadRot()).dot(way.multiply(1, 0, 1).normalize()) > BACK_TURNED;
     }
 
     private void tickLatch(ServerLevel level, int tick) {
@@ -174,18 +168,25 @@ public final class BloatLeech extends BackRider {
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()),
                         victim.getX(), victim.getEyeY() - 0.2, victim.getZ(), 6, 0.15, 0.1, 0.15, 0.02);
             }
-        } else if (attack == LATCH && victim.isAlive() && canHold(victim)) {
+        } else if (attack == LATCH && victim.isAlive() && canHold(victim) && hasBackTurned(victim, aim())) {
             playSound(BloatLeechModule.GULP, 1.2F, 0.8F);
             holdOnTo(victim);
+        } else if (attack == LATCH) {
+            bounceOff();
         }
+    }
+
+    /** From a shield, or from somebody who saw it coming. */
+    private void bounceOff() {
+        setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
+        endEarly();
     }
 
     @Override
     protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
         super.blockedByItem(defender, source, damage, fullyBlocked);
         if (currentAttack() == LATCH) {
-            setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
-            openByChance(SHIELDED);
+            bounceOff();
         }
     }
 

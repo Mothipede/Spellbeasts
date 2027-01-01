@@ -9,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -18,9 +17,6 @@ import org.jspecify.annotations.Nullable;
 /**
  * An old billy goat that rams, and rises on its hind legs to come down so hard that the ground shakes. Its own attack is a game that only
  * it finds funny: it butts people into the air, runs after them and butts them again as they come down. Its blows leave numb hands.
- *
- * <p><b>Its trick is its own fright.</b> It rises to scare people away. Whoever runs straight at it then scares it so much that it
- * goes stiff and falls over, as fainting goats do.
  */
 public final class GrudgeGoat extends BeastEntity {
     static final Attack RAM = new Attack("ram", 18, 12, 24, 0.8F, 10);
@@ -50,15 +46,6 @@ public final class GrudgeGoat extends BeastEntity {
     private static final double CATCH_SPEED = 0.35;
     private static final double BEFORE_ITS_HORNS = 1.6;
 
-    /** From this tick of {@link #REAR} on it stands high enough to fall over. */
-    private static final int FRIGHTENED_FROM = 5;
-    private static final double FRIGHTENED_WITHIN = 4.5;
-    /** Blocks a tick that somebody has to come nearer. A sprint is 0.28, a walk 0.22. */
-    private static final double RUSH = 0.15;
-    private static final int STIFF = 80;
-
-    /** How far away its target was in the last tick. */
-    private double lastDistance;
     private final GroundRing ring = new GroundRing(this, REAR);
     /** Whom it has butted into the air. */
     private @Nullable LivingEntity juggled;
@@ -132,18 +119,11 @@ public final class GrudgeGoat extends BeastEntity {
         strikeInFront(RAM, 100);
     }
 
-    /** Rises, and comes down with both hooves, so that a shock runs along the ground. While it stands on two legs it can be frightened. */
+    /** Rises, and comes down with both hooves, so that a shock runs along the ground. */
     private void tickRear(ServerLevel level, int tick) {
-        LivingEntity target = getTarget();
-        double distance = target == null ? Double.MAX_VALUE : distanceTo(target);
         if (tick == 0) {
             playSound(GrudgeGoatModule.BLEAT, 1.5F, 0.8F);
-        } else if (tick >= FRIGHTENED_FROM && tick < REAR.windUp() && target instanceof Player player && player.isSprinting()
-                && distance < FRIGHTENED_WITHIN && lastDistance - distance > RUSH && open(STIFF)) {
-            playSound(GrudgeGoatModule.FAINT, 1.5F, 1);
-            return;
         }
-        lastDistance = distance;
         if (tick == REAR.windUp()) {
             playSound(GrudgeGoatModule.SLAM, 1.3F, 1);
             dust(level, 30);

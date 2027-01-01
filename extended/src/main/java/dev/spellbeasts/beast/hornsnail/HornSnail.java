@@ -12,7 +12,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
@@ -20,9 +19,6 @@ import org.jspecify.annotations.Nullable;
  * A snail whose shell is a ram's horn that is still growing. It is slow, but the horn is long, and when it has pulled itself in, nothing
  * hurts it and the horn whirls. Its own attack makes up for its pace: it spits a track of slime, which holds people's feet, and shoots
  * along it with the horn in front.
- *
- * <p><b>Its trick is its eyes.</b> After whirling they come out first, and everything turns before them. Whoever hits it just then knocks
- * it out of its shell.
  */
 public final class HornSnail extends BeastEntity {
     static final Attack BITE = new Attack("bite", 12, 4, 14, 1.7F, 8);
@@ -49,12 +45,8 @@ public final class HornSnail extends BeastEntity {
     private static final int STICKS_FOR = 10;
     /** The horn comes round again after so many ticks. */
     private static final int ROUND = 13;
-    /** Its eyes see everything twice for so many ticks after it stops. */
-    private static final int DIZZY = 24;
-    private static final int KNOCKED_OUT = 90;
 
     private boolean isInShell;
-    private boolean isDizzy;
 
     public HornSnail(EntityType<? extends HornSnail> type, Level level) {
         super(type, level);
@@ -154,7 +146,6 @@ public final class HornSnail extends BeastEntity {
             playSound(HornSnailModule.RETREAT, 1.2F, 1);
         }
         isInShell = WHIRL.isActive(tick);
-        isDizzy = ticks >= WHIRL.active() && ticks < WHIRL.active() + DIZZY;
         if (!isInShell) {
             return;
         }
@@ -174,7 +165,6 @@ public final class HornSnail extends BeastEntity {
         super.customServerAiStep(level);
         if (currentAttack() != WHIRL) {
             isInShell = false;
-            isDizzy = false;
         }
     }
 
@@ -188,14 +178,7 @@ public final class HornSnail extends BeastEntity {
         if (isInShell && source.getEntity() instanceof LivingEntity) {
             playSound(HornSnailModule.CLACK, 1, 1);
         }
-        boolean wasDizzy = isDizzy;
-        boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && wasDizzy && isAlive() && source.getEntity() instanceof Player) {
-            if (open(KNOCKED_OUT)) {
-                playSound(HornSnailModule.DAZED, 1.3F, 1);
-            }
-        }
-        return hurt;
+        return super.hurtServer(level, source, damage);
     }
 
     @Override

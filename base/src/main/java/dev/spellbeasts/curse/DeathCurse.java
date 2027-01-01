@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -65,6 +66,12 @@ public final class DeathCurse {
      * adds to it also has the text {@code spellbeasts.death_curse.by_kin}, which says who they are.
      */
     public static final Set<Identifier> KIN = new HashSet<>();
+
+    /**
+     * How many ticks {@link #KIN} curse somebody whom they kill. Such a curse runs out by itself like one from a blow, and then no
+     * win lifts what any of them did. Below 0 it stays until the player beats one of them, and that win ends the curses of all.
+     */
+    public static IntSupplier kinCurseTicks = () -> Curse.UNTIL_BEATEN;
 
     private static final int CHECK_EVERY = 20;
     /** Friends this near share the win, as they share the fight. */
@@ -150,6 +157,11 @@ public final class DeathCurse {
         return of(player).stream().anyMatch(curse -> curse.stays() && KIN.contains(curse.beast()));
     }
 
+    /** Whether the curse of this beast only ends when its time is up. */
+    private static boolean runsOut(Identifier beast) {
+        return KIN.contains(beast) && kinCurseTicks.getAsInt() >= 0;
+    }
+
     private static boolean isSameKind(Identifier one, Identifier other) {
         return one.equals(other) || KIN.contains(one) && KIN.contains(other);
     }
@@ -178,10 +190,14 @@ public final class DeathCurse {
     }
 
     /**
-     * Puts the curse of this beast on a player until they win. Nothing happens to someone who has the curse of this kind already,
+     * Puts the curse of this beast on a player until they win, or for a while if it {@link #runsOut}. Nothing happens to someone who has the curse of this kind already,
      * or all the afflictions that it could leave. What its blows have left becomes this one.
      */
     static void curse(ServerPlayer player, BeastType<?> type) {
+        if (runsOut(type.id())) {
+            prolong(player, type, kinCurseTicks.getAsInt());
+            return;
+        }
         Affliction own = Affliction.of(type.id());
         // Two kinds can leave the same affliction.
         List<Curse> curses = of(player).stream().filter(curse -> curse.stays()
@@ -204,7 +220,7 @@ public final class DeathCurse {
 
     /**
      * Gives a player the affliction that this beast leaves for a while, or adds that time to what is left of it. Nothing
-     * happens to someone who suffers from it until they win. Milk and death don't end it, a win does.
+     * happens to someone who suffers from it until they win. Milk and death don't end it. A win does, unless it {@link #runsOut}.
      */
     public static void prolong(ServerPlayer player, BeastType<?> type, int ticks) {
         Affliction own = Affliction.of(type.id());
@@ -281,6 +297,12 @@ public final class DeathCurse {
 
     /** Counted here and not by the effect, because that is gone after a death. */
     private static void letTimePass(ServerPlayer player) {
+        List<Curse> forGood = of(player).stream().filter(curse -> curse.stays() && runsOut(curse.beast())).toList();
+        if (!forGood.isEmpty()) {
+            // From a world where a win still lifted them: nothing could end these any more.
+            remove(player, forGood::contains);
+            forGood.forEach(curse -> add(player, curse.withTicksLeft(kinCurseTicks.getAsInt())));
+        }
         if (of(player).stream().allMatch(Curse::stays)) {
             return;
         }
@@ -330,7 +352,7 @@ public final class DeathCurse {
         }
         for (ServerPlayer player : List.copyOf(level.players())) {
             if (player == winner || player.isAlive() && player.distanceTo(loser) < SHARED_WITHIN) {
-                lift(player, curse -> isSameKind(curse.beast(), kind));
+                lift(player, curse -> isSameKind(curse.beast(), kind) && !runsOut(curse.beast()));
             }
         }
     }
@@ -341,13 +363,18 @@ public final class DeathCurse {
         if (lifted.isEmpty()) {
             return false;
         }
-        // First, because as long as it is on the list its effect can't be removed.
-        player.setAttached(CURSES, of(player).stream().filter(which.negate()).toList());
-        lifted.forEach(curse -> curse.affliction().ifPresent(affliction -> player.removeEffect(affliction.effect())));
+        remove(player, which);
         checkItems(player);
         player.level().playSound(null, player.blockPosition(), LIFTED, SoundSource.PLAYERS, 1, 1);
         player.level().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY(0.6), player.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
         return true;
+    }
+
+    private static void remove(ServerPlayer player, Predicate<Curse> which) {
+        List<Curse> removed = of(player).stream().filter(which).toList();
+        // First, because as long as it is on the list its effect can't be removed.
+        player.setAttached(CURSES, of(player).stream().filter(which.negate()).toList());
+        removed.forEach(curse -> curse.affliction().ifPresent(affliction -> player.removeEffect(affliction.effect())));
     }
 
     private static int uncurse(CommandSourceStack source, ServerPlayer player) {

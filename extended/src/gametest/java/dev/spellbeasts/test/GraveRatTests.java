@@ -33,9 +33,9 @@ public final class GraveRatTests {
         });
     }
 
-    /** Whoever steps aside in front of a wall lets it bite into the wall. */
+    /** A run that ends at a wall is its last one, and it isn't helpless afterwards. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 80)
-    public void bitesIntoTheWallBehindWhoStepsAside(GameTestHelper helper) {
+    public void stopsAtAWall(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         for (int x = 9; x <= 15; x++) {
             helper.setBlock(x, 2, 14, Blocks.STONE);
@@ -45,7 +45,7 @@ public final class GraveRatTests {
         Poses.attack(rat, GNAW);
         helper.runAfterDelay(GNAW.windUp() - 2, () -> Arena.stand(helper, player, CENTRE.add(5, 0, 0)));
         helper.runAfterDelay(GNAW.windUp() + 14, () -> {
-            helper.assertTrue(rat.isOpen() && Fixtures.trickWorked(rat), "Its teeth should be stuck in the wall");
+            helper.assertTrue(!rat.isOpen() && rat.getDeltaMovement().horizontalDistance() < 0.1, "It should only have stopped");
             helper.assertValueEqual(player.getHealth(), 20F, "health of the one who stepped aside");
             Fixtures.leave(player);
             helper.succeed();

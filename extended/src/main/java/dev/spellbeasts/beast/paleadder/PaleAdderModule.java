@@ -21,8 +21,6 @@ public final class PaleAdderModule {
     /** What came out of the ground stabs. */
     static final SoundEvent FANGS = ModSounds.register("beast.pale_adder.fangs");
     static final SoundEvent SLITHER = ModSounds.register("beast.pale_adder.slither");
-    /** Somebody has landed on its head. */
-    static final SoundEvent PINNED = ModSounds.register("beast.pale_adder.pinned");
     static final SoundEvent HURT = ModSounds.register("beast.pale_adder.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.pale_adder.death");
 

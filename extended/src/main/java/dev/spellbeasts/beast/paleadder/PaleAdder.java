@@ -7,18 +7,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A fat viper with a head too big for it. It strikes farther than one thinks, and whoever it bites heals badly from then on. Its own
  * attack goes through the ground: it rams its teeth in, and they come out in front of somebody, far bigger, and stab.
- *
- * <p><b>Its trick is its own reach.</b> A strike that finds nobody leaves it stretched out with its head flat on the ground, and
- * its teeth stick in the ground for a while. Whoever jumps on the head then pins it down.
  */
 public final class PaleAdder extends BeastEntity {
     static final Attack STRIKE = new Attack("strike", 16, 5, 30, 2.8F, 10);
@@ -46,19 +41,11 @@ public final class PaleAdder extends BeastEntity {
     private static final double FANGS_FROM = 3.5;
     /** Ticks until the dust has run from its teeth to its target. */
     private static final int DUST_RUNS_FOR = 5;
-    /** Ticks from the blow into the ground until it has its teeth out again. */
-    private static final int TEETH_STUCK_FOR = 36;
-
-    /** From its middle to its head while it lies stretched out, and how near one has to land, in blocks. */
+    /** From its middle to its head while it lies stretched out, in blocks. */
     private static final double TO_HEAD = 2.3;
-    private static final double HEAD_SIZE = 0.8;
-    private static final double HEAD_HEIGHT = 1.5;
-    private static final int PINNED = 80;
 
     /** What its teeth have become on the other side, while it bites into the ground. */
     private @Nullable GroundFangs sentFangs;
-    /** Whether its last strike has found somebody. */
-    private boolean hasBitten;
 
     public PaleAdder(EntityType<? extends PaleAdder> type, Level level) {
         super(type, level);
@@ -100,27 +87,16 @@ public final class PaleAdder extends BeastEntity {
         }
     }
 
-    /** Draws back, and is stretched out straight a moment later. If it has missed, its head lies there for a while. */
+    /** Draws back, and is stretched out straight a moment later. */
     private void tickStrike(ServerLevel level, int tick) {
         if (tick == 0) {
-            hasBitten = false;
             playSound(PaleAdderModule.HISS, 1.2F, 1);
         } else if (tick == STRIKE.windUp()) {
             playSound(PaleAdderModule.STRIKE, 1.2F, 1);
         }
         if (STRIKE.isActive(tick)) {
             strikeInFront(STRIKE, 50);
-        } else if (tick >= STRIKE.windUp() + STRIKE.active() && !hasBitten && isHeadJumpedOn(level)) {
-            pinHead();
         }
-    }
-
-    /** Whether a player is just coming down on its head. */
-    private boolean isHeadJumpedOn(ServerLevel level) {
-        Vec3 head = position().add(aim().scale(TO_HEAD * getScale()));
-        AABB above = new AABB(head.x, head.y, head.z, head.x, head.y + HEAD_HEIGHT, head.z).inflate(HEAD_SIZE, 0, HEAD_SIZE);
-        return !level.getEntitiesOfClass(Player.class, above,
-                player -> !player.isSpectator() && !player.onGround() && player.fallDistance > 0).isEmpty();
     }
 
     private void tickSpit(ServerLevel level, int tick) {
@@ -138,7 +114,7 @@ public final class PaleAdder extends BeastEntity {
 
     /**
      * Rams its teeth into the ground. Two lines of dust run from there to the left and right in front of its target, where the
-     * same teeth come out again, far bigger, and stab at its stomach. Until it gets its teeth out again its head can be jumped on.
+     * same teeth come out again, far bigger, and stab at its stomach.
      */
     private void tickFangs(ServerLevel level, int tick) {
         int ticks = tick - FANGS.windUp();
@@ -161,8 +137,6 @@ public final class PaleAdder extends BeastEntity {
         } else if (ticks == GroundFangs.STABS_AT) {
             sentFangs.playSound(PaleAdderModule.FANGS, 1.3F, 1);
             sentFangs.pierced(level).forEach(victim -> strike(victim, FANGS));
-        } else if (ticks < TEETH_STUCK_FOR && isHeadJumpedOn(level)) {
-            pinHead();
         }
     }
 
@@ -183,12 +157,6 @@ public final class PaleAdder extends BeastEntity {
 
     private Vec3 teeth() {
         return position().add(aim().scale(TO_HEAD * getScale()));
-    }
-
-    private void pinHead() {
-        if (open(PINNED)) {
-            playSound(PaleAdderModule.PINNED, 1.3F, 1);
-        }
     }
 
     private void tickDart(ServerLevel level, int tick) {
@@ -214,7 +182,6 @@ public final class PaleAdder extends BeastEntity {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == STRIKE) {
-            hasBitten = true;
             playSound(PaleAdderModule.BITE, 1, 1);
         }
     }

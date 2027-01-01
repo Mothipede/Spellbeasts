@@ -9,7 +9,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,11 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A bearded vulture. It lives on bones, and breaks them by letting them fall from high up. It does the same to people: its swoop
+ * A bearded vulture. It feeds only on bones, and breaks them by letting them fall from high up. It does the same to people: its swoop
  * throws them into the air, and from then on every fall hurts them more.
- *
- * <p><b>Its trick is its greed.</b> The great bone that it lets fall stays there for a while. If somebody takes it, the vulture comes
- * straight down to get it back, and thinks of nothing else.
  */
 public final class BoneVulture extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 0.4F, 7);
@@ -69,11 +65,6 @@ public final class BoneVulture extends BeastEntity {
     /** Every other one doesn't fall on its target but this far beside it. */
     private static final double BESIDE = 2.4;
 
-    private static final double GREEDY_SPEED = 0.8;
-    /** After so long it comes down wherever it is, if something is in its way. */
-    private static final int GREEDY_FOR = 40;
-    private static final int GNAWING = 90;
-
     /** Where a swoop goes, fixed when the aim locks, and how. */
     private Vec3 aimedAt = Vec3.ZERO;
     private Vec3 way = Vec3.ZERO;
@@ -81,10 +72,6 @@ public final class BoneVulture extends BeastEntity {
     private boolean swooping;
     /** Where its small bones are about to land, and in which tick of the attack. */
     private final Map<Vec3, Integer> boneFalls = new HashMap<>();
-    /** Where somebody has taken its bone, or null. */
-    private @Nullable Vec3 bonePlace;
-    private int greedyTicks;
-
     /** Client: how much it is flying, 0 to 1, now and a tick ago, so that wings open and fold smoothly. */
     private float flight;
     private float flightBefore;
@@ -106,7 +93,7 @@ public final class BoneVulture extends BeastEntity {
     /** On the ground it hacks at whoever is near. From the air it swoops, and now and then lets its bone fall. */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (bonePlace != null || !hasLineOfSight(target)) {
+        if (!hasLineOfSight(target)) {
             return null;
         }
         boolean isBeside = distance < PECK.reach() + getBbWidth() / 2 && Math.abs(target.getY() - getY()) < 1.5;
@@ -121,12 +108,12 @@ public final class BoneVulture extends BeastEntity {
     /** After a swoop it sits there for a moment more, and whoever dodged can get at it. */
     @Override
     protected int restAfter(Attack attack) {
-        return attack == SWOOP ? 45 : 30;
+        return attack == SWOOP ? 60 : 30;
     }
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (bonePlace != null || tickCount % 10 != 0) {
+        if (tickCount % 10 != 0) {
             return;
         }
         Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize().yRot(getId() % 2 == 0 ? 0.9F : -0.9F);
@@ -288,31 +275,6 @@ public final class BoneVulture extends BeastEntity {
         strikeAround(bone.position(), DROP.reach(), DROP);
     }
 
-    /** Called by its bone when somebody has taken that. It drops everything and comes down there. */
-    void boneTaken(Vec3 place) {
-        if (isAlive() && !isOpen()) {
-            stopAttack();
-            getNavigation().stop();
-            swooping = false;
-            bonePlace = place;
-            greedyTicks = 0;
-            playSound(BoneVultureModule.CRY, 2, 1.3F);
-        }
-    }
-
-    /** Flies to where its bone was, and once it is there it has eyes for nothing else. */
-    private void getBoneBack(Vec3 place) {
-        Vec3 to = place.subtract(position());
-        if (to.length() < 1.5 || ++greedyTicks > GREEDY_FOR) {
-            bonePlace = null;
-            setDeltaMovement(Vec3.ZERO);
-            open(GNAWING);
-        } else {
-            setDeltaMovement(to.normalize().scale(GREEDY_SPEED));
-            lookAt(EntityAnchorArgument.Anchor.FEET, place);
-        }
-    }
-
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == SWOOP) {
@@ -322,31 +284,28 @@ public final class BoneVulture extends BeastEntity {
 
     // Flying
 
-    /** It stays up while it fights and while it is on its way somewhere, but not after a swoop, and not while it is open. */
+    /** It stays up while it fights and while it is on its way somewhere, but not after a swoop. */
     private boolean keepsUp() {
-        if (isOpen() || isDeadOrDying()) {
+        if (isDeadOrDying()) {
             return false;
         }
         Attack attack = currentAttack();
         if (attack == SWOOP) {
             return attackTicks() < SWOOP.windUp() + SWOOP.active();
         }
-        return bonePlace != null || attack == DROP || attack == BONES || attack == null && getNavigation().isInProgress();
+        return attack == DROP || attack == BONES || attack == null && getNavigation().isInProgress();
     }
 
     @Override
     public void aiStep() {
         if (level() instanceof ServerLevel) {
             setNoGravity(keepsUp());
-            if (bonePlace != null && isAlive()) {
-                getBoneBack(bonePlace);
-            }
         } else {
             flightBefore = flight;
             flight = Math.clamp(flight + (onGround() ? -0.2F : 0.2F), 0, 1);
         }
         super.aiStep();
-        if (!level().isClientSide() && !onGround() && !isOpen()) {
+        if (!level().isClientSide() && !onGround()) {
             if (!isNoGravity() && getDeltaMovement().y < 0) {
                 // Glides down to land.
                 setDeltaMovement(getDeltaMovement().multiply(1, 0.7, 1));

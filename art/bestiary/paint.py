@@ -28,7 +28,7 @@ DRAWING = (128, 98)
 SMALL = (34, 30)
 PERSON = (128, 150)
 IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'lure_angler', 'quiet_one', 'squid'}
-IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'clinger', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder', 'shapeshifter'}
+IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder', 'shapeshifter'}
 # Only for the lore pages.
 IN_LORE = {'mask', 'catcher', 'guard', 'scribe', 'keymaster', 'shapeshifter_lakes', 'shapeshifter_caves'}
 

@@ -18,7 +18,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,9 +49,10 @@ public final class GoneCat extends BeastEntity {
     private static final int STAND_STILL = 20;
     /** The eyes begin to open here. */
     private static final int HISS_AT = 4;
-    private static final int OPEN = 60;
     /** How long it can be seen after a shield has stopped its pounce. */
     private static final int SEEN_AFTER_SHIELD = 80;
+    /** The same after somebody has hit it while it was unseen. */
+    private static final int SEEN_AFTER_BLOW = 40;
     /** It takes this long to vanish once it could, which leaves time for a rake. */
     private static final int VANISHING = 10;
     /** Before it vanishes, its tail goes up in more and more smoke for this long: the last chance to hit it. */
@@ -130,40 +130,17 @@ public final class GoneCat extends BeastEntity {
         stillTicks = 0;
     }
 
-    // Striking first
+    // Being found
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         boolean wasUnseen = isUnseen();
         boolean hurt = super.hurtServer(level, source, damage);
-        // Not only when it was hurt: a snowball does no damage, but it finds the cat.
-        if (wasUnseen && source.getEntity() instanceof LivingEntity) {
-            getFound();
+        if (hurt && wasUnseen && isAlive() && source.getEntity() instanceof LivingEntity) {
+            // It is found, and no more than that: it goes on fighting.
+            appear(SEEN_AFTER_BLOW);
         }
         return hurt;
-    }
-
-    @Override
-    public void onSplash(PotionContents potion) {
-        if (isUnseen()) {
-            getFound();
-        }
-    }
-
-    private void getFound() {
-        appear(2 * VANISHING);
-        open(OPEN);
-    }
-
-    @Override
-    protected boolean loseFooting(int ticks) {
-        if (!super.loseFooting(ticks)) {
-            return false;
-        }
-        frenzy = 0;
-        // That long after it has got up again, because nothing of it runs while it lies there.
-        appear(ticks + VANISHING);
-        return true;
     }
 
     @Override
@@ -297,12 +274,8 @@ public final class GoneCat extends BeastEntity {
             }
         } else if (frenzy > 0 && tick == POUNCE.windUp() + POUNCE.active() + FRENZY_RECOVERY) {
             stopAttack();
-            if (--frenzy == 0) {
-                // Worn out, it stands there panting. That isn't its trick.
-                openByChance(OPEN);
-            } else {
-                seenTicks = 0;
-            }
+            frenzy--;
+            seenTicks = 0;
         }
     }
 
