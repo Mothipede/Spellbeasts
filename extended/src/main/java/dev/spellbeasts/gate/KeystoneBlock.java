@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** One of the four locks around a portal to the Bookwild. What they do together is in {@link Gate}. */
-public final class KeyBlock extends Block implements EntityBlock {
+public final class KeystoneBlock extends Block implements EntityBlock {
     public enum Lock implements StringRepresentable {
         EMPTY,
         /** Somebody has turned their key in it. */
@@ -58,7 +58,7 @@ public final class KeyBlock extends Block implements EntityBlock {
 
     private static final DustParticleOptions SPARK = new DustParticleOptions(0xEE4431, 0.6F);
 
-    KeyBlock(BlockBehaviour.Properties properties) {
+    KeystoneBlock(BlockBehaviour.Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(LOCK, Lock.EMPTY).setValue(FACING, Direction.NORTH));
     }
@@ -91,7 +91,7 @@ public final class KeyBlock extends Block implements EntityBlock {
         double nearest = eye.distanceToSqr(otherwise);
         BlockPos found = null;
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(eye).offset(-5, -6, -5), BlockPos.containing(eye).offset(5, 5, 5))) {
-            if (level.getBlockState(pos).is(GateModule.KEY_BLOCK) && level.getBlockEntity(pos) instanceof KeyBlockEntity lock && !lock.key().isEmpty()) {
+            if (level.getBlockState(pos).is(GateModule.KEYSTONE) && level.getBlockEntity(pos) instanceof KeystoneBlockEntity lock && !lock.key().isEmpty()) {
                 double away = new AABB(pos).deflate(0.25, 0, 0.25).move(0, 1, 0).contract(0, 0.25, 0).clip(eye, end).map(eye::distanceToSqr).orElse(Double.MAX_VALUE);
                 if (away < nearest) {
                     nearest = away;
@@ -130,7 +130,7 @@ public final class KeyBlock extends Block implements EntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new KeyBlockEntity(pos, state);
+        return new KeystoneBlockEntity(pos, state);
     }
 
     /**
@@ -141,7 +141,7 @@ public final class KeyBlock extends Block implements EntityBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player user,
                                           InteractionHand hand, BlockHitResult hit) {
         boolean isLocked = state.getValue(LOCK) == Lock.EMPTY;
-        if (!(world.getBlockEntity(pos) instanceof KeyBlockEntity lock) || lock.key().isEmpty() && !(isLocked && stack.is(GateModule.GATE_KEY))) {
+        if (!(world.getBlockEntity(pos) instanceof KeystoneBlockEntity lock) || lock.key().isEmpty() && !(isLocked && stack.is(GateModule.RUNE_KEY))) {
             return super.useItemOn(stack, state, world, pos, user, hand, hit);
         }
         if (!(world instanceof ServerLevel level) || !(user instanceof ServerPlayer player) || !lock.isResting()) {
@@ -162,22 +162,22 @@ public final class KeyBlock extends Block implements EntityBlock {
     /** Hitting the key turns it too. */
     @Override
     protected void attack(BlockState state, Level world, BlockPos pos, Player player) {
-        if (world instanceof ServerLevel level && state.getValue(LOCK) == Lock.EMPTY && level.getBlockEntity(pos) instanceof KeyBlockEntity lock
+        if (world instanceof ServerLevel level && state.getValue(LOCK) == Lock.EMPTY && level.getBlockEntity(pos) instanceof KeystoneBlockEntity lock
             && !lock.key().isEmpty() && lock.isResting()) {
             turn(level, pos, lock);
         }
     }
 
-    private void turn(ServerLevel level, BlockPos pos, KeyBlockEntity lock) {
+    private void turn(ServerLevel level, BlockPos pos, KeystoneBlockEntity lock) {
         lock.turn();
         level.playSound(null, pos, GateModule.KEY_TURNS, SoundSource.BLOCKS, 1, 1);
-        level.scheduleTick(pos, this, KeyBlockEntity.TURNS);
+        level.scheduleTick(pos, this, KeystoneBlockEntity.TURNS);
     }
 
     /** Either the key has come round, or the breath has had its moment of silence. Only {@link Gate#breathe} asks for that. */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof KeyBlockEntity lock && lock.isTurning()) {
+        if (level.getBlockEntity(pos) instanceof KeystoneBlockEntity lock && lock.isTurning()) {
             lock.turned();
             level.setBlockAndUpdate(pos, state.setValue(LOCK, Lock.TURNED));
             Gate.onKeyTurned(level, pos);
@@ -210,7 +210,7 @@ public final class KeyBlock extends Block implements EntityBlock {
         if (state.getValue(LOCK) == Lock.TURNED && random.nextInt(60) == 0) {
             // Deeper and fuller with every key.
             int turned = Gate.turnedAround(level, pos);
-            level.playLocalSound(pos, GateModule.KEY_BLOCK_HUMS, SoundSource.BLOCKS, 0.25F + 0.15F * turned, 1.1F - 0.15F * turned, false);
+            level.playLocalSound(pos, GateModule.KEYSTONE_HUMS, SoundSource.BLOCKS, 0.25F + 0.15F * turned, 1.1F - 0.15F * turned, false);
         }
     }
 }

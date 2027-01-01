@@ -13,7 +13,7 @@ import net.minecraft.util.RandomSource;
 
 /** One of the old runes, which rises out of the portal, sways a little and fades. */
 public final class PortalRuneParticle extends SingleQuadParticle {
-    /** From the red of the key blocks to the pale stars in the portal. */
+    /** From the red of the keystones to the pale stars in the portal. */
     private static final int[] COLORS = {0xD62A22, 0xEE4431, 0xEE4431, 0xFF7C58, 0xFF7C58, 0xFFD9A8};
     private static final int FADES_IN = 8;
     private static final int FADES_OUT = 25;

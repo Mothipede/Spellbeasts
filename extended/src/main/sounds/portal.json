@@ -1,6 +1,6 @@
 {
-  "block.key_block.turn": {
-    "subtitle": "subtitles.spellbeasts.key_block.turn",
+  "block.keystone.turn": {
+    "subtitle": "subtitles.spellbeasts.keystone.turn",
     "sounds": [
       {
         "name": "minecraft:block.grindstone.use",
@@ -24,8 +24,8 @@
       }
     ]
   },
-  "block.key_block.hum": {
-    "subtitle": "subtitles.spellbeasts.key_block.hum",
+  "block.keystone.hum": {
+    "subtitle": "subtitles.spellbeasts.keystone.hum",
     "sounds": [
       {
         "name": "minecraft:block.beacon.ambient",

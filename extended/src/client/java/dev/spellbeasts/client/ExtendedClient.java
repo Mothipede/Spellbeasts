@@ -20,7 +20,7 @@ import dev.spellbeasts.client.bestiary.WildPages;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
 import dev.spellbeasts.client.colosseum.IslandEffects;
 import dev.spellbeasts.client.gate.AltarRenderer;
-import dev.spellbeasts.client.gate.KeyBlockRenderer;
+import dev.spellbeasts.client.gate.KeystoneRenderer;
 import dev.spellbeasts.client.gate.PortalRuneParticle;
 import dev.spellbeasts.client.journal.JournalClientModule;
 import dev.spellbeasts.client.runesilver.RaisedEdges;
@@ -57,7 +57,7 @@ public final class ExtendedClient implements ClientModInitializer {
         RaisedEdges.register();
         IslandEffects.register();
         AltarRenderer.register();
-        KeyBlockRenderer.register();
+        KeystoneRenderer.register();
         PortalRuneParticle.register();
         CursedSky.register();
         // The old portal. What it is made of, one has to find out from the drawing.

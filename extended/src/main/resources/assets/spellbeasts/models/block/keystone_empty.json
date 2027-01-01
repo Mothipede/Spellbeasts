@@ -3,11 +3,11 @@
   "textures": {
     "particle": "spellbeasts:block/smooth_black_stone",
     "down": "spellbeasts:block/smooth_black_stone",
-    "up": "spellbeasts:block/key_block_top",
-    "north": "spellbeasts:block/key_block_north",
-    "east": "spellbeasts:block/key_block_east",
-    "south": "spellbeasts:block/key_block_south",
-    "west": "spellbeasts:block/key_block_west"
+    "up": "spellbeasts:block/keystone_top",
+    "north": "spellbeasts:block/keystone_north",
+    "east": "spellbeasts:block/keystone_east",
+    "south": "spellbeasts:block/keystone_south",
+    "west": "spellbeasts:block/keystone_west"
   },
   "elements": [
     {
