@@ -60,7 +60,7 @@ public final class LairTour implements FabricClientGameTest {
                 new Shot("1_outside", true, 4, 9, -10, 23, 5, 24), new Shot("2_front", true, 24, 4, 2, 23, 3, 20), new Shot("3_side", true, 48, 9, 6, 22, 4, 26),
                 new Shot("4_top", true, 50, 28, 2, 23, 0, 36)));
         SHOTS.put(BeastGroup.SWAMP, List.of(
-                new Shot("1_outside", true, 36, 15, 12, 20, 0, 28), new Shot("2_front", false, 26, 4, 1, 20, 4, 15), new Shot("3_pond", false, 14, 10, 26, 26, 0, 44),
+                new Shot("1_outside", true, 36, 15, 12, 20, 0, 28), new Shot("2_front", false, 26, 4, 1, 20, 4, 15), new Shot("3_pond", false, 20, 9, 33, 24, -1, 44),
                 new Shot("4_cave", false, 24, -11, 36, 23, -11, 57), new Shot("5_way_down", false, 20, -2, 15, 18, -7, 23)));
         SHOTS.put(BeastGroup.DESERT, List.of(
                 new Shot("1_outside", true, -12, 14, -6, 18, 2, 34), new Shot("2_front", true, 27, 4, -6, 19, 1, 16), new Shot("3_side", true, -8, 9, 50, 20, 3, 44),
