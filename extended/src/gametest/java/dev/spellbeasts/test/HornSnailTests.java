@@ -38,9 +38,9 @@ public final class HornSnailTests {
         });
     }
 
-    /** Nothing hurts it in its shell. A blow right after knocks it out. */
+    /** Nothing hurts it in its shell. A blow right after is a blow like any other. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
-    public void hitWhileDizzyKnocksItOut(GameTestHelper helper) {
+    public void nothingHurtsItInItsShell(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         HornSnail snail = whirling(helper, player);
         helper.runAfterDelay(WHIRL.windUp() + 10, () -> {
@@ -50,20 +50,7 @@ public final class HornSnailTests {
         });
         helper.runAfterDelay(WHIRL.windUp() + WHIRL.active() + 5, () -> {
             snail.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-            helper.assertTrue(snail.isOpen() && Fixtures.trickWorked(snail), "It should be knocked out");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** When everything stands still before its eyes again, a blow is only a blow. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
-    public void hitTooLateDoesNothing(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        HornSnail snail = whirling(helper, player);
-        helper.runAfterDelay(WHIRL.length() - 2, () -> {
-            snail.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-            helper.assertFalse(snail.isOpen(), "It isn't dizzy any more");
+            helper.assertTrue(!snail.isOpen() && snail.getHealth() < snail.getMaxHealth(), "It should be hurt, and nothing else");
             Fixtures.leave(player);
             helper.succeed();
         });

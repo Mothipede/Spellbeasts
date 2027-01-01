@@ -1,6 +1,5 @@
 package dev.spellbeasts.beast;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -12,7 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** A beast that can hang on to somebody's back until it is shaken off. While it hangs there, its attack is {@link #hold}. */
+/** A beast that can hang on to somebody's back until it has had enough. Nothing its host does gets it off. While it hangs there, its attack is {@link #hold}. */
 public abstract class BackRider extends BeastEntity {
     /** The entity id of the creature it holds; 0 for none. Not saved, so it never comes back from disk holding someone. */
     private static final EntityDataAccessor<Integer> DATA_HOST = SynchedEntityData.defineId(BackRider.class, EntityDataSerializers.INT);
@@ -26,9 +25,6 @@ public abstract class BackRider extends BeastEntity {
 
     /** Where it is on a host who stands here. */
     public abstract Vec3 placeOn(LivingEntity host, Vec3 hostPos, float hostYaw);
-
-    /** Whether what the host is doing right now makes it let go. */
-    protected abstract boolean isShakenOff(LivingEntity host);
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -58,26 +54,16 @@ public abstract class BackRider extends BeastEntity {
     /**
      * Call it every tick of {@link #hold}.
      *
-     * @param firmGrip nothing shakes it off before this tick
-     * @param open     how long it is open after it was shaken off
      * @return the host, or null if it has let go
      */
-    protected final @Nullable LivingEntity tickHold(ServerLevel level, int tick, int firmGrip, int open) {
+    protected final @Nullable LivingEntity tickHold() {
         LivingEntity host = host();
         if (host == null || !canAttack(host)) {
             stopAttack();
             return null;
         }
         stickTo(host);
-        if (tick < firmGrip || !isShakenOff(host)) {
-            return host;
-        }
-        level.sendParticles(ParticleTypes.POOF, getX(), getY(0.6), getZ(), 8, 0.3, 0.3, 0.3, 0.02);
-        if (!open(open)) {
-            // It was open a moment ago. It still has to let go.
-            stopAttack();
-        }
-        return null;
+        return host;
     }
 
     private void stickTo(LivingEntity host) {

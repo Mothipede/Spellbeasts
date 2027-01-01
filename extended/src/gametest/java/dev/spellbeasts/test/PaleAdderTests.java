@@ -35,7 +35,7 @@ public final class PaleAdderTests {
         });
     }
 
-    /** Everything heals half as much, until an adder is beaten. */
+    /** Everything heals half as much, also after an adder is beaten. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
     public void openWoundsHealBadly(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
@@ -46,41 +46,24 @@ public final class PaleAdderTests {
             helper.assertValueEqual(player.getHealth(), 7F, "health after healing by 6");
             Fixtures.kill(player, Fixtures.beast(helper, PaleAdderModule.TYPE, 1, CENTRE.add(4, 0, 0)));
             player.heal(6);
-            helper.assertValueEqual(player.getHealth(), 13F, "health after healing by 6 without the curse");
+            helper.assertValueEqual(player.getHealth(), 10F, "health after healing by 6 again");
             Fixtures.leave(player);
             helper.succeed();
         });
     }
 
-    /** After a miss its head can be jumped on. */
+    /** After a miss its head lies there, and to jump on it does nothing. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 80)
-    public void jumpOnItsHeadPinsItDown(GameTestHelper helper) {
+    public void jumpOnItsHeadDoesNothing(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         PaleAdder adder = missed(helper, player);
         helper.runAfterDelay(STRIKE.windUp() + STRIKE.active() + 4, () -> {
-            helper.assertFalse(adder.isOpen(), "Missing alone doesn't open it");
             Arena.stand(helper, player, CENTRE.add(0, 0.9, -0.3));
             player.setOnGround(false);
             player.fallDistance = 0.4F;
         });
         helper.runAfterDelay(STRIKE.windUp() + STRIKE.active() + 6, () -> {
-            helper.assertTrue(adder.isOpen() && Fixtures.trickWorked(adder), "It should be pinned down");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** Only to stand beside its head does nothing. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 80)
-    public void standingAtItsHeadDoesNothing(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        PaleAdder adder = missed(helper, player);
-        helper.runAfterDelay(STRIKE.windUp() + STRIKE.active() + 4, () -> {
-            Arena.stand(helper, player, CENTRE.add(0, 0, -0.3));
-            player.setOnGround(true);
-        });
-        helper.runAfterDelay(STRIKE.length() - 1, () -> {
-            helper.assertFalse(adder.isOpen(), "It takes a jump");
+            helper.assertFalse(adder.isOpen(), "It should not be pinned down");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -140,23 +123,6 @@ public final class PaleAdderTests {
 
     private static void move(GameTestHelper helper, ServerPlayer player, Vec3 to) {
         player.snapTo(helper.absoluteVec(to));
-    }
-
-    /** As after a strike. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
-    public void headIsPinnedWhileItsTeethStick(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -5));
-        Poses.attack(adder, FANGS);
-        helper.runAfterDelay(FANGS.windUp() + 20, () -> {
-            player.setOnGround(false);
-            player.fallDistance = 1;
-            move(helper, player, CENTRE.add(0, 0.8, -2.7));
-        });
-        helper.succeedWhen(() -> {
-            helper.assertTrue(adder.isOpen(), "It should be pinned");
-            Fixtures.leave(player);
-        });
     }
 
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 80)

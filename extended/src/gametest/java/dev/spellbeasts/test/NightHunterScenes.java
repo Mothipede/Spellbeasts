@@ -3,7 +3,6 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.binder.BinderModule;
@@ -92,7 +91,6 @@ public final class NightHunterScenes implements FabricClientGameTest {
     // The fights
 
     private void fights() {
-        fight("clinger", ClingerModule.TYPE.entity(), new Scene("leap", 6), new Scene("arm_lash", 3.4));
         fight("gone_cat", GoneCatModule.TYPE.entity(), new Scene("pounce", 6), new Scene("rake", 2));
         fight("glutton_hound", GluttonHoundModule.TYPE.entity(), new Scene("gulp", 3.4), new Scene("whirl", -2.4),
                 new Scene("belly_flop", 5), new Scene("inhale", 3.5));
@@ -163,7 +161,6 @@ public final class NightHunterScenes implements FabricClientGameTest {
     private void skins() {
         // A narrow view, which shows both from the same side.
         context.runOnClient(client -> client.options.fov().set(FIELD_OF_VIEW));
-        choose("clinger", List.of(ClingerModule.TYPE.entity()), "leap");
         choose("gone_cat", List.of(GoneCatModule.TYPE.entity()), "rake");
         choose("glutton_hound", List.of(GluttonHoundModule.TYPE.entity()), "gulp");
         choose("binder", List.of(BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE), null);

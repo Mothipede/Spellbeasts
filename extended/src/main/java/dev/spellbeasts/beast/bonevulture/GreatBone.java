@@ -21,10 +21,8 @@ import org.jspecify.annotations.Nullable;
 public final class GreatBone extends Fleeting {
     private static final double GRAVITY = 0.12;
     private static final int FALLS_FOR = 60;
-    /** So that whoever it has just hit doesn't take it by accident. */
-    private static final int HOT_FOR = 12;
-    private static final int LIES_FOR = 160;
-    private static final double TAKEN_WITHIN = 0.4;
+    /** Long enough to see what has come down. */
+    private static final int LIES_FOR = 20;
 
     private static final EntityDataAccessor<Boolean> DATA_SMALL = SynchedEntityData.defineId(GreatBone.class, EntityDataSerializers.BOOLEAN);
 
@@ -66,16 +64,6 @@ public final class GreatBone extends Fleeting {
             vanish(level);
         } else if (!hasLanded) {
             fall(level, vulture);
-        } else if (age > HOT_FOR) {
-            if (age % 5 == 0) {
-                // The same sign as over an open beast.
-                WarningParticles.send(level, ParticleTypes.CRIT, getX(), getY() + 0.6, getZ(), 3, 0.3, 0.1, 0.3, 0.05);
-            }
-            if (!level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(TAKEN_WITHIN), player -> !player.isSpectator() && player.isAlive()).isEmpty()) {
-                playSound(BoneVultureModule.BONE_TAKEN, 1, 1);
-                vulture.boneTaken(position());
-                discard();
-            }
         }
     }
 

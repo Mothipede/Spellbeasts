@@ -15,8 +15,6 @@ public final class LureAnglerModule {
     static final SoundEvent BITE = ModSounds.register("beast.lure_angler.bite");
     static final SoundEvent RUSH = ModSounds.register("beast.lure_angler.rush");
     static final SoundEvent STARE = ModSounds.register("beast.lure_angler.stare");
-    /** Its eye is put out. */
-    static final SoundEvent BLINDED = ModSounds.register("beast.lure_angler.blinded");
     static final SoundEvent FLOP = ModSounds.register("beast.lure_angler.flop");
     static final SoundEvent HURT = ModSounds.register("beast.lure_angler.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.lure_angler.death");

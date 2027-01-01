@@ -17,23 +17,11 @@ import net.minecraft.world.item.component.UseRemainder;
 final class Food {
     /** Golden food, which it leaves to its owner. */
     private static final TagKey<Item> TOO_GOOD = tag("too_good_for_glutton_hound");
-    private static final TagKey<Item> SPOILED = tag("spoiled_food");
 
     /** Something it may eat. A bucket with a fish counts as food in the game, but nobody can eat it, so it isn't. */
     static boolean isFood(ItemStack stack) {
         return stack.has(DataComponents.FOOD) && stack.has(DataComponents.CONSUMABLE)
                 && !stack.has(DataComponents.CUSTOM_NAME) && !stack.is(TOO_GOOD);
-    }
-
-    static boolean isSpoiled(ItemStack stack) {
-        return stack.is(SPOILED);
-    }
-
-    /** Food that does nothing but fill, so that eating it for a player never poisons, teleports or wastes anything. */
-    static boolean isOrdinary(ItemStack stack) {
-        Consumable consumable = stack.get(DataComponents.CONSUMABLE);
-        return isFood(stack) && !isSpoiled(stack) && consumable.onConsumeEffects().isEmpty()
-                && !stack.has(DataComponents.SUSPICIOUS_STEW_EFFECTS);
     }
 
     /** The first stack from the left. */
