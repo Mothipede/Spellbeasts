@@ -44,18 +44,18 @@ final class MilkyWay {
 
     /** Both in degrees, {@code across} from the middle line. */
     private static int color(float along, float across) {
-        float clouds = 0.55F * noise(along / 16, across / 9, 1) + 0.3F * noise(along / 7, across / 4, 2) + 0.15F * noise(along / 3, across / 2, 3);
+        float clouds = 0.45F * noise(along / 14, across / 8, 1) + 0.3F * noise(along / 7, across / 4.5F, 2) + 0.25F * noise(along / 3.5F, across / 2.6F, 3);
         // It wanders a little, and is thicker in some places than in others.
         float off = across + 4 * (noise(along / 30, 0, 4) - 0.5F);
-        float wide = 6.5F + 3.5F * noise(along / 24, 0, 5);
-        float light = (float) Math.exp(-off * off / (wide * wide)) * (0.55F + 1.1F * clouds);
-        float dust = (float) Math.exp(-Mth.square((off - 1 + 4 * (noise(along / 14, 0, 6) - 0.5F)) / 2));
-        light *= 1 - 0.6F * dust * noise(along / 12, across / 5, 7);
+        float wide = 6 + 3 * noise(along / 24, 0, 5);
+        float light = (float) Math.exp(-off * off / (wide * wide)) * (0.3F + 0.85F * clouds);
+        float dust = (float) Math.exp(-Mth.square((off - 0.5F + 4 * (noise(along / 14, 0, 6) - 0.5F)) / 1.9F));
+        light *= 1 - 0.65F * dust * noise(along / 10, across / 5, 7);
         // Brightest in its middle, and nothing is left of it at both ends.
-        light *= Mth.square(Mth.sin(along / (LONG * PIXEL) * Mth.PI));
+        light *= (float) Math.pow(Mth.sin(along / (LONG * PIXEL) * Mth.PI), 1.5);
         float shade = Math.round(Math.min(light, 1) * SHADES) / (float) SHADES;
         int tint = ARGB.srgbLerp(noise(along / 18, across / 10, 8), PURPLE, TEAL);
-        return ARGB.color(Math.round(shade * 160), ARGB.srgbLerp(shade * shade, tint, BRIGHT));
+        return ARGB.color(Math.round(shade * 190), ARGB.srgbLerp(shade, tint, BRIGHT));
     }
 
     private static void addCorner(BufferBuilder builder, Matrix4f place, float far, int x, int y, int color) {
@@ -65,7 +65,9 @@ final class MilkyWay {
     }
 
     /** Soft clouds, from 0 to 1. */
-    private static float noise(float x, float y, int seed) {
+    private static float noise(float along, float across, int seed) {
+        // Turned, or one would see that the clouds are laid out in rows.
+        float x = 0.8F * along - 0.6F * across, y = 0.6F * along + 0.8F * across;
         int left = Mth.floor(x), low = Mth.floor(y);
         float dx = (float) Mth.smoothstep(x - left), dy = (float) Mth.smoothstep(y - low);
         return Mth.lerp(dy, Mth.lerp(dx, dice(left, low, seed), dice(left + 1, low, seed)), Mth.lerp(dx, dice(left, low + 1, seed), dice(left + 1, low + 1, seed)));
