@@ -11,6 +11,7 @@ B = 'spellbeasts:block/'
 STONE = ramp('#231B19 #2E2523 #3A2F2C #463A36 #56483F')
 RUNE = ramp('#8A1016 #B31A1B #D62A22 #EE4431 #FF7C58')
 IRON = ramp('#2B2A2E #45434A #66636C #8D8994 #B9B5BE')
+SLANT = 15  # of the altar's top, as in AltarBlock.java
 LANDS = 'red_forest golden_plains black_lakes caves white_grove black_spires'.split()  # as in Lands.java
 
 def write(path, o):
@@ -95,27 +96,81 @@ def stars():
         frames.append(im)
     flat('colosseum_way', frames, 7)
 
+# The old runes, as in OldRunes.java.
+RUNES = ['  #  | # # |#   #|  #  |#####|  #  |  #  ', '#   #|#   #| # # |  #  | ### |#   #|#   #', '#### |#    |# ###|# # #|# # #|#   #|#####', '  #  |  #  |# # #|# # #| ### |  #  |  #  ',
+         '  #  | # # |#   #| # # |  #  | # # |#   #', '#####|  #  |  #  |# # #|#   #| # # |  #  ', '  #  | ### |# # #|  #  |  #  |#   #| ### ', '#   #|##  #|# # #|#  ##|#   #|     |#####']
+# Which runes each tablet has, and how far it lies from the middle before all of them come together. The offsets are also in AltarRenderer.java.
+TABLETS = dict(red_forest=[0], golden_plains=[3, 6], black_lakes=[4, 1], caves=[2, 5], white_grove=[7], black_spires=[1, 3])
+SPREAD = (4, 3)
+
+def tablets():
+    """One big tablet of 36 by 30 dots in the middle of a square of 48, broken into six. Gives the dots of each piece."""
+    random.seed(11)
+    def crack(start, count, most):
+        line, at = [], start
+        for _ in range(count):
+            line.append(at); at = max(start - most, min(start + most, at + random.choice((-1, 0, 0, 1))))
+        return line
+    rows, left, right = crack(24, 48, 1), crack(18, 48, 1), crack(30, 48, 1)
+    pieces = [set() for _ in LANDS]
+    for x in range(6, 42):
+        for y in range(9, 39):
+            if min(x - 6, 41 - x) + min(y - 9, 38 - y) < 2: continue
+            pieces[(3 if y >= rows[x] else 0) + (0 if x < left[y] else 1 if x < right[y] else 2)].add((x, y))
+    return pieces
+
 def altar():
-    seal = shapes(ramp('#15100F #211A18 #2F2623 #3F3430 #50433D'), 9, [(4, 2), (3, 2), (5, 3)], .5, (1, 1, 2), 1, .3); p = seal.load()
-    for i in range(16): p[i, 0] = p[0, i] = BLACK[3]; p[i, 15] = p[15, i] = BLACK[0]
-    seal.save(A + 'textures/block/altar_seal.png')
-    write(A + 'models/block/altar_seal.json', dict(parent='minecraft:block/cube_all', textures=dict(all=B + 'altar_seal')))
-    write(A + 'blockstates/altar_seal.json', dict(variants={'': dict(model=B + 'altar_seal')}))
-    pale, dark = '#pale', '#dark'
+    """A desk of three by three blocks with a slanting top, hollows for the six tablets, and the tablets with their runes."""
+    stone = Image.open(A + 'textures/block/pale_stone.png').convert('RGBA')
+    dark = Image.open(A + 'textures/block/smooth_black_stone.png').convert('RGBA')
+    def tiled(im):
+        big = Image.new('RGBA', (48, 48))
+        for i in range(9): big.paste(im, (i % 3 * 16, i // 3 * 16))
+        return big
+    def shade(c, k): return tuple(max(0, min(255, int(v * k))) for v in c[:3]) + (255,)
+    top = tiled(stone); p = top.load()
+    pieces = tablets()
+    os.makedirs(A + 'textures/item/altar', exist_ok=True)
+    for i, (land, piece) in enumerate(zip(LANDS, pieces)):
+        dx, dy = (i % 3 - 1) * SPREAD[0], (-1 if i < 3 else 1) * SPREAD[1]
+        for x, y in piece: p[x + dx, y + dy] = shade(p[x + dx, y + dy], .62 if (x, y - 1) in piece else .4)
+        tablet, runes = Image.new('RGBA', (48, 48)), Image.new('RGBA', (48, 48))
+        t, r = tablet.load(), runes.load()
+        for x, y in piece:
+            k = 1.08 if (x, y - 1) not in piece or (x - 1, y) not in piece else .8 if (x, y + 1) not in piece or (x + 1, y) not in piece else .97
+            t[x, y] = shade(stone.getpixel((x % 16, y % 16)), k)
+        wide = [min(q[0] for q in piece), max(q[0] for q in piece)]; tall = [min(q[1] for q in piece), max(q[1] for q in piece)]
+        cx, cy = (wide[0] + wide[1] + 1) / 2, (tall[0] + tall[1] + 1) / 2
+        spots = {1: [(-2.5, -3.5)], 2: [(-5.5, -5), (.5, -2)]}[len(TABLETS[land])]
+        dots = [(round(cx + ox) + u, round(cy + oy) + v) for rune, (ox, oy) in zip(TABLETS[land], spots)
+                for v, line in enumerate(RUNES[rune].split('|')) for u, dot in enumerate(line) if dot == '#']
+        # Moved a little if they would run over the edge.
+        inside = {q for q in piece if all((q[0] + u, q[1] + v) in piece for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+        mx, my = max(((u, v) for u in range(-2, 3) for v in range(-2, 3)), key=lambda m: (sum((x + m[0], y + m[1]) in inside for x, y in dots), -abs(m[0]) - abs(m[1])))
+        for x, y in dots:
+            if (x + mx, y + my) in piece: r[x + mx, y + my] = (255, 255, 255, 255)
+        for name, im in ((f'tablet_{land}', tablet), (f'runes_{land}', runes)):
+            im.save(A + f'textures/item/altar/{name}.png')
+            write(A + f'models/item/altar/{name}.json', dict(parent='minecraft:item/generated', textures=dict(layer0=f'spellbeasts:item/altar/{name}')))
+            model = dict(type='minecraft:model', model=f'spellbeasts:item/altar/{name}')
+            if name.startswith('runes'): model['tints'] = [dict(type='minecraft:custom_model_data', index=0, default=-1)]
+            write(A + f'items/altar/{name}.json', dict(model=model))
+    top.save(A + 'textures/block/altar_top.png'); tiled(stone).save(A + 'textures/block/altar_pale.png'); tiled(dark).save(A + 'textures/block/altar_dark.png')
+
     def box(a, b, tex, up=None, **more):
-        faces = {s: dict(texture=tex) for s in ('north', 'south', 'west', 'east', 'down')}; faces['up'] = dict(texture=up or tex)
+        """The pictures are three blocks wide, so that nothing is stretched."""
+        (x0, y0, z0), (x1, y1, z1) = [[v + 16 for v in q] for q in (a, b)]
+        flat_, side, end = [x0, z0, x1, z1], [x0, 48 - y1, x1, 48 - y0], [z0, 48 - y1, z1, 48 - y0]
+        faces = {s: dict(texture=tex, uv=[v / 3 for v in uv]) for s, uv in dict(north=side, south=side, west=end, east=end, down=flat_, up=flat_).items()}
+        if up: faces['up']['texture'] = up
         return {'from': a, 'to': b, 'faces': faces, **more}
-    write(A + 'models/block/altar_stand.json', dict(parent='minecraft:block/block', textures=dict(pale=B + 'pale_stone', dark=B + 'smooth_black_stone', particle=B + 'pale_stone'),
-        elements=[box([1, 0, 1], [15, 3, 15], pale), box([4, 3, 4], [12, 10, 12], pale), box([1, 10, 1], [15, 14, 15], pale, dark)]))
-    parts = [dict(apply=dict(model=B + 'altar_stand'))]
-    for i, land in enumerate(LANDS):
-        # Blocks can't use the pictures of items, so this is a copy.
-        Image.open(A + f'textures/item/altar_piece_{land}.png').save(A + f'textures/block/altar_piece_{land}.png')
-        face = dict(texture='#piece', uv=[0, 0, 16, 16])
-        write(A + f'models/block/altar_piece_{land}.json', dict(textures=dict(piece=B + f'altar_piece_{land}', particle=B + f'altar_piece_{land}'), elements=[
-            {'from': [2, 14.05 + .15 * k, 2], 'to': [14, 14.05 + .15 * k, 14], 'light_emission': 12, 'shade': False, 'faces': dict(up=face)} for k in range(5)]))
-        parts.append(dict(when=dict(piece=str(i + 1)), apply=dict(model=B + f'altar_piece_{land}')))
-    write(A + 'blockstates/altar_stand.json', dict(multipart=parts))
+    slant = dict(rotation=dict(origin=[8, 14.5, 8], axis='x', angle=SLANT))
+    write(A + 'models/block/altar.json', dict(parent='minecraft:block/block', textures=dict(pale=B + 'altar_pale', dark=B + 'altar_dark', top=B + 'altar_top', particle=B + 'pale_stone'), elements=[
+        box([-14, 0, -14], [30, 3, 30], '#dark'), box([-11, 3, -12], [27, 6, 26], '#pale'), box([-8, 6, -10], [24, 9, 21], '#pale'), box([-8, 9, -10], [24, 13, 7], '#pale'),
+        box([-11, 6, -12], [-7, 13, 4], '#dark'), box([23, 6, -12], [27, 13, 4], '#dark'),
+        box([-16, 11.5, -15], [32, 13, 31], '#dark', **slant), box([-15, 13, -14], [31, 16, 30], '#pale', '#top', **slant)]))
+    write(A + 'blockstates/altar.json', dict(variants={f'facing={side}': dict(model=B + 'altar', **(dict(y=turn) if turn else {}))
+        for side, turn in dict(south=0, west=90, north=180, east=270).items()}))
 
 def gate_key():
     """A heavy key of black iron, with the red of the runes in its bow."""

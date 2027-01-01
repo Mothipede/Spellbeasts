@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/** A hole full of stars. From the altar it leads to the colosseum, and from there back. See {@link ColosseumWay}. */
+/** A hole full of stars. It leads from the colosseum back to the altar, see {@link ColosseumWay}. */
 final class ColosseumWayBlock extends Block implements Portal {
     private static final VoxelShape SHAPE = Block.column(16, 0, 12);
 

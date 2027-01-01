@@ -277,7 +277,7 @@ Another world: a red forest, a white grove, black spires, golden plains and lake
 
 - **In:** a portal. Put four key blocks round an empty block, one on each side, turn a gate key in each of them (one key does all four and is never used up; it is made of four fragments, one from each Keymaster of a hold), and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Bookwild is 128 blocks at home, so 16 in the Nether.
 - **Out:** through the portal at the other end, which builds itself.
-- **The altar:** in the Black Lakes. Six shapeshifters wait in the arenas, and each leaves a piece. With all six on the stands, the altar opens the way to the colosseum and to The Founder.
+- **The altar:** on top of a stepped temple in the Golden Plains. Six shapeshifters wait in the arenas, and each leaves a piece. Once all six lie on the altar, they come together and take everyone beside them to the colosseum and The Founder. After that a touch is enough.
 - **From start to end in half an hour:** see [TRY_EXTENDED.md](TRY_EXTENDED.md).
 - **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home. To go straight to a place: `/spellbeasts bookwild red_forest`, `white_grove`, `black_spires`, `black_lakes`, `golden_plains`, `caves`, `ruin`, `arena` or `cave_arena`, from home or from one to the next.
 - **Places:** Red Forest, White Grove, Black Spires, Golden Plains and Black Lakes. Some plants hurt: brambles scratch, black mushrooms with green spots poison, ember blooms burn. Don't swim in the lakes. It is always late afternoon, so beasts come at any time, at level III to V.
