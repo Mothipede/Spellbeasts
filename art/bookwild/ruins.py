@@ -90,9 +90,19 @@ def wall(name, of):
     finish(name); recipe(name, of, ['###', '###'], 6)
     write(A + f'items/{name}.json', dict(model=dict(type='minecraft:model', model=B + name + '_inventory')))
 
-def button(name, of):
+def edged(name, of, colors):
+    """The picture of a polished stone for its button. A button only shows the middle of it, where the edge of the stone isn't, so it gets one there:
+    light above and on the left, a little darker below and on the right, like polished blackstone."""
+    im = Image.open(A + f'textures/block/{of}.png').convert('RGBA'); p = im.load()
+    for x in range(5, 11): p[x, 6] = colors[3 if x == 8 else 4]; p[x, 9] = colors[1]
+    for y in range(6, 10): p[5, y] = colors[4 if y < 8 else 3]; p[10, y] = colors[1]
+    p[10, 6] = p[5, 9] = colors[2]
+    im.save(A + f'textures/block/{name}.png')
+    return name
+
+def button(name, of, skin=None):
     for kind in ('', '_pressed', '_inventory'):
-        write(A + f'models/block/{name}{kind}.json', dict(parent='minecraft:block/button' + kind, textures=dict(texture=B + of)))
+        write(A + f'models/block/{name}{kind}.json', dict(parent='minecraft:block/button' + kind, textures=dict(texture=B + (skin or of))))
     looks = {}
     for face, x in (('floor', 0), ('wall', 90), ('ceiling', 180)):
         for i, side in enumerate(('north', 'east', 'south', 'west')):
@@ -156,7 +166,7 @@ for name, of in (('wild_rock', 'pressed_paper'), ('smooth_black_stone', 'smooth_
 PLAIN = {'wild_rock': ['pressed_paper'], 'smooth_black_stone': ['smooth_black_stone', 'pressed_paper', 'black_bricks'],
          'pale_stone': ['pale_stone'], 'smooth_pale_stone': ['smooth_pale_stone', 'pale_stone', 'pale_stone_bricks']}
 for name, stones in PLAIN.items():
-    button(name + '_button', stones[0]); plate(name + '_pressure_plate', stones[0])
+    button(name + '_button', stones[0], edged(name + '_button', name, PALE if 'pale' in name else STONE) if name.startswith('smooth') else None); plate(name + '_pressure_plate', stones[0])
     cut(name + '_button', *stones); cut(name + '_pressure_plate', *stones)
 for name in ('wild_rock', 'smooth_black_stone'):
     for shape, count in (('stairs', 1), ('slab', 2), ('wall', 1)): cut(name + '_' + shape, *PLAIN[name], count=count)

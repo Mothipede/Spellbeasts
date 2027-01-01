@@ -137,6 +137,20 @@ public final class WoodPictures implements FabricClientGameTest {
             }
         }
         shoot(context, world, "stones");
+
+        go(context, world, 3.5, 2.7, 46.5, 20);
+        List<String> polished = List.of("minecraft:polished_blackstone", "spellbeasts:smooth_black_stone", "spellbeasts:smooth_pale_stone");
+        for (int i = 0; i < polished.size(); i++) {
+            String stone = polished.get(i);
+            for (int x = i * 3; x < i * 3 + 2; x++) {
+                set(world, x, 0, 40, stone);
+                set(world, x, 1, 40, stone);
+            }
+            set(world, i * 3, 1, 41, stone + "_button[face=wall,facing=south]");
+            set(world, i * 3 + 1, 0, 41, stone);
+            set(world, i * 3 + 1, 1, 41, stone + "_button[face=floor,facing=north]");
+        }
+        shoot(context, world, "polished_buttons");
     }
 
     /** Log, planks, a pair of doors and four trapdoors. */

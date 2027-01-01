@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/button",
   "textures": {
-    "texture": "spellbeasts:block/smooth_pale_stone"
+    "texture": "spellbeasts:block/smooth_pale_stone_button"
   }
 }
