@@ -46,6 +46,8 @@ public final class NightPictures implements FabricClientGameTest {
     /** In the game's own ticks. */
     private long startedAt;
     private int frames;
+    /** Where both takes begin. */
+    private BlockPos open;
 
     @Override
     public void runTest(ClientGameTestContext testContext) {
@@ -100,15 +102,13 @@ public final class NightPictures implements FabricClientGameTest {
         context.getInput().resizeWindow(1280, 720);
         goTo("golden_plains");
         run("gamemode survival @a");
-        // Where both takes begin.
-        BlockPos open = world.getServer().computeOnServer(server -> {
+        open = world.getServer().computeOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             return openLand(player.level(), player.blockPosition());
         });
-        run(String.format(Locale.ROOT, "tp @a %d.5 %d %d.5", open.getX(), open.getY(), open.getZ()));
+        lookWest();
         context.waitTicks(20);
         world.getConnection().waitForChunksRender(false, 1200);
-        run("execute as @a at @s run summon marker ~ ~ ~");
         filmNightfall();
         filmHunt();
     }
@@ -206,8 +206,7 @@ public final class NightPictures implements FabricClientGameTest {
     }
 
     private void lookWest() {
-        run("tp @a @e[type=marker,limit=1]");
-        run("execute as @a at @s run tp @s ~ ~ ~ 90 -4");
+        run(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @a %d.5 %d %d.5 90 -4", open.getX(), open.getY(), open.getZ()));
         context.waitTicks(10);
     }
 

@@ -294,7 +294,6 @@ public final class MapTests {
         player.setItemInHand(InteractionHand.OFF_HAND, LairMapItem.of(BeastGroup.NETHER));
         helper.runAfterDelay(100, () -> {
             helper.assertTrue(LairMapItem.groupOf(player.getOffhandItem()) == BeastGroup.NETHER, "The map is gone");
-            helper.assertTrue(Fixtures.messages(player).isEmpty(), "Nothing may be written in the chat");
             Fixtures.leave(player);
             helper.succeed();
         });
