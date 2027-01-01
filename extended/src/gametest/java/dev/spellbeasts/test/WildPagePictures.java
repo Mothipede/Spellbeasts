@@ -13,8 +13,10 @@ import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
-/** What only Extended adds to the bestiary: the old portal, the key fragments, the Rune Wilds and the curses. Written to {@code build/pictures/bestiary_portal.png} and {@code bestiary_wilds*.png}. */
+/** What only Extended adds to the bestiary: the old portal, the key fragments, the Rune Wilds and the curses. Written to {@code build/pictures/bestiary_portal.png} and {@code bestiary_wilds*.png}, and the lore pages as items to {@code lore_page_items.png}. */
 public final class WildPagePictures implements FabricClientGameTest {
     private static final String TEXT = "spellbeasts.bestiary.";
 
@@ -68,8 +70,34 @@ public final class WildPagePictures implements FabricClientGameTest {
             leaf(context, lore, "lore", 4);
             lore.save();
             context.setScreen(() -> null);
+            pagesAsItems(context, world);
             context.getInput().resizeWindow(854, 480);
         }
+    }
+
+    /** Every lore page in the hotbar, each with the cursor on it. The player knows them all, so they stay items. */
+    private static void pagesAsItems(ClientGameTestContext context, TestSingleplayerContext world) {
+        List<String> pages = LorePageItem.all();
+        world.getServer().runOnServer(server -> {
+            for (int i = 0; i < pages.size(); i++) {
+                server.getPlayerList().getPlayers().getFirst().getInventory().setItem(i, LorePageItem.of(pages.get(i)));
+            }
+        });
+        context.waitTicks(5);
+        context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+        Sheet items = new Sheet(context, "lore_page_items", 1280, 960);
+        for (int i = 0; i < pages.size(); i++) {
+            int slot = i;
+            double[] at = context.computeOnClient(client -> {
+                double scale = client.getWindow().getGuiScale();
+                return new double[] {((client.getWindow().getGuiScaledWidth() - 176) / 2 + 16 + slot * 18) * scale, ((client.getWindow().getGuiScaledHeight() - 166) / 2 + 150) * scale};
+            });
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(2);
+            items.shoot("");
+        }
+        items.save();
+        context.setScreen(() -> null);
     }
 
     /** So many of the first pages of a chapter. */
