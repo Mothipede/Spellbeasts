@@ -156,7 +156,7 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 
 **Dying to an Archivist or the Keymaster** (moth, 30 December 2026): every rune you carry loses one use here too, and one item you wore or had in your hotbar gets a normal curse of the game: Binding on armor, Vanishing on anything else. Vanishing only counts from the next death on (my pick). Beating any Archivist lifts it (my pick).
 
-**Night hunters:** the Omen Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them.
+**Night hunters:** the Omen Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them. They roam the Rune Wilds and no longer come in the Overworld.
 
 ## The big vanilla bosses
 - **Ender Dragon:** a bit stronger, a few new attacks. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
@@ -186,7 +186,9 @@ Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConf
 
 **White Ice** never melts, not beside light or lava, and is as slippery as blue ice (moth, 1 January 2027).
 
-**The Clinger is gone** (moth, 1 January 2027: "the clinger isn't even in the game anymore"). It still came on cursed nights until then. All of it is saved in `versions/clinger/`, and the last commit that has it is `c40cb7c2`.
+**Cursed nights are only in the Rune Wilds** (moth, 1 January 2027: "Cursed nights are only once every 5 nights in the Rune Wilds", and not "in the overworld"). Every fifth night, by the clock of the Overworld, because the Rune Wilds have no days of their own. A bell tolls three times, the sun goes down and the sky turns green-black, for everybody who is there. My picks: more Clingers come until the morning, one every one and a half to two and a half minutes for each player, and go up in smoke at dawn.
+
+**The Clinger is back** (moth, 1 January 2027: it "spawns alongside the mobs, but it spawns a little more frequently maybe, and it's everywhere. It's in every biome"). It roams all lands and caves of the Rune Wilds at any time, about twice as often as any other beast there. It has no counter: it gets hold only of a turned back or from above, squeezes four times and lets go.
 
 **Curse beasts are plain sword fights** (moth, 1 January 2027): none of them has a counter, such as rotten food or a wall, and nothing opens them. The Glutton Hound doesn't care about food at all: it takes none and heals from none. You try not to get hit. The Coffin Leech can only hold on to somebody whose back is turned to it, and then it bites four times before it lets go, whatever they do. Every hit adds two and a half minutes of the curse, and nothing ends it early: beating a curse beast no longer lifts it. moth wasn't quite sure about that last part, so the setting `winLiftsCurses` in `config/spellbeasts_extended.json` brings the old way back. My pick: dying to a curse beast adds ten minutes, because a curse that only a win ended would stay forever.
 

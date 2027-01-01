@@ -62,11 +62,6 @@ public final class WildFinds {
         return "lives/" + type.id() + "/wilds_" + lands.getSerializedName();
     }
 
-    /** That it comes on cursed nights. */
-    public static String comesAtNight(BeastType<?> type) {
-        return "lives/" + type.id() + "/cursed_night";
-    }
-
     /** What its blows do to a player, by having felt one. */
     public static String cursedBy(BeastType<?> type) {
         return "cursed/" + type.id();
@@ -111,8 +106,6 @@ public final class WildFinds {
         Lands lands = Lands.at(level, beast.blockPosition());
         if (lands != null && lands.isHomeOf(type, level.registryAccess())) {
             news.add(livesIn(type, lands));
-        } else if (lands == null && !BeastTraits.of(type).onlyInBookwild()) {
-            news.add(comesAtNight(type));
         }
         Bestiary.note(player, news);
     }

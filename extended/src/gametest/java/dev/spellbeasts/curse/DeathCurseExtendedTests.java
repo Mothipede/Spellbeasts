@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
@@ -26,7 +27,7 @@ public final class DeathCurseExtendedTests {
     @GameTest
     public void theNightHuntersLeaveTheirOwn(GameTestHelper helper) {
         double speed = 0;
-        for (BeastType<?> hunter : List.of(GoneCatModule.TYPE, GluttonHoundModule.TYPE, BloatLeechModule.TYPE, HornSnailModule.TYPE)) {
+        for (BeastType<?> hunter : List.of(GoneCatModule.TYPE, GluttonHoundModule.TYPE, BloatLeechModule.TYPE, HornSnailModule.TYPE, ClingerModule.TYPE)) {
             ServerPlayer player = DeathCurseTests.victim(helper);
             speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
             player = DeathCurseTests.dieBy(helper, hunter, player);
