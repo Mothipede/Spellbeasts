@@ -255,3 +255,11 @@ for place in ('black_spires', 'blank_page', 'golden_plains', 'ink_fen', 'paper_f
         o['features'][6] = ['spellbeasts:pale_stone_lower', 'spellbeasts:pale_stone_upper']
         if place == 'paper_forest': o['features'][9] = ['spellbeasts:crimson_grass' if f == 'spellbeasts:golden_grass' else f for f in o['features'][9]]
     change(W + 'biome/' + place, stones)
+# Fallen leaves: under each kind of tree twice as many in its own color as brown ones.
+def litter(own, *trees):
+    def f(o):
+        size = {'height': 2, 'radius': 7, 'tries': 110} if o['trunk_placer']['type'] == 'minecraft:mega_jungle_trunk_placer' else {'height': 2, 'radius': 5, 'tries': 60}
+        o['decorators'] = [d for d in o['decorators'] if d['type'] != 'minecraft:place_on_ground'] + [{'type': 'minecraft:place_on_ground', 'block_state_provider': {'type': 'minecraft:weighted', 'entries': [
+            {'data': {'id': leaf, 'properties': {'facing': side, 'segment_amount': str(n)}}, 'weight': often} for leaf, often in ((own, 2), ('minecraft:leaf_litter', 1)) for side in ('north', 'east', 'south', 'west') for n in (1, 2, 3)]}, **size}]
+    for tree in trees: change(W + 'feature/' + tree, f)
+litter('spellbeasts:crimson_litter', *['crimson_tree' + kind for kind in ('', '_bare', '_big', '_flat', '_giant', '_grand', '_small')])
