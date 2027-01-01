@@ -31,7 +31,7 @@ Heat your sword at a campfire, track a burning wolf through the night, and land 
 - **Cursed nights**: three curses with a gift and a catch
 - **Archivists**, who camp in the wild and steal beasts from your weapon
 - **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal
-- **Shapeshifters** in the arenas there, and The Founder, the boss of the bosses, in his colosseum
+- **Shapeshifters** in the arenas there, and The Founder, the boss of the bosses, in its colosseum
 - **Bait**, and beasts that remember whom they have beaten
 - **A journal** that writes itself as you learn
 

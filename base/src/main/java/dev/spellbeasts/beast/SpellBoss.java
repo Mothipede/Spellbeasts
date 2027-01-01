@@ -67,6 +67,15 @@ public abstract class SpellBoss extends BeastEntity {
         return fighter instanceof SpellBoss boss && boss.isRare();
     }
 
+    /** How wide the flecks are spread that rise round it, in blocks, and 0 while there are none. */
+    public float auraWidth() {
+        return isInvisible() ? 0 : getBbWidth();
+    }
+
+    public int auraFlecks() {
+        return 12;
+    }
+
     /** Works on the client, for its halo. */
     public final float turned(float partialTicks) {
         return Mth.lerp(partialTicks, turnedBefore, turned);
@@ -76,7 +85,12 @@ public abstract class SpellBoss extends BeastEntity {
     public final void turnHalo() {
         blaze.tick(shownAttack() != null);
         turnedBefore = turned;
-        turned += Mth.lerp(blaze.getFactor(1), TURNS, BLAZING_TURNS);
+        turned += haloTurn();
+    }
+
+    /** How far it turns in this tick, in degrees. */
+    protected float haloTurn() {
+        return Mth.lerp(blaze.getFactor(1), TURNS, BLAZING_TURNS);
     }
 
     @Override

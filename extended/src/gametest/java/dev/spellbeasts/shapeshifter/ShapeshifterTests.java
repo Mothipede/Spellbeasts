@@ -75,7 +75,7 @@ public final class ShapeshifterTests {
                 if (++since[0] > shapeFightsFor) {
                     Fixtures.kill(player, shape);
                 }
-            } else if (one.isOpen() || one instanceof Founder && !one.isInvisible() && !one.isWaiting()) {
+            } else if (one.isOpen() || one instanceof Founder founder && founder.isItself()) {
                 if (one instanceof Founder || met.size() >= 2) {
                     if (++since[0] > shapeFightsFor + 150) {
                         Fixtures.kill(player, one);
@@ -108,7 +108,7 @@ public final class ShapeshifterTests {
         });
     }
 
-    /** All six spell bosses, himself, and the last level for whoever beats him the first time. */
+    /** All six spell bosses, itself, and the last level for whoever beats it the first time. */
     @GameTest(structure = ARENA, maxTicks = 2500)
     public void founderTurnsIntoAllSpellBosses(GameTestHelper helper) {
         ServerPlayer player = enter(helper);
@@ -116,8 +116,8 @@ public final class ShapeshifterTests {
         List<BeastType<?>> met = new ArrayList<>();
         fight(helper, player, founder, met, new HashSet<>(), 100);
         helper.succeedWhen(() -> {
-            helper.assertFalse(founder.isAlive(), "He is still alive after " + met);
-            helper.assertValueEqual(met, java.util.Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList(), "his shapes");
+            helper.assertFalse(founder.isAlive(), "It is still alive after " + met);
+            helper.assertValueEqual(met, java.util.Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList(), "its shapes");
             helper.assertTrue(LastLevel.has(player), "The first win gives the last level");
             Fixtures.leave(player);
         });

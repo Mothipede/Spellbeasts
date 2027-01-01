@@ -73,7 +73,7 @@ public final class ShapeshifterFightReportTests {
         report(helper, null);
     }
 
-    /** Which ways there are out of his own attacks: -Ptests=shapeshifter_fight_report -Pfights -Pof=founder_dodge. */
+    /** Which ways there are out of its own attacks: -Ptests=shapeshifter_fight_report -Pfights -Pof=founder_dodge. */
     @GameTest(structure = GROUND, maxTicks = FightReportTests.AT_MOST, skyAccess = true)
     public void founderDodge(GameTestHelper helper) {
         DodgeReportTests.report(helper, "founder_dodge", () -> {
