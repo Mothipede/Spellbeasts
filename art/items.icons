@@ -214,44 +214,6 @@ icon long_thunder_hammer like old_cinder_hammer o #161D29 l #6B82A0 m #465872 d 
 icon father_fathom_hammer like old_cinder_hammer o #1D0E18 l #A35E62 m #6B2F42 d #431D30 e #2C6F78 E #7FE3E0
 icon hundredhide_hammer like old_cinder_hammer o #14131A l #F4F0E4 m #DDD6C4 d #B3A98F e #D9B95C E #FFF0B8
 
-# ---- The Goldwing's nest: woven twigs outside, dry grass with a few stolen glints inside.
-pens a #2E2118 b #4A3626 c #6B4F36 d #8A6A48 e #A98A5E
-block goldwing_nest_twigs
-ccddddcbaccdddcb
-bbccccbabbbcccba
-aabbaaacdaaabbaa
-dddcbacdeedddcba
-ccbbaabcccccbaab
-baaacddaabbaacdd
-acdeeddcbaacdddd
-abcccccbaabccccc
-daabbbaacdaabbba
-ddcbaacdeddcbaac
-ccbaabcccccbaabc
-aaacdcbaabaacdcb
-acdddddcbacdeddd
-abbcccccbabccccc
-cdaabbaaccdaabba
-ddcbaabddeddcbaa
-
-pens a #6E5A33 b #8E7643 c #B09655 d #CDB36C e #E3CD8A g #F5C63C G #FFE58A o #A66E14
-block goldwing_nest_grass
-bccdcbabccddcbab
-cddcbabcdeedcbbc
-dcbaabcddcbaabcd
-cbabgGcbaabccddc
-babcogbaabcdedcb
-abcdcbabcddcbaab
-cdeedcbcdcbabccd
-ddcbaabcbaGgcddc
-cbaabcddcbogbcba
-baabcdedcbabcdcb
-abcddcbaabccdeed
-bcdcbabccddcbaab
-ddcbabcdedcbabcc
-cbaabGgdcbaabcdd
-bacddogcbaabcddc
-acdeedcbabccdcba
 # ---- What the Goldwing throws: a steel blue feather with a gleaming edge, like those on its wings.
 pens o #141A2B d #22304F m #35507F l #5877AC g #F5C63C G #FFF0B8 q #D8D2C2
 icon gold_feather
@@ -489,8 +451,6 @@ show the_quiet_one_hammer
 show long_thunder_hammer
 show father_fathom_hammer
 show hundredhide_hammer
-show goldwing_nest_twigs
-show goldwing_nest_grass
 show den_bed
 show journal
 show journal_gold

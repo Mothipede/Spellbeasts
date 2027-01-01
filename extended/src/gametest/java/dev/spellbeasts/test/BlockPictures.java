@@ -294,7 +294,6 @@ public final class BlockPictures implements FabricClientGameTest {
         tile("water_tank", "the only look").put(0, 0, 0, state("water_tank", ""));
         tile("ink_pool", "the only look").put(0, 0, 0, state("ink_pool", ""));
 
-        tile("goldwing_nest", "the only look").put(0, 0, 0, state("goldwing_nest", ""));
         for (int fragments = 0; fragments <= 3; fragments++) {
             tile("rune_stone", fragments == 0 ? "empty" : fragments + (fragments == 1 ? " fragment" : " fragments")).put(0, 0, 0, state("rune_stone", "lit=false")).with("{Fragments:" + fragments + "}");
         }

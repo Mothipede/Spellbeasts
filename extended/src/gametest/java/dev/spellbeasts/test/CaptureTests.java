@@ -15,7 +15,7 @@ import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.rune.Runes;
-import dev.spellbeasts.trophy.Trophies;
+import dev.spellbeasts.item.BeastTrophies;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -83,7 +83,7 @@ public final class CaptureTests {
         Runes.apply(sword);
         Fixtures.kill(player, Fixtures.beast(helper, WOLF, 3, MIDDLE.add(1, 0, 0)));
         helper.assertFalse(sword.getEnchantments().isEmpty(), "No enchantment");
-        helper.assertValueEqual(player.getInventory().countItem(Trophies.ITEM), 1, "trophies");
+        helper.assertValueEqual(player.getInventory().countItem(BeastTrophies.ITEM), 1, "trophies");
         Fixtures.leave(player);
         helper.succeed();
     }

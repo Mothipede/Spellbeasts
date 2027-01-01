@@ -42,6 +42,7 @@ import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.gate.GateModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.item.BeastBook;
+import dev.spellbeasts.item.BeastTrophies;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.item.Heating;
 import dev.spellbeasts.item.ModComponents;
@@ -68,6 +69,7 @@ public final class SpellbeastsExtended implements ModInitializer {
         ExtendedSounds.register();
         ModStats.register();
         ExtendedItems.register();
+        BeastTrophies.register();
         BeastExtra.makeWith(ExtendedBeast::new);
         BinderModule.CATCHERS.use(RobbingCatcher::new);
         BinderModule.KEYMASTERS.use(FortressKeymaster::new);

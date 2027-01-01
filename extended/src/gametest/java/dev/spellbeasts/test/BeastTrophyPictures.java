@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.item.BeastTrophies;
 import dev.spellbeasts.trophy.Trophies;
 import dev.spellbeasts.trophy.Trophy;
 import java.util.List;
@@ -15,8 +16,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** All trophies on a shelf, one that acts, and what they look like in the inventory. Written to {@code build/pictures/trophies.png}. */
-public final class TrophyPictures implements FabricClientGameTest {
+/** All small trophies on a shelf, one that acts, and what they look like in the inventory. Written to {@code build/pictures/trophies.png}. */
+public final class BeastTrophyPictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         String only = System.getProperty("spellbeasts.beast", "");
@@ -54,8 +55,8 @@ public final class TrophyPictures implements FabricClientGameTest {
             shoot(context, world, sheet, "rare ones, the others", "-3 -56 3 0 12", 20);
             shoot(context, world, sheet, "close by", "5.5 -58.9 2.6 0 25", 20);
             server.runOnServer(running -> BlockPos.betweenClosed(-6, -59, 4, 6, -58, 5).forEach(pos -> {
-                if (running.overworld().getBlockState(pos).is(Trophies.BLOCK)) {
-                    running.overworld().blockEvent(pos, Trophies.BLOCK, 1, 1);
+                if (running.overworld().getBlockState(pos).is(BeastTrophies.BLOCK)) {
+                    running.overworld().blockEvent(pos, BeastTrophies.BLOCK, 1, 1);
                 }
             }));
             shoot(context, world, sheet, "touched", "4 -58.6 0.8 0 12", 18);

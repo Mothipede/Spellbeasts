@@ -38,6 +38,7 @@ public final class Rewards {
             if (player == winner || player.isAlive() && !player.isSpectator() && player.distanceToSqr(beast) < SHARED_WITHIN * SHARED_WITHIN) {
                 Bestiary.meet(player, beast);
                 win(player, beast.beastType(), beast.prize());
+                Wins.count(player, beast);
                 Trophies.award(player, beast);
             }
         }

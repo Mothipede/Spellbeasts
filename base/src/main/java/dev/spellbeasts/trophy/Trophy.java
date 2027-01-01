@@ -61,7 +61,7 @@ public record Trophy(Identifier beast, boolean isRare, Optional<Win> win) {
 
     Component name() {
         BeastType<?> type = type();
-        return type == null ? Component.translatable("block.spellbeasts.trophy")
+        return type == null ? Component.translatable("block.spellbeasts.boss_trophy")
                 : Component.translatable(isGreat() ? "spellbeasts.trophy.great" : isRare ? "spellbeasts.trophy.rare" : "spellbeasts.trophy.of", type.entity().getDescription());
     }
 }

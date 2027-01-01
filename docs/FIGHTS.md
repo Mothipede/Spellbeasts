@@ -145,7 +145,7 @@ A wild beast that kills a player gets a name, and that player will meet it again
 - Names: Old Ashjaw, Split-Ear, Mother Thorn, Grey Widow, Half-Tail, The Miller, Crooked Nell, Nobody's Friend, Tatter, Hollow Jack.
 
 ### Always
-- Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
+- Beasts don't open doors and never break or place blocks.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
 - Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
 - No throw or pull sends a player into lava or the void. The damage still counts.
@@ -263,19 +263,18 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
 **Lives in** windswept hills and forests, savanna plateau, cherry grove, snowy slopes and all peaks. Night to noon.
 **Health** 145. **Speed** flying 5.2, a little slower than your sprint.
-**Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range, or with `mobGriefing` off, it has no nest, and drops what it stole where it lands.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Swoop (steals) | 20/12/30 | Dives from 6 up | 2.5 | Circles once, a gold glint, wings fold | Hit it or raise a shield: it steals nothing and is open for 40 t |
-| Feather fan (near its nest) | 16/2/20 | 5 feathers, 16 far | 4 | Wings spread, edges glow | Stand between two feathers |
+| Feather fan (in a lair) | 16/2/20 | 5 feathers, 16 far | 4 | Wings spread, edges glow | Stand between two feathers |
 | Peck (on the ground) | 12/3/10 | 2 | 4 | Beak pulls back | Step back |
 | Reap | 20/64/26 | Three dives without a rest | 12 | Calls, and turns round between the dives | One hit ends all three |
 | Storm | 18/26/22 | Three fans, the second through the gaps of the others. Two feathers of a rare one are blades | 7 | Wings spread wide, edges glow | Stand in a gap, then step aside |
 | Whirl (rare) | 14/10/18 | 2.6 all round | 13 | Winds itself up | Step back |
 | Falling blades (rare, every 15 s) | 20/48/24 | Two rows of 16 blades under its way, at 0.8 b/t, the second across the first | 10 | Hangs level in the air, a gold glint | One step to the side |
 
-It takes one gem or ingot from your inventory, 2 from level III. Then it flies to its nest in short hops, resting 50 t on each perch, never more than 64 blocks. **Your things always end up in the nest or drop from the bird.** If you carry nothing it wants, it leaves you alone unless you go to its nest.
+It takes one gem or ingot from your inventory, 2 from level III. Then it flies off, one flight of about 20 blocks, and lets go of it where it lands. **Your things always drop from the bird.** If you carry nothing it wants, it leaves you alone. In a lair it fights everybody.
 
 **Trick: the fishing rod.** Hook it in the air or on a perch and reel in: it drops what it holds and is grounded, **open 100 t**. One arrow for 8 HP or more grounds it for 30 t.
 **Low health:** a wing breaks and it can't fly any more. **Extras:** feathers, gold nuggets.
@@ -988,7 +987,7 @@ The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `Fou
 1. No wind-up under 12 t, read from the attack data.
 2. Each trick opens its beast for the listed time, and only under the listed condition.
 3. Emberwolf: a cold-killed leader passes on the power. A hot-killed one sends the rest running.
-4. Goldwing: the stolen item is in the nest or on the ground after `/kill` and after the chunk was unloaded, also when it has no nest.
+4. Goldwing: the stolen item is on the ground after `/kill` and after the chunk was unloaded.
 5. Quarrymole: no block has changed after a fight.
 6. Catcher and Keymaster: the beast comes back after death, `/kill`, a dropped weapon and a restart.
 7. Clinger comes off at a wall, in water, and after 200 t.

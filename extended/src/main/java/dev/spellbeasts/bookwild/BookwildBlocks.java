@@ -70,7 +70,7 @@ public final class BookwildBlocks {
     public static final Block PAGE_BLOCK = ModBlocks.register("page_block", RotatedPillarBlock::new, paper().strength(0.6F));
     public static final Block PRESSED_PAPER = ModBlocks.register("pressed_paper", Block::new, paper().strength(1.0F));
     public static final Block PAPER_SOIL = ModBlocks.register("paper_soil", Block::new, paper().strength(0.5F));
-    public static final Block PAPER_TURF = ModBlocks.register("paper_turf", Block::new, paper().strength(0.5F));
+    public static final Block PAPER_TURF = ModBlocks.register("paper_turf", WildTurfBlock::new, paper().strength(0.5F).randomTicks());
 
     public static final Block PAPER_LOG = ModBlocks.register("paper_log", RotatedPillarBlock::new, paper().strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
     public static final Block PAGE_LEAVES = ModBlocks.register("page_leaves",
@@ -92,7 +92,7 @@ public final class BookwildBlocks {
     public static final Block THORNY_BLACK_LOG = ModBlocks.register("thorny_black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
     public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED, 0xFFB5302B);
     public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD, 0xFFD0A044);
-    public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", Block::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F));
+    public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", WildTurfBlock::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F).randomTicks());
     public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_FERN = ModBlocks.register("crimson_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));

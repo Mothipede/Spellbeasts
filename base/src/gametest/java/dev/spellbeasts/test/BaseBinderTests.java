@@ -1,13 +1,12 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.map.LairMapItem;
 import dev.spellbeasts.rune.RuneItems;
-import dev.spellbeasts.trophy.Trophies;
-import dev.spellbeasts.trophy.Trophy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -59,9 +58,10 @@ public final class BaseBinderTests {
             }
         }
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        player.getInventory().add(Trophies.of(new Trophy(Spellbeasts.id("owl"), true)));
-        player.inventoryMenu.broadcastChanges();
-        helper.assertTrue(Fixtures.has(player, "beast") && Fixtures.has(player, "rare_beast") && !Fixtures.has(player, "all_beasts"), "A rare trophy counts");
+        BeastEntity owl = Fixtures.beast(helper, BeastTypes.get(Spellbeasts.id("owl")), 3, MIDDLE);
+        owl.setRare(true);
+        Fixtures.kill(player, owl);
+        helper.assertTrue(Fixtures.has(player, "beast") && Fixtures.has(player, "rare_beast") && !Fixtures.has(player, "all_beasts"), "A win over a rare one counts");
         Fixtures.leave(player);
         helper.succeed();
     }

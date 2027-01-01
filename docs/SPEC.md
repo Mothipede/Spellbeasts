@@ -33,7 +33,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 |---|---|---|---|
 | `emberwolf` | fire | plains, savanna, taiga; packs of 3-4 at night | The pack circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
 | `razorback` | sharpness | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
-| `goldwing` | fortune | windswept hills and forests, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies to its tree nest. Follow it; hooked with a fishing rod it drops to the ground. |
+| `goldwing` | fortune | windswept hills and forests, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies off with it and drops it where it lands. Hooked with a fishing rod it drops to the ground. |
 | `stormheron` | lightning | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. A lightning rod catches the bolt and stuns the bird. |
 | `anvilback` | unbreaking | badlands, desert, stony shore | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
 | `quarrymole` | efficiency | underground, stone layers, near players who mine | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |
@@ -119,7 +119,7 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 ## Build order
 1. Core: storage, heat, powers, base beast, modules, lang merge, test command, test setup.
 2. The eight beasts, their art and all their powers. **First playable jar.**
-3. Tracks, nests, chained books, beasts that help from a book, breakout, enchanting change.
+3. Tracks, chained books, beasts that help from a book, breakout, enchanting change.
 4. Curses and cursed nights, Binders and camps.
 5. The Rune Wilds, runesilver, fortresses, Keymaster.
 6. Four Elders, Hundredhide, hammers.

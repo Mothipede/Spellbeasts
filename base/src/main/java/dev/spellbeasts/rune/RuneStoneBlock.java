@@ -2,7 +2,7 @@ package dev.spellbeasts.rune;
 
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -40,6 +40,9 @@ public final class RuneStoneBlock extends Block implements EntityBlock {
     /** While a rune is being made. */
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final double TOP = 14 / 16.0;
+
+    /** The red of all old runes. */
+    private static final int GLOW = 0xE8382A;
 
     static final SoundEvent PLACE = ModSounds.register("rune_stone.place");
     static final SoundEvent TAKE = ModSounds.register("rune_stone.take");
@@ -110,7 +113,7 @@ public final class RuneStoneBlock extends Block implements EntityBlock {
         ItemEntity rune = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + TOP + 0.1, pos.getZ() + 0.5, new ItemStack(RuneItems.RUNE), 0, 0.08, 0);
         rune.setDefaultPickUpDelay();
         level.addFreshEntity(rune);
-        level.sendParticles(ParticleTypes.ENCHANTED_HIT, pos.getX() + 0.5, pos.getY() + TOP + 0.3, pos.getZ() + 0.5, 12, 0.15, 0.1, 0.15, 0.1);
+        level.sendParticles(new DustParticleOptions(GLOW, 0.8F), pos.getX() + 0.5, pos.getY() + TOP + 0.3, pos.getZ() + 0.5, 12, 0.15, 0.1, 0.15, 0.1);
         level.playSound(null, pos, DONE, SoundSource.BLOCKS, 1, 1);
     }
 
