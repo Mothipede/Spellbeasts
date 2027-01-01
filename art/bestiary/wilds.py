@@ -169,37 +169,83 @@ def black_spires(file):
 
 
 def ruins(file):
+    """The black hall with its tower, after ChapelRuin.java: seen from the side that was torn open, so that one looks in."""
     place = Place(7)
-    place.land(lambda x, z: 0, lambda x, z: BLACK if 2 <= x + z * .2 and (x - 5) ** 2 + (z - 5) ** 2 < 16 else (212, 178, 104), (126, 92, 62))
-    roof = (128, 30, 34)
+    brick, smooth, sand = (100, 87, 94), (76, 65, 72), (212, 178, 104)
+    wide, long, high, bay = 16, 25, 13, 6
+    middle, tower = wide / 2, long + 6.5
 
-    def house(x, z, wide, deep, holes):
-        place.box(x, 0, z, wide, 1, deep, BLACK, 10)
-        place.box(x + .1, 1, z + .1, wide - .2, 2.6, deep - .2, PALE, 10)
-        for a in (0, wide - .5):
-            for b in (0, deep - .5):
-                place.box(x + a, 0, z + b, .5, 3.6, .5, BLACK, 8)
-        place.box(x - .02, 3, z - .02, wide + .04, .5, deep + .04, BLACK, 8)
-        place.box(x + wide / 2 - .7, 0, z - .03, 1.4, 2.4, .2, (26, 18, 20), 4)
-        place.box(x - .03, 1.5, z + deep / 2 - .6, .2, 1.1, 1.2, (26, 18, 20), 4)
-        steps = int(wide / 2 / .5) + 1
-        for k in range(steps):
-            long = deep + 1 if k not in holes else deep * .45
-            place.box(x - .5 + k * .5, 3.5 + k * .75, z - .5 + deep + 1 - long, .6, .85, long, roof, 14, seed=k)
-            place.box(x + wide - .1 - k * .5, 3.5 + k * .75, z - .5, .6, .85, deep + 1, roof, 14, seed=k)
-            if k < steps - 1:
-                place.box(x + .4 + k * .5, 3.5 + k * .75, z + .1, wide - .8 - k, .76, .3, PALE, 8)
-        # The horns on the gable.
-        place.box(x + wide / 2 - .2, 3.5 + steps * .75, z - .5, .4, 1.3, .4, BLACK, 8)
-    house(8.5, 7.5, 5, 6, (1, 2))
-    house(.8, 9, 4, 5, (2,))
-    # The dry well that smoke comes out of, and the trapdoor.
-    for a, b, wide, deep in ((3.4, 3.4, 3, .7), (3.4, 5.7, 3, .7), (3.4, 4.1, .7, 1.6), (5.7, 4.1, .7, 1.6)):
-        place.box(a, 0, b, wide, .9, deep, (92, 80, 84), 12)
-    place.box(9.4, 0, 2.6, 1.8, .2, 1.8, (128, 92, 66), 20)
-    place.box(10.1, .2, 3.3, .4, .1, .4, (40, 30, 30), 4)
-    place.tufts(24, (224, 190, 110), 1, [(5, 5), (10, 3)])
-    place.draw(file, 36, 26)
+    def left(x, z):
+        """How high the walls still are: less and less towards the place where they were struck."""
+        return .4 + .55 * np.hypot(x + 3, z - 12) + place.rng.uniform(-1, 1)
+
+    def arch(x):
+        return high + 7.5 * (1 - (abs(x - middle) / middle) ** 1.8)
+
+    for x in range(-6, wide + 3, 2):
+        for z in range(-3, long + 14, 2):
+            place.box(x, -3, z, 2, 2.6, 2, BLACK, 10)
+            place.box(x, -.4, z, 2, .4, 2, sand if (x * 3 + z * 5) % 13 else (168, 88, 60), 12)
+    place.box(0, 0, 0, wide, .2, long + 2, smooth, 12)
+    place.box(middle - 1.5, .2, -2, 3, .2, long + 8, (196, 40, 38), 10)
+    # The far wall still stands, with its pointed windows.
+    for z in range(long):
+        part = z % bay
+        if 2 <= part <= 4:
+            top = 10.5 if part == 3 else 9.5
+            place.box(wide, 0, z, 1, 3, 1, brick)
+            place.box(wide, top, z, 1, high - top, 1, brick)
+        else:
+            place.box(wide - (part == 0) * .6, 0, z, 1 + (part == 0) * .6, high + .6 * (part == 0), 1, smooth if part == 0 else brick)
+    for z in range(long):
+        tall = min(high, left(0, z))
+        part = z % bay
+        if 2 <= part <= 4 and tall > 3:
+            place.box(0, 0, z, 1, 3, 1, brick)
+            if tall > 11:
+                place.box(0, 10, z, 1, tall - 10, 1, brick)
+        else:
+            place.box(0, 0, z, 1, tall, 1, brick)
+    # The front with its gate.
+    for x in range(1, wide):
+        tall = min(arch(x), left(x, 0) + 1)
+        if abs(x + .5 - middle) < 2.6:
+            if tall > 9:
+                place.box(x, 9, 0, 1, tall - 9, 1, smooth)
+        else:
+            place.box(x, 0, 0, 1, tall, 1, brick)
+    # Ribs that hold nothing anymore, longer towards the tower.
+    for z, until in ((6, 11), (12, 8), (18, 5), (24, 1)):
+        for x in range(wide, until, -1):
+            low = arch(x)
+            place.box(x - .2, low - .8, z, 1.2, max(1.2, arch(x - 1) - low + 1.2), 1, smooth, 10)
+    # The tower, torn off slantwise, with the marks of three claws.
+    for x in range(-8, 9):
+        for z in range(-8, 9):
+            far = np.hypot(x, z)
+            if not 5.2 <= far <= 7.2 or abs(x) <= 2 and z < 0:
+                continue
+            tall = 19.5 + 1.15 * x + .35 * z + place.rng.uniform(-1.4, 1.4)
+            at = -3 < z < 4 and x < 0
+            y = 0
+            for claw in (4, 8.5) if at else ():
+                low = claw - .55 * z
+                place.box(middle + x, y, tower + z, 1, max(.1, min(low, tall) - y), 1, brick)
+                y = low + 2.3
+            if tall > y:
+                place.box(middle + x, y, tower + z, 1, tall - y, 1, brick)
+    for points in (((6.4, 22, 1), (8.2, 27, 1.4), (7, 32, 1), (4.4, 36, .4)), ((3, 20, 6), (4.4, 25, 7.2), (3.4, 29, 6.4), (1, 32, 5))):
+        for (ax, ay, az), (bx, by, bz) in zip(points, points[1:]):
+            for t in np.linspace(0, 1, 6, endpoint=False):
+                place.box(middle + ax + (bx - ax) * t, ay + (by - ay) * t, tower + az + (bz - az) * t, 1.5, 1.4, 1.5, smooth, 10)
+    # What fell, and a horn of the tower.
+    for _ in range(20):
+        x, z = place.rng.uniform(-5, 3), place.rng.uniform(3, 16)
+        size = place.rng.uniform(.8, 2)
+        place.box(x, 0, z, size, size * .7, size, smooth if size > 1.4 else brick)
+    for i in range(9):
+        place.box(-4.5 - .1 * i, 0, 19 + i * 1.3, 1.7 - i * .1, 1.5 + (.25 * (i - 6) if i > 6 else 0), 1.5, smooth, 10)
+    place.draw(file, 62, 27)
 
 
 def arena(file):

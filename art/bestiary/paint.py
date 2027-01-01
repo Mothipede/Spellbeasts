@@ -110,9 +110,11 @@ def wild_place(draw):
     pose = Pose(f'{POSES}/{name}')
     sheet = Image.new('RGBA', (256, 200))
     size = pose.size_within(*DRAWING)
+    # The ruin is the largest of them, and so the steps in it are larger too.
+    step = 1.6 if draw == wilds.ruins else .5
     place(sheet, rough(pose, size, 3, False), 0, 0, DRAWING)
-    place(sheet, inked(pose, size, 3, False, step=.5), 128, 0, DRAWING)
-    place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=2), 128, 100, SMALL)
+    place(sheet, inked(pose, size, 3, False, step=step), 128, 0, DRAWING)
+    place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=step * 4), 128, 100, SMALL)
     save_extended(sheet, f'wilds/{name}')
     return sheet
 
