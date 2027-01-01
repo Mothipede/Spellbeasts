@@ -448,6 +448,14 @@ public final class FightReportTests {
             player.setItemSlot(slot, stack);
         }
 
+        /** In a long fight armor would break and hunger would hurt. The report is about one life after another, so neither may. */
+        private void mend() {
+            player.getFoodData().setFoodLevel(20);
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                player.getItemBySlot(slot).setDamageValue(0);
+            }
+        }
+
         protected final double deathsForAWin() {
             return hurt / 20 / Math.max(0.1, kills + lastProgress);
         }
@@ -513,6 +521,7 @@ public final class FightReportTests {
 
         public final void tick() {
             ticks++;
+            mend();
             List<Fighter> creatures = creatures();
             if (creatures.isEmpty()) {
                 lastBegan = ticks;
@@ -583,6 +592,10 @@ public final class FightReportTests {
             Vec3 goal = answer != null ? answer : style == Style.SHOOTS
                     ? foe.position().add(away.yRot(side * 0.4F).scale(SHOOTS_FROM)) : foe.position().add(away.scale(foe.getBbWidth() / 2 + 1.5));
             Vec3 there = keepIn(goal);
+            if (style == Style.SHOOTS && out.horizontalDistance() < ARM && there.subtract(player.position()).horizontalDistance() < 1) {
+                // With the back to the wall there is only one way left: past it.
+                there = keepIn(player.position().add(away.yRot(side * Mth.HALF_PI).scale(3)).subtract(away.scale(3)));
+            }
             if (style == Style.READS) {
                 FloorReader floor = new FloorReader(player, LATE);
                 legs.walkTo(floor.safeWay(there), 0, floor.isTimeToJump());
