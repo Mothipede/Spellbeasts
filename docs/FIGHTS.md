@@ -57,37 +57,37 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 
 | Beast | Health | You won't leave it alone | You keep away |
 |---|---|---|---|
-| Anvilback | 200 | stamp; rare: quake | boulder, three stones at once; rare: spin |
+| Anvilback | 170 | stamp; rare: quake | boulder, three stones at once; rare: spin |
 | Bat | 120 | clap, a wail, and then the shriek for the dive; rare: drop | shriek, echo |
-| Dartfrog | 100 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
-| Emberwolf | 70 | shakes embers off all round; rare: encircle | three leaps |
-| Goldwing | 130 | rare: whirl | feathers, three fans, three dives; rare: two rows of falling blades |
-| Gravemare | 170 | hind kick | pass, grave fire, also under runners; rare: with two ghost horses |
+| Dartfrog | 80 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
+| Emberwolf | 58 | shakes embers off all round; rare: encircle | three leaps |
+| Goldwing | 145 | rare: whirl | feathers, three fans, three dives; rare: two rows of falling blades |
+| Gravemare | 130 | hind kick | pass, grave fire, also under runners; rare: with two ghost horses |
 | Hushmoth | 100 | needle, mirage, gale | scale cloud, falling scales; rare: brood |
-| Ice bear | 120 | slam, breath | ice wall in front of you, which hides the next attack: slide, slam or breath, right through it; rare: the wall bursts at you |
-| Kitefox | 120 | whirl, updraft | gust and dive; rare: razor |
-| Lava lizard | 110 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
+| Ice bear | 110 | slam, breath | ice wall in front of you, which hides the next attack: slide, slam or breath, right through it; rare: the wall bursts at you |
+| Kitefox | 105 | whirl, updraft | gust and dive; rare: razor |
+| Lava lizard | 90 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it, quake; rare: lash | high hop, tongue |
-| Stag | 170 | vault, stamp, whirl | tilt; rare: a circle of thorns, roar |
+| Stag | 140 | vault, stamp, whirl | tilt; rare: a circle of thorns, roar |
 | Mockmonkey | 44 | frenzy | stones, swing; rare: barrage, slam |
-| Newt | 150 | arch, sweep, breath of poison; rare: flail | slide; rare: cast |
+| Newt | 125 | arch, sweep, breath of poison; rare: flail | slide; rare: cast |
 | Owl | 125 | hides under its wings, and whoever hits it gets the claws; shout, and then it takes off | swoop, or three of them; rare: stare, snatch |
 | Penguin | 115 | slap, and it slides after you; twirls on its belly; rare: bray | slide, plunge, rift; rare: a crack that hunts you, rebound |
 | Quarrymole | 115 | pounds the ground, digs in sooner, fissure | mound run; rare: upheaval |
-| Rattlequill | 120 | rush; rare: burst | volley, rain; rare: lances |
-| Razorback | 180 | throws itself on its side, quake; rare: spins after you like a top | charge, three in a row |
-| Rimehare | 150 | thorns | the track, three leaps; rare: kicks plates of ice |
+| Rattlequill | 95 | rush; rare: burst | volley, rain; rare: lances |
+| Razorback | 115 | throws itself on its side, quake; rare: spins after you like a top | charge, three in a row |
+| Rimehare | 110 | thorns | the track, three leaps; rare: kicks plates of ice |
 | Riptail | 170 | slap, two rings of water; rare: whirlpool | stone, spin, wave, three rolls |
 | Rock beetle | 170 | bite; rare: shatter | rush, spew, rockfall, a heap of stone that it shoves; rare: rampage |
-| Scorpion | 125 | burrow, whirl; rare: two stings | burrow, venom; rare: stings along your tracks |
-| Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
+| Scorpion | 100 | burrow, whirl; rare: two stings | burrow, venom; rare: stings along your tracks |
+| Squid | 110 | whirl; rare: grasp | jet, dart; rare: ink rain |
 | Stormheron (spell boss) | 300 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
 | Nine Swords (spell boss) | 290, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
 | Thousandshard (spell boss) | 360 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
 | Old Cinder (spell boss) | 240 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
 | The Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
 | Grandmother Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
-| Switchtail | 120 | a ring under your feet, lash | rings and trades; rare: cage, juggle |
+| Switchtail | 90 | a ring under your feet, lash | rings and trades; rare: cage, juggle |
 | Web spider | 160 | rare: flurry | snare, web, pounce, a ring of webs, a leap onto whoever is stuck in a web (marked, 2.6 round); rare: brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
 | Guard | 66 | shove, and the smash once there is room | smash |
@@ -200,7 +200,7 @@ The usual Shriekwing is also a third bigger than its model.
 **Look:** a lean wolf, 0.9 x 1.1, 1.6 long, charred, with embers in the cracks of its coat and a low mane of fire. Body 8x8x15, ruff 10x9x7, head 7x6x6, snout 3x3x5, legs 3x9x3, tail 3x3x10, three flame planes 8x6 along the neck. Coat `#2B2320` `#3D302A` `#54413A`, glow `#FF7A1F`, eyes `#FFE08A`. **The leader's mane is white** `#FFF3C4`.
 **Sound:** `entity.wolf.growl` (0.7), `block.fire.ambient`.
 **Lives in** plains, savanna, taiga, groves and snowy plains. Night, dry weather. A leader and 2 others, 3 from level III.
-**Health** 70, others 42. **Speed** 5.0.
+**Health** 58, others 42. **Speed** 5.0.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -225,7 +225,7 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 **Look:** a wild boar, 1.3 x 1.4, 2.1 long, heavy in the shoulder, with a ridge of steel-edged bristles. Shoulders 17x15x12, rump 13x12x11, head 10x10x10 carried low, snout 6x5x3, two curved tusks, legs 5x7x5, five ridge plates getting smaller. Bristle `#4A3528` `#5E4433` `#7A5A42`, tusks `#EFE6CF`, steel `#B9C0C4`, eyes `#D9412E`.
 **Sound:** `entity.pig.ambient` (0.5), charge `entity.hoglin.angry` (0.7).
 **Lives in** forest, birch and dark forest, swamp, old growth taiga, jungles, mushroom fields. Night. Leaves you alone until you come within 10.
-**Health** 140. **Speed** 2.1, charge 0.6 b/t.
+**Health** 115. **Speed** 2.1, charge 0.6 b/t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -254,7 +254,7 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 **Look:** a large magpie, 0.8 x 1.1, 1.9 long with its tail, wings 3 across. Body 8x8x12, head 6x6x6, beak 2x2x5, legs 1x6x1, wings in two sections 10x1x9 and 10x1x7, a tail fan of three blades 5x1x14. Black `#17181C` with a blue shine `#2F4A78`, white belly `#EDEBE2`, gold feather tips `#F5C63C`. You can see your item in its beak.
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
 **Lives in** windswept hills and forests, savanna plateau, cherry grove, snowy slopes and all peaks. Night to noon.
-**Health** 130. **Speed** flying 5.2, a little slower than your sprint.
+**Health** 145. **Speed** flying 5.2, a little slower than your sprint.
 **Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range, or with `mobGriefing` off, it has no nest, and drops what it stole where it lands.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -280,7 +280,7 @@ Sparks climb its quills before each bolt, and leave them for the sky when it fal
 **A rare one** has the shape of Long Thunder: tall, with long sparking quills on its head and neck. They catch a charge when it calls. What is left goes into the ground where a dive ends.
 **Sound:** call `item.trident.thunder` (0.6, quiet) under `block.beacon.activate` (1.8).
 **Lives in** rivers, beaches, swamps, mangroves. Night, and any time in rain.
-**Health** 115. **Speed** 3.4. Stays 10 to 14 away.
+**Health** 300. **Speed** 3.4. Stays 10 to 14 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -301,7 +301,7 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 **Look:** a heavy tortoise, 1.6 x 1.4, 2.1 long, with a shell worn flat like an anvil. Shell base 25x8x28, top 20x7x22, flat crown 13x3x15 with a small horn, head 8x7x9, neck 5x5x6, legs 7x7x7. Iron `#3E4347` `#575E62` `#737C80`, moss `#8E9A78`, skin `#6B6A4F`, belly `#E8C98F`, eyes `#F2B84B`.
 **Sound:** steps `entity.ravager.step` (0.8), a hit on the shell `block.anvil.land` (1.6, quiet).
 **Lives in** badlands, desert, stony shore, windswept savanna. Night. Leaves you alone until you come within 5.
-**Health** 200. **Speed** 1.2, and it can't be pushed.
+**Health** 170. **Speed** 1.2, and it can't be pushed.
 **Armour:** hits do 10 % and wear your weapon 4 extra, except from its front, on the head: 50 %.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -428,7 +428,7 @@ The high hop and the heavy only come after a small attack. At a target more than
 **A rare one** is nearly black, with antlers of ice, which it gores with and rams into the ground. Its ice is deep blue.
 **Sound:** it snarls, its paws drum, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
 **Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
-**Health** 150. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
+**Health** 110. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
 
 It runs round you and in under your feet, and leaves a track of ice plates. Then it hops off and thumps three times, and the ice shatters. You slide on the plates as on any ice, and standing on them freezes you slowly, like powder snow.
 
@@ -459,7 +459,7 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 **A rare one** is nearly black, is blind in one eye, and has a snapped trident in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. In those three the trident whirls along, so they hit 0.4 blocks wider than its usual roll. (Measured with `HitRates`: 61 of 69 hit someone who only runs about, 0 of 22 someone who heeds the warning. With the usual roll just as wide, 6 of 13 hit even the latter, so that one stays narrow.)
 **Sound:** a wet growl, teeth, and three taps on a stone.
 **Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
-**Health** 140. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
+**Health** 170. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
 
 It swims round you, 4 to 8 blocks off, and after about every second attack it comes straight for you, on land too. After the others it goes back to the water first. It never dives and never pulls you under.
 
@@ -512,7 +512,7 @@ For an operator: `/spellbeasts uncurse`. The code is in `curse/`.
 
 **Look:** a small black cat, 0.65 x 0.85, whose head is mostly two huge amber eyes and a grin of crooked square teeth. One ear is bent, and no two whiskers are alike.
 **Sound:** only its steps, quiet. Pounce `entity.cat.hiss` (0.6).
-**Health** 75. **Speed** 3.2 stalking.
+**Health** 140. **Speed** 3.2 stalking.
 
 Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and drips in rain. It circles at 7 to 9 blocks, stops for 20 t, then pounces. If you run, it circles the place you are running to, and hurries there at 8.2 b/s, so the prints get ahead of you.
 
@@ -532,7 +532,7 @@ Its claws only come out to pounce and rake. Before it vanishes again its tail sm
 
 **Look:** a barrel-shaped hound, 1.2 x 1.2, 1.7 long, mostly mouth. Body 17x14x20, head 12x10x10, jaw 12x4x11 hinged far back, tongue 4x1x10, legs 5x6x5, a collar with a broken chain. Hide `#7A3B38` `#96504A`, belly `#D9A79A`, mouth `#C4574E`, sick tint `#8FA85A`.
 **Sound:** belly `entity.ravager.ambient` (0.6, quiet), bite `entity.fox.bite` (0.5).
-**Health** 120. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
+**Health** 150. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -582,7 +582,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 **It rises to scare you. Scare it first.**
 
 **Look:** an old billy, 1.1 x 1.7, with a skirt of long hair and ribbed horns that sweep back over its neck. Coal black with bone horns, or ash white with black horns. Two gold eyes bulge out of the sides of its head and a third out of its forehead, each with a lying black bar.
-**Health** 115. **Speed** 3.5. **Curse: Numb Hands**, 20 % slower to hit and to mine.
+**Health** 150. **Speed** 3.5. **Curse: Numb Hands**, 20 % slower to hit and to mine.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -597,7 +597,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 **It reaches farther than you think, and then it lies there.**
 
 **Look:** a fat viper with a head far too big for it. Bone white with a red zigzag, or black with a gold one.
-**Health** 100. **Speed** 3.3. **Curse: Open Wounds**, everything heals you half as much.
+**Health** 130. **Speed** 3.3. **Curse: Open Wounds**, everything heals you half as much.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -612,7 +612,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 **It wants its bone back.**
 
 **Look:** a bearded vulture, 1.2 x 1.4, hunched, with a red ring round its eye. Rust red breast and white head, or black with a gold breast.
-**Health** 90. It circles 5 above you and 6 away, at 5.6 b/s. **Curse: Brittle Bones**, falls hurt you twice as much.
+**Health** 150. It circles 5 above you and 6 away, at 5.6 b/s. **Curse: Brittle Bones**, falls hurt you twice as much.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -628,7 +628,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 **It wants your back. Give it a wall.**
 
 **Look:** a fat leech as long as a dog, 0.9 x 0.6, that is all mouth in front: thick lips round a ring of teeth, and darker teeth further in.
-**Health** 90. **Speed** 2.8. **Curse: Thin Blood**.
+**Health** 120. **Speed** 2.8. **Curse: Thin Blood**.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -643,7 +643,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 **It can't turn once it runs.**
 
 **Look:** a mangy brown rat, 0.8 x 0.8, with long front teeth and three tails that have grown into one knot.
-**Health** 85. **Speed** 4.2. **Curse: Rat Stink**.
+**Health** 110. **Speed** 4.2. **Curse: Rat Stink**.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -657,7 +657,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 **Wait until it looks out.**
 
 **Look:** a snail, 1 x 1.1, whose shell is a ram's horn that ends in a long point, with white eyes on stalks.
-**Health** 120. **Speed** 2.0. **Curse: Heavy Limbs**.
+**Health** 170. **Speed** 2.0. **Curse: Heavy Limbs**.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -1030,7 +1030,7 @@ Each of them catches one arrow in its life, the first that comes while it has it
 **Rare:** it is burning up from inside. The fire always shows between its ribs, stands along its croup and is higher behind the hooves, and it feeds its ghosts and its threefold stamp. It still wears a saddle, with empty stirrups that swing: a hint at the trick.
 **Sound:** the skeleton horse, lower (0.7). Before a pass a hoof tears at the ground twice. When it rears, it neighs.
 **Lives in** plains, savanna, dark forest and swamp, where horses once lived. Night.
-**Health** 170. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
+**Health** 130. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -1055,7 +1055,7 @@ Each of them catches one arrow in its life, the first that comes while it has it
 **Look:** a crested porcupine, 1.1 x 1.1, wider than high. Nearly black coat, a pale mane, and four rows of quills in ivory and dark rings. The tips glow like cactus flowers `#E86A8C`. A row that it has shot is gone from its back, so you see how many are left.
 **Sound:** grumbles through its nose. Its quills rattle like dry reeds before it shoots, and it wails when it calls them back.
 **Lives in** savanna, savanna plateau, wooded badlands, sparse and bamboo jungle. Night. Leaves you alone until you come within 12 blocks.
-**Health** 120. **Speed** 3.4.
+**Health** 95. **Speed** 3.4.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -1080,7 +1080,7 @@ The long quills of a rare one also fly with the others and stand in the ground l
 **A rare one** is black, with long tusks and blades of bone along its back.
 **Sound:** it screams like a fox at night. Before a gust the air is drawn in, before a dive it whistles, higher and higher.
 **Lives in** windswept hills, forest and savanna, savanna plateaus, stony peaks. Night.
-**Health** 150. **Speed** 4.2 on foot, 6.6 in the air. It rests 28 t.
+**Health** 105. **Speed** 4.2 on foot, 6.6 in the air. It rests 28 t.
 
 On foot it is an ordinary fox. In a fight it takes off and circles you, 6.5 away and 3 up. No fall hurts it.
 

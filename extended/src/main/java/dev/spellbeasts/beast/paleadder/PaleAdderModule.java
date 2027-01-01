@@ -24,7 +24,7 @@ public final class PaleAdderModule {
     static final SoundEvent DEATH = ModSounds.register("beast.pale_adder.death");
 
     public static final BeastType<PaleAdder> TYPE = BeastType.builder("pale_adder", PaleAdder::new)
-            .size(1.2F, 0.8F).health(100).speed(3.3F)
+            .size(1.2F, 0.8F).health(130).strength(1.2F).speed(3.3F)
             .sounds(HISS, HURT, DEATH)
             .color(RED)
             .attacks(PaleAdder.STRIKE, PaleAdder.SPIT, PaleAdder.SWALLOW, PaleAdder.DART)

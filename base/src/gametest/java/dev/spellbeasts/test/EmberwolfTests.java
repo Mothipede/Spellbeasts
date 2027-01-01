@@ -314,7 +314,7 @@ public final class EmberwolfTests {
         helper.assertValueEqual(pack.size(), 4, "wolves at level III");
         helper.assertValueEqual(pack.stream().filter(Emberwolf::isLeader).count(), 1L, "leaders");
         helper.assertTrue(pack.stream().allMatch(wolf -> wolf.beastLevel() == 3), "They should have one level");
-        helper.assertTrue(pack.stream().allMatch(wolf -> Math.round(wolf.getHealth()) == (wolf.isLeader() ? 70 : 42)), "health");
+        helper.assertTrue(pack.stream().allMatch(wolf -> Math.abs(wolf.getHealth() - Fixtures.healthOf(EmberwolfModule.TYPE) * (wolf.isLeader() ? 1 : 0.6F)) < 0.1), "health");
         helper.succeed();
     }
 
@@ -472,7 +472,7 @@ public final class EmberwolfTests {
         loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
         helper.getLevel().addFreshEntity(loaded);
         helper.assertFalse(loaded.isLeader(), "It was no leader");
-        helper.assertValueEqual(Math.round(loaded.getMaxHealth() * 10), 273, "ten times its health at level I");
+        helper.assertTrue(Math.abs(loaded.getMaxHealth() - Fixtures.healthOf(EmberwolfModule.TYPE) * 0.65F * 0.6F) < 0.1, "its health at level I: " + loaded.getMaxHealth());
         Fixtures.kill(player, pack.getFirst());
         helper.assertTrue(loaded.isLeader(), "It still belongs to the pack, so it takes over");
         Fixtures.leave(player);

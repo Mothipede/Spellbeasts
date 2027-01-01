@@ -26,7 +26,7 @@ public final class HornSnailModule {
     static final SoundEvent DEATH = ModSounds.register("beast.horn_snail.death");
 
     public static final BeastType<HornSnail> TYPE = BeastType.builder("horn_snail", HornSnail::new)
-            .size(1, 1.1F).health(120).speed(2)
+            .size(1, 1.1F).health(170).strength(1.3F).speed(2)
             .sounds(SLURP, HURT, DEATH)
             .color(HORN)
             .attacks(HornSnail.BITE, HornSnail.GORE, HornSnail.WHIRL, HornSnail.SLIDE)
