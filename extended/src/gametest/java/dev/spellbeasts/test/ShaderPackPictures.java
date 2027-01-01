@@ -48,8 +48,13 @@ public final class ShaderPackPictures implements FabricClientGameTest {
             }
             for (Path pack : packs) {
                 String name = pack.getFileName().toString();
+                System.out.println("SHADER PACK " + name);
                 context.runOnClient(client -> use(pack));
-                look(name.replaceAll("[^A-Za-z].*", "").toLowerCase(Locale.ROOT));
+                String shortName = name.replaceAll("[^A-Za-z].*", "").toLowerCase(Locale.ROOT);
+                look(shortName);
+                if (pack.equals(packs.getFirst())) {
+                    lookAtHand(shortName);
+                }
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -74,25 +79,18 @@ public final class ShaderPackPictures implements FabricClientGameTest {
     }
 
     private void look(String pack) {
-        for (String place : List.of("arriving", "arena", "behind")) {
+        for (String place : List.of("arriving", "behind")) {
             world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p " + switch (place) {
                 case "arriving" -> "0.5 80 75.5 facing -1.5 98 40.5";
-                case "arena" -> "0.5 80 20.5 facing -3.5 104 -9.5";
                 default -> "0.5 80 -13.5 facing 0.5 98 20.5";
             });
             shoot(pack + "_colosseum_" + place);
         }
-        // The hand must stay in front of the sky.
-        world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p 0.5 78 75.5 facing -1.5 98 40.5");
-        world.getServer().runCommand("gamemode creative @a");
-        world.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword");
-        context.runOnClient(client -> client.gui.hud.toggle());
-        shoot(pack + "_colosseum_hand");
-        context.runOnClient(client -> client.gui.hud.toggle());
-        world.getServer().runCommand("gamemode spectator @a");
-        // To compare with, the evening of the normal world.
+        // To compare with, the evening of the normal world and the shaded side of a wall.
         world.getServer().runCommand("time set 11800");
-        world.getServer().runCommand("execute in overworld run tp @p 0.5 90 0.5 90 0");
+        world.getServer().runCommand("execute in overworld run tp @p 14.5 -58 4.5 100 -5");
+        context.waitTicks(20);
+        world.getServer().runCommand("execute in overworld run fill 2 -60 -4 2 -52 4 smooth_sandstone");
         shoot(pack + "_overworld");
         for (String place : List.of("red_forest", "golden_plains")) {
             world.getServer().runCommand("execute as @a at @s run spellbeasts rune_wilds " + place);
@@ -100,10 +98,21 @@ public final class ShaderPackPictures implements FabricClientGameTest {
         }
     }
 
+    /** The hand must stay in front of the sky. */
+    private void lookAtHand(String pack) {
+        world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p 0.5 78 75.5 facing -1.5 98 40.5");
+        world.getServer().runCommand("gamemode creative @a");
+        world.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword");
+        context.runOnClient(client -> client.gui.hud.toggle());
+        shoot(pack + "_colosseum_hand");
+        context.runOnClient(client -> client.gui.hud.toggle());
+        world.getServer().runCommand("gamemode spectator @a");
+    }
+
     private void shoot(String name) {
-        context.waitTicks(60);
+        context.waitTicks(30);
         world.getConnection().waitForChunksRender(false, 20 * 60);
-        context.waitTicks(20);
+        context.waitTicks(10);
         Path file = context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withSize(1280, 720));
         try {
             Files.copy(file, Files.createDirectories(Path.of(System.getProperty("spellbeasts.pictures"))).resolve("shaders_" + name + ".png"), StandardCopyOption.REPLACE_EXISTING);
