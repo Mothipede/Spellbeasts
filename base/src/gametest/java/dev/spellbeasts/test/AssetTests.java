@@ -52,10 +52,11 @@ public final class AssetTests {
         helper.succeed();
     }
 
-    /** Every sound the mod registers is described, every file it names is there, and no file lies there unused. */
+    /** Every sound the mod registers is described, has a caption, every file it names is there, and no file lies there unused. */
     @GameTest
     public void everySoundHasItsFiles(GameTestHelper helper) throws IOException {
         JsonObject sounds = merged("sounds.json");
+        JsonObject lang = merged("lang/en_us.json");
         List<String> wrong = new ArrayList<>();
         BuiltInRegistries.SOUND_EVENT.keySet().stream().filter(id -> isOurs(id) && !sounds.has(id.getPath())).forEach(id -> wrong.add(id.getPath()));
         Set<String> named = new HashSet<>();
@@ -63,6 +64,11 @@ public final class AssetTests {
             JsonArray list = event.getValue().getAsJsonObject().getAsJsonArray("sounds");
             if (list.isEmpty()) {
                 wrong.add(event.getKey());
+            }
+            // The only text that may come up by itself, for those who turn it on.
+            JsonElement caption = event.getValue().getAsJsonObject().get("subtitle");
+            if (caption == null || caption.getAsString().contains(Spellbeasts.MOD_ID) && !lang.has(caption.getAsString())) {
+                wrong.add("no caption for " + event.getKey());
             }
             for (JsonElement sound : list) {
                 String name = sound.isJsonObject() ? sound.getAsJsonObject().get("name").getAsString() : sound.getAsString();

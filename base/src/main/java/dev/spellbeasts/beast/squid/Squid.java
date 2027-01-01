@@ -136,7 +136,7 @@ public final class Squid extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean sees = getSensing().hasLineOfSight(target);
-        boolean canLash = sees && distance < LASH.reach() && !isHelper();
+        boolean canLash = sees && distance < LASH.reach();
         if (canLash && sinceLash >= LASH_AT_LEAST_EVERY) {
             return LASH;
         }
@@ -254,9 +254,7 @@ public final class Squid extends BeastEntity {
         if (left == 0) {
             hasHooked = false;
             playSound(SquidModule.SLAM, 2, 1);
-            if (!isHelper()) {
-                level.addFreshEntity(new SquidClub(level, this, clubPlace()));
-            }
+            level.addFreshEntity(new SquidClub(level, this, clubPlace()));
         }
         if (LASH.isActive(tick)) {
             double reach = LASH.reach() * getScale();
@@ -269,7 +267,7 @@ public final class Squid extends BeastEntity {
                     strike(victim, LASH);
                 }
             }
-        } else if (hasHooked && !isHelper()) {
+        } else if (hasHooked) {
             startAttack(BITE);
         }
     }

@@ -83,7 +83,6 @@ public class Anvilback extends BeastEntity {
     private static final float RINGS_FOR = 12;
 
     private static final int EXTRA_WEAR = 4;
-    private static final float HELPER_TAKES = 0.3F;
     /** How much it rolls over in a tick when it topples or gets up. */
     private static final float ROLL_SPEED = 1 / 8F;
 
@@ -333,7 +332,7 @@ public class Anvilback extends BeastEntity {
 
     @Override
     protected float damageTaken(DamageSource source, float amount) {
-        return super.damageTaken(source, amount) * (isHelper() ? HELPER_TAKES : partHitBy(source).share);
+        return super.damageTaken(source, amount) * partHitBy(source).share;
     }
 
     @Override
@@ -342,7 +341,7 @@ public class Anvilback extends BeastEntity {
         boolean stamping = isRearing();
         float before = getHealth();
         boolean hurt = super.hurtServer(level, source, amount);
-        if (!hurt || isHelper()) {
+        if (!hurt) {
             return hurt;
         }
         if (part == Part.SHELL) {
@@ -437,8 +436,6 @@ public class Anvilback extends BeastEntity {
     public float ringing(float partialTicks) {
         return Math.max(ringing - partialTicks, 0) / RINGS_FOR;
     }
-
-    // Helping from a book
 
     // Body
 

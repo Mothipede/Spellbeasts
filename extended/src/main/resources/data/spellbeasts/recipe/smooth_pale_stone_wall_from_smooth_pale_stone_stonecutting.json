@@ -1,5 +1,6 @@
 {
   "type": "minecraft:stonecutting",
+  "show_notification": false,
   "ingredient": "spellbeasts:smooth_pale_stone",
   "result": {
     "id": "spellbeasts:smooth_pale_stone_wall",

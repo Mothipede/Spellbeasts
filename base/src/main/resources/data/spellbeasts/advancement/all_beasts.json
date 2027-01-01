@@ -265,12 +265,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.all_beasts.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.all_beasts.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:enchanted_book"
     },

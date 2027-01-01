@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shaped",
+  "show_notification": false,
   "group": "wooden_sign",
   "key": {
     "#": "spellbeasts:whitewood_planks",

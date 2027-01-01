@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shaped",
+  "show_notification": false,
   "group": "wooden_hanging_sign",
   "key": {
     "#": "spellbeasts:stripped_duskwood_log",

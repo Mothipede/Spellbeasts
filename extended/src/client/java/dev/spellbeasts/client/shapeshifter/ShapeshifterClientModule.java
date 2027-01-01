@@ -4,7 +4,7 @@ import dev.spellbeasts.client.Shown;
 import dev.spellbeasts.shapeshifter.ShapeshifterModule;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
-/** Shows the shapeshifters and the boss of the bosses. */
+/** Shows the Shifters and the boss of the bosses. */
 public final class ShapeshifterClientModule {
     static final ModelLayerLocation SHAPESHIFTER = Shown.layer("shapeshifter", ShapeshifterShape::createLayer);
     static final ModelLayerLocation FOUNDER = Shown.layer("founder", FounderShape::createLayer);

@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -73,7 +72,7 @@ public final class WildFinds {
         return "cursed/" + type.id();
     }
 
-    /** That the shapeshifters of these lands turn into this beast. */
+    /** That the Shifters of these lands turn into this beast. */
     public static String shape(Lands lands, BeastType<?> type) {
         return "shape/" + lands.getSerializedName() + "/" + type.id();
     }
@@ -85,13 +84,13 @@ public final class WildFinds {
 
     // What is found out
 
-    /** The shapeshifters are kin of theirs, but they leave no curse of their own. */
+    /** The Shifters are kin of theirs, but they leave no curse of their own. */
     public static boolean isCurseBeast(BeastType<?> type) {
         return BeastTraits.of(type).curse() && Affliction.of(type.id()) != null;
     }
 
     private static boolean isWildCurseBeast(BeastEntity beast) {
-        return isCurseBeast(beast.beastType()) && !beast.isBorrowed() && !beast.isHelper();
+        return isCurseBeast(beast.beastType()) && !beast.isBorrowed();
     }
 
     private static void blow(Entity victim, @Nullable Entity attacker) {

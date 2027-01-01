@@ -2,12 +2,8 @@ package dev.spellbeasts.client.map;
 
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.map.MapTableMenu;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.book.BookModel;
@@ -16,11 +12,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The enchanting table that makes maps: lapis, a natural thing and an empty map around the book, and the finished map next to them. It
- * names the land, but never what lives there or what that gives, because players find that out themselves.
+ * names the land, but never what lives there or what that gives, because players find that out themselves. No text says what belongs
+ * into the slots. The empty ones only show how much, if it is more than one.
  *
  * <p>It is drawn only from the game's own pictures and in the game's own colours, so resource packs that change those, such as dark
  * ones, change this screen too.
@@ -35,7 +31,9 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     private static final int PLAIN_HEIGHT = 8;
     /** From here on the window is as in the picture: the word above the inventory, and the inventory. */
     private static final int INVENTORY_TOP = 72;
+
     private static final int LABEL = 0xFF404040;
+    private static final int COST = 0xFF6F6F6F;
     /** The right end and the top of the name of the land, left of the empty map. */
     private static final int NAME_RIGHT = 72;
     private static final int NAME_TOP = 55;
@@ -88,6 +86,8 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
         super.extractLabels(graphics);
+        cost(graphics, MapTableMenu.LAPIS, menu.lapisCost());
+        cost(graphics, MapTableMenu.PLACE, menu.placeCost());
         BeastGroup group = menu.group();
         if (group != null) {
             Component name = name(group);
@@ -95,34 +95,17 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         }
     }
 
+    /** Where the game writes how many of an item there are. */
+    private void cost(GuiGraphicsExtractor graphics, int index, int cost) {
+        Slot slot = menu.getSlot(index);
+        if (cost > 1 && !slot.hasItem()) {
+            String number = Integer.toString(cost);
+            graphics.text(font, number, slot.x + 17 - font.width(number), slot.y + 9, COST, false);
+        }
+    }
+
     /** Without the colour of the land, which would be hard to read on some windows. */
     private static Component name(BeastGroup group) {
         return Component.translatable("group.spellbeasts." + group.getSerializedName());
-    }
-
-    /** As usual, but empty slots say what belongs into them. */
-    @Override
-    protected void updateSlotWidgets() {
-        List<SlotWidget> widgets = new ArrayList<>();
-        for (Slot slot : menu.slots) {
-            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltipWithCustomEmpty(minecraft, empty -> {
-                Component hint = hint(empty.index);
-                return hint == null ? null : Tooltip.create(hint);
-            })));
-        }
-        setSlotWidgets(widgets);
-    }
-
-    private @Nullable Component hint(int slot) {
-        return switch (slot) {
-            case MapTableMenu.MAP -> Component.translatable("container.spellbeasts.map_table.map");
-            case MapTableMenu.LAPIS -> Component.translatable("container.spellbeasts.map_table.lapis", menu.lapisCost());
-            case MapTableMenu.PLACE -> menu.placeCost() == 1 ? Component.translatable("container.spellbeasts.map_table.place")
-                    : Component.translatable("container.spellbeasts.map_table.place.more", menu.placeCost());
-            // The first thing that is missing.
-            case MapTableMenu.RESULT -> !menu.hasPlace() ? hint(MapTableMenu.PLACE)
-                    : !menu.hasLapis() ? hint(MapTableMenu.LAPIS) : !menu.getSlot(MapTableMenu.MAP).hasItem() ? hint(MapTableMenu.MAP) : null;
-            default -> null;
-        };
     }
 }

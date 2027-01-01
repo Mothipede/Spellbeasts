@@ -199,7 +199,7 @@ public final class Goldwing extends BeastEntity {
 
     @Override
     protected boolean canReach(LivingEntity target) {
-        return isHelper() || canFly() && hasLineOfSight(target) || super.canReach(target);
+        return canFly() && hasLineOfSight(target) || super.canReach(target);
     }
 
     // Attacks
@@ -210,9 +210,6 @@ public final class Goldwing extends BeastEntity {
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (isHelper()) {
-            return null;
-        }
         boolean isNear = onGround() && distance < PECK.reach() + getBbWidth();
         if (!isNear && !hasLineOfSight(target)) {
             return null;
@@ -270,9 +267,6 @@ public final class Goldwing extends BeastEntity {
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
         waited++;
-        if (isHelper()) {
-            return;
-        }
         if (!canFly()) {
             super.moveInFight(target, distance);
             return;
@@ -546,7 +540,7 @@ public final class Goldwing extends BeastEntity {
         boolean spoiled = stealing;
         float before = getHealth();
         boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && !isHelper() && source.getEntity() instanceof Player) {
+        if (hurt && source.getEntity() instanceof Player) {
             if (spoiled) {
                 spoilTheft();
             } else if (source.getDirectEntity() instanceof AbstractArrow && before - getHealth() >= HARD_SHOT) {
@@ -586,7 +580,7 @@ public final class Goldwing extends BeastEntity {
 
     /** Lets the loot fall where it is. Does nothing if it carries none, so call it whenever it might be needed. */
     private void dropLoot() {
-        if (loot().isEmpty() || isHelper() || !(level() instanceof ServerLevel level)) {
+        if (loot().isEmpty() || !(level() instanceof ServerLevel level)) {
             return;
         }
         layDown(level, isOverVoid(level, position()) ? safePlace(level) : position(), takeLoot());
@@ -652,7 +646,7 @@ public final class Goldwing extends BeastEntity {
 
     /** At a quarter of its health a wing breaks. */
     private boolean canFly() {
-        return isHelper() || !isWeak();
+        return !isWeak();
     }
 
     @Override
@@ -786,7 +780,7 @@ public final class Goldwing extends BeastEntity {
         @Override
         public boolean canUse() {
             // In a lair it has nowhere to bring it, and fights on.
-            return !guardsLair() && !isHelper() && !loot().isEmpty() && canFly() && currentAttack() == null;
+            return !guardsLair() && !loot().isEmpty() && canFly() && currentAttack() == null;
         }
 
         @Override
@@ -856,8 +850,6 @@ public final class Goldwing extends BeastEntity {
             }
         }
     }
-
-    // Helping from a book
 
     // Saving. The loot is saved as an item in the hand.
 

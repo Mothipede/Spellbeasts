@@ -45,7 +45,7 @@ public final class WildPagePictures implements FabricClientGameTest {
             Sheet heard = new Sheet(context, "bestiary_wilds_nothing_found", 1280, 960);
             leaf(context, heard, "wilds", 3);
             leaf(context, heard, "curses", 2);
-            // The shapeshifters and the lore pages stand at the end of their chapter, right before the curses.
+            // The Shifters and the lore pages stand at the end of their chapter, right before the curses.
             context.clickScreenButton(TEXT + "chapter.curses");
             for (int i = 0; i < 6; i++) {
                 context.clickScreenButton(TEXT + "back");

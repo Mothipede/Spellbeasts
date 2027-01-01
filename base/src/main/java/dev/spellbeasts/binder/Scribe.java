@@ -2,6 +2,7 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.List;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -248,5 +249,10 @@ public final class Scribe extends Binder {
         if (stainTicks > 0 && level() instanceof ServerLevel level && isAlive()) {
             tickStain(level);
         }
+    }
+
+    @Override
+    protected FighterSounds sounds() {
+        return BinderSounds.SCRIBE;
     }
 }

@@ -161,9 +161,6 @@ public final class Rimehare extends BeastEntity {
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (isHelper()) {
-            return distance < KICK_RANGE ? KICK : null;
-        }
         if (isLaying) {
             return null;
         }
@@ -219,9 +216,7 @@ public final class Rimehare extends BeastEntity {
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (isHelper()) {
-            circle(target);
-        } else if (isLaying) {
+        if (isLaying) {
             layTrack((ServerLevel) level(), target);
         } else if (distance < 4) {
             makeRoom(target);
@@ -676,8 +671,7 @@ public final class Rimehare extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        // A helper keeps the monster near, or its player would have to run after it.
-        if (attack == KICK && !isHelper()) {
+        if (attack == KICK) {
             toss(victim, aim(), 0.9);
         }
     }
@@ -716,16 +710,4 @@ public final class Rimehare extends BeastEntity {
             }
         }
     }
-
-    // Helping from a book
-
-    /** Runs round the monster. */
-    private void circle(LivingEntity target) {
-        if (tickCount % 5 == 0) {
-            // A sixth of the way round from where it is now.
-            Vec3 next = placeRound(target, Mth.PI / 3, 2);
-            getNavigation().moveTo(next.x, next.y, next.z, 1.4);
-        }
-    }
-
 }

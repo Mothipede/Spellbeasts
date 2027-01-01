@@ -59,8 +59,8 @@ public final class Affliction {
     }
 
     /**
-     * Makes one for a beast of a mod built on this one. No other beast leaves it. It needs the texts
-     * {@code effect.spellbeasts.curse_of_the_<name>} and {@code spellbeasts.death_curse.<name>}, and an icon.
+     * Makes one for a beast of a mod built on this one. No other beast leaves it. It needs the text
+     * {@code effect.spellbeasts.curse_of_the_<name>} and an icon.
      *
      * @param change gives the effect what it changes about whoever has it, under this id
      */

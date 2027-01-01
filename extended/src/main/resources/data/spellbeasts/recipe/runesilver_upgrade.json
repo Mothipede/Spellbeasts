@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shaped",
+  "show_notification": false,
   "key": {
     "#": "minecraft:diamond",
     "C": "spellbeasts:pressed_paper",

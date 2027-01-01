@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
 
 /** What Extended adds to {@link GoldwingTests}. */
 public final class GoldwingExtendedTests {
-    /** One that a shapeshifter has turned into fights, but it isn't saved, so it must not hold anyone's things. */
+    /** One that a Shifter has turned into fights, but it isn't saved, so it must not hold anyone's things. */
     @GameTest(maxTicks = 60)
     public void aBorrowedBirdFightsButNeverSteals(GameTestHelper helper) {
         Fixtures.floor(helper);

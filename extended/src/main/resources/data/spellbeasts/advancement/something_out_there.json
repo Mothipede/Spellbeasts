@@ -1,15 +1,15 @@
 {
   "parent": "spellbeasts:beast",
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "icon": {
       "id": "minecraft:compass"
     },
     "title": {
       "translate": "advancements.spellbeasts.something_out_there.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.something_out_there.description"
-    }
+    "description": ""
   },
   "criteria": {
     "done": {

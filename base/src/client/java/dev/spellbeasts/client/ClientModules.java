@@ -35,7 +35,6 @@ import dev.spellbeasts.client.beast.webspider.WebSpiderClientModule;
 import dev.spellbeasts.client.bestiary.BestiaryClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
 import dev.spellbeasts.client.boss.FloorMarksClientModule;
-import dev.spellbeasts.client.curse.DeathCurseClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
 import dev.spellbeasts.client.map.MapsClientModule;
 import dev.spellbeasts.client.rune.RuneStoneRenderer;
@@ -65,7 +64,6 @@ final class ClientModules {
             RockBeetleClientModule::register,
             PenguinClientModule::register,
             NewtClientModule::register,
-            DeathCurseClientModule::register,
             IceBearClientModule::register,
             OwlClientModule::register,
             BatClientModule::register,
