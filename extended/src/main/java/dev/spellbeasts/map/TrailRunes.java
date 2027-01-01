@@ -32,7 +32,7 @@ public final class TrailRunes {
      */
     static void show(ServerLevel level, TrailCourse.Place place, long second) {
         // More dust runs from rune to rune and shows which way they lead.
-        boolean isPuff = Math.floorMod(place.number() - second, 5) == 0;
+        int dust = Pawprints.fewer(level.getRandom(), Math.floorMod(place.number() - second, 5) == 0 ? 6 : 2);
         Vec3 away = place.awayFromTheGround();
         Vec3 rune = place.at().add(away.scale(0.03));
         Vec3 above = place.at().add(away.scale(0.25));
@@ -41,7 +41,10 @@ public final class TrailRunes {
                 // A count of 0 sends one particle with exactly this velocity. "true" shows it whatever the player's
                 // Particles setting is, because without the trail the way can't be found.
                 level.sendParticles(player, RED_RUNE, true, false, rune.x, rune.y, rune.z, 0, place.ahead().x, place.slope(), place.ahead().z, 1);
-                level.sendParticles(player, REDSTONE, true, false, above.x, above.y, above.z, isPuff ? 6 : 2, 0.15, 0.1, 0.15, 0);
+                // A count of 0 would still send one.
+                if (dust > 0) {
+                    level.sendParticles(player, REDSTONE, true, false, above.x, above.y, above.z, dust, 0.15, 0.1, 0.15, 0);
+                }
             }
         }
     }
