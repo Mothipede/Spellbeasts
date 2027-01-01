@@ -1,15 +1,8 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "X": "spellbeasts:runesilver_ingot",
-    "#": "minecraft:stick"
-  },
-  "pattern": [
-    "XX",
-    " #",
-    " #"
-  ],
+  "type": "minecraft:smithing_transform",
+  "template": "spellbeasts:runic_upgrade",
+  "base": "minecraft:diamond_hoe",
+  "addition": "spellbeasts:runesilver_ingot",
   "result": {
     "id": "spellbeasts:runesilver_hoe"
   }

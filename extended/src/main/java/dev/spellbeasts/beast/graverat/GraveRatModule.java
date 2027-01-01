@@ -21,7 +21,7 @@ public final class GraveRatModule {
     static final SoundEvent DEATH = ModSounds.register("beast.grave_rat.death");
 
     public static final BeastType<GraveRat> TYPE = BeastType.builder("grave_rat", GraveRat::new)
-            .size(0.8F, 0.8F).health(85).speed(4.2F)
+            .size(0.8F, 0.8F).health(110).rareHealth(1.7F).strength(1.5F).speed(4.2F)
             .sounds(SQUEAL, HURT, DEATH)
             .color(BROWN)
             .attacks(GraveRat.GNAW, GraveRat.NIP, GraveRat.KNOT)

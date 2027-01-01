@@ -338,7 +338,7 @@ public final class BoneVulture extends BeastEntity {
     public void aiStep() {
         if (level() instanceof ServerLevel) {
             setNoGravity(keepsUp());
-            if (bonePlace != null) {
+            if (bonePlace != null && isAlive()) {
                 getBoneBack(bonePlace);
             }
         } else {

@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemModelResolver.class)
 abstract class ItemModelResolverMixin {
-
     /** Notes whether the item is hot, wherever it is about to be drawn: hand, inventory, ground or frame. */
     @Inject(method = "appendItemLayers", at = @At("TAIL"))
     private void spellbeasts$noteHeat(ItemStackRenderState output, ItemStack stack, ItemDisplayContext context,

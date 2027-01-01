@@ -145,8 +145,7 @@ public final class Switchtail extends BeastEntity {
         if (distance > SNARE.reach() || !getSensing().hasLineOfSight(target)) {
             walkTo(target, 1);
         } else if (tickCount % 10 == 0) {
-            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-            Vec3 place = target.position().add(out.yRot(side * ROUND).scale(CIRCLE));
+            Vec3 place = placeRound(target, side * ROUND, CIRCLE);
             if (!getNavigation().moveTo(place.x, place.y, place.z, distance < TOO_CLOSE ? 1 : STRUT) || horizontalCollision) {
                 // Something is in the way on this side.
                 side = -side;

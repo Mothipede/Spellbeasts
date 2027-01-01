@@ -12,7 +12,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -38,7 +37,6 @@ public final class KeyHallPiece extends FortressPiece {
     private static final int CEILING = 8;
     private static final int BAND = 5;
     private static final int WAY_HEIGHT = 4;
-
 
     /**
      * @param wayIn the lowest free block in the middle of the way in, inside its wall
@@ -114,7 +112,7 @@ public final class KeyHallPiece extends FortressPiece {
                 Direction inwards = x == 1 ? Direction.EAST : Direction.WEST;
                 for (int y = 2; y <= 4; y++) {
                     if (chance(x, y, z, 4) > 0) {
-                        placeBlock(level, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, inwards), x, y, z, chunk);
+                        hook(level, chunk, x, y, z, inwards);
                     }
                 }
                 if (chance(x, 0, z, 2) == 0) {
@@ -136,7 +134,7 @@ public final class KeyHallPiece extends FortressPiece {
     }
 
     private void keymaster(WorldGenLevel level, BoundingBox chunk) {
-        BlockPos pos = getWorldPos(MIDDLE, 1, MIDDLE).immutable();
+        BlockPos pos = world(MIDDLE, 1, MIDDLE);
         // Only one of the chunks has the middle in it.
         if (chunk.isInside(pos)) {
             if (BinderModule.KEYMASTER.create(level.getLevel(), EntitySpawnReason.STRUCTURE) instanceof FortressKeymaster keymaster) {

@@ -78,7 +78,7 @@ public final class RattlequillPower extends BeastPower {
     /** At the creature, and at every other enemy in front of the player. */
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
-        if (!PowerTargets.mayHarm(use.player(), creature) || !use.tryUse(GUARD_PAUSE)) {
+        if (!use.tryUse(GUARD_PAUSE)) {
             return;
         }
         ServerPlayer player = use.player();

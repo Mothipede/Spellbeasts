@@ -1,15 +1,8 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "X": "spellbeasts:runesilver_ingot",
-    "#": "minecraft:stick"
-  },
-  "pattern": [
-    "  X",
-    " # ",
-    "#  "
-  ],
+  "type": "minecraft:smithing_transform",
+  "template": "spellbeasts:runic_upgrade",
+  "base": "minecraft:diamond_spear",
+  "addition": "spellbeasts:runesilver_ingot",
   "result": {
     "id": "spellbeasts:runesilver_spear"
   }

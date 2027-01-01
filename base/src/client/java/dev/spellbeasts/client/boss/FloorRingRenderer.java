@@ -85,9 +85,9 @@ final class FloorRingRenderer extends EntityRenderer<FloorRing, FloorRingRendere
         float height = FALLS * Math.max(0, 1 - state.filled) / (1 - FALLS_FROM);
         int clods = Mth.ceil(state.radius * Mth.TWO_PI / CLOD_EVERY);
         for (int i = 0; i < clods; i++) {
-            float angle = (i + chance(state.seed, i)) * Mth.TWO_PI / clods;
-            float out = state.radius + (chance(state.seed, i + 500) * 2 - 1) * (FloorRing.HALF_WIDTH - LARGEST);
-            pen.clod(Mth.cos(angle) * out, height, Mth.sin(angle) * out, Mth.lerp(chance(state.seed, i + 1000), SMALLEST, LARGEST));
+            float angle = (i + ShowRenderer.chance(state.seed, i)) * Mth.TWO_PI / clods;
+            float out = state.radius + (ShowRenderer.chance(state.seed, i + 500) * 2 - 1) * (FloorRing.HALF_WIDTH - LARGEST);
+            pen.clod(Mth.cos(angle) * out, height, Mth.sin(angle) * out, Mth.lerp(ShowRenderer.chance(state.seed, i + 1000), SMALLEST, LARGEST));
         }
     }
 
@@ -102,11 +102,6 @@ final class FloorRingRenderer extends EntityRenderer<FloorRing, FloorRingRendere
             pen.band(inner, inner + FloorLineRenderer.BORDER, FloorLineRenderer.BORDER_LIFT, state.look.border);
             pen.band(outer - FloorLineRenderer.BORDER, outer, FloorLineRenderer.BORDER_LIFT, state.look.border);
         }
-    }
-
-    /** From 0 to 1, always the same for the same numbers, so that each clod stays where it is. */
-    private static float chance(int seed, int index) {
-        return (Mth.murmurHash3Mixer(seed * 131 + index) & 0xFFFF) / 65535F;
     }
 
     private record Pen(PoseStack.Pose pose, VertexConsumer buffer) {

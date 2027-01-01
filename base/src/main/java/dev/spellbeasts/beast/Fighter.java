@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -361,6 +362,18 @@ public abstract class Fighter extends Monster {
     }
 
     /**
+     * Where to go to walk round someone: this far from them, and turned this many radians from where it is now. Next to
+     * somebody on a pillar this is down here, because nothing leads to a place in the air.
+     */
+    protected final Vec3 placeRound(LivingEntity target, float turn, double radius) {
+        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
+        // Right below or above them every way is as good.
+        Vec3 way = out.equals(Vec3.ZERO) ? Vec3.directionFromRotation(0, getYRot()) : out.yRot(turn);
+        Vec3 place = target.position().add(way.scale(radius));
+        return new Vec3(place.x, Math.min(getY(), target.getY()), place.z);
+    }
+
+    /**
      * Keeps walking up to someone. Call it every tick, or every tenth. While there is no way to the target, looking for one
      * takes the game the longest, and it already stands as near as it gets. So it looks less often then.
      */
@@ -632,6 +645,14 @@ public abstract class Fighter extends Monster {
             hit |= isExposed(victim, from) && strike(victim, attack, strikeSource());
         }
         return hit;
+    }
+
+    /** What the ground is made of under its feet flies up at this place, this far to all sides. */
+    protected final void throwUpGround(Vec3 at, int amount, double wide) {
+        BlockState ground = getBlockStateOn();
+        if (!ground.isAir() && level() instanceof ServerLevel level) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, amount, wide, 0.1, wide, 0.1);
+        }
     }
 
     /** Everyone it may hurt whose hitbox is within this distance along the ground, and 3 blocks up or down. */

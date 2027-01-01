@@ -209,8 +209,7 @@ public final class WebSpider extends BeastEntity {
         if (isHelper() || isWeak() || distance > 8 || !getSensing().hasLineOfSight(target)) {
             walkTo(target, 1.1);
         } else if (getNavigation().isDone() && tickCount % 5 == 0) {
-            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-            Vec3 next = target.position().add(out.yRot(side * Mth.PI / 3).scale(5));
+            Vec3 next = placeRound(target, side * Mth.PI / 3, 5);
             // Whoever won't leave it alone has to run after it.
             if (getRandom().nextInt(3) == 0 || !getNavigation().moveTo(next.x, next.y, next.z, isCrowded() ? 1.4 : 1.1)) {
                 side = -side;

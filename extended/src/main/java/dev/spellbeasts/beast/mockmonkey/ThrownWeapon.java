@@ -118,7 +118,7 @@ public final class ThrownWeapon extends Fleeting {
             return;
         }
         // Put away, dropped or broken: then there is nothing to hit with. And nobody hits from the grave.
-        if (thrower == null || !thrower.isAlive() || thrower.isRemoved() || thrower.level() != level || tickCount > LONGEST
+        if (thrower == null || !thrower.isAlive() || thrower.level() != level || tickCount > LONGEST
                 || weapon.isEmpty() || thrower.getMainHandItem() != weapon) {
             level.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 3, 0.1, 0.1, 0.1, 0.02);
             discard();

@@ -60,7 +60,7 @@ public final class PortalBlock extends Block implements Portal {
     protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
         // Beasts and Archivists stay on their side. Everyone else waits in it until the land on the other side is there.
         if (world instanceof ServerLevel level && entity.canUsePortal(false)
-            && entity.getSelfAndPassengers().noneMatch(Fighter.class::isInstance) && GateTravel.prepare(level, pos)) {
+            && entity.getSelfAndPassengers().noneMatch(Fighter.class::isInstance) && GateTravel.prepare(level, pos, entity)) {
             entity.setAsInsidePortal(this, pos);
         }
     }

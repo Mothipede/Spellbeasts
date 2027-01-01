@@ -87,7 +87,10 @@ public final class Gate {
             tell(level, middle, "message.spellbeasts.portal.dragon_lives");
         } else {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, middle.getX() + 0.5, middle.getY() + 0.6, middle.getZ() + 0.5, 60, 0.3, 0.4, 0.3, 0.02);
-            level.scheduleTick(middle.north(), GateModule.KEY_BLOCK, SILENCE);
+            // By a key block that belongs to this portal alone, or it might open the one on its other side.
+            BlockPos opener = Direction.Plane.HORIZONTAL.stream().map(middle::relative).filter(block -> middle.equals(middleBeside(level, block)))
+                .findFirst().orElse(middle.north());
+            level.scheduleTick(opener, GateModule.KEY_BLOCK, SILENCE);
             GateTravel.prepare(level, middle);
         }
     }

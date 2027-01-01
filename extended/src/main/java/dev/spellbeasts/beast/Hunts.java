@@ -131,7 +131,7 @@ public final class Hunts {
     private static boolean roams(ServerLevel level, BlockPos pos, BeastType<?> type, boolean inCave) {
         BeastTraits traits = BeastTraits.of(type);
         if (isBookwild(level)) {
-            // Nothing but curses. The other beasts there have their dens and arenas.
+            // Nothing but curses. The other beasts there have their fortresses and arenas.
             return traits.curse() && (inCave ? traits.inBookwildCaves() : level.getBiome(pos).is(type.biomes()));
         }
         // The Nether is one big cave, where those of the caves and of the surface live side by side.
@@ -174,7 +174,7 @@ public final class Hunts {
         }
     }
 
-    private static long day(ServerLevel level) {
+    static long day(ServerLevel level) {
         return level.getDefaultClockTime() / 24000;
     }
 

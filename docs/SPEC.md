@@ -57,12 +57,12 @@ Each beast defines one `BeastPower` with one effect for each item family. Every 
 **Beast book:** use a captured book anywhere and the beast fights beside you for 20 to 40 s, then goes back into the book and rests. One at a time. Each beast helps in its own way: Emberwolf burns your target, Goldwing brings you the drops, Mending Stag heals you. Curses refuse. Sneak and use the book to set the beast free instead, wild, so you can finish it with a hot item.
 
 ## Capture
-**Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, sneak and use it to set the beast free, or use it on a chiseled bookshelf to open the Rune Wilds.
+**Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, or sneak and use it to set the beast free.
 
 ## The Rune Wilds (dimension)
-Generated from code and data, never by hand. Five biomes: Red Forest (`paper_forest`), White Grove (`blank_page`), Black Spires (`black_spires`), Golden Plains (`golden_plains`) and Black Lakes (`ink_fen`), with round caves of red wax below. The lakes are thick oil that nobody should swim in. **Runesilver ore** grows only in the caves. There is no weather. `LandmarkFeature` builds the sights of each biome, mostly from the game's own blocks. Every beast that lives here keeps to the biomes that fit it, at levels III to V.
+Generated from code and data, never by hand. Five biomes: Red Forest (`paper_forest`), White Grove (`blank_page`), Black Spires (`black_spires`), Golden Plains (`golden_plains`) and Black Lakes (`ink_fen`), with round caves of red wax below. The lakes are thick oil that nobody should swim in. **Runesilver ore** grows only in the caves. There is no weather. `LandmarkFeature` builds the sights of each biome, mostly from the game's own blocks. Only curse beasts roam here, at level III, each in the biomes that fit it.
 
-**Runesilver gear** has the raw strength of diamond. Its enchantments go one level past their maximum. The first win over the boss of the bosses (`LastLevel`; he isn't built yet) gives three levels on every enchantment of gear with a rune. From then on beasts can raise all of that player's gear one level further, so runesilver to +2 and everything else to +1. Books stay at the maximum. Tooltips show each level out of the highest that this player can reach and, while H is held, what each enchantment does (`EnchantmentStats`). The levels count on as the game does, except these two on runesilver:
+**Runesilver gear** is made at a smithing table from a diamond piece, one ingot and a runic upgrade, and keeps what was on the piece. Runic upgrades lie in the dungeons below the ruins (`chests/archivist_ruin`) and can be copied with diamonds. The gear has the raw strength of diamond. Its enchantments go one level past their maximum. The first win over the boss of the bosses (`LastLevel`) gives three levels on every enchantment of gear with a rune. From then on beasts can raise all of that player's gear one level further, so runesilver to +2 and everything else to +1. Books stay at the maximum. Tooltips show each level out of the highest that this player can reach and, while H is held, what each enchantment does (`EnchantmentStats`). The levels count on as the game does, except these two on runesilver:
 
 | | Maximum | +1 | +2 |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 - **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
 - **Config.** `config/spellbeasts.json`, read once at start, with safe defaults. Extended has its own, `config/spellbeasts_extended.json`.
-- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Rune Wilds also `bookwild`. This is the quick way to try things.
+- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Rune Wilds also `rune_wilds`. This is the quick way to try things.
 
 ## Done means
 1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.

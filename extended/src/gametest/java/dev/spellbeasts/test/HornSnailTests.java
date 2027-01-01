@@ -25,14 +25,14 @@ public final class HornSnailTests {
         HornSnail snail = Arena.hunter(helper, HornSnailModule.TYPE, player, CENTRE.add(0, 0, -1.8));
         Poses.attack(snail, BITE);
         helper.runAfterDelay(BITE.windUp() + BITE.active() + 21, () -> {
-            helper.assertValueEqual(player.getHealth(), 12F, "health after the bite");
+            Fixtures.assertTook(helper, player, HornSnailModule.TYPE, 8, "health after the bite");
             helper.assertTrue(player.hasEffect(Affliction.CLINGER.effect()), "It should leave its curse");
             player.setHealth(20);
             player.damageCooldownTime = 0;
             Poses.attack(snail, GORE);
         });
         helper.runAfterDelay(BITE.windUp() + BITE.active() + 21 + GORE.windUp() + GORE.active(), () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health after the horn");
+            Fixtures.assertTook(helper, player, HornSnailModule.TYPE, 10, "health after the horn");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -91,7 +91,7 @@ public final class HornSnailTests {
             helper.assertFalse(beside.hasEffect(MobEffects.SLOWNESS), "There is no slime here");
         });
         helper.runAfterDelay(SLIDE.windUp() + SLIDE.active() + 2, () -> {
-            helper.assertValueEqual(stays.getHealth(), 7F, "health of the one in the slime");
+            Fixtures.assertTook(helper, stays, HornSnailModule.TYPE, 13, "health of the one in the slime");
             helper.assertValueEqual(beside.getHealth(), 20F, "health of the one beside it");
             Fixtures.leave(stays);
             Fixtures.leave(beside);

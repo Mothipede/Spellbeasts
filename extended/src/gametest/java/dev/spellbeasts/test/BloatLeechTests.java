@@ -81,8 +81,8 @@ public final class BloatLeechTests {
         ServerPlayer inTheGap = Fixtures.player(helper, middle.add(new Vec3(0, 0, 5).yRot((float) Math.toRadians(54))));
         Poses.attack(Arena.hunter(helper, BloatLeechModule.TYPE, before, middle), BURST);
         helper.runAfterDelay(BURST.length() - 1, () -> {
-            helper.assertValueEqual(before.getHealth(), 10F, "health before it");
-            helper.assertValueEqual(behind.getHealth(), 10F, "health behind it");
+            Fixtures.assertTook(helper, before, BloatLeechModule.TYPE, 10, "health before it");
+            Fixtures.assertTook(helper, behind, BloatLeechModule.TYPE, 10, "health behind it");
             helper.assertValueEqual(inTheGap.getHealth(), 20F, "health in the gap");
             Fixtures.leave(before);
             Fixtures.leave(behind);
@@ -96,7 +96,7 @@ public final class BloatLeechTests {
         ServerPlayer player = Arena.enter(helper);
         Poses.attack(Arena.hunter(helper, BloatLeechModule.TYPE, player, CENTRE.add(0, 0, -2)), SLAM);
         helper.runAfterDelay(SLAM.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health after the slam");
+            Fixtures.assertTook(helper, player, BloatLeechModule.TYPE, 10, "health after the slam");
             Fixtures.leave(player);
             helper.succeed();
         });

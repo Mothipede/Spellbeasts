@@ -19,7 +19,7 @@ public final class ExtendedConfig implements ConfigFile.Settings {
      * never touched. Turn it off to keep vanilla enchanting, for example in an old world.
      */
     public boolean weakEnchantingTables = true;
-    /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. They have at least level 3. */
+    /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. They have level 3. */
     public boolean nightHunters = true;
     /** How many minutes every blow of a curse beast adds to its curse. 0 means that only dying to one curses you. */
     public double curseMinutesPerBlow = 1;

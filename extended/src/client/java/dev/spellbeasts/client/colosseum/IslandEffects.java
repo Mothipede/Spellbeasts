@@ -55,7 +55,7 @@ public final class IslandEffects {
             float left = islands.health(island);
             // Whoever comes later doesn't see the blast of an island that is long gone.
             if (!isNew && left <= 0 && before[island.ordinal()] > 0) {
-                blasts.add(new IslandBlast(level, island, islands.isLikeTnt()));
+                blasts.add(new IslandBlast(level, island));
             } else if (left > 0 && left < Islands.BREAKING) {
                 tremble(island, 1 - left / Islands.BREAKING);
             }
@@ -98,7 +98,7 @@ public final class IslandEffects {
         }
         for (IslandBlast blast : blasts) {
             float age = blast.age() + partial;
-            if (!blast.isLikeTnt() && age < BLAZE) {
+            if (age < BLAZE) {
                 float gone = age / BLAZE;
                 rays(context, pose, blast.island(), camera, MOST_RAYS + 30, (1 - gone) * (1 - gone), 1.1F + 1.7F * (float) Math.sqrt(gone), age * 0.03F);
             }

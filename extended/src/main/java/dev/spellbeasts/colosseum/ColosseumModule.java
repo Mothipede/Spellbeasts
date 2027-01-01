@@ -52,8 +52,8 @@ public final class ColosseumModule {
     }
 
     /**
-     * {@code /spellbeasts colosseum} goes there. {@code island <name> <percent>} hurts an island, {@code restore} brings all of them
-     * back, and {@code explosion tnt} or {@code explosion own} chooses how they go.
+     * {@code /spellbeasts colosseum} goes there. {@code island <name> <percent>} hurts an island, and {@code restore} brings all
+     * of them back.
      */
     private static LiteralArgumentBuilder<CommandSourceStack> command() {
         LiteralArgumentBuilder<CommandSourceStack> islands = Commands.literal("island");
@@ -63,10 +63,7 @@ public final class ColosseumModule {
         }
         return Commands.literal("colosseum").executes(context -> visit(context.getSource()))
             .then(islands)
-            .then(Commands.literal("restore").executes(context -> change(context.getSource(), Islands::restore)))
-            .then(Commands.literal("explosion")
-                .then(Commands.literal("tnt").executes(context -> change(context.getSource(), level -> Islands.explodeLikeTnt(level, true))))
-                .then(Commands.literal("own").executes(context -> change(context.getSource(), level -> Islands.explodeLikeTnt(level, false)))));
+            .then(Commands.literal("restore").executes(context -> change(context.getSource(), Islands::restore)));
     }
 
     private static int change(CommandSourceStack source, Consumer<ServerLevel> change) {

@@ -11,16 +11,13 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/** Bits shared by the small sights and the places outside: loot containers, shelves, lights. */
+/** What the small sights share: loot containers and shelves. */
 public final class Finds {
     /** Chests on the bed of an ink lake: the best, because you have to feel for them. */
     static final ResourceKey<LootTable> INK_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/bookwild_ink"));
-
-    static final BlockState HANGING_LANTERN = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
 
     private Finds() {
     }

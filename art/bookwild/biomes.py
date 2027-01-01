@@ -135,8 +135,9 @@ def tree(leaf, log, k):
     if leaf == 'crimson_leaves': t['decorators'] = [dict(type=T + 'place_on_ground', block_state_provider=litter, height=2, radius=5, tries=60)]
     return t
 plain = lambda f: dict(feature=S_ + f, placement=[])
-for c, leaf, log in (('white', 'page_leaves', 'paper_log'), ('crimson', 'crimson_leaves', 'black_log'), ('golden', 'golden_leaves', 'black_log')):
-    for k in ('', '_flat', '_small', '_bare', '_big', '_grand'): wj(G + f'feature/{c}_tree{k}.json', tree(leaf, log, k))
+for c, leaf, log, kinds in (('white', 'page_leaves', 'paper_log', ('_big', '_grand')), ('golden', 'golden_leaves', 'black_log', ('_flat',)),
+        ('crimson', 'crimson_leaves', 'black_log', ('', '_flat', '_small', '_bare', '_big', '_grand'))):
+    for k in kinds: wj(G + f'feature/{c}_tree{k}.json', tree(leaf, log, k))
 def pick(n, default, *f): wj(G + f'feature/{n}.json', dict(type=T + 'random_selector', default=plain(default), features=[dict(chance=ch, feature=plain(x)) for ch, x in f]))
 pick('red_forest_trees', 'crimson_tree_small', (.45, 'crimson_tree'), (.5, 'crimson_tree_big'), (.35, 'crimson_tree_flat'))
 pick('white_grove_trees', 'white_tree_big', (.75, 'white_tree_grand'))

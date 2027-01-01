@@ -19,6 +19,7 @@
   "spellbeasts.book.peaceful": "It won't come out in a Peaceful world",
   "spellbeasts.tooltip.hot": "Red hot for %s",
   "spellbeasts.tooltip.beast": "%s: %s",
+  "spellbeasts.tooltip.no_power": "has no power of its own",
   "spellbeasts.tooltip.more": "Hold Shift to see what they do",
   "spellbeasts.tooltip.free": "Free places for beasts: %s",
   "spellbeasts.tooltip.book.use": "Use: it fights beside you for %s s",

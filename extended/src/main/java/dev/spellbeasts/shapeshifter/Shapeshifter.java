@@ -46,7 +46,7 @@ public class Shapeshifter extends SpellBoss {
     private static final float SHAPE_DAMAGE = 1.6F;
     /** From this shape on they are the rare ones, counted from 0. */
     private static final int RARE_FROM = 2;
-    /** A beaten shape costs it one of so many parts of its health. So there are never more shapes than this. */
+    /** A beaten shape costs it one of so many parts of its health. So after this many shapes it has hardly any left. */
     private static final int PARTS = 5;
     private static final int DAZED_FOR = 100;
 
@@ -215,6 +215,10 @@ public class Shapeshifter extends SpellBoss {
         }
         inState++;
         if (isWaiting()) {
+            // Saved in the middle of a fight, it stands where its shape was.
+            if (!position().equals(middle)) {
+                setPos(middle);
+            }
             if (tickCount % 10 == 0) {
                 lookAround(level);
                 if (level.getDifficulty() != Difficulty.PEACEFUL && lands() != null && fighters(level).stream().anyMatch(this::wakesFor)) {
@@ -260,6 +264,8 @@ public class Shapeshifter extends SpellBoss {
     }
 
     private void wake(ServerLevel level) {
+        // The last fight may have ended without it, for example with the server.
+        onReset(level);
         shapes = chooseShapes();
         beaten = 0;
         aloneFor = 0;
@@ -362,7 +368,7 @@ public class Shapeshifter extends SpellBoss {
     private void glitter(ServerLevel level, int count) {
         double y = getY() + 1.2;
         level.sendParticles(ParticleTypes.ENCHANT, getX(), y, getZ(), count, 0.8, 1, 0.8, 1);
-        level.sendParticles(new DustParticleOptions(lands() == null ? 0xF0AE2C : lands().color(), 1.6F), getX(), y, getZ(), count / 2, 0.6, 0.8, 0.6, 0);
+        level.sendParticles(new DustParticleOptions(lands().color(), 1.6F), getX(), y, getZ(), count / 2, 0.6, 0.8, 0.6, 0);
     }
 
     // It fights through others

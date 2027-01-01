@@ -11,6 +11,7 @@ import dev.spellbeasts.item.ExtendedItems;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -118,6 +119,8 @@ public final class BinderExtendedTests {
                 return again;
             });
             helper.assertTrue(loaded.isAlive(), "He should still be there");
+            helper.assertValueEqual(((Catcher) loaded).getHomePosition(), helper.absolutePos(BlockPos.containing(MIDDLE.add(0, 0, -1))), "his home from before the robbery");
+            helper.assertValueEqual(((Catcher) loaded).getHomeRadius(), 16, "how far he goes from there");
             helper.assertFalse(loaded.isCurrentlyGlowing(), "He has nothing any more that would be worth a chase");
             loaded.kill(helper.getLevel());
             hasItBackOnce(helper, player);

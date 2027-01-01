@@ -47,7 +47,7 @@ public final class MendingStagTests {
     /** Every hind heals once in this many ticks. */
     private static final int ONE_HEALING = 20;
     /** What one hind gives a stag of level III at once. */
-    private static final float HEALING = 170 * 0.015F;
+    private static final float HEALING = Fixtures.healthOf(MendingStagModule.TYPE) * 0.015F;
     /** 24 x 8 x 24 blocks of air. */
     private static final String ARENA = "spellbeasts_test:arena";
 
@@ -411,7 +411,7 @@ public final class MendingStagTests {
             before[0] = stag.getHealth();
         });
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(most[0] >= 30, "It should get a fifth of 170 from her at once"))
+                .thenWaitUntil(() -> helper.assertTrue(most[0] >= Fixtures.healthOf(MendingStagModule.TYPE) * 0.18F, "It should get a fifth of its health from her at once"))
                 .thenExecute(() -> {
                     stag.setHealth(10);
                     before[0] = 10;

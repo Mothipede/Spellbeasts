@@ -722,9 +722,8 @@ public final class Rimehare extends BeastEntity {
     /** Runs round the monster. */
     private void circle(LivingEntity target) {
         if (tickCount % 5 == 0) {
-            Vec3 out = target.position().vectorTo(position()).multiply(1, 0, 1).normalize();
             // A sixth of the way round from where it is now.
-            Vec3 next = target.position().add(out.yRot(Mth.PI / 3).scale(2));
+            Vec3 next = placeRound(target, Mth.PI / 3, 2);
             getNavigation().moveTo(next.x, next.y, next.z, 1.4);
         }
     }

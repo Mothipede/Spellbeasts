@@ -57,7 +57,7 @@ final class Fetch {
 
     /** One push, and the next ones a little later, until it is there. */
     private static void fly(ItemEntity item, ServerPlayer player, int ticksLeft) {
-        if (!item.isAlive() || !player.isAlive() || player.isRemoved() || item.level() != player.level() || item.distanceTo(player) < 1.2) {
+        if (!item.isAlive() || !player.isAlive() || item.level() != player.level() || item.distanceTo(player) < 1.2) {
             return;
         }
         if (ticksLeft <= 0) {

@@ -47,11 +47,6 @@ final class WildArenaPiece extends RuneArena {
         return out(x, z) - YARD;
     }
 
-    @Override
-    Block soil(Block turf) {
-        return BookwildBlocks.PAPER_SOIL;
-    }
-
     private static double out(int x, int z) {
         return Math.hypot(x - C, z - C);
     }

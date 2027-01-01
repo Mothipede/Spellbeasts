@@ -29,7 +29,7 @@ public final class GrudgeGoatTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= RAM.windUp(), "It hit too soon"));
         helper.runAfterDelay(RAM.length() + 3, () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health after the ram");
+            Fixtures.assertTook(helper, player, GrudgeGoatModule.TYPE, 10, "health after the ram");
             helper.runAfterDelay(21, () -> {
                 // What a bucket of milk does.
                 player.removeAllEffects();
@@ -88,7 +88,7 @@ public final class GrudgeGoatTests {
         helper.runAfterDelay(REAR.windUp() + REAR.active() + 4, () -> {
             helper.assertValueEqual(goat.isOpen(), sprints, "whether it has fainted");
             helper.assertValueEqual(Fixtures.trickWorked(goat), sprints, "whether that was the trick");
-            helper.assertValueEqual(player.getHealth(), sprints ? 20F : 10F, "health");
+            Fixtures.assertTook(helper, player, GrudgeGoatModule.TYPE, sprints ? 0 : 10, "health");
             helper.assertValueEqual(player.hasEffect(GrudgeGoatModule.CURSE.effect()), !sprints, "whether the blow has cursed");
             Fixtures.leave(player);
             helper.succeed();
@@ -106,7 +106,7 @@ public final class GrudgeGoatTests {
         goat.setYBodyRot(0);
         Poses.attack(goat, KICK);
         helper.runAfterDelay(KICK.length() - 1, () -> {
-            helper.assertValueEqual(behind.getHealth(), 11F, "health of the one behind it");
+            Fixtures.assertTook(helper, behind, GrudgeGoatModule.TYPE, 9, "health of the one behind it");
             helper.assertValueEqual(before.getHealth(), 20F, "health of the one in front of it");
             Fixtures.leave(behind);
             Fixtures.leave(before);
@@ -129,7 +129,7 @@ public final class GrudgeGoatTests {
             });
         }
         helper.runAfterDelay(REAR.length() - 1, () -> {
-            helper.assertValueEqual(stands.getHealth(), 10F, "health of the one who stood there");
+            Fixtures.assertTook(helper, stands, GrudgeGoatModule.TYPE, 10, "health of the one who stood there");
             helper.assertValueEqual(jumps.getHealth(), 20F, "health of the one who jumped");
             Fixtures.leave(stands);
             Fixtures.leave(jumps);
@@ -155,7 +155,7 @@ public final class GrudgeGoatTests {
         double[] fastest = new double[1];
         helper.onEachTick(() -> fastest[0] = Math.max(fastest[0], player.getDeltaMovement().y));
         helper.runAfterDelay(JUGGLE.windUp() + 10, () -> {
-            helper.assertValueEqual(player.getHealth(), 13.5F, "health after the first butt");
+            Fixtures.assertTook(helper, player, GrudgeGoatModule.TYPE, 6.5F, "health after the first butt");
             helper.assertTrue(fastest[0] > 0.7, "It should fly high: " + fastest[0]);
             // The clock of this player doesn't run.
             player.damageCooldownTime = 0;
@@ -164,7 +164,7 @@ public final class GrudgeGoatTests {
             helper.runAfterDelay(JUGGLE.windUp() + 20, () -> Arena.stand(helper, player, CENTRE.add(3.5, 1, 1)));
         }
         helper.runAfterDelay(JUGGLE.windUp() + JUGGLE.active() + 1, () -> {
-            helper.assertValueEqual(player.getHealth(), steers ? 13.5F : 7F, "health in the end");
+            Fixtures.assertTook(helper, player, GrudgeGoatModule.TYPE, steers ? 6.5F : 13, "health in the end");
             Fixtures.leave(player);
             helper.succeed();
         });

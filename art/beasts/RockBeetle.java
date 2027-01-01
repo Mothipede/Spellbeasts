@@ -136,6 +136,5 @@ public final class RockBeetle implements Creature {
         });
     }
 
-
     private static String hex(int colour) { return String.format("#%06X", colour & 0xFFFFFF); }
 }

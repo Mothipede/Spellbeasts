@@ -6,13 +6,18 @@ import dev.spellbeasts.item.ModItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
@@ -24,6 +29,8 @@ import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PlaceOnFluidBlockItem;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorMaterial;
@@ -83,6 +90,9 @@ public final class BookwildItems {
     public static final Item RAW_RUNESILVER = register("raw_runesilver", Item::new, new Item.Properties());
     public static final Item RUNESILVER_INGOT = register("runesilver_ingot", Item::new, new Item.Properties());
 
+    /** Turns diamond gear into runesilver at a smithing table. Lies in the dungeons below the ruins of the Bookwild. */
+    public static final Item RUNIC_UPGRADE = register("runic_upgrade", BookwildItems::runicUpgrade, new Item.Properties().rarity(Rarity.UNCOMMON));
+
     // Same attack numbers as the diamond tools; the material adds the rest.
     public static final Item RUNESILVER_SWORD = register("runesilver_sword", Item::new, new Item.Properties().sword(TOOLS, 3.0F, -2.4F));
     public static final Item RUNESILVER_SPEAR = register("runesilver_spear", Item::new,
@@ -106,6 +116,22 @@ public final class BookwildItems {
     /** Adds everything to the mod's creative tab. Calling it also loads this class, which registers the items above. */
     static void register() {
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> TAB.forEach(output::accept));
+    }
+
+    private static Item runicUpgrade(Item.Properties properties) {
+        List<Identifier> gear = Stream.of("helmet", "sword", "chestplate", "pickaxe", "leggings", "axe", "boots", "hoe", "shovel", "spear")
+            .map(BookwildItems::emptySlot).toList();
+        return new SmithingTemplateItem(upgradeText("applies_to").withStyle(ChatFormatting.BLUE), upgradeText("ingredients").withStyle(ChatFormatting.BLUE),
+            upgradeText("base_slot"), upgradeText("ingot_slot"), gear, List.of(emptySlot("ingot")), properties);
+    }
+
+    private static MutableComponent upgradeText(String what) {
+        return Component.translatable("item.spellbeasts.runic_upgrade." + what);
+    }
+
+    /** The outline that the smithing table shows in an empty slot. */
+    private static Identifier emptySlot(String shape) {
+        return Identifier.withDefaultNamespace("container/slot/" + shape);
     }
 
     private static Item armour(String piece, ArmorType type) {

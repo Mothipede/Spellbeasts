@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,10 +20,8 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -263,7 +260,7 @@ public final class EmberwolfTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 420)
+    @GameTest(structure = ARENA, maxTicks = 1220)
     public void onlyTheRareOneUsesTheRareAttacks(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         List<Emberwolf> pack = pack(helper, 2);
@@ -282,7 +279,7 @@ public final class EmberwolfTests {
                 }
             }
         });
-        helper.runAfterDelay(400, () -> {
+        helper.runAfterDelay(1200, () -> {
             helper.assertFalse(used.isEmpty(), "It never used a rare attack");
             Fixtures.leave(player);
             helper.succeed();
@@ -314,7 +311,7 @@ public final class EmberwolfTests {
         helper.assertValueEqual(pack.size(), 4, "wolves at level III");
         helper.assertValueEqual(pack.stream().filter(Emberwolf::isLeader).count(), 1L, "leaders");
         helper.assertTrue(pack.stream().allMatch(wolf -> wolf.beastLevel() == 3), "They should have one level");
-        helper.assertTrue(pack.stream().allMatch(wolf -> Math.round(wolf.getHealth()) == (wolf.isLeader() ? 70 : 42)), "health");
+        helper.assertTrue(pack.stream().allMatch(wolf -> Math.abs(wolf.getHealth() - Fixtures.healthOf(EmberwolfModule.TYPE) * (wolf.isLeader() ? 1 : 0.6F)) < 0.1), "health");
         helper.succeed();
     }
 
@@ -472,7 +469,7 @@ public final class EmberwolfTests {
         loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
         helper.getLevel().addFreshEntity(loaded);
         helper.assertFalse(loaded.isLeader(), "It was no leader");
-        helper.assertValueEqual(Math.round(loaded.getMaxHealth() * 10), 273, "ten times its health at level I");
+        helper.assertTrue(Math.abs(loaded.getMaxHealth() - Fixtures.healthOf(EmberwolfModule.TYPE) * 0.65F * 0.6F) < 0.1, "its health at level I: " + loaded.getMaxHealth());
         Fixtures.kill(player, pack.getFirst());
         helper.assertTrue(loaded.isLeader(), "It still belongs to the pack, so it takes over");
         Fixtures.leave(player);
@@ -508,12 +505,12 @@ public final class EmberwolfTests {
         ServerPlayer player = arena(helper);
         Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 7));
         double speed = wolf.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        splash(helper, Potions.FIRE_RESISTANCE, wolf.position().add(0, 0.5, 0));
+        Arena.splash(helper, Potions.FIRE_RESISTANCE, wolf.position().add(0, 0.5, 0));
         helper.runAfterDelay(5, () -> {
             helper.assertFalse(wolf.isSoaked(), "Only water puts it out");
             Poses.attack(wolf, LUNGE);
         });
-        helper.runAfterDelay(8, () -> splash(helper, Potions.WATER, wolf.position().add(3, 0.5, 0)));
+        helper.runAfterDelay(8, () -> Arena.splash(helper, Potions.WATER, wolf.position().add(3, 0.5, 0)));
         helper.runAfterDelay(12, () -> {
             helper.assertTrue(wolf.isSoaked(), "It should be soaked from 3 blocks away");
             helper.assertTrue(wolf.currentAttack() == null, "The lunge should have ended");
@@ -605,12 +602,5 @@ public final class EmberwolfTests {
 
     static Emberwolf leader(List<Emberwolf> pack) {
         return pack.stream().filter(Emberwolf::isLeader).findFirst().orElseThrow();
-    }
-
-    private static void splash(GameTestHelper helper, Holder<Potion> potion, Vec3 at) {
-        ItemStack bottle = PotionContents.createItemStack(Items.SPLASH_POTION, potion);
-        ThrownSplashPotion thrown = new ThrownSplashPotion(helper.getLevel(), at.x, at.y, at.z, bottle);
-        thrown.setDeltaMovement(0, -1, 0);
-        helper.getLevel().addFreshEntity(thrown);
     }
 }

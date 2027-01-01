@@ -1,10 +1,12 @@
 package dev.spellbeasts.binder;
 
+import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.RuinBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
@@ -18,6 +20,12 @@ abstract class RuneSite extends SitePiece {
 
     RuneSite(StructurePieceType type, int size, int below, int above, CompoundTag tag) {
         super(type, size, below, above, tag);
+    }
+
+    /** Nothing else grows where they have built. */
+    @Override
+    final Block soil(Block turf) {
+        return BookwildBlocks.PAPER_SOIL;
     }
 
     /**

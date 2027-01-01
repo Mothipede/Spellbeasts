@@ -9,7 +9,6 @@ import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -510,7 +509,7 @@ public final class Squid extends BeastEntity {
             Vec3 anchor = anchorPlace();
             strikeAround(anchor, ANCHOR_RADIUS, CRUSH);
             level.playSound(null, anchor.x, anchor.y, anchor.z, SquidModule.ANCHOR, getSoundSource(), 1, 1);
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()), anchor.x, anchor.y + 0.1, anchor.z, 40, 0.8, 0.1, 0.8, 0.1);
+            throwUpGround(anchor, 40, 0.8);
             level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.2, getZ(), 60, 1.5, 0.1, 1.5, 0.05);
         }
     }
