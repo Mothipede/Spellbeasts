@@ -24,7 +24,7 @@ The bar over a fight and the name on it say how rare something is: **ordinary gr
 - **The Founder's fight** keeps its own colours, and so do the bosses in it.
 - **Archivists** have no bar. The Keymaster has one in red, like his name (red is a pick, moth said black or red).
 - **A pack has one bar** for all of it, such as the three Mockmonkeys (my pick). So has a Shifter: the beast that it has turned into gets none (my pick).
-- **Curse beasts** have no bar. Whether they should have one, and in which colour, is for moth to say.
+- **Curse beasts** have no bar (moth, 1 January 2027, 22:26): one meets too many of them, like zombies. Should they ever get one, it is black, which the game's own bars don't have.
 
 ## Rule for how every beast looks (moth, 23:16; wins over anything older)
 **Everything on a beast has a job in its fight.** Scarier means "this could beat me up", like a boar, a bull or a big scorpion. It doesn't mean horror: no long teeth, red eyes, blood, crystals or horns that are only there to look scary.

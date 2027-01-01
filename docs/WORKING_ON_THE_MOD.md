@@ -20,6 +20,8 @@ You need Java 25. On Windows, write `.\gradlew.bat` instead of `./gradlew`.
 | `./gradlew :base:runGameTest -Ptests=<name>` | Runs only the tests of one thing, such as `razorback` |
 | `./gradlew :base:runClientGameTest -Pbeast=<id>` | Takes pictures of one beast, into `base/build/pictures` |
 
+In a test, never call `runAfterDelay` or `onEachTick` from inside another one of them: that can crash the whole test server by chance. `helper.startSequence().thenExecuteAfter(...)` does the same safely.
+
 ## Where to read more
 - [ADDING_A_BEAST.md](ADDING_A_BEAST.md): a new beast, step by step
 - [base-mod/ADDING_A_LAIR.md](base-mod/ADDING_A_LAIR.md) and [base-mod/BUILDING_STYLE.md](base-mod/BUILDING_STYLE.md): lairs and other buildings
