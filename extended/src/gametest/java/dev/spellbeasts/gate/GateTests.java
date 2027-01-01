@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.BrewingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.border.WorldBorder;
@@ -43,8 +44,8 @@ public class GateTests {
         Fixtures.floor(helper);
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
-                if (Math.max(Math.abs(x), Math.abs(z)) == 2 && Math.abs(x) != Math.abs(z)) {
-                    helper.setBlock(MIDDLE.offset(x, 0, z), x == 0 || z == 0 ? GateModule.KEY_BLOCK : Blocks.REDSTONE_BLOCK);
+                if (Math.max(Math.abs(x), Math.abs(z)) == 2) {
+                    helper.setBlock(MIDDLE.offset(x, 0, z), Gate.ringStone(new BlockPos(x, 0, z)));
                 }
             }
         }
@@ -150,6 +151,45 @@ public class GateTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    /** However it is placed, and whichever comes first: its strip runs along the ring, so it points at the portal once the key has turned. */
+    @GameTest
+    public void theLocksFitIntoTheRing(GameTestHelper helper) {
+        ring(helper);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos pos = MIDDLE.relative(side, 2);
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                helper.setBlock(pos, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.FACING, facing));
+                helper.setBlock(pos.relative(side.getClockWise()), Blocks.AIR);
+                helper.setBlock(pos.relative(side.getClockWise()), Blocks.POLISHED_BLACKSTONE_BRICKS);
+                helper.assertTrue(helper.getBlockState(pos).getValue(KeyBlock.FACING).getAxis() != side.getAxis(), "the lock in the " + side + " lies wrong");
+            }
+        }
+        Gate.build(helper.getLevel(), helper.absolutePos(MIDDLE));
+        Direction.Plane.HORIZONTAL.forEach(side -> helper.assertTrue(helper.getBlockState(MIDDLE.relative(side, 2)).getValue(KeyBlock.FACING).getAxis() != side.getAxis(), "a lock of a new portal lies wrong"));
+        helper.succeed();
+    }
+
+    /** Any stone of the ring, also a corner, which the portal itself doesn't touch. */
+    @GameTest
+    public void itClosesWhenAnyStoneIsBroken(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 4, 4.5));
+        player.setGameMode(GameType.CREATIVE);
+        BlockPos middle = helper.absolutePos(MIDDLE);
+        for (BlockPos stone : List.of(new BlockPos(2, 0, 2), new BlockPos(-2, 0, 2), new BlockPos(1, 0, -2), new BlockPos(0, 0, 2))) {
+            Gate.build(helper.getLevel(), middle);
+            helper.assertBlockPresent(GateModule.PORTAL, MIDDLE);
+            player.gameMode.destroyBlock(middle.offset(stone));
+            for (BlockPos pos : BlockPos.betweenClosed(MIDDLE.offset(-1, 0, -1), MIDDLE.offset(1, 0, 1))) {
+                helper.assertTrue(!helper.getBlockState(pos).is(GateModule.PORTAL), "still open without the stone at " + stone);
+            }
+            BlockPos lock = MIDDLE.north(2);
+            helper.assertTrue(helper.getBlockState(lock).getValue(KeyBlock.LOCK) == Lock.EMPTY, "the locks stay open without the stone at " + stone);
+        }
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     @GameTest

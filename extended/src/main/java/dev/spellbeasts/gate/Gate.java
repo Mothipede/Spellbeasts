@@ -1,9 +1,8 @@
 package dev.spellbeasts.gate;
 
-import dev.spellbeasts.bookwild.BookwildModule;
-import dev.spellbeasts.bookwild.RuinBlocks;
 import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.gate.KeyBlock.Lock;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -16,6 +15,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The portal to the Bookwild: a ring around an empty middle of three by three blocks, like the one of the End portal. A
- * {@link KeyBlock} stands in the middle of each side, with a block of redstone on its left and right. Once a key has turned in each, a splash of Dragon's Breath in the
- * middle opens it, once the Ender Dragon has been beaten. Where it leads is in {@link GateTravel}.
+ * {@link KeyBlock} stands in the middle of each side, between two polished blackstone bricks, and the corners are redstone. Once a key has
+ * turned in each, a splash of Dragon's Breath in the middle opens it, if the Ender Dragon has been beaten. Where it leads is in {@link GateTravel}.
  */
 public final class Gate {
     /** Everything falls silent for this long before it opens. */
@@ -44,9 +44,10 @@ public final class Gate {
         return Direction.Plane.HORIZONTAL.stream().allMatch(side -> isLock(level.getBlockState(middle.relative(side, RING)), Lock.TURNED));
     }
 
-    /** What belongs there in the ring: on each side a key block between two blocks of redstone. Its four corners stay free. */
-    static boolean isRingStone(BlockState state, BlockPos fromMiddle) {
-        return state.is(fromMiddle.getX() == 0 || fromMiddle.getZ() == 0 ? GateModule.KEY_BLOCK : Blocks.REDSTONE_BLOCK);
+    /** What belongs there in the ring: redstone in the corners, and on each side a key block between two bricks. */
+    static Block ringStone(BlockPos fromMiddle) {
+        int x = Math.abs(fromMiddle.getX()), z = Math.abs(fromMiddle.getZ());
+        return x == z ? Blocks.REDSTONE_BLOCK : x == 0 || z == 0 ? GateModule.KEY_BLOCK : Blocks.POLISHED_BLACKSTONE_BRICKS;
     }
 
     private static boolean isInside(BlockPos fromMiddle) {
@@ -54,8 +55,7 @@ public final class Gate {
     }
 
     private static boolean isInRing(BlockPos fromMiddle) {
-        int x = Math.abs(fromMiddle.getX()), z = Math.abs(fromMiddle.getZ());
-        return Math.max(x, z) == RING && x != z;
+        return Math.max(Math.abs(fromMiddle.getX()), Math.abs(fromMiddle.getZ())) == RING;
     }
 
     /** The middle between this key block and three others that are unlocked too, or null. */
@@ -72,7 +72,7 @@ public final class Gate {
         return areUnlocked(level, middle) && BlockPos.betweenClosedStream(middle.offset(-RING, 0, -RING), middle.offset(RING, 0, RING)).allMatch(pos -> {
             BlockState state = level.getBlockState(pos);
             BlockPos from = pos.subtract(middle);
-            return isInside(from) ? state.canBeReplaced() : !isInRing(from) || isRingStone(state, from);
+            return isInside(from) ? state.canBeReplaced() : state.is(ringStone(from));
         });
     }
 
@@ -148,22 +148,45 @@ public final class Gate {
         Direction.Plane.HORIZONTAL.forEach(side -> {
             BlockPos pos = middle.relative(side, RING);
             BlockState there = level.getBlockState(pos);
-            BlockState lock = there.is(GateModule.KEY_BLOCK) ? there : GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.FACING, side.getOpposite());
+            boolean isFitting = there.is(GateModule.KEY_BLOCK) && there.getValue(KeyBlock.FACING).getAxis() != side.getAxis();
+            BlockState lock = isFitting ? there : GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.FACING, side.getClockWise());
             level.setBlock(pos, lock.setValue(KeyBlock.LOCK, Lock.OPEN), flags);
         });
         PortalBlock.fill(middle, false, (pos, state) -> level.setBlock(pos, state, flags));
     }
 
-    /** The other end of a portal, which appears by itself: an open one on a floor of its own. */
+    /** The other end of a portal, which appears by itself: an open one. Where there is no ground to stand on, it brings some that looks like what is there. */
     static void build(ServerLevel level, BlockPos middle) {
-        Block floor = level.dimension() == BookwildModule.DIMENSION ? RuinBlocks.SMOOTH_BLACK_STONE : Blocks.STONE_BRICKS;
+        BlockState ground = level.getBlockState(middle.below());
+        boolean isFirm = ground.isCollisionShapeFullBlock(level, middle.below()) && !(ground.getBlock() instanceof FallingBlock) && !ground.hasBlockEntity();
         for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-RING - 1, -1, -RING - 1), middle.offset(RING + 1, 3, RING + 1))) {
             BlockPos from = pos.subtract(middle);
-            Block block = from.getY() < 0 ? floor : from.getY() == 0 && isInRing(from) ? Blocks.REDSTONE_BLOCK : Blocks.AIR;
-            level.setBlockAndUpdate(pos, block.defaultBlockState());
+            if (from.getY() >= 0) {
+                level.setBlockAndUpdate(pos, (from.getY() == 0 && isInRing(from) ? ringStone(from) : Blocks.AIR).defaultBlockState());
+            } else if (!level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) {
+                level.setBlockAndUpdate(pos, isFirm ? ground : Blocks.STONE_BRICKS.defaultBlockState());
+            }
         }
         fill(level, middle);
         GateLinks.of(level.getServer()).add(level.dimension(), middle);
+    }
+
+    // The portal's own blocks notice when something beside them goes. The corners only touch them edge to edge.
+    static void register() {
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (!state.is(Blocks.REDSTONE_BLOCK)) {
+                return;
+            }
+            for (int x = -1; x <= 1; x += 2) {
+                for (int z = -1; z <= 1; z += 2) {
+                    BlockPos inside = pos.offset(x, 0, z);
+                    BlockState portal = level.getBlockState(inside);
+                    if (portal.is(GateModule.PORTAL) && PortalBlock.middle(portal, inside).equals(pos.offset(RING * x, 0, RING * z))) {
+                        level.setBlockAndUpdate(inside, Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+        });
     }
 
     // What one sees and reads

@@ -1,36 +1,41 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "spellbeasts:block/bookwild_portal_wall",
-    "wall": "spellbeasts:block/bookwild_portal_wall",
-    "light": "spellbeasts:block/bookwild_portal_light",
-    "a": "spellbeasts:block/bookwild_portal_a",
-    "b": "spellbeasts:block/bookwild_portal_b",
-    "c": "spellbeasts:block/bookwild_portal_c",
-    "d": "spellbeasts:block/bookwild_portal_d"
+    "particle": "spellbeasts:block/bookwild_portal",
+    "sheet": "spellbeasts:block/bookwild_portal",
+    "light": "spellbeasts:block/bookwild_portal_light"
   },
   "elements": [
     {
       "from": [
         0,
-        2,
+        12,
         0
       ],
       "to": [
         16,
-        2,
+        12,
         16
       ],
       "shade": false,
       "light_emission": 15,
       "faces": {
         "up": {
-          "texture": "#d",
+          "texture": "#sheet",
           "uv": [
             10.666666666666666,
             0.0,
             16.0,
             5.333333333333333
+          ]
+        },
+        "down": {
+          "texture": "#sheet",
+          "uv": [
+            10.666666666666666,
+            5.333333333333333,
+            16.0,
+            0.0
           ]
         }
       }
@@ -38,112 +43,12 @@
     {
       "from": [
         0,
-        7,
-        0
-      ],
-      "to": [
-        16,
-        7,
-        16
-      ],
-      "shade": false,
-      "light_emission": 15,
-      "faces": {
-        "up": {
-          "texture": "#c",
-          "uv": [
-            10.666666666666666,
-            0.0,
-            16.0,
-            5.333333333333333
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        11,
-        0
-      ],
-      "to": [
-        16,
-        11,
-        16
-      ],
-      "shade": false,
-      "light_emission": 15,
-      "faces": {
-        "up": {
-          "texture": "#b",
-          "uv": [
-            10.666666666666666,
-            0.0,
-            16.0,
-            5.333333333333333
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        14.5,
-        0
-      ],
-      "to": [
-        16,
-        14.5,
-        16
-      ],
-      "shade": false,
-      "light_emission": 15,
-      "faces": {
-        "up": {
-          "texture": "#a",
-          "uv": [
-            10.666666666666666,
-            0.0,
-            16.0,
-            5.333333333333333
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
+        12,
         0.03
       ],
       "to": [
         16,
-        15,
-        0.03
-      ],
-      "shade": false,
-      "light_emission": 8,
-      "faces": {
-        "south": {
-          "texture": "#wall",
-          "uv": [
-            0,
-            1,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        15,
-        0.03
-      ],
-      "to": [
-        16,
-        31,
+        28,
         0.03
       ],
       "shade": false,
@@ -172,37 +77,12 @@
     {
       "from": [
         15.97,
-        0,
+        12,
         0
       ],
       "to": [
         15.97,
-        15,
-        16
-      ],
-      "shade": false,
-      "light_emission": 8,
-      "faces": {
-        "west": {
-          "texture": "#wall",
-          "uv": [
-            0,
-            1,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        15.97,
-        15,
-        0
-      ],
-      "to": [
-        15.97,
-        31,
+        28,
         16
       ],
       "shade": false,
