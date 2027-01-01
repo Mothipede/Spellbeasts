@@ -25,8 +25,8 @@ import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The sky of the colosseum: a black hole above its gate, and stars everywhere that circle it, the closer ones faster. Both are flat
- * pictures on the sky. The hole is painted by black_hole.fsh, and circling_stars.vsh moves the stars.
+ * The sky of the colosseum: a black hole above its gate, stars everywhere that circle it, the closer ones faster, and a Milky
+ * Way that stands still. All are flat pictures on the sky. The hole is painted by black_hole.fsh, and circling_stars.vsh moves the stars.
  */
 public final class ColosseumSky {
     /** @param size half as wide as the smallest */
@@ -50,19 +50,23 @@ public final class ColosseumSky {
     /** How far the picture reaches, in radii of the hole. */
     private static final float PICTURE = 4.6F;
 
-    private static @Nullable GpuBuffer stars, picture, sunset;
+    private static @Nullable GpuBuffer stars, picture, milkyWay;
+    private static int milkyWayCount;
 
-    /** The light of the sunset in the west, in squares of one degree: from south to north, and from below the horizon to above it. */
-    private static final int SUNSET_WIDE = 190, SUNSET_HIGH = 60, SUNSET_LOWEST = -18;
+    /** The Milky Way, in squares of half a degree. */
+    private static final float MILKY_WAY_PIXEL = 0.5F;
+    /** How many squares it is long and wide. */
+    private static final int MILKY_WAY_LONG = 380, MILKY_WAY_WIDE = 64;
+    /** In degrees: how far it tilts, and where its brightest part is, counted from the north towards the east. */
+    private static final float MILKY_WAY_TILT = 34, MILKY_WAY_MIDDLE = -35;
 
     public static void render(RenderPass pass) {
-        if (stars == null || picture == null || sunset == null) {
+        if (stars == null || picture == null || milkyWay == null) {
             stars = build("Colosseum stars", DefaultVertexFormat.POSITION_TEX_COLOR, starCount(), ColosseumSky::addStars);
             picture = build("Black hole", DefaultVertexFormat.POSITION_TEX, 1, ColosseumSky::addPicture);
-            sunset = build("Sunset of the colosseum", DefaultVertexFormat.POSITION_TEX_COLOR, SUNSET_WIDE * SUNSET_HIGH, ColosseumSky::addSunset);
+            milkyWay = build("Milky Way", DefaultVertexFormat.POSITION_TEX_COLOR, MILKY_WAY_LONG * MILKY_WAY_WIDE, ColosseumSky::addMilkyWay);
         }
-        // The stars shine through the light of the sunset.
-        draw(pass, STARS, writeTransform(RenderSystem.getModelViewMatrixCopy()), sunset, SUNSET_WIDE * SUNSET_HIGH);
+        draw(pass, STARS, writeTransform(RenderSystem.getModelViewMatrixCopy()), milkyWay, milkyWayCount);
         // The hole is straight ahead at -z.
         Matrix4f place = RenderSystem.getModelViewMatrixCopy().rotateY(LEFT * Mth.DEG_TO_RAD).rotateX(UP * Mth.DEG_TO_RAD);
         var transform = writeTransform(place);
@@ -137,30 +141,56 @@ public final class ColosseumSky {
         builder.addVertex(corner.x, corner.y, corner.z).setUv(turns, 0).setColor(color);
     }
 
-    private static void addSunset(BufferBuilder builder) {
-        RandomSource random = RandomSource.create(2);
-        for (int x = 0; x < SUNSET_WIDE; x++) {
-            for (int y = 0; y < SUNSET_HIGH; y++) {
-                float side = Math.abs(x + 0.5F - SUNSET_WIDE / 2F) / (SUNSET_WIDE / 2F);
-                float up = y + 0.5F + SUNSET_LOWEST;
-                // Widest and highest straight in the west, and quickly gone below the horizon.
-                float middle = Mth.cos(side * Mth.HALF_PI);
-                float light = middle * (float) Math.exp(-(up > 0 ? up / (6 + 11 * middle) : -up / 5));
-                // Few shades, with rough edges between them.
-                light = Math.clamp(Math.round(light * 11 + random.nextFloat() * 0.9F - 0.45F) / 11F, 0, 1);
-                int color = ARGB.srgbLerp(light, 0xFF5A1440, light > 0.5F ? 0xFFFF9A3C : 0xFFF0602A);
-                addSunsetCorner(builder, x, y, light, color);
-                addSunsetCorner(builder, x + 1, y, light, color);
-                addSunsetCorner(builder, x + 1, y + 1, light, color);
-                addSunsetCorner(builder, x, y + 1, light, color);
+    /** The soft band of light that one sees from a dark place on Earth, in clouds and with dark dust in its middle. */
+    private static void addMilkyWay(BufferBuilder builder) {
+        // Along the band x goes from south over west to north. It tilts up in the west and dips below the horizon in the east.
+        Matrix4f place = new Matrix4f().rotateZ(-MILKY_WAY_TILT * Mth.DEG_TO_RAD);
+        RandomSource random = RandomSource.create(3);
+        milkyWayCount = 0;
+        for (int x = 0; x < MILKY_WAY_LONG; x++) {
+            for (int y = 0; y < MILKY_WAY_WIDE; y++) {
+                float along = (x + 0.5F) * MILKY_WAY_PIXEL, across = (y + 0.5F - MILKY_WAY_WIDE / 2F) * MILKY_WAY_PIXEL;
+                float cloud = 0.5F * noise(along / 13, across / 7, 1) + 0.3F * noise(along / 5, across / 3, 2) + 0.2F * noise(along / 1.8F, across / 1.3F, 3);
+                // It wanders a little, and is thicker in some places than in others.
+                float off = across + 5 * (noise(along / 24, 0, 4) - 0.5F);
+                float wide = 4.5F + 5 * noise(along / 18, 0, 5);
+                float light = (float) Math.exp(-off * off / (wide * wide)) * (0.25F + 1.25F * cloud);
+                float dust = (float) Math.exp(-Mth.square((off - 1.5F + 4 * (noise(along / 9, 0, 6) - 0.5F)) / 1.7F));
+                light *= 1 - 0.85F * dust * Math.clamp(noise(along / 8, across / 4, 7) * 2.2F - 0.5F, 0.0F, 1.0F);
+                // Nothing is left of it at both ends, nor at the edges of the band.
+                light *= Mth.sin(along / (MILKY_WAY_LONG * MILKY_WAY_PIXEL) * Mth.PI);
+                int shade = Math.round(light * 9 + random.nextFloat() * 0.8F - 0.4F);
+                if (shade <= 0) {
+                    continue;
+                }
+                int tint = noise(along / 15, across / 8, 8) < 0.5F ? 0xFF5E5A96 : 0xFF4A7C90;
+                int color = ARGB.color(Math.min(shade * 17, 150), ARGB.srgbLerp(Math.min(shade / 9F, 1), tint, 0xFFF0E6EE));
+                milkyWayCount++;
+                addMilkyWayCorner(builder, place, x, y, color);
+                addMilkyWayCorner(builder, place, x + 1, y, color);
+                addMilkyWayCorner(builder, place, x + 1, y + 1, color);
+                addMilkyWayCorner(builder, place, x, y + 1, color);
             }
         }
     }
 
-    private static void addSunsetCorner(BufferBuilder builder, int x, int y, float light, int color) {
-        float around = (x - SUNSET_WIDE / 2F) * Mth.DEG_TO_RAD, up = (y + SUNSET_LOWEST) * Mth.DEG_TO_RAD;
-        builder.addVertex(-Mth.cos(around) * Mth.cos(up) * FAR, Mth.sin(up) * FAR, -Mth.sin(around) * Mth.cos(up) * FAR)
-            .setUv(0, 0).setColor(ARGB.color(Math.round(light * 235), color));
+    private static void addMilkyWayCorner(BufferBuilder builder, Matrix4f place, int x, int y, int color) {
+        float along = (x - MILKY_WAY_LONG / 2F) * MILKY_WAY_PIXEL * Mth.DEG_TO_RAD;
+        float up = (y - MILKY_WAY_WIDE / 2F) * MILKY_WAY_PIXEL * Mth.DEG_TO_RAD;
+        float middle = MILKY_WAY_MIDDLE * Mth.DEG_TO_RAD;
+        Vector3f at = place.transformPosition(new Vector3f(Mth.sin(along + middle) * Mth.cos(up), Mth.sin(up), -Mth.cos(along + middle) * Mth.cos(up)).mul(FAR));
+        addStar(builder, at, 0, color);
+    }
+
+    /** Soft clouds, from 0 to 1. */
+    private static float noise(float x, float y, int seed) {
+        int left = Mth.floor(x), low = Mth.floor(y);
+        float dx = (float) Mth.smoothstep(x - left), dy = (float) Mth.smoothstep(y - low);
+        return Mth.lerp(dy, Mth.lerp(dx, dice(left, low, seed), dice(left + 1, low, seed)), Mth.lerp(dx, dice(left, low + 1, seed), dice(left + 1, low + 1, seed)));
+    }
+
+    private static float dice(int x, int y, int seed) {
+        return RandomSource.create(Mth.getSeed(x, seed, y)).nextFloat();
     }
 
     private static void addPicture(BufferBuilder builder) {
