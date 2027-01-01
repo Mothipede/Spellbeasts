@@ -2,21 +2,29 @@ package dev.spellbeasts.test;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
 import dev.spellbeasts.bestiary.Bestiary;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.shapeshifter.Lands;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /** What the bestiary learns about the Rune Wilds and the curses, and that all its pages about them are written. */
 public final class WildFindsTests {
@@ -66,15 +74,14 @@ public final class WildFindsTests {
 
     @GameTest
     public void everyPageIsWritten(GameTestHelper helper) {
-        List<String> needed = new ArrayList<>(List.of("chapter.wilds", "chapter.curses", "wilds.about", "curses.about", "wilds.temple.pieces"));
+        List<String> needed = new ArrayList<>(List.of("chapter.wilds", "chapter.curses", "wilds.about", "curses.about", "wilds.prayer.places", "wilds.shapeshifter", "wilds.shapeshifter.rumour", "wilds.shapeshifter.known"));
         for (Lands lands : Lands.values()) {
             needed.add("wilds." + lands.getSerializedName() + ".heard");
             needed.add("wilds." + lands.getSerializedName() + ".looks");
         }
-        for (String site : List.of("ruins", "arena", "shapeshifter", "temple")) {
-            for (String part : List.of("", ".heard", ".looks", ".more", ".rumour", ".known")) {
-                needed.add("wilds." + site + part);
-            }
+        for (String site : List.of("ruins", "arena", "temple", "prayer", "shapeshifter")) {
+            needed.add("wilds." + site + ".heard");
+            needed.add("wilds." + site + ".looks");
         }
         for (BeastType<?> type : cursing()) {
             for (String part : List.of("heard", "looks", "rumour", "fights", "curse")) {
@@ -83,6 +90,32 @@ public final class WildFindsTests {
         }
         needed.removeIf(key -> Language.getInstance().has("spellbeasts.bestiary." + key));
         helper.assertTrue(needed.isEmpty(), "No text for " + needed);
+        helper.succeed();
+    }
+
+    /** The pages that Extended adds are in the chests where one finds what they are about. */
+    @GameTest
+    public void chestsHoldTheLorePages(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        LootParams opened = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, player.position())
+                .withParameter(LootContextParams.THIS_ENTITY, player).create(LootContextParamSets.CHEST);
+        for (String chest : List.of("archivist_ruin", "archivist_ruin", "altar_temple")) {
+            helper.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/" + chest)))
+                    .getRandomItems(opened).forEach(stack -> stack.inventoryTick(helper.getLevel(), player, null));
+        }
+        helper.assertValueEqual(Bestiary.of(player).finds(), Set.of(Bestiary.lorePage(WildFinds.RUINS_PAGE), Bestiary.lorePage(WildFinds.PRAYER_PAGE),
+                Bestiary.lorePage(WildFinds.TEMPLE_PAGE)), "pages from two chests in ruins and one at a temple");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void everyLorePageHasItsText(GameTestHelper helper) {
+        for (String page : LorePageItem.all()) {
+            for (String key : List.of("", ".title")) {
+                helper.assertTrue(Language.getInstance().has("spellbeasts.lore." + page + key), "No text for the page " + page);
+            }
+        }
         helper.succeed();
     }
 }

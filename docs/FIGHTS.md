@@ -135,7 +135,6 @@ Every beast has one food it can't resist. Throw it on the ground and step back. 
 
 The owner of a den only comes to what lies within 12 blocks of its home.
 
-The journal names the bait of a beast as soon as you have found its first track.
 
 ### Sleep
 A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare, the Kitefox and the Riptail never sleep, and nothing sleeps where there are no days. The hinds keep watch while their stag lies there, but don't warn it.

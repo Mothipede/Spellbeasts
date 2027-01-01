@@ -29,12 +29,6 @@ public interface Creature {
     /** Boxes hidden by the game in this look, for the preview. "guard_*" stands for every box that starts that way. */
     default List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of(Halo.BOXES + "*"); }
 
-    /** The part that stands for the creature in the journal. No picture is made when the model has no part of this name. */
-    default String head() { return "head"; }
-
-    /** How far that part is turned to the side and tipped towards the reader, in degrees. */
-    default double[] headTurn() { return new double[] {-32, 14}; }
-
     /** Whether a box is on such a list. */
     static boolean hides(List<String> hidden, Model.Box b) {
         return hidden.stream().anyMatch(h -> h.endsWith("*") ? b.name.startsWith(h.substring(0, h.length() - 1)) : b.name.equals(h));

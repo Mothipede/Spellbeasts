@@ -162,6 +162,10 @@ public final class GatePictures implements FabricClientGameTest {
         BookwildPictures.shoot(context, world, "altar_1_outside");
         see(world, altar, side, 1, -26, 47);
         BookwildPictures.shoot(context, world, "altar_2_stair");
+        BlockPos chest = world.getServer().computeOnServer(server -> BlockPos.betweenClosedStream(front.offset(-25, -4, -25), front.offset(25, 4, 25))
+            .filter(pos -> server.getLevel(BookwildModule.DIMENSION).getBlockState(pos).is(Blocks.CHEST)).map(BlockPos::immutable).findFirst().orElseThrow());
+        see(world, chest, side, -3, 2, 6);
+        BookwildPictures.shoot(context, world, "altar_2_chest");
         see(world, altar, side, -40, 14, -44);
         BookwildPictures.shoot(context, world, "altar_3_behind");
         see(world, altar, side, 7, 5, 9);

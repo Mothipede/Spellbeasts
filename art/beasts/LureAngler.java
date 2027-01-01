@@ -13,7 +13,6 @@ public final class LureAngler implements Creature {
     private static final Skin USUAL = new Skin(Ramp.blend(6, "#0F0C0E", "#2A2222", "#524440"), Ramp.blend(4, "#1C1416", "#4A2A28", "#7A4438"), "#FF7A2A", "#FFE9B0");
     private static final Skin SECOND = new Skin(Ramp.blend(6, "#3A1414", "#6E2A26", "#A85444"), Ramp.blend(4, "#1C0C0E", "#4A1A1C", "#7A302C"), "#FFC23A", "#FFF6D8");
     @Override public String id() { return "lure_angler"; }
-    @Override public String head() { return "body"; }
 
     @Override public List<Look> looks() {
         return List.of(new Look("usual", "lure_angler", "lure_angler_glow", 1), new Look("b", "lure_angler_b", "lure_angler_b_glow", 1));

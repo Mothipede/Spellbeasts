@@ -149,7 +149,8 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spellbeasts:lore_page"
+          "name": "spellbeasts:lore_page",
+          "modifier": [{"type": "spellbeasts:lore_page", "pages": ["1", "2", "3", "4"]}]
         }
       ]
     }

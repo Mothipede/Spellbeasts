@@ -70,7 +70,6 @@ public final class JournalKeeper {
         Journal.register();
         Hint.register();
         Deed.register();
-        JournalItem.register();
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> afterBlow(victim, source, taken > 0));
         ServerLivingEntityEvents.AFTER_DEATH.register(JournalKeeper::afterDeath);
         Fighter.TRICK_WORKED.register(JournalKeeper::trickWorked);
@@ -149,7 +148,7 @@ public final class JournalKeeper {
         return fight;
     }
 
-    /** Who knows the trick needs no hint, and must not hear the quill for nothing. Bosses have no trick. */
+    /** Who knows the trick needs no hint. Bosses have no trick. */
     private static Page withHint(Page page, Fighter foe) {
         return page.has(Page.Note.TRICK) || foe.isBoss() ? page : page.with(Page.Note.HINT);
     }
@@ -276,16 +275,13 @@ public final class JournalKeeper {
         player.setAttached(QUIET_FROM, player.level().getGameTime() + QUIET);
     }
 
-    /** Once a second. Only for players who have a journal, because without a beast there is no reason to heat anything. */
+    /** Once a second. Only for players who have met a beast, because without one there is no reason to heat anything. */
     private static void hintInQuiet(ServerPlayer player) {
         if (!player.isAlive() || Journal.of(player).pages().isEmpty()
                 || player.level().getGameTime() < player.getAttachedOrElse(QUIET_FROM, 0L)) {
             return;
         }
-        if (Hint.JOURNAL.isDue(player)) {
-            Hint.JOURNAL.show(player);
-            hush(player);
-        } else if (Hint.HEAT.isDue(player)) {
+        if (Hint.HEAT.isDue(player)) {
             lookForFire(player);
         }
     }

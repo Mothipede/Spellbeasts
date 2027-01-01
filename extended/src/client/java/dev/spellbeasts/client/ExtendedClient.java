@@ -22,7 +22,6 @@ import dev.spellbeasts.client.colosseum.IslandEffects;
 import dev.spellbeasts.client.gate.AltarRenderer;
 import dev.spellbeasts.client.gate.KeystoneRenderer;
 import dev.spellbeasts.client.gate.PortalRuneParticle;
-import dev.spellbeasts.client.journal.JournalClientModule;
 import dev.spellbeasts.client.runesilver.RaisedEdges;
 import dev.spellbeasts.client.shapeshifter.ShapeshifterClientModule;
 import dev.spellbeasts.gate.GateModule;
@@ -40,7 +39,6 @@ public final class ExtendedClient implements ClientModInitializer {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ThrownChainedBook.TYPE, ThrownItemRenderer::new);
         WarmAirClient.register();
         ThrowingClient.register();
-        JournalClientModule.register();
         GoneCatClientModule.register();
         ClingerClientModule.register();
         GluttonHoundClientModule.register();

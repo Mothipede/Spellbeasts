@@ -42,6 +42,7 @@ import net.minecraft.world.phys.Vec3;
 public final class WildSiteTests {
     private static final BlockPos RUIN = new BlockPos(47001, 80, 1);
     private static final BlockPos ARENA = new BlockPos(48001, 80, 1);
+    private static final BlockPos TEMPLE = new BlockPos(49001, 80, 1);
     /** Ticks until the land is loaded. */
     private static final int LOADING = 20;
     private static final int RUIN_MIDDLE = ArchivistRuin.SIZE / 2;
@@ -119,6 +120,22 @@ public final class WildSiteTests {
             BlockPos.betweenClosed(arena.world(ARENA_MIDDLE - 5, -7, 0), arena.world(ARENA_MIDDLE + 5, 3, ARENA_MIDDLE - 20))
                     .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
             helper.assertTrue(LairTests.walk(level, box, middle).contains(arena.world(2, 0, 2)), "The side that slid down should lead out as well");
+        });
+    }
+
+    /** One chest at its foot, which holds its lore page. */
+    @GameTest(maxTicks = 400)
+    public void templeHasAChestAtItsFoot(GameTestHelper helper) {
+        onLevelEarth(helper, TEMPLE, AltarPiece.SIZE, level -> {
+            AltarPiece temple = new AltarPiece(TEMPLE, Direction.NORTH);
+            BoundingBox box = build(level, temple);
+            List<BlockPos> chests = BlockPos.betweenClosedStream(box).filter(pos -> level.getBlockState(pos).getBlock() instanceof ChestBlock)
+                    .map(BlockPos::immutable).toList();
+            helper.assertValueEqual(chests.size(), 1, "chests");
+            BlockPos chest = chests.getFirst();
+            helper.assertValueEqual(chest.getY(), TEMPLE.getY(), "height of the chest");
+            BlockPos front = chest.relative(level.getBlockState(chest).getValue(ChestBlock.FACING));
+            helper.assertTrue(level.isEmptyBlock(front) && level.isEmptyBlock(chest.above()), "Something is in the way of the chest");
         });
     }
 

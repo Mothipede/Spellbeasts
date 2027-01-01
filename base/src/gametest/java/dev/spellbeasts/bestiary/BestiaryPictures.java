@@ -20,8 +20,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The bestiary with nothing found, with a few finds and with everything, opened with the real button. Written to {@code build/pictures/bestiary*.png}. */
@@ -37,11 +38,45 @@ public final class BestiaryPictures implements FabricClientGameTest {
         }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
-            world.getServer().runOnServer(server -> player(server.getPlayerList().getPlayers()).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BestiaryItem.ITEM)));
-            context.waitTicks(10);
+            Sheet where = new Sheet(context, "bestiary_button", 1280, 960);
+            context.getInput().resizeWindow(1280, 960);
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitTicks(3);
+            where.shoot("the book in the inventory");
+            context.getInput().setCursorPos(4 * (72 + 134 + 10), 4 * (37 + 61 + 9));
+            context.waitTicks(3);
+            where.shoot("under the pointer");
+            context.clickScreenButton("spellbeasts.bestiary");
+            context.waitTicks(60);
+            where.shoot("after a click");
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            context.waitTicks(3);
+            where.shoot("after Escape");
+            context.runOnClient(client -> {
+                if (!(client.gui.screen() instanceof AbstractContainerScreen<?>)) {
+                    throw new AssertionError("Escape leads to " + client.gui.screen() + " and not back to the inventory");
+                }
+            });
+            context.runOnClient(client -> ((AbstractRecipeBookScreen<?>) client.gui.screen()).children().stream().filter(ImageButton.class::isInstance)
+                    .map(ImageButton.class::cast).findFirst().orElseThrow().onPress(null));
+            context.waitTicks(3);
+            where.shoot("beside the recipe book");
+            context.setScreen(() -> null);
+            world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitTicks(3);
+            where.shoot("Creative mode, where it is only in the last tab");
+            context.getInput().setCursorPos(976, 808);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            where.shoot("the last tab");
+            context.setScreen(() -> null);
+            world.getServer().runCommand("gamemode survival @a");
+            where.save();
             // A screen has no less room than this, whatever the size of the window.
             context.getInput().resizeWindow(1280, 960);
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.getInput().pressKey(InputConstants.KEY_B);
             context.waitTicks(3);
 
             Sheet first = new Sheet(context, "bestiary_first_look", 1280, 960);
@@ -60,7 +95,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
                     Bestiary.metRare(RazorbackModule.TYPE), Bestiary.met(RiptailModule.TYPE),
                     Bestiary.met(GravemareModule.TYPE), Bestiary.gives(GravemareModule.TYPE, Enchantments.SMITE), Bestiary.livesIn(GravemareModule.TYPE, BeastGroup.NETHER),
                     Bestiary.met(StormheronModule.TYPE), Bestiary.livesIn(StormheronModule.TYPE, BeastGroup.WATER), Bestiary.gives(StormheronModule.TYPE, Enchantments.FORTUNE),
-                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage(1)));
+                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage("1")));
             context.clickScreenButton(TEXT + "chapter.help");
             Sheet some = new Sheet(context, "bestiary_some_found", 1280, 960);
             for (int i = 0; i < 4; i++) {
@@ -119,7 +154,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
                 Stream.concat(type.gives().stream(), type.givesInNether().stream()).forEach(gift -> all.add(Bestiary.gives(type, gift)));
             }
         }
-        for (int page = 1; page <= LorePageItem.PAGES; page++) {
+        for (String page : LorePageItem.PAGES) {
             all.add(Bestiary.lorePage(page));
         }
         return all;

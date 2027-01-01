@@ -19,7 +19,7 @@ Spellbeasts are wild beasts with magic in them. Kill one with a red-hot weapon a
 
 **If you die,** the strongest beast in your gear breaks out and waits where your things lie. Kill it hot to get it back.
 
-The **Beast Journal** comes to you with the first beast you track or fight. It writes itself: signs, tricks, and what you have caught.
+The **Bestiary** writes itself with the first beast you fight. Open it with the small red book in your inventory, or press B.
 
 ## 3. The first half hour
 
@@ -35,7 +35,7 @@ Make a new world: Survival, cheats allowed, difficulty Normal. Stay in Survival 
 8. **A cursed night.** `/time set 14000`, then `/spellbeasts cursednight`. Something comes for you.
 9. **The Rune Wilds.** `/spellbeasts rune_wilds`, and the same again to go home. For the real way in see section 5.
 
-More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts unbind` moves a curse out of your gear into a book. `summon` and `give` take a level from 1 to 7; without one it is 3. The Creative tab **Spellbeasts** has the journal, spawn eggs, beast books and essence.
+More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts unbind` moves a curse out of your gear into a book. `summon` and `give` take a level from 1 to 7; without one it is 3. The Creative tab **Spellbeasts** has the spawn eggs, beast books and essence.
 
 `/locate structure spellbeasts:binder_camp` finds a camp in the wild.
 
@@ -128,11 +128,11 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 - **A red hot axe** with a Razorback: hit something, wait a second until it has burned once, and hit again. The boar grunts at every full blow.
 - **Bosses** take only half of what beasts add to a hit. Is it still worth it to bring the best sword?
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
-- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and the advancements follow the same path, up to The Founder.
+- **Hints:** short hints over the hotbar explain heating, a few times each, and the advancements follow the same path, up to The Founder.
 
 ### Bait, sleep and old foes
 
-**Bait.** Every beast has one food it can't resist. Throw it on the ground and step back. After 5 seconds, beasts of that kind within 64 blocks come to eat. If there is none, but place, time and weather fit, one comes from 40 to 60 blocks away, 20 to 40 in a cave. That works once every 5 minutes. The journal names the bait once you have found a beast's tracks.
+**Bait.** Every beast has one food it can't resist. Throw it on the ground and step back. After 5 seconds, beasts of that kind within 64 blocks come to eat. If there is none, but place, time and weather fit, one comes from 40 to 60 blocks away, 20 to 40 in a cave. That works once every 5 minutes.
 
 | Beast | Bait | Beast | Bait |
 |---|---|---|---|
@@ -214,7 +214,7 @@ Another world: a red forest, a white grove, black spires, golden plains and lake
 No test can judge these.
 
 - [ ] Are the fights fair in iron and in diamond? Which beast is too hard, too easy or just annoying?
-- [ ] Do you find out each trick by yourself, or with the journal, without the table above?
+- [ ] Do you find out each trick by yourself, without the table above?
 - [ ] Do hunts come too often or too rarely? The chance is one in two at dusk and about one in three every 3 minutes, while no beast is near.
 - [ ] A new world without commands: does the first night bring a beast, and do you find it? Do the hints tell you enough, or do they come too often?
 - [ ] After your first beasts: do the advancements lead you to the Rune Wilds without this guide?

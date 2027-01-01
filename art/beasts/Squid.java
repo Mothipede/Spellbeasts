@@ -36,11 +36,6 @@ public final class Squid implements Creature {
 
     @Override public String id() { return "squid"; }
 
-    /** The whole hood: a head alone would be a box with eyes. */
-    @Override public String head() { return "body"; }
-
-    @Override public double[] headTurn() { return new double[] {-40, 8}; }
-
     @Override public List<Look> looks() {
         return Stream.of("squid", "squid_b", "squid_rare", "squid_rare_b")
             .flatMap(skin -> FLARES.stream().map(flare -> new Look(skin + flare, skin, skin + flare + "_glow", 1))).toList();

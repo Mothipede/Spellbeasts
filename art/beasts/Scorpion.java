@@ -36,8 +36,6 @@ public final class Scorpion implements Creature {
 
     @Override public String id() { return "scorpion"; }
 
-    @Override public String head() { return "body"; }
-
     @Override public List<Look> looks() {
         return List.of(new Look("usual", "scorpion", "scorpion_glow", 1), new Look("rare", "scorpion_rare", "scorpion_rare_glow", 1),
             new Look("B", "scorpion_b", "scorpion_b_glow", 1), new Look("rare B", "scorpion_rare_b", "scorpion_rare_b_glow", 1),

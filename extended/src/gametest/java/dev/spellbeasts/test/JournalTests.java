@@ -18,7 +18,6 @@ import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.journal.Journal;
-import dev.spellbeasts.journal.JournalItem;
 import dev.spellbeasts.journal.Page;
 import dev.spellbeasts.journal.Page.Note;
 import java.util.List;
@@ -27,18 +26,15 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -64,27 +60,13 @@ public final class JournalTests {
     // The journal
 
     @GameTest
-    public void firstBlowBringsTheBook(GameTestHelper helper) {
+    public void firstBlowIsAMeeting(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         helper.assertValueEqual(Journal.of(player), Journal.EMPTY, "journal of a new player");
         BeastEntity beast = Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT);
         hit(player, beast);
         hit(player, beast);
         helper.assertValueEqual(page(player).notes(), Set.of(Note.MET), "notes");
-        helper.assertValueEqual(Journal.of(player).latest().orElse(null), ExtendedTestMod.testBeast.id(), "where it opens");
-        helper.assertValueEqual(player.getInventory().countItem(JournalItem.JOURNAL), 1, "journals, only one ever");
-        helper.assertTrue(player.getMainHandItem().isEmpty(), "Not in the hand that is fighting");
-        done(helper, player);
-    }
-
-    @GameTest
-    public void fullInventoryDropsTheBook(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        for (int slot = 0; slot < player.getInventory().getNonEquipmentItems().size(); slot++) {
-            player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
-        }
-        hit(player, Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT));
-        helper.assertValueEqual(Fixtures.count(helper, JournalItem.JOURNAL), 1, "journals on the ground");
         done(helper, player);
     }
 
@@ -102,7 +84,6 @@ public final class JournalTests {
         expect(helper, player, "something_out_there",
                 () -> Tracks.PRINT_FOUND.invoker().onPrintFound(player, Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT)));
         helper.assertValueEqual(page(player).notes(), Set.of(Note.TRACKED), "notes");
-        helper.assertValueEqual(player.getInventory().countItem(JournalItem.JOURNAL), 1, "journals");
         done(helper, player);
     }
 
@@ -128,7 +109,6 @@ public final class JournalTests {
         helper.assertTrue(player.isDeadOrDying(), "Dead");
         ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
         helper.assertTrue(page(again).has(Note.HINT), "Hint after a death");
-        helper.assertValueEqual(Fixtures.count(helper, JournalItem.JOURNAL), 1, "journals lying with the other things");
         done(helper, again);
     }
 
@@ -342,27 +322,20 @@ public final class JournalTests {
         done(helper, player);
     }
 
-    /** The curses are left out on purpose: the book turns to gold without them. */
+    /** The curses are left out on purpose. */
     @GameTest
-    public void goldOnlyForEverything(GameTestHelper helper) {
+    public void everyBeastTakenIsAnAdvancement(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         helper.assertTrue(Journal.counted().size() < BeastTypes.all().size(), "The curses don't count");
         for (BeastType<?> type : Journal.counted()) {
-            helper.assertFalse(Journal.of(player).isComplete(), "Not yet");
+            helper.assertFalse(has(player, "the_whole_alphabet"), "Not yet");
             ExtendedFixtures.hold(player, Items.NETHERITE_SWORD, true);
             Fixtures.kill(player, holder(helper, type));
         }
-        helper.assertTrue(Journal.of(player).isComplete(), "Every beast taken and clean");
+        helper.assertValueEqual(Journal.of(player).count(Note.CLEAN), Journal.counted().size(), "clean wins");
         helper.assertTrue(has(player, "the_whole_alphabet"), "Advancement");
         Journal.counted().forEach(type -> Fixtures.beast(helper, type, 1, NEXT).open(20));
         helper.assertTrue(has(player, "old_hand"), "All tricks seen");
-        ItemStack book = new ItemStack(JournalItem.JOURNAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, book);
-        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertValueEqual(book.get(DataComponents.ITEM_MODEL).getPath(), "journal_gold", "look of the book");
-        ServerPlayer friend = Fixtures.player(helper, MIDDLE);
-        book.use(helper.getLevel(), friend, InteractionHand.MAIN_HAND);
-        Fixtures.leave(friend);
         done(helper, player);
     }
 
@@ -405,19 +378,6 @@ public final class JournalTests {
         done(helper, player);
     }
 
-    /** A beast without texts would have an empty page, which nobody notices when it is added. */
-    @GameTest
-    public void everyBeastHasItsTexts(GameTestHelper helper) {
-        for (BeastType<?> type : BeastTypes.all()) {
-            boolean isBoss = type.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND).isBoss();
-            for (String part : isBoss ? List.of("signs") : List.of("signs", "hint", "trick")) {
-                String key = "journal." + type.id().toLanguageKey() + "." + part;
-                helper.assertTrue(type.id().getPath().startsWith("test_") || Language.getInstance().has(key), "No text for " + key);
-            }
-        }
-        helper.succeed();
-    }
-
     /** In a tooltip a missing text shows its key. */
     @GameTest
     public void everyPowerHasItsTexts(GameTestHelper helper) {
@@ -451,36 +411,6 @@ public final class JournalTests {
         helper.assertValueEqual(told(loaded, "cold") + told(loaded, "lost"), 0L, "hints after leaving the game and coming back");
         Fixtures.leave(loaded);
         done(helper, player);
-    }
-
-    /** It must not wipe out the line about the cold weapon, so it waits until the blows have stopped. */
-    @GameTest(maxTicks = 300)
-    public void journalLineWaitsForAQuietMoment(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BeastEntity beast = Fixtures.beast(helper, ExtendedTestMod.testBeast, 7, NEXT);
-        for (int blow = 0; blow < 4; blow++) {
-            helper.runAfterDelay(1 + blow * 50, () -> hit(player, beast));
-        }
-        helper.runAfterDelay(160, () -> helper.assertValueEqual(told(player, "journal"), 0L, "lines during the fight"));
-        helper.runAfterDelay(260, () -> {
-            helper.assertValueEqual(told(player, "journal"), 1L, "lines after it");
-            done(helper, player);
-        });
-    }
-
-    @GameTest(maxTicks = 40)
-    public void journalLineComesAfterADeathToo(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        hurtBy(player, Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT), 10000);
-        ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
-        helper.runAfterDelay(25, () -> {
-            // The new player object doesn't write down what it is told, but the connection is still the old one.
-            String text = Component.translatable("spellbeasts.hint.journal").getString();
-            long lines = Fixtures.take(player, ClientboundSystemChatPacket.class).stream()
-                    .filter(packet -> packet.overlay() && packet.content().getString().equals(text)).count();
-            helper.assertValueEqual(lines, 1L, "lines");
-            done(helper, again);
-        });
     }
 
     @GameTest(maxTicks = 500)
@@ -518,7 +448,6 @@ public final class JournalTests {
         helper.assertTrue(has(player, "red_hot"), "Advancement");
         BeastItems.quench(player.getMainHandItem());
         helper.runAfterDelay(260, () -> {
-            helper.assertValueEqual(told(player, "journal"), 1L, "lines about the journal");
             helper.assertValueEqual(told(player, "heat"), 0L, "hints after they have done it");
             hit(player, beast);
             helper.assertValueEqual(told(player, "cold"), 1L, "warnings when it has gone cold");

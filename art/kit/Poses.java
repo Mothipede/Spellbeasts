@@ -77,7 +77,8 @@ public final class Poses {
             for (int row = 0; row < rows; row++) for (int column = 0; column < columns; column++) {
                 double s = (column + 0.5) / columns, t = (row + 0.5) / rows;
                 int texel = (rect[1] + (int) (t * rect[3])) * tex.w + rect[0] + (int) (s * rect[2]);
-                boolean glows = tex.glow[texel] >>> 24 > 25;
+                // White cloth has a sheen, which is not a light.
+                boolean glows = tex.glow[texel] >>> 24 > 0x50;
                 int argb = glows ? tex.glow[texel] : tex.base[texel];
                 if (argb >>> 24 < 26) continue;
                 int x = (int) ((corner[0][0] + across[0] * s + down[0] * t - low[0]) * scale) + RIM;

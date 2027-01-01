@@ -17,9 +17,6 @@ public final class MendingHind implements Creature {
 
     @Override public List<Look> looks() { return List.of(new Look("hind", "mending_hind", "mending_hind_glow", 1)); }
 
-    /** She has no page of her own in the journal. */
-    @Override public String head() { return "none"; }
-
     @Override public void paint(Tex t, Look look, int frame) {
         coat(t);
         face(t);

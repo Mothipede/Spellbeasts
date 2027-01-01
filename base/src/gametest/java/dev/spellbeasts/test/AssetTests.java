@@ -5,7 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastTypes;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -49,9 +48,6 @@ public final class AssetTests {
             checkName(BuiltInRegistries.MOB_EFFECT.getValue(id).getDisplayName(), lang, missing);
             checkTexture(id.withPrefix("mob_effect/").toString(), missing);
         });
-        // The clue on its page of the bestiary.
-        BeastTypes.all().stream().filter(type -> type.hasLairs()).map(type -> "journal." + type.id().toLanguageKey() + ".signs")
-                .filter(key -> !lang.has(key)).forEach(missing::add);
         helper.assertTrue(missing.isEmpty(), "Missing: " + missing.stream().distinct().toList());
         helper.succeed();
     }

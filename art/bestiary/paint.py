@@ -29,7 +29,8 @@ SMALL = (34, 30)
 PERSON = (128, 150)
 IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'lure_angler', 'quiet_one', 'squid'}
 IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'clinger', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder', 'shapeshifter'}
-ARCHIVISTS = {'catcher', 'guard', 'scribe', 'keymaster'}
+# Only for the lore pages.
+IN_LORE = {'catcher', 'guard', 'scribe', 'keymaster', 'shapeshifter_lakes', 'shapeshifter_caves'}
 
 
 def save(image, path):
@@ -65,16 +66,21 @@ def beast(name, seed, to=None):
 def lore():
     scenes.old_door(f'{POSES}/old_door')
     pages = {1: [('scribe', 128, 146, 0, 2)], 2: [('catcher', 62, 76, 2, 0), ('guard', 70, 92, 58, 30), ('scribe', 58, 72, 4, 78)],
-             3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)]}
-    for page, people in pages.items():
+             3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)],
+             # As tall beside each other as in the game, where the two behind stand a little further away.
+             'those_in_white': [('shapeshifter_lakes', 56, 92, 0, 6), ('shapeshifter_caves', 56, 92, 70, 0), ('shapeshifter', 68, 106, 18, 34), ('scribe', 46, 66, 82, 81)]}
+    for seed, (page, people) in enumerate(pages.items(), 4):
         sheet = Image.new('RGBA', (2 * PERSON[0], PERSON[1]))
         for name, width, height, x, y in people:
             pose = Pose(f'{POSES}/{name}')
             size = pose.size_within(width, height)
             heard = Pose(f'{POSES}/{name}_heard') if name == 'old_door' else pose
-            place(sheet, rough(heard, size, page + 3), x, y, (width, height))
-            place(sheet, inked(pose, size, page + 3, step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
-        save(sheet, f'gui/bestiary/lore/{page}.png')
+            place(sheet, rough(heard, size, seed), x, y, (width, height))
+            place(sheet, inked(pose, size, seed, step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
+        if page == 'those_in_white':
+            save_extended(sheet, f'lore/{page}')
+        else:
+            save(sheet, f'gui/bestiary/lore/{page}.png')
         yield sheet
 
 
@@ -110,9 +116,11 @@ def wild_place(draw):
     pose = Pose(f'{POSES}/{name}')
     sheet = Image.new('RGBA', (256, 200))
     size = pose.size_within(*DRAWING)
+    # The ruin is the largest of them, and so the steps in it are larger too.
+    step = 1.6 if draw == wilds.ruins else .5
     place(sheet, rough(pose, size, 3, False), 0, 0, DRAWING)
-    place(sheet, inked(pose, size, 3, False, step=.5), 128, 0, DRAWING)
-    place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=2), 128, 100, SMALL)
+    place(sheet, inked(pose, size, 3, False, step=step), 128, 0, DRAWING)
+    place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=step * 4), 128, 100, SMALL)
     save_extended(sheet, f'wilds/{name}')
     return sheet
 
@@ -447,7 +455,7 @@ def main():
     portal()
     places = wilds_and_curses()
     if 'quick' not in sys.argv:
-        sheets += [beast(name, seed, save_extended_beast if name in IN_EXTENDED else None) for seed, name in enumerate(names) if name not in ARCHIVISTS]
+        sheets += [beast(name, seed, save_extended_beast if name in IN_EXTENDED else None) for seed, name in enumerate(names) if name not in IN_LORE]
     sheets += places
     look = Image.new('RGBA', (6 * 260, 300 + (len(sheets) // 6 + 1) * 204), (228, 210, 172, 255))
     look.alpha_composite(sheets[0], (0, 0))

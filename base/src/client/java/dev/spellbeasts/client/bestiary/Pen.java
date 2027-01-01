@@ -135,13 +135,22 @@ final class Pen {
 
     /** @return the height below it */
     int text(Component text, int x, int y, int width, int color) {
+        return text(text, x, y, width, color, Hand.BODY.line, 6);
+    }
+
+    /** A long text, for which the lines have to move closer together. @return the height below it */
+    int longText(Component text, int x, int y, int width, int color) {
+        return text(text, x, y, width, color, Hand.BODY.line - 1, 4);
+    }
+
+    private int text(Component text, int x, int y, int width, int color, int lineHeight, int gap) {
         String[] paragraphs = text.getString().split("\n\n");
         for (int i = 0; i < paragraphs.length; i++) {
             for (FormattedCharSequence line : font.split(Hand.BODY.write(Component.literal(paragraphs[i])), width)) {
                 line(Hand.BODY, line, x, y, color);
-                y += Hand.BODY.line;
+                y += lineHeight;
             }
-            y += i + 1 < paragraphs.length ? 6 : 0;
+            y += i + 1 < paragraphs.length ? gap : 0;
         }
         return y;
     }
