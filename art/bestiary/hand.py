@@ -101,8 +101,11 @@ def rough(pose, size, seed=1, on_ground=True):
     return Image.fromarray(out)
 
 
-def inked(pose, size, seed=1, on_ground=True, step=.07):
-    """A finished drawing: ink lines, hatching in the dark places, and a wash of its own colours that runs over the lines a little."""
+def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False):
+    """
+    A finished drawing: ink lines, hatching in the dark places, and a wash of its own colours that runs over the lines a little.
+    With clear, what glows gets no lines inside, so that signs on it can be read.
+    """
     q = pose.sample(size, 1.0, seed)
     shape, colour, h, w = q['shape'], q['colour'], q['h'], q['w']
     out = np.zeros((h, w, 4), 'u1')
@@ -115,6 +118,8 @@ def inked(pose, size, seed=1, on_ground=True, step=.07):
         fold |= shape & (moved(q['away'], dx, dy, 0) - q['away'] > step)
     for dx, dy in ((1, 0), (0, 1)):
         side |= shape & moved(shape, dx, dy, False) & (abs(moved(tone, dx, dy, 0) - tone) > .2)
+    if clear:
+        side &= ~q['glow']
     ys, xs = np.mgrid[0:h, 0:w]
     press = noise(w, h, 5, seed + 7)
     hatching = (tone < .22) & ((xs + ys) % 4 == 0) | (tone < .08) & ((xs + ys) % 4 < 2)

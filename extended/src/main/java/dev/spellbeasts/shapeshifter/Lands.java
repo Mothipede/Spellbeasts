@@ -2,17 +2,22 @@ package dev.spellbeasts.shapeshifter;
 
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.bookwild.CaveSpores;
 import dev.spellbeasts.colosseum.Island;
 import dev.spellbeasts.item.ModItems;
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
@@ -69,6 +74,22 @@ public enum Lands implements StringRepresentable {
     /** The place with this biome, or null outside the Bookwild. */
     static @Nullable Lands of(Holder<Biome> biome) {
         return Arrays.stream(values()).filter(lands -> lands.biome != null && biome.is(lands.biome)).findAny().orElse(null);
+    }
+
+    /** The place that one is in there. */
+    public static @Nullable Lands at(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != BookwildModule.DIMENSION) {
+            return null;
+        }
+        return CaveSpores.isInCaves(level, pos) ? CAVES : of(level.getBiome(pos));
+    }
+
+    /** Whether this beast roams there. Works on both sides. */
+    public boolean isHomeOf(BeastType<?> type, RegistryAccess registries) {
+        if (biome == null) {
+            return BeastTraits.of(type).inBookwildCaves();
+        }
+        return registries.lookupOrThrow(Registries.BIOME).getOrThrow(biome).is(type.biomes());
     }
 
     /** The place whose piece this is, or null. */

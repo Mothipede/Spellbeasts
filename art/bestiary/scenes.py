@@ -1,8 +1,11 @@
 """Things that are no creatures, built from a few boxes and seen the same way as a creature in kit.Poses: colour, faces and depth."""
+import os
+
 import numpy as np
 from PIL import Image
 
 SIZE = 620
+BLOCKS = os.path.join(os.path.dirname(__file__), '../../extended/src/main/resources/assets/spellbeasts/textures/block')
 
 
 def speckled(colour, seed, amount=18, cell=1):
@@ -32,16 +35,9 @@ def broad_bricks(colour, seed):
     def paint(u, v):
         row = (v * 2).astype(int)
         gap = (v * 2 % 1 > .76) | ((u + row % 2 * .5) % 1 > .88)
-        return np.where(gap[..., None], np.array(colour, float) * .3, stone(u, v))
-    return paint
-
-
-def stars(colour, star, seed):
-    """Lights in the dark, each two sixteenths of a block wide."""
-    deep, lights = speckled(colour, seed, 8), np.random.default_rng(seed + 1).random((64, 64)) < .07
-
-    def paint(u, v):
-        return np.where(lights[(v * 8).astype(int) % 64, (u * 8).astype(int) % 64][..., None], np.array(star, float), deep(u, v))
+        # The upper edge of a brick catches the light, which keeps dark ones apart.
+        bright = v * 2 % 1 < .24
+        return np.where(gap[..., None], np.array(colour, float) * .2, np.where(bright[..., None], np.array(colour, float) * 2.1, stone(u, v)))
     return paint
 
 
@@ -69,23 +65,28 @@ def draw(boxes, turn, tip, file, glowing=()):
     nearest = np.full((h, w), 1e9)
     colour, faces, depth = np.zeros((h, w, 4), 'u1'), np.zeros((h, w, 3), 'u1'), np.zeros((h, w, 3), 'u1')
     for n, (low, high, paint) in enumerate(boxes):
+        # Only the part of the picture that the box can be in.
+        own = corners[n * 8:n * 8 + 8]
+        own_x, own_y = (own @ right - xs.min()) * scale + 10, (ys.max() - own @ up) * scale + 10
+        part = slice(max(0, int(own_y.min()) - 1), int(own_y.max()) + 2), slice(max(0, int(own_x.min()) - 1), int(own_x.max()) + 2)
+        box_start, box_nearest = start[part], nearest[part]
         for axis in range(3):
             plane = low[axis] if ahead[axis] > 0 else high[axis]
-            far = (plane - start[..., axis]) / ahead[axis]
-            at = start + far[..., None] * ahead
-            hit = far < nearest
+            far = (plane - box_start[..., axis]) / ahead[axis]
+            at = box_start + far[..., None] * ahead
+            hit = far < box_nearest
             for other in range(3):
                 if other != axis:
                     hit &= (at[..., other] >= low[other]) & (at[..., other] < high[other])
             if not hit.any():
                 continue
             u, v = (at[..., 2], -at[..., 1]) if axis == 0 else (at[..., 0], at[..., 2]) if axis == 1 else (at[..., 0], -at[..., 1])
-            colour[hit, :3] = paint(u[hit], v[hit]).clip(0, 255)
-            colour[hit, 3] = 255
-            faces[hit] = (axis + (128 if n in glowing else 0), (n + 1) % 256, (60, 205, 130)[axis])
+            colour[part][hit, :3] = paint(u[hit], v[hit]).clip(0, 255)
+            colour[part][hit, 3] = 255
+            faces[part][hit] = (axis + (128 if n in glowing else 0), (n + 1) % 256, (60, 205, 130)[axis])
             away = ((far[hit] - 20) * 400000).astype(int) & 0xFFFFFF
-            depth[hit] = np.stack([away >> 16, away >> 8 & 255, away & 255], -1)
-            nearest[hit] = far[hit]
+            depth[part][hit] = np.stack([away >> 16, away >> 8 & 255, away & 255], -1)
+            nearest[part][hit] = far[hit]
     for name, a in (('colour', colour), ('faces', faces), ('depth', depth)):
         Image.fromarray(a).save(f'{file}_{name}.png')
 
@@ -108,32 +109,65 @@ def old_door(file):
     draw(boxes[:shining] + boxes[shining + 1:], 28, 14, file + '_heard')
 
 
+def texture(name):
+    return np.asarray(Image.open(f'{BLOCKS}/{name}.png').convert('RGBA'))
+
+
+def key_block(x, z):
+    """A key block of Extended with its key turned. Its runes are the ones from the game, but larger, so that they can be read on a small drawing."""
+    along = z in (0, 4)
+    stone, band, plate = speckled((46, 35, 33), 21, 5), np.array((128, 114, 106)), np.array((98, 88, 84))
+    rune = texture('key_block_north_open' if along else 'key_block_west_open')[5:12, 5:10]
+    red, cream, dark = np.array((232, 52, 32)), np.array((255, 228, 190)), np.array((44, 34, 33))
+
+    def side(u, v):
+        u, v = u % 1, v % 1
+        column, row = ((u - .14) / .72 * 5), ((v - .2) / .74 * 7)
+        inside = (column >= 0) & (column < 5) & (row >= 0) & (row < 7)
+        mark = rune[row.astype(int).clip(0, 6), column.astype(int).clip(0, 4)]
+        return np.where((inside & (mark[..., 3] > 0))[..., None], np.array((255, 92, 52)), np.where((v < .13)[..., None], band, stone(u, v)))
+
+    def top(u, v):
+        u, v = u % 1 - .5, v % 1 - .5
+        far = np.hypot(u, v)
+        across, lengthways = (u, v) if along else (v, u)
+        face = np.where((far < .46)[..., None], dark, stone(u + 1, v + 1))
+        face = np.where((far < .42)[..., None], red, face)
+        face = np.where((far < .31)[..., None], plate, face)
+        # The slot points at the portal.
+        return np.where(((abs(across) < .1) & (abs(lengthways) < .31))[..., None], cream, face)
+    return [((x, 0, z), (x + 1, .99, z + 1), side), ((x, .99, z), (x + 1, 1, z + 1), top)]
+
+
 def old_portal(file):
-    """The ring around the portal of Extended, sunk into the ground, with a keyhole in the middle of each side and something red in the corners."""
-    stone, lock, red = (set_apart(speckled(*one)) for one in (((62, 58, 64), 11, 16), ((96, 88, 92), 12, 12), ((158, 34, 28), 13, 26, 2)))
-    brick = broad_bricks((78, 70, 76), 11)
-    hole = speckled((18, 13, 16), 14, 3)
-    deep, shine, brass = stars((40, 8, 12), (255, 120, 96), 15), speckled((255, 112, 70), 16, 20), speckled((206, 164, 76), 17, 12)
+    """The ring around the portal of Extended, sunk into the ground, with a key block in the middle of each side and something red in the corners."""
+    red = set_apart(speckled((158, 34, 28), 13, 26, 2))
+    stone, brick = set_apart(speckled((36, 31, 39), 11, 10)), broad_bricks((36, 31, 39), 11)
+    sky, shine = texture('bookwild_portal')[..., :3], speckled((196, 52, 36), 16, 40)
+
+    def deep(u, v):
+        size = sky.shape[1]
+        return sky[((v - 1) / 3 * size).astype(int).clip(0, size - 1), ((u - 1) / 3 * size).astype(int).clip(0, size - 1)].astype(float)
     boxes, glowing = [], []
     for x in range(5):
         for z in range(5):
             if 0 < x < 4 and 0 < z < 4:
                 continue
-            paint = red if x in (0, 4) and z in (0, 4) else lock if 2 in (x, z) else brick
-            boxes.append(((x, 0, z), (x + 1, 1, z + 1), paint))
-            if paint is lock:
-                # The slot runs along the ring, but points at the portal where the key is in.
-                wide, long = (.36, .1) if z == 4 else (.1, .36)
-                boxes += [((x + .5 - wide, 1, z + .5 - long), (x + .5 + wide, 1.03, z + .5 + long), hole)]
+            if 2 in (x, z):
+                glowing += [len(boxes), len(boxes) + 1]
+                boxes += key_block(x, z)
+            else:
+                boxes.append(((x, 0, z), (x + 1, 1, z + 1), red if x in (0, 4) and z in (0, 4) else brick))
     glowing.append(len(boxes))
     boxes.append(((1, .5, 1), (4, .75, 4), deep))
     for low, high in (((1, .5, 1), (4, .95, 1.07)), ((1, .5, 3.93), (4, .95, 4)), ((1, .5, 1), (1.07, .95, 4)), ((3.93, .5, 1), (4, .95, 4))):
         glowing.append(len(boxes))
         boxes.append((low, high, shine))
     # What time has done to it, and the key that somebody left behind.
-    boxes += [((-.9, 0, 1.4), (-.3, .45, 2), stone), ((3.2, 0, -1.1), (3.9, .5, -.5), stone), ((1.1, 0, -.9), (1.5, .3, -.5), stone), ((5.3, 0, 2.9), (5.8, .4, 3.4), stone)]
-    boxes += [((2.45, 1, .3), (2.55, 1.55, .4), brass), ((2.3, 1.55, .28), (2.7, 1.85, .42), brass)]
-    draw(boxes, 32, 36, file, glowing)
+    boxes += [((3.2, 0, -1.1), (3.9, .5, -.5), stone), ((.9, 0, -.9), (1.3, .3, -.5), stone)]
+    steel = speckled((128, 126, 136), 17, 12)
+    boxes += [((2.44, 1, .44), (2.56, 1.75, .56), steel), ((2.26, 1.75, .42), (2.74, 2.2, .58), steel), ((2.4, 1.87, .4), (2.6, 2.08, .6), speckled((226, 52, 36), 18, 6))]
+    draw(boxes, 42, 34, file, glowing)
 
 
 def enchanting_table(file):

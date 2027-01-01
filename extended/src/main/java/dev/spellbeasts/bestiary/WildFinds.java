@@ -1,0 +1,164 @@
+package dev.spellbeasts.bestiary;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastTraits;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.curse.Affliction;
+import dev.spellbeasts.shapeshifter.Lands;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import org.jspecify.annotations.Nullable;
+
+/** What the {@link Bestiary} can know besides the beasts of the base mod: the Rune Wilds and the curse beasts. */
+public final class WildFinds {
+    /** That somebody has been at one of these. */
+    public static final String RUIN = "been/ruin";
+    public static final String ARENA = "been/arena";
+    public static final String TEMPLE = "been/temple";
+    /** That one of them has turned into a beast before their eyes. */
+    public static final String SHAPESHIFTER = "been/shapeshifter";
+
+    private static final int LOOKS_EVERY = 20;
+
+    public static void register() {
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
+            blow(victim, source.getEntity());
+            if (victim instanceof ServerPlayer player && taken > 0 && source.getEntity() instanceof BeastEntity beast && isWildCurseBeast(beast)) {
+                Bestiary.note(player, Set.of(cursedBy(beast.beastType())));
+            }
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> blow(victim, source.getEntity()));
+        ServerTickEvents.END_LEVEL_TICK.register(level -> {
+            if (level.dimension() == BookwildModule.DIMENSION && level.getGameTime() % LOOKS_EVERY == 0) {
+                List.copyOf(level.players()).forEach(player -> lookAround(level, player));
+            }
+        });
+    }
+
+    // The things one can know
+
+    public static String been(Lands lands) {
+        return "been/" + lands.getSerializedName();
+    }
+
+    public static String livesIn(BeastType<?> type, Lands lands) {
+        return "lives/" + type.id() + "/wilds_" + lands.getSerializedName();
+    }
+
+    /** That it comes on cursed nights. */
+    public static String comesAtNight(BeastType<?> type) {
+        return "lives/" + type.id() + "/cursed_night";
+    }
+
+    /** What its blows do to a player, by having felt one. */
+    public static String cursedBy(BeastType<?> type) {
+        return "cursed/" + type.id();
+    }
+
+    /** That the shapeshifters of these lands turn into this beast. */
+    public static String shape(Lands lands, BeastType<?> type) {
+        return "shape/" + lands.getSerializedName() + "/" + type.id();
+    }
+
+    /** That they have won this piece of the altar. */
+    public static String piece(Lands lands) {
+        return "piece/" + lands.getSerializedName();
+    }
+
+    // What is found out
+
+    /** The shapeshifters are kin of theirs, but they leave no curse of their own. */
+    public static boolean isCurseBeast(BeastType<?> type) {
+        return BeastTraits.of(type).curse() && Affliction.of(type.id()) != null;
+    }
+
+    private static boolean isWildCurseBeast(BeastEntity beast) {
+        return isCurseBeast(beast.beastType()) && !beast.isBorrowed() && !beast.isHelper();
+    }
+
+    private static void blow(Entity victim, @Nullable Entity attacker) {
+        if (victim instanceof ServerPlayer player && attacker instanceof BeastEntity beast) {
+            meet(player, beast);
+        } else if (attacker instanceof ServerPlayer player && victim instanceof BeastEntity beast) {
+            meet(player, beast);
+        }
+    }
+
+    private static void meet(ServerPlayer player, BeastEntity beast) {
+        if (!isWildCurseBeast(beast)) {
+            return;
+        }
+        BeastType<?> type = beast.beastType();
+        Set<String> news = new HashSet<>(Set.of(Bestiary.met(type)));
+        ServerLevel level = (ServerLevel) beast.level();
+        Lands lands = Lands.at(level, beast.blockPosition());
+        if (lands != null && lands.isHomeOf(type, level.registryAccess())) {
+            news.add(livesIn(type, lands));
+        } else if (lands == null && !BeastTraits.of(type).onlyInBookwild()) {
+            news.add(comesAtNight(type));
+        }
+        Bestiary.note(player, news);
+    }
+
+    /** Once a second in the Rune Wilds. */
+    public static void lookAround(ServerLevel level, ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        Set<String> news = new HashSet<>();
+        BlockPos pos = player.blockPosition();
+        String site = siteAt(level, pos);
+        if (site != null) {
+            news.add(site);
+        }
+        Lands lands = Lands.at(level, pos);
+        // The dungeon below a ruin is not one of the caves.
+        if (lands != null && !(lands == Lands.CAVES && RUIN.equals(site))) {
+            news.add(been(lands));
+        }
+        Bestiary.note(player, news);
+    }
+
+    private static @Nullable String siteAt(ServerLevel level, BlockPos pos) {
+        String[] site = {null};
+        level.structureManager().getStructureWithPieceAt(pos, structure -> {
+            site[0] = siteOf(structure);
+            return site[0] != null;
+        });
+        return site[0];
+    }
+
+    private static @Nullable String siteOf(Holder<Structure> structure) {
+        return structure.unwrapKey().map(ResourceKey::identifier).filter(id -> id.getNamespace().equals(Spellbeasts.MOD_ID)).map(Identifier::getPath).map(path -> switch (path) {
+            case "archivist_ruin" -> RUIN;
+            case "open_arena", "arena_in_lakes_or_spires", "cave_arena" -> ARENA;
+            case "altar_temple" -> TEMPLE;
+            default -> null;
+        }).orElse(null);
+    }
+
+    public static void sawShape(ServerPlayer player, Lands lands, BeastType<?> shape) {
+        Bestiary.note(player, Set.of(SHAPESHIFTER, shape(lands, shape)));
+    }
+
+    public static void wonPiece(ServerPlayer player, Lands lands) {
+        Bestiary.note(player, Set.of(piece(lands)));
+    }
+
+    private WildFinds() {
+    }
+}
