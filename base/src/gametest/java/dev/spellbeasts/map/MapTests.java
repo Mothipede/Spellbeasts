@@ -269,7 +269,7 @@ public final class MapTests {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         // The search takes a while, and a beast of a test next door may come over. The map of a dead player finds nothing.
-        player.setInvulnerable(true);
+        player.setPermanentlyInvulnerable(true);
         Holder<Structure> lair = lair(level);
         RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement) level.getChunkSource().getGeneratorState().getPlacementsForStructure(lair).getFirst();
         ChunkPos chunk = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
