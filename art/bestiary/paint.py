@@ -68,7 +68,7 @@ def lore():
     pages = {1: [('scribe', 128, 146, 0, 2)], 2: [('catcher', 62, 76, 2, 0), ('guard', 70, 92, 58, 30), ('scribe', 58, 72, 4, 78)],
              3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)],
              # As tall beside each other as in the game, where the two behind stand a little further away.
-             'those_in_white': [('shapeshifter_lakes', 56, 92, 0, 6), ('shapeshifter_caves', 56, 92, 70, 0), ('shapeshifter', 68, 106, 18, 34), ('scribe', 46, 63, 82, 84)]}
+             'those_in_white': [('shapeshifter_lakes', 56, 92, 0, 6), ('shapeshifter_caves', 56, 92, 70, 0), ('shapeshifter', 68, 106, 18, 34), ('scribe', 46, 66, 82, 81)]}
     for seed, (page, people) in enumerate(pages.items(), 4):
         sheet = Image.new('RGBA', (2 * PERSON[0], PERSON[1]))
         for name, width, height, x, y in people:
