@@ -28,7 +28,7 @@ Tell Claude what to change.
 - The dragon leaves four bottles of her breath.
 
 **The Rune Wilds**
-- In the caves the spores warn you after 1 minute and hurt after 1.5 minutes. A lit candle clears the air for a while.
+- The air in the caves is toxic. In survival, a meter of ten skulls runs out in 1.5 minutes while you get slower and dark mould grows over your view from the edges, and then it hurts. Beside a lit candle, a torch or a fire it fills up again in half a minute.
 - Only curse beasts roam. Their curse stays until you beat any curse beast.
 
 **Runesilver gear**
