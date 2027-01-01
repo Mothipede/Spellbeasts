@@ -354,7 +354,7 @@ No test can judge these.
 - [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? He must not be able to rob you without giving you a chance.
 - [ ] On a cursed night, just run. The Clinger is a little faster than a sprint, the Glutton Hound keeps up, and the Gone Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
-- [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too. And do you find out that its columns of wind carry you as well?
+- [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too. And do its columns of wind throw you up so that the fall hurts, but not so much that it feels unfair?
 - [ ] The Kitefox's dive and whirl: can you tell where they go while you are running? Is it ever out of reach for so long that it gets boring?
 - [ ] The Rimehare and the Kitefox: do they look like enemies to take seriously, and does everything on them do something in the fight? And their rare versions (dark with antlers of ice, bone white with a wrecked kite)?
 - [ ] The rare Rimehare's leaps: do you get its antlers stuck in a wall? The Icemaul: do you notice that it is unprotected while its wall of ice stands?

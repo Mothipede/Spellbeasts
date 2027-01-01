@@ -7,8 +7,10 @@ import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,16 +35,19 @@ import org.jspecify.annotations.Nullable;
  * A fox with the skins of a flying squirrel. It glides round its target, fills its skins with wind and throws that, and comes down
  * on people with both forepaws, as foxes do on a mouse under the snow. Whoever jumps into its gust is carried up and over it, and a
  * blow from above knocks it out of the air. On the ground it is an ordinary fox: only a fight makes it fly.
- * It also makes columns of wind rise out of the ground. One throws whoever is in it when it breaks out, and carries everyone who steps
- * into it later, which is the other way to get above the fox.
+ * It also makes columns of wind rise out of the ground. Each throws whoever is in it, or steps into it later, so high up that the
+ * fall hurts more than the wind. It is the other way to get above the fox, for those who pay for it.
  * A rare one has three sails on its back. Each throws a blade of wind that turns and comes back.
  */
 public final class Kitefox extends BeastEntity {
     static final Attack GUST = new Attack("gust", 16, 24, 12, 14, 7);
     static final Attack DIVE = new Attack("dive", 20, 14, 26, 2, 15);
     static final Attack WHIRL = new Attack("whirl", 24, 30, 16, 1.9F, 11);
-    /** Its own. The reach is how far away its target may be, the damage is for whoever is in a column when it breaks out. */
-    static final Attack UPDRAFT = new Attack("updraft", 26, 8, 16, 14, 10);
+    /**
+     * Its own. The reach is how far away its target may be, the damage is for whoever is in a column when it breaks out. The fall
+     * does the rest.
+     */
+    static final Attack UPDRAFT = new Attack("updraft", 26, 8, 16, 14, 4);
     /** Only a rare one has this. */
     static final Attack RAZOR = new Attack("razor", 22, 34, 14, 14, 11);
 
@@ -106,8 +111,10 @@ public final class Kitefox extends BeastEntity {
     private static final double UPDRAFT_WIDE = 1.2;
     /** How far the other two are from the one under its target. */
     private static final double UPDRAFT_APART = 4.5;
-    /** Higher than the fox glides. */
-    private static final double UPDRAFT_LIFTS = 4.5;
+    /** The air slows such a fast throw, so that in truth it is about 10 blocks. That makes a fall of 7 damage. */
+    private static final double UPDRAFT_LIFTS = 11.5;
+    /** A column that has thrown somebody dies down in this time, which is less than they need to come down. */
+    private static final int UPDRAFT_DIES = 20;
 
     private static final int KNOCKED_DOWN = 70;
     private static final int REST = 28;
@@ -145,9 +152,8 @@ public final class Kitefox extends BeastEntity {
     private Vec3 dive = Vec3.ZERO;
     private boolean isSecondDive;
     private long whirlAgainAt;
-    /** Where the columns of wind are or are about to be, and for how many ticks they still rise. */
-    private final List<Vec3> columns = new ArrayList<>();
-    private int columnTicks;
+    /** Where the columns of wind are or are about to be, and for how many ticks each still rises. */
+    private final Map<Vec3, Integer> columns = new HashMap<>();
     /** Where the wind blades have turned. */
     private final List<Vec3> turned = new ArrayList<>();
     private Vec3 comesBackTo = Vec3.ZERO;
@@ -172,10 +178,7 @@ public final class Kitefox extends BeastEntity {
         super.customServerAiStep(level);
         setNoGravity(isCarried);
         isCarried = false;
-        if (columnTicks > 0) {
-            columnTicks--;
-            carryInColumns(level);
-        }
+        columns.replaceAll((column, ticks) -> ticks == 0 ? 0 : rise(level, column, ticks) ? Math.min(ticks, UPDRAFT_DIES) : ticks - 1);
     }
 
     private void ride(Vec3 motion) {
@@ -304,7 +307,11 @@ public final class Kitefox extends BeastEntity {
         if (attack != DIVE && attack != RAZOR || isHelper()) {
             // Forgets the push that the game gives with every blow.
             victim.setDeltaMovement(victim.getKnownMovement());
-            Targets.lift(victim, attack == UPDRAFT ? UPDRAFT_LIFTS : BLOWN_UP);
+            if (attack == UPDRAFT) {
+                throwUp(victim);
+            } else {
+                Targets.lift(victim, BLOWN_UP);
+            }
         }
     }
 
@@ -465,48 +472,54 @@ public final class Kitefox extends BeastEntity {
         if (tick == 0) {
             hasBlownAway = false;
             columns.clear();
-            columnTicks = 0;
             playSound(KitefoxModule.INHALE, 1.5F, 0.7F);
         } else if (left == UPDRAFT_WARNS && target != null) {
             Vec3 middle = ahead(target, UPDRAFT_WARNS);
             Vec3 aside = aim().yRot(Mth.HALF_PI).scale(UPDRAFT_APART);
             for (int i = -1; i <= 1; i++) {
                 Vec3 at = middle.add(aside.scale(i));
-                columns.add(new Vec3(at.x, ground, at.z));
+                columns.put(new Vec3(at.x, ground, at.z), 0);
             }
         } else if (left == 0) {
             playSound(KitefoxModule.GUST, 2, 0.7F);
-            columnTicks = UPDRAFT_STANDS;
-            for (Vec3 column : columns) {
-                hasBlownAway |= strikeAround(column, UPDRAFT_WIDE, UPDRAFT);
-            }
+            columns.replaceAll((column, ticks) -> {
+                boolean hasThrown = strikeAround(column, UPDRAFT_WIDE, UPDRAFT);
+                hasBlownAway |= hasThrown;
+                return hasThrown ? UPDRAFT_DIES : UPDRAFT_STANDS;
+            });
         }
         if (left > 0 && tick % 2 == 0) {
-            for (Vec3 column : columns) {
+            for (Vec3 column : columns.keySet()) {
                 showRing(level, column, UPDRAFT_WIDE);
             }
         }
     }
 
-    /** Whoever steps into a column goes up with it, without being hurt. */
-    private void carryInColumns(ServerLevel level) {
-        for (Vec3 column : columns) {
-            // It winds upwards.
-            for (int strand = 0; strand < 3; strand++) {
-                Vec3 at = column.add(Vec3.directionFromRotation(0, columnTicks * 35F + strand * 120).scale(UPDRAFT_WIDE * 0.8));
-                WarningParticles.send(level, ParticleTypes.CLOUD, at.x, at.y + 0.2, at.z, 0, 0, 1, 0, 0.35);
-            }
-            if (columnTicks % 10 == 0) {
-                WarningParticles.send(level, ParticleTypes.SMALL_GUST, column.x, column.y + 1.5, column.z, 2, 0.4, 1, 0.4, 0);
-            }
-            for (Player player : level.getEntitiesOfClass(Player.class, AABB.ofSize(column, 2 * UPDRAFT_WIDE, 2, 2 * UPDRAFT_WIDE))) {
-                if (player.onGround() && !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying) {
-                    player.setDeltaMovement(player.getKnownMovement());
-                    Targets.lift(player, UPDRAFT_LIFTS);
-                    player.setIgnoreFallDamageFromCurrentImpulse(true, player.position());
-                }
+    /** One tick of a column. Whoever steps into it is thrown up as well, but only the fall hurts them. Returns whether somebody was. */
+    private boolean rise(ServerLevel level, Vec3 column, int ticks) {
+        // It winds upwards.
+        for (int strand = 0; strand < 3; strand++) {
+            Vec3 at = column.add(Vec3.directionFromRotation(0, ticks * 35F + strand * 120).scale(UPDRAFT_WIDE * 0.8));
+            WarningParticles.send(level, ParticleTypes.CLOUD, at.x, at.y + 0.2, at.z, 0, 0, 1, 0, 0.35);
+        }
+        if (ticks % 10 == 0) {
+            WarningParticles.send(level, ParticleTypes.SMALL_GUST, column.x, column.y + 1.5, column.z, 2, 0.4, 1, 0.4, 0);
+        }
+        boolean hasThrown = false;
+        for (Player player : level.getEntitiesOfClass(Player.class, AABB.ofSize(column, 2 * UPDRAFT_WIDE, 2, 2 * UPDRAFT_WIDE))) {
+            if (player.onGround() && !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying) {
+                player.setDeltaMovement(player.getKnownMovement());
+                throwUp(player);
+                hasThrown = true;
             }
         }
+        return hasThrown;
+    }
+
+    private static void throwUp(LivingEntity victim) {
+        // A ride on its gust or a wind charge just before must not soften this fall.
+        victim.resetCurrentImpulseContext();
+        Targets.lift(victim, UPDRAFT_LIFTS);
     }
 
     // What only a rare one does
