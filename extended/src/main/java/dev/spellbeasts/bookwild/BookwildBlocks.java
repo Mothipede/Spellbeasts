@@ -117,8 +117,8 @@ public final class BookwildBlocks {
     public static final Block CRIMSON_SAPLING = ModBlocks.register("crimson_sapling", p -> new SaplingBlock(CRIMSON_TREE, p), plant().randomTicks());
     public static final Block GOLDEN_SAPLING = ModBlocks.register("golden_sapling", p -> new SaplingBlock(GOLDEN_TREE, p), plant().randomTicks());
 
-    /** The ice of the white grove. As slippery as the game's own, but it isn't blue and never melts. */
-    public static final Block WHITE_ICE = ModBlocks.register("white_ice", Block::new, whiteIce().strength(0.5F).friction(0.98F));
+    /** The ice of the white grove. As slippery as blue ice, and like that it never melts, not even beside lava. */
+    public static final Block WHITE_ICE = ModBlocks.register("white_ice", Block::new, whiteIce().strength(0.5F).friction(0.989F));
     public static final Block WHITE_ICE_SPIKE = ModBlocks.register("white_ice_spike", SpikeBlock::new, whiteIce().strength(0.3F).noOcclusion().dynamicShape().pushReaction(PushReaction.POPPED));
 
     /** Only in the walls of the caves, and as hard as obsidian: every piece costs time in the spores. */

@@ -370,7 +370,7 @@ public class CaveFeature implements Feature {
         }
     }
 
-    /** They aren't lit. A player who lights one has clean air for a while, see {@link CaveSpores}. */
+    /** They aren't lit. A player who lights one has clean air around it, see {@link CaveSpores}. */
     private static BlockState candles(Block kind, int count) {
         return kind.defaultBlockState().setValue(CandleBlock.CANDLES, Math.clamp(count, 1, 4));
     }
