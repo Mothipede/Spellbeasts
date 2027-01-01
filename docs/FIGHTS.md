@@ -604,7 +604,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 | Strike | 16/5/30 | 2.8, 50 degrees | 10 | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
 | Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 9 | Presses itself flat, coils gathered | Sidestep |
 | Spit (2.8 to 10 away, every 5 s) | 16/4/18 | Five drops in a fan, 20 degrees apart, 0.8 b/t | 9 | Rises high and swells its throat | Stand between two drops |
-| Own: swallow (within 2.8, every 10 s) | 20/60/24 | 1.8, and comes 2 forward | 3.5, then 3.5 more at each of 3 gulps | Its jaws open far too wide | Step back. In its mouth, **sneak** and you slip out |
+| Own: swallow (within 2.8, every 10 s) | 20/60/24 | 1.8, and comes 2 forward | 3.5, then 3.5 more at each of 3 gulps | Its jaws open far too wide | Step back. In its mouth, **hit it three times**: every swing counts, it chokes and spits you out, **open 60 t**. Or sneak, and you just slip out |
 
 **Trick: jump on its head.** After a strike that hit nobody its head lies flat on the ground for 30 t. Land on it: **open 80 t**. **Extras:** spider eyes.
 
@@ -671,7 +671,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 ### Lure Angler
 **The lake looks empty.**
 
-**Look:** a round black anglerfish, 0.9 x 1, all teeth, with blind white eyes. The eye it sees with hangs glowing from its rod.
+**Look:** a round black anglerfish, 0.9 x 1, all teeth, with blind white eyes. The eye it sees with hangs from its rod, with a soft glow round it.
 **Health** 38. It swims at 4 b/s and never leaves the oil. **Curse: Short Breath**.
 
 **A surprise.** They drift deep down like fish, where nobody can see them from above, and make no sound. Whoever stands on the shore is left alone. As soon as somebody is in the oil the whole group comes and circles them, and you only see them once they are right in front of you.
