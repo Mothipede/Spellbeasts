@@ -29,7 +29,13 @@ public final class FightBarPictures implements FabricClientGameTest {
         if (!System.getProperty("spellbeasts.beast", "").equals("fight_bars")) {
             return;
         }
-        context.runOnClient(client -> client.options.chatVisibility().set(ChatVisiblity.HIDDEN));
+        context.runOnClient(client -> {
+            client.options.chatVisibility().set(ChatVisiblity.HIDDEN);
+            // Another scene may have hidden it, and the bars with it.
+            if (client.gui.hud.isHidden()) {
+                client.gui.hud.toggle();
+            }
+        });
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
             for (String command : new String[] {"gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false",

@@ -77,31 +77,35 @@ public final class FightBarTests {
         }).thenSucceed();
     }
 
-    /** The three monkeys and the wolves each have one bar together, which goes on when the one that it belonged to is beaten. */
+    // A pack has one bar together, which goes on when the one that it belonged to is beaten.
+
     @GameTest(structure = "spellbeasts_test:arena", maxTicks = 100)
-    public void aPackSharesOneBar(GameTestHelper helper) {
+    public void monkeysShareOneBar(GameTestHelper helper) {
+        packSharesOneBar(helper, MockmonkeyModule.TYPE);
+    }
+
+    @GameTest(structure = "spellbeasts_test:arena", maxTicks = 100)
+    public void wolvesShareOneBar(GameTestHelper helper) {
+        packSharesOneBar(helper, EmberwolfModule.TYPE);
+    }
+
+    private static void packSharesOneBar(GameTestHelper helper, BeastType<?> type) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(12, 2, 12));
-        for (BeastType<?> type : List.of(MockmonkeyModule.TYPE, EmberwolfModule.TYPE)) {
-            BeastEntity first = Fixtures.beast(helper, type, 3, new Vec3(12, 2, 14));
-            first.onAppear(helper.getLevel());
-            List<? extends BeastEntity> pack = List.copyOf(first.wholePack());
-            pack.forEach(one -> one.setNoAi(true));
-            first.setTarget(player);
-            helper.runAfterDelay(SOON, () -> {
-                assertOneBar(helper, pack, player, 1);
-                float all = (float) pack.stream().mapToDouble(BeastEntity::getMaxHealth).sum();
-                float left = 1 - first.getMaxHealth() / all;
-                Fixtures.kill(player, first);
-                helper.runAfterDelay(SOON, () -> {
-                    assertOneBar(helper, pack, player, left);
-                    pack.forEach(BeastEntity::discard);
-                });
-            });
-        }
-        helper.runAfterDelay(3 * SOON, () -> {
+        BeastEntity first = Fixtures.beast(helper, type, 3, new Vec3(12, 2, 14));
+        first.onAppear(helper.getLevel());
+        List<? extends BeastEntity> pack = List.copyOf(first.wholePack());
+        helper.assertTrue(pack.size() > 1, "It has no pack");
+        pack.forEach(one -> one.setNoAi(true));
+        first.setTarget(player);
+        float all = (float) pack.stream().mapToDouble(BeastEntity::getMaxHealth).sum();
+        helper.startSequence().thenExecuteAfter(SOON, () -> {
+            assertOneBar(helper, pack, player, 1);
+            Fixtures.kill(player, first);
+        }).thenExecuteAfter(SOON, () -> {
+            assertOneBar(helper, pack, player, 1 - first.getMaxHealth() / all);
+            pack.forEach(BeastEntity::discard);
             Fixtures.leave(player);
-            helper.succeed();
-        });
+        }).thenSucceed();
     }
 
     private static void assertOneBar(GameTestHelper helper, List<? extends BeastEntity> pack, ServerPlayer player, float left) {
