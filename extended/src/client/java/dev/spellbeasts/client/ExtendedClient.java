@@ -18,7 +18,6 @@ import dev.spellbeasts.client.bestiary.Chapter;
 import dev.spellbeasts.client.bestiary.HowItWorks;
 import dev.spellbeasts.client.bestiary.WildPages;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
-import dev.spellbeasts.client.colosseum.ColosseumSky;
 import dev.spellbeasts.client.colosseum.IslandEffects;
 import dev.spellbeasts.client.gate.AltarRenderer;
 import dev.spellbeasts.client.gate.KeystoneRenderer;
@@ -56,7 +55,6 @@ public final class ExtendedClient implements ClientModInitializer {
         BookwildClientModule.register();
         ShapeshifterClientModule.register();
         RaisedEdges.register();
-        ColosseumSky.register();
         IslandEffects.register();
         AltarRenderer.register();
         KeystoneRenderer.register();

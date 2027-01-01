@@ -1,6 +1,5 @@
 package dev.spellbeasts.colosseum;
 
-import dev.spellbeasts.client.colosseum.ColosseumSky;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -19,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * Looks at the colosseum: "-Pbeast=colosseum" from all sides, "-Pbeast=colosseum_islands" at each island,
  * whole and breaking (with "_looks" at the end only whole), and "-Pbeast=colosseum_blast" films how each blows up, seen from the
  * air behind it and from the arena, with "_forest" and so on at the end only that one.
- * "-Pbeast=colosseum_sky" shows every black hole to choose from, and "-Pbeast=colosseum_sky_film" films them.
+ * "-Pbeast=colosseum_sky" shows the black hole, and "-Pbeast=colosseum_sky_film" films it.
  */
 public final class ColosseumPictures implements FabricClientGameTest {
     private static final String NAME = "colosseum";
@@ -49,8 +48,8 @@ public final class ColosseumPictures implements FabricClientGameTest {
             switch (asked.substring(NAME.length())) {
                 case "" -> allSides();
                 case "_islands", "_islands_looks" -> islands();
-                case "_sky" -> skies(false);
-                case "_sky_film" -> skies(true);
+                case "_sky" -> sky();
+                case "_sky_film" -> filmSky();
                 case "_blast" -> List.of(Island.values()).forEach(this::blast);
                 default -> blast(Island.valueOf(asked.substring((NAME + "_blast_").length()).toUpperCase(Locale.ROOT)));
             }
@@ -95,24 +94,23 @@ public final class ColosseumPictures implements FabricClientGameTest {
         }
     }
 
-    private void skies(boolean film) {
-        for (ColosseumSky.Look one : ColosseumSky.Look.values()) {
-            context.runOnClient(client -> ColosseumSky.look = one);
-            String name = "sky_" + one.name().toLowerCase(Locale.ROOT);
-            if (!film) {
-                look(name + "_arriving", 0, 1.6, 75, 0, 14, 40);
-                look(name + "_arena", 0, 1.6, 20, -4, 22, -10);
-                look(name + "_close", 0, 60, 75, -14, 148, -25);
-                continue;
-            }
-            stand(0, 1.6, 75, -2, 18, 40);
-            context.waitTicks(10);
-            world.getConnection().waitForChunksRender(false, 20 * 30);
-            long began = context.computeOnClient(client -> client.level.getGameTime());
-            for (int frame = 0; frame < 100; frame++) {
-                shoot(String.format(Locale.ROOT, "%s_%03d", name, frame), 1280, 720);
-            }
-            System.out.println("COLOSSEUM film of " + name + " took " + (context.computeOnClient(client -> client.level.getGameTime()) - began) + " ticks");
+    private void sky() {
+        look("sky_arriving", 0, 1.6, 75, -2, 18, 40);
+        look("sky_straight_ahead", 0, 1.6, 75, 0, 1.6, 40);
+        look("sky_arena", 0, 1.6, 20, -4, 24, -10);
+    }
+
+    /** One picture for every tick, 20 in a second. */
+    private void filmSky() {
+        stand(0, 1.6, 75, -2, 18, 40);
+        context.waitTicks(10);
+        world.getConnection().waitForChunksRender(false, 20 * 30);
+        for (int frame = 0; frame < 240; frame++) {
+            // Taking a picture takes longer than a tick, so the clock is set back for each.
+            // It begins just before GameTime starts again, where a jump would show.
+            long time = 23900 + frame;
+            context.runOnClient(client -> client.level.getLevelData().setGameTime(time));
+            shoot(String.format(Locale.ROOT, "sky_%03d", frame), 1280, 720);
         }
     }
 

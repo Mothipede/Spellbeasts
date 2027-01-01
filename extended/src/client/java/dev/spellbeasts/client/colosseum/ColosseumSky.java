@@ -14,10 +14,7 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.spellbeasts.Spellbeasts;
-import java.util.Locale;
 import java.util.function.Consumer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -31,14 +28,6 @@ import org.jspecify.annotations.Nullable;
  * pictures on the sky. The hole is painted by black_hole.fsh, and circling_stars.vsh moves the stars.
  */
 public final class ColosseumSky {
-    /** The prototypes to choose from. The number of each in black_hole.fsh is its place here, counted from 1. */
-    public enum Look {
-        RING_OF_FIRE, BLACK_SUN, WHIRLPOOL, STAR_CIRCLES, EATEN_SUN;
-
-        private final RenderPipeline pipeline = pipeline("black_hole_" + name().toLowerCase(Locale.ROOT), "black_hole", DefaultVertexFormat.POSITION_TEX)
-            .withShaderDefine("LOOK", ordinal() + 1).build();
-    }
-
     /** @param size half as wide as the smallest */
     private record Layer(int count, float size, int color) {
     }
@@ -49,32 +38,18 @@ public final class ColosseumSky {
         new Layer(420, 0.15F, 0xFF52B8AD),
         new Layer(300, 0.15F, 0xFF9E70CC),
         new Layer(130, 0.24F, 0xFFFFF7E6)};
-    private static final RenderPipeline STARS = pipeline("circling_stars", "circling_stars", DefaultVertexFormat.POSITION_TEX_COLOR).build();
+    private static final RenderPipeline STARS = pipeline("circling_stars", DefaultVertexFormat.POSITION_TEX_COLOR);
+    private static final RenderPipeline HOLE = pipeline("black_hole", DefaultVertexFormat.POSITION_TEX);
     private static final float FAR = 100;
 
     /** Where it is for somebody who arrives and looks north along the walk, in degrees. */
-    private static final float LEFT = 8, UP = 45;
+    private static final float LEFT = 8, UP = 48;
     /** From the middle of the hole to its edge, in degrees. */
-    private static final float RADIUS = 7;
+    private static final float RADIUS = 11;
     /** How far the picture reaches, in radii of the hole. */
-    private static final float PICTURE = 5.2F;
+    private static final float PICTURE = 4.6F;
 
-    public static Look look = Look.RING_OF_FIRE;
     private static @Nullable GpuBuffer stars, picture;
-
-    /** {@code /colosseum_sky whirlpool} and so on, to compare them in the game. */
-    public static void register() {
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registries) -> {
-            var command = ClientCommands.literal("colosseum_sky");
-            for (Look one : Look.values()) {
-                command.then(ClientCommands.literal(one.name().toLowerCase(Locale.ROOT)).executes(context -> {
-                    look = one;
-                    return 1;
-                }));
-            }
-            dispatcher.register(command);
-        });
-    }
 
     public static void render(RenderPass pass) {
         if (stars == null || picture == null) {
@@ -85,7 +60,7 @@ public final class ColosseumSky {
         Matrix4f place = RenderSystem.getModelViewMatrixCopy().rotateY(LEFT * Mth.DEG_TO_RAD).rotateX(UP * Mth.DEG_TO_RAD);
         var transform = RenderSystem.getDynamicUniforms().writeTransform(place, new Vector4f(1, 1, 1, 1));
         draw(pass, STARS, transform, stars, starCount());
-        draw(pass, look.pipeline, transform, picture, 1);
+        draw(pass, HOLE, transform, picture, 1);
     }
 
     private static void draw(RenderPass pass, RenderPipeline pipeline, GpuBufferSlice transform, GpuBuffer buffer, int quads) {
@@ -98,9 +73,9 @@ public final class ColosseumSky {
         pass.drawIndexed(quads * 6, 1, 0, 0, 0);
     }
 
-    private static RenderPipeline.Builder pipeline(String name, String shader, VertexFormat format) {
+    private static RenderPipeline pipeline(String shader, VertexFormat format) {
         return RenderPipeline.builder()
-            .withLocation(Spellbeasts.id("pipeline/" + name))
+            .withLocation(Spellbeasts.id("pipeline/" + shader))
             .withVertexShader(Spellbeasts.id("core/" + shader))
             .withFragmentShader(Spellbeasts.id("core/" + shader))
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
@@ -108,7 +83,8 @@ public final class ColosseumSky {
             .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withVertexBinding(0, format)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS);
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .build();
     }
 
     private static int starCount() {
@@ -128,7 +104,7 @@ public final class ColosseumSky {
                 float from = (float) Math.acos(1 - 2 * random.nextDouble());
                 float away = (from + Mth.sqrt(from * from + 6 * hole * hole)) / 2;
                 away = Math.min(away, Mth.PI - 0.01F);
-                float turns = Math.max(1, Math.round(75 / Math.pow(away / hole, 1.5)));
+                float turns = Math.max(1, Math.round(90 / Math.pow(away / hole, 1.5)));
                 float half = layer.size * (1 + random.nextFloat() * 0.8F);
                 // Close to it they are drawn out along their way.
                 float along = half * (1 + 5 * (float) Math.pow(hole / away, 2));
