@@ -1,6 +1,7 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.webspider.SilkThread;
 import dev.spellbeasts.beast.webspider.SilkWeb;
@@ -156,6 +157,46 @@ public final class WebSpiderTests {
             helper.assertTrue(webs.stream().allMatch(Entity::isRemoved), "A hit should tear it");
             pig.discard();
             done(helper, player);
+        });
+    }
+
+    /** Whoever gets stuck has to get off the mark: then it comes down there, hits all round and tears its own webs. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 130, skyAccess = true)
+    public void itCrashesOnWhoeverIsStuck(GameTestHelper helper) {
+        crashes(helper, true);
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = 130, skyAccess = true)
+    public void itMissesWhoeverLeavesTheMark(GameTestHelper helper) {
+        crashes(helper, false);
+    }
+
+    private static void crashes(GameTestHelper helper, boolean stays) {
+        ground(helper);
+        Vec3 place = new Vec3(22, 4, 22);
+        ServerPlayer player = Fixtures.player(helper, place);
+        WebSpider spider = fighting(helper, player, place.add(0, 0, -8), false);
+        Poses.attack(spider, WEB);
+        int[] began = {-1};
+        helper.onEachTick(() -> {
+            int tick = (int) helper.getTick();
+            if (began[0] < 0 && spider.currentAttack() == POUNCE) {
+                began[0] = tick;
+            }
+            if (began[0] >= 0 && tick == began[0] + 2) {
+                helper.assertFalse(silk(helper, GroundMark.class).isEmpty(), "A mark should show the place");
+            }
+            helper.assertTrue(began[0] >= 0 || spider.currentAttack() == WEB || spider.currentAttack() == null, "First came " + spider.currentAttack());
+            boolean isAway = !stays && began[0] >= 0 && tick > began[0] + 20;
+            player.snapTo(helper.absoluteVec(isAway ? place.add(3.5, 0, 0) : place));
+            player.setOnGround(true);
+            if (began[0] >= 0 && tick == began[0] + POUNCE.windUp() + POUNCE.active() + 2) {
+                helper.assertValueEqual(player.getHealth(), stays ? 20 - POUNCE.damage() : 20F, "health");
+                helper.assertTrue(silk(helper, SilkWeb.class).isEmpty(), "It should have torn the webs");
+                helper.assertTrue(spider.position().distanceTo(helper.absoluteVec(place)) < 1.5, "It should have landed there");
+                spider.discard();
+                done(helper, player);
+            }
         });
     }
 
