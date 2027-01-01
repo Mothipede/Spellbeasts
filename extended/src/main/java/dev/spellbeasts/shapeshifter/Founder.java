@@ -136,7 +136,7 @@ public final class Founder extends Shapeshifter {
         FounderFight.prepare(level);
     }
 
-    /** What he turns into, the bestiary keeps to itself. */
+    /** What it turns into stays a surprise, so the bestiary isn't told. */
     @Override
     protected void onNewShape(BeastType<?> shape, List<ServerPlayer> fighters) {
     }
