@@ -148,15 +148,6 @@ public final class BookwildArt {
     private static void blocks() {
         planks(new Sheet("block/shelf_planks"));
 
-        // The top edge of the pages, as seen from above between two covers.
-        Sheet pages = new Sheet("block/book_pages");
-        for (int y = 0; y < 16; y++) {
-            for (int x = 0; x < 16; x++) {
-                boolean cover = x == 0 || x == 15 || y == 0;
-                pages.set(x, y, cover ? INK_SOFT : PAPER.at(0.35 + 0.35 * pages.noise(x, 0, 5) + 0.08 * pages.noise(x, y, 6) + (y == 1 ? -0.2 : 0)));
-            }
-        }
-
         Sheet side = new Sheet("block/page_block_side");
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
