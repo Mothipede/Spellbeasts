@@ -39,7 +39,8 @@ public final class PortalBlock extends Block implements Portal {
     private static final IntegerProperty PART = IntegerProperty.create("part", 1, 9);
     private static final int MIDDLE = 5;
     /** Whether it is the way out of the colosseum. */
-    private static final BooleanProperty LEADS_TO_ALTAR = BooleanProperty.create("leads_to_altar");
+    /** The name in saved worlds is from when it still led to the altar. */
+    private static final BooleanProperty LEADS_OUT = BooleanProperty.create("leads_to_altar");
     /** As high as the End portal in its frame. */
     private static final VoxelShape SHEET = Block.column(16, 11, 12);
     /** Down to the ground, because small things lie there while the other side isn't ready. */
@@ -48,22 +49,22 @@ public final class PortalBlock extends Block implements Portal {
 
     PortalBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(PART, MIDDLE).setValue(LEADS_TO_ALTAR, false));
+        registerDefaultState(defaultBlockState().setValue(PART, MIDDLE).setValue(LEADS_OUT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PART, LEADS_TO_ALTAR);
+        builder.add(PART, LEADS_OUT);
     }
 
-    private static boolean leadsToAltar(BlockState state) {
-        return state.getValue(LEADS_TO_ALTAR);
+    private static boolean leadsOut(BlockState state) {
+        return state.getValue(LEADS_OUT);
     }
 
     /** Hands out all nine blocks. */
-    static void fill(BlockPos middle, boolean leadsToAltar, BiConsumer<BlockPos, BlockState> put) {
+    static void fill(BlockPos middle, boolean leadsOut, BiConsumer<BlockPos, BlockState> put) {
         for (int part = 1; part <= 9; part++) {
-            BlockState state = GateModule.PORTAL.defaultBlockState().setValue(PART, part).setValue(LEADS_TO_ALTAR, leadsToAltar);
+            BlockState state = GateModule.PORTAL.defaultBlockState().setValue(PART, part).setValue(LEADS_OUT, leadsOut);
             put.accept(middle.subtract(toMiddle(state)), state);
         }
     }
@@ -91,7 +92,7 @@ public final class PortalBlock extends Block implements Portal {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
-        if (leadsToAltar(state) || direction.getAxis().isVertical()) {
+        if (leadsOut(state) || direction.getAxis().isVertical()) {
             return state;
         }
         BlockPos fromMiddle = neighbourPos.subtract(middle(state, pos));
@@ -106,7 +107,7 @@ public final class PortalBlock extends Block implements Portal {
 
     @Override
     protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
-        if (leadsToAltar(state)) {
+        if (leadsOut(state)) {
             // Players only. What the boss drops must not fall through.
             if (world instanceof ServerLevel level && entity instanceof ServerPlayer player && player.canUsePortal(false) && ColosseumWay.prepare(level, player)) {
                 player.setAsInsidePortal(this, pos);
@@ -126,7 +127,7 @@ public final class PortalBlock extends Block implements Portal {
         if (!state.is(this)) {
             return null;
         }
-        if (leadsToAltar(state)) {
+        if (leadsOut(state)) {
             return entity instanceof ServerPlayer player ? ColosseumWay.travel(level, player, pos) : null;
         }
         return GateTravel.travel(level, entity, middle(state, pos));
