@@ -16,6 +16,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.spellbeasts.Spellbeasts;
 import java.util.function.Consumer;
 import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Matrix4f;
@@ -49,18 +50,28 @@ public final class ColosseumSky {
     /** How far the picture reaches, in radii of the hole. */
     private static final float PICTURE = 4.6F;
 
-    private static @Nullable GpuBuffer stars, picture;
+    private static @Nullable GpuBuffer stars, picture, sunset;
+
+    /** The light of the sunset in the west, in squares of one degree: from south to north, and from below the horizon to above it. */
+    private static final int SUNSET_WIDE = 190, SUNSET_HIGH = 60, SUNSET_LOWEST = -18;
 
     public static void render(RenderPass pass) {
-        if (stars == null || picture == null) {
+        if (stars == null || picture == null || sunset == null) {
             stars = build("Colosseum stars", DefaultVertexFormat.POSITION_TEX_COLOR, starCount(), ColosseumSky::addStars);
             picture = build("Black hole", DefaultVertexFormat.POSITION_TEX, 1, ColosseumSky::addPicture);
+            sunset = build("Sunset of the colosseum", DefaultVertexFormat.POSITION_TEX_COLOR, SUNSET_WIDE * SUNSET_HIGH, ColosseumSky::addSunset);
         }
+        // The stars shine through the light of the sunset.
+        draw(pass, STARS, writeTransform(RenderSystem.getModelViewMatrixCopy()), sunset, SUNSET_WIDE * SUNSET_HIGH);
         // The hole is straight ahead at -z.
         Matrix4f place = RenderSystem.getModelViewMatrixCopy().rotateY(LEFT * Mth.DEG_TO_RAD).rotateX(UP * Mth.DEG_TO_RAD);
-        var transform = RenderSystem.getDynamicUniforms().writeTransform(place, new Vector4f(1, 1, 1, 1));
+        var transform = writeTransform(place);
         draw(pass, STARS, transform, stars, starCount());
         draw(pass, HOLE, transform, picture, 1);
+    }
+
+    private static GpuBufferSlice writeTransform(Matrix4f place) {
+        return RenderSystem.getDynamicUniforms().writeTransform(place, new Vector4f(1, 1, 1, 1));
     }
 
     private static void draw(RenderPass pass, RenderPipeline pipeline, GpuBufferSlice transform, GpuBuffer buffer, int quads) {
@@ -124,6 +135,32 @@ public final class ColosseumSky {
 
     private static void addStar(BufferBuilder builder, Vector3f corner, float turns, int color) {
         builder.addVertex(corner.x, corner.y, corner.z).setUv(turns, 0).setColor(color);
+    }
+
+    private static void addSunset(BufferBuilder builder) {
+        RandomSource random = RandomSource.create(2);
+        for (int x = 0; x < SUNSET_WIDE; x++) {
+            for (int y = 0; y < SUNSET_HIGH; y++) {
+                float side = Math.abs(x + 0.5F - SUNSET_WIDE / 2F) / (SUNSET_WIDE / 2F);
+                float up = y + 0.5F + SUNSET_LOWEST;
+                // Widest and highest straight in the west, and quickly gone below the horizon.
+                float middle = Mth.cos(side * Mth.HALF_PI);
+                float light = middle * (float) Math.exp(-(up > 0 ? up / (6 + 11 * middle) : -up / 5));
+                // Few shades, with rough edges between them.
+                light = Math.clamp(Math.round(light * 11 + random.nextFloat() * 0.9F - 0.45F) / 11F, 0, 1);
+                int color = ARGB.srgbLerp(light, 0xFF5A1440, light > 0.5F ? 0xFFFF9A3C : 0xFFF0602A);
+                addSunsetCorner(builder, x, y, light, color);
+                addSunsetCorner(builder, x + 1, y, light, color);
+                addSunsetCorner(builder, x + 1, y + 1, light, color);
+                addSunsetCorner(builder, x, y + 1, light, color);
+            }
+        }
+    }
+
+    private static void addSunsetCorner(BufferBuilder builder, int x, int y, float light, int color) {
+        float around = (x - SUNSET_WIDE / 2F) * Mth.DEG_TO_RAD, up = (y + SUNSET_LOWEST) * Mth.DEG_TO_RAD;
+        builder.addVertex(-Mth.cos(around) * Mth.cos(up) * FAR, Mth.sin(up) * FAR, -Mth.sin(around) * Mth.cos(up) * FAR)
+            .setUv(0, 0).setColor(ARGB.color(Math.round(light * 235), color));
     }
 
     private static void addPicture(BufferBuilder builder) {
