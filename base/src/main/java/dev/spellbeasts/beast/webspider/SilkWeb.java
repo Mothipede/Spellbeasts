@@ -110,7 +110,7 @@ public final class SilkWeb extends Projectile {
         }
     }
 
-    void tear() {
+    private void tear() {
         if (isSpread() && level() instanceof ServerLevel level) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBWEB.defaultBlockState()),
                     getX(), getY(0.5), getZ(), 20, WIDTH / 3, 0.05, WIDTH / 3, 0);
