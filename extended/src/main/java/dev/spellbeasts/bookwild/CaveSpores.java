@@ -32,8 +32,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 
 /**
  * The toxic air in the caves of the Rune Wilds, which is why nobody stays there for long. It works like being under water and
- * like freezing at once: a meter of ten symbols runs out, the player gets slower and slower, and once it is empty it hurts. Armor
- * doesn't help. Out of the caves the meter fills up again, and so it does beside anything that burns with an open flame.
+ * like freezing at once: a meter of ten symbols runs out, the player gets slower and slower, and once it is empty they choke: a whole
+ * heart every second, whatever they wear or drank, and no healing from a full stomach. Out of the caves the meter fills up again, and so it does beside anything that burns with an open flame.
  */
 public final class CaveSpores {
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("cave_spores"));
@@ -43,8 +43,8 @@ public final class CaveSpores {
 
     /** Seconds until the meter is empty. */
     public static final int HARMLESS = 90;
-    /** With an empty meter it hurts once in so many seconds, by so many half hearts. */
-    private static final int HURTS_EVERY = 3;
+    /** With an empty meter it hurts once in so many seconds, by so many half hearts. Nothing makes it less, see the damage type's tags. */
+    private static final int HURTS_EVERY = 1;
     private static final float HARM = 2;
     /** The part of their speed that someone with an empty meter has lost. */
     private static final double SLOWEST = 0.45;
@@ -107,6 +107,11 @@ public final class CaveSpores {
     /** How empty the meter is: 0 for clean lungs, 1 for an empty one. Works on both sides. */
     public static float toxicity(Player player) {
         return Math.min(1, breathed(player) / (float) HARMLESS);
+    }
+
+    /** With an empty meter the player doesn't heal by eating, because that is quicker than the harm. */
+    public static boolean isChoking(Player player) {
+        return breathed(player) >= HARMLESS;
     }
 
     /** One second in the Bookwild. */
