@@ -27,8 +27,8 @@ public final class FightBar {
     /** Everyone who has been in this fight. */
     private final Set<UUID> fighters = new HashSet<>();
     private int quietFor = STAYS;
-    /** The health of the whole pack when none of it was beaten yet. */
-    private float full;
+    /** How many the pack had when none of them was beaten yet. */
+    private int most;
 
     public FightBar(BossEvent.BossBarOverlay overlay) {
         bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.WHITE, overlay);
@@ -48,11 +48,10 @@ public final class FightBar {
      */
     public void tick(ServerLevel level, List<? extends Fighter> pack, Supplier<Component> name, BossEvent.BossBarColor color, boolean seenByAll) {
         boolean isQuiet = true;
+        // In parts of each one's health, because that changes with the number of players near it.
         float left = 0;
-        float most = 0;
         for (Fighter one : pack) {
-            left += one.getHealth();
-            most += one.getMaxHealth();
+            left += one.getHealth() / one.getMaxHealth();
             if (one.getTarget() != null) {
                 isQuiet = false;
                 if (one.getTarget() instanceof ServerPlayer player) {
@@ -61,9 +60,9 @@ public final class FightBar {
             }
         }
         quietFor = isQuiet ? quietFor + 1 : 0;
-        full = Math.max(full, most);
+        most = Math.max(most, pack.size());
         bar.setColor(color);
-        bar.setProgress(left / full);
+        bar.setProgress(left / most);
         if (level.getGameTime() % LOOKS_EVERY != 0) {
             return;
         }

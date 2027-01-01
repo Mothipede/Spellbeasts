@@ -97,12 +97,11 @@ public final class FightBarTests {
         helper.assertTrue(pack.size() > 1, "It has no pack");
         pack.forEach(one -> one.setNoAi(true));
         first.setTarget(player);
-        float all = (float) pack.stream().mapToDouble(BeastEntity::getMaxHealth).sum();
         helper.startSequence().thenExecuteAfter(SOON, () -> {
             assertOneBar(helper, pack, player, 1);
             Fixtures.kill(player, first);
         }).thenExecuteAfter(SOON, () -> {
-            assertOneBar(helper, pack, player, 1 - first.getMaxHealth() / all);
+            assertOneBar(helper, pack, player, 1 - 1F / pack.size());
             pack.forEach(BeastEntity::discard);
             Fixtures.leave(player);
         }).thenSucceed();
