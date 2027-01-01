@@ -7,7 +7,6 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,7 +64,6 @@ final class OldFoes {
             // It is still here, so the player may settle this at once.
             ExtendedBeast.of(beast).nameFoe(name, player.getUUID());
         }
-        player.sendSystemMessage(Component.translatable("spellbeasts.foe.remembers", foe.displayName()));
     }
 
     /** A beast has just appeared for this player. Half the time it is one they have met before, if there is one of its kind. */

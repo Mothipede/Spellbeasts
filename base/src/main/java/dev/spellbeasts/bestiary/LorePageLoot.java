@@ -48,7 +48,7 @@ final class LorePageLoot extends LootItemConditionalFunction {
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         List<Player> opener = context.getOptional(LootContextParams.THIS_ENTITY) instanceof Player player ? List.of(player) : List.of();
-        stack.set(LorePageItem.PAGE, LorePageItem.oneFor(opener, pages, context.getRandom()));
+        LorePageItem.write(stack, LorePageItem.oneFor(opener, pages, context.getRandom()));
         return stack;
     }
 }

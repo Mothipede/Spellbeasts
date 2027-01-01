@@ -1,15 +1,15 @@
 {
   "parent": "spellbeasts:tablet",
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "icon": {
       "id": "spellbeasts:altar_piece_golden_plains"
     },
     "title": {
       "translate": "advancements.spellbeasts.all_tablets.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.all_tablets.description"
-    },
+    "description": "",
     "frame": "goal"
   },
   "criteria": {

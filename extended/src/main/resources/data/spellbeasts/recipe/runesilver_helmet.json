@@ -1,5 +1,6 @@
 {
   "type": "minecraft:smithing_transform",
+  "show_notification": false,
   "template": "spellbeasts:runesilver_upgrade",
   "base": "minecraft:diamond_helmet",
   "addition": "spellbeasts:runesilver_ingot",

@@ -18,12 +18,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.map.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.map.description"
-    },
+    "description": "",
     "icon": {
       "id": "spellbeasts:lair_map"
     }

@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,7 +66,11 @@ public final class FightClips implements FabricClientGameTest {
     private @Nullable Vec3 corner;
     private ServerPlayer player;
     private Legs legs;
-    private Fighter foe;
+    /** Null while none is filmed. */
+    private volatile @Nullable Fighter foe;
+    /** Ticks of the server since the fight began. */
+    private volatile int fought;
+    private boolean isOpening;
     /** What the camera looks at, and how wide it has to see. Both follow slowly. */
     private Vec3 seen;
     private double width;
@@ -77,6 +82,15 @@ public final class FightClips implements FabricClientGameTest {
         if (only.isEmpty()) {
             return;
         }
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (foe != null && fought < TICKS) {
+                fight(fought);
+                if (isOpening && fought == OPENS_AT) {
+                    Poses.open(foe, OPEN_FOR);
+                }
+                fought++;
+            }
+        });
         context.runOnClient(client -> client.options.chatVisibility().set(ChatVisiblity.HIDDEN));
         List<String> inLairs = only.stream().filter(name -> name.contains("@")).toList();
         if (!inLairs.isEmpty()) {
@@ -139,27 +153,27 @@ public final class FightClips implements FabricClientGameTest {
     }
 
     private void film(ClientGameTestContext context, TestSingleplayerContext world, EntityType<?> type, String name, boolean isRare, boolean opens) {
+        // The server often goes on for more than one tick between two ticks here, so the fight goes by the server's.
+        isOpening = opens;
+        fought = 0;
         world.getServer().runOnServer(server -> begin(server.overworld(), type, isRare));
+        context.waitTick();
         SoundLog sounds = new SoundLog(context);
-        for (int tick = 0; tick < TICKS; tick++) {
-            int now = tick;
-            sounds.tick(tick);
-            world.getServer().runOnServer(server -> {
-                fight(now);
-                if (opens && now == OPENS_AT) {
-                    Poses.open(foe, OPEN_FOR);
-                }
-            });
+        for (int picture = 0; fought < TICKS;) {
+            sounds.tick(fought);
             // Along with them, and further off the further they are from each other.
             world.getServer().runCommand(String.format(Locale.ROOT, "tp @p[gamemode=spectator] %.3f %.3f %.3f facing %.3f %.3f %.3f",
                     camera().x, camera().y, camera().z, seen.x, seen.y, seen.z));
             context.waitTick();
-            if (tick % 2 == 0) {
-                context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, CLIP + "%s_%03d", name, tick / 2)).withSize(480, 270).disableCounterPrefix());
+            for (; picture * 2 <= fought; picture++) {
+                context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, CLIP + "%s_%03d", name, picture)).withSize(480, 270).disableCounterPrefix());
             }
         }
         sounds.save(context, CLIP + name);
-        world.getServer().runOnServer(server -> Fixtures.leave(player));
+        world.getServer().runOnServer(server -> {
+            Fixtures.leave(player);
+            foe = null;
+        });
         world.getServer().runCommand("kill @e[type=!player]");
         context.waitTicks(30);
         world.getServer().runCommand("kill @e[type=!player]");

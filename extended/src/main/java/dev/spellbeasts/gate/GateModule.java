@@ -204,7 +204,7 @@ public final class GateModule {
     private static int openPortal(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (!GateTravel.canStandIn(player.level())) {
-            source.sendFailure(Component.translatable("message.spellbeasts.portal.wrong_place"));
+            source.sendFailure(Component.translatable("commands.spellbeasts.portal.wrong_place"));
             return 0;
         }
         Gate.build(player.level(), player.blockPosition().relative(player.getDirection(), 5));

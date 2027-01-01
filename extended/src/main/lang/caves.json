@@ -3,8 +3,6 @@
   "block.spellbeasts.red_spike": "Pointed Dusk Rock",
   "block.spellbeasts.black_spike": "Pointed Wild Rock",
   "block.spellbeasts.crimson_vine": "Dusk Vine",
-  "death.attack.spellbeasts.cave_spores": "%1$s breathed the toxic air for too long",
-  "death.attack.spellbeasts.cave_spores.player": "%1$s breathed the toxic air for too long while fighting %2$s",
   "subtitles.spellbeasts.wax.break": "Dusk Rock broken",
   "subtitles.spellbeasts.wax.place": "Dusk Rock placed",
   "subtitles.spellbeasts.wax.step": "Footsteps on Dusk Rock",

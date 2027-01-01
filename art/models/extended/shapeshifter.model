@@ -1,4 +1,4 @@
-# The shapeshifters: a tall hooded robe that hangs in the air, with nothing in the hood but two eyes.
+# The Shifters: a tall hooded robe that hangs in the air, with nothing in the hood but two eyes.
 model shapeshifter
 class Shapeshifter dev.spellbeasts.client.shapeshifter
 texture 128 64

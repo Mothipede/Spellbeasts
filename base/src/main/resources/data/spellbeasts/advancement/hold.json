@@ -22,12 +22,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.hold.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.hold.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:polished_blackstone_bricks"
     }

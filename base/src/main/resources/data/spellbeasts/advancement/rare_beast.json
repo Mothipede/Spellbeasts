@@ -111,12 +111,12 @@
     ]
   ],
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "title": {
       "translate": "advancements.spellbeasts.rare_beast.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.rare_beast.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:diamond_sword"
     },
