@@ -29,7 +29,7 @@ Tell Claude what to change.
 
 **The Rune Wilds**
 - The air in the caves is toxic. In survival, a meter of ten skulls runs out in 1.5 minutes while you get slower and dark mould grows over your view from the edges, and then it hurts. Beside a lit candle, a torch or a fire it fills up again in half a minute.
-- Only curse beasts roam. Their curse stays until you beat any curse beast.
+- Only curse beasts roam. Every hit of one adds two and a half minutes of its curse, and nothing ends that sooner.
 
 **Runesilver gear**
 - Runesilver upgrades lie in about every second chest of the dungeons below the ruins.

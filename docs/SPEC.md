@@ -42,9 +42,9 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | Id | Fight |
 |---|---|
 | `gone_cat` | Invisible until it pounces; leaves pawprints and moves grass particles |
-| `glutton_hound` | Eats food from your hotbar mid-fight and heals |
+| `glutton_hound` | Gallops after you, breathes you in and drops its belly on you |
 
-**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat` and `glutton_hound`, and nothing else does. Every blow of a curse beast adds a minute of its effect on the player, and dying to one adds ten. Nothing ends it sooner, and no curse beast has a trick, see `docs/FIGHTS.md`.
+**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat` and `glutton_hound`, and nothing else does. Every blow of a curse beast adds two and a half minutes of its effect on the player, and dying to one adds ten. Nothing ends it sooner, and no curse beast has a trick, see `docs/FIGHTS.md`.
 
 ## The Rune Wilds (dimension)
 Generated from code and data, never by hand. Five biomes: Red Forest (`paper_forest`), White Grove (`blank_page`), Black Spires (`black_spires`), Golden Plains (`golden_plains`) and Black Lakes (`ink_fen`), with round caves of dusk rock below. The lakes are thick oil that nobody should swim in. **Runesilver ore** grows only in the caves. There is no weather. `LandmarkFeature` builds the sights of each biome, mostly from the game's own blocks. Only curse beasts roam here, at level III, each in the biomes that fit it.

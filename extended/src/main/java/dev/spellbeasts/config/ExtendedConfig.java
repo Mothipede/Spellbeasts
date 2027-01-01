@@ -10,8 +10,8 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     public double spawnRate = 1.0;
     /** Whether the Omen Cat and the Glutton Hound come on rare nights. They have level 3. */
     public boolean nightHunters = true;
-    /** How many minutes every blow of a curse beast adds to its curse. 0 means that only dying to one curses you. */
-    public double curseMinutesPerBlow = 1;
+    /** How many minutes every hit of a curse beast adds to its curse. 0 means that only dying to one curses you. */
+    public double curseMinutesPerHit = 2.5;
     /** How many minutes more it is for whoever dies to one. */
     public double curseMinutesPerDeath = 10;
     /** Whether beating any curse beast lifts the curses of all of them. Then the curse of one that kills you stays until you do. */
@@ -38,7 +38,7 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     public void clamp() {
         bookwildRatio = Double.isFinite(bookwildRatio) ? Math.clamp(bookwildRatio, 1, 1024) : 128;
         spawnRate = Double.isFinite(spawnRate) ? Math.clamp(spawnRate, 0.0, 20.0) : 1.0;
-        curseMinutesPerBlow = Double.isFinite(curseMinutesPerBlow) ? Math.clamp(curseMinutesPerBlow, 0.0, 60.0) : 1.0;
+        curseMinutesPerHit = Double.isFinite(curseMinutesPerHit) ? Math.clamp(curseMinutesPerHit, 0.0, 60.0) : 2.5;
         curseMinutesPerDeath = Double.isFinite(curseMinutesPerDeath) ? Math.clamp(curseMinutesPerDeath, 0.0, 600.0) : 10.0;
     }
 }

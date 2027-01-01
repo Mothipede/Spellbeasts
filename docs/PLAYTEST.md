@@ -83,18 +83,18 @@ Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 ### Curses
 
-Once you have beaten three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
+Once you have beaten three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black and a bell rings three times. One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
 
 | Curse | How you notice it |
 |---|---|
 | **Omen Cat** | Pawprints and moving grass, but no cat. When the prints stop, two eyes open and it pounces |
-| **Glutton Hound** | It eats food from your hotbar and heals |
+| **Glutton Hound** | A fat red hound gallops straight at you, as fast as you can sprint |
 
 To meet one at once: `/spellbeasts summon gone_cat` or `glutton_hound`.
 
 **Seven more roam the Rune Wilds,** and besides them only the Omen Cat and the Glutton Hound do. Each land has its own, the black lakes have only Lure Anglers, and three live in the caves.
 
-**Every blow of a curse beast adds one minute of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, it adds ten minutes. Nothing ends a curse before its time is up, so try not to get hit.
+**Every blow of a curse beast adds two and a half minutes of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, it adds ten minutes. Nothing ends a curse before its time is up, so try not to get hit.
 
 **They have no tricks.** Dodge, and hit them between their attacks.
 
@@ -104,8 +104,8 @@ To meet one at once: `/spellbeasts summon gone_cat` or `glutton_hound`.
 | **Pale Adder** | Open Wounds: everything heals you half as much | Two lines of dust in the ground, where its teeth come up |
 | **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Rings on the ground, where its bones come down |
 | **Omen Cat** | Ill Luck: a quarter of what you mine or kill drops nothing | Prints that stop, and two eyes |
-| **Glutton Hound** | Hollow Gut: you get hungry twice as fast | It eats from your hotbar, and breathes you in |
-| **Coffin Leech** (caves) | Thin Blood: two hearts fewer | Never turn your back to it. Once it is on, it bites three times |
+| **Glutton Hound** | Hollow Gut: you get hungry twice as fast | It breathes you in, and jumps on you with its belly |
+| **Coffin Leech** (caves) | Thin Blood: two hearts fewer | Never turn your back to it. Once it is on, it bites four times |
 | **Grave Rat** (caves) | Rat Stink: monsters notice you from twice as far | It runs up to three times in a row |
 | **Horn Snail** (caves) | Heavy Limbs: you move slower | Its track of slime holds your feet, and it comes along it |
 | **Lure Angler** (black lakes) | Short Breath: air runs out twice as fast | Look away when the eye on its rod opens. You see nothing of it until you are in the oil |

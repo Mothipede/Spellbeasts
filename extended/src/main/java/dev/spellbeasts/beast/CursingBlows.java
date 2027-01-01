@@ -15,7 +15,7 @@ public final class CursingBlows {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, dealt, taken, blocked) -> {
             if (victim instanceof ServerPlayer player && taken > 0 && source.getEntity() instanceof BeastEntity beast
                     && BeastTraits.of(beast.beastType()).curse() && !beast.isBorrowed()) {
-                DeathCurse.prolong(player, beast.beastType(), ticks(ExtendedConfig.get().curseMinutesPerBlow));
+                DeathCurse.prolong(player, beast.beastType(), ticks(ExtendedConfig.get().curseMinutesPerHit));
             }
         });
     }
