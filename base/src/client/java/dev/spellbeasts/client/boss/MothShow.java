@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /** The eyes and small moths of Quiet One, and the blades of steel that Nine Swords sends out. Its picture is drawn by {@code art/kit/Shows.java}. */
@@ -55,9 +56,12 @@ final class MothShow {
     private static void eye(Show show, float age, int skin, List<Quad> quads) {
         float open = Math.min(age / show.wide(), (show.life() - age) / EYE_CLOSES);
         int frame = Math.clamp((int) (open * FRAMES), 0, FRAMES - 1);
-        Vec3 right = Vec3.directionFromRotation(0, show.getYRot() + 90).scale(show.size() / 2);
-        double drifts = 0.1 * Mth.sin(age * 0.15F + show.getId());
-        quads.add(new Quad(new Vec3(0, drifts, 0), right, new Vec3(0, show.size() / 3, 0), frame * 48, skin * 32, 48, 32));
+        Vec3 at = new Vec3(0, 0.1 * Mth.sin(age * 0.15F + show.getId()), 0);
+        Entity seen = show.looksAt();
+        Vec3 way = seen == null ? show.way() : seen.getEyePosition(age - show.tickCount).subtract(show.position().add(at)).normalize();
+        float yaw = way.horizontalDistanceSqr() < 1.0E-4 ? show.getYRot() : (float) Math.toDegrees(Mth.atan2(-way.x, way.z));
+        Vec3 right = Vec3.directionFromRotation(0, yaw + 90);
+        quads.add(new Quad(at, right.scale(show.size() / 2), right.cross(way).scale(show.size() / 3), frame * 48, skin * 32, 48, 32));
     }
 
     private static void slash(Show show, float age, int left, List<Quad> quads) {

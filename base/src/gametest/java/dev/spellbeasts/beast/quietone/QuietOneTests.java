@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,17 +50,17 @@ public final class QuietOneTests {
         });
     }
 
-    @GameTest(structure = GROUND, maxTicks = 220, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 290, skyAccess = true)
     public void itsEyesHitWhoStandsStill(GameTestHelper helper) {
         shotAt(helper, false);
     }
 
-    @GameTest(structure = GROUND, maxTicks = 220, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 290, skyAccess = true)
     public void whoKeepsWalkingIsSafeFromItsEyes(GameTestHelper helper) {
         shotAt(helper, true);
     }
 
-    @GameTest(structure = GROUND, maxTicks = 220, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 290, skyAccess = true)
     public void itHealsWhileItsEyesShoot(GameTestHelper helper) {
         QuietOne beast = onAField(helper);
         ServerPlayer player = player(helper, beast, true);
@@ -80,8 +81,8 @@ public final class QuietOneTests {
         Vec3 from = player.position();
         helper.onEachTick(() -> {
             if (keepsWalking) {
-                // No faster than a player walks.
-                player.snapTo(from.add(Vec3.directionFromRotation(0, 90).scale(0.21 * (helper.getTick() - 60))));
+                // In a wide circle, no faster than a player walks.
+                player.snapTo(from.add(Vec3.directionFromRotation(0, 0.21F / 6 * Mth.RAD_TO_DEG * helper.getTick()).scale(6)));
             }
         });
         helper.runAtTickTime(70, () -> helper.assertValueEqual(player.isOnFire(), !keepsWalking, "whether they burn"));

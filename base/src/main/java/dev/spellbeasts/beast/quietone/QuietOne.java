@@ -32,7 +32,7 @@ public final class QuietOne extends SpellBoss {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 11, 10);
     static final Attack BEAT = new Attack("beat", 18, 8, 18, 6.5F, 9);
     static final Attack GALE = new Attack("gale", 24, 6, 18, 8, 4);
-    static final Attack STARE = new Attack("stare", 32, 130, 16, 0, 4);
+    static final Attack STARE = new Attack("stare", 32, 206, 16, 0, 5);
     static final Attack KISS = new Attack("kiss", 24, 3, 20, 2.5F, 12);
     /** Falls apart into dust and small moths, and is somewhere else. */
     static final Attack SCATTER = new Attack("scatter", 20, 0, 16, 0, 0);
@@ -60,13 +60,14 @@ public final class QuietOne extends SpellBoss {
     /** So long after its beam it is gone. */
     private static final int EYE_SHUTS = 3;
     private static final double STARE_REACH = 18;
-    private static final int STARE_PAUSE = 16 * 20;
-    /** As soon as one beam goes out the next one comes down. */
+    private static final int STARE_PAUSE = 24 * 20;
+    /** So long there is only the circle on the ground, and then the beam stands on it. */
+    private static final int AIMS_FOR = 8;
+    /** The circle of the great eye is wider, so it takes longer to get out of. */
+    private static final int GREAT_AIMS_FOR = 12;
     private static final int BEAM_FOR = 13;
-    /** Each shot goes to where its target stood so long before. Whoever keeps moving is no longer there. */
-    private static final int AIMS_FOR = 10;
-    /** How far a beam creeps after its target in a tick: a little slower than a player walks. */
-    private static final double BEAM_CREEPS = 0.17;
+    /** The next circle comes as soon as the beam is gone. */
+    private static final int SHOOTS_EVERY = AIMS_FOR + BEAM_FOR;
     private static final float BEAM_RADIUS = 1;
     private static final float GREAT_BEAM_RADIUS = 1.8F;
     /** How thick a beam is, for each block of its radius. */
@@ -95,9 +96,6 @@ public final class QuietOne extends SpellBoss {
     private final List<FloorLine> lines = new ArrayList<>();
     /** Where the eyes in the dark are, in the order in which they shoot. */
     private final List<Vec3> eyes = new ArrayList<>();
-    /** The one that burns now, or the last one that did. */
-    private @Nullable Show beam;
-    private float beamRadius;
     /** What it does next, once it has come out of the dust. */
     private boolean isToKiss;
 
@@ -240,12 +238,9 @@ public final class QuietOne extends SpellBoss {
             playSound(QuietOneModule.EYES, 3, 1);
         }
         int next = tick - STARE.windUp() + AIMS_FOR;
-        int shot = next / BEAM_FOR;
-        if (next >= 0 && next % BEAM_FOR == 0 && shot < eyes.size() && getTarget() != null) {
-            shoot(level, eyes.get(shot), shot == EYE_COUNT ? GREAT_BEAM_RADIUS : BEAM_RADIUS);
-        }
-        if (beam != null && !beam.isRemoved() && getTarget() != null) {
-            creep(level, beam, getTarget());
+        int shot = next / SHOOTS_EVERY;
+        if (next >= 0 && next % SHOOTS_EVERY == 0 && shot < eyes.size() && getTarget() != null) {
+            shoot(level, eyes.get(shot), shot == EYE_COUNT);
         }
         if (STARE.isActive(tick)) {
             heal(getMaxHealth() * MENDS / STARE.active());
@@ -258,30 +253,25 @@ public final class QuietOne extends SpellBoss {
         }
     }
 
-    /** One eye picks the spot where its target is now, and its beam comes down there a little later and stays. */
-    private void shoot(ServerLevel level, Vec3 eye, float radius) {
+    /** One eye picks the spot where its target is now, and a little later its beam comes down there and stays. */
+    private void shoot(ServerLevel level, Vec3 eye, boolean isGreat) {
+        float radius = isGreat ? GREAT_BEAM_RADIUS : BEAM_RADIUS;
+        int aims = isGreat ? GREAT_AIMS_FOR : AIMS_FOR;
         Vec3 at = floor(getTarget().position());
-        GroundMark.place(this, STARE, GroundMark.Style.DUST, at, radius, AIMS_FOR);
-        later(AIMS_FOR, () -> {
+        GroundMark.place(this, STARE, GroundMark.Style.DUST, at, radius, aims);
+        later(aims, () -> {
             // Nothing shoots any more once it has been stopped.
             if (currentAttack() != STARE) {
                 return;
             }
-            boolean isGreat = radius > BEAM_RADIUS;
             level.playSound(null, BlockPos.containing(at), QuietOneModule.BEAM, getSoundSource(), isGreat ? 3 : 2, isGreat ? 0.8F : 1);
-            beam = Show.of(this, Show.Kind.BEAM, at, 0, BEAM_FOR).size(1).wide(radius * BEAM_WIDTH).from(eye.subtract(at)).appear();
-            beamRadius = radius;
             nextStrike();
+            // The circle stays as long as the beam stands on it, and is full.
+            GroundMark.place(this, STARE, GroundMark.Style.DUST, at, radius, BEAM_FOR).fillFor(Integer.MAX_VALUE);
+            Show.of(this, Show.Kind.BEAM, at, 0, BEAM_FOR).size(radius).wide(radius * BEAM_WIDTH).from(eye.subtract(at))
+                    .hits(victim -> strike(victim, STARE, strikeSource())).appear();
+            level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y + 0.1, at.z, 20, radius / 3, 0.05, radius / 3, 0.05);
         });
-    }
-
-    /** The beam goes after its target and burns whoever it touches, each of them once. */
-    private void creep(ServerLevel level, Show beam, LivingEntity target) {
-        Vec3 way = target.position().subtract(beam.position()).multiply(1, 0, 1);
-        Vec3 at = floor(beam.position().add(way.length() < BEAM_CREEPS ? way : way.normalize().scale(BEAM_CREEPS)));
-        beam.aimAt(at);
-        level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y + 0.1, at.z, 3, beamRadius / 3, 0.05, beamRadius / 3, 0.03);
-        strikeAround(at, beamRadius, STARE);
     }
 
     /** The dark behind it opens its eyes as well: smaller ones all round, and a great one in the middle, which shoots last. */
@@ -296,12 +286,18 @@ public final class QuietOne extends SpellBoss {
         eye(position().add(back.scale(4)).add(0, 4.6, 0), GREAT_EYE, 4);
     }
 
-    /** Opens until the first blow and shuts for good when it has shot itself. */
+    /** Opens until the first blow, looks at its target and shuts for good when it has shot itself. */
     private void eye(Vec3 at, double size, int from) {
         Vec3 there = floor(at).add(above(floor(at), new Vec3(0, at.y - floor(at).y, 0)));
+        int shuts = STARE.windUp() + eyes.size() * SHOOTS_EVERY + BEAM_FOR + EYE_SHUTS + (size == GREAT_EYE ? GREAT_AIMS_FOR - AIMS_FOR : 0);
         eyes.add(there);
-        int shuts = STARE.windUp() + eyes.size() * BEAM_FOR + EYE_SHUTS;
-        later(from, () -> Show.of(this, Show.Kind.EYE, there, yawOf(aim()), shuts - from).size(size).wide(STARE.windUp() - AIMS_FOR - from).appear());
+        later(from, () -> {
+            Show eye = Show.of(this, Show.Kind.EYE, there, yawOf(aim()), shuts - from).size(size).wide(STARE.windUp() - AIMS_FOR - from);
+            if (getTarget() != null) {
+                eye.looksAt(getTarget());
+            }
+            eye.appear();
+        });
     }
 
     private void tickKiss(ServerLevel level, LivingEntity target, int tick) {

@@ -59,7 +59,7 @@ public final class Show extends Fleeting {
         SWARM,
         /** An eye, {@code size} blocks wide, that is open after {@code wide} ticks. */
         EYE,
-        /** What an eye shoots from {@code from} at this place, {@code wide} blocks thick. */
+        /** What an eye shoots from {@code from} at this place, {@code wide} blocks thick. It hits whoever is less than {@code size} blocks away. */
         BEAM
     }
 
@@ -71,6 +71,7 @@ public final class Show extends Fleeting {
     private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(Show.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(Show.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_OWNER = SynchedEntityData.defineId(Show.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_LOOKS_AT = SynchedEntityData.defineId(Show.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SIZE = SynchedEntityData.defineId(Show.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_WIDE = SynchedEntityData.defineId(Show.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockState> DATA_BLOCK = SynchedEntityData.defineId(Show.class, EntityDataSerializers.BLOCK_STATE);
@@ -125,10 +126,10 @@ public final class Show extends Fleeting {
         return this;
     }
 
-    /** Moves it there, while the place that it comes from stays where it is. */
-    public void aimAt(Vec3 at) {
-        from(new Vec3(from()).add(position()).subtract(at));
-        setPos(at);
+    /** For an eye: it turns to whoever this is, wherever they go. */
+    public Show looksAt(Entity target) {
+        entityData.set(DATA_LOOKS_AT, target.getId());
+        return this;
     }
 
     /** Called once for everyone it reaches. With null it only looks like it. A wave doesn't reach whoever jumps. */
@@ -182,6 +183,11 @@ public final class Show extends Fleeting {
     /** Works on the client, too. Null if it is gone. */
     public @Nullable Entity owner() {
         return level().getEntity(entityData.get(DATA_OWNER));
+    }
+
+    /** Whom an eye looks at. Works on the client, too. Null if they are gone. */
+    public @Nullable Entity looksAt() {
+        return level().getEntity(entityData.get(DATA_LOOKS_AT));
     }
 
     /** For an echo, on the client: a figure that looks like the owner, in the blow of the attack that the owner is in. */
@@ -319,6 +325,9 @@ public final class Show extends Fleeting {
             case SPIKE -> {
                 return to.length() < WIDTH * thickness() / 2 + victim.getBbWidth() / 2 && victim.getY() < getY() + size() && victim.getY(1) > getY();
             }
+            case BEAM -> {
+                return to.length() < size() + victim.getBbWidth() / 2 && Math.abs(victim.getY() - getY()) < 2;
+            }
             default -> {
                 return false;
             }
@@ -340,6 +349,7 @@ public final class Show extends Fleeting {
         builder.define(DATA_KIND, 0);
         builder.define(DATA_LIFE, 20);
         builder.define(DATA_OWNER, 0);
+        builder.define(DATA_LOOKS_AT, 0);
         builder.define(DATA_SIZE, 1F);
         builder.define(DATA_WIDE, 180F);
         builder.define(DATA_BLOCK, Blocks.AIR.defaultBlockState());

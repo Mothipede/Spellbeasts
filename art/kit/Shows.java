@@ -12,8 +12,8 @@ final class Shows {
 
     /** From dark to light: the lid, the ring of the eye, what is round it, and the white. */
     private static final int[][] LOOKS = {
-        {Ramp.hex("#1E1730"), Ramp.hex("#E03C5C"), Ramp.hex("#FF9A9C"), Ramp.hex("#FFF0E2")},
-        {Ramp.hex("#1C120C"), Ramp.hex("#7A34CC"), Ramp.hex("#C08AFA"), Ramp.hex("#FAF3FF")},
+        {Ramp.hex("#1E1730"), Ramp.hex("#7A34CC"), Ramp.hex("#C08AFA"), Ramp.hex("#FAF3FF")},
+        {Ramp.hex("#1C120C"), Ramp.hex("#E03C5C"), Ramp.hex("#FF9A9C"), Ramp.hex("#FFF0E2")},
         {Ramp.hex("#16121A"), Ramp.hex("#F0AE2C"), Ramp.hex("#FFE28A"), Ramp.hex("#FFFDF2")}};
 
     private Shows() { }
