@@ -216,14 +216,18 @@ def archivists():
         ring=5.2, back=.66, tuned=(1, 1.5, .5))
     yield "keymaster_death_1", finish(joined([(0, fall, 1), (1.3, out(r), .45)], 2.7), -12)
 
+def write(file, s):
+    """As .wav, or as .ogg for the game."""
+    raw = (np.clip(s, -1, 1) * 32767).astype("<i2").tobytes()
+    vorbis = ["-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact"] if file.endswith(".ogg") else []
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", *vorbis, file], input=raw, check=True)
+
 def main(folder=None):
     everything = [("base", "archivist", *v) for v in archivists()] + [("extended", "shapeshifter", *v) for v in whispers()]
     for mod, who, name, s in everything:
         out = folder or f"{ROOT}/{mod}/src/main/resources/assets/spellbeasts/sounds/{who}"
         os.makedirs(out, exist_ok=True)
-        raw = (np.clip(s, -1, 1) * 32767).astype("<i2").tobytes()
-        end = ["-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", f"{out}/{name}.ogg"] if folder is None else [f"{folder}/{who}_{name}.wav"]
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", *end], input=raw, check=True)
-        print(name, f"{len(s) / RATE:.2f} s")
+        write(f"{out}/{who}_{name}.wav" if folder else f"{out}/{name}.ogg", s)
+        print(who, name, f"{len(s) / RATE:.2f} s")
 
 if __name__ == "__main__": main(*sys.argv[1:])

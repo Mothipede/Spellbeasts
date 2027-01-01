@@ -4,7 +4,7 @@ moth is an audiophile. A sound must say what really happens there, with its weig
 
 ## Rules
 1. **What moves, what it is made of, what it hits.** Before you pick a sound, name these three. No chimes, dings, note blocks, amethyst, beacon, experience or enchanting sounds, unless a bell or glass is really there.
-2. **The game's own recordings**, lower or higher and several at once. No files of our own, except for the voices of the Archivists (rule 11) and the shapeshifters (rule 8). Never copy the game's files into the repository: they are Mojang's.
+2. **The game's own recordings**, lower or higher and several at once. No files of our own, except for the voices of the Archivists (rule 11), the shapeshifters (rule 8) and the beam of the Quiet One (rule 12). Never copy the game's files into the repository: they are Mojang's.
 3. **A heavy moment has three parts:** a low body (`entity.ravager.step`, `item.mace.smash_ground`), something in the middle that lets you hear it on small speakers too (`entity.goat.ram_impact`, the ground, stone, ice, chains), and what comes after, 2 to 15 ticks later (debris, a second foot, breath).
 4. **A small moment is one quiet sound.** Not everything needs layers.
 5. **The wind-up is quieter and lower than the blow**, so that there is room for it.
@@ -15,6 +15,7 @@ moth is an audiophile. A sound must say what really happens there, with its weig
 9. **No ambient sounds and no rustling pages** in the Rune Wilds. The lands are quiet, as the game's own are.
 10. Our stone blocks use the game's sounds for stone, our woods those for wood. Only wax has its own: solid and dull, a candle and dry mud brick with a little resin, never slime or honey (`data/spellbeasts/block_sound_set/wax.json`). The game plays a block's sounds lower than they are written: breaking and placing at 0.8, hitting at 0.5, falling at 0.75.
 11. **The Archivists have their own voices**, because the game's sound like fighting a pillager. Never use `entity.vindicator` or `entity.pillager` for them. Their grunts are calculated by `art/sounds/voices.py`, like a throat in a metal mask. The Catcher is the plain one, the Guard is deeper and raspy, the Scribe higher and posh, and all three mutter with the game's evoker and illusioner. The Keymaster is nothing like them: he breathes heavily through his mask and speaks in notes that stand still. He is strong, never silly.
+12. **A beam is a powerful thing**: a blast with weight, air that is torn open, and a high ring over it. Never a beep, a buzz or a note block. `art/sounds/beams.py` calculates the one of the Quiet One.
 
 ## Write it down
 `<mod>/src/main/sounds/<id>.json`, one event for each moment. Every event needs a subtitle in `lang`.
