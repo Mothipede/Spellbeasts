@@ -3,21 +3,21 @@
     "": [
       {
         "model": "spellbeasts:block/red_lily_pad",
-        "weight": 3
+        "weight": 7
       },
       {
         "model": "spellbeasts:block/red_lily_pad",
-        "weight": 3,
+        "weight": 7,
         "y": 90
       },
       {
         "model": "spellbeasts:block/red_lily_pad",
-        "weight": 3,
+        "weight": 7,
         "y": 180
       },
       {
         "model": "spellbeasts:block/red_lily_pad",
-        "weight": 3,
+        "weight": 7,
         "y": 270
       },
       {

@@ -1,6 +1,95 @@
 {
-  "parent": "minecraft:block/cross",
+  "ambientocclusion": false,
   "textures": {
+    "particle": "spellbeasts:block/bramble",
     "cross": "spellbeasts:block/bramble"
-  }
+  },
+  "elements": [
+    {
+      "from": [
+        -1.7,
+        0,
+        9.5
+      ],
+      "to": [
+        12.7,
+        16,
+        9.5
+      ],
+      "rotation": {
+        "origin": [
+          5.5,
+          8,
+          9.5
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": true
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cross"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cross"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        0,
+        2.3
+      ],
+      "to": [
+        5.5,
+        16,
+        16.7
+      ],
+      "rotation": {
+        "origin": [
+          5.5,
+          8,
+          9.5
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": true
+      },
+      "shade": false,
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cross"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#cross"
+        }
+      }
+    }
+  ]
 }
