@@ -1,7 +1,9 @@
 package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.FightBar;
 import dev.spellbeasts.beast.FighterSounds;
+import dev.spellbeasts.beast.Rank;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.rune.RuneItems;
 import java.util.HashSet;
@@ -11,7 +13,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -73,13 +74,12 @@ public class Keymaster extends Binder {
     /** Reaches the corners of his hall. */
     private static final int HOME = 12;
 
-    private final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), getDisplayName(),
-            BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
+    private final FightBar bar = new FightBar(BossEvent.BossBarOverlay.NOTCHED_6);
     private int untilSweep;
     private int untilShut;
     /** Whether this fan aims ahead of his enemy. */
     private boolean cutsOff;
-    /** Since he last had an enemy. The boss bar shows only while there is a fight. */
+    /** Since he last had an enemy. */
     private int ticksAlone = FORGET;
     /** Everyone who has hurt him since he was last healthy. Each gets a key. */
     private final Set<UUID> fighters = new HashSet<>();
@@ -267,8 +267,7 @@ public class Keymaster extends Binder {
         }
         untilSweep--;
         untilShut--;
-        bossBar.setProgress(getHealth() / getMaxHealth());
-        bossBar.setVisible(ticksAlone < FORGET);
+        bar.tick(level, List.of(this), () -> Rank.KEYMASTER.paint(getName()), Rank.KEYMASTER.bar(), false);
         ticksAlone = getTarget() == null ? ticksAlone + 1 : 0;
         if (ticksAlone > FORGET && ticksAlone % 20 == 0 && getHealth() < getMaxHealth()) {
             // Whoever comes back later starts from the beginning.
@@ -294,6 +293,9 @@ public class Keymaster extends Binder {
         if (!hurt && newcomer != null) {
             fighters.remove(newcomer);
         }
+        if (hurt && isAlive() && source.getEntity() instanceof ServerPlayer player) {
+            bar.hitBy(player);
+        }
         return hurt;
     }
 
@@ -303,6 +305,7 @@ public class Keymaster extends Binder {
      */
     @Override
     public void die(DamageSource source) {
+        bar.hide();
         if (!(level() instanceof ServerLevel level) || winner() != null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             super.die(source);
             return;
@@ -346,18 +349,10 @@ public class Keymaster extends Binder {
         }
     }
 
-    // Boss bar
-
     @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        bossBar.addPlayer(player);
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        bossBar.removePlayer(player);
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        bar.hide();
     }
 
     // Saving

@@ -13,6 +13,14 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 Neither mod ever writes above the hotbar, because that wipes out what other mods write there. And nothing holds the player's hand: no hints, no explanations of what to do or why something didn't work. The bestiary is enough, and people will notice the rest. Sounds and what one sees say it instead, such as the click of a locked chest (my pick).
 - What stays in the chat is only what happened to you: what a win gave you, a rune that is used up, a trophy, a curse, an old foe, a map that leads nowhere, and the two lines at the old portal (my pick).
 
+## Health bars and names (moth, 1 January 2027, 21:13 and 21:15)
+The bar over a fight and the name on it say how rare something is: **ordinary green, rare blue, spell boss purple, super rare boss gold, shapeshifter white**. The bar of a super rare boss is the game's yellow one, and its name is gold.
+- **Nobody sees the bar before the fight.** It shows only to a player whom the beast is after, or who has hit it. Until then one has to look at the beast, or dare to hit it. Nothing else may say how rare it is either, such as a name over its head.
+- **The Founder's fight** keeps its own colours, and so do the bosses in it.
+- **Archivists** have no bar. The Keymaster has one in red, like his name (red is a pick, moth said black or red).
+- **A pack has one bar** for all of it, such as the three Mockmonkeys (my pick). So has a shapeshifter: the beast that it has turned into gets none (my pick).
+- **Curse beasts** have no bar. Whether they should have one, and in which colour, is for moth to say.
+
 ## Rule for how every beast looks (moth, 23:16; wins over anything older)
 **Everything on a beast has a job in its fight.** Scarier means "this could beat me up", like a boar, a bull or a big scorpion. It doesn't mean horror: no long teeth, red eyes, blood, crystals or horns that are only there to look scary.
 - The models to follow: **Nine Swords** (the blades in its back shake, it lands on them and drives them deeper, and that gives it power) and **Long Thunder** (the spikes on its head shoot out and call the lightning). The Gravemare is right too: soul fire, because that is what fire is where it lives.

@@ -4,15 +4,11 @@ import dev.spellbeasts.boss.Burst;
 import dev.spellbeasts.boss.Show;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.BinaryAnimator;
 import net.minecraft.util.Mth;
-import net.minecraft.world.BossEvent;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -27,10 +23,6 @@ import net.minecraft.world.phys.Vec3;
  * stronger, and its name stands over the fight. A rare one is stronger still and looks different, but has no attacks of its own.
  */
 public abstract class SpellBoss extends BeastEntity {
-    /** As far as its name is seen, in blocks. */
-    private static final double SEEN_FROM = 40;
-    /** Ticks for which it stays after the fight. */
-    private static final int STAYS = 100;
     private static final int BLAZES_UP = 8;
     private static final float TURNS = 1;
     private static final float BLAZING_TURNS = 9;
@@ -40,9 +32,6 @@ public abstract class SpellBoss extends BeastEntity {
     /** Blows that reach no further than this land in front of its feet. */
     private static final double SHORT = 6;
 
-    private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), beastType().displayName(),
-            BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
-    private int alone = STAYS;
     /** Client: how far the halo of a super rare one has turned, in degrees, and how much it blazes up in an attack. */
     private float turned;
     private float turnedBefore;
@@ -106,26 +95,24 @@ public abstract class SpellBoss extends BeastEntity {
             List<Planned> due = planned.stream().filter(next -> next.at <= tickCount).toList();
             planned.removeAll(due);
             due.forEach(next -> next.what.run());
-            alone = getTarget() == null ? alone + 1 : 0;
-            bar.setColor(barColor());
-            bar.setProgress(getHealth() / getMaxHealth());
-            if (tickCount % 10 == 0) {
-                boolean isFighting = alone < STAYS && !hidesBar();
-                List.copyOf(bar.getPlayers()).stream().filter(player -> !isFighting || !sees(player)).forEach(bar::removePlayer);
-                if (isFighting) {
-                    level.getPlayers(this::sees).forEach(bar::addPlayer);
-                }
-            }
         }
     }
 
-    protected BossEvent.BossBarColor barColor() {
-        return isRare() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE;
+    /** Also if somebody has turned into it. */
+    @Override
+    protected boolean hasBar() {
+        return !isHelper();
     }
 
-    /** Whether its name doesn't stand over the fight, although it fights. */
-    protected boolean hidesBar() {
-        return isHelper();
+    /** A borrowed one keeps the name in its own colour. */
+    @Override
+    protected Component barName() {
+        return isBorrowed() ? beastType().displayName() : super.barName();
+    }
+
+    @Override
+    protected boolean showsBarToAll() {
+        return isBorrowed();
     }
 
     /** @param since ticks since the blow began */
@@ -135,10 +122,6 @@ public abstract class SpellBoss extends BeastEntity {
         } else if (since > 0 && since < attack.active() && since % TRAIL_EVERY == 0 && getDeltaMovement().horizontalDistance() > FAST) {
             Burst.show(this, position(), 1);
         }
-    }
-
-    private boolean sees(ServerPlayer player) {
-        return player.level() == level() && player.distanceTo(this) < SEEN_FROM;
     }
 
     /** Does this so many ticks from now, unless it is dead by then. */
@@ -192,19 +175,5 @@ public abstract class SpellBoss extends BeastEntity {
         Vec3 start = from.add(0, 1.2, 0);
         return level().clip(new ClipContext(start, start.add(way.scale(length)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
                 .getLocation().subtract(0, 1.2, 0);
-    }
-
-    @Override
-    public void die(DamageSource source) {
-        super.die(source);
-        if (isDeadOrDying()) {
-            bar.removeAllPlayers();
-        }
-    }
-
-    @Override
-    public void onRemoval(RemovalReason reason) {
-        super.onRemoval(reason);
-        bar.removeAllPlayers();
     }
 }

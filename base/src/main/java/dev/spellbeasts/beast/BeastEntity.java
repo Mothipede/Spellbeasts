@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.BinaryAnimator;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -81,6 +82,8 @@ public abstract class BeastEntity extends Fighter {
     private boolean isLockedIn;
     /** Its pack lies in its den, and comes out when the fight begins. */
     private boolean hasPackInDen;
+
+    private FightBar bar = new FightBar(BossEvent.BossBarOverlay.PROGRESS);
 
     /** Whether it has taken over from a rare one, so that beating it is worth as much. */
     private boolean heirOfRare;
@@ -166,6 +169,10 @@ public abstract class BeastEntity extends Fighter {
     /** The last of a pack stands for all of it: killing the rare one first must not cost the winner anything. */
     protected final void passWorthTo(BeastEntity heir) {
         heir.heirOfRare |= countsAsRare();
+        // The fight goes on, and with it what stands over it.
+        FightBar mine = bar;
+        bar = heir.bar;
+        heir.bar = mine;
     }
 
     /** Makes it rare, or not, with full health and the size that goes with it. For when it comes into the world. */
@@ -275,6 +282,45 @@ public abstract class BeastEntity extends Fighter {
         extra.passOnTo(heir);
     }
 
+    // What stands over the fight
+
+    public final FightBar bar() {
+        return bar;
+    }
+
+    /** How rare it is, or null if it has no colour for that, like the curse beasts of a mod built on this one. */
+    protected @Nullable Rank rank() {
+        if (beastType().isBoss()) {
+            return isRare() ? Rank.SUPER_RARE : Rank.BOSS;
+        }
+        return !beastType().hasLairs() ? null : countsAsRare() ? Rank.RARE : Rank.ORDINARY;
+    }
+
+    /** Whether its name and its health stand over the fight. Only one of a pack has them. */
+    protected boolean hasBar() {
+        return rank() != null && holdsPower() && !isHelper() && !isBorrowed();
+    }
+
+    protected BossEvent.BossBarColor barColor() {
+        return rank().bar();
+    }
+
+    /** Only there in its colour: a name over its head would tell too early how rare it is. */
+    protected Component barName() {
+        boolean isHeir = countsAsRare() && !isRare() && !beastType().isBoss() && !hasCustomName();
+        return rank().paint(isHeir ? beastType().rareName() : getName());
+    }
+
+    /** Whether everyone near the fight sees the bar, and not only those who are in it. */
+    protected boolean showsBarToAll() {
+        return false;
+    }
+
+    /** Itself and the others that have to be beaten with it. */
+    protected List<? extends BeastEntity> wholePack() {
+        return List.of(this);
+    }
+
     // Eating and sleeping
 
     // The animations for both are here, but only a mod built on this one makes a beast do so.
@@ -313,6 +359,9 @@ public abstract class BeastEntity extends Fighter {
     @Override
     protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
         super.actuallyHurt(level, source, amount);
+        if (source.getEntity() instanceof ServerPlayer player) {
+            wholePack().forEach(one -> one.bar().hitBy(player));
+        }
         // Here and not after the whole hit, because what a power adds in the end is no first blow any more.
         extra.disturb();
     }
@@ -338,6 +387,11 @@ public abstract class BeastEntity extends Fighter {
                         getX(), getY(0.6), getZ(), 2, 0.2, 0.2, 0.2, 0.02);
             }
             extra.tick(level);
+            if (hasBar()) {
+                bar.tick(level, wholePack(), this::barName, barColor(), showsBarToAll());
+            } else {
+                bar.hide();
+            }
             if (cage != null && tickCount % 10 == 0) {
                 // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
                 setOnGround(true);
@@ -485,6 +539,9 @@ public abstract class BeastEntity extends Fighter {
             extra.onDeath(level, source);
         }
         super.die(source);
+        if (isDeadOrDying()) {
+            bar.hide();
+        }
     }
 
     /** Everything it leaves comes through here. Over lava or the void it appears at the feet of its killer instead. */
@@ -507,6 +564,12 @@ public abstract class BeastEntity extends Fighter {
             extra.onLost(level);
         }
         super.remove(reason);
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        bar.hide();
     }
 
     @Override
