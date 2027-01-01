@@ -76,7 +76,7 @@ final class HitRates {
     private static final String RUNS_THREE_TIMES = "gnaw";
 
     /** Short blows that come along with their target, or sweep wide or all round: nobody gets past those, but they end soon. */
-    static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep", "sweep", "whirl", "burn");
+    static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "claw", "claws", "chain_sweep", "sweep", "whirl", "burn");
     /** So near to the middle of a Scribe's ink one turns round. It is 2.5 blocks wide to each side. */
     private static final double NEAR_INK = 4;
     /** From this near to the middle of a Switchtail's ring one goes straight out of it, and this near one doesn't run towards it. */

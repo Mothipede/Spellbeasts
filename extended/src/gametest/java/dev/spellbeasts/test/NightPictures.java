@@ -16,6 +16,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +31,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Rune Wilds on an ordinary evening and on a cursed night. "-Pbeast=nights" takes pictures of each land. "-Pbeast=night_film"
  * films how such a night begins, and then how a Clinger comes, ten pictures a second and with a list of the sounds for
- * {@code art/sounds/listen.py film}.
+ * {@code art/sounds/listen.py film}. "-Pbeast=clinger_film" films a Clinger's fight by day, from the side and then through the
+ * player's eyes.
  */
 public final class NightPictures implements FabricClientGameTest {
     private static final List<String> LANDS = List.of("black_spires", "red_forest", "white_grove", "golden_plains");
@@ -37,6 +45,9 @@ public final class NightPictures implements FabricClientGameTest {
     private static final int BEFORE = 30;
     private static final int FILM_OF_NIGHTFALL = 240;
     private static final int FILM_OF_A_HUNT = 300;
+    private static final int FILM_FROM_THE_SIDE = 260;
+    /** So far to each side the stage of the fight is flat. */
+    private static final int STAGE = 18;
     /** So far round the start it looks for open land. */
     private static final int FAR = 96;
     private static final int TICKS_A_FRAME = 2;
@@ -52,7 +63,8 @@ public final class NightPictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext testContext) {
         boolean isFilm = Gallery.isAskedFor("night_film");
-        if (!isFilm && !Gallery.isAskedFor("nights")) {
+        boolean isFight = Gallery.isAskedFor("clinger_film");
+        if (!isFilm && !isFight && !Gallery.isAskedFor("nights")) {
             return;
         }
         context = testContext;
@@ -62,12 +74,21 @@ public final class NightPictures implements FabricClientGameTest {
             state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }).create()) {
             world = created;
-            for (String rule : List.of("send_command_feedback", "advance_time", "advance_weather", "spawn_mobs", "mob_drops")) {
+            for (String rule : List.of("send_command_feedback", "advance_time", "advance_weather", "spawn_mobs", "mob_drops", "show_advancement_messages")) {
                 run("gamerule " + rule + " false");
             }
             world.getConnection().waitForChunksRender();
             if (isFilm) {
-                film();
+                prepareFilm();
+                filmNightfall();
+                filmHunt();
+            } else if (isFight) {
+                run("time set 2000");
+                prepareFilm();
+                clearStage();
+                dress();
+                filmFromTheSide();
+                filmThroughTheirEyes();
             } else {
                 run("time set 6000");
                 LANDS.forEach(land -> shoot(land, "before"));
@@ -98,7 +119,7 @@ public final class NightPictures implements FabricClientGameTest {
 
     // The film
 
-    private void film() {
+    private void prepareFilm() {
         context.getInput().resizeWindow(1280, 720);
         goTo("golden_plains");
         run("gamemode survival @a");
@@ -109,8 +130,6 @@ public final class NightPictures implements FabricClientGameTest {
         lookWest();
         context.waitTicks(20);
         world.getConnection().waitForChunksRender(false, 1200);
-        filmNightfall();
-        filmHunt();
     }
 
     private void filmNightfall() {
@@ -126,12 +145,80 @@ public final class NightPictures implements FabricClientGameTest {
         sounds.save(context, "night_begins");
     }
 
-    private void filmHunt() {
-        showHud(true);
+    private void dress() {
         for (String item : List.of("armor.head with diamond_helmet", "armor.chest with diamond_chestplate", "armor.legs with diamond_leggings",
                 "armor.feet with diamond_boots", "weapon.mainhand with diamond_sword")) {
             run("item replace entity @a " + item);
         }
+    }
+
+    /** Flat ground with nothing on it, so that nothing hides the fight. */
+    private void clearStage() {
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.getPlayerList().getPlayers().getFirst().level();
+            BlockState ground = level.getBlockState(open.below());
+            BlockPos.betweenClosed(open.offset(-STAGE, 0, -STAGE), open.offset(STAGE, 12, STAGE))
+                    .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+            BlockPos.betweenClosed(open.offset(-STAGE, -2, -STAGE), open.offset(STAGE, -1, STAGE))
+                    .forEach(pos -> level.setBlock(pos, ground, Block.UPDATE_CLIENTS));
+        });
+        context.waitTicks(20);
+    }
+
+    /** It fights a husk that only stands there. */
+    private void filmFromTheSide() {
+        run("gamemode spectator @a");
+        run(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @a %d.5 %.1f %d.5 180 10", open.getX(), open.getY() + 0.1, open.getZ() + 6));
+        context.waitTicks(20);
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.getPlayerList().getPlayers().getFirst().level();
+            Mob husk = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+            husk.snapTo(open.getX() + 3.5, groundAt(level, open.getX() + 3, open.getZ()), open.getZ() + 0.5, 90, 0);
+            husk.setNoAi(true);
+            husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            husk.setHealth(1000);
+            level.addFreshEntity(husk);
+            BeastEntity clinger = ClingerModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
+            clinger.snapTo(open.getX() - 8.5, groundAt(level, open.getX() - 9, open.getZ()), open.getZ() + 0.5, 270, 0);
+            level.addFreshEntity(clinger);
+            clinger.setTarget(husk);
+        });
+        SoundLog sounds = new SoundLog(context);
+        startFilm();
+        while (filmed() < FILM_FROM_THE_SIDE) {
+            sounds.tick(filmed());
+            world.getServer().runOnServer(server -> {
+                ServerLevel level = server.getPlayerList().getPlayers().getFirst().level();
+                Mob husk = level.getEntities(EntityTypes.HUSK, each -> true).getFirst();
+                level.getEntities(EntityTypeTest.forClass(BeastEntity.class), each -> true).forEach(beast -> beast.setTarget(husk));
+            });
+            takeFrame("side");
+        }
+        sounds.save(context, "night_side");
+        run("kill @e[type=!player]");
+        context.waitTicks(30);
+    }
+
+    /** It comes from the front, and they fight back only later. */
+    private void filmThroughTheirEyes() {
+        run("gamemode survival @a");
+        lookWest();
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.getPlayerList().getPlayers().getFirst().level();
+            BeastEntity clinger = ClingerModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
+            clinger.snapTo(open.getX() - 15.5, groundAt(level, open.getX() - 16, open.getZ()), open.getZ() + 0.5, 270, 0);
+            level.addFreshEntity(clinger);
+        });
+        filmHunt();
+    }
+
+    private static int groundAt(ServerLevel level, int x, int z) {
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+    }
+
+    private void filmHunt() {
+        dress();
+        showHud(true);
         run("gamerule spawn_mobs true");
         for (int i = 0; i < 300 && !world.getServer().computeOnServer(server -> hunter(server.getPlayerList().getPlayers().getFirst()) != null); i++) {
             context.waitTicks(5);
@@ -150,7 +237,7 @@ public final class NightPictures implements FabricClientGameTest {
                 BeastEntity hunter = hunter(player);
                 return hunter == null ? null : hunter.getBoundingBox().getCenter();
             });
-            // Late, so that it gets onto their back once.
+            // Late, so that it does all it can do before.
             if (at != null && filmed() > 130 && context.computeOnClient(client -> turnTo(client.player, at)) < 3.5 && filmed() >= nextBlow) {
                 nextBlow = filmed() + 14;
                 context.getInput().pressKey(options -> options.keyAttack);

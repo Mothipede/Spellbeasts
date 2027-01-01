@@ -20,7 +20,7 @@ public final class MovingPlayerExtendedTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void clinger(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, ClingerModule.TYPE);
-        rates.measure(() -> rates.assertFair("leap", "arm_lash"));
+        rates.measure(() -> rates.assertFair("through", "claw", "claws"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)

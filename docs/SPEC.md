@@ -43,7 +43,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 |---|---|
 | `gone_cat` | Invisible until it pounces; leaves pawprints and moves grass particles |
 | `glutton_hound` | Gallops after you, breathes you in and drops its belly on you |
-| `clinger` | Leaps onto turned backs or drops from above, and squeezes four times |
+| `clinger` | Crawls very fast, jumps through faces, blinds, and comes back in black mist where it jumped from |
 
 **The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat`, `glutton_hound` and `clinger`, and nothing else does. Every blow of a curse beast adds two and a half minutes of its effect on the player, and dying to one adds ten. Nothing ends it sooner, and no curse beast has a trick, see `docs/FIGHTS.md`.
 

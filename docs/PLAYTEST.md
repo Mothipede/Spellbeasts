@@ -89,7 +89,7 @@ Every fifth night is cursed in the Rune Wilds, and never in the Overworld. Night
 |---|---|
 | **Omen Cat** | Pawprints and moving grass, but no cat. When the prints stop, two eyes open and it pounces |
 | **Glutton Hound** | A fat red hound gallops straight at you, as fast as you can sprint |
-| **Clinger** | Leather creaks. An empty coat leaps at your back, or drops from a tree or a ceiling |
+| **Clinger** | An empty coat crawls at you very fast, jumps at your face and goes through you. You are blind for 4 seconds, and it comes back out of black mist where it jumped from |
 
 To meet one at once: `/spellbeasts summon gone_cat`, `glutton_hound` or `clinger`.
 
@@ -206,7 +206,7 @@ Except for the voices of the Archivists and the Shifters, every sound is made of
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
-| Curses | `beast.gone_cat.` **hiss**, hurt, death; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.clinger.` step, creak, hurt, death; `beast.grudge_goat.` bleat, huff, slam, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, teeth_in, fangs, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, flop, hurt, death |
+| Curses | `beast.gone_cat.` **hiss**, hurt, death; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.clinger.` step, creak, rake, **crouch**, jump, through, vanish, return, skid, hurt, death; `beast.grudge_goat.` bleat, huff, slam, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, teeth_in, fangs, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, flop, hurt, death |
 | Nine Swords | `boss.nine_swords.` grunt, hurt, death, **bellow**, **snort**, **roar** |
 | Every beast | `beast.open` (it is open now) |
 

@@ -569,21 +569,24 @@ To go back to how it was, set `winLiftsCurses` to true: then the curse of one th
 | Grave Rat | Rat Stink | Monsters notice you from twice as far |
 | Lure Angler | Short Breath | Air runs out twice as fast |
 
-**Every curse beast fights with three kinds of attack:** plain hits with a part of its body, one of the eight basic attacks, and one attack of its own that no other beast has. At level III a plain hit does 6 to 10, a basic attack 9 to 12 in all, and its own 10 to 14. The Clinger has no basic one yet. The basic ones are the cat's hiss (breath), the hound's inhale (haul), the goat's rear (shock ring), the adder's spit (fan), the vulture's bones (rain), the leech's burst (burst), the rat's gnaw (three in a row), the snail's whirl (spin) and the angler's rush (three in a row). The hound keeps its chain as well.
+**Every curse beast fights with three kinds of attack:** plain hits with a part of its body, one of the eight basic attacks, and one attack of its own that no other beast has. At level III a plain hit does 6 to 10, a basic attack 9 to 12 in all, and its own 10 to 14. The basic ones are the cat's hiss (breath), the hound's inhale (haul), the goat's rear (shock ring), the adder's spit (fan), the vulture's bones (rain), the leech's burst (burst), the rat's gnaw (three in a row), the snail's whirl (spin), the angler's rush and the Clinger's claws (three in a row). The hound keeps its chain as well.
 
 ### Clinger
-**Never turn your back on it.**
+**It never lies still.**
 
-**Look:** an empty coat of hide, 0.9 x 1.7, with long sleeves and nobody in it. It crawls on the ground, up walls and along ceilings.
+**Look:** an empty coat of hide with long sleeves and nobody in it, 1.1 x 0.9. It crawls flat on the ground and up walls, on its hands.
 
 **Where:** everywhere in the Rune Wilds, in all five lands and in the caves, and about twice as often as any other beast there. On a cursed night more of them come.
 
-**Health 110.** It leaves Heavy Limbs, like the Horn Snail.
+**Health** 85. **Speed** 8.5, so nobody outruns it. **Curse: Heavy Limbs**, like the Horn Snail.
 
-**Arm lash** (up close): an empty sleeve sweeps in front of it. 10 damage.
-**Leap:** it creaks for 18 ticks and jumps up to 9 blocks, 5 damage. Whoever looks at it is only bumped into, and it bounces off. If your back is turned, it holds on.
-**Drop:** under a ceiling or under trees it jumps up, hangs there and lets go over your head. Dust falls where it hangs, so step aside. From above it always gets hold.
-**Holding on:** four squeezes, one every one and a half seconds, and then it lets go whatever you did. Nothing gets it off sooner, and everyone else can hit it meanwhile.
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Claw (up close) | 12/4/10 | 1.9 in front of it | 9 | Raises one hand | Step back |
+| Claws (up close, every 4.5 s) | 14/26/14 | 1.9 in front of it | 4.5, three times | Rears up on both hands. Right, left, right, half a second apart | Step back or aside |
+| Own: through (3 to 8 away, every 5.5 s) | 16/12/24 | 8 in a line, 1 b/t | 11, and 4 s of blindness | Shrinks back and shivers, its seams light up and leather strains. Then it flies open at your face | Sidestep or hold up a shield |
+
+**Through:** it flies through whoever it hits and out of their back, vanishes in black mist, and comes out of black mist where it jumped from, half a second later. Nothing hurts it in between. Then it goes round behind whoever can't see it and claws them. If it meets nobody, it skids over the ground and lies there for a second. A shield throws it back, and then nobody goes blind.
 
 ### Grudge Goat
 **It rises to scare you, and it means it.**
