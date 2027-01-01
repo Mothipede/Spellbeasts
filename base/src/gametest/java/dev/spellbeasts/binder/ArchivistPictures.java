@@ -30,10 +30,21 @@ public final class ArchivistPictures implements FabricClientGameTest {
 
             server.runCommand("advancement grant @a from spellbeasts:root");
             context.waitTicks(10);
-            Sheet advancements = new Sheet(context, "archivist_advancements", 960, 600);
+            Sheet advancements = new Sheet(context, "archivist_advancements", 854, 480);
             context.setScreen(() -> new AdvancementsScreen(Minecraft.getInstance().player.connection.getAdvancements()));
             context.waitTicks(10);
-            advancements.shoot("advancements");
+            context.getInput().setCursorPos(0, 0);
+            // The window shows only a part of the tree, so it is moved over all of it.
+            for (int part = 0; part < 8; part++) {
+                int right = part / 4;
+                int down = part % 4;
+                context.runOnClient(client -> {
+                    client.gui.screen().mouseScrolled(0, 0, 100, 100);
+                    client.gui.screen().mouseScrolled(0, 0, right * -12, down * -6);
+                });
+                context.waitTicks(3);
+                advancements.shoot("advancements, " + right + " to the right, " + down + " down");
+            }
             context.setScreen(() -> null);
             advancements.save();
             context.waitTicks(200);

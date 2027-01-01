@@ -1,10 +1,22 @@
 {
+  "parent": "spellbeasts:root",
   "display": {
-    "icon": {"id": "minecraft:book", "components": {"minecraft:item_model": "spellbeasts:bestiary"}},
-    "title": {"translate": "advancements.spellbeasts.something_out_there.title"},
-    "description": {"translate": "advancements.spellbeasts.something_out_there.description"},
-    "background": "minecraft:block/dark_oak_planks",
-    "announce_to_chat": false
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.spellbeasts.something_out_there.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.something_out_there.description"
+    }
   },
-  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "tracked"}}}
+  "criteria": {
+    "done": {
+      "trigger": "spellbeasts:deed",
+      "conditions": {
+        "deed": "tracked"
+      }
+    }
+  }
 }

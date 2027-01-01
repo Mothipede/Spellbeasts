@@ -1,0 +1,26 @@
+{
+  "parent": "spellbeasts:between_the_lines",
+  "display": {
+    "icon": {
+      "id": "spellbeasts:runesilver_chestplate"
+    },
+    "title": {
+      "translate": "advancements.spellbeasts.runesilver.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.runesilver.description"
+    }
+  },
+  "criteria": {
+    "gear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#spellbeasts:runesilver_gear"
+          }
+        ]
+      }
+    }
+  }
+}

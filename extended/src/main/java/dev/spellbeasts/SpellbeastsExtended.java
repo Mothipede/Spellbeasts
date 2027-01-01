@@ -23,7 +23,6 @@ import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import dev.spellbeasts.beast.spit.SpitModule;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.binder.BinderModule;
-import dev.spellbeasts.binder.ExtendedLoot;
 import dev.spellbeasts.binder.RuneKeymaster;
 import dev.spellbeasts.binder.WildSites;
 import dev.spellbeasts.binder.RobbingCatcher;
@@ -72,7 +71,6 @@ public final class SpellbeastsExtended implements ModInitializer {
         ThrownChainedBook.register();
         Tracks.register();
         ExtendedCommand.register();
-        ExtendedLoot.register();
         JournalKeeper.register();
         BookwildModule.register();
         ShapeshifterModule.register();

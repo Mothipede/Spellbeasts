@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -32,7 +31,6 @@ import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -43,7 +41,7 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
-/** The Bookwild's items: runesilver and its gear, the page glider, the ink bucket and an item for each block. */
+/** The Bookwild's items: runesilver and its gear, the ink bucket and an item for each block. */
 public final class BookwildItems {
     /** Runesilver ingots, for repairs. */
     private static final TagKey<Item> RUNESILVER_REPAIRS = TagKey.create(Registries.ITEM, Spellbeasts.id("runesilver_repairs"));
@@ -106,10 +104,6 @@ public final class BookwildItems {
     public static final Item RUNESILVER_CHESTPLATE = armour("chestplate", ArmorType.CHESTPLATE);
     public static final Item RUNESILVER_LEGGINGS = armour("leggings", ArmorType.LEGGINGS);
     public static final Item RUNESILVER_BOOTS = armour("boots", ArmorType.BOOTS);
-
-    /** Folded from page leaves. The use effect keeps you at full speed while you hold it. */
-    public static final Item PAGE_GLIDER = register("page_glider", PageGliderItem::new,
-        new Item.Properties().durability(PageGliderItem.SECONDS).component(DataComponents.USE_EFFECTS, new UseEffects(true, true, 1.0F)));
 
     private BookwildItems() {
     }

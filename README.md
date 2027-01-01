@@ -27,7 +27,6 @@ Heat your sword at a campfire, track a burning wolf through the night, and land 
 - **Fourteen beasts** in the Overworld and the Nether, each with its own places, signs and one trick that beats it
 - **A different power for each kind of item**: weapons, bows, tools, shields and rods, armor
 - **Pairs**: some beasts do more together in one item
-- **Beast books**: catch a weak beast in a chained book and let it fight beside you
 - **Cursed nights**: three curses with a gift and a catch
 - **Archivists**, who camp in the wild and steal beasts from your weapon
 - **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal
