@@ -10,6 +10,7 @@ import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -27,7 +28,8 @@ import org.jspecify.annotations.Nullable;
  * A torn-out page of the {@link Bestiary}, with its title for a name. Whoever takes it and doesn't know it yet has it in their book
  * at once, and it is used up. For everybody else it stays an item, which they can give to a friend.
  *
- * <p>A page has a short name. Its texts are {@code spellbeasts.lore.<name>} and {@code spellbeasts.lore.<name>.title}.
+ * <p>A page has a short name. Its texts are {@code spellbeasts.lore.<name>} and {@code spellbeasts.lore.<name>.title}, and as an
+ * item it looks like {@code items/lore_page/<name>.json}, in the mod that it is from. See {@code art/bestiary/page_items.py}.
  */
 public final class LorePageItem extends Item {
     /** The pages of this mod, which the Archivists wrote. Their drawings are {@code textures/gui/bestiary/lore/<name>.png}. */
@@ -67,8 +69,14 @@ public final class LorePageItem extends Item {
 
     public static ItemStack of(String page) {
         ItemStack stack = new ItemStack(ITEM);
-        stack.set(PAGE, page);
+        write(stack, page);
         return stack;
+    }
+
+    /** Makes it this page, with the drawing of that one. */
+    static void write(ItemStack stack, String page) {
+        stack.set(PAGE, page);
+        stack.set(DataComponents.ITEM_MODEL, Spellbeasts.id("lore_page/" + page));
     }
 
     /** One of these that somebody doesn't know yet, or any of them if they know them all. */
@@ -92,7 +100,7 @@ public final class LorePageItem extends Item {
         }
         // From a command, or from before the pages had names.
         if (!stack.has(PAGE)) {
-            stack.set(PAGE, oneFor(List.of(player), PAGES, player.getRandom()));
+            write(stack, oneFor(List.of(player), PAGES, player.getRandom()));
         }
         String page = stack.get(PAGE);
         if (Bestiary.note(player, Set.of(Bestiary.lorePage(page))) > 0) {
