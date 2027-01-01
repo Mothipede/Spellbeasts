@@ -475,7 +475,7 @@ public final class QuarrymoleTests {
         // It has been out for long enough, so it wants to get back into the ground.
         helper.assertValueEqual(choices(mole, player), Set.of(Quarrymole.DIG_IN), "what an ordinary one does");
         mole.setRare(true);
-        helper.assertValueEqual(mole.getMaxHealth(), 172.5F, "health of a rare one");
+        helper.assertValueEqual(mole.getMaxHealth(), Fixtures.healthOf(QuarrymoleModule.TYPE) * 1.5F, "health of a rare one");
         helper.assertValueEqual(choices(mole, player), Set.of(Quarrymole.UPHEAVAL, Quarrymole.DIG_IN), "what a rare one does");
         mole.stayOut();
         helper.assertTrue(choices(mole, player).contains(Quarrymole.FISSURE), "In the open it splits the ground");

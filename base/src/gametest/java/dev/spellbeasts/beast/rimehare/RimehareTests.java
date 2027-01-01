@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -65,7 +64,7 @@ public final class RimehareTests {
                 helper.assertValueEqual(player.getHealth(), 20F, "health before it shatters");
             }
             if (from[0] > 0 && hare.currentAttack() == null) {
-                assertTook(helper, player, 14, "health after the ice has shattered");
+                Fixtures.assertTook(helper, player, RimehareModule.TYPE, 14, "health after the ice has shattered");
                 helper.assertFalse(hare.isOpen(), "It should not have tripped");
                 helper.assertTrue(plates(helper).stream().noneMatch(RimePlate::isWhole), "The ice should be used up");
                 Fixtures.leave(player);
@@ -87,7 +86,7 @@ public final class RimehareTests {
             }
         });
         whenTheTrackIsOver(helper, hare, () -> {
-            assertTook(helper, player, 12, "health after the leap");
+            Fixtures.assertTook(helper, player, RimehareModule.TYPE, 12, "health after the leap");
             helper.assertFalse(hare.isOpen(), "It should not have tripped");
             Fixtures.leave(player);
             helper.succeed();
@@ -355,7 +354,7 @@ public final class RimehareTests {
             if (player.getHealth() < 20) {
                 long tick = helper.getTick() - start[0];
                 helper.assertTrue(tick >= Rimehare.KICK.windUp() && tick <= Rimehare.KICK.windUp() + 4, "It kicked at tick " + tick);
-                assertTook(helper, player, 11, "health after the kick");
+                Fixtures.assertTook(helper, player, RimehareModule.TYPE, 11, "health after the kick");
                 double facing = Math.cos(Math.toRadians(hare.getYRot() - (-Math.toDegrees(Math.atan2(
                         player.getX() - hare.getX(), player.getZ() - hare.getZ())))));
                 helper.assertTrue(facing < -0.9, "It should turn its back to the player");
@@ -397,7 +396,7 @@ public final class RimehareTests {
             Poses.attack(hare, Rimehare.BOX);
         });
         helper.runAfterDelay(2 + Rimehare.BOX.windUp() + Rimehare.BOX.active() + 1, () -> {
-            assertTook(helper, player, 9, "health after its fists");
+            Fixtures.assertTook(helper, player, RimehareModule.TYPE, 9, "health after its fists");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -587,10 +586,5 @@ public final class RimehareTests {
                 action.run();
             }
         });
-    }
-
-    private static void assertTook(GameTestHelper helper, Player player, float damage, String what) {
-        float expected = 20 - damage * RimehareModule.TYPE.strength();
-        helper.assertTrue(Math.abs(player.getHealth() - expected) < 0.01, what + ": expected " + expected + ", got " + player.getHealth());
     }
 }

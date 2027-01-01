@@ -264,9 +264,9 @@ public final class OwlTests {
     @GameTest
     public void rareOneIsTougher(GameTestHelper helper) {
         BeastEntity owl = Fixtures.beast(helper, OwlModule.TYPE, 3, PLAYER);
-        helper.assertValueEqual(owl.getMaxHealth(), 125F, "health");
+        helper.assertValueEqual(owl.getMaxHealth(), Fixtures.healthOf(OwlModule.TYPE), "health");
         owl.setRare(true);
-        helper.assertValueEqual(owl.getMaxHealth(), 187.5F, "health of a rare one");
+        helper.assertValueEqual(owl.getMaxHealth(), Fixtures.healthOf(OwlModule.TYPE) * 1.5F, "health of a rare one");
         helper.assertValueEqual(OwlModule.TYPE.group(), BeastGroup.FOREST, "where it lives");
         helper.assertValueEqual(OwlModule.TYPE.gives(), List.of(Enchantments.PROTECTION), "what a win gives");
         helper.succeed();

@@ -29,7 +29,7 @@ public final class PaleAdderTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= STRIKE.windUp(), "It hit too soon"));
         helper.runAfterDelay(STRIKE.windUp() + STRIKE.active() + 21, () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health after the bite");
+            Fixtures.assertTook(helper, player, PaleAdderModule.TYPE, 10, "health after the bite");
             helper.assertTrue(player.hasEffect(PaleAdderModule.CURSE.effect()), "It should leave its curse");
             Fixtures.leave(player);
             helper.succeed();
@@ -103,7 +103,7 @@ public final class PaleAdderTests {
         ServerPlayer inTheGap = Fixtures.player(helper, mouth.add(new Vec3(0, 0, 6).yRot((float) Math.toRadians(30))));
         Poses.attack(Arena.hunter(helper, PaleAdderModule.TYPE, straightAhead, mouth.add(0, 0, -0.9)), SPIT);
         helper.runAfterDelay(SPIT.length() - 1, () -> {
-            helper.assertValueEqual(straightAhead.getHealth(), 11F, "health of the one straight ahead");
+            Fixtures.assertTook(helper, straightAhead, PaleAdderModule.TYPE, 9, "health of the one straight ahead");
             helper.assertValueEqual(inTheGap.getHealth(), 20F, "health of the one in the gap");
             Fixtures.leave(straightAhead);
             Fixtures.leave(inTheGap);
@@ -122,7 +122,7 @@ public final class PaleAdderTests {
         helper.runAfterDelay(SWALLOW.windUp() + 8, () -> helper.assertTrue(player.getVehicle() == adder, "They should be in its mouth"));
         helper.runAfterDelay(SWALLOW.windUp() + SWALLOW.active() + 2, () -> {
             helper.assertFalse(player.isPassenger(), "It should have spat them out");
-            helper.assertValueEqual(player.getHealth(), 6F, "health after the snap and three gulps");
+            Fixtures.assertTook(helper, player, PaleAdderModule.TYPE, 14, "health after the snap and three gulps");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -163,7 +163,7 @@ public final class PaleAdderTests {
         helper.runAfterDelay(SWALLOW.windUp() + 10, player::stopRiding);
         helper.runAfterDelay(SWALLOW.windUp() + 14, () -> helper.assertFalse(adder.isVehicle(), "Its mouth should be empty"));
         helper.runAfterDelay(SWALLOW.windUp() + SWALLOW.active(), () -> {
-            helper.assertValueEqual(player.getHealth(), 16.5F, "health after the snap alone");
+            Fixtures.assertTook(helper, player, PaleAdderModule.TYPE, 3.5F, "health after the snap alone");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -175,7 +175,7 @@ public final class PaleAdderTests {
         PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -8));
         Poses.attack(adder, DART);
         helper.runAfterDelay(DART.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 11F, "health after the dart");
+            Fixtures.assertTook(helper, player, PaleAdderModule.TYPE, 9, "health after the dart");
             helper.assertTrue(player.hasEffect(PaleAdderModule.CURSE.effect()), "Every blow leaves the curse");
             Fixtures.leave(player);
             helper.succeed();

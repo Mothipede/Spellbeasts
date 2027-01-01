@@ -26,7 +26,7 @@ public final class GraveRatTests {
         ServerPlayer player = Arena.enter(helper);
         Poses.attack(Arena.hunter(helper, GraveRatModule.TYPE, player, CENTRE.add(0, 0, -7)), GNAW);
         helper.runAfterDelay(GNAW.windUp() + GNAW.active() + 2, () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health after the bite");
+            Fixtures.assertTook(helper, player, GraveRatModule.TYPE, 10, "health after the bite");
             helper.assertTrue(player.hasEffect(GraveRatModule.CURSE.effect()), "It should leave its curse");
             Fixtures.leave(player);
             helper.succeed();
@@ -60,7 +60,7 @@ public final class GraveRatTests {
         helper.runAfterDelay(GNAW.windUp() - 2, () -> Arena.stand(helper, player, CENTRE.add(4, 0, 0)));
         helper.runAfterDelay(GNAW.windUp() + 13, () -> helper.assertValueEqual(player.getHealth(), 20F, "health after stepping aside"));
         helper.runAfterDelay(GNAW.windUp() + GNAW.active() + 2, () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health of the one who only stepped aside once");
+            Fixtures.assertTook(helper, player, GraveRatModule.TYPE, 10, "health of the one who only stepped aside once");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -71,7 +71,7 @@ public final class GraveRatTests {
         ServerPlayer player = Arena.enter(helper);
         Poses.attack(Arena.hunter(helper, GraveRatModule.TYPE, player, CENTRE.add(0, 0, -2)), NIP);
         helper.runAfterDelay(NIP.windUp() + NIP.active(), () -> {
-            helper.assertValueEqual(player.getHealth(), 12F, "health after the nip");
+            Fixtures.assertTook(helper, player, GraveRatModule.TYPE, 8, "health after the nip");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -85,11 +85,11 @@ public final class GraveRatTests {
         ServerPlayer between = Fixtures.player(helper, middle.add(new Vec3(0, 0, 3.4).yRot((float) Math.toRadians(21))));
         Poses.attack(Arena.hunter(helper, GraveRatModule.TYPE, under, middle), KNOT);
         helper.runAfterDelay(KNOT.windUp() + 8, () -> {
-            helper.assertValueEqual(under.getHealth(), 7F, "health under the middle tail");
+            Fixtures.assertTook(helper, under, GraveRatModule.TYPE, 13, "health under the middle tail");
             helper.assertValueEqual(between.getHealth(), 20F, "health between two tails");
         });
         helper.runAfterDelay(KNOT.windUp() + KNOT.active() + 1, () -> {
-            helper.assertValueEqual(between.getHealth(), 7F, "health between two tails that snap together");
+            Fixtures.assertTook(helper, between, GraveRatModule.TYPE, 13, "health between two tails that snap together");
             Fixtures.leave(under);
             Fixtures.leave(between);
             helper.succeed();
