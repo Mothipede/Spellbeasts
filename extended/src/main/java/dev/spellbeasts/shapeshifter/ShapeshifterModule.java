@@ -42,10 +42,10 @@ public final class ShapeshifterModule {
             .color(0xE9E2D6)
             .register();
     public static final BeastType<Founder> FOUNDER = BeastType.builder("founder", Founder::new)
-            .size(0.8F, 2.5F).health(500).speed(4.5F).scale(1.5F).fireImmune()
+            .size(1.2F, 3.4F).health(500).speed(4.5F).fireImmune()
             .sounds(null, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
-            .color(0xF0AE2C)
+            .color(0xE9E2D6)
             .attacks(Founder.CUTS, Founder.SWEEP, Founder.RAIN, Founder.SLAM)
             .register();
 

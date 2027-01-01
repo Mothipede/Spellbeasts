@@ -149,7 +149,7 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
             Vec3 at = one.position().add(Vec3.directionFromRotation(0, one.yBodyRot + (float) around).scale(away));
             player.clearFire();
             player.teleportTo(at.x, one.getY() + 0.1, at.z);
-            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, one.position().add(0, 2.3, 0));
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, one.position().add(0, 1.9, 0));
         });
         context.waitTicks(2);
         context.takeScreenshot(TestScreenshotOptions.of(String.format(java.util.Locale.ROOT, "%s_%s_%03d", asked, what, number)).disableCounterPrefix().withSize(960, 540));

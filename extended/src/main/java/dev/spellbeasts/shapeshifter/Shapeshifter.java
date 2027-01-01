@@ -401,7 +401,7 @@ public class Shapeshifter extends SpellBoss {
     }
 
     /** What flies about while it changes, in the colour of its lands. */
-    private void glitter(ServerLevel level, int count) {
+    protected void glitter(ServerLevel level, int count) {
         double y = getY() + 1.2;
         level.sendParticles(ParticleTypes.ENCHANT, getX(), y, getZ(), count, 0.8, 1, 0.8, 1);
         level.sendParticles(new DustParticleOptions(lands().color(), 1.6F), getX(), y, getZ(), count / 2, 0.6, 0.8, 0.6, 0);
