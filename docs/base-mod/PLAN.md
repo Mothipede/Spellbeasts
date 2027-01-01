@@ -5,6 +5,10 @@ Settled with moth, who owns the mod, on 29 December 2026. **(my pick)** marks a 
 Beasts replace enchanting. You make a map, find a lair, beat the beast inside, and your gear gets a normal Minecraft enchantment. It should feel like vanilla, only more fun: exploration and fights of skill instead of cows, sugar cane and villagers.
 
 
+## Names
+- **Names (moth, 1 January 2027):** a beast has one word (Riptail), a rare one is "Rare" and that word (Rare Riptail), a boss has two words (Grand Shell). Curse beasts have two, bar the Clinger. Names must be easy to say and type, and must not sound like an AI made them up. Only what players see changed: ids, class names and file names are still the old ones.
+- **New names:** Storm Heron (Stormheron), Grand Shell (Grandmother Shell), Quiet One (The Quiet One), Crystal Jaw (Thousandshard), Spindlespider (Shroudspinner), Gravelgut (Gritbeetle), Bramblehorn (Stag), Sandsting (Dunesting), Hooktalon (Dreadowl), Omen Cat (Gone Cat), Coffin Leech (Bloat Leech), the curse Ill Luck (Bad Luck), and tablets such as Red Forest Tablet (altar pieces). Crystal Jaw and Hooktalon are picks that moth hasn't confirmed.
+
 ## Rule for how every beast looks (moth, 23:16; wins over anything older)
 **Everything on a beast has a job in its fight.** Scarier means "this could beat me up", like a boar, a bull or a big scorpion. It doesn't mean horror: no long teeth, red eyes, blood, crystals or horns that are only there to look scary.
 - The models to follow: **Nine Swords** (the blades in its back shake, it lands on them and drives them deeper, and that gives it power) and **Long Thunder** (the spikes on its head shoot out and call the lightning). The Gravemare is right too: soul fire, because that is what fire is where it lives.
