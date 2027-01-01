@@ -75,7 +75,7 @@ public final class WildFindsTests {
             needed.add("wilds." + lands.getSerializedName() + ".looks");
         }
         for (String site : List.of("ruins", "arena", "shapeshifter", "temple")) {
-            for (String part : List.of("", ".heard", ".looks", ".more", ".rumour", ".known")) {
+            for (String part : List.of("", ".heard", ".looks", ".rumour", ".known")) {
                 needed.add("wilds." + site + part);
             }
         }

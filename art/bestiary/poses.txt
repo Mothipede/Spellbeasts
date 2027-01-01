@@ -49,4 +49,4 @@ grudge_goat    GrudgeGoat     walk   6  50 8
 horn_snail     HornSnail      walk   6  52 12
 lure_angler    LureAngler     walk   6  50 8
 pale_adder     PaleAdder      walk   6  46 18
-shapeshifter   Keymaster      wait         8  24 4  2
+shapeshifter   Shapeshifter   idle         8  30 4
