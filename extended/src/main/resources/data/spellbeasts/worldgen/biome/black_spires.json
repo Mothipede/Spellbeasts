@@ -3,7 +3,8 @@
   "downfall": 0.0,
   "has_precipitation": false,
   "effects": {
-    "water_color": "#1d1513"
+    "water_color": "#1d1513",
+    "dry_foliage_color": "#8A5A34"
   },
   "carvers": [],
   "attributes": {
@@ -43,7 +44,10 @@
       "spellbeasts:magma_cracks"
     ],
     [],
-    [],
+    [
+      "spellbeasts:pale_stone_lower",
+      "spellbeasts:pale_stone_upper"
+    ],
     [],
     [],
     [

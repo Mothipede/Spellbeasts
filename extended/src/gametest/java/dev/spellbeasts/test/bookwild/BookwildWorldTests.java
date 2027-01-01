@@ -206,7 +206,12 @@ public class BookwildWorldTests {
         helper.assertTrue(land.lakeColumns * 4 > fen, "less than a quarter of the fen is ink");
         helper.assertTrue(land.height("black_spires", 0.95) - land.height("black_spires", 0.1) >= 15, "the spires are low");
         helper.assertTrue(land.height("paper_forest", 0.9) - land.height("paper_forest", 0.1) >= 6, "the forest is flat");
-        for (String block : new String[] {"runesilver_ore", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "thorny_black_log", "crimson_leaves",
+        System.out.println("BOOKWILD grounds " + land.grounds);
+        // A biome's edge is ragged, so a little of the neighbor's ground is fine.
+        helper.assertTrue(land.groundShare("paper_forest", "crimson_moss") > 0.7 && land.groundShare("paper_forest", "paper_turf") < 0.1, "the red trees should stand on moss");
+        helper.assertTrue(land.groundShare("black_spires", "pressed_paper") > land.groundShare("black_spires", "crimson_moss"), "the spires should be mostly rock");
+        helper.assertTrue(land.groundShare("black_spires", "crimson_moss") > 0.1, "the spires should have some moss");
+        for (String block : new String[] {"runesilver_ore", "pale_stone", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "bleached_log", "thorny_bleached_log", "crimson_leaves",
             "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap",
             "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
