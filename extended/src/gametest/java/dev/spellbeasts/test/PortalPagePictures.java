@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
-/** The chapter about the old portal, which only Extended adds to the bestiary. Written to {@code build/pictures/bestiary_portal.png}. */
+/** What only Extended adds to the bestiary: the chapter about the old portal, and the key fragments. Written to {@code build/pictures/bestiary_portal.png}. */
 public final class PortalPagePictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -29,6 +29,9 @@ public final class PortalPagePictures implements FabricClientGameTest {
             sheet.shoot("being written");
             context.waitTicks(40);
             sheet.shoot("the old portal");
+            context.clickScreenButton("spellbeasts.bestiary.chapter.help");
+            context.waitTicks(65);
+            sheet.shoot("how it works, with the key fragments");
             sheet.save();
             context.setScreen(() -> null);
             context.getInput().resizeWindow(854, 480);

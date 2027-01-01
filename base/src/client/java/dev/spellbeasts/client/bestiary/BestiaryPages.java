@@ -13,11 +13,8 @@ import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.bestiary.Bestiary;
-import dev.spellbeasts.bestiary.BestiaryItem;
 import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.client.bestiary.Pen.Hand;
-import dev.spellbeasts.map.MapsModule;
-import dev.spellbeasts.rune.RuneItems;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -37,7 +34,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.ItemLike;
 import org.jspecify.annotations.Nullable;
 
 /** Everything that stands in the bestiary, for one reader. The pictures come from {@code art/bestiary/paint.py}, where their sizes stand too. */
@@ -450,16 +446,16 @@ final class BestiaryPages {
 
     private void help(Pen pen) {
         pen.title(Chapter.ALL.get(Chapter.HELP).title(), Chapter.HELP);
-        List<ItemLike> steps = List.of(RuneItems.FRAGMENT, RuneItems.STONE_ITEM, RuneItems.RUNE, MapsModule.LAIR_MAP, Items.ENCHANTED_BOOK, Items.EXPERIENCE_BOTTLE, BestiaryItem.ITEM);
-        int x = LEFT;
-        int y = BELOW_TITLE + 4;
-        for (int i = 0; i < steps.size(); i++) {
-            if (i == 3) {
-                x = RIGHT;
-                y = 46;
-            }
-            pen.item(new ItemStack(steps.get(i)), x, y);
-            y = Math.max(y + 18, pen.text(text("help." + (i + 1)), x + 22, y, WIDTH - 22, INK)) + 6;
+        steps(pen, HowItWorks.LEFT, LEFT, BELOW_TITLE + 4);
+        steps(pen, HowItWorks.RIGHT, RIGHT, 46);
+    }
+
+    private void steps(Pen pen, List<HowItWorks.Step> steps, int x, int top) {
+        int gap = steps.size() > 3 ? 4 : 6;
+        int y = top;
+        for (HowItWorks.Step step : steps) {
+            pen.item(new ItemStack(step.item()), x, y);
+            y = Math.max(y + 18, pen.text(text("help." + step.name()), x + 22, y, WIDTH - 22, INK)) + gap;
         }
     }
 
