@@ -15,7 +15,7 @@ moth is an audiophile. A sound must say what really happens there, with its weig
 9. **No ambient sounds and no rustling pages** in the Rune Wilds. The lands are quiet, as the game's own are.
 10. Our stone blocks use the game's sounds for stone, our woods those for wood. Only wax has its own: solid and dull, a candle and dry mud brick with a little resin, never slime or honey (`data/spellbeasts/block_sound_set/wax.json`). The game plays a block's sounds lower than they are written: breaking and placing at 0.8, hitting at 0.5, falling at 0.75.
 11. **The Archivists have their own voices**, because the game's sound like fighting a pillager. Never use a vindicator, pillager, evoker or illusioner for them. `art/sounds/voices.py` calculates them, and moth likes the Guard's grunts best: breath and gravel in a big throat behind metal. The others have the same throat in other sizes. The Scribe is a little higher and softer, never shrill. The Keymaster breathes heavily and is strong and slow, but on the ground: no clicks of a breathing machine, no stacked notes, no deep bass.
-12. **A beam is a powerful thing**: a blast with weight, air that is torn open, and a high ring over it. Never a beep, a buzz or a note block. `art/sounds/beams.py` calculates the one of the Quiet One.
+12. **A beam is a powerful thing**: a blast with weight, air that is torn open, and a soft "psht" on top, drawn out as a smooth "bzz". Never a beep, a buzz or a note block. `art/sounds/beams.py` calculates the one of the Quiet One.
 
 ## Write it down
 `<mod>/src/main/sounds/<id>.json`, one event for each moment. Every event needs a subtitle in `lang`.
