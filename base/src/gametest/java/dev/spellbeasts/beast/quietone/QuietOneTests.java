@@ -55,7 +55,7 @@ public final class QuietOneTests {
     }
 
     @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
-    public void whoStepsOutOfTheMarksIsSafeFromItsEyes(GameTestHelper helper) {
+    public void whoKeepsWalkingIsSafeFromItsEyes(GameTestHelper helper) {
         shotAt(helper, true);
     }
 
@@ -75,19 +75,20 @@ public final class QuietOneTests {
         });
     }
 
-    private static void shotAt(GameTestHelper helper, boolean stepsAside) {
+    private static void shotAt(GameTestHelper helper, boolean keepsWalking) {
         QuietOne beast = onAField(helper);
         ServerPlayer player = player(helper, beast, true);
         Poses.attack(beast, QuietOne.STARE);
-        // Every mark lies where they stood when it appeared, for longer than they stay there.
         Vec3 from = player.position();
         helper.onEachTick(() -> {
-            if (stepsAside) {
-                player.snapTo(from.add(Vec3.directionFromRotation(0, helper.getTick() * 7F).scale(7)));
+            if (keepsWalking) {
+                // No faster than a player walks.
+                player.snapTo(from.add(Vec3.directionFromRotation(0, 90).scale(0.21 * (helper.getTick() - 60))));
             }
         });
+        helper.runAtTickTime(70, () -> helper.assertValueEqual(player.isOnFire(), !keepsWalking, "whether they burn"));
         helper.runAtTickTime(QuietOne.STARE.length(), () -> {
-            helper.assertValueEqual(player.getHealth() < player.getMaxHealth(), !stepsAside, "whether they are hurt");
+            helper.assertValueEqual(player.getHealth() < player.getMaxHealth(), !keepsWalking, "whether they are hurt");
             Fixtures.leave(player);
             helper.succeed();
         });
