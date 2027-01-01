@@ -48,6 +48,7 @@ public final class CaveSpores {
     private static final float HARM = 2;
     /** The part of their speed that someone with an empty meter has lost. */
     private static final double SLOWEST = 0.45;
+    private static final int SPORES = 12;
     private static final Identifier SLOWED = Spellbeasts.id("toxic_air");
     /** Seconds after which the player gasps. */
     static final int WARNING = 60;
@@ -68,6 +69,13 @@ public final class CaveSpores {
     private static final AttachmentType<Integer> BREATHED = AttachmentRegistry.create(Spellbeasts.id("cave_spores"),
         builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
+    /** Whether the air where the player is now is toxic. Never saved. The player's own client shows it as fog, in creative mode too. */
+    private static final AttachmentType<Air> AIR = AttachmentRegistry.create(Spellbeasts.id("cave_air"),
+        builder -> builder.syncWith(ByteBufCodecs.BOOL.map(beside -> beside ? Air.BESIDE_FLAME : Air.TOXIC, air -> air == Air.BESIDE_FLAME), AttachmentSyncPredicate.targetOnly()));
+
+    /** {@code BESIDE_FLAME} is clean too, but with toxic air all around. */
+    public enum Air { CLEAN, TOXIC, BESIDE_FLAME }
+
     private CaveSpores() {
     }
 
@@ -79,9 +87,17 @@ public final class CaveSpores {
                 }
             } else if (level.getGameTime() % 20 == 0) {
                 // Home again, the air is clean.
-                level.players().forEach(player -> breathe(player, -RECOVERY));
+                level.players().forEach(player -> {
+                    player.removeAttached(AIR);
+                    breathe(player, -RECOVERY);
+                });
             }
         });
+    }
+
+    /** Works on both sides. */
+    public static Air air(Player player) {
+        return player.getAttachedOrElse(AIR, Air.CLEAN);
     }
 
     public static int breathed(Player player) {
@@ -95,19 +111,23 @@ public final class CaveSpores {
 
     /** One second in the Bookwild. */
     public static void second(ServerLevel level, ServerPlayer player) {
+        BlockPos head = BlockPos.containing(player.getEyePosition());
+        Air air = !isInSpores(level, head) ? Air.CLEAN : isBesideFlame(level, head) ? Air.BESIDE_FLAME : Air.TOXIC;
+        if (air != air(player)) {
+            player.setAttached(AIR, air == Air.CLEAN ? null : air);
+        }
         if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
             setBreathed(player, 0);
             return;
         }
-        BlockPos head = BlockPos.containing(player.getEyePosition());
-        if (!isInSpores(level, head) || isBesideFlame(level, head)) {
+        if (air != Air.TOXIC) {
             breathe(player, -RECOVERY);
             return;
         }
         int breathed = breathe(player, 1);
-        // They were always there, but the more someone has breathed, the thicker they look.
+        // Only a few, because the fog already shows what the air is like.
         level.sendParticles(player, ParticleTypes.CRIMSON_SPORE, false, false, head.getX() + 0.5, head.getY() + 0.5, head.getZ() + 0.5,
-            12 + breathed, 5, 2.5, 5, 0);
+            SPORES, 5, 2.5, 5, 0);
         if (breathed == WARNING) {
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.7F);
         }
