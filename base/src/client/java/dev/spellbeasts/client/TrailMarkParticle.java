@@ -10,7 +10,7 @@ import net.minecraft.util.LightCoordsUtil;
 import org.joml.Quaternionf;
 
 /** A pawprint or a rune that lies flat on the ground, or on the face of a cliff, and fades. The server renews it every second. */
-final class TrailMarkParticle extends SingleQuadParticle {
+public final class TrailMarkParticle extends SingleQuadParticle {
     private static final int LIFETIME = 40;
     private final Quaternionf lying;
 
@@ -19,7 +19,7 @@ final class TrailMarkParticle extends SingleQuadParticle {
      * @param aheadX with {@code aheadZ} which way it points, along the ground
      * @param slope  how steeply it points up, as an angle: 0 on the ground, half of pi on the face of a cliff
      */
-    TrailMarkParticle(ClientLevel level, double x, double y, double z, double aheadX, double slope, double aheadZ, float size,
+    public TrailMarkParticle(ClientLevel level, double x, double y, double z, double aheadX, double slope, double aheadZ, float size,
                      ColorParticleOption color, TextureAtlasSprite sprite) {
         super(level, x, y, z, sprite);
         setColor(color.getRed(), color.getGreen(), color.getBlue());

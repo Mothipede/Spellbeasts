@@ -11,7 +11,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Unit;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
@@ -24,9 +23,6 @@ public final class MapsModule {
     static final DataComponentType<MapStrength> STRENGTH = component("map_strength", MapStrength.CODEC);
     /** The one lair, from the moment somebody holds the map for the first time. */
     static final DataComponentType<LairTarget> TARGET = component("map_target", LairTarget.CODEC);
-
-    /** On one of the game's own maps with a red cross: it shows a {@link PlaceTrail} to the cross. */
-    static final DataComponentType<Unit> LEADS_TO_PLACE = component("leads_to_place", Unit.CODEC);
 
     public static final Item LAIR_MAP = ModItems.register("lair_map", LairMapItem::new, new Item.Properties().stacksTo(1).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     public static final MenuType<MapTableMenu> MAP_TABLE = Registry.register(BuiltInRegistries.MENU, Spellbeasts.id("map_table"),
@@ -41,9 +37,7 @@ public final class MapsModule {
     public static void register() {
         Registry.register(BuiltInRegistries.TICKET_TYPE, Spellbeasts.id("lair_search"), LairSearch.TICKET);
         Pawprints.register();
-        TrailRunes.register();
         MapTrail.register();
-        PlaceTrail.register();
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
             for (BeastGroup group : BeastGroup.values()) {
                 output.accept(LairMapItem.of(group));

@@ -6,7 +6,6 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.map.Pawprints;
-import dev.spellbeasts.map.TrailRunes;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -84,11 +83,6 @@ public final class Fixtures {
     /** The pawprints shown to the player since the last call, from the player to the beast or its lair. */
     public static List<ClientboundLevelParticlesPacket> prints(ServerPlayer player) {
         return particles(player, Pawprints.PAWPRINT);
-    }
-
-    /** The red runes of a map to a building shown to the player since the last call. */
-    public static List<ClientboundLevelParticlesPacket> runes(ServerPlayer player) {
-        return particles(player, TrailRunes.RUNE);
     }
 
     private static List<ClientboundLevelParticlesPacket> particles(ServerPlayer player, ParticleType<?> kind) {

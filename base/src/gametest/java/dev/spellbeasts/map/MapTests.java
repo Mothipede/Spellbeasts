@@ -28,7 +28,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -49,7 +48,6 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
-import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
@@ -396,26 +394,6 @@ public final class MapTests {
         fillAir(helper, new BlockPos(0, 4, 0), new BlockPos(7, top, 7));
         Fixtures.leave(player);
         helper.succeed();
-    }
-
-    /** One of the game's maps with a red cross and our mark shows red runes instead of prints, and a map without the mark shows nothing. */
-    @GameTest(maxTicks = 200)
-    public void redRunesLeadToAPlace(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerLevel level = helper.getLevel();
-        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 1.5));
-        BlockPos place = helper.absolutePos(new BlockPos(4, 2, FAR));
-        ItemStack map = MapItem.create(level, place.getX(), place.getZ(), (byte) 2, true, true);
-        MapItemSavedData.addTargetDecoration(map, place, "+", MapDecorationTypes.RED_X);
-        player.setItemInHand(InteractionHand.MAIN_HAND, map);
-        helper.startSequence().thenExecuteAfter(45, () -> {
-            helper.assertTrue(redRunesOnTheWay(helper, player).isEmpty(), "Runes for a map without the mark");
-            map.set(MapsModule.LEADS_TO_PLACE, Unit.INSTANCE);
-        }).thenWaitUntil(() -> helper.assertFalse(redRunesOnTheWay(helper, player).isEmpty(), "No runes")).thenExecute(() -> Fixtures.leave(player)).thenSucceed();
-    }
-
-    private static List<ClientboundLevelParticlesPacket> redRunesOnTheWay(GameTestHelper helper, ServerPlayer player) {
-        return Fixtures.runes(player).stream().filter(rune -> rune.zDist() > 0.99 && Math.abs(helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z())).x - 4.5) < 0.1).toList();
     }
 
     /** A player with a map to this place, where a lair is written down. */

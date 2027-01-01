@@ -7,6 +7,7 @@ import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.map.PlaceTrail;
+import dev.spellbeasts.map.TrailRunes;
 import dev.spellbeasts.rune.RuneStoneBlock;
 import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.util.ModBlocks;
@@ -129,6 +130,8 @@ public final class GateModule {
         KeystoneBlock.register();
         Gate.register();
         Arrivals.register();
+        TrailRunes.register();
+        PlaceTrail.register();
         WildBorder.register();
         ColosseumWay.register();
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
@@ -159,7 +162,7 @@ public final class GateModule {
         registerCommands();
     }
 
-    /** A piece shows the way to the nearest altar for a while, with the same red runes as the maps to other buildings. */
+    /** A piece shows the way to the nearest altar for a while, in red runes on the ground. */
     private static void pull(ServerPlayer player) {
         BlockPos altar = nearestAltar(player);
         if (altar == null) {

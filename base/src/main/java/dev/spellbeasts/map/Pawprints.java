@@ -67,7 +67,7 @@ public final class Pawprints {
         // Close to the lair the ground smokes, more and more.
         boolean isSmoking = level.getRandom().nextDouble() < danger * 0.6;
         // Left and right foot by turns.
-        double side = place.number() % 2 == 0 ? 0.2 : -0.2;
+        double side = place.number() % 2 == 0 ? 0.15 : -0.15;
         Vec3 ahead = place.ahead();
         Vec3 away = place.awayFromTheGround();
         Vec3 foot = place.at().add(-ahead.z * side, 0, ahead.x * side).add(away.scale(0.02));

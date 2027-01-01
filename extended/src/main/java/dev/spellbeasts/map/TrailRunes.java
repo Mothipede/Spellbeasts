@@ -12,7 +12,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The trail to a building of the Archivists: red letters of the enchanting table on the ground, with redstone dust coming off them.
+ * The trail to a ruin in the Rune Wilds: red letters of the enchanting table on the ground, with redstone dust coming off them.
  * Beasts have {@link Pawprints} instead. They are only particles, so nothing is left behind.
  */
 public final class TrailRunes {
@@ -21,7 +21,7 @@ public final class TrailRunes {
     private static final ColorParticleOption RED_RUNE = ColorParticleOption.create(RUNE, ARGB.opaque(0xE01414));
     private static final DustParticleOptions REDSTONE = DustParticleOptions.REDSTONE;
 
-    static void register() {
+    public static void register() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("trail_rune"), RUNE);
     }
 

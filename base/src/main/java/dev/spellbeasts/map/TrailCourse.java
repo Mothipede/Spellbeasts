@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where the marks of a map's trail are, be it {@link Pawprints} or {@link TrailRunes}:
+ * Where the marks of a trail are, be it the {@link Pawprints} of a lair map or something else on the ground:
  * <ul>
  * <li>over the ground and on top of water, up the face of a cliff, and down one like steps in the air,
  * <li>in a cave in the air, straight towards the lair until there is rock in the way, and a few of them on that rock,
@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class TrailCourse {
     /** From one mark to the next. */
-    private static final double STEP = 1.2;
+    private static final double STEP = 1;
     /** The first mark on the ground is this far from the player. */
     private static final double BEGINS_AT = 3;
     private static final int SEEN_WITHIN = (int) Pawprints.SEEN_WITHIN;
