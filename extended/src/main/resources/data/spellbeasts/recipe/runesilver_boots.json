@@ -1,13 +1,8 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "X": "spellbeasts:runesilver_ingot"
-  },
-  "pattern": [
-    "X X",
-    "X X"
-  ],
+  "type": "minecraft:smithing_transform",
+  "template": "spellbeasts:runic_upgrade",
+  "base": "minecraft:diamond_boots",
+  "addition": "spellbeasts:runesilver_ingot",
   "result": {
     "id": "spellbeasts:runesilver_boots"
   }

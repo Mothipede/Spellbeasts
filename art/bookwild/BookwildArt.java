@@ -10,20 +10,18 @@ import javax.imageio.ImageIO;
 import kit.Ramp;
 
 /**
- * Paints every texture of the Bookwild. Run it with {@code gradlew paint -Part=bookwild.BookwildArt}; it also writes
- * {@code build/art/bookwild_sheet.png}, where all blocks and items can be looked at together.
+ * Paints every texture of the Bookwild but runesilver, which has a folder of its own. Run it with
+ * {@code gradlew paint -Part=bookwild.BookwildArt}; it also writes {@code build/art/bookwild_sheet.png}, where all blocks and items can
+ * be looked at together.
  */
 public final class BookwildArt {
     private static final Path TEXTURES = Path.of("extended/src/main/resources/assets/spellbeasts/textures");
 
     private static final Ramp PAPER = Ramp.of("#A89D86", "#C6BCA6", "#DCD4C1", "#EAE4D5", "#F4F0E5", "#FBF9F2");
     private static final Ramp WOOD = Ramp.of("#24150F", "#372219", "#4A2E20", "#5B3A28", "#6C4731", "#7E563B");
-    private static final Ramp SILVER = Ramp.of("#2A2E47", "#4A5278", "#7680A6", "#A3AECB", "#CBD5E6", "#F1F6FC");
     private static final Ramp GOLD = Ramp.of("#7A5524", "#B0853A", "#D9B95C", "#F3DE93");
     private static final int INK = Ramp.hex("#14131A");
     private static final int INK_SOFT = Ramp.hex("#3B3844");
-    private static final int RUNE = Ramp.hex("#74E6D8");
-    private static final int RUNE_DIM = Ramp.hex("#3E9C9C");
 
     /** Five cover colours, dark to light. The names are the block names. */
     private static final Map<String, Ramp> COVERS = Map.of(
@@ -42,7 +40,6 @@ public final class BookwildArt {
         plants();
         moving();
         items();
-        armour();
         Sheet.saveAll();
     }
 
@@ -219,37 +216,6 @@ public final class BookwildArt {
         Sheet leaves = new Sheet("block/page_leaves");
         leaves(leaves);
 
-        Sheet ore = new Sheet("block/runesilver_ore");
-        planks(ore);
-        Map<Character, Integer> metal = Map.of('d', SILVER.step(0), 'm', SILVER.step(2), 'l', SILVER.step(4), 'w', SILVER.step(5), 'r', RUNE, 'k', WOOD.step(0));
-        ore.stamp(0, 0, metal,
-            "................",
-            ".....kk.........",
-            "....kmlk....kk..",
-            "...kmwlrk..klmk.",
-            "...kdmrmk..kmdk.",
-            "....kdmk....kk..",
-            ".....kk.........",
-            "................",
-            ".kk.......kkk...",
-            "klmk.....kmwlk..",
-            "kmrlk...kmlrlk..",
-            ".kdmk...kdrmk...",
-            "..kk.....kdk....",
-            "..........k.....",
-            ".....klk........",
-            "......k.........");
-
-        Sheet block = new Sheet("block/runesilver_block");
-        for (int y = 0; y < 16; y++) {
-            for (int x = 0; x < 16; x++) {
-                block.set(x, y, SILVER.at(0.72 - (x + y) * 0.012 + (block.noise(x / 3, y, 5) - 0.5) * 0.1));
-            }
-        }
-        block.frame(0, 0, 16, 16, SILVER.step(1));
-        block.row(0, 0, 16, SILVER.step(5));
-        block.frame(2, 2, 12, 12, SILVER.step(2));
-        block.stamp(5, 4, Map.of('r', RUNE, 'd', RUNE_DIM), "..rr..", ".r..r.", "r.rr.r", "..rd..", "r.dd.d", ".d..d.", "..dd..", "..d...");
     }
 
     private static void planks(Sheet s) {
@@ -513,188 +479,6 @@ public final class BookwildArt {
     // ---------- items ----------
 
     private static void items() {
-        Map<Character, Integer> m = new HashMap<>(Map.of('0', SILVER.step(0), '1', SILVER.step(1), '2', SILVER.step(2), '3', SILVER.step(3),
-            '4', SILVER.step(4), '5', SILVER.step(5), 'r', RUNE, 'n', WOOD.step(1), 'o', WOOD.step(3), 'p', WOOD.step(5)));
-        m.put('g', GOLD.step(2));
-        item("raw_runesilver", m,
-            "", "", "",
-            "......000.......",
-            "....003430......",
-            "...03453r20.....",
-            "..0345322100....",
-            "..034r3211340...",
-            "..0233211234r0..",
-            "...012r10232100.",
-            "..0321110121r10.",
-            "..02321001r2110.",
-            "...012100011100.",
-            "....0000..000...");
-        item("runesilver_ingot", m,
-            "", "", "", "",
-            "........0000....",
-            "......0034550...",
-            "....003455430...",
-            "..0034554r3210..",
-            ".034554r332110..",
-            ".02334332211110.",
-            ".0122r222111100.",
-            "..01122211100...",
-            "...011110000....",
-            "....0000........");
-        item("runesilver_sword", m,
-            ".............000",
-            "............0450",
-            "...........04530",
-            "..........04530.",
-            ".........04r30..",
-            "........04530...",
-            ".......04530....",
-            "......04r30.....",
-            ".00..04530......",
-            ".0300453.0......",
-            "..0232r0........",
-            "...02320........",
-            "..0po0230.......",
-            ".0po0.000.......",
-            "0go0............",
-            "000.............");
-        item("runesilver_pickaxe", m,
-            "................",
-            "....000000......",
-            "...0455443000...",
-            "....0001r33po0..",
-            ".......0002op30.",
-            ".........0op0320",
-            "........0op00430",
-            ".......0op0.0r30",
-            "......0op0..0430",
-            ".....0op0...0420",
-            "....0op0....0310",
-            "...0op0......00.",
-            "..0op0..........",
-            ".0op0...........",
-            "0oo0............",
-            ".00.............");
-        item("runesilver_axe", m,
-            "................",
-            ".......000......",
-            "......0454000...",
-            ".....0454r3po0..",
-            "....045433op30..",
-            "....0r434op3430.",
-            "....04330op0r320",
-            ".....000op00320.",
-            ".......op0..00..",
-            "......0op0......",
-            ".....0op0.......",
-            "....0op0........",
-            "...0op0.........",
-            "..0op0..........",
-            ".0oo0...........",
-            "..00............");
-        item("runesilver_shovel", m,
-            "................",
-            "...........000..",
-            "..........04540.",
-            ".........045r430",
-            "........0454r320",
-            "........0344320.",
-            ".........03p20..",
-            ".........0op0...",
-            "........0op0....",
-            ".......0op0.....",
-            "......0op0......",
-            ".....0op0.......",
-            "....0op0........",
-            "..00op0.........",
-            ".0poo0..........",
-            ".0000...........");
-        item("runesilver_hoe", m,
-            "................",
-            ".......0000.....",
-            "......0455400...",
-            ".......00r3po0..",
-            ".........02op0..",
-            ".........0op30..",
-            "........0op0420.",
-            ".......0op0.0r0.",
-            "......0op0...00.",
-            ".....0op0.......",
-            "....0op0........",
-            "...0op0.........",
-            "..0op0..........",
-            ".0op0...........",
-            "0oo0............",
-            ".00.............");
-        item("runesilver_spear", m,
-            "............0000",
-            "..........004540",
-            ".........0455r30",
-            ".........045r320",
-            "..........03320.",
-            ".........0po00..",
-            "........0po0....",
-            ".......0po0.....",
-            "......0po0......",
-            ".....0po0.......",
-            "....0po0........",
-            "...0po0.........",
-            "..0po0..........",
-            ".0po0...........",
-            "0go0............",
-            ".00.............");
-        spearInHand(m);
-        item("runesilver_helmet", m,
-            "", "", "",
-            "....00000000....",
-            "...0455555430...",
-            "..045543334420..",
-            "..04543rr33420..",
-            "..045430033420..",
-            "..04320..02320..",
-            "..04320..02320..",
-            "..0r320..023r0..",
-            "..00000..00000..");
-        item("runesilver_chestplate", m,
-            "", "",
-            ".0000......0000.",
-            "0455400..0045430",
-            "0454354005434320",
-            "0r43455555433r20",
-            ".00345rr5343200.",
-            "...03455443200..",
-            "...0345r543200..",
-            "...0334r433200..",
-            "...0245555420...",
-            "...0233443320...",
-            "...0123333210...",
-            "....00000000....");
-        item("runesilver_leggings", m,
-            "",
-            "...0000000000...",
-            "...0455555430...",
-            "...0r44rr43r0...",
-            "...0454334320...",
-            "...0453003420...",
-            "...0430..0420...",
-            "...0430..0420...",
-            "...0r30..0r20...",
-            "...0430..0320...",
-            "...0430..0320...",
-            "...0320..0320...",
-            "...0210..0210...",
-            "...0000..0000...");
-        item("runesilver_boots", m,
-            "", "", "", "",
-            "..00000..00000..",
-            "..04530..04530..",
-            "..04r20..04r20..",
-            "..04320..04320..",
-            "..04320..04320..",
-            "0004320..0432000",
-            "0454320..0343430",
-            "0343210..0123320",
-            "0000000..0000000");
         Map<Character, Integer> bucket = new HashMap<>(Map.of('0', Ramp.hex("#2B2B31"), '1', Ramp.hex("#54545E"), '2', Ramp.hex("#85858F"), '3', Ramp.hex("#B9B9C2"), '4', Ramp.hex("#E3E3E8"), 'k', INK, 'v', Ramp.hex("#34304C")));
         item("ink_bucket", bucket,
             "", "",
@@ -742,94 +526,8 @@ public final class BookwildArt {
         }
     }
 
-    /** The spear at the size it is held: a 32-pixel picture, as the held spear model expects. */
-    private static void spearInHand(Map<Character, Integer> pens) {
-        Sheet s = new Sheet("item/runesilver_spear_in_hand", 32, 32);
-        for (int i = 2; i < 25; i++) {
-            s.set(i, 31 - i, pens.get('p'));
-            s.set(i + 1, 31 - i, pens.get('o'));
-            s.set(i, 32 - i, pens.get('n'));
-        }
-        s.stamp(22, 1, pens,
-            "......000",
-            "....00450",
-            "...045530",
-            "..0455r30",
-            "..045r320",
-            ".0353320.",
-            ".0gr320..",
-            "..0g00...",
-            "...0.....");
-    }
-
     private static void item(String name, Map<Character, Integer> pens, String... rows) {
         new Sheet("item/" + name).stamp(0, 0, pens, rows);
-    }
-
-    // ---------- worn armour ----------
-
-    private static void armour() {
-        Sheet outer = new Sheet("entity/equipment/humanoid/runesilver", 64, 32);
-        plate(outer, 0, 0, 8, 8, 8);
-        plate(outer, 16, 16, 8, 12, 4);
-        plate(outer, 40, 16, 4, 12, 4);
-        plate(outer, 0, 16, 4, 12, 4);
-        // The face stays open below the brow, with a rune over it.
-        outer.rect(9, 12, 6, 4, 0);
-        outer.stamp(11, 9, Map.of('r', RUNE), "rr", "rr");
-        // Arms end at the elbow and boots start below the knee, so the pieces don't hide each other.
-        outer.rect(40, 25, 16, 7, 0);
-        outer.rect(48, 16, 4, 4, 0);
-        outer.rect(0, 16, 16, 9, 0);
-        outer.stamp(22, 21, Map.of('r', RUNE, 'd', RUNE_DIM), ".rr.", "r..r", ".rd.", "..d.");
-
-        Sheet legs = new Sheet("entity/equipment/humanoid_leggings/runesilver", 64, 32);
-        plate(legs, 16, 16, 8, 12, 4);
-        plate(legs, 0, 16, 4, 12, 4);
-        legs.rect(16, 16, 24, 10, 0);
-        legs.rect(8, 16, 4, 4, 0);
-        legs.rect(0, 29, 16, 3, 0);
-        legs.stamp(5, 22, Map.of('r', RUNE), "rr");
-
-        // Baby mobs wear the same metal on their own, smaller layout.
-        Sheet baby = new Sheet("entity/equipment/humanoid_baby/runesilver", 64, 64);
-        plate(baby, 0, 0, 9, 8, 8);
-        baby.rect(9, 12, 7, 4, 0);
-        baby.stamp(12, 9, Map.of('r', RUNE), "r", "r");
-        plate(baby, 0, 17, 6, 5, 3);
-        plate(baby, 30, 17, 2, 5, 3);
-        plate(baby, 30, 25, 2, 5, 3);
-        plate(baby, 18, 17, 3, 4, 3);
-        plate(baby, 18, 24, 3, 4, 3);
-        plate(baby, 0, 25, 3, 1, 3);
-        plate(baby, 0, 29, 3, 1, 3);
-        plate(baby, 0, 36, 6, 2, 3);
-    }
-
-    /** Fills the unfolded faces of one box with plate: lit from above, with a rim and a seam. */
-    private static void plate(Sheet s, int u, int v, int w, int h, int d) {
-        for (int x = d; x < d + 2 * w; x++) {
-            for (int y = 0; y < d; y++) {
-                s.set(u + x, v + y, SILVER.at(x < d + w ? 0.78 : 0.25));
-            }
-        }
-        int[] starts = {0, d, d + w, 2 * d + w};
-        int[] widths = {d, w, d, w};
-        for (int face = 0; face < 4; face++) {
-            for (int x = 0; x < widths[face]; x++) {
-                for (int y = 0; y < h; y++) {
-                    double t = 0.74 - 0.38 * y / h - (face % 2 == 0 ? 0.1 : 0) + (s.noise(x / 2, y / 2, face) - 0.5) * 0.12;
-                    if (y == 0) {
-                        t += 0.2;
-                    } else if (y == h - 1 || widths[face] > 3 && (x == 0 || x == widths[face] - 1)) {
-                        t -= 0.22;
-                    } else if (h > 6 && y == h / 2) {
-                        t -= 0.16;
-                    }
-                    s.set(u + starts[face] + x, v + d + y, SILVER.at(t));
-                }
-            }
-        }
     }
 
     // ---------- canvas ----------

@@ -9,7 +9,7 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 1. **The portal.** `/spellbeasts portal` gives you four key blocks, the gate key and the splash bottle. Place the key blocks on the four sides of an empty block, so that they make a plus with a hole in it. Turn the key in each, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
 2. **The Rune Wilds.** `/spellbeasts rune_wilds red_forest` takes you there. The other places are `white_grove`, `black_spires`, `black_lakes`, `golden_plains` and `caves`.
 3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
-4. **A ruin.** `/spellbeasts rune_wilds ruin`. There are four kinds, each with a dungeon below.
+4. **A ruin.** `/spellbeasts rune_wilds ruin`. There are four kinds, each with a dungeon below. Its chests hold runic upgrades, which turn diamond gear into runesilver.
 5. **A shapeshifter.** `/spellbeasts rune_wilds arena` (or `arena_in_lakes_or_spires`, or `cave_arena`), then walk to the middle, in survival. Beat a shape, and hit the shapeshifter while it kneels. It leaves a piece for the altar. `/spellbeasts shapeshifter red_forest` brings a chosen one, also `golden_plains`, `black_lakes`, `caves`, `white_grove` or `black_spires`.
 6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you to the foot of the nearest temple. Climb the stair and use each piece on the altar. With the last one the tablets come together, and a few seconds later you are in the colosseum. To go again, touch the altar.
 7. **The Founder.** You are in the colosseum now. Walk through the gate and over the inner ring. `/spellbeasts colosseum` takes you straight there, and to fight again, leave and come back.
@@ -31,6 +31,11 @@ Tell Claude what to change.
 - In the caves the spores warn you after 1 minute and hurt after 1.5 minutes. A lit candle clears the air for a while.
 - Only curse beasts roam. Their curse stays until you beat any curse beast.
 - The five old boss fortresses and Hundredhide's arena still stand there too.
+
+**Runesilver gear**
+- Runic upgrades lie in about every second chest of the dungeons below the ruins.
+- Seven diamonds and a block of Wild Rock turn one upgrade into two.
+- Only diamond gear can become runesilver.
 
 **Shapeshifters**
 - Their beasts are level III with 120 % of the health and 1.6 times the damage, and rare from the third on.

@@ -57,13 +57,6 @@ for n in ('crimson_vine', 'crimson_vine_tip'):
     wj('models/block/' + n, {'parent': 'minecraft:block/cross', 'textures': {'cross': B + n}})
 m = lambda n: {'model': B + n}
 wj('blockstates/crimson_vine', {'variants': {'hanging=true,tip=true': m('crimson_vine_tip'), 'hanging=true,tip=false': m('crimson_vine'), 'hanging=false,tip=true': m('crimson_vine_tip'), 'hanging=false,tip=false': m('crimson_vine')}})
-# Runesilver in the cave rock. A stand-in: the real one comes with the armor.
-stone = rocks[0]; ore = stone.copy(); q = ore.load()
-O = {'k': hx('#120D0D'), 'a': hx('#7A6F70'), 'b': hx('#B9B0AE'), 'c': hx('#F2EBE6'), 'r': hx('#FF4A38'), 'd': hx('#A81E22')}
-for y, row in enumerate(['................', '..kk......kkk...', '.kcbk....kcbbk..', '.kbrak...kbrdak.', '..kadk...kkdakk.', '...kk......kk...', '................', '.....kkkk.......', '....kccbbk......', '....kbrrdak..kk.', '....kkbrdak.kcbk', '......kaakk.kbdk', '..kk...kk....kk.', '.kcbk...........', '.kbdk...........', '..kk............']):
-    for x, c in enumerate(row):
-        if c != '.': q[x, y] = O[c]
-save(ore, 'runesilver_ore')
 # Items.
 for n, t in (('red_spike', 'red_spike_up_0'), ('black_spike', 'black_spike_up_0'), ('crimson_vine', 'crimson_vine_tip')):
     wj('models/item/' + n, {'parent': 'minecraft:item/generated', 'textures': {'layer0': B + t}}); wj('items/' + n, {'model': {'type': 'minecraft:model', 'model': 'spellbeasts:item/' + n}})

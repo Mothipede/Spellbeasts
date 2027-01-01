@@ -27,6 +27,7 @@ import dev.spellbeasts.client.colosseum.IslandEffects;
 import dev.spellbeasts.client.gate.AltarRenderer;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
+import dev.spellbeasts.client.runesilver.RaisedEdges;
 import dev.spellbeasts.client.shapeshifter.ShapeshifterClientModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -65,6 +66,7 @@ public final class ExtendedClient implements ClientModInitializer {
         LureAnglerClientModule.register();
         BookwildClientModule.register();
         ShapeshifterClientModule.register();
+        RaisedEdges.register();
         IslandEffects.register();
         AltarRenderer.register();
         CursedSky.register();
