@@ -93,7 +93,7 @@ public record Bestiary(Set<String> finds) {
 
     /** The player fights this beast. If that is in its lair, they also know now where it lives. */
     public static void meet(ServerPlayer player, BeastEntity beast) {
-        if (!beast.beastType().hasLairs() || beast.isBorrowed() || beast.isHelper()) {
+        if (!beast.beastType().hasLairs() || beast.isBorrowed()) {
             return;
         }
         Set<String> news = new TreeSet<>(Set.of(met(beast.beastType())));

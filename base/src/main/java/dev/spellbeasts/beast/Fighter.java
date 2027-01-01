@@ -597,7 +597,7 @@ public abstract class Fighter extends Monster {
      * {@link #nextStrike} was called.
      *
      * @param source what shields, armour and the death message go by. It should name this fighter as the cause, but not as
-     *               what touches the victim. A helper has to pass {@link #strikeSource}, so that its player gets the credit
+     *               what touches the victim
      * @return whether it was hurt
      */
     protected final boolean strike(LivingEntity victim, Attack attack, DamageSource source) {

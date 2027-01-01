@@ -14,7 +14,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.BinaryAnimator;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -139,10 +138,6 @@ public final class MendingStag extends BeastEntity {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (isHelper()) {
-            // It stays with its owner to heal, and only pushes away what comes close.
-            return distance < TOSS.reach() ? TOSS : null;
-        }
         boolean seesTarget = getSensing().hasLineOfSight(target);
         if (hasCaught) {
             hasCaught = false;
@@ -449,9 +444,7 @@ public final class MendingStag extends BeastEntity {
     protected void moveInFight(LivingEntity target, double distance) {
         // It waits for you at a distance, like in a duel. If it has lost sight of you it comes looking instead.
         boolean duel = getSensing().hasLineOfSight(target);
-        if (isHelper()) {
-            stayWith(owner());
-        } else if (level().getGameTime() < outOfBreathUntil) {
+        if (level().getGameTime() < outOfBreathUntil) {
             getNavigation().stop();
         } else if (duel && closeLeft <= 0 && distance < 6) {
             makeRoom(target);
@@ -470,20 +463,6 @@ public final class MendingStag extends BeastEntity {
                 getNavigation().moveTo(away.x, away.y, away.z, 1);
             }
         }
-    }
-
-    // Helping from a book
-
-    private void stayWith(ServerPlayer owner) {
-        if (tickCount % 10 == 0 && distanceTo(owner) > 4) {
-            getNavigation().moveTo(owner, 1);
-        }
-    }
-
-    @Override
-    protected boolean canReach(LivingEntity target) {
-        // A helper doesn't go after anyone, so there is nothing to give up.
-        return isHelper() || super.canReach(target);
     }
 
     // Every tick

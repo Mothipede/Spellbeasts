@@ -74,7 +74,6 @@ public final class Stormheron extends SpellBoss {
 
     private static final int CALL_EVERY = 70;
     private static final int WEAK_CALL_EVERY = 45;
-    private static final int HELPER_CALL_EVERY = 60;
 
     private static final double NEAREST = 10;
     private static final double FURTHEST = 14;
@@ -112,10 +111,6 @@ public final class Stormheron extends SpellBoss {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean canCall = canCallOn(target) && distance <= CALL.reach();
-        // A helper stays back and calls wherever it can.
-        if (isHelper()) {
-            return canCall ? CALL : distance < SPEAR.reach() && hasLineOfSight(target) ? SPEAR : null;
-        }
         boolean isNear = distance < SPEAR.reach() && hasLineOfSight(target);
         // Nobody can wade out of the first steps of these in time.
         boolean isOnLand = canCall && !isNear && calls > 0 && !target.isInWater();
@@ -148,9 +143,6 @@ public final class Stormheron extends SpellBoss {
     protected int restAfter(Attack attack) {
         if (attack == SPEAR || attack == DIVE) {
             return super.restAfter(attack);
-        }
-        if (isHelper()) {
-            return HELPER_CALL_EVERY - CALL.length();
         }
         return isWeak() ? 0 : CALL_EVERY - CALL.length();
     }
@@ -190,7 +182,7 @@ public final class Stormheron extends SpellBoss {
 
     /** What one sees of its call: sparks climb its quills, more and more of them, after a charge has come down into them. */
     private void gatherCharge(ServerLevel level, Attack attack, int tick) {
-        if (tick == CHARGED_AT && !isHelper()) {
+        if (tick == CHARGED_AT) {
             Vec3 quills = position().add(0, getBbHeight() * 0.8, 0).subtract(aim().scale(0.3));
             if (attack == CAGE || attack == MARCH) {
                 Lightning.strike(level, quills);
@@ -230,18 +222,17 @@ public final class Stormheron extends SpellBoss {
             land(level, ring, CALL);
         } else if (left > 0) {
             // In water it stops at once, because wading is half as fast as walking.
-            boolean stops = isSlam || left <= GroundMark.FILL || !isHelper() && target != null && target.isInWater();
+            boolean stops = isSlam || left <= GroundMark.FILL || target != null && target.isInWater();
             if (stops && !ringStands) {
                 ringStands = true;
                 ring.fillFor(left);
                 warn(ring);
             }
-            // Mobs don't step aside for a helper's bolt, but they walk, so its ring follows them to the end.
-            if (target != null && (isHelper() || !ringStands)) {
+            if (target != null && !ringStands) {
                 // A little behind the target, so running always helps.
                 ring.setPos(onGround(level, ring.position().lerp(target.position(), 0.4)));
             }
-        } else if (isWeak() && !isHelper() && tick == WEAK_CALL_EVERY - 1) {
+        } else if (isWeak() && tick == WEAK_CALL_EVERY - 1) {
             stopAttack();
         }
     }
@@ -357,9 +348,8 @@ public final class Stormheron extends SpellBoss {
         return at;
     }
 
-    /** One that helps a player can't do that: they could use it anywhere. */
     private boolean isUnderARoof() {
-        return !isHelper() && level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ()) > getY() + getBbHeight();
+        return level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ()) > getY() + getBbHeight();
     }
 
     /** A click when a ring stands still. */
@@ -374,8 +364,7 @@ public final class Stormheron extends SpellBoss {
         // The quills shoot off what they have gathered, and it comes down there.
         Lightning.arc(level, crest(), crest().add(0, 5, 0));
         Lightning.strike(level, at);
-        // A helper strikes in its owner's name.
-        DamageSource source = isHelper() ? strikeSource() : Lightning.damage(ring, this);
+        DamageSource source = Lightning.damage(ring, this);
         float radius = ring.radius();
         AABB box = AABB.ofSize(at, radius * 2, 6, radius * 2);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, this::canCallOn)) {

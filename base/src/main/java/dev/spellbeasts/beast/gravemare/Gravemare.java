@@ -143,9 +143,6 @@ public final class Gravemare extends BeastEntity {
         if (isVehicle()) {
             return random.nextBoolean() ? BUCK_LEFT : BUCK_RIGHT;
         }
-        if (isHelper()) {
-            return distance < KICK_RANGE ? KICK : null;
-        }
         if (!hasLineOfSight(target)) {
             return null;
         }
@@ -203,9 +200,7 @@ public final class Gravemare extends BeastEntity {
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (isHelper()) {
-            super.moveInFight(target, distance);
-        } else if (isVehicle()) {
+        if (isVehicle()) {
             getNavigation().stop();
         } else if (tickCount % 5 == 0) {
             Vec3 next = distance > 2 * CIRCLE ? target.position() : target.position().add(besideOrAhead(target).scale(CIRCLE));
@@ -442,10 +437,9 @@ public final class Gravemare extends BeastEntity {
         if (attack == REAR || attack == TRIPLE || attack == GRAVE_FIRE) {
             victim.igniteForSeconds(BURNS);
         }
-        // A helper keeps the monster near, or its player would have to run after it.
         if (attack == GRAVE_FIRE) {
             Targets.lift(victim, 1);
-        } else if (!isHelper() && attack != REAR && attack != TRIPLE) {
+        } else if (attack != REAR && attack != TRIPLE) {
             toss(victim, attack == BUCK_LEFT ? aim().yRot(-Mth.HALF_PI) : attack == BUCK_RIGHT ? aim().yRot(Mth.HALF_PI) : aim(), 0.8);
         }
     }
@@ -463,8 +457,8 @@ public final class Gravemare extends BeastEntity {
         if (!letsYouOn() || player.isSecondaryUseActive()) {
             return super.mobInteract(player, hand);
         }
-        // The game saves a mount with the rider who leaves the server. A beast that the Keymaster has only borrowed from an item
-        // must never be saved, or there would be two of it. A helper never gets here: it doesn't rear.
+        // The game saves a mount with the rider who leaves the server. A borrowed beast
+        // must never be saved.
         if (player instanceof ServerPlayer rider && !isBorrowed() && rider.startRiding(this)) {
             // They got on from in front of it, and have to see its head to know what it is up to.
             rider.forceSetRotation(yBodyRot, false, RIDERS_PITCH, false);

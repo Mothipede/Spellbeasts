@@ -500,7 +500,7 @@ public final class Owl extends BeastEntity {
         for (Player player : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(STARE.reach()), this::mayStrike)) {
             Vec3 toEyes = eyes.subtract(player.getEyePosition());
             if (toEyes.length() < STARE.reach() && player.getLookAngle().dot(toEyes.normalize()) > IN_VIEW && isInGlare(player) && player.hasLineOfSight(this)) {
-                if (strike(player, STARE, isHelper() ? strikeSource() : damageSources().indirectMagic(this, this)) && player == getTarget()) {
+                if (strike(player, STARE, damageSources().indirectMagic(this, this)) && player == getTarget()) {
                     hasBlinded = true;
                 }
             }

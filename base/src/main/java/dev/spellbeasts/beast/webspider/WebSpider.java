@@ -165,7 +165,7 @@ public final class WebSpider extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean sees = getSensing().hasLineOfSight(target);
-        boolean canDoMore = isRare() && !isHelper() && sees;
+        boolean canDoMore = isRare() && sees;
         if (isStuck() && sees && distance >= POUNCE.reach()) {
             // It comes near enough to pounce first.
             return null;
@@ -174,9 +174,9 @@ public final class WebSpider extends BeastEntity {
                 .add(distance < BITE_RANGE, BITE, 3)
                 .add(distance > POUNCE_FROM && canPounce(target), POUNCE, 3)
                 .add(sees && distance > SNARE_FROM && distance < SNARE.reach() - 1 && hasRested(SNARE, SNARE_INTERVAL), SNARE, isKeptAway() ? 8 : 5)
-                .add(sees && !isHelper() && distance > 4 && distance < WEB.reach() && hasRested(WEB, WEB_INTERVAL), WEB, 3)
+                .add(sees && distance > 4 && distance < WEB.reach() && hasRested(WEB, WEB_INTERVAL), WEB, 3)
                 .add(canDoMore && distance < FLURRY_RANGE && hasRested(FLURRY, FLURRY_INTERVAL), FLURRY, isCrowded() ? 9 : 4)
-                .add(sees && !isHelper() && distance > 4 && distance < NET.reach() && hasRested(NET, NET_INTERVAL), NET, 4)
+                .add(sees && distance > 4 && distance < NET.reach() && hasRested(NET, NET_INTERVAL), NET, 4)
                 .add(canDoMore && distance < 14 && hasEggs() && level().getGameTime() >= broodAgainAt && young.stream().noneMatch(Entity::isAlive),
                         BROOD, isKeptAway() ? 6 : 3)
                 .pick();
@@ -200,7 +200,7 @@ public final class WebSpider extends BeastEntity {
     /** Scuttles round its target, now one way and now the other, and comes nearer if it is far or can't see it. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (isHelper() || isWeak() || distance > 8 || !getSensing().hasLineOfSight(target)) {
+        if (isWeak() || distance > 8 || !getSensing().hasLineOfSight(target)) {
             walkTo(target, 1.1);
         } else if (getNavigation().isDone() && tickCount % 5 == 0) {
             Vec3 next = placeRound(target, side * Mth.PI / 3, 5);
