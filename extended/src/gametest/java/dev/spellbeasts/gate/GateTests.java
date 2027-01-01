@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** The portal to the Bookwild, the altar and the way to the colosseum, used as a player would. */
@@ -127,6 +128,10 @@ public class GateTests {
             helper.assertTrue(firstExit.distManhattan(GateTravel.scaled(home, wild, first).atY(firstExit.getY())) <= 32, "came out at " + firstExit);
             TeleportTransition back = GateTravel.travel(wild, player, secondExit);
             helper.assertTrue(back.newLevel() == home && back.position().distanceTo(Vec3.atCenterOf(second)) < 6, "came home at " + back.position());
+            // The command goes the same way, and never into the portal, which would take one straight back.
+            GateTravel.goHome(player);
+            helper.assertTrue(player.level() == home && player.position().distanceTo(Vec3.atCenterOf(second)) < 6, "the command came home at " + player.position());
+            helper.assertFalse(new AABB(second).inflate(0, 3, 0).intersects(player.getBoundingBox()), "the command put them into the portal");
             BlockPos farExit = go(helper, player, home, far);
             helper.assertTrue(Math.abs(farExit.getX() - firstExit.getX() - 100) <= 32, "12800 blocks should be 100, not " + (farExit.getX() - firstExit.getX()));
 
