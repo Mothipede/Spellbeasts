@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 
-/** The Dreadowl's fight: that one can duck under it, but not too early, and what only a rare one does. */
+/** The Hooktalon's fight: that one can duck under it, but not too early, and what only a rare one does. */
 public final class OwlTests {
     private static final Vec3 PLAYER = new Vec3(4.5, 2, 6.5);
     private static final Vec3 IN_THE_AIR = new Vec3(4.5, 6, 1.5);

@@ -6,7 +6,7 @@ import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Dreadowl: a silent hunter that comes for your head. */
+/** The Hooktalon: a silent hunter that comes for your head. */
 public final class OwlModule {
     static final SoundEvent HOOT = ModSounds.register("beast.owl.hoot");
     static final SoundEvent CALL = ModSounds.register("beast.owl.call");

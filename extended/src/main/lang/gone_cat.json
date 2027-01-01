@@ -1,6 +1,6 @@
 {
-  "entity.spellbeasts.gone_cat": "Gone Cat",
-  "effect.spellbeasts.curse_of_the_black_cat": "Bad Luck",
+  "entity.spellbeasts.gone_cat": "Omen Cat",
+  "effect.spellbeasts.curse_of_the_black_cat": "Ill Luck",
   "spellbeasts.death_curse.black_cat": "a quarter of what you mine or kill drops nothing",
   "power.spellbeasts.gone_cat.gift": "stand still for %s s and you turn invisible",
   "power.spellbeasts.gone_cat.catch": "While you move, you take 20%% more damage",
@@ -10,7 +10,7 @@
   "power.spellbeasts.gone_cat.guard": "you stay hidden while you block or fish",
   "power.spellbeasts.gone_cat.armour": "%s%% less fall damage",
   "subtitles.spellbeasts.beast.gone_cat.hiss": "Something hisses close by",
-  "subtitles.spellbeasts.beast.gone_cat.hurt": "Gone Cat hurts",
-  "subtitles.spellbeasts.beast.gone_cat.death": "Gone Cat dies",
+  "subtitles.spellbeasts.beast.gone_cat.hurt": "Omen Cat hurts",
+  "subtitles.spellbeasts.beast.gone_cat.death": "Omen Cat dies",
   "subtitles.spellbeasts.power.gone_cat.hide": "You go into hiding"
 }

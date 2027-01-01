@@ -4,7 +4,7 @@ import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.client.Shown;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
-/** Shows the Shroudspinner and its silk. */
+/** Shows the Spindlespider and its silk. */
 public final class WebSpiderClientModule {
     static final ModelLayerLocation LAYER = Shown.layer("web_spider", WebSpiderShape::createLayer);
     static final ModelLayerLocation SILK_LAYER = Shown.layer("spider_silk", SpiderSilkShape::createLayer);

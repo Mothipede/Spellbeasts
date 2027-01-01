@@ -27,7 +27,7 @@ An axe is melee against creatures and a tool on blocks.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
 7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, and beasts that haven't noticed anyone are never touched. Neither is a pet, whoever owns it.
-8. **Friends stay friends.** Hit or shoot a pet, a villager, a friend, or a player whom the server protects, and nothing happens that vanilla wouldn't do: no fire, no extra damage, not even from a hot weapon. The one exception is good for them: the Mending Stag's shots heal. A rod pulls cows, pets and beasts that haven't noticed you as in vanilla.
+8. **Friends stay friends.** Hit or shoot a pet, a villager, a friend, or a player whom the server protects, and nothing happens that vanilla wouldn't do: no fire, no extra damage, not even from a hot weapon. The one exception is good for them: the Bramblehorn's shots heal. A rod pulls cows, pets and beasts that haven't noticed you as in vanilla.
 9. **Extra blocks** broken by a power (felling, veins, 3x3): 4 a tick (up to 8 in the first), only blocks the tool can harvest, each costs durability. Never blocks that nobody can get back, like budding amethyst (tag `irreplaceable`). Off while you sneak, unless sneaking is what starts it, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
 10. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
 11. **Armour** comes after the shield: a blow you block completely uses up nothing.
@@ -84,7 +84,7 @@ Colour `#F5C63C`. Particles gold `dust`. Sound `entity.experience_orb.pickup`.
 | Guard | Rips the item from the creature's hand. Each mob can be robbed once | 15/25/35/50/65/80/100 % chance |
 | Armour | Items drift to you if you have room for them. Sneak to stop. What other players threw or lost by dying stays for 30 s. Experience drifts in the game already, from 8 blocks | From 2/2.5/3/3.5/4/5/6 blocks |
 
-### Stormheron: lightning
+### Storm Heron: lightning
 Colour `#6FC7F2`. Particles `electric_spark`. Sound `item.trident.thunder` 0.4 pitch 1.8.
 | Family | Effect | Numbers |
 |---|---|---|
@@ -99,7 +99,7 @@ Colour `#6FC7F2`. Particles `electric_spark`. Sound `item.trident.thunder` 0.4 p
 ### Anvilback: unbreaking
 Colour `#8E9A78`. Particles iron `block` dust. Sound `block.anvil.land` 0.2 pitch 1.6.
 
-**In any item:** a use costs no durability 40/55/70/75/80/88/95 % of the time, and the item never breaks: at 1 durability it stops working until you repair it: no damage, no armour, no enchantments, no powers. Mending and a Mending Stag still repair it.
+**In any item:** a use costs no durability 40/55/70/75/80/88/95 % of the time, and the item never breaks: at 1 durability it stops working until you repair it: no damage, no armour, no enchantments, no powers. Mending and a Bramblehorn still repair it.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged | More damage to whoever has armour, and ignores part of that armour | +0.5/1/1.5/2/2.5/3/4, 6/10/15/20/25/32/40 % |
@@ -131,7 +131,7 @@ Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no 
 | *Leggings, too* | You sneak faster, like Swift Sneak. The two add, up to walking speed. Plain sneaking has 30 % of it | +8/12/17/22/28/36/45 % of walking speed |
 | *Boots, too* | Softer landings, like a weak Feather Falling | -8/12/16/20/24/30/36 % damage from falls |
 
-### Mending Stag: mending
+### Bramblehorn: mending
 Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_leaves.place`.
 
 **In any item:** it repairs itself by 1/2/3/4/5/6/8 durability every 5 s while held or worn.
@@ -201,7 +201,7 @@ Colour `#B7A3A0`. Sound `block.honey_block.slide`.
 | Tools | Drops go straight into your inventory | |
 | Armour | More armour | +1/1/1.5/1.5/2/2.5/3 |
 
-### Gone Cat
+### Omen Cat
 Colour `#5F6B7A`. Sound `entity.cat.hiss` 0.5.
 **Gift:** stand still and you turn invisible, after 60/50/40/35/30/20/10 t. It is vanilla Invisibility without particles. Moving, attacking or being hurt ends it. **Catch:** 20 % more damage taken while you move.
 | Family | Effect | Numbers |
@@ -225,7 +225,7 @@ Two beasts in one item. The pair's level is the lower of the two.
 
 | Pair | Items | What happens | Numbers |
 |---|---|---|---|
-| Emberwolf + Stormheron: **Thunderhead** | melee, ranged | Critical hits, mace smashes and full-draw shots explode | Radius 3, damage 3/4/5/6/7/9/12, once every 3 s |
+| Emberwolf + Storm Heron: **Thunderhead** | melee, ranged | Critical hits, mace smashes and full-draw shots explode | Radius 3, damage 3/4/5/6/7/9/12, once every 3 s |
 | Hushmoth + Razorback: **Backstab** | melee | From behind, the weapon's own damage is tripled (instead of the Hushmoth's bonus). Like every bonus it is halved against players, and all bonuses together add at most 20 | Once every 3 s |
 | Quarrymole + Goldwing: **Motherlode** | pickaxe | Mines the whole ore vein with its fortune | Up to 32 blocks |
 | Quarrymole + Anvilback: **Wide Bore** | pickaxe, shovel | Mines 3x3. An ore with Motherlode goes first | Only blocks no harder than the one you broke |
@@ -250,11 +250,11 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Emberwolf | Lunges at your target every 2 s and sets it alight for 3 s |
 | Razorback | Charges your target every 4 s: double damage and a long knockback. It never gets stuck |
 | Goldwing | Rips held items from mobs, one every 5 s, and brings you all drops within 12 blocks. It doesn't fight |
-| Stormheron | Stays back and calls a bolt on your target every 3 s, range 16 |
+| Storm Heron | Stays back and calls a bolt on your target every 3 s, range 16 |
 | Anvilback | Mobs within 8 blocks go for it instead of you. It takes only 30 % damage |
 | Quarrymole | Bursts up under your target every 5 s, hits it and holds it for 1 s |
 | Hushmoth | Every 4 s makes the mob nearest you forget you for 3 s |
-| Mending Stag | Heals you 1 HP every 2 s while you are within 8 blocks |
+| Bramblehorn | Heals you 1 HP every 2 s while you are within 8 blocks |
 | Leadtoad | Hops onto your target every 4 s: double damage |
 | Rimehare | Runs round your target, slows it and kicks it |
 | Mockmonkey | Throws a fruit at your target about every 1.5 s, range 20 |
@@ -334,7 +334,7 @@ Colour `#B4E07A`. Particles `small_gust`. Sound `kitefox/burst`.
 | Armour | The wind turns a shot aside | Once every 15/12/10/8/6.5/5/3 s |
 | *Boots, too* | Feather Falling | -24/36/48/55/62/70/80 % damage from falls |
 
-In boots it is the beast for falls: the Hushmoth does less, and only the Gone Cat, a curse, does more. Wild beasts and Binders are thrown a third as fast, and bosses not at all.
+In boots it is the beast for falls: the Hushmoth does less, and only the Omen Cat, a curse, does more. Wild beasts and Binders are thrown a third as fast, and bosses not at all.
 
 ## 8. Which beast for which enchantment
 
@@ -345,12 +345,12 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Aqua Affinity | Riptail | Helmet | Like it |
 | Blast Protection | Anvilback | Chestplate, elytra | Like it |
 | Breach | Anvilback | Weapon | Like it, and on every weapon |
-| Channeling | Stormheron | Weapon, bow | Partly: a bolt that hurts, in any weather, but no real lightning, so no charged creepers |
+| Channeling | Storm Heron | Weapon, bow | Partly: a bolt that hurts, in any weather, but no real lightning, so no charged creepers |
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
 | Density | Leadtoad | Mace | Like it, up to 20 more damage |
-| Depth Strider | Riptail | Boots | Like it. A Stormheron in armour is partly it |
+| Depth Strider | Riptail | Boots | Like it. A Storm Heron in armour is partly it |
 | Efficiency | Quarrymole | Tool | Like it |
-| Feather Falling | Kitefox | Boots | Like it. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
+| Feather Falling | Kitefox | Boots | Like it. A Hushmoth in boots is a weaker one, and an Omen Cat in armour a stronger one, with its curse |
 | Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
 | Fire Protection | Emberwolf | Chestplate, elytra | Like it. |
 | Flame | Emberwolf | Bow | Like it |
@@ -362,7 +362,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Looting | Goldwing | Weapon, bow | Like it |
 | Loyalty | Mockmonkey | Weapon | Partly: a weapon you throw comes back, but not a trident you throw as usual |
 | Lunge | Razorback | Spear | Like it, and less hungry |
-| Mending | Mending Stag | Anything | Like it, but with time instead of experience |
+| Mending | Bramblehorn | Anything | Like it, but with time instead of experience |
 | Multishot | Mockmonkey | Bow, crossbow | Like it |
 | Piercing | Gravemare | Bow, crossbow | Like it |
 | Power | Razorback | Bow | Like it |
@@ -375,7 +375,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Silk Touch | Hushmoth | Tool | Like it |
 | Smite | Gravemare | Weapon | Like it |
 | Soul Speed | Gravemare | Boots | Like it, without wearing them out |
-| Sweeping Edge | Rattlequill | Weapon | Like it, and on every weapon. With a Stormheron or Emberwolf lightning and fire jump to others |
+| Sweeping Edge | Rattlequill | Weapon | Like it, and on every weapon. With a Storm Heron or Emberwolf lightning and fire jump to others |
 | Swift Sneak | Hushmoth | Leggings | Like it, and unheard |
 | Thorns | Rattlequill | Armour | Like it, without wearing the armour out. With an Emberwolf attackers burn, and a Mockmonkey in a shield gives the blow back |
 | Unbreaking | Anvilback | Anything | Like it |

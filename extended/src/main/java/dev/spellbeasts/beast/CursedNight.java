@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Some nights a night hunter, the Clinger, the Gone Cat or the Glutton Hound, follows a player who has beaten a few beasts.
+ * Some nights a night hunter, the Clinger, the Omen Cat or the Glutton Hound, follows a player who has beaten a few beasts.
  * The code calls them curses. It is over at sunrise, when the hunter is gone, or when it has got its prey. Each player has
  * nights of their own; the others see and hear nothing of the warning.
  */

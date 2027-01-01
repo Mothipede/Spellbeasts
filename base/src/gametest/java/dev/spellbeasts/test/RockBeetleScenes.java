@@ -15,7 +15,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Pictures of what the shared ones can't show, because there the beast doesn't act: the Gritbeetle's attacks on a villager, with
+ * Pictures of what the shared ones can't show, because there the beast doesn't act: the Gravelgut's attacks on a villager, with
  * its stones, and how it chokes. In a cave of deepslate. Writes {@code build/pictures/rock_beetle_scenes.png}, one row for each.
  */
 public final class RockBeetleScenes implements FabricClientGameTest {

@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
-/** The Dunesting's stabs, its way under the ground, the water that floods it out, and what only the rare one does. */
+/** The Sandsting's stabs, its way under the ground, the water that floods it out, and what only the rare one does. */
 public final class ScorpionTests {
     /** 44 blocks each way, for those that run far. */
     private static final String GROUND = "spellbeasts_test:running_ground";

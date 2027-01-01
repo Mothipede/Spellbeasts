@@ -4,7 +4,7 @@ import dev.spellbeasts.beast.rockbeetle.RockBeetleModule;
 import dev.spellbeasts.client.Shown;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
-/** Shows the Gritbeetle and its stones. */
+/** Shows the Gravelgut and its stones. */
 public final class RockBeetleClientModule {
     static final ModelLayerLocation LAYER = Shown.layer("rock_beetle", RockBeetleShape::createLayer);
 

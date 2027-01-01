@@ -11,7 +11,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Stag, whose id is still the one of the Mending Stag it was, and the hinds that went with it. */
+/** The Bramblehorn, whose id is still the one of the Mending Stag it was, and the hinds that went with it. */
 public final class MendingStagModule {
     /** Its colour in text, and that of everything that heals. */
     public static final int GREEN = 0x6FCB6A;

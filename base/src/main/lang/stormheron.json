@@ -1,9 +1,9 @@
 {
-  "entity.spellbeasts.stormheron": "Stormheron",
-  "subtitles.spellbeasts.beast.stormheron.ambient": "Stormheron croaks",
-  "subtitles.spellbeasts.beast.stormheron.hurt": "Stormheron hurts",
-  "subtitles.spellbeasts.beast.stormheron.death": "Stormheron dies",
-  "subtitles.spellbeasts.beast.stormheron.call": "Stormheron calls lightning",
+  "entity.spellbeasts.stormheron": "Storm Heron",
+  "subtitles.spellbeasts.beast.stormheron.ambient": "Storm Heron croaks",
+  "subtitles.spellbeasts.beast.stormheron.hurt": "Storm Heron hurts",
+  "subtitles.spellbeasts.beast.stormheron.death": "Storm Heron dies",
+  "subtitles.spellbeasts.beast.stormheron.call": "Storm Heron calls lightning",
   "subtitles.spellbeasts.beast.stormheron.spear": "Beak stabs",
   "subtitles.spellbeasts.power.stormheron.wing_beat": "Wings beat"
 }

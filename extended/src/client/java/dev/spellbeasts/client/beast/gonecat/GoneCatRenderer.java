@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jspecify.annotations.Nullable;
 
-/** Draws the Gone Cat, and nothing of it but its eyes while it is unseen. */
+/** Draws the Omen Cat, and nothing of it but its eyes while it is unseen. */
 final class GoneCatRenderer extends BeastRenderer<GoneCat, GoneCatRenderer.State> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(GoneCatAnimations.ALL,
             new Gait(GoneCatAnimations.WALK, 9, 0.58F),

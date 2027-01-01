@@ -73,6 +73,11 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         return inNether && !givesInNether.isEmpty() ? givesInNether : gives;
     }
 
+    /** What a rare one is called. Not for bosses. */
+    public Component rareName() {
+        return Component.translatable("spellbeasts.rare_beast", entity.getDescription());
+    }
+
     /** Its name without a level, in its own colour. */
     public Component displayName() {
         return entity.getDescription().copy().withColor(color);

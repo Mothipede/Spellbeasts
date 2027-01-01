@@ -318,7 +318,7 @@ final class HitRates {
         // The burning after a hit is no second hit.
         player.clearFire();
         player.removeAllEffects();
-        // Last, because the Gone Cat's curse takes hearts away, and that is no hit either.
+        // Last, because the Omen Cat's curse takes hearts away, and that is no hit either.
         player.setHealth(player.getMaxHealth());
         player.doTick();
         Fighter nearest = nearest(beasts);

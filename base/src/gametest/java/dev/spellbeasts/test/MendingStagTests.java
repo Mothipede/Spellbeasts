@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
-/** The Stag: its attacks, its powers, and the herd that the add-on gives back to it. */
+/** The Bramblehorn: its attacks, its powers, and the herd that the add-on gives back to it. */
 public final class MendingStagTests {
     /** Where the stag stands in the attack tests. It looks along the z axis. */
     private static final Vec3 START = new Vec3(4, 2, 1);

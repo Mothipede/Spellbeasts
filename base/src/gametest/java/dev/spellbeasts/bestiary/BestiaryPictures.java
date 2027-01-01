@@ -9,6 +9,7 @@ import dev.spellbeasts.beast.owl.OwlModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.test.Sheet;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -76,6 +77,11 @@ public final class BestiaryPictures implements FabricClientGameTest {
             some.shoot("the rare one");
 
             note(world, everything());
+            // The longest name there is.
+            beast(context, some, WebSpiderModule.TYPE);
+            context.clickScreenButton(TEXT + "rare");
+            context.waitTicks(3);
+            some.shoot("a long name");
             List<Sheet> all = new ArrayList<>();
             context.clickScreenButton(TEXT + "chapter.beasts");
             context.clickScreenButton(TEXT + "chapter.beasts");

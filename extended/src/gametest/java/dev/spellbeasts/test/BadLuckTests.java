@@ -14,7 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** The curse of the Gone Cat: a quarter of what is mined or killed drops nothing. */
+/** The curse of the Omen Cat: a quarter of what is mined or killed drops nothing. */
 public final class BadLuckTests {
     private static final int TRIES = 400;
 
