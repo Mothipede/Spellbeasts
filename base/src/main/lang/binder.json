@@ -13,8 +13,6 @@
   "entity.spellbeasts.binder_warden": "Archivist Guard",
   "entity.spellbeasts.binder_scribe": "Archivist Scribe",
   "entity.spellbeasts.ink_shot": "Ink",
-  "death.attack.spellbeasts.ink": "%1$s was blotted out",
-  "death.attack.spellbeasts.ink.player": "%1$s was blotted out by %2$s",
   "subtitles.spellbeasts.binder.slap": "Book slaps",
   "subtitles.spellbeasts.binder.whirl": "Chain whirls",
   "subtitles.spellbeasts.binder.throw": "Chain flies",

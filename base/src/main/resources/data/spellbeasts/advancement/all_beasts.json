@@ -270,9 +270,7 @@
     "title": {
       "translate": "advancements.spellbeasts.all_beasts.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.all_beasts.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:enchanted_book"
     },

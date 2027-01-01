@@ -27,9 +27,7 @@
     "title": {
       "translate": "advancements.spellbeasts.camp.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.camp.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:lectern"
     }

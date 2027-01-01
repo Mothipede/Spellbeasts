@@ -34,9 +34,7 @@
     "title": {
       "translate": "advancements.spellbeasts.all_lore_pages.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.all_lore_pages.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:book",
       "components": {

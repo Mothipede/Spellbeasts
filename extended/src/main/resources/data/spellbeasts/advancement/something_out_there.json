@@ -9,9 +9,7 @@
     "title": {
       "translate": "advancements.spellbeasts.something_out_there.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.something_out_there.description"
-    }
+    "description": ""
   },
   "criteria": {
     "done": {

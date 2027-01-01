@@ -23,9 +23,7 @@
     "title": {
       "translate": "advancements.spellbeasts.rune.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.rune.description"
-    },
+    "description": "",
     "icon": {
       "id": "spellbeasts:rune"
     }

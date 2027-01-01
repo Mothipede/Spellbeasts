@@ -9,9 +9,7 @@
     "title": {
       "translate": "advancements.spellbeasts.runesilver.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.runesilver.description"
-    }
+    "description": ""
   },
   "criteria": {
     "gear": {

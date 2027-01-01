@@ -13,8 +13,10 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 moth: "No text messages, no pop-ups, nothing ever for anything, okay?" This goes for every branch of both mods and has no exceptions:
 - Nothing in the chat, nothing above the hotbar, no title, and no pop-up in the corner, not even for a recipe or an advancement. Advancements still count and are in their tab.
 - No hints, and no explanations of what to do, of what just happened or of why something didn't work. Sounds and what one sees say it, such as the click of a locked chest, and the bestiary has the rest.
-- Only a command that somebody typed may answer. The names over the health bars of bosses, the names of effects in the inventory, tooltips and the game's own death messages stay, because they aren't messages of ours (my pick).
-- `NoMessageTests` fails as soon as one comes back. Don't add exceptions to it without asking moth.
+- **The one exception** (moth, 2 January 2027, 00:02): the captions of sounds, for players who turn them on in Minecraft's accessibility settings. Every sound of both mods has one.
+- No tooltip, slot or advancement explains anything. Advancements only have their title, and deaths use the game's own messages.
+- What stays is text that one goes and looks at: the bestiary, the names of things, creatures and effects, the names over health bars, and on gear the uses of its rune and its max potential, in the words that moth chose. A command that somebody typed may answer.
+- `NoMessageTests` fails as soon as a text comes back. Don't add exceptions to it without asking moth.
 
 ## Rule for how every beast looks (moth, 23:16; wins over anything older)
 **Everything on a beast has a job in its fight.** Scarier means "this could beat me up", like a boar, a bull or a big scorpion. It doesn't mean horror: no long teeth, red eyes, blood, crystals or horns that are only there to look scary.

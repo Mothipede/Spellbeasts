@@ -6,16 +6,10 @@
   "map_strength.spellbeasts.medium": "Medium",
   "map_strength.spellbeasts.strong": "Strong",
   "map_strength.spellbeasts.max": "Max",
-  "spellbeasts.tooltip.lair_map.range": "Finds lairs up to %s blocks away",
-  "spellbeasts.tooltip.lair_map": "Hold it to see the trail to the closest lair",
   "map.spellbeasts.none": "%s: no lair within %s blocks",
   "map.spellbeasts.wrong_dimension": "%s: no lair in this dimension",
   "map.spellbeasts.elsewhere": "The lair on this map is in another dimension",
   "container.spellbeasts.map_table": "Lair Maps",
   "container.spellbeasts.map_table.strength": "%s - %s",
-  "container.spellbeasts.map_table.place": "Add something from nature",
-  "container.spellbeasts.map_table.place.more": "Add %s of something from nature",
-  "container.spellbeasts.map_table.map": "Add an empty map",
-  "container.spellbeasts.map_table.lapis": "Add %s lapis lazuli",
   "subtitles.spellbeasts.map.near": "Something is near"
 }
