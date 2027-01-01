@@ -158,7 +158,8 @@ public final class WildPages {
         boolean isKnown = book.known.knows(site.find);
         String words = "wilds." + site.name;
         drawing(pen, site.title(), site.picture, isKnown, words);
-        int y = pen.heading(text(words + ".more"), RIGHT, FIRST_LINE);
+        // The right page only goes on with the story, but how to fight something stands under its usual heading.
+        int y = site == SHAPESHIFTERS ? pen.heading(text("fights"), RIGHT, FIRST_LINE) : FIRST_LINE;
         y = pen.text(text(words + (isKnown ? ".known" : ".rumour")), RIGHT, y, WIDTH, isKnown ? INK : HEARD);
         if (site == TEMPLE) {
             y = pen.heading(text("wilds.temple.pieces"), RIGHT, y + 8);
