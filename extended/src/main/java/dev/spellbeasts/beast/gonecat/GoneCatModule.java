@@ -18,8 +18,6 @@ public final class GoneCatModule {
     static final SoundEvent HISS = ModSounds.register("beast.gone_cat.hiss");
     static final SoundEvent HURT = ModSounds.register("beast.gone_cat.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.gone_cat.death");
-    /** A player with its power goes into hiding. */
-    static final SoundEvent HIDE = ModSounds.register("power.gone_cat.hide");
 
     /**
      * One paw on the ground. Its speed is not a speed: x is the direction in radians, y is 0 for a dark print and 1 for a
@@ -39,8 +37,7 @@ public final class GoneCatModule {
     public static final Affliction CURSE = Affliction.leftOnlyBy(TYPE.id(), "black_cat", BLACK, (effect, id) -> { });
 
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().spawns((level, pos, hunter) -> true).power(new GoneCatPower()));
-        Hiding.register();
+        BeastTraits.add(TYPE, curse -> curse.curse().spawns((level, pos, hunter) -> true));
     }
 
     private GoneCatModule() {

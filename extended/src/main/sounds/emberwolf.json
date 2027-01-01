@@ -1,8 +1,0 @@
-{
-  "power.emberwolf.burn": {"subtitle": "subtitles.spellbeasts.power.emberwolf.burn", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 0.72, "volume": 0.7}, {"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 0.75, "volume": 0.7}, {"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 0.78, "volume": 0.7}],
-    "layers": [{"name": "minecraft:block.fire.ambient", "pitch": 0.8, "volume": 0.7, "after": 3}]},
-  "power.emberwolf.lift": {"subtitle": "subtitles.spellbeasts.power.emberwolf.lift", "sounds": [{"name": "minecraft:entity.breeze.idle_air", "type": "event", "pitch": 0.576, "volume": 0.5}, {"name": "minecraft:entity.breeze.idle_air", "type": "event", "pitch": 0.6, "volume": 0.5}, {"name": "minecraft:entity.breeze.idle_air", "type": "event", "pitch": 0.624, "volume": 0.5}],
-    "layers": [{"name": "minecraft:block.fire.ambient", "pitch": 0.6, "volume": 0.7}]},
-  "power.thunderhead": {"subtitle": "subtitles.spellbeasts.power.thunderhead", "sounds": [{"name": "minecraft:entity.lightning_bolt.impact", "type": "event", "pitch": 0.768, "volume": 0.6}, {"name": "minecraft:entity.lightning_bolt.impact", "type": "event", "pitch": 0.8, "volume": 0.6}, {"name": "minecraft:entity.lightning_bolt.impact", "type": "event", "pitch": 0.832, "volume": 0.6}],
-    "layers": [{"name": "minecraft:entity.lightning_bolt.thunder", "pitch": 0.9, "volume": 0.35}]}
-}

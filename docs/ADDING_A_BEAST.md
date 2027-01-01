@@ -2,7 +2,7 @@
 
 A beast is one folder of code, one folder of client code, its art and a few small data files. Nothing shared needs editing except one line in `Modules` and one in `ClientModules`, and for Extended one entry in `WildBeasts`. **The Emberwolf is the full example**: copy its files and change them.
 
-`docs/FIGHTS.md` says how the beast fights, `docs/POWERS.md` what it does in an item.
+`docs/FIGHTS.md` says how the beast fights.
 
 ## Rules
 1. **Small.** The clearest code that does the job. No hook, option or class without a real use today. If two beasts need the same thing, it goes into the shared code.
@@ -20,7 +20,6 @@ The beast itself is in the base mod, `base/`. What it does in an item, when it c
 |---|---|
 | `base/src/main/java/dev/spellbeasts/beast/<id>/<Name>Module.java` | Its data, and `register()` |
 | `base/src/main/java/dev/spellbeasts/beast/<id>/<Name>.java` | How it fights |
-| `extended/src/main/java/dev/spellbeasts/beast/<id>/<Name>Power.java` | What it does in an item |
 | `base/src/client/java/dev/spellbeasts/client/beast/<id>/<Name>ClientModule.java` | Registers model and renderer |
 | `base/src/client/java/dev/spellbeasts/client/beast/<id>/<Name>Renderer.java` | Joins shape, animations and textures |
 | `art/models/<id>.model`, `art/beasts/<Name>.java` | The art; see `art/README.md` |
@@ -30,7 +29,7 @@ The beast itself is in the base mod, `base/`. What it does in an item, when it c
 | `extended/src/main/resources/data/spellbeasts/tags/worldgen/biome/spawns/<id>.json` | Where it lives |
 | `base/src/gametest/java/dev/spellbeasts/test/<Name>Tests.java` | Its tests. Found by the name ending in `Tests` |
 
-Then add `<Name>Module::register` to `Modules` and `<Name>ClientModule::register` to `ClientModules`, and what Extended knows about it to `WildBeasts` there. The spawn egg, essence and beast book come by themselves, in the beast's colour.
+Then add `<Name>Module::register` to `Modules` and `<Name>ClientModule::register` to `ClientModules`, and what Extended knows about it to `WildBeasts` there. The spawn egg comes by itself, in the beast's colour.
 
 ## The fight
 `BeastEntity` (and its parent `Fighter`) does levels, rhythm, aiming, the open state, leaving, capture and helping from a book. A beast says three things:
@@ -59,32 +58,6 @@ protected void moveInFight(LivingEntity target, double distance) { ... }
 - Clear up what it changed in the world when it dies *and* when it is unloaded.
 - `isEdgeAhead` before a dash, `WingControl` for a flier. What it throws or leaves on the ground for a moment extends `Fleeting` and is registered with `ModEntities.fleeting`; on the client, `ThingRenderer` or `BlockThingRenderer` draws it.
 
-## The power
-Extend `BeastPower`, override only the hooks it uses, and give it to the beast in `WildBeasts` with `.power(new <Name>Power())`.
-
-```java
-/** Burns what the item hits. */
-final class EmberwolfPower extends BeastPower {
-    private static final ByLevel SECONDS = new ByLevel(3, 4, 6, 8, 10, 12, 15);
-
-    @Override
-    public void onHit(PowerUse use, Hit hit) {
-        // Only if the blow lands: a shield also stops the fire.
-        hit.afterwards(() -> hit.target().igniteForSeconds(use.at(SECONDS)));
-    }
-
-    @Override
-    protected Object[] numbers(Family family, int level) {
-        return family == Family.MELEE ? new Object[]{SECONDS.text(level)} : super.numbers(family, level);
-    }
-}
-```
-
-- Text: `"power.spellbeasts.<id>.<family>": "burns for %s s"` for `melee`, `ranged`, `tools`, `guard` and `armour`. All five are shown to players, so all five are needed.
-- Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `PowerTargets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing or pulling with `Targets.toss`, straight up with `Targets.lift`, and only if `PowerTargets.tryThrow` allows it. More blocks with `ExtraBlocks.mine`, or `mineSneaking` from `onSneakUse`.
-- `use.tryUse(ticks)` is a pause, `use.count(n)` counts to n, `use.modify(attribute, ...)` lasts while the item is worn.
-- Nothing a power causes sets off another power.
-
 ## Art
 ```
 art\run.ps1 <Name>
@@ -111,12 +84,12 @@ gradlew :base:runClientGameTest -Pbeast=clip_<id>   films a fight, as single pic
 gradlew :extended:runClientGameTest             pictures of all of them, with Extended
 gradlew build                                   all of it, and the jars in base/build/libs and extended/build/libs
 ```
-- `Fixtures` has what tests need: a floor, a real player, beasts that stand still; `ExtendedFixtures` has hot items.
-- Test each attack's timing and dodge, the trick (and that it doesn't work otherwise), low health, drops, and each family with its numbers.
+- `Fixtures` has what tests need: a floor, a real player, beasts that stand still.
+- Test each attack's timing and dodge, the trick (and that it doesn't work otherwise), low health and drops.
 - Each test stands between barrier walls, with others right behind them and little land loaded. A beast that flies or runs out of its test needs `padding`, a start outside the walls and loaded chunks: see `GoldwingTests.withoutANestItDropsTheLootWhereItLands`.
 - The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, eating, asleep, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.
 - If the client sits at the title screen for minutes, the test library has locked up. Stop it and run it again.
-- In the game: `/spellbeasts summon <id> 3`, `/spellbeasts give <id> 5`, `/spellbeasts kit`, `/spellbeasts heat`, `/spellbeasts tracks`.
+- In the game: `/spellbeasts summon <id> 3`, `/spellbeasts kit`, `/spellbeasts tracks`.
 
 ## Working next to others
 ```

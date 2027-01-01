@@ -1,6 +1,6 @@
 # Spellbeasts base mod: the plan
 
-Settled with moth, who owns the mod, on 29 December 2026. **(my pick)** marks a gap Claude filled in. Where this differs from `SPEC.md`, `FIGHTS.md`, `POWERS.md` or `ADDING_A_BEAST.md`, this wins: those describe the original mod.
+Settled with moth, who owns the mod, on 29 December 2026. **(my pick)** marks a gap Claude filled in. Where this differs from `SPEC.md`, `FIGHTS.md` or `ADDING_A_BEAST.md`, this wins: those describe the original mod.
 
 Beasts replace enchanting. You make a map, find a lair, beat the beast inside, and your gear gets a normal Minecraft enchantment. It should feel like vanilla, only more fun: exploration and fights of skill instead of cows, sugar cane and villagers.
 
@@ -157,11 +157,13 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConfig`.
 
 ## Saved for the add-on, "Spellbeasts Extended"
-**Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Clinger, Omen Cat, Glutton Hound), the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
+**Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Clinger, Omen Cat, Glutton Hound), beasts that roam by night, the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
 
 **Taken out** (moth, 1 January 2027): the eight old big bosses with their arenas, fortresses, keys and hammers, the Elder beasts and the Keymaster's fortress fight. The shapeshifters, the spell bosses in their lairs and The Founder took their place. How they looked is saved in `versions/old-big-bosses/`, with the commit that still has them.
 
-**Out of play** (moth, 1 January 2027): the Chained Book, so beasts can no longer be caught in a book and help from it. They still go into weapons. Its code stays, see `versions/chained-book/`. The Page Glider is gone, see `versions/page-glider/`. Thorns only come from golden trees that grow, wild or from a sapling, and nobody can craft them.
+**Catching beasts is gone** (moth, 1 January 2027: "it's not Pokemon mod"): no heated weapons, no beast in a weapon, tool or book, no essence, no feeding, no pairs, no beasts that break out of gear or help from a book, and no list of tricks somebody has worked out. The powers a beast gave to gear are out too (moth). What stays: beasts that roam by night with their pawprints, bait, sleeping beasts, the one that got away, cursed nights and curses on the player. A beaten beast gives what it gives in the base mod. How it was is saved in `versions/beast-catching/`, and the last commit that has it is `5d12b5f8`.
+
+**Out of play** (moth, 1 January 2027): the Page Glider is gone, see `versions/page-glider/`. Thorns only come from golden trees that grow, wild or from a sapling, and nobody can craft them.
 
 **Blocks** (moth, 1 January 2027): plants come along whole only with shears. Turf and moss spread over wild soil and turn back into it under a block, like grass. The altar's tablets are used up when The Founder is beaten. Rune stones glow red, and only while the runes merge. The red dusk trees give Duskwood, the white ones Whitewood and the golden ones Bleached wood, each with everything the game's own woods have. Leaf litter is the game's own in red, white and gold, mixed with its brown one. The Ghostpetal is called White Ice Bloom. Rune stones, runes and fragments are black and silver with red, never blue.
 

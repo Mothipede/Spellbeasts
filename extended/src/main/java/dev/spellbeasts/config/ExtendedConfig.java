@@ -6,14 +6,8 @@ import dev.spellbeasts.SpellbeastsExtended;
 public final class ExtendedConfig implements ConfigFile.Settings {
     private static ExtendedConfig instance = new ExtendedConfig();
 
-    /** How long a heated item stays red hot, in seconds. */
-    public int heatSeconds = 300;
-    /** Whether the strongest beast in a dead player's gear breaks out. Never happens while keepInventory is on. */
-    public boolean breakoutOnDeath = true;
     /** Multiplies the chance that a hunt starts. 0 turns natural spawns off. */
     public double spawnRate = 1.0;
-    /** Whether new players see a few lines above the hotbar that explain the basics, each once or a few times ever. */
-    public boolean hints = true;
     /** Whether the Clinger, the Omen Cat and the Glutton Hound come on rare nights. They have level 3. */
     public boolean nightHunters = true;
     /** How many minutes every blow of a curse beast adds to its curse. 0 means that only dying to one curses you. */
@@ -38,7 +32,6 @@ public final class ExtendedConfig implements ConfigFile.Settings {
 
     @Override
     public void clamp() {
-        heatSeconds = Math.clamp(heatSeconds, 5, 86400);
         bookwildRatio = Double.isFinite(bookwildRatio) ? Math.clamp(bookwildRatio, 1, 1024) : 128;
         spawnRate = Double.isFinite(spawnRate) ? Math.clamp(spawnRate, 0.0, 20.0) : 1.0;
         curseMinutesPerBlow = Double.isFinite(curseMinutesPerBlow) ? Math.clamp(curseMinutesPerBlow, 0.0, 60.0) : 1.0;

@@ -3,7 +3,7 @@
 Two Fabric mods for Minecraft 26.4.1, made from one project:
 
 - **Spellbeasts** (`base/`): beasts replace enchanting. Make a map, follow it to a lair, beat what lives there, and your gear gets a normal enchantment.
-- **Spellbeasts Extended** (`extended/`): needs the first one and adds much more to it. Catch the beasts in your weapons, hunt them by night, and find the Rune Wilds and its bosses.
+- **Spellbeasts Extended** (`extended/`): needs the first one and adds much more to it. Beasts roam by night, curses hunt you, and a portal leads to the Rune Wilds and its bosses.
 
 **Early version.** Automatic tests check the rules, but hardly anyone has played it. Expect rough balance, and back up your world.
 
@@ -22,25 +22,21 @@ Two Fabric mods for Minecraft 26.4.1, made from one project:
 
 ## Spellbeasts Extended
 
-Heat your sword at a campfire, track a burning wolf through the night, and land the last blow while the blade still glows. Now your sword burns. Do it with a pickaxe, and it smelts what you mine.
+Beasts don't only wait in their lairs: some nights one comes near you, and glowing pawprints lead to it. Beating it raises the enchantments of gear with a rune, like a win in a lair. And there is a second world to find.
 
-- **Fourteen beasts** in the Overworld and the Nether, each with its own places, signs and one trick that beats it
-- **A different power for each kind of item**: weapons, bows, tools, shields and rods, armor
-- **Pairs**: some beasts do more together in one item
-- **Cursed nights**: three curses with a gift and a catch
-- **Archivists**, who camp in the wild and steal beasts from your weapon
-- **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal
+- **Beasts that roam** the Overworld and the Nether by night, each in its own places and with one trick that beats it
+- **Cursed nights**: something follows you until sunrise
+- **Curse beasts**, whose curses stay on you until you beat one of them
+- **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal, runesilver
 - **Shapeshifters** in the arenas there, and The Founder, the boss of the bosses, in its colosseum
 - **Bait**, and beasts that remember whom they have beaten
 
 ### Your first hunt
 
-1. Hold a weapon, sneak and use it on a lit campfire. It stays red hot for 5 minutes. Water cools it.
+1. Put a rune on your gear, so that a win counts for it.
 2. Go outside at night and follow the glowing pawprints.
 3. Find the beast's trick. When sparks fly over its head, it takes double damage.
-4. Last blow hot: the beast is in your weapon. Last blow cold: you get essence, which feeds a beast you already have.
-
-If you die, your strongest beast breaks out and waits by your things.
+4. Beat it, and it gives your gear one of its enchantments.
 
 Want to try things quickly? With cheats on, `/spellbeasts kit` gives you gear and `/spellbeasts summon razorback 1` a first opponent. [docs/PLAYTEST.md](docs/PLAYTEST.md) explains everything, tricks included.
 
@@ -69,4 +65,4 @@ You need Java 25. On Windows, write `gradlew` instead of `./gradlew`.
 
 Extended is built on the base mod, and the base mod knows nothing about it. What Extended needs from there is a small hook that any mod could use. A change that players of the base mod should get goes in `base/`, all else in `extended/`.
 
-To change something, start with [docs/WORKING_ON_THE_MOD.md](docs/WORKING_ON_THE_MOD.md). To add a beast, read [docs/ADDING_A_BEAST.md](docs/ADDING_A_BEAST.md). The design is in [docs/SPEC.md](docs/SPEC.md), [docs/POWERS.md](docs/POWERS.md) and [docs/FIGHTS.md](docs/FIGHTS.md).
+To change something, start with [docs/WORKING_ON_THE_MOD.md](docs/WORKING_ON_THE_MOD.md). To add a beast, read [docs/ADDING_A_BEAST.md](docs/ADDING_A_BEAST.md). The design is in [docs/SPEC.md](docs/SPEC.md) and [docs/FIGHTS.md](docs/FIGHTS.md).

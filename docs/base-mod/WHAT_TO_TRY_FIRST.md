@@ -45,7 +45,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - **Another small one:** take a tamed wolf with you when you explore, and watch it when it stops.
 
 ## If something is too much
-Close the game and open `config/spellbeasts.json`. Nearly every change has its own switch there. The old catching of beasts is a mod of its own now, Spellbeasts Extended. Put its jar next to this one to have it back.
+Close the game and open `config/spellbeasts.json`. Nearly every change has its own switch there. Beasts that roam by night, curse beasts and the Rune Wilds are in a mod of their own, Spellbeasts Extended. Put its jar next to this one to have them too.
 
 ## What to tell me
 Which fights are too easy or too hard in diamond gear, which sounds are annoying, and which lairs look wrong. Those three are what I couldn't judge myself: I have looked at pictures of everything and the tests play the fights, but nobody has played it yet.

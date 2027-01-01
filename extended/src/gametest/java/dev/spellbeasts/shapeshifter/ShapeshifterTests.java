@@ -2,7 +2,6 @@ package dev.spellbeasts.shapeshifter;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.Poses;
@@ -11,7 +10,6 @@ import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.bookwild.BookwildModule;
-import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.runesilver.LastLevel;
 import dev.spellbeasts.test.ExtendedFixtures;
 import dev.spellbeasts.test.Fixtures;
@@ -29,7 +27,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -210,18 +207,6 @@ public final class ShapeshifterTests {
             helper.assertTrue(again[0].isWaiting() && !again[0].isInvisible(), "It should wait again");
             helper.assertTrue(again[0].position().closerThan(helper.absoluteVec(MIDDLE), 0.1), "It waits at " + helper.relativeVec(again[0].position()));
         }).thenSucceed();
-    }
-
-    /** It has no attacks of its own, and some powers go by the strength of what they work on. */
-    @GameTest
-    public void everyPowerMayMeetIt(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
-        Shapeshifter one = helper.spawn(ShapeshifterModule.SHAPESHIFTER.entity(), new Vec3(4, 2, 6));
-        for (BeastType<?> type : BeastTypes.all()) {
-            PowerEvents.onGuard(player, ExtendedFixtures.with(Items.SHIELD, type, 5), one);
-        }
-        Fixtures.leave(player);
-        helper.succeed();
     }
 
     /** No shape just stands there: each of them attacks on dry, flat ground, without its pack and its lair. */

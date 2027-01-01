@@ -1,3 +1,0 @@
-{
-  "power.stormheron.shock": {"subtitle": "subtitles.spellbeasts.power.stormheron.shock", "sounds": [{"name": "minecraft:entity.lightning_bolt.impact", "type": "event", "pitch": 1.344, "volume": 0.5}, {"name": "minecraft:entity.lightning_bolt.impact", "type": "event", "pitch": 1.4, "volume": 0.5}, {"name": "minecraft:entity.lightning_bolt.impact", "type": "event", "pitch": 1.456, "volume": 0.5}]}
-}

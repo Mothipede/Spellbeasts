@@ -1,6 +1,6 @@
 # Spellbeasts: fights
 
-Companion to `SPEC.md` and `POWERS.md`. One short sheet for each creature. Anything not on a sheet follows section 1.
+Companion to `SPEC.md`. One short sheet for each creature. Anything not on a sheet follows section 1.
 
 ## 1. Shared rules
 
@@ -111,14 +111,14 @@ No boss has a trick (moth, 1 January 2027: "thug it out, kill it, don't die"). N
 The one thing on top is the **stagger**. Take a fifth of a boss's health within a short time, and it can't act for 2.5 s. Hits do no more damage than usual then, they are just free. Only the blows and shots of players count. How long that time is depends on its health: 7 HP a second on average, so 7 s for Old Cinder and 11 s for Grand Shell. It can't stagger again for 60 t, and what it lost while it staggered doesn't count for the next time. The numbers are at the top of `Fighter.java`.
 
 ### Weak
-At a quarter of its health a beast limps and sheds scraps of paper. A chained book works now.
+At a quarter of its health a beast limps and sheds scraps of paper.
 
 ### Where they come from
 - **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count, nor those in the caves for a player on the surface. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. Everyone near them sees them. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
-- **First nights.** Until a player has taken a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
+- **First nights.** Until a player has beaten a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
 - **Without a day cycle** (Nether, Rune Wilds) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Rune Wilds the roll is 70 %.
-- A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
+- A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things stays.
 
 ### Bait
 Every beast has one food it can't resist. Throw it on the ground and step back. After 5 s:
@@ -144,8 +144,8 @@ A beast that came by night lies down where it is at sunrise and sleeps until it 
 ### The one that got away
 A wild beast that kills a player gets a name, and that player will meet it again: when the next beast to appear for them is of its kind, half the time it is this one, one level higher (up to the highest in the wild, V). At most three wait for one player; if it wins again, it only grows. The sure beasts of the first nights are never old foes.
 - **You know it** by the name over its head.
-- **Take it, and the name stays in the item:** "Emberwolf IV, *Old Ashjaw*". It keeps it when an equal beast joins it, and when it breaks out. However it dies, you are even.
-- Beasts that never leave by themselves (out of gear or a book, from an egg, in a den, a boss's helpers) and curses don't count.
+- **Beat it, and you are even,** however it dies.
+- Beasts that never leave by themselves (from an egg, in a den, a boss's helpers) and curses don't count.
 - Names: Old Ashjaw, Split-Ear, Mother Thorn, Grey Widow, Half-Tail, The Miller, Crooked Nell, Nobody's Friend, Tatter, Hollow Jack.
 
 ### Always
@@ -154,9 +154,9 @@ A wild beast that kills a player gets a name, and that player will meet it again
 - Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
 - No throw or pull sends a player into lava or the void. The damage still counts.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
-- For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
-- In Peaceful beasts vanish, and Binders stop fighting. A beast that broke out of your gear stays, and gives itself back at a touch.
-- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet. If it dies over lava or the void, they appear at the feet of the player who killed it.
+- For each extra player within 24 blocks at the start, health +40 %. The win goes to the player who hit it last.
+- In Peaceful beasts vanish, and Binders stop fighting.
+- **Drops:** experience and the extras on its sheet. If it dies over lava or the void, they appear at the feet of the player who killed it.
 
 ### Look
 - **Real animals first.** Good proportions, a clear pose, muted natural colours, and one glowing accent each. Close to vanilla in blockiness (16 pixels to a block), with a little more shape: jointed legs, a neck that moves, a readable face.
@@ -227,8 +227,8 @@ The usual Shriekwing is also a third bigger than its model.
 
 They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
-**Trick: put them out.** Rain, water, a snowball, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge. Standing in rain cools your weapon too. A splash bottle doesn't.
-**The power is in the leader.** If a cold hit kills it, another wolf's mane turns white, and that wolf keeps its wounds. Only the last one leaves essence. If a hot hit takes it, the rest go out and run.
+**Trick: put them out.** Rain, water, a snowball, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge.
+**Only the leader counts.** When it is killed, another wolf's mane turns white, and that wolf keeps its wounds. The win comes with the last one.
 **Low health:** the leader lunges twice in a row. **Extras:** coal.
 
 ### Razorback
@@ -302,7 +302,7 @@ Sparks climb its quills before each bolt, and leave them for the sky when it fal
 | Rare: march | 30/29/16 | Eight rings in a row from the bird through you, 3 apart, one every 4 t | 14 | Neck straight out, nods with every bolt | Step out of the row |
 | Rare: dive (from 5 to 16 away) | 22/14/26 | Comes down where you will be, 2 wide | 16 | Crouches, wings straight up | Turn round, then hit it while its beak is stuck |
 
-Bolts need open sky. Under a roof it comes in with the spear, also as a helper. On a ladder or the edge of a pillar you are out of its reach.
+Bolts need open sky. Under a roof it comes in with the spear. On a ladder or the edge of a pillar you are out of its reach.
 **Low health:** it stops backing away and calls every 45 t. **Extras:** feathers, raw copper.
 
 ### Anvilback
@@ -586,7 +586,7 @@ To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBoo
 
 **Every curse beast fights with three kinds of attack:** plain hits with a part of its body, one of the eight basic attacks, and one attack of its own that no other beast has. At level III a plain hit does 6 to 10, a basic attack 9 to 12 in all, and its own 10 to 14. The basic ones are the cat's hiss (breath), the hound's inhale (haul), the goat's rear (shock ring), the adder's spit (fan), the vulture's bones (rain), the leech's burst (burst), the rat's gnaw (three in a row), the snail's whirl (spin) and the angler's rush (three in a row). The hound keeps its chain as well.
 
-The seven below stay out of the cursed nights, and nobody can catch them, because all they have to give is a curse.
+The seven below stay out of the cursed nights.
 
 ### Grudge Goat
 **It rises to scare you. Scare it first.**
@@ -707,7 +707,7 @@ They fight wild beasts too. They come from camps and the Rune Wilds, always leve
 Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage, even with the door open.
 
 ### Catcher (`binder_catcher`)
-**He steals your power. Don't let him touch you three times.** Hood up, an open book on a chain in his hand, more on his belt.
+**He snatches what you hold. Don't let him touch you three times.** Hood up, an open book on a chain in his hand, more on his belt.
 **Health** 45. **Speed** 5.0, darting in and out.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -715,7 +715,7 @@ Whoever shoots at them from far away has them coming. In Peaceful they stay wher
 | Book slap (from up to 3.5 away) | 14/4/16 | 2.5, and comes 2.5 along with it | 4, and one chain | Book swings back, open | Back off at once, or block: no chain |
 | Chain throw (6 to 12 away) | 20/10/20 | 16 in a line, 1.8 b/t, up to pillars too | 2.5, pulls you 5 | Chain whirls overhead | Sidestep, against the way you were running |
 
-**Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he pulls the strongest beast out of the item in your hand and runs. **Kill him and it comes back to you as a beast book.** It also comes back if he gets left behind, goes through a portal, or the server stops. No beast in your hand: Weakness for 10 s instead.
+**Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he snatches what you hold and throws it about 5 blocks behind him. You are slow for 5 s and weak for 10 s. Only you can pick it up, and it never burns or vanishes.
 
 ### Guard (`binder_warden`)
 **A closed door with a mace. Get round it.** ("Binder Guard" in the game text, so nobody thinks of the Warden.) Broad, with a tall shield made from a book cover.
@@ -778,10 +778,10 @@ White is for those who become a beast, black and red for those who only take its
 
 1. No wind-up under 12 t, read from the attack data.
 2. Each trick opens its beast for the listed time, and only under the listed condition. Nothing opens a boss: it staggers once it has lost a fifth of its health in a short time, and not if that took longer.
-3. Emberwolf: a cold-killed leader passes on the power. A hot-killed one sends the rest running.
+3. Emberwolf: a killed leader makes another the leader. Only the last one is a win.
 4. Goldwing: the stolen item is on the ground after `/kill` and after the chunk was unloaded.
 5. Quarrymole: no block has changed after a fight.
-6. Catcher: the beast comes back after death, `/kill`, a dropped weapon and a restart.
+6. Catcher: what he throws away is never lost, and only its owner can pick it up.
 7. Clinger comes off at a wall, in water, and after 200 t.
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Every sound in our `sounds.json` exists.

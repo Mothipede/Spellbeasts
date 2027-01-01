@@ -1,6 +1,5 @@
 package dev.spellbeasts.runesilver;
 
-import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -50,7 +49,7 @@ public final class OwnValues {
         float sum = 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = wearer.getItemBySlot(slot);
-            if (slot.isArmor() && !AnvilbackPower.isWornOut(stack)) {
+            if (slot.isArmor()) {
                 sum += value(level, stack, Enchantments.PROTECTION, values);
             }
         }

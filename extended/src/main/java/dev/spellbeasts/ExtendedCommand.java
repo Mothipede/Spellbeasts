@@ -3,12 +3,7 @@ package dev.spellbeasts;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Hunts;
-import dev.spellbeasts.item.BeastBook;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.BoundBeast;
-import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.runesilver.LastLevel;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -23,9 +18,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** What Extended adds to {@code /spellbeasts}: beasts in items, heat and hunts. */
+/** What Extended adds to {@code /spellbeasts}: a hunt, a kit and what The Founder gives. */
 final class ExtendedCommand {
-    private static final SimpleCommandExceptionType CANT_HEAT = SpellbeastsCommand.error("cant_heat");
     private static final SimpleCommandExceptionType NOTHING_FITS = SpellbeastsCommand.error("nothing_fits");
     private static final SimpleCommandExceptionType HAS_LAST_LEVEL = SpellbeastsCommand.error("last_level.had");
 
@@ -33,34 +27,12 @@ final class ExtendedCommand {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
                 Commands.literal(Spellbeasts.MOD_ID)
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(SpellbeastsCommand.forEachBeast("give", ExtendedCommand::give))
-                        .then(Commands.literal("heat").executes(context -> heat(context.getSource())))
                         .then(Commands.literal("tracks").executes(context -> startHunt(context.getSource())))
                         .then(Commands.literal("last_level")
                                 .executes(context -> lastLevel(context.getSource()))
                                 .then(Commands.literal("take").executes(context -> takeLastLevel(context.getSource()))))
                         // Comes after the base mod's and takes its place.
                         .then(Commands.literal("kit").executes(context -> kit(context.getSource().getPlayerOrException())))));
-    }
-
-    /** Into the item in the hand, or as a book if that can't hold beasts. */
-    private static int give(ServerPlayer player, BeastType<?> type, int level) {
-        BoundBeast beast = new BoundBeast(type, level);
-        ItemStack held = player.getMainHandItem();
-        if (BeastItems.canHold(held)) {
-            BeastItems.put(held, beast);
-        } else {
-            player.getInventory().placeItemBackInInventory(BeastBook.of(beast), Prediction.SERVER_ONLY);
-        }
-        return 1;
-    }
-
-    private static int heat(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        if (!BeastItems.heat(player.getMainHandItem(), player.level())) {
-            throw CANT_HEAT.create();
-        }
-        return 1;
     }
 
     /** What happens by itself at night, but now. */
@@ -91,7 +63,7 @@ final class ExtendedCommand {
         return 1;
     }
 
-    /** Everything needed to try a hunt: armour, one item of each family, a fire to heat them and water to cool them. */
+    /** Everything needed to try a hunt: armour, weapons, food and arrows. */
     private static int kit(ServerPlayer player) {
         wear(player, EquipmentSlot.HEAD, Items.DIAMOND_HELMET);
         wear(player, EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE);
@@ -99,7 +71,7 @@ final class ExtendedCommand {
         wear(player, EquipmentSlot.FEET, Items.DIAMOND_BOOTS);
         for (ItemStack stack : List.of(new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.NETHERITE_AXE),
                 new ItemStack(Items.NETHERITE_PICKAXE), new ItemStack(Items.BOW), new ItemStack(Items.SHIELD),
-                new ItemStack(Items.FISHING_ROD), new ItemStack(Items.CAMPFIRE, 4), new ItemStack(Items.WATER_BUCKET),
+                new ItemStack(Items.FISHING_ROD),
                 new ItemStack(Items.GOLDEN_CARROT, 32), new ItemStack(Items.ARROW, 64))) {
             player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
         }

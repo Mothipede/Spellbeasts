@@ -10,7 +10,6 @@ import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.bookwild.BrambleBlock;
 import dev.spellbeasts.bookwild.ThornyEndsDecorator;
 import dev.spellbeasts.gate.GateModule;
-import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.HashSet;
 import java.util.List;
@@ -184,19 +183,6 @@ public class BookwildTests {
             stacked |= loot.stream().anyMatch(stack -> stack.is(BookwildItems.RUNESILVER_INGOT) && stack.getCount() > 1);
         }
         helper.assertTrue(stacked, "some chests should hold several ingots");
-        helper.succeed();
-    }
-
-    @GameTest
-    public void runesilverHoldsFiveBeasts(GameTestHelper helper) {
-        int found = 0;
-        for (Item item : BuiltInRegistries.ITEM) {
-            if (BuiltInRegistries.ITEM.getKey(item).getPath().startsWith("runesilver_") && new ItemStack(item).isDamageableItem()) {
-                helper.assertValueEqual(BeastItems.capacity(new ItemStack(item)), 5, "beasts in " + item);
-                found++;
-            }
-        }
-        helper.assertValueEqual(found, 10, "tools and armour made of runesilver");
         helper.succeed();
     }
 

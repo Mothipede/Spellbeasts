@@ -1,4 +1,0 @@
-{
-  "power.hushmoth": {"subtitle": "subtitles.spellbeasts.power.hushmoth", "sounds": [{"name": "minecraft:item.armor.equip_elytra", "type": "event", "pitch": 0.816, "volume": 0.7}, {"name": "minecraft:item.armor.equip_elytra", "type": "event", "pitch": 0.85, "volume": 0.7}, {"name": "minecraft:item.armor.equip_elytra", "type": "event", "pitch": 0.884, "volume": 0.7}],
-    "layers": [{"name": "minecraft:entity.phantom.flap", "pitch": 0.7, "volume": 0.4}]}
-}

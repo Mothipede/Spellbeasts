@@ -1,9 +1,0 @@
-{
-  "model": {
-    "type": "minecraft:model",
-    "model": "spellbeasts:item/beast_essence",
-    "tints": [
-      { "type": "minecraft:custom_model_data", "default": [1.0, 0.84, 0.42] }
-    ]
-  }
-}

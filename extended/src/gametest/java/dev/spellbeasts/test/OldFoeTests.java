@@ -9,8 +9,6 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.BoundBeast;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,7 +19,6 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -30,8 +27,6 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** Beasts that have killed a player and come back for them. */
 public final class OldFoeTests {
-    private static final UUID SOMEBODY = UUID.fromString("5b1d7a52-0000-4000-8000-000000000001");
-
     /** It gets a name, and comes back a level higher each time it wins. Three can wait for one player. */
     @GameTest
     public void aKillerIsRemembered(GameTestHelper helper) {
@@ -40,11 +35,11 @@ public final class OldFoeTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE, profile);
         BeastEntity killer = killer(helper, 3);
         player = dieBy(killer, player);
-        List<BoundBeast> foes = ExtendedPoses.oldFoes(player);
+        var foes = ExtendedPoses.oldFoes(player);
         helper.assertValueEqual(foes.size(), 1, "foes after a death");
         helper.assertValueEqual(foes.getFirst().level(), 4, "its next level");
         helper.assertValueEqual(killer.beastLevel(), 3, "its level now");
-        helper.assertTrue(ExtendedBeast.of(killer).givenName().isPresent() && ExtendedBeast.of(killer).givenName().equals(foes.getFirst().name()), "It has its name at once");
+        helper.assertTrue(ExtendedBeast.of(killer).givenName().isPresent() && ExtendedBeast.of(killer).givenName().equals(Optional.of(foes.getFirst().name())), "It has its name at once");
         helper.assertValueEqual(killer.getCustomName().getString(), ExtendedBeast.of(killer).givenName().get(), "name over its head");
 
         for (int i = 0; i < 3; i++) {
@@ -58,26 +53,22 @@ public final class OldFoeTests {
             player = dieBy(killer(helper, 1), player);
         }
         helper.assertValueEqual(ExtendedPoses.oldFoes(player).size(), 3, "most foes");
-        helper.assertValueEqual(ExtendedPoses.oldFoes(player).stream().map(BoundBeast::name).distinct().count(), 3L, "different names");
+        helper.assertValueEqual(ExtendedPoses.oldFoes(player).stream().map(foe -> foe.name()).distinct().count(), 3L, "different names");
         Fixtures.leave(player);
         helper.succeed();
     }
 
-    /** Nor are those that stay where they are anyway. */
+    /** One is only here for a fight, the other stays where it is anyway. */
     @GameTest
-    public void beastsFromItemsAreNotRemembered(GameTestHelper helper) {
+    public void shapesAndThoseThatNeverLeaveAreNotRemembered(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, MIDDLE, new GameProfile(UUID.randomUUID(), "loser"));
         BeastEntity shape = killer(helper, 3);
         ExtendedFixtures.borrow(shape);
         player = dieBy(shape, player);
-        BeastEntity escaped = killer(helper, 3);
-        // Of somebody who isn't here, so that it stays theirs.
-        ExtendedBeast.of(escaped).escapeFrom(SOMEBODY, new BoundBeast(EmberwolfModule.TYPE, 3), List.of());
-        player = dieBy(escaped, player);
-        BeastEntity freed = killer(helper, 3);
-        ExtendedBeast.of(freed).release(new BoundBeast(EmberwolfModule.TYPE, 3));
-        player = dieBy(freed, player);
+        BeastEntity stays = killer(helper, 3);
+        stays.setPersistenceRequired();
+        player = dieBy(stays, player);
         helper.assertTrue(ExtendedPoses.oldFoes(player).isEmpty(), "Those are only here for a fight, or never leave");
         Fixtures.leave(player);
         helper.succeed();
@@ -115,9 +106,9 @@ public final class OldFoeTests {
         helper.succeed();
     }
 
-    /** Whoever takes it is even with it, and has its name in the item for good. */
+    /** It keeps its name when it is saved, and whoever beats it is even with it. */
     @GameTest
-    public void itsNameStaysInTheItem(GameTestHelper helper) {
+    public void itsNameIsSavedAndAWinSettlesIt(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, MIDDLE, new GameProfile(UUID.randomUUID(), "loser"));
         BeastEntity killer = killer(helper, 3);
@@ -132,26 +123,14 @@ public final class OldFoeTests {
         helper.getLevel().addFreshEntity(again);
         helper.assertValueEqual(ExtendedBeast.of(again).givenName(), name, "name after loading");
 
-        ItemStack sword = ExtendedFixtures.hold(player, Items.IRON_SWORD, true);
+        Fixtures.hold(player, Items.IRON_SWORD);
         Fixtures.kill(player, again);
-        BoundBeast taken = BeastItems.get(sword, EmberwolfModule.TYPE.id());
-        helper.assertTrue(taken != null && taken.name().equals(name), "The name should be in the sword, not " + taken);
-        helper.assertValueEqual(taken.displayName().getString(), "Emberwolf III, " + name.get(), "text on the item");
         helper.assertTrue(ExtendedPoses.oldFoes(player).isEmpty(), "That is settled");
-
-        // It keeps the name when another one joins it, and when it breaks out.
-        helper.assertValueEqual(BeastItems.bind(sword, new BoundBeast(EmberwolfModule.TYPE, 3)), BeastItems.BindResult.MERGED, "a second wolf");
-        BoundBeast merged = BeastItems.get(sword, EmberwolfModule.TYPE.id());
-        helper.assertTrue(merged.level() == 4 && merged.name().equals(name), "Joined: " + merged);
-        BeastEntity escaped = killer(helper, 1);
-        ExtendedBeast.of(escaped).release(merged);
-        helper.assertValueEqual(ExtendedBeast.of(escaped).asBound(), merged, "the beast that broke out");
-        escaped.discard();
         Fixtures.leave(player);
         helper.succeed();
     }
 
-    /** A troop has one power and one name. Whoever takes over the one has the other too, and it is settled with the last. */
+    /** A troop has one leader and one name. Whoever takes over the lead gets the name too, and it is settled with the last. */
     @GameTest
     public void theNameGoesOnWithThePower(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -159,7 +138,7 @@ public final class OldFoeTests {
         BeastEntity killer = killer(helper, MockmonkeyModule.TYPE, 2);
         player = dieBy(killer, player);
         Optional<String> name = ExtendedBeast.of(killer).givenName();
-        helper.assertTrue(name.isPresent(), "It is alone, so it has the power and gets the name");
+        helper.assertTrue(name.isPresent(), "It is alone, so it leads and gets the name");
         // Now the other two of its troop are there.
         Poses.appear(killer);
         Fixtures.kill(player, killer);
@@ -175,7 +154,7 @@ public final class OldFoeTests {
         helper.succeed();
     }
 
-    /** One that leads a pack, because only that one has the power. */
+    /** One that leads a pack, because only that one counts. */
     private static BeastEntity killer(GameTestHelper helper, int level) {
         return killer(helper, EmberwolfModule.TYPE, level);
     }

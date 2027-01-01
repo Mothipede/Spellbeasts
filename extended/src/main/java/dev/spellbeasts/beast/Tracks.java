@@ -3,13 +3,12 @@ package dev.spellbeasts.beast;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.map.Pawprints;
+import dev.spellbeasts.journal.Deed;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -25,13 +24,6 @@ import net.minecraft.world.phys.Vec3;
  * that player is near.
  */
 public final class Tracks {
-    /** Told when a hunter has stepped on one of the prints that lead them to a beast. Once for each hunt. */
-    public static final Event<PrintFound> PRINT_FOUND = EventFactory.createArrayBacked(PrintFound.class, listeners -> (hunter, beast) -> {
-        for (PrintFound listener : listeners) {
-            listener.onPrintFound(hunter, beast);
-        }
-    });
-
     /** The player a beast appeared for. Saved with the beast, so its tracks outlive a death, a new login and an unloaded chunk. */
     private static final AttachmentType<UUID> HUNTER = AttachmentRegistry.createPersistent(Spellbeasts.id("hunter"), UUIDUtil.CODEC);
     /** Where a beast has walked, from near its hunter to the beast. Not saved, because it can be laid again. */
@@ -95,7 +87,7 @@ public final class Tracks {
             Pawprints.show(level, at, at.subtract(prints.get(i - 1)).multiply(1, 0, 1).normalize(), i, second, beast.beastType().color());
             if (at.closerThan(hunter.position(), STEPPED_ON_WITHIN) && !beast.hasAttached(FOUND)) {
                 beast.setAttached(FOUND, true);
-                PRINT_FOUND.invoker().onPrintFound(hunter, beast);
+                Deed.TRACKED.done(hunter);
             }
         }
     }
@@ -131,12 +123,6 @@ public final class Tracks {
     /** The surface at this place, or this height if that is lower. */
     private static Vec3 onGround(ServerLevel level, double x, double y, double z) {
         return Pawprints.onTop(level, x, Math.min(y, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(x, y, z))), z);
-    }
-
-    /** See {@link #PRINT_FOUND}. */
-    @FunctionalInterface
-    public interface PrintFound {
-        void onPrintFound(ServerPlayer hunter, BeastEntity beast);
     }
 
     private Tracks() {

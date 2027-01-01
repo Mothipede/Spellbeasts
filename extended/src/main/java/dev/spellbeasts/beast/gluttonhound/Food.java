@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.UseRemainder;
 
-/** What the hound and its power take for food. */
+/** What the hound takes for food. */
 final class Food {
     /** Golden food, which it leaves to its owner. */
     private static final TagKey<Item> TOO_GOOD = tag("too_good_for_glutton_hound");

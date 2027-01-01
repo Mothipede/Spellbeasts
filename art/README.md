@@ -98,4 +98,4 @@ Style: 16 pixels to a block. Four or five tones to a colour, light from above, o
 - `sleep` goes with the textures `<id>_asleep` and `<id>_asleep_glow` (eyes shut, light turned down). Without such a glow file, draw no glow. The Anvilback has neither: its head is inside the shell.
 - `eat` is the 40-tick loop for bait. The Bramblehorn and its hinds use `graze`.
 - Turn `neck` or `head` for looking, on top of the animation.
-- `spawn_egg`, `beast_essence` and `beast_book_eye` are grey and take the beast's colour from `CustomModelData` colour 0.
+- `spawn_egg` is grey and takes the beast's colour from `CustomModelData` colour 0.

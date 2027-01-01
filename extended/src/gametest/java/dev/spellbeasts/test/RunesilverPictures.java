@@ -54,7 +54,7 @@ public final class RunesilverPictures implements FabricClientGameTest {
             context.waitTicks(5);
             context.getInput().pressKey(options -> options.keyInventory);
             context.waitForScreen(InventoryScreen.class);
-            ItemPictures.point(context, sheet, "runesilver boots with everything, holding H", 0);
+            point(context, sheet, "runesilver boots with everything, holding H", 0);
             context.setScreen(() -> null);
             context.getInput().releaseKey(InputConstants.KEY_H);
             sheet.save();
@@ -66,9 +66,23 @@ public final class RunesilverPictures implements FabricClientGameTest {
         context.waitForScreen(InventoryScreen.class);
         String[] items = {"runesilver chestplate", "netherite chestplate", "runesilver pickaxe"};
         for (int slot = 0; slot < items.length; slot++) {
-            ItemPictures.point(context, sheet, items[slot] + ", " + when, slot);
+            point(context, sheet, items[slot] + ", " + when, slot);
         }
         context.setScreen(() -> null);
+    }
+
+    /** Holds the mouse over a hotbar slot of the open inventory, so that its tooltip shows. */
+    private static void point(ClientGameTestContext context, Sheet sheet, String label, int slot) {
+        double[] cursor = context.computeOnClient(client -> {
+            var window = client.getWindow();
+            // The inventory is 176 x 166 in the middle of the screen; the hotbar is its lowest row.
+            double x = (window.getGuiScaledWidth() - 176) / 2.0 + 16 + slot * 18;
+            double y = (window.getGuiScaledHeight() - 166) / 2.0 + 150;
+            return new double[]{x * window.getGuiScale(), y * window.getGuiScale()};
+        });
+        context.getInput().setCursorPos(cursor[0], cursor[1]);
+        context.waitTicks(3);
+        sheet.shoot("tooltip: " + label);
     }
 
     /** @param enchantments each with its level */

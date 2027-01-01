@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.leadtoad.Leadtoad;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
-import dev.spellbeasts.item.ExtendedItems;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -13,10 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -30,13 +25,12 @@ public final class LeadtoadExtendedTests {
     // What it leaves, where it lives, and how it helps
 
     @GameTest
-    public void aColdKillLeavesNuggetsCreamAndEssence(GameTestHelper helper) {
+    public void leavesNuggetsAndCream(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         Fixtures.hold(player, Items.IRON_SWORD);
         Fixtures.kill(player, LeadtoadTests.leadtoad(helper, MIDDLE));
         helper.assertValueInBetween(3, Fixtures.count(helper, Items.IRON_NUGGET), 7, "iron nuggets");
         helper.assertValueInBetween(1, Fixtures.count(helper, Items.MAGMA_CREAM), 2, "magma cream");
-        helper.assertTrue(Fixtures.count(helper, ExtendedItems.BEAST_ESSENCE) >= 4, "essence is missing");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -77,38 +71,6 @@ public final class LeadtoadExtendedTests {
                 level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
-    }
-
-    @GameTest(maxTicks = 200)
-    public void fromABookItHopsEveryFourSeconds(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        ItemStack book = ExtendedFixtures.with(ExtendedItems.BEAST_BOOK, LeadtoadModule.TYPE, 3);
-        player.setItemInHand(InteractionHand.MAIN_HAND, book);
-        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        BeastEntity toad = helper.getEntities(LeadtoadModule.TYPE.entity()).getFirst();
-        LivingEntity ravager = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, MIDDLE.add(1, 0, 2));
-        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, MIDDLE.add(-1.5, 0, 2));
-        player.setLastHurtMob(ravager);
-        int[] hops = {0};
-        long[] began = {0};
-        boolean[] wasWindingUp = {false};
-        helper.onEachTick(() -> {
-            if (toad.isWindingUp() && !wasWindingUp[0]) {
-                helper.assertTrue(toad.currentAttack() == LeadtoadTests.HOP, "A helper only hops");
-                if (++hops[0] == 1) {
-                    began[0] = helper.getTick();
-                } else {
-                    helper.assertValueInBetween(78, (int) (helper.getTick() - began[0]), 84, "ticks from hop to hop");
-                    float lost = ravager.getMaxHealth() - ravager.getHealth();
-                    helper.assertTrue(lost == 9, "One hop does twice 4.5, but it lost " + lost);
-                    helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "health of a harmless cow");
-                    Fixtures.leave(player);
-                    helper.succeed();
-                }
-            }
-            wasWindingUp[0] = toad.isWindingUp();
-        });
     }
 
     @GameTest(maxTicks = 100, skyAccess = true)

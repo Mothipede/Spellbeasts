@@ -1,9 +1,0 @@
-{
-  "power.spellbeasts.rattlequill.melee": "full swings prick up to %s other enemies around your target for %s%% of the damage",
-  "power.spellbeasts.rattlequill.ranged": "shots prick up to %s other enemies around your target for %s%% of the damage",
-  "power.spellbeasts.rattlequill.tools": "reaches blocks %s farther away",
-  "power.spellbeasts.rattlequill.guard": "blocking or reeling in shoots quills forward: %s damage to all enemies within 5 blocks, once every 3 s",
-  "power.spellbeasts.rattlequill.armour": "whoever hits you by hand takes %s damage, once every second",
-  "power.spellbeasts.rattlequill.chest": "%s%% less damage from arrows and all else that is shot",
-  "subtitles.spellbeasts.power.rattlequill": "Quills prick"
-}

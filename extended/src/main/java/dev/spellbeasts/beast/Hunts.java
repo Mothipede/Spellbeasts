@@ -6,7 +6,6 @@ import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.util.Daytime;
 import dev.spellbeasts.util.Later;
-import dev.spellbeasts.util.ModStats;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -24,7 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -63,7 +61,7 @@ public final class Hunts {
     private static final int TRIES_PER_SPOT = 16;
     /** Ground that looks fine but is no place for a hunt. */
     private static final TagKey<Block> NEVER_ON = TagKey.create(Registries.BLOCK, Spellbeasts.id("beasts_never_appear_on"));
-    /** Until a player has taken a beast, this many nights surely bring one. */
+    /** Until a player has beaten a beast, this many nights surely bring one. */
     private static final int FIRST_NIGHTS = 3;
     /** The days in whose night a sure beast has come for this player. */
     private static final AttachmentType<List<Long>> FIRST_BEASTS = AttachmentRegistry.create(Spellbeasts.id("first_beasts"),
@@ -156,7 +154,7 @@ public final class Hunts {
         List<Long> nights = player.getAttachedOrElse(FIRST_BEASTS, List.of());
         return Daytime.hasDays(level) && SpawnRule.isNight(level) && ExtendedConfig.get().spawnRate > 0
                 && nights.size() < FIRST_NIGHTS && !nights.contains(day(level)) && !player.isCreative()
-                && player.getStats().getValue(Stats.CUSTOM.get(ModStats.BEASTS_CAUGHT)) == 0
+                && CursedNight.beaten(player) == 0
                 // Down there is no trail to it, and nothing easy.
                 && !isDeep(level, player.blockPosition());
     }

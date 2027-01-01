@@ -1,6 +1,6 @@
 # Spellbeasts: master design and contracts
 
-**Magic lives in wild beasts, and it goes into whatever you kill them with.** Finish the burning wolf with your sword, and your sword burns.
+**Magic lives in wild beasts.** Beat one, and your gear learns from it.
 
 Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated), Java 25. The only dependency is Fabric API. It must run beside Sodium, Iris, Lithium, C2ME, Entity Texture Features and Distant Horizons.
 
@@ -18,45 +18,34 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 
 ## The core loop
 1. **Track.** At night, pawprints in its colour lead towards a beast nearby. Each beast also has a sound you learn to recognise.
-2. **Heat your weapon.** Sneak and use a weapon or tool on a lit campfire, fire, lava or a lava cauldron: it glows **red hot** for 5 minutes. It lights things it hits, and it can hold a beast. Water or rain cools it (rain slowly). Heated items show a glow and a timer in the tooltip.
-3. **Finish the beast with the hot item.** The killing item takes the beast. A cold kill gives only essence and ordinary drops. Projectiles count for the bow, crossbow or trident that fired them. A bare-handed kill while you are on fire puts it in the chestplate you wear, hot or not. Without one it is a cold kill.
-4. **Use it.** A beast does one good thing for each family of items: melee, ranged, tools, shield and rod, armour. Emberwolf burns what you hit, smelts what you mine and scorches whoever hits you.
-5. **Feed it.** Essence of its kind raises its level, up to V.
-6. **Lose it.** If you die, your strongest beast breaks out and stands over your dropped gear, wild again, at its full level. Kill it with a hot item to get it back. If you die in the void, it comes back to you in a beast book when you respawn. When an item breaks, its beasts break out in the same way: the strongest first, the next one when you have killed or caught it (not on a mob or in a dispenser: there they are lost).
+2. **Work out its trick and beat it.** Gear with a rune gets one of its enchantments, or a higher level of one it has, just as in a lair (`Rewards`).
+3. **Come back for the one that beat you.** A beast that kills you gets a name and returns for you, one level higher.
 
-**Levels.** Wild beasts are always level III. Higher level means tougher and a stronger power.
-**Capacity.** Wood, stone, copper, gold, iron and vanilla armour hold 1 beast; diamond tools and weapons, bow, crossbow, trident and mace 2; netherite tools and weapons 3; everything of runesilver 5. Vanilla enchantments still work alongside.
+**Levels.** Wild beasts are always level III. Higher level means tougher.
 
 ## Beasts of the normal world
-| Id | Power | Lives in | The trick |
-|---|---|---|---|
-| `emberwolf` | fire | plains, savanna, taiga; packs of 3-4 at night | The pack circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
-| `razorback` | sharpness | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
-| `goldwing` | fortune | windswept hills and forests, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies off with it and drops it where it lands. Hooked with a fishing rod it drops to the ground. |
-| `stormheron` | lightning | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. It is a boss now, so it has no trick. |
-| `anvilback` | unbreaking | badlands, desert, stony shore | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
-| `quarrymole` | efficiency | underground, stone layers, near players who mine | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |
-| `hushmoth` | silk touch | lush caves, dripstone, deep dark edges | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
-| `mending_stag` | mending | flower forest, birch, meadow | Heals its herd. A goat horn scatters the herd, so you can catch it alone. |
-| `leadtoad` | weight | Nether: basalt deltas, nether wastes, crimson forest | Heavy on the ground, light in the air: hit it while it hops. |
-| `mockmonkey` | multishot | jungles; three in the trees | Copies you. Jump just after one has landed, and it misses its branch. |
-| `rimehare` | ice | snowy land, ice caves | Lays ice round you and under you, and shatters it. Break a piece first and it falls. |
-
-**The curses** (the mid-game Banemoor idea: random fights, strong loot with a nasty catch). After a player has caught 3 beasts, a night can be cursed, at most every third. A curse then comes for that player, besides whatever else is about. The sky warns when it begins. Ten seconds of fire lift any curse from an item.
-| Id | Gift and catch | Fight |
+| Id | Lives in | The trick |
 |---|---|---|
-| `clinger` | An item that can't be thrown away or taken off, but stays with you through death | Drops onto your back; shake it off by jumping into a wall or water |
-| `gone_cat` | Blade makes you invisible while you stand still; you take more damage while moving | Invisible until it pounces; leaves pawprints and moves grass particles |
-| `glutton_hound` | Hits feed you; you get hungry twice as fast | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
+| `emberwolf` | plains, savanna, taiga; packs of 3-4 at night | The pack circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
+| `razorback` | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
+| `goldwing` | windswept hills and forests, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies off with it and drops it where it lands. Hooked with a fishing rod it drops to the ground. |
+| `stormheron` | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. It is a boss now, so it has no trick. |
+| `anvilback` | badlands, desert, stony shore | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
+| `quarrymole` | underground, stone layers, near players who mine | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |
+| `hushmoth` | lush caves, dripstone, deep dark edges | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
+| `mending_stag` | flower forest, birch, meadow | Heals its herd. A goat horn scatters the herd, so you can fight it alone. |
+| `leadtoad` | Nether: basalt deltas, nether wastes, crimson forest | Heavy on the ground, light in the air: hit it while it hops. |
+| `mockmonkey` | jungles; three in the trees | Copies you. Jump just after one has landed, and it misses its branch. |
+| `rimehare` | snowy land, ice caves | Lays ice round you and under you, and shatters it. Break a piece first and it falls. |
 
-**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat` and `glutton_hound`, and nothing else does. The first seven can't be caught and give no power. Every blow of a curse beast adds a minute of its effect on the player, and dying to one makes it last, see `docs/FIGHTS.md`.
+**The curses** (the mid-game Banemoor idea: random fights, a fright you didn't ask for). After a player has beaten 3 beasts, a night can be cursed, at most every third. A curse then comes for that player, besides whatever else is about. The sky warns when it begins.
+| Id | Fight |
+|---|---|
+| `clinger` | Drops onto your back; shake it off by jumping into a wall or water |
+| `gone_cat` | Invisible until it pounces; leaves pawprints and moves grass particles |
+| `glutton_hound` | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
 
-## Powers
-Each beast defines one `BeastPower` with one effect for each item family. Every effect listed in `docs/POWERS.md` must do something you can see and feel. Pairs in one item can combine: `emberwolf+stormheron` heavy hits explode (no block damage); `quarrymole+goldwing` mines the whole ore vein (cap 32); `hushmoth+razorback` triples a blow from behind. Two more are in `docs/POWERS.md`.
-**Beast book:** use a captured book anywhere and the beast fights beside you for 20 to 40 s, then goes back into the book and rests. One at a time. Each beast helps in its own way: Emberwolf burns your target, Goldwing brings you the drops, Bramblehorn heals you. Curses refuse. Sneak and use the book to set the beast free instead, wild, so you can finish it with a hot item.
-
-## Capture
-**Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, or sneak and use it to set the beast free.
+**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat` and `glutton_hound`, and nothing else does. Every blow of a curse beast adds a minute of its effect on the player, and dying to one makes it last, see `docs/FIGHTS.md`.
 
 ## The Rune Wilds (dimension)
 Generated from code and data, never by hand. Five biomes: Red Forest (`paper_forest`), White Grove (`blank_page`), Black Spires (`black_spires`), Golden Plains (`golden_plains`) and Black Lakes (`ink_fen`), with round caves of dusk rock below. The lakes are thick oil that nobody should swim in. **Runesilver ore** grows only in the caves. There is no weather. `LandmarkFeature` builds the sights of each biome, mostly from the game's own blocks. Only curse beasts roam here, at level III, each in the biomes that fit it.
@@ -74,35 +63,33 @@ Curses and the enchantments that a higher level would do nothing for stay at the
 
 **In the bestiary** Extended adds three bookmarks (`client/bestiary/WildPages`): the old portal, which never says what it is made of; the Rune Wilds, with a page for each land, the ruins, the arenas, the shapeshifters and the temple; and the curses, with a page for each curse beast, what its curse does and where it lives. `WildFinds` notes what a player finds out: a place by being there, a beast by fighting it, a curse by being hit, a shape by seeing it, a tablet by winning it. The Founder isn't mentioned, so that it stays a surprise.
 
-**Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull the strongest beast out of the item in your hand; kill him to get it back in a book), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
+**Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (his third hit snatches what you hold and throws it away), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
 
 ## Code contracts
-Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. The powers, heat and all that is caught are Extended.
+Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. What roams by night, the curses and the Rune Wilds are Extended.
 
 - **Feature modules.** Each feature registers itself through one class with `public static void register()` (`beast/emberwolf/EmberwolfModule`, and `client/beast/emberwolf/EmberwolfClientModule`). `Modules.java` and `ClientModules.java` hold the only shared lists, and only the lead edits them.
-- **Beasts.** `beast/BeastEntity` (extends `Monster`) holds level, the place it appeared, its helper timer (when called from a book) and how it is caught. What it shares with Binders and bosses is in its parent `beast/Fighter`: attacks, the open state (`isOpen()`) and synced animation. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
-- **Storage.** Data component `spellbeasts:beasts` (`BoundBeasts`: list of `{type, level, name}`), and `spellbeasts:heat` (`Heat`: game time it cools). `item/BeastItems` holds all reads and writes. Nobody touches the components directly.
-- **Powers.** `power/BeastPower` with a hook for everything that can happen to an item, such as `onHit`, `onBlockMined` or `onGuard`. By default they do nothing. `docs/POWERS.md` says when each one runs. `power/PowerEvents` is the only place that dispatches them.
+- **Beasts.** `beast/BeastEntity` (extends `Monster`) holds level and the place it appeared. What Extended adds to it is in `ExtendedBeast`. What it shares with Binders and bosses is in its parent `beast/Fighter`: attacks, the open state (`isOpen()`) and synced animation. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
 - **Mixins.** One mixin class per target, in `mixin/`, tiny, calling out to normal code. Prefer Fabric events. Prefix everything added with `spellbeasts$`.
 - **Text.** Never edit one shared lang file: each module writes `src/main/lang/<module>.json`, and the build merges them into `en_us.json`.
 - **Art.** Textures are painted by our own Java programs in `art/` (one per module), written to the assets folder as PNG, and looked at by eye before they count as done. No game or third-party assets are copied. Enchanted shimmer comes from the vanilla glint layer.
 - **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
 - **Config.** `config/spellbeasts.json`, read once at start, with safe defaults. Extended has its own, `config/spellbeasts_extended.json`.
-- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `cursednight`, `unbind [player]`, and with the Rune Wilds also `rune_wilds`. This is the quick way to try things.
+- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `tracks`, `kit`, `camp`, `cursednight`, and with the Rune Wilds also `rune_wilds`. This is the quick way to try things.
 
 ## Done means
 1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.
-2. Server game tests cover the rules: hot kill binds, cold kill doesn't, capacity, breakout on death, each beast's trick, each power.
+2. Server game tests cover the rules: what a win gives, each beast's trick, each curse.
 3. Client game tests take pictures of every beast, item, block and place, and someone has looked at each picture and fixed what looked wrong.
 4. It also starts together with the mods named at the top. Shaders are checked by hand by someone who has Iris; that isn't a test.
 5. No errors or missing textures or text in the log.
 6. `README.md` and `docs/PLAYTEST.md` say how to install it and what to try first.
 
 ## Build order
-1. Core: storage, heat, powers, base beast, modules, lang merge, test command, test setup.
-2. The eight beasts, their art and all their powers. **First playable jar.**
-3. Tracks, chained books, beasts that help from a book, breakout, enchanting change.
+1. Core: base beast, modules, lang merge, test command, test setup.
+2. The eight beasts and their art. **First playable jar.**
+3. Tracks, enchanting change.
 4. Curses and cursed nights, Binders and camps.
 5. The Rune Wilds and runesilver.
 6. Shapeshifters, the altar, the colosseum and The Founder.

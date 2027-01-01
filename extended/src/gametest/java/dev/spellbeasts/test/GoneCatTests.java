@@ -8,21 +8,15 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.component.SwingAnimation;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
 
-/** The Omen Cat's fight and power, as {@code docs/FIGHTS.md} and {@code docs/POWERS.md} describe them. */
+/** The Omen Cat's fight, as {@code docs/FIGHTS.md} describes it. */
 public final class GoneCatTests {
     private static final Attack POUNCE = Arena.attack(GoneCatModule.TYPE, "pounce");
     private static final Attack RAKE = Arena.attack(GoneCatModule.TYPE, "rake");
@@ -236,151 +230,5 @@ public final class GoneCatTests {
         Arena.checkDrops(helper, player, GoneCatModule.TYPE, Items.PHANTOM_MEMBRANE, 1);
         Fixtures.leave(player);
         helper.succeed();
-    }
-
-    // The power
-
-    @GameTest(maxTicks = 140)
-    public void standingStillHides(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, new ItemStack(Items.IRON_SWORD), 1);
-        int[] hiddenAt = {0};
-        helper.onEachTick(() -> {
-            if (hiddenAt[0] == 0 && player.isInvisible()) {
-                hiddenAt[0] = (int) helper.getTick();
-            }
-        });
-        helper.runAfterDelay(80, () -> {
-            // The item reports itself only every 10 ticks.
-            helper.assertTrue(hiddenAt[0] >= 60 && hiddenAt[0] <= 74, "Hidden after " + hiddenAt[0] + " ticks and not 60");
-            MobEffectInstance effect = player.getEffect(MobEffects.INVISIBILITY);
-            helper.assertTrue(!effect.isVisible() && effect.showIcon(), "It should have an icon and no particles");
-            player.snapTo(player.getX() + 0.2, player.getY(), player.getZ(), 90, 0);
-        });
-        helper.runAfterDelay(83, () -> {
-            helper.assertFalse(player.hasEffect(MobEffects.INVISIBILITY), "Moving should end it");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 100)
-    public void beingHurtPuttingItAwayAndLeavingEndIt(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer hurt = holder(helper, new ItemStack(Items.IRON_SWORD), 7);
-        ServerPlayer putsAway = holder(helper, new ItemStack(Items.IRON_SWORD), 7);
-        ServerPlayer leaves = holder(helper, new ItemStack(Items.IRON_SWORD), 7);
-        helper.runAfterDelay(40, () -> {
-            helper.assertTrue(hurt.isInvisible() && putsAway.isInvisible() && leaves.isInvisible(), "All should be hidden");
-            hurt.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1);
-            putsAway.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            Fixtures.leave(leaves);
-            helper.assertFalse(leaves.hasEffect(MobEffects.INVISIBILITY), "It must not be saved with the player");
-        });
-        helper.runAfterDelay(43, () -> helper.assertFalse(hurt.hasEffect(MobEffects.INVISIBILITY), "Being hurt should end it"));
-        helper.runAfterDelay(60, () -> {
-            helper.assertFalse(putsAway.hasEffect(MobEffects.INVISIBILITY), "Without the item it should end");
-            Fixtures.leave(hurt);
-            Fixtures.leave(putsAway);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 100)
-    public void aPotionIsLeftAlone(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, new ItemStack(Items.IRON_SWORD), 7);
-        player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 1000));
-        helper.runAfterDelay(40, () -> player.snapTo(player.getX() + 0.2, player.getY(), player.getZ(), 90, 0));
-        helper.runAfterDelay(45, () -> {
-            MobEffectInstance effect = player.getEffect(MobEffects.INVISIBILITY);
-            helper.assertTrue(effect != null && effect.isVisible() && effect.getDuration() > 900, "The potion should go on");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** The same swing with a pickaxe that holds the cat, and with a sword that does. */
-    @GameTest(maxTicks = 100)
-    public void miningAndBlockingDoNotEndIt(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer miner = holder(helper, new ItemStack(Items.IRON_PICKAXE), 7);
-        ServerPlayer fencer = holder(helper, new ItemStack(Items.IRON_SWORD), 7);
-        ServerPlayer guard = holder(helper, new ItemStack(Items.SHIELD), 7);
-        helper.runAfterDelay(40, () -> {
-            helper.assertTrue(miner.isInvisible() && fencer.isInvisible() && guard.isInvisible(), "All should be hidden");
-            miner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-            fencer.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-            guard.startUsingItem(InteractionHand.MAIN_HAND);
-        });
-        helper.runAfterDelay(42, () -> {
-            helper.assertTrue(miner.isInvisible(), "Mining shouldn't end it");
-            helper.assertTrue(guard.isInvisible(), "Blocking shouldn't end it");
-            helper.assertFalse(fencer.isInvisible(), "Swinging a sword should end it");
-            Fixtures.leave(miner);
-            Fixtures.leave(fencer);
-            Fixtures.leave(guard);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 100)
-    public void theFirstHitOutOfHidingIsStronger(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, new ItemStack(Items.IRON_SWORD), 3);
-        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock().east(2));
-        DamageSource blow = player.damageSources().playerAttack(player);
-        helper.runAfterDelay(65, () -> {
-            helper.assertTrue(player.isInvisible(), "The player should be hidden");
-            golem.hurtServer(helper.getLevel(), blow, 4);
-            helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 8F, "damage of the first hit");
-        });
-        helper.runAfterDelay(90, () -> {
-            golem.hurtServer(helper.getLevel(), blow, 4);
-            helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 12F, "damage of both hits");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 60)
-    public void movingPlayersAreHurtMore(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer still = holder(helper, new ItemStack(Items.SHIELD), 3);
-        ServerPlayer moving = holder(helper, new ItemStack(Items.SHIELD), 3);
-        helper.onEachTick(() -> moving.snapTo(moving.getX() + (helper.getTick() % 2 == 0 ? 0.1 : -0.1), moving.getY(), moving.getZ(), 0, 0));
-        helper.runAfterDelay(20, () -> {
-            DamageSource source = helper.getLevel().damageSources().generic();
-            still.hurtServer(helper.getLevel(), source, 5);
-            moving.hurtServer(helper.getLevel(), source, 5);
-            helper.assertValueEqual(still.getHealth(), 15F, "health of the one who stood still");
-            helper.assertValueEqual(moving.getHealth(), 14F, "health of the one who moved");
-            Fixtures.leave(still);
-            Fixtures.leave(moving);
-            helper.succeed();
-        });
-    }
-
-    @GameTest
-    public void bootsSoftenAFall(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        player.setItemSlot(EquipmentSlot.FEET, ExtendedFixtures.with(Items.LEATHER_BOOTS, GoneCatModule.TYPE, 3));
-        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 10);
-        helper.assertValueEqual(player.getHealth(), 15F, "health after a fall at level III");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    /** A player with the cat in the item in their hand, whose own ticks run as if a client were there. */
-    private static ServerPlayer holder(GameTestHelper helper, ItemStack stack, int level) {
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        player.setItemInHand(InteractionHand.MAIN_HAND, ExtendedFixtures.with(stack.getItem(), GoneCatModule.TYPE, level));
-        helper.onEachTick(() -> {
-            if (!player.isRemoved()) {
-                player.doTick();
-            }
-        });
-        return player;
     }
 }
