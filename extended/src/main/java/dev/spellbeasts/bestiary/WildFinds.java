@@ -39,6 +39,7 @@ public final class WildFinds {
 
     public static void register() {
         LorePageItem.addToArchivists(THOSE_IN_WHITE);
+        ArchivistDrawing.whole(THOSE_IN_WHITE, Set.of(SHAPESHIFTER));
         List.of(RUINS_PAGE, ARENAS_PAGE, TEMPLE_PAGE, PRAYER_PAGE).forEach(LorePageItem::add);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
             blow(victim, source.getEntity());

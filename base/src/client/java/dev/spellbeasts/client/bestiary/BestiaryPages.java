@@ -1,6 +1,5 @@
 package dev.spellbeasts.client.bestiary;
 
-import static dev.spellbeasts.client.bestiary.Pen.FADED;
 import static dev.spellbeasts.client.bestiary.Pen.HEARD;
 import static dev.spellbeasts.client.bestiary.Pen.INK;
 import static dev.spellbeasts.client.bestiary.Pen.LEFT;
@@ -12,6 +11,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.bestiary.ArchivistDrawing;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.client.bestiary.Pen.Hand;
@@ -42,7 +42,6 @@ final class BestiaryPages {
     private static final int BEASTS_ON_SPREAD = 13;
     static final int DRAWING_WIDTH = 128;
     static final int DRAWING_HEIGHT = 98;
-    private static final int PERSON_HEIGHT = 150;
     static final int SMALL_WIDTH = 34;
     static final int SMALL_HEIGHT = 30;
     private static final int MAP_WIDTH = 126;
@@ -92,7 +91,10 @@ final class BestiaryPages {
         addEnchantments();
         for (String page : LorePageItem.archivists()) {
             String find = Bestiary.lorePage(page);
-            spreads.add(new Spread(Chapter.LORE, () -> known.knows(find) ? find : find + "/torn", Set.of(find), pen -> lorePage(pen, page)));
+            Set<String> tells = new HashSet<>(Set.of(find));
+            ArchivistDrawing.of(page).forEach(part -> tells.addAll(part.finds()));
+            spreads.add(new Spread(Chapter.LORE, () -> find + (known.knows(find) ? "" : "/torn") + "/" + ArchivistDrawing.of(page).stream().filter(this::isMet).count(),
+                    tells, pen -> lorePage(pen, page)));
         }
         add(Chapter.MAPS, "maps", Set.of(), this::mapList);
         BeastGroup[] lands = BeastGroup.values();
@@ -391,7 +393,11 @@ final class BestiaryPages {
     private void lorePage(Pen pen, String page) {
         boolean isFound = known.knows(Bestiary.lorePage(page));
         pen.title(LorePageItem.title(page), Chapter.LORE);
-        pen.picture(Spellbeasts.id("textures/gui/bestiary/lore/" + page + ".png"), LEFT + 3, BELOW_TITLE - 2, isFound ? DRAWING_WIDTH : 0, 0, DRAWING_WIDTH, PERSON_HEIGHT, 256, PERSON_HEIGHT);
+        Identifier picture = Spellbeasts.id("textures/gui/bestiary/lore/" + page + ".png");
+        for (ArchivistDrawing part : ArchivistDrawing.of(page)) {
+            pen.picture(picture, LEFT + 3 + part.x(), BELOW_TITLE - 2 + part.y(), part.x() + (isMet(part) ? ArchivistDrawing.WIDTH : 0), part.y(),
+                    part.width(), part.height(), 2 * ArchivistDrawing.WIDTH, ArchivistDrawing.HEIGHT);
+        }
         if (isFound) {
             Component words = Component.translatable("spellbeasts.lore." + page);
             // The pages of this mod have room enough. Others may be longer.
@@ -403,6 +409,10 @@ final class BestiaryPages {
         } else {
             tornOut(pen);
         }
+    }
+
+    private boolean isMet(ArchivistDrawing part) {
+        return part.finds().stream().anyMatch(known::knows);
     }
 
     /** All that is left of a right page that somebody hasn't found. */
@@ -475,7 +485,7 @@ final class BestiaryPages {
 
     private void help(Pen pen) {
         pen.title(Chapter.ALL.get(Chapter.HELP).title(), Chapter.HELP);
-        steps(pen, HowItWorks.LEFT, LEFT, HowItWorks.LEFT.size() > 3 ? BELOW_TITLE : BELOW_TITLE + 4);
+        steps(pen, HowItWorks.LEFT, LEFT, HowItWorks.LEFT.size() > 3 ? BELOW_TITLE - 4 : BELOW_TITLE + 4);
         steps(pen, HowItWorks.RIGHT, RIGHT, 46);
     }
 
@@ -492,7 +502,7 @@ final class BestiaryPages {
 
     void painting(Pen pen, Chapter chapter) {
         pen.title(text(chapter.name() + ".title"), Chapter.ALL.indexOf(chapter));
-        pen.picture(chapter.ribbons(), LEFT + 3, BELOW_TITLE - 2, 0, 0, DRAWING_WIDTH, PERSON_HEIGHT, chapter.ribbonsWidth(), chapter.ribbonsHeight());
+        pen.picture(chapter.ribbons(), LEFT + 3, BELOW_TITLE - 2, 0, 0, ArchivistDrawing.WIDTH, ArchivistDrawing.HEIGHT, chapter.ribbonsWidth(), chapter.ribbonsHeight());
         pen.text(text(chapter.name()), RIGHT, 48, WIDTH, INK);
     }
 }

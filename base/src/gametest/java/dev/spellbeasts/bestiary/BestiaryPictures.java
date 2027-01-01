@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.beast.owl.OwlModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
@@ -97,7 +98,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
                     Bestiary.metRare(RazorbackModule.TYPE), Bestiary.met(RiptailModule.TYPE),
                     Bestiary.met(GravemareModule.TYPE), Bestiary.gives(GravemareModule.TYPE, Enchantments.SMITE), Bestiary.livesIn(GravemareModule.TYPE, BeastGroup.NETHER),
                     Bestiary.met(StormheronModule.TYPE), Bestiary.livesIn(StormheronModule.TYPE, BeastGroup.WATER), Bestiary.gives(StormheronModule.TYPE, Enchantments.FORTUNE),
-                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage("1")));
+                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage("1"), Bestiary.metArchivist(BinderModule.GUARD)));
             context.clickScreenButton(TEXT + "chapter.help");
             Sheet some = new Sheet(context, "bestiary_some_found", 1280, 960);
             for (int i = 0; i < 4; i++) {
@@ -164,6 +165,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
         }
         for (String page : LorePageItem.PAGES) {
             all.add(Bestiary.lorePage(page));
+            ArchivistDrawing.of(page).forEach(part -> all.addAll(part.finds()));
         }
         return all;
     }
