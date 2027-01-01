@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -121,6 +122,8 @@ public final class Hunts {
      */
     private static boolean isHunt(BeastEntity beast, boolean inCave) {
         return !beast.isHelper() && !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
+                // Those come besides the others.
+                && !CursedNight.hasBrought(beast)
                 && (isBookwild(beast.level()) ? isInBookwildCave(beast.level(), beast.blockPosition()) == inCave
                 : beast.level().dimensionType().hasCeiling() || isAtHome(beast.beastType(), inCave, beast.level().getBiome(beast.blockPosition())));
     }
@@ -154,7 +157,7 @@ public final class Hunts {
         List<Long> nights = player.getAttachedOrElse(FIRST_BEASTS, List.of());
         return Daytime.hasDays(level) && SpawnRule.isNight(level) && ExtendedConfig.get().spawnRate > 0
                 && nights.size() < FIRST_NIGHTS && !nights.contains(day(level)) && !player.isCreative()
-                && CursedNight.beaten(player) == 0
+                && beaten(player) == 0
                 // Down there is no trail to it, and nothing easy.
                 && !isDeep(level, player.blockPosition());
     }
@@ -170,6 +173,11 @@ public final class Hunts {
             player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(voice), SoundSource.HOSTILE,
                     from.x, from.y, from.z, 2, beast.getVoicePitch(), player.getRandom().nextLong()));
         }
+    }
+
+    /** How many beasts the player has killed, by the game's own statistics. */
+    private static int beaten(ServerPlayer player) {
+        return BeastTypes.all().stream().mapToInt(type -> player.getStats().getValue(Stats.ENTITY_KILLED.get(type.entity()))).sum();
     }
 
     static long day(ServerLevel level) {
@@ -216,7 +224,9 @@ public final class Hunts {
             }
             // The choice stands until there is room for that beast, or the small ones would come far more often than the big ones.
             if (!fitting.contains(chosen)) {
-                chosen = Util.getRandom(fitting, level.getRandom());
+                List<BeastType<?>> lots = new ArrayList<>(fitting);
+                fitting.stream().filter(type -> BeastTraits.of(type).comesOften()).forEach(lots::add);
+                chosen = Util.getRandom(lots, level.getRandom());
             }
             if (level.noCollision(chosen.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))) {
                 BeastEntity beast = chosen.entity().spawn(level, pos, EntitySpawnReason.NATURAL);
@@ -232,6 +242,11 @@ public final class Hunts {
     /** Whether it lives in caves or on the surface, wherever this is. Beasts of the snow are also at home in the ice caves. */
     static boolean isAtHome(BeastType<?> type, boolean inCave, Holder<Biome> biome) {
         return BeastTraits.of(type).underground() == inCave || inCave && biome.is(Biomes.ICE_CAVES);
+    }
+
+    /** A free place on the ground, this many blocks away: in the caves for a player who is there, and otherwise under the open sky. */
+    static @Nullable BlockPos near(ServerPlayer player, int from, int to) {
+        return isInCave(player.level(), player.blockPosition()) ? caveNear(player, from, to) : surfaceNear(player, from, to);
     }
 
     /** A free place under the open sky, this many blocks from the player. Null if there is none in the loaded area. */

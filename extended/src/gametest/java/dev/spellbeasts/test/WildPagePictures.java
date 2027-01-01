@@ -105,7 +105,6 @@ public final class WildPagePictures implements FabricClientGameTest {
         for (BeastType<?> type : cursing) {
             all.add(Bestiary.met(type));
             all.add(WildFinds.cursedBy(type));
-            all.add(WildFinds.comesAtNight(type));
         }
         return all;
     }

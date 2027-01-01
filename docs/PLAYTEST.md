@@ -25,7 +25,7 @@ Make a new world: Survival, cheats allowed, difficulty Normal. Stay in Survival 
 2. **First win.** `/spellbeasts summon razorback 1`. Stand in front of a tree or a wall, let it charge from a few blocks away and step aside. It gets stuck: hit it.
 3. **A real hunt.** On the plains, `/time set 14000`, because the night may be over by now, and `/weather clear`, then `/spellbeasts tracks`. Emberwolves appear 40 to 80 blocks away. Follow the pawprints. The wolf with the **white mane** leads them. Rain or water puts them out.
 4. **Binders.** Stand on flat, open ground: `/spellbeasts camp`. The camp appears right beside you. Open the cage.
-5. **A cursed night.** `/time set 14000`, then `/spellbeasts cursednight`. Something comes for you.
+5. **A cursed night.** In the Rune Wilds: `/spellbeasts rune_wilds`, then `/spellbeasts cursednight`. After about 20 seconds the first Clinger comes.
 6. **The Rune Wilds.** `/spellbeasts rune_wilds`, and the same again to go home. For the real way in see section 5.
 
 More commands: `summon` takes a level from 1 to 7; without one it is 3. The Creative tab **Spellbeasts** has the spawn eggs.
@@ -83,16 +83,17 @@ Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 ### Curses
 
-Once you have beaten three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black and a bell rings three times. One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
+Every fifth night is cursed in the Rune Wilds, and never in the Overworld. Nights are counted by the clock of the Overworld. A bell rings three times, the sun goes down and the sky turns green-black. Until the morning one Clinger after the other comes for everybody there, besides the other beasts.
 
 | Curse | How you notice it |
 |---|---|
 | **Omen Cat** | Pawprints and moving grass, but no cat. When the prints stop, two eyes open and it pounces |
 | **Glutton Hound** | A fat red hound gallops straight at you, as fast as you can sprint |
+| **Clinger** | Leather creaks. An empty coat leaps at your back, or drops from a tree or a ceiling |
 
-To meet one at once: `/spellbeasts summon gone_cat` or `glutton_hound`.
+To meet one at once: `/spellbeasts summon gone_cat`, `glutton_hound` or `clinger`.
 
-**Seven more roam the Rune Wilds,** and besides them only the Omen Cat and the Glutton Hound do. Each land has its own, the black lakes have only Lure Anglers, and three live in the caves.
+**Seven more roam the Rune Wilds,** and besides them only the Omen Cat, the Glutton Hound and the Clinger do. The Clinger is in every land. Of the others each land has its own, in the black lakes only Lure Anglers swim, and three live in the caves.
 
 **Every blow of a curse beast adds two and a half minutes of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, it adds ten minutes. Nothing ends a curse before its time is up, so try not to get hit.
 
@@ -150,7 +151,7 @@ No test can judge these.
 - [ ] Go for a swim in a black lake. Are the Lure Anglers a nasty surprise, and can you still get out?
 - [ ] When the Pale Adder bites into the ground, do you see quickly enough that the fangs come up in front of you, left and right?
 - [ ] Does each curse beast's own attack feel like something only that animal would do? Can you dodge all of them?
-- [ ] Is a cursed night frightening, or only annoying? Can you find the Omen Cat by its prints?
+- [ ] Is a cursed night in the Rune Wilds frightening, or only annoying? Are there too many Clingers, or too few? Can you find the Omen Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] Is sneaking up on a sleeping or eating beast worth it? Does bait make hunting too easy?
 - [ ] Do Mockmonkeys find their way down from the trees to a melon slice?
@@ -165,7 +166,7 @@ No test can judge these.
 - [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
 - [ ] Binders and curses do the same. Run from a Guard: do you see the dust where he will land, and can you still turn round? Is the Scribe's ink still slow enough, now that he throws two drops at runners? Can you get between them?
 - [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? And can you sidestep his chain, and get your sword back before the next one?
-- [ ] On a cursed night, just run. The Glutton Hound keeps up, and the Omen Cat's prints get ahead of you. Is that frightening or only annoying?
+- [ ] When a curse beast comes, just run. The Glutton Hound keeps up, and the Omen Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too. And do its columns of wind throw you up so that the fall hurts, but not so much that it feels unfair?
 - [ ] The Kitefox's dive and whirl: can you tell where they go while you are running? Is it ever out of reach for so long that it gets boring?
@@ -205,7 +206,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
-| Curses | `beast.gone_cat.` **hiss**, hurt, death; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, teeth_in, fangs, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, flop, hurt, death |
+| Curses | `beast.gone_cat.` **hiss**, hurt, death; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.clinger.` step, creak, hurt, death; `beast.grudge_goat.` bleat, huff, slam, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, teeth_in, fangs, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, flop, hurt, death |
 | Nine Swords | `boss.nine_swords.` grunt, hurt, death, **bellow**, **snort**, **roar** |
 | Every beast | `beast.open` (it is open now) |
 

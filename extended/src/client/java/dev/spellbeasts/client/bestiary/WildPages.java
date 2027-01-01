@@ -13,7 +13,6 @@ import static dev.spellbeasts.client.bestiary.Pen.RIGHT;
 import static dev.spellbeasts.client.bestiary.Pen.WIDTH;
 
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.bestiary.Bestiary;
@@ -210,16 +209,13 @@ public final class WildPages {
         }
     }
 
-    /** Where it can be met, and what one knows then. Some also come on cursed nights. */
+    /** Where it can be met, and what one knows then. */
     private Map<Entry, String> homesOf(BeastType<?> type) {
         Map<Entry, String> homes = new LinkedHashMap<>();
         for (Lands lands : Lands.values()) {
             if (lands.isHomeOf(type, registries)) {
                 homes.put(new Entry(lands.displayName(), () -> book.reader.open(spreadOf(lands))), WildFinds.livesIn(type, lands));
             }
-        }
-        if (!BeastTraits.of(type).onlyInBookwild()) {
-            homes.put(new Entry(text("curses.nights"), null), WildFinds.comesAtNight(type));
         }
         return homes;
     }
@@ -232,14 +228,15 @@ public final class WildPages {
         y = pen.text(text(words + (isMet ? ".fights" : ".rumour")), RIGHT, y, WIDTH, isMet ? INK : HEARD);
         Map<Entry, String> homes = homesOf(type);
         // Higher up for those with many homes, or the last one would be below the page.
-        y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 3, homes.size() > 2 ? 94 : 108));
+        int up = homes.size() > 4 ? 26 : homes.size() > 2 ? 14 : 0;
+        y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 3, 108 - up));
         boolean isFelt = book.known.knows(WildFinds.cursedBy(type));
         Affliction affliction = Affliction.of(type.id());
         y = boxes(pen, List.of(new Entry(isFelt ? affliction.effect().value().getDisplayName() : null, null)), y);
         if (isFelt) {
             y = pen.text(text(words + ".curse"), RIGHT + 2, y - 1, WIDTH - 2, INK);
         }
-        y = pen.heading(text("lives"), RIGHT, Math.max(y + 4, homes.size() > 2 ? 137 : 151));
+        y = pen.heading(text("lives"), RIGHT, Math.max(y + 4, 151 - up));
         boxes(pen, homes.entrySet().stream().map(home -> book.known.knows(home.getValue()) ? home.getKey() : new Entry(null, home.getKey().open())).toList(), y);
     }
 }

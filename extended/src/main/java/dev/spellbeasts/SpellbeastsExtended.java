@@ -9,6 +9,7 @@ import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.WildBeasts;
 import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
 import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
+import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.graverat.GraveRatModule;
@@ -59,6 +60,7 @@ public final class SpellbeastsExtended implements ModInitializer {
         GateModule.register();
         WildSites.register();
         GoneCatModule.register();
+        ClingerModule.register();
         GluttonHoundModule.register();
         SpitModule.register();
         GrudgeGoatModule.register();

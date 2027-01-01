@@ -25,7 +25,7 @@ Two Fabric mods for Minecraft 26.4.1, made from one project:
 Beasts don't only wait in their lairs: some nights one comes near you, and glowing pawprints lead to it. Beating it raises the enchantments of gear with a rune, like a win in a lair. And there is a second world to find.
 
 - **Beasts that roam** the Overworld and the Nether by night, each in its own places and with one trick that beats it
-- **Cursed nights**: something follows you until sunrise
+- **Cursed nights**: every fifth night in the Rune Wilds, more curse beasts come until the morning
 - **Curse beasts**, whose curses stay on you until you beat one of them
 - **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal, runesilver
 - **Shapeshifters** in the arenas there, and The Founder, the boss of the bosses, in its colosseum

@@ -80,8 +80,12 @@ public class BookwildWorldTests {
             if (biome == BookwildModule.INK_FEN) {
                 // Anglers never come alone. The first one calls the others a moment later.
                 sequence.thenExecute(() -> {
-                    // Now and then no place it looks at is in the lake.
-                    for (int i = 0; i < 10 && Hunts.start(player) == null; i++) {
+                    // Now and then no place it looks at is in the lake, or a Clinger comes along the shore.
+                    for (int i = 0; i < 20; i++) {
+                        BeastEntity beast = Hunts.start(player);
+                        if (beast != null && beast.beastType() == LureAnglerModule.TYPE) {
+                            break;
+                        }
                     }
                 }).thenIdle(5).thenExecute(() -> {
                     List<? extends BeastEntity> anglers = wild.getEntities(EntityTypeTest.forClass(BeastEntity.class), beast -> beast.beastType() == LureAnglerModule.TYPE);
@@ -95,9 +99,9 @@ public class BookwildWorldTests {
             });
         }
         sequence.thenExecute(() -> {
-            // About a quarter would be fair. The rest is luck.
+            // About a fifth would be fair, and twice that for the Clinger. The rest is luck.
             int hunts = all.values().stream().mapToInt(Integer::intValue).sum();
-            helper.assertTrue(all.values().stream().allMatch(count -> count < hunts * 0.4), "one beast comes far too often: " + all);
+            helper.assertTrue(all.entrySet().stream().allMatch(beast -> beast.getValue() < hunts * (beast.getKey().equals("clinger") ? 0.65 : 0.4)), "one beast comes far too often: " + all);
             Fixtures.leave(player);
         }).thenSucceed();
     }
@@ -107,7 +111,7 @@ public class BookwildWorldTests {
         List<String> living = BeastTypes.all().stream()
             .filter(type -> BeastTraits.of(type).spawns() != null && BeastTraits.of(type).curse() && player.level().registryAccess().getOrThrow(biome).is(type.biomes()))
             .map(type -> type.id().getPath()).toList();
-        helper.assertTrue(biome == BookwildModule.INK_FEN ? living.equals(List.of("lure_angler")) : living.size() >= 3, "only " + living + " can live in " + name);
+        helper.assertTrue(biome == BookwildModule.INK_FEN ? living.equals(List.of("clinger", "lure_angler")) : living.size() >= 4, "only " + living + " can live in " + name);
         Map<String, Integer> seen = new TreeMap<>();
         Vec3 ground = player.position();
         for (int i = 0; i < 40; i++) {
