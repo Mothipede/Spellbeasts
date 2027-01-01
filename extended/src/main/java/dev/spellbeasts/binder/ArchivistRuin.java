@@ -1,7 +1,6 @@
 package dev.spellbeasts.binder;
 
-import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.RuinBlocks;
 import dev.spellbeasts.lair.Rooms.Room;
@@ -10,7 +9,6 @@ import java.util.function.BiFunction;
 import java.util.function.ToDoubleBiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
@@ -31,21 +29,21 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * A big building of the Archivists that something huge has torn open, and the dungeon below it where they hide now. All kinds have
- * the keyhole gate at the front, and three trapdoors in the floor that cover a ladder.
+ * A place of the Archivists that something huge has torn open, and the dungeon below it where they hide now. All kinds have three
+ * trapdoors in the floor that cover a ladder. The big buildings also have the keyhole gate at the front.
  */
 abstract class ArchivistRuin extends SitePiece {
     static final int SIZE = 61;
     /** The middle, across. */
     static final int M = SIZE / 2;
     /** The kinds, each as likely as the others. */
-    static final List<BiFunction<BlockPos, Direction, ArchivistRuin>> KINDS = List.of(ChapelRuin::new, ObservatoryRuin::new, KeepRuin::new);
+    static final List<BiFunction<BlockPos, Direction, ArchivistRuin>> KINDS = List.of(ChapelRuin::new, ObservatoryRuin::new, KeepRuin::new, HamletRuin::new);
 
     static final Mix WALL = Mix.of(RuinBlocks.BLACK_BRICKS);
     static final Mix TORN = Mix.of(RuinBlocks.BLACK_BRICKS, RuinBlocks.CRACKED_BLACK_BRICKS);
     static final Mix SMOOTH = Mix.of(RuinBlocks.SMOOTH_BLACK_STONE);
     static final Block STEPS = RuinBlocks.BLACK_BRICK_STAIRS;
-    static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/fortress"));
+    static final ResourceKey<LootTable> LOOT = BinderLoot.table("chests/archivist_ruin");
     private static final int BELOW = 26;
     private static final int ABOVE = 36;
     private static final int STAY_WITHIN = 22;
@@ -184,7 +182,7 @@ abstract class ArchivistRuin extends SitePiece {
      * @param homeZ the room in the middle that they stay around, ahead
      */
     final void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int y, int z, int homeZ) {
-        settle(level, chunk, type, BeastEntity.wildLevel(level, world(x, y, z)), x, y, z, binder -> {
+        settle(level, chunk, type, Fighter.WILD_LEVEL, x, y, z, binder -> {
             binder.setHomeTo(world(M, y, homeZ), STAY_WITHIN);
             binder.standGuard();
         });

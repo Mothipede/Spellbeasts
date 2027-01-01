@@ -41,7 +41,7 @@ public final class OldCinder extends Boss {
     static final int WATER_AFTER = 10;
     static final int WATER_FOR = 40;
     static final int REFILL = 30 * 20;
-    /** Shorter than for other bosses, because he can be opened more often. */
+    /** Shorter than for most bosses, because he can be opened more often. */
     static final int PUT_OUT_FOR = 80;
     /** How long the trail of the wildfire run burns. */
     static final int TRAIL_FOR = 80;

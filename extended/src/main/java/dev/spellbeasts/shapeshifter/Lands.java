@@ -1,52 +1,79 @@
 package dev.spellbeasts.shapeshifter;
 
-import static dev.spellbeasts.beast.BeastGroup.*;
-
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
-import dev.spellbeasts.beast.squid.SquidModule;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.colosseum.Island;
 import dev.spellbeasts.item.ModItems;
+import java.util.Arrays;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.biome.Biome;
+import org.jspecify.annotations.Nullable;
 
 /**
- * The groups of lands in the Bookwild. Each has a shapeshifter, who turns into the beasts of its lands and leaves a piece of the
- * altar, and an {@link Island} beside the colosseum with the spell boss that the boss of the bosses turns into.
+ * The places of the Bookwild, and what belongs to each. The shapeshifter in an arena there turns into the beasts of its place and
+ * leaves its piece of the altar. The {@link Island} beside the colosseum has the spell boss that the boss of the bosses turns into.
  *
- * <p>This is the only place that says what belongs together. To move a land, change its line here. To swap two spell
- * bosses, swap them in {@link Island}. In the lairs of the normal world nothing changes with it.
+ * <p>This is the only place that says what belongs together. To move a beast, change its line here. To swap two spell bosses, swap
+ * them in {@link Island}. In the lairs of the normal world nothing changes with it. The altar saves the place of a tablet in
+ * this list, so new ones come at the end.
  */
 public enum Lands implements StringRepresentable {
-    GREEN("green", Island.FOREST, FOREST, JUNGLE, PLAINS),
-    DRY("dry", Island.DRY, DESERT, SNOW),
-    WATER("water", Island.WATER, BeastGroup.WATER, SWAMP),
-    CAVES("caves", Island.CAVES, BeastGroup.CAVES, DEEP_CAVES),
-    HIGHLANDS("highlands", Island.MOUNTAINS, MOUNTAIN),
-    NETHER("nether", Island.NETHER, BeastGroup.NETHER);
+    RED_FOREST("red_forest", BookwildModule.PAPER_FOREST, 0xD62828, Island.FOREST, "owl", "mending_stag", "mockmonkey", "switchtail", "dart_frog"),
+    GOLDEN_PLAINS("golden_plains", BookwildModule.GOLDEN_PLAINS, 0xE8C547, Island.DRY, "rattlequill", "razorback", "anvilback", "scorpion"),
+    /** Without the squid, because the arenas are dry. */
+    BLACK_LAKES("black_lakes", BookwildModule.INK_FEN, 0x3FA7D6, Island.WATER, "riptail", "penguin", "newt", "gravemare"),
+    /** Below all the others, so it has no biome. */
+    CAVES("caves", null, 0x8A6BEA, Island.CAVES, "quarrymole", "leadtoad", "web_spider", "rock_beetle", "bat"),
+    WHITE_GROVE("white_grove", BookwildModule.BLANK_PAGE, 0xD4D4E2, Island.MOUNTAINS, "rimehare", "ice_bear", "penguin", "hushmoth"),
+    BLACK_SPIRES("black_spires", BookwildModule.BLACK_SPIRES, 0xFF7A1C, Island.NETHER, "goldwing", "kitefox", "emberwolf", "gravemare", "lava_lizard");
+
+    /** How strong the shapes of the golden plains are. With the health and damage of the others it was by far the hardest fight. */
+    private static final float GOLDEN_STRENGTH = 0.9F;
 
     public static final Codec<Lands> CODEC = StringRepresentable.fromEnum(Lands::values);
     /** All the pieces: {@code data/spellbeasts/tags/item/altar_pieces.json}. */
     public static final TagKey<Item> PIECES = TagKey.create(Registries.ITEM, Spellbeasts.id("altar_pieces"));
 
     private final String name;
+    private final @Nullable ResourceKey<Biome> biome;
+    private final int color;
     private final Island island;
-    private final List<BeastGroup> groups;
+    private final List<String> beasts;
     private final Item piece;
 
-    Lands(String name, Island island, BeastGroup... groups) {
+    Lands(String name, @Nullable ResourceKey<Biome> biome, int color, Island island, String... beasts) {
         this.name = name;
+        this.biome = biome;
+        this.color = color;
         this.island = island;
-        this.groups = List.of(groups);
+        this.beasts = List.of(beasts);
         this.piece = ModItems.register("altar_piece_" + name, Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    }
+
+    /** Does nothing itself: calling it loads this class, and that registers the pieces. */
+    static void register() {
+    }
+
+    /** The place with this biome, or null outside the Bookwild. */
+    static @Nullable Lands of(Holder<Biome> biome) {
+        return Arrays.stream(values()).filter(lands -> lands.biome != null && biome.is(lands.biome)).findAny().orElse(null);
+    }
+
+    /** The place whose piece this is, or null. */
+    public static @Nullable Lands ofPiece(ItemStack stack) {
+        return Arrays.stream(values()).filter(lands -> stack.is(lands.piece)).findAny().orElse(null);
     }
 
     /** What its shapeshifter leaves, for the altar: {@code altar_piece_<name>}. */
@@ -64,14 +91,19 @@ public enum Lands implements StringRepresentable {
         return island;
     }
 
-    /** What its shapeshifter turns into. The squid stays out of it, because the arenas are dry. */
+    /** What its shapeshifter turns into. */
     public List<BeastType<?>> beasts() {
-        return groups.stream().flatMap(group -> group.beasts().stream()).filter(type -> type != SquidModule.TYPE).distinct().<BeastType<?>>map(type -> type).toList();
+        return beasts.stream().<BeastType<?>>map(id -> BeastTypes.get(Spellbeasts.id(id))).toList();
+    }
+
+    /** How much health its shapes have and how hard they hit, compared with those of other lands. */
+    float shapeStrength() {
+        return this == GOLDEN_PLAINS ? GOLDEN_STRENGTH : 1;
     }
 
     /** As {@code 0xRRGGBB}. */
     public int color() {
-        return groups.getFirst().color();
+        return color;
     }
 
     /** {@code lands.spellbeasts.<name>} */

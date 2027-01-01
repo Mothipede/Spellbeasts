@@ -186,7 +186,7 @@ public final class LongThunder extends Boss {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!(level() instanceof ServerLevel level) || !isAlive() || isRemoved()) {
+        if (!(level() instanceof ServerLevel level) || !isAlive()) {
             return;
         }
         boolean isStopped = isOpen() || currentAttack() == PHASE_CHANGE;
@@ -651,7 +651,7 @@ public final class LongThunder extends Boss {
     }
 
     private void moveBall(ServerLevel level, BallLightning ball, double speed) {
-        if (ball.prey == null || !ball.prey.isAlive() || ball.prey.isRemoved()) {
+        if (ball.prey == null || !ball.prey.isAlive()) {
             ball.prey = getTarget();
         }
         if (ball.prey == null) {

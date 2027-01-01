@@ -42,11 +42,12 @@ public final class Rimehare extends BeastEntity {
     static final Attack LEAP = new Attack("leap", 16, 9, 14, 8, 12);
     /** After a kick, at whoever has stepped back from it. It hops along on its hind legs, so one step more isn't enough. */
     static final Attack BOX = new Attack("box", 12, 8, 10, 3, 9);
-    // Only a rare one has these.
     /** One leap of three. Each has its own wind-up, and only the last its long recovery. */
     static final Attack FRENZY = new Attack("frenzy", 13, 8, 24, 7, 11);
     /** The reach is that of one thorn. */
     static final Attack THORNS = new Attack("thorns", 26, 8, 16, 1, 13);
+    /** Only a rare one has this: it kicks three plates of its ice at whoever it fights. */
+    static final Attack VOLLEY = new Attack("volley", 16, 26, 16, 14, 6);
 
     // The track. Speeds are blocks a tick, angles degrees.
 
@@ -94,11 +95,17 @@ public final class Rimehare extends BeastEntity {
     static final int FRENZY_LEAPS = 3;
     private static final double FRENZY_SPEED = (double) FRENZY.reach() / FRENZY.active();
     private static final double FRENZY_RANGE = 9;
-    /** So long it pulls at its antlers when they are stuck in a wall. */
+    /** So long it is dazed, or pulls at its antlers, after it has run its head into a wall. */
     private static final int STUCK_IN_WALL = 50;
     private static final double THORNS_RANGE = 8;
-    /** Between two of its rare attacks, so that it still lays its track in between. */
-    private static final int RARE_INTERVAL = 160;
+    /** From one plate that it kicks to the next, and how far behind it each lies. */
+    private static final int VOLLEY_EVERY = 10;
+    private static final int VOLLEY_PLATES = 3;
+    private static final double VOLLEY_FROM = 1.3;
+    private static final double PLATE_SPEED = 0.7;
+    private static final double PLATE_RADIUS = 0.5;
+    /** Between two of its greater attacks, so that it still lays its track in between. */
+    private static final int GREAT_INTERVAL = 160;
     /** The rays of the star. Between two of them there is room to stand. */
     static final int RAYS = 6;
     static final int THORNS_ON_A_RAY = 7;
@@ -133,12 +140,14 @@ public final class Rimehare extends BeastEntity {
     /** How often it has kicked or boxed since its last track. */
     private int upCloseSinceTrack;
 
-    private long rareAgainAt;
+    private long greatAgainAt;
     private int leapsLeft;
     /** The way of the first ray. */
     private float thornsYaw;
     /** The ice that is about to grow into thorns. */
     private final List<RimePlate> thorns = new ArrayList<>();
+    /** The plate that it is about to kick. */
+    private @Nullable RimePlate loaded;
 
     public Rimehare(EntityType<? extends Rimehare> type, Level level) {
         super(type, level);
@@ -147,8 +156,8 @@ public final class Rimehare extends BeastEntity {
     // Choosing
 
     /**
-     * Up close it kicks and boxes, but after two of those it wants its track. A rare one leaps after those who keep away, and
-     * lets thorns grow round it when somebody won't.
+     * Up close it kicks and boxes, but after two of those it wants its track. It leaps after those who keep away, and lets
+     * thorns grow round it when somebody won't. A rare one also kicks its ice at them.
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
@@ -165,17 +174,18 @@ public final class Rimehare extends BeastEntity {
         }
         boolean sees = getSensing().hasLineOfSight(target);
         boolean isNear = upCloseSinceTrack < UP_CLOSE_BEFORE_TRACK;
-        boolean canDoMore = isRare() && onGround() && sees && lastAttack() != null && level().getGameTime() >= rareAgainAt;
+        boolean canDoMore = onGround() && sees && lastAttack() != null && level().getGameTime() >= greatAgainAt;
         Attack next = choose()
                 .add(isNear && distance < KICK_RANGE, KICK, 4)
                 .add(isNear && distance < BOX_RANGE && lastAttack() != null, BOX, 3)
                 .add(canDoMore && distance <= FRENZY_RANGE, FRENZY, distance > BOX_RANGE ? 5 : 2)
                 .add(canDoMore && distance <= THORNS_RANGE, THORNS, isCrowded() ? 8 : 2)
+                .add(canDoMore && isRare() && distance <= VOLLEY.reach(), VOLLEY, distance > BOX_RANGE ? 6 : 1)
                 .pick();
         if (next == KICK || next == BOX) {
             upCloseSinceTrack++;
         } else if (next != null) {
-            rareAgainAt = level().getGameTime() + RARE_INTERVAL;
+            greatAgainAt = level().getGameTime() + GREAT_INTERVAL;
             leapsLeft = FRENZY_LEAPS;
         } else if (distance < LAY_RANGE && onGround() && level().getGameTime() >= layAgainAt && sees) {
             startTrack(target);
@@ -202,6 +212,8 @@ public final class Rimehare extends BeastEntity {
             tickFrenzy(level, tick);
         } else if (attack == THORNS) {
             tickThorns(level, tick);
+        } else if (attack == VOLLEY) {
+            tickVolley(level, tick);
         }
     }
 
@@ -370,10 +382,6 @@ public final class Rimehare extends BeastEntity {
         return place.subtract(position()).multiply(1, 0, 1);
     }
 
-    private static float yawOf(Vec3 way) {
-        return (float) Math.toDegrees(Mth.atan2(-way.x, way.z));
-    }
-
     private void face(Vec3 way) {
         float yaw = yawOf(way);
         setYRot(yaw);
@@ -491,7 +499,8 @@ public final class Rimehare extends BeastEntity {
     /** Where its target will be when it gets there. The other attacks stay on the ice or near it. */
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == LEAP ? AIM_LOCK + distance / LEAP_SPEED : attack == FRENZY ? AIM_LOCK + distance / FRENZY_SPEED : 0;
+        return attack == LEAP ? AIM_LOCK + distance / LEAP_SPEED : attack == FRENZY ? AIM_LOCK + distance / FRENZY_SPEED
+                : attack == VOLLEY ? AIM_LOCK + distance / PLATE_SPEED : 0;
     }
 
     /** Head over heels. The ice breaks without hurting anybody. */
@@ -536,7 +545,33 @@ public final class Rimehare extends BeastEntity {
         }
     }
 
-    /** Three leaps with its antlers down, each at where its target is by then. */
+    /** Before each kick a new plate freezes behind its feet. Whoever hits one on its way breaks it. */
+    private void tickVolley(ServerLevel level, int tick) {
+        int since = tick - VOLLEY.windUp();
+        int next = Math.floorMod(since, VOLLEY_EVERY);
+        LivingEntity target = getTarget();
+        if (since > 0 && next < VOLLEY_EVERY - AIM_LOCK && target != null && since < VOLLEY.active()) {
+            turnAim(aimedPlace(VOLLEY, target), turnSpeed());
+        }
+        if (next == VOLLEY_EVERY - AIM_LOCK && since < (VOLLEY_PLATES - 1) * VOLLEY_EVERY) {
+            loaded = RimePlate.lay(level, this, position().add(aim().scale(VOLLEY_FROM)), yawOf(aim()));
+        } else if (since >= 0 && next == 0 && loaded != null) {
+            playSound(RimehareModule.KICK, 1.2F, 1.2F);
+            loaded.fly(aim().scale(PLATE_SPEED), Mth.floor(VOLLEY.reach() / PLATE_SPEED));
+            loaded = null;
+        }
+    }
+
+    /** Called by a plate that it has kicked, every tick. Returns whether the plate has hit somebody. */
+    boolean plateFlies(RimePlate plate) {
+        boolean hit = false;
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, plate.getBoundingBox().inflate(PLATE_RADIUS), this::mayStrike)) {
+            hit |= strikeLate(victim, VOLLEY, damageSources().mobProjectile(plate, this));
+        }
+        return hit;
+    }
+
+    /** Three leaps with its head down, each at where its target is by then. */
     private void tickFrenzy(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(RimehareModule.SNARL, 1.5F, 1 + 0.12F * (FRENZY_LEAPS - leapsLeft));
@@ -565,7 +600,7 @@ public final class Rimehare extends BeastEntity {
         }
     }
 
-    /** Its antlers are stuck: whoever had the wall behind them and stepped aside has earned a free blow. */
+    /** Its head has hit the wall, and the antlers of a rare one are stuck: whoever had the wall behind them and stepped aside has earned a free blow. */
     private void hitWall(ServerLevel level) {
         leapsLeft = 0;
         setDeltaMovement(0, Math.min(getDeltaMovement().y, 0), 0);
@@ -578,7 +613,7 @@ public final class Rimehare extends BeastEntity {
     }
 
     /**
-     * It drives its antlers into the ground. Ice runs out from there in six rays, and thorns grow out of all of it at once. Between two rays nothing grows, and a plate
+     * It strikes its head against the ground. Ice runs out from there in six rays, and thorns grow out of all of it at once. Between two rays nothing grows, and a plate
      * that is broken by then stays harmless.
      */
     private void tickThorns(ServerLevel level, int tick) {
@@ -636,7 +671,7 @@ public final class Rimehare extends BeastEntity {
     /** It kicks with its hind legs. */
     @Override
     protected float facing(Attack attack) {
-        return attack == KICK ? 180 : 0;
+        return attack == KICK || attack == VOLLEY ? 180 : 0;
     }
 
     @Override
@@ -652,6 +687,10 @@ public final class Rimehare extends BeastEntity {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (loaded != null && currentAttack() != VOLLEY) {
+            loaded.shatter();
+            loaded = null;
+        }
         if (!thorns.isEmpty() && currentAttack() != THORNS) {
             // It was knocked over in the middle of it.
             dropThorns();
@@ -683,9 +722,8 @@ public final class Rimehare extends BeastEntity {
     /** Runs round the monster. */
     private void circle(LivingEntity target) {
         if (tickCount % 5 == 0) {
-            Vec3 out = target.position().vectorTo(position()).multiply(1, 0, 1).normalize();
             // A sixth of the way round from where it is now.
-            Vec3 next = target.position().add(out.yRot(Mth.PI / 3).scale(2));
+            Vec3 next = placeRound(target, Mth.PI / 3, 2);
             getNavigation().moveTo(next.x, next.y, next.z, 1.4);
         }
     }

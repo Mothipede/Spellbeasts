@@ -17,11 +17,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** What only a rare Anvilback does: spin in its shell, stamp three rings and roll three stones. */
+/** What only a rare Anvilback does: spin in its shell and stamp three rings. Also the three stones that every one rolls. */
 public final class RareAnvilbackTests {
-    private static final Attack SPIN = AnvilbackModule.TYPE.rareAttacks().get(0);
-    private static final Attack QUAKE = AnvilbackModule.TYPE.rareAttacks().get(1);
-    private static final Attack ROCKSLIDE = AnvilbackModule.TYPE.rareAttacks().get(2);
+    private static final Attack SPIN = attack("spin");
+    private static final Attack QUAKE = attack("quake");
+    private static final Attack ROCKSLIDE = attack("rockslide");
+
+    private static Attack attack(String name) {
+        return AnvilbackModule.TYPE.attacks().stream().filter(attack -> attack.name().equals(name)).findFirst().orElseThrow();
+    }
 
     /** Three rings hit whoever stands three times, and whoever leaves the ground for each of them never. */
     @GameTest(maxTicks = 130)

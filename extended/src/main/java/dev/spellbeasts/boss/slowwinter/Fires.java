@@ -19,7 +19,7 @@ final class Fires {
 
     private final ServerLevel level;
     private final Arena arena;
-    /** For each fire, how many ticks until it burns again; 0 if nothing has put it out. */
+    /** For each fire, how many ticks until it burns again; 0 while it burns. */
     private final int[] out = new int[COUNT];
 
     Fires(ServerLevel level, Arena arena) {
@@ -29,8 +29,13 @@ final class Fires {
 
     void tick() {
         for (int i = 0; i < COUNT; i++) {
-            if (out[i] > 0 && --out[i] == 0) {
-                setBurning(i, true);
+            if (out[i] > 0) {
+                if (--out[i] == 0) {
+                    setBurning(i, true);
+                }
+            } else if (!isBurning(i)) {
+                // A player has put it out, with a shovel or a splash of water.
+                out[i] = OUT_FOR;
             }
         }
     }

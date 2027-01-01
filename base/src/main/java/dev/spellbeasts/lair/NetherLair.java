@@ -81,7 +81,6 @@ final class NetherLair extends LairDesign {
                 Mix.of(Blocks.BLACKSTONE, Blocks.BASALT, Blocks.SMOOTH_BASALT)};
         private static final Mix FACE = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE);
         private static final Mix FOOT = Mix.of(Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.BASALT, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
-        private static final Mix WALL = Mix.of(Blocks.NETHER_BRICKS, Blocks.CRACKED_NETHER_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_NETHER_BRICKS);
         private static final Mix PAVING = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT);
         /** In the hall. Whoever lives here keeps it whole, but for the soul sand. */
         private static final Mix HALL_FLOOR = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);

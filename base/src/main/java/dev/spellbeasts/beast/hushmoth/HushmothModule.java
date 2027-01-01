@@ -26,7 +26,7 @@ public final class HushmothModule {
     private static final double SPEED = Math.sqrt(Hushmoth.SPEED * 0.09);
 
     public static final BeastType<Hushmoth> TYPE = BeastType.builder("hushmoth", Hushmoth::new)
-            .size(0.8F, 1).health(100)
+            .size(0.8F, 1).health(100).rareHealth(1.9F)
             // It has no voice, only what a soft body makes when it is hit.
             .sounds(null, HURT, DEATH)
             // It also flies when it touches the ground, so both speeds are the same.
@@ -34,8 +34,8 @@ public final class HushmothModule {
             .color(0xA79BC9)
             .gives(BeastGroup.CAVES, Enchantments.SILK_TOUCH)
             .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD, Hushmoth.NEEDLE, Hushmoth.GALE, Hushmoth.BROOD,
-                    Hushmoth.MIRAGE, Hushmoth.CIRCLE)
-            .rareAttacks(Hushmoth.GALE, Hushmoth.BROOD).rareScale(1.35F)
+                    Hushmoth.MIRAGE, Hushmoth.CIRCLE, Hushmoth.SCALE_RAIN)
+            .rareAttacks(Hushmoth.BROOD).rareScale(1.35F)
             .register();
 
     /** Loading this class has already registered everything. */

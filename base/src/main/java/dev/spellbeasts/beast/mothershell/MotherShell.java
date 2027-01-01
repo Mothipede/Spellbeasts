@@ -67,7 +67,9 @@ public final class MotherShell extends SpellBoss {
 
     // Sweep and tail
     private static final double SWING_RUNS = 7;
+
     private static final int BUCK_PAUSE = 7 * 20;
+    /** Nearer than this she doesn't have to run or throw. */
     private static final double CLOSE = 4;
 
     /** How much of a blow gets through the shell. From in front it lands on her head. */
@@ -176,7 +178,7 @@ public final class MotherShell extends SpellBoss {
                 FloorRing.draw(this, MarkLook.IRON, position(), (float) OUTER, BUCK.windUp() + OUTER_AFTER);
             } else if (tick == BUCK.windUp()) {
                 playSound(MotherShellModule.HEAVE, 2, 1);
-                throwUpGround(level, position(), 60, 1.6);
+                throwUpGround(position(), 60, 1.6);
                 stand(position(), 3.2, 10, 2.4, false);
                 Vec3 middle = position();
                 later(OUTER_AFTER, () -> {
@@ -219,7 +221,7 @@ public final class MotherShell extends SpellBoss {
             if (run % STEP_EVERY == 0) {
                 playSound(MotherShellModule.PLOUGHS, 2, 1);
             }
-            throwUpGround(level, position().add(aim().scale(2)), 12, 0.8);
+            throwUpGround(position().add(aim().scale(2)), 12, 0.8);
             if (run % SLAB_EVERY == 0) {
                 for (int side = -1; side <= 1; side += 2) {
                     Vec3 out = aim().yRot(side * Mth.HALF_PI);
@@ -246,7 +248,7 @@ public final class MotherShell extends SpellBoss {
         Vec3 tusks = position().add(aim().scale(2.6));
         if (tick == 0) {
             playSound(MotherShellModule.STUCK_SOUND, 2, 1);
-            throwUpGround(level, tusks, 50, 0.6);
+            throwUpGround(tusks, 50, 0.6);
             // Her whole weight goes on through the ground in front of her.
             wave(tusks, yawOf(aim()), 75, 8, 13, PLOUGH).appear();
             for (int i = -2; i <= 2; i++) {
@@ -255,10 +257,10 @@ public final class MotherShell extends SpellBoss {
             }
         } else if (tick % 20 == 5 && tick < STUCK.windUp()) {
             playSound(MotherShellModule.PULL, 1.5F, 1);
-            throwUpGround(level, tusks, 14, 0.5);
+            throwUpGround(tusks, 14, 0.5);
         } else if (tick == STUCK.windUp()) {
             playSound(MotherShellModule.HEAVE, 1.5F, 1);
-            throwUpGround(level, tusks, 40, 0.6);
+            throwUpGround(tusks, 40, 0.6);
         }
     }
 
@@ -315,7 +317,7 @@ public final class MotherShell extends SpellBoss {
                 Vec3 up = above(under, new Vec3(0, 3.4 + 0.5 * (i % 2), 0));
                 stones.add(under.add(up));
                 Show.of(this, Show.Kind.HOVER, under.add(up), 0, STONES.windUp() + i * STONE_EVERY).size(1.5).block(ground(under)).from(up.scale(-1).subtract(0, 1, 0)).appear();
-                throwUpGround(level, under, 14, 0.5);
+                throwUpGround(under, 14, 0.5);
             }
         } else if (since == 0) {
             playSound(MotherShellModule.VOICE, 2, 1);
@@ -326,13 +328,13 @@ public final class MotherShell extends SpellBoss {
         playSound(MotherShellModule.SWING, 1.5F, 1);
         Vec3 at = floor(aimedPlace(STONES, getTarget()));
         Vec3 from = stones.get(since / STONE_EVERY);
-        GroundMark.place(this, STONES, GroundMark.Style.EARTH, at, STONE_RADIUS, STONE_FLIES);
+        GroundMark.place(this, null, GroundMark.Style.EARTH, at, STONE_RADIUS, STONE_FLIES);
         Show.of(this, Show.Kind.FALL, at, 0, STONE_FLIES).size(1.5).block(ground(from)).from(from.subtract(at)).appear();
         later(STONE_FLIES, () -> {
             level.playSound(null, BlockPos.containing(at), MotherShellModule.CRASH, getSoundSource(), 2, 1);
             nextStrike();
             strikeAround(at, STONE_RADIUS, STONES);
-            throwUpGround(level, at, 30, 0.8);
+            throwUpGround(at, 30, 0.8);
             wave(at, 0, 180, STONE_RADIUS + 1, 6, STONES).hits(null).appear();
             stand(at, 1.1, 5, 1.6, false);
         });
@@ -348,10 +350,6 @@ public final class MotherShell extends SpellBoss {
                 strikeAround(floor(at), 1.1, BUCK);
             }
         }
-    }
-
-    private void throwUpGround(ServerLevel level, Vec3 at, int count, double wide) {
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()), at.x, at.y + 0.2, at.z, count, wide, 0.1, wide, 0.1);
     }
 
     @Override

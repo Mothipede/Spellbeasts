@@ -23,7 +23,7 @@ public final class EmberwolfExtendedTests {
             Fixtures.kill(player, EmberwolfTests.leader(pack));
             pack.removeIf(wolf -> !wolf.isAlive());
             helper.assertValueEqual(pack.size(), left, "wolves left");
-            helper.assertValueEqual(EmberwolfTests.leader(pack).getMaxHealth(), 70F, "health a leader can have");
+            helper.assertValueEqual(EmberwolfTests.leader(pack).getMaxHealth(), Fixtures.healthOf(EmberwolfModule.TYPE), "health a leader can have");
             helper.assertTrue(EmberwolfTests.leader(pack).getHealth() < 42.01F, "The new leader isn't healed");
             helper.assertValueEqual(Fixtures.count(helper, ExtendedItems.BEAST_ESSENCE), 0, "essence while the power lives on");
         }

@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -39,22 +40,19 @@ import org.jspecify.annotations.Nullable;
  * health, and leaves it dazed for a moment: hit it then, and the fight is over sooner. {@link Founder} does it differently.
  */
 public class Shapeshifter extends SpellBoss {
-    // How hard the fight is. The numbers are first guesses, made to be changed.
-    /** The level of the beasts it turns into, 1 to 7. */
-    private static final int SHAPE_LEVEL = 4;
-    /** How much health they have, compared with a wild one of that level, and how hard they hit. */
-    private static final float SHAPE_HEALTH = 0.6F;
-    private static final float SHAPE_DAMAGE = 1.25F;
+    // How hard the fight is: 3.5 on the ladder of docs/FIGHTS.md, with about four shapes.
+    /** How much health the beasts have that it turns into, compared with wild ones, and how hard they hit. */
+    private static final float SHAPE_HEALTH = 1.2F;
+    private static final float SHAPE_DAMAGE = 1.6F;
     /** From this shape on they are the rare ones, counted from 0. */
     private static final int RARE_FROM = 2;
-    /** A beaten shape costs it one of so many parts of its health. So there are never more shapes than this. */
+    /** A beaten shape costs it one of so many parts of its health. So after this many shapes it has hardly any left. */
     private static final int PARTS = 5;
     private static final int DAZED_FOR = 100;
 
     private static final double WAKES_WITHIN = 20;
     /** Whoever still stands on the steps above the arena only looks. */
     private static final double SAME_FLOOR = 2.5;
-    private static final double NOTICES_WITHIN = 48;
 
     /** Ticks between two shapes, while the old one is gone and the new one isn't there yet. */
     private static final int CHANGES_FOR = 30;
@@ -101,7 +99,7 @@ public class Shapeshifter extends SpellBoss {
         builder.define(DATA_STATE, State.WAITING.ordinal());
     }
 
-    /** Its lands, or null as long as nobody has come near it. Works on both sides. */
+    /** Its lands, or null before it has looked around for the first time. Works on both sides. */
     public final @Nullable Lands lands() {
         int number = entityData.get(DATA_LANDS);
         return number == NO_LANDS ? null : Lands.values()[number];
@@ -145,17 +143,13 @@ public class Shapeshifter extends SpellBoss {
         return all;
     }
 
-    protected int shapeLevel() {
-        return SHAPE_LEVEL;
-    }
-
     /** Asked by {@link ExtendedBeast} for the beast in its place. */
     public float shapeHealth() {
-        return SHAPE_HEALTH;
+        return SHAPE_HEALTH * lands().shapeStrength();
     }
 
     public float shapeDamage() {
-        return SHAPE_DAMAGE;
+        return SHAPE_DAMAGE * lands().shapeStrength();
     }
 
     protected boolean isRareShape(int number) {
@@ -177,11 +171,10 @@ public class Shapeshifter extends SpellBoss {
 
     /** While it waits, about twice a second. */
     protected void lookAround(ServerLevel level) {
-        if (level.getNearestPlayer(this, NOTICES_WITHIN) instanceof ServerPlayer player && (lands() == null || WonLands.of(player).contains(lands()))) {
-            Lands next = WonLands.nextFor(player, random);
-            if (next != lands()) {
-                setLands(next);
-            }
+        if (lands() == null) {
+            Lands here = Lands.of(level.getBiome(blockPosition()));
+            // Only a command puts one anywhere else.
+            setLands(here == null ? Util.getRandom(Lands.values(), random) : here);
         }
     }
 
@@ -207,7 +200,6 @@ public class Shapeshifter extends SpellBoss {
             piece.setGlowingTag(true);
             piece.setUnlimitedLifetime();
         }
-        winners.forEach(player -> WonLands.add(player, lands()));
     }
 
     // The fight
@@ -223,6 +215,10 @@ public class Shapeshifter extends SpellBoss {
         }
         inState++;
         if (isWaiting()) {
+            // Saved in the middle of a fight, it stands where its shape was.
+            if (!position().equals(middle)) {
+                setPos(middle);
+            }
             if (tickCount % 10 == 0) {
                 lookAround(level);
                 if (level.getDifficulty() != Difficulty.PEACEFUL && lands() != null && fighters(level).stream().anyMatch(this::wakesFor)) {
@@ -268,6 +264,8 @@ public class Shapeshifter extends SpellBoss {
     }
 
     private void wake(ServerLevel level) {
+        // The last fight may have ended without it, for example with the server.
+        onReset(level);
         shapes = chooseShapes();
         beaten = 0;
         aloneFor = 0;
@@ -288,7 +286,7 @@ public class Shapeshifter extends SpellBoss {
         BeastEntity next = shapes.get(beaten % shapes.size()).entity().create(level, EntitySpawnReason.MOB_SUMMONED);
         // First of all, because its health and its strength depend on it.
         ExtendedBeast.of(next).standFor(this);
-        next.setBeastLevel(shapeLevel());
+        next.setBeastLevel(WILD_LEVEL);
         next.setRare(isRareShape(beaten));
         next.setSecondSkin(random.nextBoolean());
         next.snapTo(middle.x, middle.y, middle.z, getYRot(), 0);
@@ -353,7 +351,7 @@ public class Shapeshifter extends SpellBoss {
         stopAttack();
         setTarget(null);
         setPos(middle);
-        setHealth(getMaxHealth());
+        forgetCrowd();
         enter(State.WAITING);
         onReset(level);
     }
@@ -370,7 +368,7 @@ public class Shapeshifter extends SpellBoss {
     private void glitter(ServerLevel level, int count) {
         double y = getY() + 1.2;
         level.sendParticles(ParticleTypes.ENCHANT, getX(), y, getZ(), count, 0.8, 1, 0.8, 1);
-        level.sendParticles(new DustParticleOptions(lands() == null ? 0xF0AE2C : lands().color(), 1.6F), getX(), y, getZ(), count / 2, 0.6, 0.8, 0.6, 0);
+        level.sendParticles(new DustParticleOptions(lands().color(), 1.6F), getX(), y, getZ(), count / 2, 0.6, 0.8, 0.6, 0);
     }
 
     // It fights through others
@@ -447,6 +445,6 @@ public class Shapeshifter extends SpellBoss {
         input.read("Lands", Lands.CODEC).ifPresent(this::setLands);
         middle = input.read("Middle", Vec3.CODEC).orElse(null);
         enter(State.WAITING);
-        setHealth(getMaxHealth());
+        forgetCrowd();
     }
 }

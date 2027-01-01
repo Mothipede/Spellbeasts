@@ -380,6 +380,28 @@ public final class QuarrymoleTests {
 
     // What only a rare one does
 
+    @GameTest(maxTicks = 80)
+    public void thePoundSendsOutARing(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer stands = tough(helper, new Vec3(4, 2, 5));
+        ServerPlayer jumps = tough(helper, new Vec3(6, 2, 4));
+        Quarrymole mole = mole(helper, new Vec3(4, 2, 1));
+        mole.setTarget(stands);
+        Poses.attack(mole, Quarrymole.POUND);
+        helper.onEachTick(() -> {
+            stands.setOnGround(true);
+            jumps.setOnGround(false);
+        });
+        helper.runAfterDelay(Quarrymole.POUND.windUp() + Quarrymole.POUND.active() + 4, () -> {
+            helper.assertTrue(stands.getHealth() < stands.getMaxHealth(), "It missed whoever stayed on the ground");
+            helper.assertValueEqual(jumps.getHealth(), jumps.getMaxHealth(), "health of who jumped");
+            mole.discard();
+            Fixtures.leave(stands);
+            Fixtures.leave(jumps);
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 100)
     public void fissureLeavesRoomBetweenItsLines(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -440,7 +462,7 @@ public final class QuarrymoleTests {
     }
 
     @GameTest
-    public void onlyARareOneSplitsTheGroundAndDives(GameTestHelper helper) {
+    public void onlyARareOneDives(GameTestHelper helper) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 helper.setBlock(x, 0, z, Blocks.STONE);
@@ -453,7 +475,7 @@ public final class QuarrymoleTests {
         // It has been out for long enough, so it wants to get back into the ground.
         helper.assertValueEqual(choices(mole, player), Set.of(Quarrymole.DIG_IN), "what an ordinary one does");
         mole.setRare(true);
-        helper.assertValueEqual(mole.getMaxHealth(), 172.5F, "health of a rare one");
+        helper.assertValueEqual(mole.getMaxHealth(), Fixtures.healthOf(QuarrymoleModule.TYPE) * 1.5F, "health of a rare one");
         helper.assertValueEqual(choices(mole, player), Set.of(Quarrymole.UPHEAVAL, Quarrymole.DIG_IN), "what a rare one does");
         mole.stayOut();
         helper.assertTrue(choices(mole, player).contains(Quarrymole.FISSURE), "In the open it splits the ground");

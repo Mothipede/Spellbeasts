@@ -27,12 +27,12 @@ public final class AnvilbackModule {
     static final SoundEvent HAMMER = sound("hammer");
 
     public static final BeastType<Anvilback> TYPE = BeastType.builder("anvilback", Anvilback::new)
-            .size(1.6F, 1.4F).health(200).speed(2.2F)
+            .size(1.6F, 1.4F).health(170).strength(0.85F).rareHealth(1.1F).speed(2.2F)
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1))
             .color(0x8E9A78)
             .attacks(Anvilback.STAMP, Anvilback.BUTT, Anvilback.BOULDER, Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE)
-            .rareAttacks(Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE).rareScale(1.15F)
+            .rareAttacks(Anvilback.SPIN, Anvilback.QUAKE).rareScale(1.15F)
             .gives(BeastGroup.DESERT, Enchantments.UNBREAKING, Enchantments.BLAST_PROTECTION)
             .register();
 

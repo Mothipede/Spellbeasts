@@ -29,11 +29,11 @@ import org.jspecify.annotations.Nullable;
 
 /** Eats its prey's food to heal, and would rather eat than fight. Something rotten among it makes it sick. */
 public final class GluttonHound extends BeastEntity {
-    static final Attack GULP = new Attack("gulp", 16, 5, 16, 2.4F, 11);
-    static final Attack BELLY_FLOP = new Attack("belly_flop", 20, 9, 26, 2.5F, 17);
-    static final Attack INHALE = new Attack("inhale", 20, 40, 20, 7, 14);
-    /** Round once, with all of its broken chain flying. For whoever got behind it. */
-    static final Attack WHIRL = new Attack("whirl", 14, 8, 22, 2.4F, 10);
+    static final Attack GULP = new Attack("gulp", 16, 5, 16, 2.4F, 10);
+    static final Attack BELLY_FLOP = new Attack("belly_flop", 20, 9, 26, 2.5F, 14);
+    static final Attack INHALE = new Attack("inhale", 20, 40, 20, 7, 11);
+    /** Round one and a half times, with all of its broken chain flying. For whoever got behind it. */
+    static final Attack WHIRL = new Attack("whirl", 14, 8, 22, 2.4F, 9);
     /** No attack, only a meal off the ground. It bites at {@link #BITE_AT}, long before the "wind-up" is over. */
     static final Attack EAT = new Attack("eat", 12, 1, 11, 0, 0);
 

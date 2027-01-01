@@ -90,12 +90,12 @@ public final class WholeWay implements FabricClientGameTest {
         say("altar pieces");
         say("altar");
         context.waitTicks(60);
-        List<BlockPos> stands = all(GateModule.ALTAR_STAND);
-        check("six stands around the altar", stands.size() == Lands.values().length);
-        for (int i = 0; i < stands.size(); i++) {
-            BlockPos stand = stands.get(i);
-            ItemStack piece = new ItemStack(Lands.values()[i].piece());
-            goTo(Vec3.atBottomCenterOf(stand).add(0, 1, 1.5));
+        List<BlockPos> parts = around(GateModule.ALTAR, 60, 45);
+        check("an altar on the temple", parts.size() == 9);
+        BlockPos altar = parts.getFirst();
+        goTo(Vec3.atBottomCenterOf(altar).add(0, 2, 0));
+        for (Lands lands : Lands.values()) {
+            ItemStack piece = new ItemStack(lands.piece());
             onServer(player -> {
                 int slot = player.getInventory().findSlotMatchingItem(piece);
                 player.getInventory().setSelectedSlot(0);
@@ -103,13 +103,10 @@ public final class WholeWay implements FabricClientGameTest {
                 player.getInventory().setItem(0, player.getInventory().getItem(slot));
                 player.getInventory().setItem(slot, before);
                 player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
-                    new BlockHitResult(Vec3.atCenterOf(stand), Direction.UP, stand, false));
+                    new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false));
             });
         }
-        context.waitTicks(60);
-        picture("3_altar_open");
-        BlockPos way = find(GateModule.COLOSSEUM_WAY, 20, 8);
-        goTo(Vec3.atBottomCenterOf(way).add(0, 1.5, 0));
+        picture("3_altar_whole");
         waitFor("through the altar into the colosseum", player -> isIn(player, ColosseumModule.DIMENSION));
     }
 
@@ -158,10 +155,6 @@ public final class WholeWay implements FabricClientGameTest {
 
     private BlockPos find(Block block, int wide, int high) {
         return around(block, wide, high).stream().findFirst().orElseThrow(() -> new AssertionError("WAY no " + block + " near"));
-    }
-
-    private List<BlockPos> all(Block block) {
-        return around(block, 24, 8);
     }
 
     private List<BlockPos> around(Block block, int wide, int high) {

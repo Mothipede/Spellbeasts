@@ -32,6 +32,7 @@ public final class CaveSpores {
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("cave_spores"));
 
     private static final ResourceKey<Structure> ARCHIVIST_RUIN = ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("archivist_ruin"));
+    private static final ResourceKey<Structure> CAVE_ARENA = ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("cave_arena"));
 
     /** Seconds in the spores until the first damage. */
     public static final int HARMLESS = 90;
@@ -121,13 +122,13 @@ public final class CaveSpores {
 
     private static boolean isInSpores(ServerLevel level, BlockPos head) {
         return head.getY() <= HIGHEST && head.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, head.getX(), head.getZ()) - UNDER_THE_LAND
-            && !isInDungeon(level, head);
+            && !isKeptOut(level, head);
     }
 
-    /** The Archivists keep the spores out of their dungeons. A cave right beside one is as bad as any other. */
-    private static boolean isInDungeon(ServerLevel level, BlockPos head) {
+    /** The Archivists keep the spores out of their dungeons, and the old runes keep them out of the arenas. A cave right beside one is as bad as any other. */
+    private static boolean isKeptOut(ServerLevel level, BlockPos head) {
         return !level.getBlockState(head).is(Blocks.CAVE_AIR)
-            && level.structureManager().getStructureWithPieceAt(head, structure -> structure.is(ARCHIVIST_RUIN)) != null;
+            && level.structureManager().getStructureWithPieceAt(head, structure -> structure.is(ARCHIVIST_RUIN) || structure.is(CAVE_ARENA)) != null;
     }
 
     private static @Nullable BlockPos burningCandle(ServerLevel level, BlockPos head) {

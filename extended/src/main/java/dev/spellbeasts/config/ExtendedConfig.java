@@ -19,14 +19,17 @@ public final class ExtendedConfig implements ConfigFile.Settings {
      * never touched. Turn it off to keep vanilla enchanting, for example in an old world.
      */
     public boolean weakEnchantingTables = true;
-    /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. They have at least level 3. */
+    /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. They have level 3. */
     public boolean nightHunters = true;
+    /** How many minutes every blow of a curse beast adds to its curse. 0 means that only dying to one curses you. */
+    public double curseMinutesPerBlow = 1;
 
     /**
-     * How many blocks at home one block in the Bookwild counts for. Decide on it before anybody builds a portal, because a change
+     * How many blocks at home one block in the Bookwild counts for. A block in the Nether counts for 8, so with 128 one here is as
+     * good as 16 there. Decide on it before anybody builds a portal, because a change
      * moves where new ones lead. Portals that somebody has gone through already keep their other end.
      */
-    public double bookwildScale = 16;
+    public double bookwildRatio = 128;
     /** Whether a portal to the Bookwild only opens in a world whose Ender Dragon has been beaten. */
     public boolean portalNeedsDragon = true;
     /** The old way into the Bookwild: a beast book used on one of two chiseled bookshelves. It goes around the portal and all it takes. */
@@ -43,7 +46,8 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     @Override
     public void clamp() {
         heatSeconds = Math.clamp(heatSeconds, 5, 86400);
-        bookwildScale = Double.isFinite(bookwildScale) ? Math.clamp(bookwildScale, 1, 128) : 16;
+        bookwildRatio = Double.isFinite(bookwildRatio) ? Math.clamp(bookwildRatio, 1, 1024) : 128;
         spawnRate = Double.isFinite(spawnRate) ? Math.clamp(spawnRate, 0.0, 20.0) : 1.0;
+        curseMinutesPerBlow = Double.isFinite(curseMinutesPerBlow) ? Math.clamp(curseMinutesPerBlow, 0.0, 60.0) : 1.0;
     }
 }

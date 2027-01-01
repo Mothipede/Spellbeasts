@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.bookwild.BookwildItems;
@@ -33,10 +34,17 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 
 /** Runesilver: how high its enchantments go, what they do there, and that other gear stays as it is. */
 public final class RunesilverTests {
@@ -48,6 +56,12 @@ public final class RunesilverTests {
     private static final Map<EquipmentSlot, Item> NETHERITE = Map.of(EquipmentSlot.HEAD, Items.NETHERITE_HELMET,
             EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE, EquipmentSlot.LEGS, Items.NETHERITE_LEGGINGS,
             EquipmentSlot.FEET, Items.NETHERITE_BOOTS);
+
+    private static final Map<Item, Item> FROM_DIAMOND = Map.of(Items.DIAMOND_SWORD, BookwildItems.RUNESILVER_SWORD, Items.DIAMOND_AXE, BookwildItems.RUNESILVER_AXE,
+            Items.DIAMOND_SPEAR, BookwildItems.RUNESILVER_SPEAR, Items.DIAMOND_PICKAXE, BookwildItems.RUNESILVER_PICKAXE,
+            Items.DIAMOND_SHOVEL, BookwildItems.RUNESILVER_SHOVEL, Items.DIAMOND_HOE, BookwildItems.RUNESILVER_HOE,
+            Items.DIAMOND_HELMET, BookwildItems.RUNESILVER_HELMET, Items.DIAMOND_CHESTPLATE, BookwildItems.RUNESILVER_CHESTPLATE,
+            Items.DIAMOND_LEGGINGS, BookwildItems.RUNESILVER_LEGGINGS, Items.DIAMOND_BOOTS, BookwildItems.RUNESILVER_BOOTS);
 
     private static Holder<Enchantment> holder(GameTestHelper helper, ResourceKey<Enchantment> key) {
         return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
@@ -256,18 +270,57 @@ public final class RunesilverTests {
 
     @GameTest
     public void theMetalIsAsStrongAsDiamond(GameTestHelper helper) {
-        Map<Item, Item> pairs = Map.of(BookwildItems.RUNESILVER_SWORD, Items.DIAMOND_SWORD, BookwildItems.RUNESILVER_AXE, Items.DIAMOND_AXE,
-                BookwildItems.RUNESILVER_SPEAR, Items.DIAMOND_SPEAR, BookwildItems.RUNESILVER_PICKAXE, Items.DIAMOND_PICKAXE,
-                BookwildItems.RUNESILVER_SHOVEL, Items.DIAMOND_SHOVEL, BookwildItems.RUNESILVER_HOE, Items.DIAMOND_HOE,
-                BookwildItems.RUNESILVER_HELMET, Items.DIAMOND_HELMET, BookwildItems.RUNESILVER_CHESTPLATE, Items.DIAMOND_CHESTPLATE,
-                BookwildItems.RUNESILVER_LEGGINGS, Items.DIAMOND_LEGGINGS, BookwildItems.RUNESILVER_BOOTS, Items.DIAMOND_BOOTS);
-        pairs.forEach((runesilver, diamond) -> {
+        FROM_DIAMOND.forEach((diamond, runesilver) -> {
             for (DataComponentType<?> component : List.of(DataComponents.ATTRIBUTE_MODIFIERS, DataComponents.MAX_DAMAGE, DataComponents.KINETIC_WEAPON)) {
                 // Only spears have the last one.
                 helper.assertTrue(Objects.equals(new ItemStack(runesilver).get(component), new ItemStack(diamond).get(component)),
                         component + " of " + runesilver);
             }
         });
+        helper.succeed();
+    }
+
+    private static ItemStack smith(GameTestHelper helper, Item template, ItemStack gear, Item ingot) {
+        SmithingRecipeInput input = new SmithingRecipeInput(new ItemStack(template), gear, new ItemStack(ingot));
+        return helper.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.SMITHING, input, helper.getLevel())
+                .map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+    }
+
+    @GameTest
+    public void aRunesilverUpgradeTurnsDiamondIntoRunesilver(GameTestHelper helper) {
+        Item ingot = BookwildItems.RUNESILVER_INGOT;
+        FROM_DIAMOND.forEach((diamond, runesilver) -> {
+            ItemStack worn = with(helper, diamond, Enchantments.UNBREAKING, 3);
+            worn.setDamageValue(50);
+            ItemStack upgraded = smith(helper, BookwildItems.RUNESILVER_UPGRADE, worn, ingot);
+            helper.assertTrue(upgraded.is(runesilver), runesilver + " from " + diamond + ", not " + upgraded);
+            helper.assertValueEqual(level(helper, upgraded, Enchantments.UNBREAKING), 3, "enchantment kept on " + runesilver);
+            helper.assertValueEqual(upgraded.getDamageValue(), 50, "wear of " + runesilver);
+            helper.assertFalse(Runes.isRuned(upgraded), "It has nothing to do with runes");
+        });
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        helper.assertTrue(smith(helper, Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, sword, ingot).isEmpty(), "The netherite upgrade is only for netherite");
+        helper.assertTrue(smith(helper, BookwildItems.RUNESILVER_UPGRADE, sword, Items.NETHERITE_INGOT).isEmpty(), "and the runesilver one only for runesilver");
+        for (Item other : List.of(Items.IRON_SWORD, Items.NETHERITE_SWORD)) {
+            helper.assertTrue(smith(helper, BookwildItems.RUNESILVER_UPGRADE, new ItemStack(other), ingot).isEmpty(), "Only diamond, not " + other);
+        }
+        helper.assertValueEqual(new ItemStack(BookwildItems.RUNESILVER_UPGRADE).getHoverName().getString(), "Runesilver Upgrade", "name");
+        helper.assertValueEqual(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE).getHoverName().getString(), "Netherite Upgrade", "the game's own name");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dungeonsOfTheBookwildHoldRunesilverUpgrades(GameTestHelper helper) {
+        LootParams params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+        LootTable chest = helper.getLevel().getServer().reloadableRegistries()
+                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/archivist_ruin")));
+        int found = 0;
+        for (int i = 1; i <= 100; i++) {
+            List<ItemStack> loot = chest.getRandomItems(params, i);
+            helper.assertTrue(loot.stream().anyMatch(stack -> !stack.is(BookwildItems.RUNESILVER_UPGRADE)), "The chest holds its usual things too");
+            found += loot.stream().filter(stack -> stack.is(BookwildItems.RUNESILVER_UPGRADE)).mapToInt(ItemStack::getCount).sum();
+        }
+        helper.assertTrue(found > 30 && found < 70, "About every second chest holds one, not " + found + " of 100");
         helper.succeed();
     }
 }

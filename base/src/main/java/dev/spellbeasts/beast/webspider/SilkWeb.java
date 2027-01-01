@@ -103,6 +103,9 @@ public final class SilkWeb extends Projectile {
         for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox())) {
             if (level().isClientSide() ? victim instanceof Player : getOwner() instanceof WebSpider spider && spider.canCatch(victim)) {
                 victim.makeStuckInBlock(Blocks.COBWEB.defaultBlockState(), SLOWED);
+                if (!level().isClientSide() && getOwner() instanceof WebSpider spider) {
+                    spider.feel(victim);
+                }
             }
         }
     }

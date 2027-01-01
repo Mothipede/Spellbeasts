@@ -33,14 +33,14 @@ public final class Founder extends Shapeshifter {
     static final Attack RAIN = new Attack("rain", 50, 20, 0, 24, 14);
     static final Attack SLAM = new Attack("slam", 30, 14, 16, 16, 16);
 
-    // How hard the fight is. The numbers are first guesses, made to be changed.
-    /** The level of the spell bosses he turns into. */
-    private static final int SHAPE_LEVEL = 6;
-    /** Their health, compared with a wild one of that level: together they are as long a fight as two or three of those. */
-    private static final float SHAPE_HEALTH = 0.6F;
-    /** How hard everything hits, compared with a wild one: made for runesilver with levels past the maximum. */
-    private static final float DAMAGE = 2;
+    // How hard the fight is: 5 on the ladder of docs/FIGHTS.md for somebody in the best gear, and far too much in diamond.
+    /** The health of the spell bosses he turns into, compared with wild ones. */
+    private static final float SHAPE_HEALTH = 0.9F;
+    /** How hard everything hits, his own attacks too. */
+    private static final float DAMAGE = 2.3F;
 
+    /** How far from the middle of the arena he and his shapes may go, in blocks. */
+    static final int STAYS_WITHIN = 36;
     private static final int CUT_FLIES = 14;
     private static final int STONE_EVERY = 8;
     private static final int STONE_FALLS = 22;
@@ -60,11 +60,6 @@ public final class Founder extends Shapeshifter {
     @Override
     protected List<BeastType<?>> chooseShapes() {
         return Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList();
-    }
-
-    @Override
-    protected int shapeLevel() {
-        return SHAPE_LEVEL;
     }
 
     @Override
@@ -95,7 +90,7 @@ public final class Founder extends Shapeshifter {
 
     @Override
     protected double shapesStayWithin() {
-        return 36;
+        return STAYS_WITHIN;
     }
 
     /** The shapes have a bar of their own. */
@@ -104,7 +99,7 @@ public final class Founder extends Shapeshifter {
         return false;
     }
 
-    /** While he waits he has no lands. In the fight they are those of his shape, which gives him their colour. */
+    /** In the fight his lands are those of his shape, which gives him their colour. While he waits, those of the first one. */
     @Override
     protected void lookAround(ServerLevel level) {
         setLands(Lands.values()[0]);
@@ -117,7 +112,7 @@ public final class Founder extends Shapeshifter {
     @Override
     protected void onShapeHealth(ServerLevel level, BeastEntity shape, float left) {
         // A beaten shape has been counted already.
-        Lands island = left > 0 ? island() : Lands.values()[beaten() - 1];
+        Lands island = left > 0 ? island() : Lands.values()[Math.max(0, beaten() - 1)];
         FounderFight.setIsland(level, island, left);
     }
 
@@ -222,7 +217,7 @@ public final class Founder extends Shapeshifter {
     }
 
     private void stone(ServerLevel level, Vec3 at) {
-        GroundMark.place(this, RAIN, GroundMark.Style.GOLD, at, STONE_RADIUS, STONE_FALLS);
+        GroundMark.place(this, null, GroundMark.Style.GOLD, at, STONE_RADIUS, STONE_FALLS);
         Show.of(this, Show.Kind.FALL, at, 0, STONE_FALLS).size(2.2).block(ground(at)).from(above(at, new Vec3(3, 16, 3))).appear();
         later(STONE_FALLS, () -> {
             level.playSound(null, net.minecraft.core.BlockPos.containing(at), ShapeshifterModule.CRASH, getSoundSource(), 2, 1.2F);

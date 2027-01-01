@@ -32,12 +32,12 @@ public final class WebSpiderModule {
     static final SoundEvent BROOD = sound("brood");
 
     public static final BeastType<WebSpider> TYPE = BeastType.builder("web_spider", WebSpider::new)
-            .size(1.6F, 1.2F).health(160).speed(4.6F)
+            .size(1.6F, 1.2F).health(140).speed(4.6F)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0x9BEF4A)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.BANE_OF_ARTHROPODS)
             .attacks(WebSpider.BITE, WebSpider.POUNCE, WebSpider.SNARE, WebSpider.WEB, WebSpider.FLURRY, WebSpider.NET, WebSpider.BROOD)
-            .rareAttacks(WebSpider.FLURRY, WebSpider.NET, WebSpider.BROOD).rareScale(1.2F)
+            .rareAttacks(WebSpider.FLURRY, WebSpider.BROOD).rareScale(1.2F)
             .register();
 
     // Silk is gone with its spider, so it is never saved.

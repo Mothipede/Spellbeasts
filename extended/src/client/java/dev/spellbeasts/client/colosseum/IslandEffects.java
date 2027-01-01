@@ -1,7 +1,6 @@
 package dev.spellbeasts.client.colosseum;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.colosseum.Island;
 import dev.spellbeasts.colosseum.Islands;
@@ -21,7 +20,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /** What one sees and hears of the islands: the light that breaks out of them near their end, and how they blow up. */
@@ -57,7 +55,7 @@ public final class IslandEffects {
             float left = islands.health(island);
             // Whoever comes later doesn't see the blast of an island that is long gone.
             if (!isNew && left <= 0 && before[island.ordinal()] > 0) {
-                blasts.add(new IslandBlast(level, island, islands.isLikeTnt()));
+                blasts.add(new IslandBlast(level, island));
             } else if (left > 0 && left < Islands.BREAKING) {
                 tremble(island, 1 - left / Islands.BREAKING);
             }
@@ -100,7 +98,7 @@ public final class IslandEffects {
         }
         for (IslandBlast blast : blasts) {
             float age = blast.age() + partial;
-            if (!blast.isLikeTnt() && age < BLAZE) {
+            if (age < BLAZE) {
                 float gone = age / BLAZE;
                 rays(context, pose, blast.island(), camera, MOST_RAYS + 30, (1 - gone) * (1 - gone), 1.1F + 1.7F * (float) Math.sqrt(gone), age * 0.03F);
             }
@@ -122,21 +120,10 @@ public final class IslandEffects {
                 Quaternionf way = new Quaternionf().rotationXYZ(random.nextFloat() * Mth.TWO_PI, random.nextFloat() * Mth.TWO_PI, random.nextFloat() * Mth.TWO_PI)
                     .rotateXYZ(0, 0, turn * (0.6F + random.nextFloat() * 0.8F) * (i % 2 == 0 ? 1 : -1));
                 float length = (38 + random.nextFloat() * 34) * size, width = (2.2F + random.nextFloat() * 2.8F) * size;
-                Vector3f left = new Vector3f(-0.866F * width, length, -0.5F * width).rotate(way);
-                Vector3f right = new Vector3f(0.866F * width, length, -0.5F * width).rotate(way);
-                Vector3f back = new Vector3f(0, length, width).rotate(way);
-                side(place, buffer, left, right, inside, outside);
-                side(place, buffer, right, back, inside, outside);
-                side(place, buffer, back, left, inside, outside);
+                Rays.ray(place, buffer, way, length, width, inside, outside);
             }
         });
         pose.popPose();
-    }
-
-    private static void side(PoseStack.Pose place, VertexConsumer buffer, Vector3f from, Vector3f to, int inside, int outside) {
-        buffer.addVertex(place, 0, 0, 0).setColor(inside);
-        buffer.addVertex(place, from).setColor(outside);
-        buffer.addVertex(place, to).setColor(outside);
     }
 
     private IslandEffects() {

@@ -89,10 +89,11 @@ public final class NewtTests {
         Newt newt = newt(helper, MIDDLE);
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, -2));
         newt.setHealth(50);
-        // Three times 1 % of 150.
+        // Three times 1 %.
+        float expected = newt.getMaxHealth() * 0.03F;
         helper.runAfterDelay(61, () -> {
             float healed = newt.getHealth() - 50;
-            helper.assertTrue(healed > 4.2 && healed < 4.8, "It healed " + healed);
+            helper.assertTrue(Math.abs(healed - expected) < 0.3, "It healed " + healed);
             hit(player, newt, 12);
             helper.assertFalse(newt.hasTail(), "The tail should be off");
             newt.setHealth(50);
@@ -118,6 +119,18 @@ public final class NewtTests {
             assertLost(helper, near, 10);
             assertLost(helper, beside, 0);
             done(helper, near, beside);
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void itBreathesPoisonAtWhoIsInFront(GameTestHelper helper) {
+        Attack breath = NewtModule.TYPE.attacks().getLast();
+        ServerPlayer front = Fixtures.player(helper, MIDDLE.add(0, 0, 3));
+        ServerPlayer behind = Fixtures.player(helper, MIDDLE.add(0, 0, -2));
+        attack(helper, newt(helper, MIDDLE), breath, () -> {
+            helper.assertTrue(front.getHealth() < 20 && front.hasEffect(MobEffects.POISON), "It should be hurt and poisoned");
+            assertLost(helper, behind, 0);
+            done(helper, front, behind);
         });
     }
 
@@ -179,7 +192,7 @@ public final class NewtTests {
         attack(helper, newt, FLAIL, () -> {
             float lost = 100 - player.getHealth();
             // 15 % more than usual, twice.
-            helper.assertTrue(Math.abs(lost - 2 * 9 * 1.15F) < 0.1, "It lost " + lost);
+            helper.assertTrue(Math.abs(lost - 2 * 7 * 1.15F) < 0.1, "It lost " + lost);
             done(helper, player);
         });
     }

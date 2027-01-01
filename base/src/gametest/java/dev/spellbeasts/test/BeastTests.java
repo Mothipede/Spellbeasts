@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.binder.BinderModule;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -15,9 +14,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -31,13 +32,39 @@ public final class BeastTests {
     public void levelSetsHealthAndSize(GameTestHelper helper) {
         BeastEntity weak = Fixtures.beast(helper, EmberwolfModule.TYPE, 1, MIDDLE);
         BeastEntity strong = Fixtures.beast(helper, EmberwolfModule.TYPE, 5, MIDDLE.add(2, 0, 0));
-        helper.assertValueEqual(Math.round(weak.getMaxHealth() * 2), 91, "twice the health at level I");
-        helper.assertValueEqual(Math.round(strong.getHealth() * 2), 203, "twice the health at level V");
+        helper.assertValueEqual(weak.getMaxHealth(), Fixtures.healthOf(EmberwolfModule.TYPE) * 0.65F, "health at level I");
+        helper.assertValueEqual(strong.getHealth(), Fixtures.healthOf(EmberwolfModule.TYPE) * 1.45F, "health at level V");
         // The game updates the hitbox in the next tick.
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(strong.getBbWidth() > weak.getBbWidth(), "A stronger beast should be bigger");
             helper.succeed();
         });
+    }
+
+    /** All numbers are for Hard. The game's own rule, which does much more, still goes for its own monsters. */
+    @GameTest
+    public void hitsLessHardOnEasierDifficulties(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        DamageSource ours = helper.getLevel().damageSources().mobAttack(Fixtures.beast(helper, RazorbackModule.TYPE, 3, MIDDLE.add(2, 0, 0)));
+        DamageSource zombies = helper.getLevel().damageSources().mobAttack(helper.spawn(EntityTypes.ZOMBIE, MIDDLE.add(-2, 0, 0)));
+        helper.assertValueEqual(taken(player, ours, Difficulty.HARD), 10F, "damage on Hard");
+        helper.assertValueEqual(taken(player, ours, Difficulty.NORMAL), 8F, "damage on Normal");
+        helper.assertValueEqual(taken(player, ours, Difficulty.EASY), 6F, "damage on Easy");
+        helper.assertValueEqual(taken(player, zombies, Difficulty.HARD), 15F, "damage of a zombie on Hard");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** What a blow of 10 costs a player without armour. */
+    private static float taken(ServerPlayer player, DamageSource source, Difficulty difficulty) {
+        MinecraftServer server = player.level().getServer();
+        Difficulty before = player.level().getDifficulty();
+        server.setDifficulty(difficulty, true);
+        player.setHealth(player.getMaxHealth());
+        player.damageCooldownTime = 0;
+        player.hurtServer(player.level(), source, 10);
+        server.setDifficulty(before, true);
+        return player.getMaxHealth() - player.getHealth();
     }
 
     @GameTest
@@ -81,18 +108,15 @@ public final class BeastTests {
     }
 
     @GameTest
-    public void theNetherCountsEightfoldAndTheEndIsStrong(GameTestHelper helper) {
-        MinecraftServer server = helper.getLevel().getServer();
-        BlockPos spawn = server.overworld().getRespawnData().pos();
-        // Three levels' worth of distance in the Overworld, seen from the Nether.
-        int away = 3 * SpellbeastsConfig.get().blocksPerLevel / 8 + 1;
-        BlockPos far = new BlockPos(spawn.getX() / 8 + away, 64, spawn.getZ() / 8);
-        // The level is partly chance.
-        for (int i = 0; i < 50; i++) {
-            int nether = BeastEntity.wildLevel(server.getLevel(Level.NETHER), far);
-            helper.assertTrue(nether >= 4, "Expected at least level IV far out in the Nether, got " + nether);
-            int end = BeastEntity.wildLevel(server.getLevel(Level.END), BlockPos.ZERO);
-            helper.assertTrue(end >= 3 && end <= 5, "Expected level III to V in the End, got " + end);
+    public void aWildOneIsAsStrongEverywhere(GameTestHelper helper) {
+        for (ServerLevel level : helper.getLevel().getServer().getAllLevels()) {
+            for (int away : new int[] {0, 20000}) {
+                BeastEntity beast = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.NATURAL);
+                beast.setPos(away, 64, away);
+                beast.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.ZERO), EntitySpawnReason.REINFORCEMENT, null);
+                helper.assertValueEqual(beast.beastLevel(), Fighter.WILD_LEVEL, "level in " + level.dimension().identifier());
+                beast.discard();
+            }
         }
         helper.succeed();
     }

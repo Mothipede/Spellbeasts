@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.mendingstag.MendingStag;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
@@ -46,7 +47,7 @@ public final class MendingStagTests {
     /** Every hind heals once in this many ticks. */
     private static final int ONE_HEALING = 20;
     /** What one hind gives a stag of level III at once. */
-    private static final float HEALING = 170 * 0.015F;
+    private static final float HEALING = Fixtures.healthOf(MendingStagModule.TYPE) * 0.015F;
     /** 24 x 8 x 24 blocks of air. */
     private static final String ARENA = "spellbeasts_test:arena";
 
@@ -97,6 +98,7 @@ public final class MendingStagTests {
         int[] hitAt = {-1};
         Poses.attack(stag, attack);
         helper.onEachTick(() -> {
+            player.setOnGround(true);
             if (dodge != null && tick[0] == attack.windUp() - 4) {
                 Vec3 pos = helper.absoluteVec(dodge);
                 player.snapTo(pos.x, pos.y, pos.z);
@@ -184,7 +186,35 @@ public final class MendingStagTests {
         });
     }
 
-    /** Only a rare one roars and whirls, and in a long fight it does both. */
+    @GameTest(maxTicks = 80)
+    public void theStampsRingHitsWhoDoesNotJump(GameTestHelper helper) {
+        attack(helper, "stamp", new Vec3(4, 2, 5), null, 19, 32);
+    }
+
+    /** Brambles grow out of its tracks, and one blow cuts them. */
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void aRareOneRunsRoundItsTargetAndFencesItIn(GameTestHelper helper) {
+        ServerPlayer player = Arena.enter(helper);
+        Vec3 middle = Arena.CENTRE;
+        BeastEntity stag = Fixtures.beast(helper, MendingStagModule.TYPE, 3, middle.add(0, 0, 5));
+        stag.setRare(true);
+        stag.setNoAi(false);
+        stag.setTarget(player);
+        Attack briars = named("briars");
+        Poses.attack(stag, briars);
+        helper.runAfterDelay(briars.windUp() + briars.active() + 2, () -> {
+            List<Show> thorns = helper.getLevel().getEntitiesOfClass(Show.class, player.getBoundingBox().inflate(9));
+            helper.assertTrue(thorns.size() >= 9, thorns.size() + " brambles");
+            helper.assertTrue(thorns.stream().allMatch(one -> one.distanceTo(player) > 3), "They should stand round it, not on it");
+            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of who stands still");
+            thorns.getFirst().hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1);
+            helper.assertTrue(thorns.getFirst().isRemoved(), "One blow should cut a bramble");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Only a rare one roars and grows brambles, and in a long fight it does both. */
     @GameTest(structure = ARENA, maxTicks = 5000)
     public void aRareOneHasTwoMoreAttacks(GameTestHelper helper) {
         RareFights.assertUsesAll(helper, MendingStagModule.TYPE, true, 4800);
@@ -381,7 +411,7 @@ public final class MendingStagTests {
             before[0] = stag.getHealth();
         });
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(most[0] >= 30, "It should get a fifth of 170 from her at once"))
+                .thenWaitUntil(() -> helper.assertTrue(most[0] >= Fixtures.healthOf(MendingStagModule.TYPE) * 0.18F, "It should get a fifth of its health from her at once"))
                 .thenExecute(() -> {
                     stag.setHealth(10);
                     before[0] = 10;

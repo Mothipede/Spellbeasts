@@ -32,7 +32,10 @@ public class Newt extends BeastEntity {
     static final Attack SWEEP = new Attack("sweep", 14, 5, 16, 3.4F, 11);
     static final Attack SLIDE = new Attack("slide", 16, 12, 18, 10, 11);
     static final Attack ARCH = new Attack("arch", 24, 6, 20, 4, 6);
-    static final Attack FLAIL = new Attack("flail", 16, 24, 16, 3.4F, 9);
+    /** A cloud of poison bubbles, for as long as its breath lasts. */
+    static final Attack BREATH = new Attack("breath", 20, 26, 18, 6, 8);
+    // Only a rare one has these.
+    static final Attack FLAIL = new Attack("flail", 16, 24, 16, 3.4F, 7);
     static final Attack CAST = new Attack("cast", 18, 6, 16, 14, 8);
 
     /** A little less than usual, so that it stays on whoever it fights. */
@@ -51,7 +54,9 @@ public class Newt extends BeastEntity {
     private static final float HEALS = 0.01F;
 
     // Slide
-    private static final double SLIDE_SPEED = 0.8;
+    private static final double SLIDE_SPEED = 0.95;
+    /** How far it bends after its target, in degrees a tick. */
+    private static final float SLIDE_TURNS = 3;
     /** Nearer than this it bites instead. */
     private static final double SLIDE_FROM = 3.5;
     /** How often it slides without a rest when it is weak. */
@@ -61,6 +66,12 @@ public class Newt extends BeastEntity {
     private static final int ARCH_PAUSE = 14 * 20;
     private static final double ARCH_WITHIN = 4;
     private static final int POISON = 4 * 20;
+
+    // Breath
+    private static final int BREATH_PAUSE = 10 * 20;
+    private static final float BREATH_ANGLE = 50;
+    /** Degrees a tick that it turns after its target: too slow for whoever goes round it. */
+    private static final float BREATH_TURNS = 2;
 
     // Flail
     private static final int FLAIL_PAUSE = 10 * 20;
@@ -118,6 +129,7 @@ public class Newt extends BeastEntity {
                 .add(hasTail() && distance <= SWEEP.reach(), SWEEP, isBehind(target.position()) ? 9 : 2)
                 .add(isAfterSmallOne && distance <= ARCH_WITHIN && hasRested(ARCH, isCrowded() ? ARCH_PAUSE / 2 : ARCH_PAUSE), ARCH, isCrowded() ? 7 : 2)
                 .add(distance >= SLIDE_FROM && distance <= SLIDE.reach() && canSlideTo(target), SLIDE, 4)
+                .add(isAfterSmallOne && distance <= BREATH.reach() - 1 && hasRested(BREATH, BREATH_PAUSE), BREATH, 4)
                 .add(canDoMore && isAfterSmallOne && distance <= FLAIL_WITHIN && hasRested(FLAIL, FLAIL_PAUSE), FLAIL, 5)
                 // From far away it may come at any time, or one would hardly ever see it.
                 .add(canDoMore && (isAfterSmallOne || distance > FLAIL_WITHIN) && distance >= CAST_FROM && distance <= CAST.reach()
@@ -159,6 +171,8 @@ public class Newt extends BeastEntity {
             tickArch(level, tick);
         } else if (attack == FLAIL) {
             tickFlail(tick);
+        } else if (attack == BREATH) {
+            tickBreath(level, tick);
         } else {
             tickCast(level, tick);
         }
@@ -198,6 +212,7 @@ public class Newt extends BeastEntity {
                 endEarly();
                 return;
             }
+            bendAfterTarget(SLIDE_TURNS);
             dash(SLIDE_SPEED);
             level.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.1, getZ(), 6, 0.5, 0.05, 0.5, 0.1);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4), this::mayStrike)) {
@@ -224,6 +239,31 @@ public class Newt extends BeastEntity {
         if (ARCH.isActive(tick)) {
             strikeAround(position(), ARCH.reach(), ARCH);
         }
+    }
+
+    private void tickBreath(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(NewtModule.GAPE, 1.3F, 0.7F);
+        } else if (tick == BREATH.windUp()) {
+            playSound(NewtModule.BURST, 1.2F, 1.4F);
+        }
+        if (tick < BREATH.windUp()) {
+            Vec3 mouth = position().add(aim().scale(1.2)).add(0, 0.6, 0);
+            WarningParticles.send(level, ORANGE, mouth.x, mouth.y, mouth.z, 2, 0.2, 0.15, 0.2, 0);
+        }
+        if (!BREATH.isActive(tick)) {
+            return;
+        }
+        if (getTarget() != null) {
+            turnAim(getTarget().position(), BREATH_TURNS);
+        }
+        for (int i = 0; i < 14; i++) {
+            double out = 1 + getRandom().nextDouble() * (BREATH.reach() - 1);
+            float side = (getRandom().nextFloat() - 0.5F) * BREATH_ANGLE;
+            Vec3 at = position().add(aim().yRot(side * Mth.DEG_TO_RAD).scale(out));
+            WarningParticles.send(level, ORANGE, at.x, at.y + 0.6, at.z, 1, 0.1, 0.25, 0.1, 0);
+        }
+        strikeInFront(BREATH, BREATH_ANGLE);
     }
 
     private void tickFlail(int tick) {
@@ -277,7 +317,7 @@ public class Newt extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == ARCH || attack == CAST) {
+        if (attack == ARCH || attack == CAST || attack == BREATH) {
             victim.addEffect(new MobEffectInstance(MobEffects.POISON, POISON, 1), this);
         } else if (attack != SNAP) {
             toss(victim, victim.position().subtract(position()), 0.5);

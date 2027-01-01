@@ -11,8 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,7 +25,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -101,6 +98,8 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
 
     // Clod rain
     static final float[] RINGS = {9, 6.5F, 4};
+    /** All three lie further out for whoever keeps away, but by no more than this. */
+    private static final double RINGS_WIDER = 4;
     static final int RING_EVERY = 20;
     private static final int RINGS_SHOW = 2;
     /** How long the clods lie on the floor. */
@@ -189,7 +188,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         if (looseFor % CLINK_EVERY == 0) {
             playSound(NineBladesModule.CLINK, 1.5F, 1);
         }
-        if (--looseFor == 0 || isOpen() ) {
+        if (--looseFor == 0 || isOpen()) {
             looseFor = 0;
             entityData.set(DATA_LOOSE, NONE);
         }
@@ -392,7 +391,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
     /** A blade that shoots up at a mark after a while. */
     private void bladeAt(Attack attack, Vec3 place, float yaw, int after) {
         Vec3 at = floor(place);
-        GroundMark.place(this, attack, GroundMark.Style.EARTH, at, TRACK_RADIUS, after);
+        GroundMark.place(this, null, GroundMark.Style.EARTH, at, TRACK_RADIUS, after);
         later(after, () -> {
             blade(at, yaw, 3 + random.nextFloat(), 34);
             strikeAround(at, TRACK_RADIUS, attack);
@@ -405,7 +404,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
             // The hoof touches the ground at these moments, see the animations.
             if (left == 20 || left == 12) {
                 playSound(NineBladesModule.SCRAPE, 1.5F, 1);
-                kickUpDust(level, 10);
+                throwUpGround(position(), 10, 0.7);
             } else if (left == 8) {
                 playSound(NineBladesModule.ROAR, 2, 1);
             }
@@ -414,7 +413,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         } else {
             if (tick == gallop.windUp() + gallop.active()) {
                 playSound(NineBladesModule.BRAKE, 2, 1);
-                kickUpDust(level, 40);
+                throwUpGround(position(), 40, 0.7);
                 // It stops, but the ground in front of it doesn't.
                 wave(position().add(aim()), yawOf(aim()), 65, BRAKE_WAVE, 11, gallop).appear();
                 if (gallop == GALLOP_BACK) {
@@ -455,7 +454,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         }
         if (tickCount % 3 == 0) {
             playSound(NineBladesModule.HOOVES, 1.5F, 1);
-            kickUpDust(level, 5);
+            throwUpGround(position(), 5, 0.7);
         }
     }
 
@@ -470,7 +469,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
             }
         } else if (tick == wallow.windUp()) {
             playSound(NineBladesModule.THUD, 2, 1);
-            kickUpDust(level, 30);
+            throwUpGround(position(), 30, 0.7);
             wave(position(), yawOf(side(wallow)), 80, ROLL_WAVE, 11, wallow).appear();
         }
         if (wallow.isActive(tick)) {
@@ -500,8 +499,9 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         } else if (tick == RINGS_SHOW) {
             // Cleared here and not at the end, which never comes if something stops the attack.
             rings.clear();
+            float wider = getTarget() == null ? 0 : (float) Math.clamp(distanceTo(getTarget()) - RINGS[0], 0, RINGS_WIDER);
             for (int i = 0; i < RINGS.length; i++) {
-                rings.add(FloorRing.draw(this, MarkLook.IRON, position(), RINGS[i], CLOD_RAIN.windUp() - RINGS_SHOW + i * RING_EVERY));
+                rings.add(FloorRing.draw(this, MarkLook.IRON, position(), RINGS[i] + wider, CLOD_RAIN.windUp() - RINGS_SHOW + i * RING_EVERY));
             }
         }
         for (int i = 0; i < rings.size(); i++) {
@@ -562,13 +562,6 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
                 blades.get(i).goHome();
                 line.discard();
             }
-        }
-    }
-
-    private void kickUpDust(ServerLevel level, int amount) {
-        BlockState ground = getBlockStateOn();
-        if (!ground.isAir()) {
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), amount, 0.7, 0.1, 0.7, 0.1);
         }
     }
 }

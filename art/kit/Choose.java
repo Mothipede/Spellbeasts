@@ -39,7 +39,7 @@ public final class Choose {
         new Beast("Switchtail", JUNGLE, "usual|b|rare|rare_b", "snare", "lash", " 3", 1.4),
         new Beast("Dartfrog", JUNGLE, "usual|B|rare|B rare", "darts", "spines", " swollen", 1.4),
         new Beast("Goldwing", STONE, "goldwing|b|rare|rare_b", "feathers", "storm", "_lit", 1.5),
-        new Beast("Kitefox", STONE, "usual|b|rare|rare_b", "gust", "downburst", "_charged", 1.3),
+        new Beast("Kitefox", STONE, "usual|b|rare|rare_b", "gust", "updraft", "_charged", 1.3),
         new Beast("Anvilback", SAND, "anvilback|B|rare|rare B", "stamp", "quake", ", hot", 1.15),
         new Beast("Scorpion", SAND, "usual|B|rare|rare B", "sting", "twin_sting", ", venom", 1.25),
         new Beast("Riptail", SEA, "riptail|riptail_b|riptail_rare|riptail_rare_b", "bite", "maelstrom", "_saw", 1.4),

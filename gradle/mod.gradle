@@ -169,8 +169,16 @@ runGameTest {
     doFirst { world.deleteDir() }
     // "-Ptests=mockmonkey" runs only the tests of MockmonkeyTests, "-Ptests=mockmonkey_tests_the_arrow*" only some of them.
     providers.gradleProperty('tests').getOrNull()?.with { jvmArgs "-Dfabric-api.gametest.filter=spellbeasts_test*:${it.contains('_tests') ? it : it + '_tests*'}" }
-    // "-Pfights" lets FightReportTests write its report, which takes a few minutes.
-    if (providers.gradleProperty('fights').isPresent()) { jvmArgs '-Dspellbeasts.fights=true' }
+    // "-Pfights" lets FightReportTests write its report, which takes a few minutes. "-Pfights=7200" gives each fight that many
+    // ticks instead of 2400, which evens out chance. "-Pof=cinder,newt" takes
+    // only those, "-Pgear=best" gives the player the best gear there is without Extended,
+    // and "-Pgear=runesilver" what one can have before The Founder in Extended.
+    if (providers.gradleProperty('fights').isPresent()) { jvmArgs "-Dspellbeasts.fights=${providers.gradleProperty('fights').get() ?: 2400}" }
+    providers.gradleProperty('of').getOrNull()?.with { jvmArgs "-Dspellbeasts.fights.of=$it" }
+    providers.gradleProperty('difficulty').getOrNull()?.with { jvmArgs "-Dspellbeasts.difficulty=$it" }
+    providers.gradleProperty('gear').getOrNull()?.with { jvmArgs "-Dspellbeasts.fights.gear=$it" }
+    // "-Preads" adds a player who also jumps waves and leaves marks. That one doesn't count for the number.
+    if (providers.gradleProperty('reads').isPresent()) { jvmArgs '-Dspellbeasts.fights.reads=true' }
 }
 
 // Pictures end up in build/pictures. "-Pbeast=emberwolf" takes only those of one beast.

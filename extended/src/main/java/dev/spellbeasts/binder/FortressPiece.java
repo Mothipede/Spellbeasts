@@ -4,8 +4,10 @@ import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.places.BuiltPiece;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -27,6 +29,10 @@ abstract class FortressPiece extends BuiltPiece {
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putString("Fortress", fortress.id());
+    }
+
+    final void hook(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, Direction facing) {
+        placeBlock(level, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, facing), x, y, z, chunk);
     }
 
     /** Light that belongs into the walls, the same kind as in the arena. */

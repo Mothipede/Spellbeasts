@@ -211,9 +211,8 @@ thin('quill_reeds', 4, 6); thin('red_lily_pads', 1, 7)
 def rarer(o):
     for v in o['variants']['']: v['weight'] = 1 if v['model'].endswith('blossom') else 7
 change(A + 'blockstates/red_lily_pad', rarer)
-for n in ('', '_bare', '_big', '_flat', '_grand', '_small'):
-    def golden(o): o['trunk_provider']['id'] = 'spellbeasts:golden_log'; o['decorators'] = [d for d in o['decorators'] if d['type'] != 'spellbeasts:thorny_ends'] + [{'type': 'spellbeasts:thorny_ends'}]
-    change(W + 'feature/golden_tree' + n, golden)
+def golden(o): o['trunk_provider']['id'] = 'spellbeasts:golden_log'; o['decorators'] = [d for d in o['decorators'] if d['type'] != 'spellbeasts:thorny_ends'] + [{'type': 'spellbeasts:thorny_ends'}]
+change(W + 'feature/golden_tree_flat', golden)
 change(W + 'feature/golden_bush', lambda o: o['trunk_provider'].update(id='spellbeasts:golden_log'))
 # The giant trees: two blocks thick, like in a jungle.
 tree = json.load(open(W + 'feature/crimson_tree_grand.json'))

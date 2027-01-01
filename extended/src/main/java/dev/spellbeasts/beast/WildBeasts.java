@@ -33,7 +33,6 @@ import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.riptail.RiptailPower;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.stormheron.StormheronPower;
-import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.util.Daytime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,13 +40,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biomes;
 
-/** The {@link BeastTraits} of the beasts of Spellbeasts. The night hunters have theirs in their own modules. */
+/** The {@link BeastTraits} of the beasts of Spellbeasts. The night hunters and the curse beasts have theirs in their own modules. */
 public final class WildBeasts {
     /** The Quarrymole comes no higher than this. */
     private static final int MOLE_HIGHEST = 45;
 
     public static void register() {
-        BeastEntity.STRONG_LANDS.add(BookwildModule.DIMENSION);
         EmberwolfPower.register();
         RimeharePower.registerEvents();
         MockmonkeyPower.register();

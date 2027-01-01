@@ -2,133 +2,198 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.RuinBlocks;
-import dev.spellbeasts.gate.GateModule;
-import dev.spellbeasts.places.BuiltPiece;
+import dev.spellbeasts.gate.AltarBlock;
 import dev.spellbeasts.shapeshifter.Lands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * The altar on its island in a black lake: a round floor of pale stone two steps above the land, a stand for the piece of each
- * shapeshifter, a tall stone with a glowing rune behind each stand, and a black seal in the middle. Height 0 is the first block
- * above the ink.
+ * The temple with the altar: five terraces, each lower than the one below it, so that it seems to reach even higher than it does.
+ * One long stair leads straight up to the altar under the open sky. A fire burns on every corner, and six tall stones with glowing
+ * runes lean against its foot, one for each of the {@link Lands}.
  */
-final class AltarPiece extends BuiltPiece {
-    static final int SIZE = 45;
-    private static final int C = SIZE / 2;
-    /** Less than the ink lies above the bottom of the world, or nothing of the island is made. */
-    private static final int BELOW = 30;
-    private static final int ABOVE = 16;
-    private static final double LAND = 19;
-    private static final double FLOOR = 11.5;
-    private static final double STANDS = 7;
-    private static final double STONES = 14.5;
-    /** What one stands on in front of the altar and on it. */
-    static final int GROUND = 2;
-    private static final int TOP = GROUND + 2;
+final class AltarPiece extends RuneSite {
+    static final int SIZE = 89;
+    /** The middle across, and ahead. More land lies in front than behind, for a gentle way up to the stair. */
+    private static final int C = SIZE / 2, D = C + 6;
+    /** How high the floor on each terrace is, and how far it reaches from the middle. */
+    private static final int[] FLOORS = {8, 15, 21, 26, 30};
+    private static final int[] HALVES = {30, 25, 20, 15, 10};
+    private static final int LAST = FLOORS.length - 1;
+    private static final int TOP = FLOORS[LAST];
+    /** Half the width of the stair, without and with the walls beside it. */
+    private static final int STAIR = 4, STAIR_WALL = 6;
+    /** Half the width of the level ground in front of the stair. */
+    private static final int FORECOURT = 15;
+    /** Pillars in the wall of a terrace: so wide, and one every so many blocks. */
+    private static final int PILLAR = 2, PILLARS = 5;
+    /** The altar's step up from the floor around it. */
+    private static final int STEP = 4;
+    /** Where the pillars with the highest fires stand. */
+    private static final int HIGH_FIRES = 8;
 
     AltarPiece(BlockPos corner, Direction ahead) {
-        super(WildSites.ALTAR, new BoundingBox(corner.getX(), corner.getY() - BELOW, corner.getZ(),
-            corner.getX() + SIZE - 1, corner.getY() + ABOVE, corner.getZ() + SIZE - 1), ahead);
+        super(WildSites.ALTAR, corner, SIZE, 10, 45, ahead);
     }
 
     AltarPiece(CompoundTag tag) {
-        super(WildSites.ALTAR, tag);
+        super(WildSites.ALTAR, SIZE, 10, 45, tag);
     }
 
-    /** On the island, in front of the steps. */
-    BlockPos front() {
-        return getWorldPos(C, BELOW + GROUND, C - (int) STONES);
+    /** From the middle to the farther of the two sides, because everything here is square. */
+    private static int out(int x, int z) {
+        return Math.max(Math.abs(x - C), Math.abs(z - D));
     }
 
     @Override
-    public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunk,
-                            ChunkPos chunkPos, BlockPos reference) {
+    double fromYard(int x, int z) {
+        // The place in front of the stair is part of it, wide enough that no branches hang over the way up.
+        int inFront = Math.max(Math.abs(x - C) - FORECOURT, Math.max(z - D, D - z - TOP - HALVES[LAST] - 3));
+        return Math.min(out(x, z) - HALVES[0] - 4, inFront);
+    }
+
+    @Override
+    protected void build(WorldGenLevel level, BoundingBox chunk) {
+        land(level, chunk);
         for (int x = 0; x < SIZE; x++) {
             for (int z = 0; z < SIZE; z++) {
-                BlockPos pos = getWorldPos(x, 0, z);
-                if (chunk.isInside(pos)) {
-                    column(level, chunk, x, z);
+                if (isHere(chunk, x, z)) {
+                    ground(level, chunk, x, z);
+                    terraces(level, chunk, x, z);
+                    stair(level, chunk, x, z);
                 }
             }
         }
-        int count = Lands.values().length;
-        for (int i = 0; i < count; i++) {
-            // Half a step aside, so that nothing stands in the way in.
-            double angle = Math.PI * (2 * i + 1) / count;
-            double sin = Math.sin(angle), cos = -Math.cos(angle);
-            put(level, chunk, GateModule.ALTAR_STAND, C + (int) Math.round(STANDS * sin), BELOW + TOP, C + (int) Math.round(STANDS * cos));
-            stone(level, chunk, (int) Math.round(C + STONES * sin), (int) Math.round(C + STONES * cos), i);
+        fires(level, chunk);
+        stones(level, chunk);
+        altar(level, chunk);
+    }
+
+    /** Bare around the foot, so that no tree grows into the walls or in the way up. */
+    private void ground(WorldGenLevel level, BoundingBox chunk, int x, int z) {
+        // In front it goes on to the edge of the land that belongs to the temple.
+        double away = z < D - HALVES[0] ? Math.abs(x - C) - FORECOURT : fromYard(x, z);
+        if (away + 2 * noise(x, z, 4, 3) <= 0) {
+            put(level, chunk, BookwildBlocks.PRESSED_PAPER, x, top(x, z) - 1, z);
         }
     }
 
-    private void column(WorldGenLevel level, BoundingBox chunk, int x, int z) {
-        double out = Math.hypot(x - C, z - C);
-        // A ragged shore that slopes into the ink.
-        double land = LAND - out + 2.4 * Math.sin(x * 0.5 + z * 0.2) + 1.6 * Math.cos(z * 0.6 - x * 0.3);
-        if (land <= -2) {
+    // The terraces
+
+    private void terraces(WorldGenLevel level, BoundingBox chunk, int x, int z) {
+        int out = out(x, z);
+        if (out <= HALVES[0]) {
+            // Down into the ground, because there may be a cave below.
+            fill(level, chunk, RuinBlocks.PALE_STONE, x, -4, z, x, -1, z);
+        }
+        for (int i = 0; i <= LAST && out <= HALVES[i]; i++) {
+            int bottom = i == 0 ? 0 : FLOORS[i - 1];
+            if (out < HALVES[i]) {
+                fill(level, chunk, RuinBlocks.PALE_STONE, x, bottom, z, x, FLOORS[i] - 1, z);
+            } else {
+                wall(level, chunk, x, z, bottom, FLOORS[i] - 1);
+            }
+        }
+        if (out < HALVES[LAST] - 1) {
+            put(level, chunk, floor(Math.abs(x - C), Math.abs(z - D)), x, TOP - 1, z);
+        }
+    }
+
+    /** The outermost layer: a dark foot and a dark edge, and between them pillars with the wall set back behind them. */
+    private void wall(WorldGenLevel level, BoundingBox chunk, int x, int z, int bottom, int top) {
+        int out = out(x, z);
+        int along = Math.min(Math.abs(x - C), Math.abs(z - D));
+        put(level, chunk, RuinBlocks.BLACK_BRICKS, x, bottom, z);
+        put(level, chunk, RuinBlocks.SMOOTH_BLACK_STONE, x, top, z);
+        if ((out - along) % PILLARS < PILLAR) {
+            fill(level, chunk, RuinBlocks.PALE_STONE, x, bottom + 1, z, x, top - 1, z);
+        } else {
+            Direction inward = Math.abs(z - D) == out ? z < D ? AHEAD : BACK : x < C ? Direction.EAST : Direction.WEST;
+            stair(level, chunk, RuinBlocks.PALE_STONE_STAIRS, inward, Half.TOP, x, top - 1, z);
+        }
+    }
+
+    /** Dark, with a line of light from each of the four fires to the altar. */
+    private static Block floor(int across, int along) {
+        return across == along && across > STEP && across < HIGH_FIRES - 1 ? RuinBlocks.OLD_RUNE : RuinBlocks.SMOOTH_BLACK_STONE;
+    }
+
+    // The way up
+
+    /** One block up for each block ahead, over all terraces, between two walls that rise with it. */
+    private void stair(WorldGenLevel level, BoundingBox chunk, int x, int z) {
+        int side = Math.abs(x - C);
+        int y = TOP - (D - z - HALVES[LAST]);
+        if (side > STAIR_WALL || y < 0 || y >= TOP) {
             return;
         }
-        int top = out <= FLOOR ? TOP : out <= FLOOR + 1 ? TOP - 1 : (int) Math.clamp(Math.floor(land / 2.2), -2, GROUND);
-        for (int y = BELOW + top - 1; y >= 0; y--) {
-            Block block;
-            if (out <= FLOOR + 1) {
-                block = y == BELOW + top - 1 ? floor(x, z, out) : RuinBlocks.PALE_STONE;
-            } else {
-                block = y == BELOW + top - 1 && top > 0 ? BookwildBlocks.CRIMSON_MOSS : y >= BELOW + top - 4 ? BookwildBlocks.PAPER_SOIL : BookwildBlocks.PRESSED_PAPER;
+        boolean isWall = side > STAIR;
+        int top = isWall ? y + 2 : y;
+        fill(level, chunk, RuinBlocks.PALE_STONE, x, -4, z, x, top - 1, z);
+        stair(level, chunk, isWall ? RuinBlocks.BLACK_BRICK_STAIRS : RuinBlocks.PALE_STONE_STAIRS, AHEAD, Half.BOTTOM, x, top, z);
+    }
+
+    // Fires, stones and the altar
+
+    private void fires(WorldGenLevel level, BoundingBox chunk) {
+        for (int side : new int[] {-1, 1}) {
+            for (int end : new int[] {-1, 1}) {
+                for (int i = 0; i < LAST; i++) {
+                    int far = HALVES[i] - 1;
+                    fire(level, chunk, C + side * far, FLOORS[i], D + end * far);
+                }
+                int x = C + side * HIGH_FIRES, z = D + end * HIGH_FIRES;
+                fill(level, chunk, RuinBlocks.BLACK_BRICKS, x - 1, TOP, z - 1, x + 1, TOP, z + 1);
+                fill(level, chunk, RuinBlocks.PALE_STONE, x - 1, TOP + 1, z - 1, x + 1, TOP + 4, z + 1);
+                fire(level, chunk, x, TOP + 5, z);
             }
-            // Down to the bed of the lake.
-            boolean isBed = y < BELOW - 3 && getBlock(level, x, y, z, chunk).isSolid();
-            if (isBed) {
-                break;
-            }
-            put(level, chunk, block, x, y, z);
-        }
-        for (int y = BELOW + Math.max(top, 0); y <= BELOW + ABOVE; y++) {
-            put(level, chunk, Blocks.AIR, x, y, z);
+            // Where the walls beside the stair end.
+            int x = C + side * STAIR_WALL, z = D - HALVES[LAST] - TOP - 1;
+            fill(level, chunk, RuinBlocks.PALE_STONE, x - 1, -4, z - 1, x + 1, 2, z + 1);
+            fire(level, chunk, x, 3, z);
         }
     }
 
-    /** Dark, between a pale edge and a pale ring around the seal, with a line from the ring to each stand. */
-    private Block floor(int x, int z, double out) {
-        int across = x - C, along = z - C;
-        if (Math.abs(across) <= 1 && Math.abs(along) <= 1) {
-            return GateModule.ALTAR_SEAL;
-        }
-        if (Math.abs(across) <= 2 && Math.abs(along) <= 2) {
-            return RuinBlocks.OLD_RUNE;
-        }
-        if (out > FLOOR - 1.5 || out < 4.5) {
-            return RuinBlocks.PALE_STONE;
-        }
-        int count = Lands.values().length;
-        double turn = Math.IEEEremainder(Math.atan2(across, -along) - Math.PI / count, 2 * Math.PI / count);
-        return Math.abs(Math.sin(turn)) * out < 0.8 && out < STANDS ? RuinBlocks.OLD_RUNE : RuinBlocks.SMOOTH_BLACK_STONE;
+    /** A bowl of black stone, three blocks wide, with a fire that never goes out. */
+    private void fire(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
+        ledge(level, chunk, RuinBlocks.BLACK_BRICK_STAIRS, Half.BOTTOM, true, y, x - 1, z - 1, x + 1, z + 1);
+        put(level, chunk, Blocks.NETHERRACK, x, y, z);
+        put(level, chunk, Blocks.FIRE, x, y + 1, z);
     }
 
-    /** Five wide and three thick, with its broad side to the middle and a rune on it. */
-    private void stone(WorldGenLevel level, BoundingBox chunk, int x, int z, int rune) {
-        boolean isAcross = Math.abs(z - C) > Math.abs(x - C);
-        int tall = 10 + rune * 3 % 4;
-        for (int side = -3; side <= 3; side++) {
-            for (int deep = -1; deep <= 1; deep++) {
-                int atX = isAcross ? x + side : x + deep, atZ = isAcross ? z + deep : z + side;
-                // The upper corner has broken off.
-                int top = tall - Math.max(0, side * (rune % 2 == 0 ? 1 : -1) - 1);
-                for (int y = -3; y <= top; y++) {
-                    boolean isCarved = deep != 0 && OldRunes.isCarved(rune, side, y - 3);
-                    put(level, chunk, isCarved ? RuinBlocks.OLD_RUNE : RuinBlocks.PALE_STONE, atX, BELOW + y, atZ);
+    /** Two in front, two at the back, and one on each side. */
+    private void stones(WorldGenLevel level, BoundingBox chunk) {
+        int far = HALVES[0] + 1, aside = 18;
+        int[][] places = {{-aside, -far}, {far, 0}, {aside, far}, {-aside, far}, {-far, 0}, {aside, -far}};
+        for (int i = 0; i < Lands.values().length; i++) {
+            slab(level, chunk, C + places[i][0], D + places[i][1], places[i][0] % far != 0, 13, i, 0);
+        }
+    }
+
+    private void altar(WorldGenLevel level, BoundingBox chunk) {
+        ledge(level, chunk, RuinBlocks.PALE_STONE_STAIRS, Half.BOTTOM, false, TOP, C - STEP, D - STEP, C + STEP, D + STEP);
+        fill(level, chunk, RuinBlocks.PALE_STONE, C - STEP + 1, TOP, D - STEP + 1, C + STEP - 1, TOP, D + STEP - 1);
+        fill(level, chunk, RuinBlocks.SMOOTH_BLACK_STONE, C - 2, TOP, D - 2, C + 2, TOP, D + 2);
+        for (int side : new int[] {-1, 1}) {
+            for (int far = 2; far < STEP; far++) {
+                put(level, chunk, RuinBlocks.OLD_RUNE, C + side * far, TOP, D + far);
+                put(level, chunk, RuinBlocks.OLD_RUNE, C + side * far, TOP, D - far);
+            }
+        }
+        // One reads it with one's back to the stair.
+        AltarBlock.build(world(C, TOP + 1, D), getOrientation().getOpposite(), (pos, state) -> {
+            if (chunk.isInside(pos)) {
+                level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+                if (!state.hasBlockEntity()) {
+                    level.getChunk(pos).removeBlockEntity(pos);
                 }
             }
-        }
+        });
     }
 }

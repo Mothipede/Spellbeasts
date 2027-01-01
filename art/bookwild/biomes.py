@@ -135,8 +135,9 @@ def tree(leaf, log, k):
     if leaf == 'crimson_leaves': t['decorators'] = [dict(type=T + 'place_on_ground', block_state_provider=litter, height=2, radius=5, tries=60)]
     return t
 plain = lambda f: dict(feature=S_ + f, placement=[])
-for c, leaf, log in (('white', 'page_leaves', 'paper_log'), ('crimson', 'crimson_leaves', 'black_log'), ('golden', 'golden_leaves', 'black_log')):
-    for k in ('', '_flat', '_small', '_bare', '_big', '_grand'): wj(G + f'feature/{c}_tree{k}.json', tree(leaf, log, k))
+for c, leaf, log, kinds in (('white', 'page_leaves', 'paper_log', ('_big', '_grand')), ('golden', 'golden_leaves', 'black_log', ('_flat',)),
+        ('crimson', 'crimson_leaves', 'black_log', ('', '_flat', '_small', '_bare', '_big', '_grand'))):
+    for k in kinds: wj(G + f'feature/{c}_tree{k}.json', tree(leaf, log, k))
 def pick(n, default, *f): wj(G + f'feature/{n}.json', dict(type=T + 'random_selector', default=plain(default), features=[dict(chance=ch, feature=plain(x)) for ch, x in f]))
 pick('red_forest_trees', 'crimson_tree_small', (.45, 'crimson_tree'), (.5, 'crimson_tree_big'), (.35, 'crimson_tree_flat'))
 pick('white_grove_trees', 'white_tree_big', (.75, 'white_tree_grand'))
@@ -296,12 +297,10 @@ grow('blank_page', 'white_grove_trees', 'fallen_white_trees', 'white_bushes', 'w
 grow('black_spires', 'spire_trees', 'dead_trees', 'sparse_bushes', 'crimson_strands', 'ember_blooms', 'brambles', 'crimson_grass')
 grow('ink_fen', 'fen_trees', 'golden_bushes', 'golden_strands', 'red_lily_pads', 'quill_reeds', 'golden_bells', 'inkcaps_dense', 'poison_caps', 'golden_grass')
 grow('golden_plains', 'plains_trees', 'plains_bushes', 'golden_strands', 'golden_bells', 'few_brambles', 'plains_grass')
-q = load(G + 'placed_feature/page_nooks.json'); q['placement'][0] = rare(9); wj(G + 'placed_feature/page_nooks.json', q)
-# Something to walk towards: boulders on the plains, and now and then a spot where an Archivist sat and read.
+# Something to walk towards: boulders on the plains.
 wj(G + 'feature/boulder.json', dict(type=T + 'block_blob', can_place_on=dict(type=T + 'matching_blocks', blocks=[S_ + 'paper_turf', S_ + 'paper_soil', S_ + 'pressed_paper']), state=st('pressed_paper')))
 wj(G + 'placed_feature/boulders.json', dict(feature=S_ + 'boulder', placement=[rare(5), dict(type=T + 'in_square'), dict(type=T + 'heightmap', heightmap='WORLD_SURFACE_WG'), dict(type=T + 'biome')]))
-for n, extra in (('golden_plains', ['boulders', 'page_nooks']), ('paper_forest', ['page_nooks']), ('blank_page', ['page_nooks']), ('black_spires', ['page_nooks']), ('ink_fen', ['page_nooks'])):
-    b = load(G + f'biome/{n}.json'); b['features'][4] += [S_ + e for e in extra]; wj(G + f'biome/{n}.json', b)
+b = load(G + 'biome/golden_plains.json'); b['features'][4].append(S_ + 'boulders'); wj(G + 'biome/golden_plains.json', b)
 # ---------- items, drops, recipes, tags ----------
 FLAT = ['crimson_grass', 'crimson_fern', 'white_lily', 'golden_bell', 'crimson_litter', 'red_lily_pad', 'ember_bloom', 'bramble', 'poison_cap', 'crimson_sapling', 'golden_sapling']; CUBES = ['black_log', 'crimson_moss', 'crimson_leaves', 'golden_leaves']
 FLAT_AS = {**{n: n for n in FLAT}, **{n: n + '_tip' for n in HANG}, 'tall_golden_grass': 'tall_golden_grass_top', 'tall_crimson_fern': 'tall_crimson_fern_top'}

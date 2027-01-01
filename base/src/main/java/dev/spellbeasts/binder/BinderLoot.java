@@ -16,8 +16,8 @@ import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The rune fragments that the Binders, the small places and old chests have, unless the setting is off. How much is plain data, in
- * {@code loot_table/rune_fragments}.
+ * The rune fragments that the Binders and old chests have, and the maps to lairs in old chests, unless their settings are off. How
+ * much is plain data, in {@code loot_table/rune_fragments} and {@code loot_table/lair_map_in_old_chest}.
  */
 final class BinderLoot {
     /** Places that are old, hidden or guarded, so that it takes some courage. No villages, which cost nothing. */
@@ -36,13 +36,13 @@ final class BinderLoot {
         }
         FRAGMENTS.put(CAMP, table("rune_fragments/camp"));
         FRAGMENTS.put(HOLD, table("rune_fragments/camp"));
-        for (String place : List.of("broken_wagon", "hunters_hide", "sunken_reading_room")) {
-            FRAGMENTS.put(table("chests/" + place), table("rune_fragments/small_place"));
-        }
         OLD_CHESTS.forEach(chest -> FRAGMENTS.put(chest, table("rune_fragments/old_chest")));
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
             if (SpellbeastsConfig.get().runes) {
                 add(builder, FRAGMENTS.get(key), registries);
+            }
+            if (SpellbeastsConfig.get().beastMaps && OLD_CHESTS.contains(key)) {
+                add(builder, table("lair_map_in_old_chest"), registries);
             }
         });
     }

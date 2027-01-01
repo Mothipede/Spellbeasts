@@ -2,9 +2,10 @@ package dev.spellbeasts.beast.riptail;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Wet;
+import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,16 +35,19 @@ import org.jspecify.annotations.Nullable;
  * having hit anyone leaves it stranded. Whoever takes its stone has it at their heels, blind with rage, wherever they run.
  */
 public final class Riptail extends BeastEntity {
-    static final Attack SKIP = new Attack("skip", 18, 40, 0, 24, 12);
-    static final Attack SPIN = new Attack("spin", 16, 20, 24, 10, 15);
+    static final Attack SKIP = new Attack("skip", 18, 40, 0, 24, 9);
+    static final Attack SPIN = new Attack("spin", 16, 20, 24, 11, 15);
     /** The tail and, from level III on, the wave that it starts. The reach is that of the wave. */
     static final Attack SLAP = new Attack("slap", 12, 24, 6, 12, 9);
     /** Two bites, one after the other. */
     static final Attack BITE = new Attack("bite", 12, 10, 12, 2.4F, 8);
-    /** Rare: three rolls without a pause. */
-    static final Attack FRENZY = new Attack("frenzy", 18, 55, 24, 9, 12);
-    /** Rare: the tail comes down twice, and each time a wave runs out in a ring. */
-    static final Attack MAELSTROM = new Attack("maelstrom", 20, 36, 16, 9, 11);
+    /** Three rolls without a pause. */
+    static final Attack FRENZY = new Attack("frenzy", 18, 55, 24, 9, 7);
+    /** The tail comes down twice, and each time a wave runs out in a ring. */
+    static final Attack MAELSTROM = new Attack("maelstrom", 20, 36, 16, 9, 7);
+
+    /** Rare: races round and round its target, and the water between draws everyone to the middle. Its damage is that of each turn. */
+    static final Attack WHIRLPOOL = new Attack("whirlpool", 20, 64, 16, 7, 6);
 
     // The stone
 
@@ -63,7 +67,9 @@ public final class Riptail extends BeastEntity {
 
     // The other attacks. Speeds are blocks a tick, angles degrees.
 
-    private static final double SPIN_SPEED = 0.58;
+    private static final double SPIN_SPEED = 0.7;
+    /** It looks no further ahead than so many ticks after its wind-up, because hardly anyone runs straight on for longer. */
+    private static final int LOOKS_AHEAD = 8;
     /** How far it turns after its target while it spins. A sidestep is still faster. */
     private static final float SPIN_TURNS = 3;
     /** Its aim is fixed this many ticks before it rolls. Longer than {@link #AIM_LOCK}, because the roll still turns after its target. */
@@ -97,6 +103,18 @@ public final class Riptail extends BeastEntity {
     private static final int SECOND_RING = 14;
     private static final double RING_SPEED = 0.42;
 
+    private static final int POOL_INTERVAL = 240;
+    /** How far from the middle it runs, and how far one is drawn in. */
+    private static final double POOL_RIM = 3.6;
+    private static final double POOL_DRAWS_FROM = 6;
+    /** One who sprints gets out, one who walks hardly. */
+    private static final double POOL_DRAWS = 0.075;
+    /** So near to the middle it hurts, once in so many ticks. */
+    private static final double POOL_MIDDLE = 1.4;
+    private static final int POOL_HURTS = 16;
+    private static final int POOL_ROUND = 16;
+    private static final double RACES = 1.3;
+
     // Moving
 
     private static final double SWIM_SPEED = 0.35;
@@ -124,7 +142,7 @@ public final class Riptail extends BeastEntity {
     private boolean hasHit;
     /** The height at which the spin began. */
     private double spinFrom;
-    /** Where the wave began. */
+    /** Where the wave began, or the middle of the whirlpool. */
     private Vec3 waveFrom = Vec3.ZERO;
     /** The place in the water that it swims to, or null if it has none. */
     private @Nullable Vec3 swimsTo;
@@ -163,7 +181,7 @@ public final class Riptail extends BeastEntity {
 
     /**
      * Whoever comes to the water's edge is slapped away or bitten, those farther off get its stone. A rare one spins the water
-     * under those who stay close, and goes wild at those who don't.
+     * round someone until it drags them down.
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
@@ -182,8 +200,9 @@ public final class Riptail extends BeastEntity {
                 .add(isNear && !isHelper(), BITE, 3)
                 .add(isFree && hasStone() && distance < SKIP.reach(), SKIP, isNear ? 1 : 4)
                 .add(canDoMore && distance < SPIN.reach(), SPIN, 3)
-                .add(canDoMore && isRare() && distance < FRENZY.reach(), FRENZY, isNear ? 2 : 4)
-                .add(canDoMore && isRare() && distance < MAELSTROM.reach(), MAELSTROM, isCrowded() ? 6 : 3)
+                .add(canDoMore && lastAttack() != FRENZY && distance < FRENZY.reach(), FRENZY, isNear ? 1 : 2)
+                .add(canDoMore && lastAttack() != MAELSTROM && distance < MAELSTROM.reach(), MAELSTROM, isCrowded() ? 5 : 2)
+                .add(canDoMore && isRare() && distance < WHIRLPOOL.reach() && hasRested(WHIRLPOOL, POOL_INTERVAL), WHIRLPOOL, 6)
                 .pick();
         return next == null ? null : begin(next);
     }
@@ -214,6 +233,8 @@ public final class Riptail extends BeastEntity {
             tickFrenzy(level, tick);
         } else if (attack == MAELSTROM) {
             tickMaelstrom(level, tick);
+        } else if (attack == WHIRLPOOL) {
+            tickWhirlpool(level, tick);
         } else {
             tickSlap(level, tick);
         }
@@ -229,7 +250,7 @@ public final class Riptail extends BeastEntity {
     private void aimAhead(int tick, Attack attack, double speed) {
         LivingEntity target = getTarget();
         if (target != null && tick < attack.windUp() - (attack == SPIN ? SPIN_LOCK : AIM_LOCK)) {
-            double wait = attack.windUp() - tick + distanceTo(target) / speed;
+            double wait = attack.windUp() - tick + Math.min(LOOKS_AHEAD, distanceTo(target) / speed);
             turnAim(target.position().add(target.getKnownMovement().multiply(1, 0, 1).scale(wait)), 30);
         }
     }
@@ -317,9 +338,7 @@ public final class Riptail extends BeastEntity {
         if (tick < SPIN.windUp()) {
             showRing(level, tick, SPIN);
         } else if (SPIN.isActive(tick)) {
-            if (getTarget() != null) {
-                turnAim(getTarget().position(), SPIN_TURNS);
-            }
+            bendAfterTarget(SPIN_TURNS);
             roll(level, SPIN, SPIN_SPEED, tick == SPIN.windUp());
         } else {
             strandIfMissed(tick, SPIN);
@@ -496,6 +515,51 @@ public final class Riptail extends BeastEntity {
                 if (radius <= MAELSTROM.reach()) {
                     rollRing(level, radius);
                 }
+            }
+        }
+    }
+
+    /** It comes running to the rim during the wind-up, where rings of foam already show the place. */
+    private void tickWhirlpool(ServerLevel level, int tick) {
+        LivingEntity target = getTarget();
+        int since = tick - WHIRLPOOL.windUp();
+        if (tick == 0) {
+            waveFrom = target == null ? position() : target.position();
+            playSound(RiptailModule.SNARL, 2, 1.1F);
+        } else if (since < -AIM_LOCK && target != null) {
+            waveFrom = target.position();
+        }
+        if (since >= WHIRLPOOL.active()) {
+            setDeltaMovement(getDeltaMovement().multiply(0.6, 1, 0.6));
+            return;
+        }
+        Vec3 out = position().subtract(waveFrom).multiply(1, 0, 1).normalize();
+        Vec3 next = waveFrom.add(out.yRot(Mth.TWO_PI / POOL_ROUND).scale(POOL_RIM)).subtract(position()).multiply(1, 0, 1);
+        Vec3 step = next.normalize().scale(Math.min(RACES, next.length()));
+        setDeltaMovement(step.x, horizontalCollision ? 0.35 : getDeltaMovement().y, step.z);
+        turnAim(position().add(step), 60);
+        // Three arms of foam that wind inwards.
+        for (int arm = 0; arm < 3; arm++) {
+            double way = (tick * 0.35 + arm * POOL_RIM / 3) % POOL_RIM;
+            Vec3 at = RiptailStone.surfaceNear(level, waveFrom.add(out.yRot(arm * Mth.TWO_PI / 3 - (float) way).scale(POOL_RIM - way)));
+            if (at != null) {
+                foam(level, at);
+            }
+        }
+        if (since < 0) {
+            return;
+        }
+        if (since % POOL_HURTS == 0) {
+            nextStrike();
+            playSound(RiptailModule.SPIN, 1.2F, 0.8F + since * 0.005F);
+        }
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(waveFrom, 2 * POOL_DRAWS_FROM, 4, 2 * POOL_DRAWS_FROM), this::mayStrike)) {
+            double distance = victim.position().subtract(waveFrom).horizontalDistance();
+            if (distance < POOL_DRAWS_FROM && !Abyss.isOnTheWay(level, victim.position(), waveFrom.subtract(victim.position()), distance)) {
+                Targets.draw(victim, waveFrom, POOL_DRAWS);
+            }
+            if (distance < POOL_MIDDLE) {
+                strike(victim, WHIRLPOOL);
             }
         }
     }

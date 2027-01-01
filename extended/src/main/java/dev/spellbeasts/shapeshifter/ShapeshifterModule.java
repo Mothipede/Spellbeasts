@@ -4,10 +4,13 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.util.ModSounds;
+import java.util.Map;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -28,17 +31,18 @@ public final class ShapeshifterModule {
     static final SoundEvent SWEEP = ModSounds.register("shapeshifter.sweep");
     static final SoundEvent CRASH = ModSounds.register("shapeshifter.crash");
 
-    /** The level of both. Their own health is in the lines below, for level III. */
-    public static final int LEVEL = 4;
+    /** The names of the pieces in the first try-out, so that a world from then keeps them. */
+    private static final Map<String, String> RENAMED_PIECES = Map.of("green", "red_forest", "dry", "golden_plains", "water", "black_lakes",
+            "highlands", "white_grove", "nether", "black_spires");
 
     public static final BeastType<Shapeshifter> SHAPESHIFTER = BeastType.builder("shapeshifter", Shapeshifter::new)
-            .size(0.8F, 2.5F).health(450).speed(3)
+            .size(0.8F, 2.5F).health(1000).speed(3)
             .sounds(null, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xE9E2D6)
             .register();
     public static final BeastType<Founder> FOUNDER = BeastType.builder("founder", Founder::new)
-            .size(0.8F, 2.5F).health(420).speed(4.5F).scale(1.5F).fireImmune()
+            .size(0.8F, 2.5F).health(500).speed(4.5F).scale(1.5F).fireImmune()
             .sounds(null, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xF0AE2C)
@@ -46,7 +50,8 @@ public final class ShapeshifterModule {
             .register();
 
     public static void register() {
-        WonLands.register();
+        Lands.register();
+        RENAMED_PIECES.forEach((before, now) -> BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("altar_piece_" + before), Spellbeasts.id("altar_piece_" + now)));
         FounderFight.register();
         // They belong to the Bookwild like its curse beasts: no power to catch, and no hunt brings them.
         BeastTraits.add(SHAPESHIFTER, traits -> traits.curse().onlyInBookwild());
@@ -76,7 +81,7 @@ public final class ShapeshifterModule {
         if (near == null) {
             near = SHAPESHIFTER.entity().create(level, EntitySpawnReason.COMMAND);
             Vec3 at = player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(8));
-            near.setBeastLevel(LEVEL);
+            near.setBeastLevel(Fighter.WILD_LEVEL);
             near.snapTo(at.x, at.y, at.z, player.getYRot() + 180, 0);
             level.addFreshEntity(near);
         }

@@ -54,7 +54,7 @@ public final class BookwildBlocks {
             .dripParticle(ParticleTypes.SQUID_INK)
             .explosionResistance(100.0F)
             .drag(0.8F)
-            // Counting as water for fog lets the biome's own water_fog_* values turn the view black. No render code needed.
+            // The client makes this fog black for the oil.
             .fogType(FogType.WATER)
             .useCameraPositionForFogDetection()
             .fallDistanceMultiplier(0.0F)

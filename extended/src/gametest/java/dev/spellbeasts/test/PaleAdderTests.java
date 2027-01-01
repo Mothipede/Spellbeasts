@@ -8,13 +8,15 @@ import dev.spellbeasts.curse.DeathCurse;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
 
 /** The Pale Adder's fight and its curse, as {@code docs/FIGHTS.md} describes them. */
 public final class PaleAdderTests {
     private static final Attack STRIKE = Arena.attack(PaleAdderModule.TYPE, "strike");
-    private static final Attack SWEEP = Arena.attack(PaleAdderModule.TYPE, "sweep");
+    private static final Attack SPIT = Arena.attack(PaleAdderModule.TYPE, "spit");
+    private static final Attack FANGS = Arena.attack(PaleAdderModule.TYPE, "fangs");
     private static final Attack DART = Arena.attack(PaleAdderModule.TYPE, "dart");
 
     /** The bite does its damage once, after the wind-up. */
@@ -26,7 +28,7 @@ public final class PaleAdderTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= STRIKE.windUp(), "It hit too soon"));
         helper.runAfterDelay(STRIKE.windUp() + STRIKE.active() + 21, () -> {
-            helper.assertValueEqual(player.getHealth(), 8F, "health after the bite");
+            Fixtures.assertTook(helper, player, PaleAdderModule.TYPE, 10, "health after the bite");
             helper.assertTrue(player.hasEffect(PaleAdderModule.CURSE.effect()), "It should leave its curse");
             Fixtures.leave(player);
             helper.succeed();
@@ -37,7 +39,7 @@ public final class PaleAdderTests {
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
     public void openWoundsHealBadly(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
-        DeathCurse.curse(player, PaleAdderModule.TYPE);
+        DeathCurse.prolong(player, PaleAdderModule.TYPE, 1200);
         helper.runAfterDelay(21, () -> {
             player.setHealth(4);
             player.heal(6);
@@ -92,22 +94,68 @@ public final class PaleAdderTests {
         return adder;
     }
 
-    /** The tail goes all the way round, but close over the ground. */
+    /** One of the five drops flies straight ahead, and between two of them there is room. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void sweepCanBeJumpedOver(GameTestHelper helper) {
-        ServerPlayer stands = Arena.enter(helper);
-        ServerPlayer jumps = Fixtures.player(helper, CENTRE.add(0, 0, -4));
-        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, stands, CENTRE.add(0, 0, -2));
-        Poses.attack(adder, SWEEP);
-        for (int i = -1; i <= SWEEP.active(); i++) {
-            helper.runAfterDelay(SWEEP.windUp() + i, () -> Arena.stand(helper, jumps, CENTRE.add(0, 0.8, -4)));
-        }
-        helper.runAfterDelay(SWEEP.length() - 1, () -> {
-            helper.assertValueEqual(stands.getHealth(), 11F, "health of the one who stood there");
-            helper.assertValueEqual(jumps.getHealth(), 20F, "health of the one who jumped");
-            Fixtures.leave(stands);
-            Fixtures.leave(jumps);
+    public void spitLeavesGaps(GameTestHelper helper) {
+        ServerPlayer straightAhead = Arena.enter(helper);
+        Vec3 mouth = CENTRE.add(0, 0, -5);
+        ServerPlayer inTheGap = Fixtures.player(helper, mouth.add(new Vec3(0, 0, 6).yRot((float) Math.toRadians(30))));
+        Poses.attack(Arena.hunter(helper, PaleAdderModule.TYPE, straightAhead, mouth.add(0, 0, -0.9)), SPIT);
+        helper.runAfterDelay(SPIT.length() - 1, () -> {
+            Fixtures.assertTook(helper, straightAhead, PaleAdderModule.TYPE, 9, "health of the one straight ahead");
+            helper.assertValueEqual(inTheGap.getHealth(), 20F, "health of the one in the gap");
+            Fixtures.leave(straightAhead);
+            Fixtures.leave(inTheGap);
             helper.succeed();
+        });
+    }
+
+    /** Its teeth come out in front of somebody and stab. One step is enough, to the side or back, but not half a one. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
+    public void fangsStabFromTheFront(GameTestHelper helper) {
+        ServerPlayer stands = Arena.enter(helper);
+        ServerPlayer toTheSide = Arena.enter(helper);
+        ServerPlayer back = Arena.enter(helper);
+        ServerPlayer barely = Arena.enter(helper);
+        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, stands, CENTRE.add(0, 0, -5));
+        Poses.attack(adder, FANGS);
+        helper.runAfterDelay(FANGS.windUp() + 4, () -> {
+            helper.assertValueEqual(stands.getHealth(), 20F, "health while the dust still runs");
+            move(helper, toTheSide, CENTRE.add(1.3, 0, 0.3));
+            move(helper, barely, CENTRE.add(0.5, 0, 0));
+            move(helper, back, CENTRE.add(0, 0, 1.2));
+        });
+        helper.runAfterDelay(FANGS.windUp() + FANGS.active(), () -> {
+            Fixtures.assertTook(helper, stands, PaleAdderModule.TYPE, 13, "health of who stays");
+            helper.assertValueEqual(toTheSide.getHealth(), 20F, "health of who steps aside");
+            Fixtures.assertTook(helper, barely, PaleAdderModule.TYPE, 13, "health of who barely moves");
+            helper.assertValueEqual(back.getHealth(), 20F, "health of who steps back");
+            Fixtures.leave(stands);
+            Fixtures.leave(toTheSide);
+            Fixtures.leave(back);
+            Fixtures.leave(barely);
+            helper.succeed();
+        });
+    }
+
+    private static void move(GameTestHelper helper, ServerPlayer player, Vec3 to) {
+        player.snapTo(helper.absoluteVec(to));
+    }
+
+    /** As after a strike. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
+    public void headIsPinnedWhileItsTeethStick(GameTestHelper helper) {
+        ServerPlayer player = Arena.enter(helper);
+        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -5));
+        Poses.attack(adder, FANGS);
+        helper.runAfterDelay(FANGS.windUp() + 20, () -> {
+            player.setOnGround(false);
+            player.fallDistance = 1;
+            move(helper, player, CENTRE.add(0, 0.8, -2.7));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(adder.isOpen(), "It should be pinned");
+            Fixtures.leave(player);
         });
     }
 
@@ -117,8 +165,8 @@ public final class PaleAdderTests {
         PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -8));
         Poses.attack(adder, DART);
         helper.runAfterDelay(DART.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 9F, "health after the dart");
-            helper.assertFalse(player.hasEffect(PaleAdderModule.CURSE.effect()), "Only the strike leaves the curse");
+            Fixtures.assertTook(helper, player, PaleAdderModule.TYPE, 9, "health after the dart");
+            helper.assertTrue(player.hasEffect(PaleAdderModule.CURSE.effect()), "Every blow leaves the curse");
             Fixtures.leave(player);
             helper.succeed();
         });

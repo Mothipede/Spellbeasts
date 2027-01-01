@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.gravemare;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
@@ -37,9 +38,11 @@ public final class Gravemare extends BeastEntity {
     // Under a rider. They have no reach: only the rider is thrown.
     static final Attack BUCK_LEFT = new Attack("buck_left", 18, 5, 17, 0, 9);
     static final Attack BUCK_RIGHT = new Attack("buck_right", 18, 5, 17, 0, 9);
+    static final Attack GRAVE_FIRE = new Attack("grave_fire", 20, 50, 14, 16, 6);
     // Only a rare one has these.
-    static final Attack TRIPLE = new Attack("triple_stamp", 26, 44, 30, 9, 11);
-    static final Attack GRAVE_FIRE = new Attack("grave_fire", 20, 50, 14, 16, 10);
+    static final Attack TRIPLE = new Attack("triple_stamp", 26, 44, 30, 9, 7);
+    /** A pass, and two horses of soul fire that come from both sides after it. */
+    static final Attack GHOSTS = new Attack("ghosts", 20, 28, 16, 16, 8);
 
     private static final int REST = 24;
 
@@ -83,6 +86,17 @@ public final class Gravemare extends BeastEntity {
     static final int SMOULDERS = 14;
     private static final double FIRE_RADIUS = 1.6;
 
+    private static final int FIRE_INTERVAL = 240;
+
+    // The ghosts.
+
+    /** The ticks of the pass in which they set off, from this far away, and how wide they are on both sides of their way. */
+    private static final List<Integer> GHOSTS_AT = List.of(8, 18);
+    private static final double GHOST_FROM = 8;
+    private static final double GHOST_WIDTH = 0.8;
+    private static final int GHOST_RUNS = 30;
+    private static final int GHOSTS_INTERVAL = 260;
+
     private static final double KICK_RANGE = 2.9;
     /** Fast enough to turn its back to whoever stands in front of it before the aim is fixed. */
     private static final float WHIRL = 30;
@@ -121,8 +135,8 @@ public final class Gravemare extends BeastEntity {
 
     /**
      * It rides at whoever is far enough away for a run-up. Whoever is beside it gets the hooves: the hind ones if they stand
-     * still behind it or have just been spared by the stamp, and the stamp if there is more room. A rare one calls fire under
-     * those who run or stay away.
+     * still behind it or have just been spared by the stamp, and the stamp if there is more room. It calls fire under
+     * those who run or stay away, and a rare one brings two ghosts with it.
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
@@ -157,8 +171,13 @@ public final class Gravemare extends BeastEntity {
             return null;
         }
         if (passesLeft == 0) {
-            if (choose().add(true, PASS, 3).add(isRare(), GRAVE_FIRE, isRunning || isKeptAway() ? 4 : 2).pick() == GRAVE_FIRE) {
-                return GRAVE_FIRE;
+            Attack first = choose()
+                    .add(true, PASS, 3)
+                    .add(lastAttack() != null && hasRested(GRAVE_FIRE, FIRE_INTERVAL), GRAVE_FIRE, isRunning || isKeptAway() ? 4 : 2)
+                    .add(isRare() && hasRested(GHOSTS, GHOSTS_INTERVAL), GHOSTS, 4)
+                    .pick();
+            if (first != PASS) {
+                return first;
             }
             passesLeft = isWeak() ? 3 : 2;
         }
@@ -211,7 +230,12 @@ public final class Gravemare extends BeastEntity {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == PASS) {
-            tickPass(level, tick);
+            tickPass(level, PASS, tick);
+        } else if (attack == GHOSTS) {
+            tickPass(level, GHOSTS, tick);
+            if (GHOSTS_AT.contains(tick - GHOSTS.windUp()) && getTarget() != null) {
+                sendGhost(level, getTarget(), tick - GHOSTS.windUp() == GHOSTS_AT.getFirst() ? 1 : -1);
+            }
         } else if (attack == REAR) {
             tickRear(level, tick);
         } else if (attack == TRIPLE) {
@@ -235,7 +259,7 @@ public final class Gravemare extends BeastEntity {
     /** It aims by itself in a pass, and under a rider it doesn't turn at all. */
     @Override
     protected float turnSpeed() {
-        return isVehicle() || currentAttack() == PASS ? 0 : currentAttack() == KICK ? WHIRL : 20;
+        return isVehicle() || currentAttack() == PASS || currentAttack() == GHOSTS ? 0 : currentAttack() == KICK ? WHIRL : 20;
     }
 
     /** It kicks with its hind legs. */
@@ -244,7 +268,21 @@ public final class Gravemare extends BeastEntity {
         return attack == KICK ? 180 : 0;
     }
 
-    private void tickPass(ServerLevel level, int tick) {
+    /** From one side of its own way, right through where its target will be. It is a likeness of the mare, and burns in every hoofprint. */
+    private void sendGhost(ServerLevel level, LivingEntity target, int side) {
+        Vec3 from = target.position().add(aim().yRot(side * Mth.HALF_PI).scale(GHOST_FROM));
+        Vec3 way = ahead(target, GHOST_FROM / PASS_SPEED).subtract(from).multiply(1, 0, 1).normalize();
+        level.sendParticles(ParticleTypes.SOUL, from.x, from.y + 1, from.z, 20, 0.5, 0.6, 0.5, 0.03);
+        level.playSound(null, from.x, from.y, from.z, GravemareModule.NEIGH, getSoundSource(), 1.5F, 0.6F);
+        for (int i = 0; i < GHOST_RUNS * PASS_SPEED; i++) {
+            Vec3 at = from.add(way.scale(i));
+            WarningParticles.send(level, ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 0.1, at.z, 3, 0.2, 0.02, 0.2, 0.005);
+        }
+        Show.of(this, Show.Kind.ECHO, from, yawOf(way), GHOST_RUNS).size(GHOST_RUNS * PASS_SPEED).wide(GHOST_WIDTH)
+                .hits(victim -> strikeLate(victim, GHOSTS, strikeSource())).appear();
+    }
+
+    private void tickPass(ServerLevel level, Attack pass, int tick) {
         LivingEntity target = getTarget();
         if (tick < PASS.windUp()) {
             if (tick == FIRST_PAW || tick == SECOND_PAW) {
@@ -258,7 +296,7 @@ public final class Gravemare extends BeastEntity {
             if (target != null && isAhead(target)) {
                 turnAim(target.position(), BEND);
             }
-            gallop(level, tick);
+            gallop(level, pass, tick);
         }
     }
 
@@ -275,7 +313,7 @@ public final class Gravemare extends BeastEntity {
     }
 
     /** One tick of the run, straight through whoever is there. It stops at walls, lava and the void, and water slows it down. */
-    private void gallop(ServerLevel level, int tick) {
+    private void gallop(ServerLevel level, Attack pass, int tick) {
         // The collision is the one of the last tick, so it says nothing yet in the first.
         boolean isHeldUp = tick > PASS.windUp() && horizontalCollision;
         if (isHeldUp || Abyss.isOnTheWay(level, position(), aim(), PASS_SPEED)) {
@@ -284,7 +322,7 @@ public final class Gravemare extends BeastEntity {
             return;
         }
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.2, 0, 0.2))) {
-            if (strike(victim, PASS)) {
+            if (strike(victim, pass)) {
                 // One blow is enough. It doesn't wheel round for somebody who is down.
                 passesLeft = 0;
             }

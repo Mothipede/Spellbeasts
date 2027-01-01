@@ -13,8 +13,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The round mark on the ground where a blow is about to come down, such as a bolt. An entity, so that every client draws it
- * smoothly at the right place. Its owner may move it, and decides when the blow comes; it goes away by itself when that
- * attack ends, or right after the blow.
+ * smoothly at the right place. Its owner may move it, and decides when the blow comes; it goes away by itself right after the
+ * blow, or when the attack that it belongs to ends.
  */
 public final class GroundMark extends Fleeting {
     /** What it is drawn with. The names are those of the pictures. */
@@ -46,11 +46,11 @@ public final class GroundMark extends Fleeting {
     /**
      * Puts a new mark into the world.
      *
-     * @param attack the owner's attack that it belongs to
+     * @param attack the owner's attack that it belongs to, or null if the blow comes even when that is over
      * @param at     a spot at about the height of the ground; each piece of the mark finds its own block from there
      * @param life   ticks until the blow comes
      */
-    public static GroundMark place(Fighter owner, Attack attack, Style style, Vec3 at, float radius, int life) {
+    public static GroundMark place(Fighter owner, @Nullable Attack attack, Style style, Vec3 at, float radius, int life) {
         GroundMark mark = new GroundMark(LightningModule.MARK, owner.level());
         mark.owner = owner;
         mark.attack = attack;
@@ -98,7 +98,7 @@ public final class GroundMark extends Fleeting {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide() && (left(tickCount) < 0 || owner == null || !owner.isAlive() || owner.currentAttack() != attack)) {
+        if (!level().isClientSide() && (left(tickCount) < 0 || owner == null || !owner.isAlive() || attack != null && owner.currentAttack() != attack)) {
             discard();
         }
     }

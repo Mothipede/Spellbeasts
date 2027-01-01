@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.dartfrog;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -30,7 +32,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Hops round its target, and fights with its tongue and its hind legs: the tongue shoots out far, hauls in whoever it catches,
  * and then comes a kick that nobody wants to take. It also spits darts that no shield stops, leaps on whoever keeps away and
- * lashes whoever comes close. Before its great spray the throat swells up like a balloon: any hit from the front bursts it, and
+ * lashes whoever comes close, and it jumps from wall to wall round people before it comes down on them. The bones of a rare one stay
+ * in the ground. Before its great spray the throat swells up like a balloon: any hit from the front bursts it, and
  * it lies there open.
  */
 public class Dartfrog extends BeastEntity {
@@ -47,8 +50,10 @@ public class Dartfrog extends BeastEntity {
     static final Attack KICK = new Attack("kick", 12, 3, 19, 2.8F, 20);
     /** Rare only: two blows with the bones of its fingers. */
     static final Attack CLAWS = new Attack("claws", 12, 15, 14, 2.5F, 9);
-    /** Rare only: the bones in its back fly out all round, twice. */
-    static final Attack SPINES = new Attack("spines", 24, 13, 17, 12, 9);
+    /** Its own: to a wall on one side of its target, to one on the other side, and from there right at it. */
+    static final Attack BOUNCE = new Attack("bounce", 14, 44, 16, 12, 12);
+    /** Rare only: the bones in its back fly out all round, twice, and stay in the ground as spikes. */
+    static final Attack SPINES = new Attack("spines", 24, 13, 17, 7, 9);
 
     private static final int REST = 25;
     private static final int WEAK_REST = 10;
@@ -78,6 +83,26 @@ public class Dartfrog extends BeastEntity {
     /** With this speed upwards, gravity brings it back to the same height after {@link #LEAP_FLIGHT} ticks. */
     private static final double LEAP_RISE = 0.665;
     private static final int LEAP_FLIGHT = 17;
+
+    // From wall to wall
+    private static final int BOUNCE_INTERVAL = 200;
+    private static final double BOUNCE_FROM = 9;
+    /** So far it looks for a wall, and so far to the side it lands where there is none. */
+    private static final double WALL_WITHIN = 7;
+    private static final double LANDS_ASIDE = 4.5;
+    private static final double CLINGS_AT = 2.2;
+    private static final int HOP_TICKS = 9;
+    /** On the first wall. */
+    private static final int CLINGS = 5;
+    private static final int SECOND_HOP = HOP_TICKS + CLINGS;
+    /** It clings to the second wall for longer, so that one sees where it will come from. */
+    private static final int POUNCE_FROM = 34;
+    private static final int POUNCE_TICKS = BOUNCE.active() - POUNCE_FROM;
+    private static final double HOP_ARC = 0.4;
+    /** Where it jumps to first, and where from there, seen from its target in the way it looks. In radians, to one side. */
+    private static final float BESIDE = Mth.HALF_PI;
+    private static final float BEYOND = 0.6F;
+    private static final double POUNCE_RADIUS = 1.3;
 
     // Tongue
     private static final double TONGUE_FROM = 3.5;
@@ -127,7 +152,12 @@ public class Dartfrog extends BeastEntity {
     private static final int CLAWS_PUSH = 3;
     private static final double CLAWS_WITHIN = 4;
     private static final double SPINES_WITHIN = 7;
-    private static final int SPINES_IN_RING = 14;
+    private static final int SPINES_IN_RING = 8;
+    /** Where those of the first ring come down. The second ring goes as far as the attack. */
+    private static final double SPINES_NEAR = 3.5;
+    /** The bones hurt whoever touches one, each of them once. */
+    static final int BONES_STAND = 140;
+    private static final double BONE_HEIGHT = 1.1;
     private static final int BETWEEN_RINGS = 10;
     private static final double SPINE_SPEED = 0.8;
 
@@ -151,6 +181,8 @@ public class Dartfrog extends BeastEntity {
     /** Whether the current leap has come down, and how far it goes, in blocks. */
     private boolean landed;
     private double leapLength;
+    /** How it moves in each tick of the current jump from wall to wall. */
+    private Vec3 jump = Vec3.ZERO;
     /** The middle of the current spray, and the side it begins on: 1 or -1. */
     private Vec3 sprayMiddle = Vec3.ZERO;
     private int spraySide = 1;
@@ -193,6 +225,7 @@ public class Dartfrog extends BeastEntity {
                 .add(distance <= KICK_WITHIN, KICK, isCrowded() ? 9 : 2)
                 .add(isRare() && distance <= CLAWS_WITHIN, CLAWS, 4)
                 .add(isRare() && distance <= SPINES_WITHIN, SPINES, isCrowded() ? 6 : 2)
+                .add(distance <= BOUNCE_FROM && hasRested(BOUNCE, BOUNCE_INTERVAL) && !Abyss.isBelow(level(), target.position()), BOUNCE, 5)
                 .add(!isNear && canPull, TONGUE, 5)
                 .add(!isNear && canLeap, LEAP, lastAttack() == DARTS ? 20 : 4)
                 .add(!isNear && distance <= DARTS.reach(), DARTS, 3)
@@ -213,8 +246,7 @@ public class Dartfrog extends BeastEntity {
             getNavigation().stop();
         } else if (tickCount % 10 == 0 || getNavigation().isDone()) {
             // Never sits still: from one side of its target to the other, always at the distance that suits its tongue.
-            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-            Vec3 place = target.position().add(out.yRot(side * ROUND).scale(CIRCLE));
+            Vec3 place = placeRound(target, side * ROUND, CIRCLE);
             if (Abyss.isBelow(level(), place) || !getNavigation().moveTo(place.x, place.y, place.z, HURRY) || horizontalCollision) {
                 side = -side;
             }
@@ -260,6 +292,8 @@ public class Dartfrog extends BeastEntity {
             tickTongue(level, tick);
         } else if (attack == KICK) {
             tickKick(tick);
+        } else if (attack == BOUNCE) {
+            tickBounce(tick);
         } else if (attack == CLAWS) {
             tickClaws(tick);
         } else {
@@ -328,6 +362,57 @@ public class Dartfrog extends BeastEntity {
         }
     }
 
+    private void tickBounce(int tick) {
+        LivingEntity target = getTarget();
+        int since = tick - BOUNCE.windUp();
+        if (tick == 0) {
+            playSound(DartfrogModule.GULP, 1.2F, 1.3F);
+        }
+        if (target == null || !BOUNCE.isActive(tick)) {
+            return;
+        }
+        int hop = since < SECOND_HOP ? since : since - SECOND_HOP;
+        if (since < POUNCE_FROM && hop == 0) {
+            jump = perch(target, since == 0 ? BESIDE : BEYOND).subtract(position()).scale(1.0 / HOP_TICKS);
+            side = -side;
+            playSound(DartfrogModule.LEAP, 1, 1.2F);
+        } else if (since == POUNCE_FROM - AIM_LOCK) {
+            playSound(DartfrogModule.GULP, 1.5F, 1);
+            Vec3 there = ahead(target, AIM_LOCK + POUNCE_TICKS / 2.0);
+            Vec3 way = (Abyss.isBelow(level(), there) ? target.position() : there).subtract(position());
+            jump = way.scale(Math.min(1, BOUNCE.reach() / way.length()) / POUNCE_TICKS);
+        } else if (since == POUNCE_FROM) {
+            playSound(DartfrogModule.LEAP, 1.3F, 0.8F);
+        }
+        turnAim(since < POUNCE_FROM - AIM_LOCK ? target.position() : position().add(jump), turnSpeed());
+        if (since >= POUNCE_FROM) {
+            setDeltaMovement(jump);
+            strikeAround(position(), POUNCE_RADIUS, BOUNCE);
+            if (tick == BOUNCE.windUp() + BOUNCE.active() - 1) {
+                playSound(DartfrogModule.LAND);
+            }
+        } else {
+            setDeltaMovement(hop >= HOP_TICKS ? Vec3.ZERO : jump.add(0, HOP_ARC * (1 - 2.0 * hop / (HOP_TICKS - 1)), 0));
+        }
+    }
+
+    /** A place on the wall on this side of its target, or on the ground where there is no wall. */
+    private Vec3 perch(LivingEntity target, float turn) {
+        Vec3 from = target.position().add(0, CLINGS_AT, 0);
+        Vec3 out = aim().yRot(side * turn);
+        HitResult wall = look(from, from.add(out.scale(WALL_WITHIN)));
+        if (wall.getType() != HitResult.Type.MISS) {
+            return wall.getLocation().subtract(out.scale(getBbWidth() / 2 + 0.1));
+        }
+        Vec3 aside = from.add(out.scale(LANDS_ASIDE));
+        HitResult floor = look(aside, aside.subtract(0, 2 * CLINGS_AT, 0));
+        return floor.getType() == HitResult.Type.MISS || Abyss.isBelow(level(), aside) ? target.position() : floor.getLocation();
+    }
+
+    private HitResult look(Vec3 from, Vec3 to) {
+        return level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+    }
+
     private void tickTongue(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(DartfrogModule.GULP, 1.2F, 0.6F);
@@ -356,7 +441,7 @@ public class Dartfrog extends BeastEntity {
     private void shoot(ServerLevel level, double length) {
         Vec3 from = with(position(), getY(MOUTH));
         Vec3 to = from.add(aim().scale(length));
-        HitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        HitResult wall = look(from, to);
         if (wall.getType() != HitResult.Type.MISS) {
             to = wall.getLocation();
             hasMissed = true;
@@ -512,14 +597,14 @@ public class Dartfrog extends BeastEntity {
             turnAim(position().add(sprayMiddle.yRot(turn * Mth.DEG_TO_RAD)), turnSpeed());
         }
         if (BARRAGE.isActive(tick) && (tick - BARRAGE.windUp()) % BETWEEN_SPRAYED == 0) {
-            sprayLow(level, BARRAGE, aim(), DART_SPEED);
+            sprayLow(level, BARRAGE, aim(), DART_SPEED, BARRAGE.reach());
             playSound(DartfrogModule.SPIT, 1.2F, 1.1F + getRandom().nextFloat() * 0.3F);
         }
     }
 
     /** One dart along the ground, at a height that a jump clears. */
-    private Dart sprayLow(ServerLevel level, Attack attack, Vec3 way, double speed) {
-        return Dart.spit(level, this, attack, position().add(way.scale(getBbWidth() * 0.7)).add(0, SPRAY_HEIGHT, 0), way, speed);
+    private Dart sprayLow(ServerLevel level, Attack attack, Vec3 way, double speed, double far) {
+        return Dart.spit(level, this, attack, position().add(way.scale(getBbWidth() * 0.7)).add(0, SPRAY_HEIGHT, 0), way, speed, far);
     }
 
     private void tickClaws(int tick) {
@@ -554,7 +639,17 @@ public class Dartfrog extends BeastEntity {
         float gap = Mth.TWO_PI / SPINES_IN_RING;
         for (int i = 0; i < SPINES_IN_RING; i++) {
             // Those of the second ring fly through the gaps of the first.
-            sprayLow(level, SPINES, aim().yRot(gap * (i + (ring == 0 ? 0 : 0.5F))), SPINE_SPEED).makeBone();
+            sprayLow(level, SPINES, aim().yRot(gap * (i + (ring == 0 ? 0 : 0.5F))), SPINE_SPEED, ring == 0 ? SPINES_NEAR : SPINES.reach()).makeBone();
+        }
+    }
+
+    /** One of its bones comes down here, and stands there until someone breaks it. */
+    void boneSticks(Vec3 at) {
+        HitResult floor = look(at, at.subtract(0, 2, 0));
+        if (floor.getType() != HitResult.Type.MISS) {
+            Show.of(this, Show.Kind.SPIKE, floor.getLocation(), getRandom().nextInt(360), BONES_STAND).size(BONE_HEIGHT).wide(22)
+                    .block(Blocks.BONE_BLOCK.defaultBlockState()).stands(1, false)
+                    .hits(victim -> strikeLate(victim, SPINES, strikeSource())).appear();
         }
     }
 
@@ -571,7 +666,7 @@ public class Dartfrog extends BeastEntity {
         if (attack == KICK) {
             toss(victim, aim(), KICK_THROW);
         }
-        if (attack == CLAWS || attack == SPINES || attack == TONGUE || attack == KICK) {
+        if (attack == CLAWS || attack == SPINES || attack == TONGUE || attack == KICK || attack == BOUNCE) {
             return;
         }
         victim.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, beastLevel() >= STRONG_POISON_LEVEL ? 1 : 0), this);

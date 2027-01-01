@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.phys.Vec3;
 
-/** Goes through both fights: "-Pbeast=shapeshifter_fight" in an open arena, and "-Pbeast=founder_fight" in the colosseum. */
+/** Goes through both fights: "-Pbeast=shapeshifter_fight" in an open arena ("..._in_lakes_or_spires" for one there), and "-Pbeast=founder_fight" in the colosseum. */
 public final class ShapeshifterPictures implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -26,7 +26,7 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         asked = System.getProperty("spellbeasts.beast", "");
         boolean isFounder = asked.equals("founder_fight");
-        if (!isFounder && !asked.equals("shapeshifter_fight")) {
+        if (!isFounder && !asked.startsWith("shapeshifter_fight")) {
             return;
         }
         this.context = context;
@@ -37,7 +37,7 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
         try (TestSingleplayerContext singleplayer = builder(isFounder).create()) {
             world = singleplayer;
             run("gamemode creative @a");
-            run("execute as @a at @s run spellbeasts " + (isFounder ? "colosseum" : "bookwild arena"));
+            run("execute as @a at @s run spellbeasts " + (isFounder ? "colosseum" : "bookwild arena" + (asked.endsWith("lakes_or_spires") ? "_in_lakes_or_spires" : "")));
             context.waitTicks(100);
             shoot("arrives");
             until("It should be there", one -> true);

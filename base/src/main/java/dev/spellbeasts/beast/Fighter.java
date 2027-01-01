@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -76,6 +77,8 @@ import org.jspecify.annotations.Nullable;
 public abstract class Fighter extends Monster {
     public static final int MIN_LEVEL = 1;
     public static final int MAX_LEVEL = 7;
+    /** Everything in the wild has this one, wherever it is: no beast is harder than another because of the place. */
+    public static final int WILD_LEVEL = 3;
     /** Told when somebody has solved its trick. */
     public static final Event<Consumer<Fighter>> TRICK_WORKED = EventFactory.createArrayBacked(Consumer.class,
             listeners -> fighter -> List.of(listeners).forEach(listener -> listener.accept(fighter)));
@@ -359,6 +362,18 @@ public abstract class Fighter extends Monster {
     }
 
     /**
+     * Where to go to walk round someone: this far from them, and turned this many radians from where it is now. Next to
+     * somebody on a pillar this is down here, because nothing leads to a place in the air.
+     */
+    protected final Vec3 placeRound(LivingEntity target, float turn, double radius) {
+        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
+        // Right below or above them every way is as good.
+        Vec3 way = out.equals(Vec3.ZERO) ? Vec3.directionFromRotation(0, getYRot()) : out.yRot(turn);
+        Vec3 place = target.position().add(way.scale(radius));
+        return new Vec3(place.x, Math.min(getY(), target.getY()), place.z);
+    }
+
+    /**
      * Keeps walking up to someone. Call it every tick, or every tenth. While there is no way to the target, looking for one
      * takes the game the longest, and it already stands as near as it gets. So it looks less often then.
      */
@@ -501,6 +516,11 @@ public abstract class Fighter extends Monster {
         targetPace = targetPace.lerp(now, PACE_NEWEST);
     }
 
+    /** The yaw of a flat direction. */
+    protected static float yawOf(Vec3 way) {
+        return (float) Math.toDegrees(Mth.atan2(-way.x, way.z));
+    }
+
     /** How far it turns in a tick while it aims, in degrees. */
     protected float turnSpeed() {
         return 20;
@@ -510,6 +530,17 @@ public abstract class Fighter extends Monster {
     protected final void turnAim(Vec3 point, float degrees) {
         Vec3 to = point.subtract(position());
         aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), degrees);
+    }
+
+    /** From so near on a run goes straight on. */
+    private static final double STOPS_BENDING = 3;
+
+    /** Lets a run bend after its target, by a few degrees a tick. That catches whoever walks to and fro, but not who steps aside late. */
+    protected final void bendAfterTarget(float degrees) {
+        LivingEntity target = getTarget();
+        if (target != null && target.position().subtract(position()).dot(aim()) > STOPS_BENDING) {
+            turnAim(target.position(), degrees);
+        }
     }
 
     /** How far the body is turned away from the aim in this attack, in degrees: 180 for a kick with the hind legs. */
@@ -557,7 +588,12 @@ public abstract class Fighter extends Monster {
      * @return whether it was hurt
      */
     protected final boolean strike(LivingEntity victim, Attack attack, DamageSource source) {
-        if (!mayStrike(victim) || !struck.add(victim) || !(level() instanceof ServerLevel level)) {
+        return mayStrike(victim) && struck.add(victim) && strikeLate(victim, attack, source);
+    }
+
+    /** For what stays behind when the attack is long over, like a spike in the ground. It has to know by itself whom it has hit. */
+    protected final boolean strikeLate(LivingEntity victim, Attack attack, DamageSource source) {
+        if (!mayStrike(victim) || !(level() instanceof ServerLevel level)) {
             return false;
         }
         victim.stopRiding();
@@ -609,6 +645,14 @@ public abstract class Fighter extends Monster {
             hit |= isExposed(victim, from) && strike(victim, attack, strikeSource());
         }
         return hit;
+    }
+
+    /** What the ground is made of under its feet flies up at this place, this far to all sides. */
+    protected final void throwUpGround(Vec3 at, int amount, double wide) {
+        BlockState ground = getBlockStateOn();
+        if (!ground.isAir() && level() instanceof ServerLevel level) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, amount, wide, 0.1, wide, 0.1);
+        }
     }
 
     /** Everyone it may hurt whose hitbox is within this distance along the ground, and 3 blocks up or down. */
@@ -925,6 +969,12 @@ public abstract class Fighter extends Monster {
                     AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             heal(getMaxHealth() - before);
         }
+    }
+
+    /** Takes that away again, for one that can be fought more than once. */
+    protected final void forgetCrowd() {
+        getAttribute(Attributes.MAX_HEALTH).removeModifier(MANY_PLAYERS);
+        setHealth(getMaxHealth());
     }
 
     /** Whether it can get at the target at all. Those that shoot or fly should say so here. Asked once a second. */

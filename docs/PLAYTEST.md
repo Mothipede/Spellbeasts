@@ -37,7 +37,7 @@ Make a new world: Survival, cheats allowed, difficulty Normal. Stay in Survival 
 8. **The Keymaster.** On flat, open ground, sword with a beast in hand: `/spellbeasts key_hall old_cinder`. The hall appears in front of you and replaces what is there.
 9. **Old Cinder**, the first boss. On open ground: `/spellbeasts boss old_cinder`. It builds his arena around you and gives you the Cinder Key. Heat your sword at the campfire outside the door, then use the key on the lectern in the middle.
 10. **A cursed night.** `/time set 14000`, then `/spellbeasts cursednight`. Something comes for you.
-11. **The Bookwild.** `/spellbeasts bookwild`, and the same again to go home. For the real way in see section 5.
+11. **The Rune Wilds.** `/spellbeasts rune_wilds`, and the same again to go home. For the real way in see section 5.
 12. **Hammer.** `/give @s minecraft:enchanting_table` and `/give @s spellbeasts:old_cinder_hammer`. Place the table, use the hammer on it and look at the marks in the top right corner of the table's screen.
 
 More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts unbind` moves a curse out of your gear into a book. `summon` and `give` take a level from 1 to 7; without one it is 3. The Creative tab **Spellbeasts** has the journal, spawn eggs, beast books and essence.
@@ -68,7 +68,7 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 
 Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots. Boots are special for three more beasts: a Kitefox in them takes most of the harm out of a fall, a Hushmoth some of it, and a Gravemare makes you fast on soul sand. A Rattlequill in any armour pricks whoever hits you, and in a chestplate or elytra it also takes harm out of arrows.
 
-Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the Bookwild they are level III to V.
+Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 Some beasts also do one thing more in one kind of item. The tooltip has a line of its own for it, and it adds to the vanilla enchantment:
 
@@ -133,7 +133,7 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 - **A red hot axe** with a Razorback: hit something, wait a second until it has burned once, and hit again. The boar grunts at every full blow.
 - **Bosses** take only half of what beasts add to a hit. Is it still worth it to bring the best sword?
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
-- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and sixteen advancements follow the same path, up to the Bookwild, the first boss and its hammer.
+- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and sixteen advancements follow the same path, up to the Rune Wilds, the first boss and its hammer.
 - **The Keymaster** pulls the beast out of the item in your hand and sets it on you. Only that item hurts it properly. Beat it, and he is open. You never lose the beast; with a full inventory its book waits for a free slot. In Old Cinder's hall he drops the Cinder Key, in the Quiet One's the Hushed Key.
 - **Hammers** improve all anvils, smithing tables, enchanting tables or grindstones in the world, two steps each, for everyone and for good. Until then enchanting tables offer nothing above level II.
 
@@ -220,7 +220,7 @@ It folds itself from one shape into another, and always after its trick has work
 
 **It leaves** its hammer, 8 to 16 runesilver ingots and 4 essence each of eight beasts. The weapon that kills it, hot or not, can hold one of every beast from then on.
 
-**Find it:** in the Bookwild, on the Golden Plains, `/locate structure spellbeasts:hundredhide_arena`.
+**Find it:** in the Rune Wilds, on the Golden Plains, `/locate structure spellbeasts:hundredhide_arena`.
 
 - [ ] Can you see in time where it will land, and is there always a way out while you keep moving?
 - [ ] Is it clear without this page what the pools, the belly and the quills are for?
@@ -261,27 +261,36 @@ You can catch a curse like any beast. It has a gift and a catch.
 
 To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound`.
 
-**Three more roam the Bookwild,** and nothing roams there but these six. The three new ones can't be caught. Their main attack leaves a curse on you that shows up like a potion effect. It never runs out, and neither milk nor dying ends it. Beat any curse beast to lift it.
+**Seven more roam the Rune Wilds,** and besides them only the Gone Cat and the Glutton Hound do. The seven can't be caught. Each land has its own, the black lakes have only Lure Anglers, and three live in the caves.
+
+**Every blow of a curse beast adds one minute of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, its curse stays. Beat any curse beast to lift them all.
 
 | Beast | Its curse | Its trick |
 |---|---|---|
 | **Grudge Goat** | Numb Hands: you hit and mine slower | Sprint at it while it stands on its hind legs |
 | **Pale Adder** | Open Wounds: everything heals you half as much | Let it miss, then jump on its head |
-| **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Take the bone it drops |
+| **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Take the great bone it drops |
+| **Gone Cat** | Bad Luck: a quarter of what you mine or kill drops nothing | As above |
+| **Glutton Hound** | Hollow Gut: you get hungry twice as fast | As above |
+| **Bloat Leech** (caves) | Thin Blood: two hearts fewer | Jump against a wall while it is on your back |
+| **Grave Rat** (caves) | Rat Stink: monsters notice you from twice as far | Step aside in front of a wall when it runs at you |
+| **Horn Snail** (caves) | Heavy Limbs: you move slower | Hit it right after it comes out of its shell |
+| **Lure Angler** (black lakes) | Short Breath: air runs out twice as fast | Hit it while the eye on its rod stares at you, or look away. You see nothing of it until you are in the oil |
 
-To meet one at once: `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
+To meet one at once: `/spellbeasts summon bloat_leech 3`, and the same with `grave_rat`, `horn_snail`, `lure_angler`, `grudge_goat`, `pale_adder` or `bone_vulture`. `/spellbeasts uncurse` lifts every curse.
 
-### The Bookwild
+### The Rune Wilds
 
 Another world: a red forest, a white grove, black spires, golden plains and lakes of black oil, with caves of red wax below.
 
-- **In:** a portal. Put four key blocks round an empty block, one on each side, turn a key in each of them, and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Bookwild is 16 blocks at home.
+- **In:** a portal. Put four key blocks round an empty block, one on each side, turn a gate key in each of them (one key does all four and is never used up; it is made of four fragments, one from each Keymaster of a hold), and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Rune Wilds is 128 blocks at home, so 16 in the Nether.
 - **Out:** through the portal at the other end, which builds itself.
-- **The altar:** in the Black Lakes. Six shapeshifters wait in the arenas, and each leaves a piece. With all six on the stands, the altar opens the way to the colosseum and to The Founder.
+- **The altar:** on top of a stepped temple in the Golden Plains. Six shapeshifters wait in the arenas, and each leaves a piece. Once all six lie on the altar, they come together and take everyone beside them to the colosseum and The Founder. After that a touch is enough.
 - **From start to end in half an hour:** see [TRY_EXTENDED.md](TRY_EXTENDED.md).
-- **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home. To go straight to a place: `/spellbeasts bookwild red_forest`, `white_grove`, `black_spires`, `black_lakes`, `golden_plains`, `caves`, `ruin` or `arena`, from home or from one to the next.
-- **Places:** Red Forest, White Grove, Black Spires, Golden Plains and Black Lakes. Some plants hurt: brambles scratch, black mushrooms with green spots poison, ember blooms burn. Don't swim in the lakes. Each place has its own sights: ribs, thorn trees and cracked red earth on the plains, giant trees two blocks thick in the forest, frozen pools and small points of white ice in the grove, lava pools and glowing cracks between the spires, and dead trees, mud and giant mushrooms at the lakes. There is no weather. It is always late afternoon, so beasts come at any time, at level III to V.
+- **Quick way for testing:** `/spellbeasts rune_wilds`, and the same again to go home. To go straight to a place: `/spellbeasts rune_wilds red_forest`, `white_grove`, `black_spires`, `black_lakes`, `golden_plains`, `caves`, `ruin`, `arena` or `cave_arena`, from home or from one to the next.
+- **Places:** Red Forest, White Grove, Black Spires, Golden Plains and Black Lakes. Some plants hurt: brambles scratch, black mushrooms with green spots poison, ember blooms burn. Don't swim in the lakes. Each place has its own sights: ribs, thorn trees and cracked red earth on the plains, giant trees two blocks thick in the forest, frozen pools and small points of white ice in the grove, lava pools and glowing cracks between the spires, and dead trees, mud and giant mushrooms at the lakes. There is no weather. It is always late afternoon, so beasts come at any time.
 - **Runesilver** ore grows only in the walls of the caves. Runesilver tools and weapons hold 5 beasts. At a smithing table improved by a hammer it also tempers netherite gear.
+- **Runesilver upgrade:** turns diamond into runesilver. Put the upgrade, a diamond tool, weapon or piece of armor and one runesilver ingot in a smithing table. It keeps its enchantments, beasts and wear. The upgrades lie in the chests of the dungeons below the ruins, in about every second one. Seven diamonds and a block of Wild Rock turn one into two. To try it: `/give @s spellbeasts:runesilver_upgrade`. The game's own netherite upgrade now shows netherite in the middle instead of diamond.
 - **Runesilver's enchantments:** the metal is as strong as diamond, but beasts can raise its enchantments one level past the normal maximum, and all enchantments go together, also those that clash elsewhere. A pickaxe with Fortune and Silk Touch uses Fortune, and Silk Touch while you sneak. The first win over The Founder, the boss of the bosses, raises every enchantment on your gear with a rune by three levels. From then on beasts can raise everything one level further: runesilver to two past the maximum, all other gear to one. `/spellbeasts last_level` gives you that now. The tooltips show each level out of its highest, such as Sharpness V / VI, and on runesilver whether you have unlocked its max potential. Hold H over an item to see what each of its enchantments does, in numbers. The key can be changed in the controls. `/spellbeasts last_level take` lets you try it again.
 - **Page glider:** from page leaves, a string and a stick. Hold use in the air to glide where you look. It lasts 24 seconds of flight.
 - You can just about swim in the oil. You see three blocks far in it, it slows you, and a breath lasts seven and a half seconds. It spreads almost as slowly as lava.
@@ -298,24 +307,17 @@ A small hut with red banners and smoke over its roof leads down to four or five 
 | Nine Swords | Dark forest and old growth taiga in the normal world |
 | Slow Winter | Snowy plains, snowy taiga and groves in the normal world |
 
-**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress`, `spellbeasts:the_quiet_one_fortress` or `spellbeasts:father_fathom_fortress`. In the normal world, `/locate structure spellbeasts:nine_swords_fortress` or `spellbeasts:slow_winter_fortress`.
+**Find one:** in the Rune Wilds, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress`, `spellbeasts:the_quiet_one_fortress` or `spellbeasts:father_fathom_fortress`. In the normal world, `/locate structure spellbeasts:nine_swords_fortress` or `spellbeasts:slow_winter_fortress`.
 
 ### Places to find
 
-Small places in newly made land. Each has four looks, and neighbours never look the same. They lead on: hide, den, beast; wagon, camp; reading room, fortress.
-
 | Place | Command | What is there |
 |---|---|---|
-| Hunter's hide | `/locate structure spellbeasts:hunters_hide` | A look-out over a trodden run. Up the ladder lie notes on a beast from around there, and in the barrel is a map to a den. The fire heats a weapon, and there is a target to shoot at |
-| Beast den | `/locate structure spellbeasts:beast_den` | A heap of rock with bones before its mouth. The beast is at home by day too, one level stronger than others there. What lies in the den tells its kind. At the back is somebody's pack |
-| Broken wagon | `/locate structure spellbeasts:broken_wagon` | A Binders' wagon with a torn cage. A Catcher guards it, and the driver's box has a map to a camp |
-| Drowned reading room | in the Bookwild, `/locate structure spellbeasts:drowned_reading_room` | A house in a black lake with a giant open book for a roof. Dive under the lamp: the chest has a map to a fortress |
 | Binders' camp | `/locate structure spellbeasts:binder_camp` | A red flag or the red roof of a look-out shows above the trees. Others have the Scribe's desk or a yard to practise in |
 
 - [ ] Do you see each from far enough away to want to go there?
-- [ ] Does each map lead where it says?
-- [ ] Is the den worth the fight, and can you tell the beast before you see it?
-- [ ] Do you meet these places too often or too rarely?
+- [ ] Do you meet camps too often or too rarely?
+- [ ] Do old chests, such as those in dungeons and mineshafts, have a lair map often enough? It should be about one in eight.
 
 ## 6. Please look at this especially
 
@@ -325,19 +327,22 @@ No test can judge these.
 - [ ] Do you find out each trick by yourself, or with the journal, without the table above?
 - [ ] Do hunts come too often or too rarely? The chance is one in two at dusk and about one in three every 3 minutes, while no beast is near.
 - [ ] A new world without commands: does the first night bring a beast, and do you find it? Do the hints tell you enough, or do they come too often?
-- [ ] After your first beasts: do the advancements lead you to the Bookwild, a fortress and its boss without this guide?
+- [ ] After your first beasts: do the advancements lead you to the Rune Wilds, a fortress and its boss without this guide?
 - [ ] Old Cinder: how long did the fight take, how often did you die, and did you understand the tanks by yourself?
 - [ ] Long Thunder: can you remember the song while you dodge? Can you tell the rods apart?
 - [ ] Grandmother Shell: do you see by yourself that you have to climb onto her, and is it easy enough?
 - [ ] The Quiet One: is its room too dark, or just right? Also with shaders. Do you find it by dust and candles, or only by the hum?
 - [ ] Father Fathom: do you find out by yourself why he chokes? Can you see the gaps in the flood in time, and are the attacks that aim ahead of you fair?
 - [ ] The bosses aim at where you run to: does that feel fair, and do you see in time that you have to stop or turn? Do you get between the lanes of Long Thunder's gale while it pushes you?
+- [ ] Go for a swim in a black lake. Are the Lure Anglers a nasty surprise, and can you still get out?
+- [ ] When the Pale Adder bites into the ground, do you see quickly enough that the fangs come up in front of you, left and right?
+- [ ] Does each curse beast's own attack feel like something only that animal would do? Can you dodge all of them?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] Is sneaking up on a sleeping or eating beast worth it? Does bait make hunting too easy?
 - [ ] Do Mockmonkeys find their way down from the trees to a melon slice?
 - [ ] Meeting a beast with a name again: do you want revenge, or is it only a harder fight?
-- [ ] The Bookwild, when you arrive: does it make you want to walk on? Is runesilver too easy or too hard to find?
+- [ ] The Rune Wilds, when you arrive: does it make you want to walk on? Is runesilver too easy or too hard to find?
 - [ ] The fortress: do you see its smoke from far enough away? Is the way through too long, too short, too full of Binders?
 - [ ] Can you find the Leadtoad by its croak alone?
 - [ ] Can you see the Rimehare's plates on snow, and do you find out that you can break them?
@@ -351,11 +356,11 @@ No test can judge these.
 - [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? He must not be able to rob you without giving you a chance.
 - [ ] On a cursed night, just run. The Clinger is a little faster than a sprint, the Glutton Hound keeps up, and the Gone Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
-- [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too.
+- [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too. And do its columns of wind throw you up so that the fall hurts, but not so much that it feels unfair?
 - [ ] The Kitefox's dive and whirl: can you tell where they go while you are running? Is it ever out of reach for so long that it gets boring?
 - [ ] The Rimehare and the Kitefox: do they look like enemies to take seriously, and does everything on them do something in the fight? And their rare versions (dark with antlers of ice, bone white with a wrecked kite)?
-- [ ] The rare Rimehare's leaps: do you get its antlers stuck in a wall? The rare Icemaul: do you notice that it is unprotected once it has shaken its ice off?
-- [ ] The rare Rimehare's star of ice: do you see in time where to stand? The rare Kitefox's fall: do you jump over the ring?
+- [ ] The rare Rimehare's leaps: do you get its antlers stuck in a wall? The Icemaul: do you notice that it is unprotected while its wall of ice stands?
+- [ ] The rare Rimehare's star of ice: do you see in time where to stand? The rare Kitefox's blades: do you notice that they come back?
 - [ ] The Kitefox in a sword: is bouncing from one critical hit to the next fun, or in the way?
 - [ ] **Sounds: a person has to listen to them.** See the next part.
 - [ ] Looks: models, glow and animations at night, by day and in caves.
@@ -392,7 +397,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor; `power.kitefox` |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
-| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death |
+| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, teeth_in, fangs, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, squashed, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, dazed, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, blinded, flop, hurt, death |
 | Old Cinder | `boss.old_cinder.` ambient, hurt, death, **growl**, **roar**, **inhale**, **howl** |
 | Long Thunder | `boss.long_thunder.` croak, hurt, death, flap, gust, **call**, **screech**, **inhale**, **charge**; `power.long_thunder.leap` |
 | Grandmother Shell | `boss.grandmother_shell.` ambient, hurt, death, step, **voice** |
@@ -405,7 +410,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 
 Bold ones are warnings or tell you that something has changed. Please ask yourself: does it fit the body? Would you know who it is with your eyes shut? Do you hear the bold ones in the middle of a fight? Is anything so loud, shrill or frequent that it gets on your nerves? Start with the Binders, `beast.open` and the Emberwolf, which you will hear most.
 
-**With shaders.** Look at the ring of a Stormheron on snow at noon: it should be a bright line with a dark edge. Three things may look different, depending on the shader pack, and are no fault of a fight. The Bookwild and a cursed night may get the pack's own sky and fog. Old Cinder's power may no longer let you see through lava, though you still swim in it. Ink may look clear from inside, but it still blinds you.
+**With shaders.** Look at the ring of a Stormheron on snow at noon: it should be a bright line with a dark edge. Three things may look different, depending on the shader pack, and are no fault of a fight. The Rune Wilds and a cursed night may get the pack's own sky and fog. Old Cinder's power may no longer let you see through lava, though you still swim in it. Ink may look clear from inside, but it still blinds you.
 
 ## 7. Known limits
 
@@ -429,7 +434,5 @@ Bold ones are warnings or tell you that something has changed. Please ask yourse
 | `heatSeconds` | 300 | How long an item stays hot |
 | `breakoutOnDeath` | true | The strongest beast breaks out when you die. With `keepInventory` it never does |
 | `spawnRate` | 1.0 | How often beasts come. 2 is twice as often, 0 is never |
-| `blocksPerLevel` | 1200 | Blocks from spawn for each level more, three levels at most |
-| `maxWildLevel` | 5 | The highest level of wild beasts, 1 to 7 |
 | `hints` | true | Short hints over the hotbar for new players |
 | `weakEnchantingTables` | true | Tables offer nothing above level II until a hammer improves them |

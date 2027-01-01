@@ -12,22 +12,6 @@
         }
       ],
       "rolls": 1
-    },
-    {
-      "condition": {
-        "type": "minecraft:match_block",
-        "blocks": "spellbeasts:key_block",
-        "state": {
-          "lock": "turned"
-        }
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "spellbeasts:gate_key"
-        }
-      ],
-      "rolls": 1
     }
   ],
   "random_sequence": "spellbeasts:blocks/key_block"

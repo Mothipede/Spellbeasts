@@ -1,0 +1,114 @@
+# Lure Angler: an anglerfish of the black lakes, blind, with an eye where its light should be.
+model lure_angler
+class LureAngler dev.spellbeasts.client.beast.lureangler
+texture 64 64
+
+part whole 0 0 0
+  part body 0 8 0
+    box hull -4 3.6 -4 8 9 8
+    box back -3 12.2 -3.2 6 1 7
+    box rear -3 5 3.8 6 6 4
+    part tail 0 8 7.6
+      box tail_root -1 6.4 7.4 2 4 3
+      part tail_fin 0 8 10
+        box tail_fin 0 4 10 0 9 6
+    box fin_back 0 11 1 0 5 8
+    part face 0 9 -4 -12 0 0
+      box upper -4.5 8 -8 9 4 5
+      box upper_teeth -4 5.2 -7.8 8 3 4
+      box eye_l 4 9.4 -6.4 1 1 1 grow=0.05
+      box eye_r -5 9.4 -6.4 1 1 1 grow=0.05 like=eye_l
+    part rod 0 12.6 -4 24 0 0
+      box rod_low -0.5 12 -4.5 1 6 1 grow=-0.15
+      part rod_mid 0 17.6 -4 44 0 0
+        box rod_mid -0.5 17.2 -4.5 1 6 1 grow=-0.2
+        part lure 0 23 -4 -40 0 0
+          box lure -1.5 22 -5.5 3 3 3
+    part jaw 0 6 -1 -8 0 0
+      box jaw -5 2.6 -9 10 3 8
+      box jaw_teeth -4.6 5.5 -8.8 9 4 5
+    part fin_l 4 7 0 0 -30 -20
+      box fin_l 4 6.6 -1 6 0 5
+    mirror fin_l
+    box fin_low 0 1 2 0 4 6
+
+# Hangs in the water and waits. The eye on its rod looks round for it.
+anim idle 60 loop
+  whole wave pos 0,0.7,0 bias=0,2,0
+  jaw wave rot 4,0,0 bias=4,0,0
+  tail wave rot 0,10,0
+  tail_fin wave rot 0,14,0 phase=0.85
+  fin_l wave rot 0,10,14 times=2
+  fin_r wave rot 0,10,14 times=2 phase=0.5
+  rod wave rot 5,0,4 phase=0.2
+  rod_mid wave rot 6,0,0 phase=0.1
+  lure wave rot 0,40,0
+
+anim walk 16 loop
+  whole wave pos 0,0.4,0 bias=0,2,0
+  whole wave rot 0,5,0
+  tail wave rot 0,26,0 phase=0.8
+  tail_fin wave rot 0,30,0 phase=0.6
+  fin_l wave rot 0,14,20
+  fin_r wave rot 0,14,20 phase=0.5
+  rod wave rot 5,0,0 bias=-14,0,0
+  rod_mid wave rot 6,0,0 bias=-10,0,0 phase=0.85
+  jaw rot 0:4,0,0
+
+# The eye was all it could see with. It rolls about with the light out.
+anim open 40 loop
+  whole pos 0:0,2,0
+  whole wave rot 8,0,24 bias=0,0,30
+  jaw wave rot 8,0,0 bias=20,0,0 times=2
+  rod wave rot 10,0,0 bias=30,0,0
+  rod_mid rot 0:40,0,0
+  lure rot 0:30,0,0
+  lure scale 0:0.9,0.35,0.9
+  tail wave rot 0,20,0 times=2
+  tail_fin wave rot 0,24,0 times=2 phase=0.8
+  fin_l wave rot 0,0,30 times=4
+  fin_r wave rot 0,0,30 times=4 phase=0.5
+
+# Belly up.
+anim death 20
+  whole pos 0:0,2,0 5:0,4,0 13:0,16,0 20:0,17,0
+  whole rot 0:0,0,0 5:-24,0,20 13:0,0,160 20:0,0,180
+  jaw rot 0:0,0,0 4:44,0,0 20:30,0,0
+  tail rot 0:0,0,0 4:0,40,0 8:0,-34,0 13:0,20,0 20:0,6,0
+  rod rot 0:0,0,0 13:-20,0,0 20:-30,0,0
+  rod_mid rot 0:0,0,0 13:-20,0,0 20:-24,0,0
+  fin_l rot 0:0,0,0 20:0,0,40
+  fin_r rot 0:0,0,0 20:0,0,-40
+
+anim bite 32 marks=12,4,16
+  whole pos 0:0,2,0 9:0,2,4 12:0,2,5 14:0,2.4,-6/l 17:0,2,-5 32:0,2,0
+  whole rot 0:0,0,0 9:-10,0,0 12:-14,0,0 14:6,0,0/l 32:0,0,0
+  jaw rot 0:0,0,0 9:34,0,0 12:42,0,0 14:44,0,0 15:-2,0,0/l 32:0,0,0
+  tail rot 0:0,0,0 9:0,30,0 12:0,34,0 14:0,-34,0/l 18:0,16,0 24:0,-8,0 32:0,0,0
+  tail_fin rot 0:0,0,0 9:0,30,0 14:0,-34,0/l 19:0,20,0 32:0,0,0
+  rod rot 0:0,0,0 12:-30,0,0 14:10,0,0 32:0,0,0
+
+# Sinks a little, folds its fins and shoots off with its mouth open.
+anim rush 90 marks=18,52,20
+  whole pos 0:0,2,0 12:0,0.6,3 18:0,0.4,4 20:0,2,-2/l 70:0,2,-1 90:0,2,0
+  whole rot 0:0,0,0 12:-12,0,0 18:-14,0,0 20:2,0,0/l 30:2,0,0 34:0,0,40 38:2,0,0 50:2,0,0 54:0,0,-40 58:2,0,0 70:2,0,0 90:0,0,0
+  jaw rot 0:0,0,0 8:6,0,0 16:40,0,0 29:44,0,0 31:0,0,0/l 37:40,0,0 49:44,0,0 51:0,0,0/l 57:40,0,0 69:44,0,0 71:0,0,0/l 90:0,0,0
+  tail rot 0:0,0,0 14:0,34,0 18:0,0,0 90:0,0,0
+  tail wave rot 0,34,0 from=18 to=70 times=13
+  tail_fin wave rot 0,30,0 from=18 to=70 times=13 phase=0.8
+  fin_l rot 0:0,0,0 12:0,-46,0 70:0,-46,0 82:0,0,0 90:0,0,0
+  fin_r rot 0:0,0,0 12:0,46,0 70:0,46,0 82:0,0,0 90:0,0,0
+  rod rot 0:0,0,0 12:-40,0,0 70:-50,0,0 84:0,0,0 90:0,0,0
+  rod_mid rot 0:0,0,0 12:-30,0,0 70:-36,0,0 84:0,0,0 90:0,0,0
+
+# The rod goes up, the eye swells and stares. Whoever stares back has to come.
+anim stare 66 marks=20,30,16
+  whole pos 0:0,2,0 20:0,3,1 50:0,3,1 66:0,2,0
+  whole rot 0:0,0,0 20:-6,0,0 50:-6,0,0 66:0,0,0
+  rod rot 0:0,0,0 14:-20,0,0 20:-16,0,0 50:-16,0,0 58:14,0,0 66:0,0,0
+  rod_mid rot 0:0,0,0 14:-34,0,0 20:-26,0,0 50:-26,0,0 58:10,0,0 66:0,0,0
+  lure rot 0:0,0,0 14:30,0,0 20:24,0,0 24:24,0,16 28:24,0,-16 32:24,0,16 36:24,0,-16 40:24,0,16 44:24,0,-16 50:24,0,0 66:0,0,0
+  lure scale 0:1,1,1 10:0.9,0.6,1 18:1.6,1.6,1.6 20:1.7,1.7,1.7/l 35:1.5,1.5,1.5 50:1.7,1.7,1.7 56:1,1,1 66:1,1,1
+  jaw rot 0:0,0,0 20:10,0,0 50:36,0,0 54:0,0,0/l 66:0,0,0
+  fin_l rot 0:0,0,0 20:0,0,20 35:0,0,-14 50:0,0,20 66:0,0,0
+  fin_r rot 0:0,0,0 20:0,0,-20 35:0,0,14 50:0,0,-20 66:0,0,0

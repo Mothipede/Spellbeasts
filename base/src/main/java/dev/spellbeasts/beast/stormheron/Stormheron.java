@@ -468,8 +468,7 @@ public final class Stormheron extends SpellBoss {
             walkTo(target, 1);
         } else if (!isWeak() || distance > FURTHEST) {
             // Wades along a circle around the target, and hurries when the target comes closer.
-            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-            Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.35F : -0.35F).scale((NEAREST + FURTHEST) / 2));
+            Vec3 next = placeRound(target, getId() % 2 == 0 ? 0.35F : -0.35F, (NEAREST + FURTHEST) / 2);
             getNavigation().moveTo(next.x, next.y, next.z, distance < NEAREST || distance > FURTHEST ? 1 : 0.6);
         } else {
             // Weak: it stands its ground.

@@ -14,6 +14,8 @@ public final class Legs {
     private static final double JUMP = 0.42;
     private static final double GRAVITY = 0.08;
     private static final double DRAG = 0.98;
+    /** A faster throw than this ends in a fall that hurts. Lower ones are left out. */
+    private static final double HIGH_THROW = 0.75;
 
     private final ServerPlayer player;
     private double rise;
@@ -45,6 +47,7 @@ public final class Legs {
         isStanding = player.verticalCollisionBelow;
         isBlocked = player.horizontalCollision;
         rise = (rise - GRAVITY) * DRAG;
+        player.updateFallDistanceAndCheckFallDamageForClientControlledEntity(player.position().subtract(before), isStanding);
         // The player's own tick would add its fall to this one.
         player.setDeltaMovement(Vec3.ZERO);
     }
@@ -52,6 +55,10 @@ public final class Legs {
     /** Moves the player by the push of a blow or a gust, which a real client does by itself. Call it before {@link #walkTo}. */
     public void drift() {
         Vec3 push = player.getDeltaMovement().multiply(1, 0, 1);
+        if (player.getDeltaMovement().y > HIGH_THROW) {
+            rise = player.getDeltaMovement().y;
+            isStanding = false;
+        }
         player.setDeltaMovement(Vec3.ZERO);
         // It wears off as on any floor.
         drift = drift.scale(0.546).add(push);

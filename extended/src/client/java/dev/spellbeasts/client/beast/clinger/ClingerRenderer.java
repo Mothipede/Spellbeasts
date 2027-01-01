@@ -2,22 +2,20 @@ package dev.spellbeasts.client.beast.clinger;
 
 import dev.spellbeasts.beast.clinger.Clinger;
 import dev.spellbeasts.beast.clinger.ClingerModule;
+import dev.spellbeasts.client.beast.BackRiderRenderer;
 import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
-import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 
 /** Draws the Clinger, exactly on the back of the one it holds. */
-final class ClingerRenderer extends BeastRenderer<Clinger, ClingerRenderer.State> {
+final class ClingerRenderer extends BackRiderRenderer<Clinger, ClingerRenderer.State> {
     /** Of the squeeze: its animation starts again after so many ticks, and from this one on everything pulls tight. */
     private static final int SQUEEZE_ROUND = 30;
     private static final int TIGHT_FROM = 22;
@@ -42,26 +40,12 @@ final class ClingerRenderer extends BeastRenderer<Clinger, ClingerRenderer.State
                 && state.action.getTimeInMillis(state.ageInTicks) / 50 % SQUEEZE_ROUND >= TIGHT_FROM;
         Minecraft client = Minecraft.getInstance();
         state.onlyArms = host != null && host == client.getCameraEntity() && client.options.getCameraType().isFirstPerson();
-        if (host != null) {
-            // Between two ticks the host is drawn somewhere else than the Clinger thinks.
-            state.bodyRot = Mth.rotLerp(partialTicks, host.yBodyRotO, host.yBodyRot);
-            Vec3 pos = Clinger.onBackOf(host, host.getPosition(partialTicks), state.bodyRot);
-            state.x = pos.x;
-            state.y = pos.y;
-            state.z = pos.z;
-        }
     }
 
     /** Its seams shine when it squeezes, a moment before the damage falls. */
     @Override
     protected String glow(State state) {
         return state.isTight ? (state.isSecond ? "clinger_b" : "clinger") + "_tight_glow" : super.glow(state);
-    }
-
-    /** Its arms reach into the picture of a host who can't see the rest of it. */
-    @Override
-    protected boolean affectedByCulling(Clinger clinger) {
-        return clinger.host() == null && super.affectedByCulling(clinger);
     }
 
     static final class State extends BeastRenderState {

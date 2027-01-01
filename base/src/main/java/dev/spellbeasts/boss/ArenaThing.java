@@ -39,7 +39,7 @@ public abstract class ArenaThing extends Fleeting {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide() && (owner == null || !owner.isAlive() || owner.isRemoved() || owner.currentAttack() != attack)) {
+        if (!level().isClientSide() && (owner == null || !owner.isAlive() || owner.currentAttack() != attack)) {
             discard();
         }
     }

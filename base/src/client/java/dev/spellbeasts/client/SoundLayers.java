@@ -65,7 +65,12 @@ public final class SoundLayers {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Spellbeasts.id("sound_layers"),
                 (ResourceManagerReloadListener) SoundLayers::load);
         ClientLifecycleEvents.CLIENT_STARTED.register(client ->
-                client.getSoundManager().addListener((sound, event, range, isLoaded) -> play(client, sound)));
+                client.getSoundManager().addListener((sound, event, range, isLoaded) -> {
+                    // A layer has none of its own, or a resource pack could make it go on for ever.
+                    if (!(sound instanceof Part)) {
+                        play(client, sound);
+                    }
+                }));
         ClientTickEvents.END_CLIENT_TICK.register(SoundLayers::tick);
     }
 

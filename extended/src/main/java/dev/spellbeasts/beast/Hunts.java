@@ -36,6 +36,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -95,7 +96,7 @@ public final class Hunts {
             boolean hunts = !player.isSpectator() && player.isAlive()
                     && (first || level.getRandom().nextDouble() < chance * ExtendedConfig.get().spawnRate
                     * (isBookwild(level) ? BOOKWILD_CHANCE : 1));
-            boolean inCave = isDeep(level, player.blockPosition());
+            boolean inCave = isInCave(level, player.blockPosition());
             // In a first night only the player's own counts, or of two who begin together one would get nothing.
             if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(NEARBY),
                     beast -> isHunt(beast, inCave) && (!first || Tracks.leadTo(beast, player))).isEmpty()) {
@@ -122,15 +123,28 @@ public final class Hunts {
      */
     private static boolean isHunt(BeastEntity beast, boolean inCave) {
         return !beast.isHelper() && !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
-                && (livesAnywhere(beast.level()) || isAtHome(beast.beastType(), inCave, beast.level().getBiome(beast.blockPosition())));
+                && (isBookwild(beast.level()) ? isInBookwildCave(beast.level(), beast.blockPosition()) == inCave
+                : beast.level().dimensionType().hasCeiling() || isAtHome(beast.beastType(), inCave, beast.level().getBiome(beast.blockPosition())));
     }
 
-    /**
-     * Whether beasts of the caves and of the surface live side by side here. The Nether is one big cave, and the Bookwild has
-     * rooms but no caves: all its beasts wait outside.
-     */
-    private static boolean livesAnywhere(Level level) {
-        return level.dimensionType().hasCeiling() || isBookwild(level);
+    /** Whether this kind roams such a place. */
+    private static boolean roams(ServerLevel level, BlockPos pos, BeastType<?> type, boolean inCave) {
+        BeastTraits traits = BeastTraits.of(type);
+        if (isBookwild(level)) {
+            // Nothing but curses. The other beasts there have their fortresses and arenas.
+            return traits.curse() && (inCave ? traits.inBookwildCaves() : level.getBiome(pos).is(type.biomes()));
+        }
+        // The Nether is one big cave, where those of the caves and of the surface live side by side.
+        return level.getBiome(pos).is(type.biomes()) && (level.dimensionType().hasCeiling() || isAtHome(type, inCave, level.getBiome(pos)));
+    }
+
+    /** Only the caves are full of this air. For someone in a room there, down in a dungeon too, the beasts wait outside. */
+    private static boolean isInBookwildCave(Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(Blocks.CAVE_AIR) || level.getBlockState(pos.above()).is(Blocks.CAVE_AIR);
+    }
+
+    private static boolean isInCave(ServerLevel level, BlockPos pos) {
+        return isBookwild(level) ? isInBookwildCave(level, pos) : isDeep(level, pos);
     }
 
     private static boolean isBookwild(Level level) {
@@ -160,7 +174,7 @@ public final class Hunts {
         }
     }
 
-    private static long day(ServerLevel level) {
+    static long day(ServerLevel level) {
         return level.getDefaultClockTime() / 24000;
     }
 
@@ -188,8 +202,7 @@ public final class Hunts {
     /** @param farthest how far away it may appear on the surface, in blocks */
     private static @Nullable BeastEntity start(ServerPlayer player, Collection<BeastType<?>> types, int farthest, boolean lured) {
         ServerLevel level = player.level();
-        boolean roofed = level.dimensionType().hasCeiling();
-        boolean inCave = roofed || !isBookwild(level) && isDeep(level, player.blockPosition());
+        boolean inCave = level.dimensionType().hasCeiling() || isInCave(level, player.blockPosition());
         BeastType<?> chosen = null;
         for (int i = 0; i < SPOTS; i++) {
             BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, farthest, true);
@@ -197,10 +210,7 @@ public final class Hunts {
                 continue;
             }
             List<BeastType<?>> fitting = types.stream().filter(type -> BeastTraits.of(type).spawns() != null
-                    // Nothing but curses roams the Bookwild. The other beasts there have their dens and arenas.
-                    && (!isBookwild(level) || BeastTraits.of(type).curse())
-                    && (livesAnywhere(level) || isAtHome(type, inCave, level.getBiome(pos)))
-                    && level.getBiome(pos).is(type.biomes())
+                    && roams(level, pos, type, inCave)
                     && (BeastTraits.of(type).swims() || !isWater(level, pos.below()))
                     && BeastTraits.of(type).spawns().fits(level, pos, lured ? null : player)).toList();
             if (fitting.isEmpty()) {
@@ -260,7 +270,7 @@ public final class Hunts {
             for (int down = 0; down < 24; down++, pos = pos.below()) {
                 if (level.isEmptyBlock(pos) && isGround(level, pos.below())) {
                     // Under a high roof the player counts as in a cave too, but beside it there is only the shade of trees.
-                    if (isDeep(level, pos) && isAllowed(level, pos, from)) {
+                    if (isDeep(level, pos) && isInCave(level, pos) && isAllowed(level, pos, from)) {
                         return pos;
                     }
                     break;

@@ -65,6 +65,19 @@ public class RuinPictures implements FabricClientGameTest {
         new Shot("table", new double[] {18.5, -18.8, 21}, new double[] {8, -20.5, 21}),
         new Shot("beds", new double[] {41.5, -18.8, 21}, new double[] {52, -20.5, 21}),
     };
+    private static final Shot[] HAMLET = {
+        new Shot("front", new double[] {31, 5, -3}, new double[] {30, 7, 25}),
+        new Shot("above", new double[] {4, 32, -4}, new double[] {31, 2, 29}),
+        new Shot("other_side", new double[] {2, 22, 56}, new double[] {32, 3, 30}),
+        new Shot("square", new double[] {39, 2.2, 19}, new double[] {22, 7, 39}),
+        new Shot("trodden", new double[] {33, 7, 10}, new double[] {47, 2, 20}),
+        new Shot("well", new double[] {33.5, 4.5, 23}, new double[] {30, -2, 27.4}),
+        new Shot("hall", new double[] {30, 2, 37.5}, new double[] {30, 1.5, 49}),
+        new Shot("cellar", new double[] {30, -10, 37}, new double[] {30, -10.5, 26}),
+        new Shot("fire", new double[] {35.5, -9.5, 32}, new double[] {27, -10.5, 24}),
+        new Shot("beds", new double[] {20, -11, 27}, new double[] {11, -12, 27}),
+        new Shot("store", new double[] {40, -11, 27}, new double[] {49, -12, 27}),
+    };
     private static final Shot[] ARENA = {
         new Shot("front", new double[] {38, 4, -8}, new double[] {43, 7, 20}),
         new Shot("gate", new double[] {43, 1.7, 5}, new double[] {43, -3, 30}),
@@ -73,8 +86,23 @@ public class RuinPictures implements FabricClientGameTest {
         new Shot("seats", new double[] {17, 1.7, 47}, new double[] {52, -3, 40}),
     };
 
+    private static final Shot[] CAVE_ARENA = {
+        new Shot("front", new double[] {41, 3, 5}, new double[] {45, 3, 40}),
+        new Shot("above", new double[] {20, 12, 22}, new double[] {48, -4, 48}),
+        new Shot("floor", new double[] {30, -3.3, 32}, new double[] {54, 4, 57}),
+        new Shot("stair", new double[] {44, 2, 74}, new double[] {44, -1, 45}),
+        new Shot("steps", new double[] {69, 2, 39}, new double[] {40, 0, 46}),
+        new Shot("far", new double[] {76, 3, 56}, new double[] {44, 1, 44}),
+    };
     private static final Shot[] ARENA_IN_SPIRES = {
         new Shot("above", new double[] {-10, 46, -4}, new double[] {43, -5, 43}),
+        new Shot("floor", new double[] {30, -5.3, 33}, new double[] {56, 1, 56}),
+    };
+    private static final Shot[] ARENA_AT_LAKE = {
+        new Shot("above", new double[] {-14, 40, -10}, new double[] {43, -5, 43}),
+        new Shot("above_back", new double[] {100, 40, 97}, new double[] {43, -5, 43}),
+        new Shot("above_right", new double[] {100, 34, -10}, new double[] {43, -5, 43}),
+        new Shot("shore", new double[] {-6, 6, 43}, new double[] {30, 2, 50}),
         new Shot("floor", new double[] {30, -5.3, 33}, new double[] {56, 1, 56}),
     };
     private static final Shot[] FROM_ABOVE = {
@@ -102,8 +130,11 @@ public class RuinPictures implements FabricClientGameTest {
             shoot(context, world, "archivist_ruin", "ChapelRuin", BookwildModule.PAPER_FOREST, "ruin_in_forest", FROM_ABOVE);
             shoot(context, world, "archivist_ruin", "ObservatoryRuin", BookwildModule.GOLDEN_PLAINS, "observatory", OBSERVATORY);
             shoot(context, world, "archivist_ruin", "KeepRuin", BookwildModule.PAPER_FOREST, "keep", KEEP);
+            shoot(context, world, "archivist_ruin", "HamletRuin", BookwildModule.GOLDEN_PLAINS, "hamlet", HAMLET);
             shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.GOLDEN_PLAINS, "arena", ARENA);
-            shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.BLACK_SPIRES, "arena_in_spires", ARENA_IN_SPIRES);
+            shoot(context, world, "cave_arena", "CaveArenaPiece", BookwildModule.GOLDEN_PLAINS, "cave_arena", CAVE_ARENA);
+            shoot(context, world, "arena_in_lakes_or_spires", "WildArenaPiece", BookwildModule.BLACK_SPIRES, "arena_in_spires", ARENA_IN_SPIRES);
+            shoot(context, world, "arena_in_lakes_or_spires", "WildArenaPiece", BookwildModule.INK_FEN, "arena_at_lake", ARENA_AT_LAKE);
         }
     }
 

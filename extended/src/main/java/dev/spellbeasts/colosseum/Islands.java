@@ -20,23 +20,22 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * How much is left of every island. For the fight: call {@link #setHealth} whenever a shape is hurt, with what is left of it, and
- * {@link #restore} when he is woken again. Everything one sees and hears follows from that number, on each player's own computer.
+ * {@link #restore} when a fight begins or is off. Everything one sees and hears follows from that number, on each player's own computer.
  *
  * @param health from 0 to 1, in the order of {@link Island}. At 0 the island is gone
- * @param isLikeTnt whether islands go up in a larger explosion of TNT instead of in our own, until moth has chosen
  */
-public record Islands(List<Float> health, boolean isLikeTnt) {
+public record Islands(List<Float> health) {
     /** From here on light breaks out of an island. */
     public static final float BREAKING = 0.1F;
 
     private static final Codec<Islands> CODEC = RecordCodecBuilder.create(fields -> fields.group(
-        Codec.floatRange(0, 1).listOf().fieldOf("health").forGetter(Islands::health),
-        Codec.BOOL.optionalFieldOf("like_tnt", false).forGetter(Islands::isLikeTnt)).apply(fields, Islands::new));
+        Codec.floatRange(0, 1).listOf().fieldOf("health").forGetter(Islands::health)).apply(fields, Islands::new));
     private static final AttachmentType<Islands> TYPE = AttachmentRegistry.create(Spellbeasts.id("islands"),
         builder -> builder.persistent(CODEC).syncWith(ByteBufCodecs.fromCodecWithRegistries(CODEC), AttachmentSyncPredicate.all()));
-    private static final Islands WHOLE = new Islands(List.of(), false);
-    /** Neither drops nor neighbours that react: thousands of blocks change in one tick. */
-    private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    private static final Islands WHOLE = new Islands(List.of());
+    /** No drops, no neighbours that react, and no sand that falls: thousands of blocks change in one tick. */
+    private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS
+        | Block.UPDATE_SKIP_ON_PLACE;
 
     /** Loads this class, which registers the attachment. */
     static void register() {
@@ -60,7 +59,7 @@ public record Islands(List<Float> health, boolean isLikeTnt) {
         }
         List<Float> health = new ArrayList<>(Arrays.stream(Island.values()).map(now::health).toList());
         health.set(island.ordinal(), Math.clamp(left, 0, 1));
-        level.setAttached(TYPE, new Islands(List.copyOf(health), now.isLikeTnt));
+        level.setAttached(TYPE, new Islands(List.copyOf(health)));
         if (left <= 0) {
             fill(level, island, false);
         } else if (before <= 0) {
@@ -73,10 +72,6 @@ public record Islands(List<Float> health, boolean isLikeTnt) {
         for (Island island : Island.values()) {
             setHealth(level, island, 1);
         }
-    }
-
-    static void explodeLikeTnt(ServerLevel level, boolean isLikeTnt) {
-        level.setAttached(TYPE, new Islands(of(level).health, isLikeTnt));
     }
 
     private static void fill(ServerLevel level, Island island, boolean isThere) {

@@ -1,15 +1,17 @@
 package dev.spellbeasts.shapeshifter;
 
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.colosseum.Islands;
 import dev.spellbeasts.gate.ColosseumWay;
 import java.util.List;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.entity.EntityTypeTest;
 
 /**
@@ -28,22 +30,34 @@ final class FounderFight {
         });
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             BlockPos middle = BlockPos.containing(ColosseumModule.MIDDLE);
-            // Not before the middle is there, or a second one would come beside the one that is saved with it.
-            if (isExpected && level.dimension() == ColosseumModule.DIMENSION && level.isPositionEntityTicking(middle)
-                    && level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(middle))) {
+            if (isExpected && level.dimension() == ColosseumModule.DIMENSION && level.isPositionEntityTicking(middle) && isArenaThere(level, middle)) {
                 isExpected = false;
                 sitDown(level);
             }
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> isExpected = false);
+    }
+
+    /**
+     * Whether everything that is saved in the arena has been loaded, wherever in it the fight broke off. Or a second one would
+     * come beside the one that is there.
+     */
+    private static boolean isArenaThere(ServerLevel level, BlockPos middle) {
+        return ChunkPos.rangeClosed(ChunkPos.containing(middle), Math.ceilDiv(Founder.STAYS_WITHIN, 16))
+                .allMatch(chunk -> level.areEntitiesLoaded(chunk.pack()));
     }
 
     private static void sitDown(ServerLevel level) {
-        List<? extends Entity> there = level.getEntities(EntityTypeTest.forClass(Founder.class), Entity::isAlive);
+        List<? extends Founder> there = level.getEntities(EntityTypeTest.forClass(Founder.class), Founder::isAlive);
         if (!there.isEmpty()) {
+            // The last fight may have ended without him, for example with the server.
+            if (there.stream().allMatch(Founder::isWaiting)) {
+                prepare(level);
+            }
             return;
         }
         Founder founder = ShapeshifterModule.FOUNDER.entity().create(level, EntitySpawnReason.EVENT);
-        founder.setBeastLevel(ShapeshifterModule.LEVEL);
+        founder.setBeastLevel(Fighter.WILD_LEVEL);
         // Looks at the gate.
         founder.snapTo(ColosseumModule.MIDDLE, 0, 0);
         founder.setYBodyRot(0);

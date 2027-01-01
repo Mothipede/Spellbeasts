@@ -10,6 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -43,9 +45,13 @@ public final class Owl extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 16, 13);
     static final Attack TALONS = new Attack("talons", 12, 6, 14, 2.5F, 9);
     public static final Attack SHOUT = new Attack("shout", 18, 6, 18, 5, 6);
+    /** The swoop three times over, from side to side, without landing. */
+    static final Attack PASSES = new Attack("passes", 22, 64, 24, 16, 8);
+    /** Its own: hides under its wings. Whoever hits it then gets its claws, and it hardly feels the blow. */
+    static final Attack MANTLE = new Attack("mantle", 14, 36, 24, 3, 8);
     static final Attack SNATCH = new Attack("snatch", 28, 14, 24, 16, 9);
     /** Its damage goes through armour. */
-    static final Attack STARE = new Attack("stare", 30, 6, 20, 16, 5);
+    static final Attack STARE = new Attack("stare", 30, 6, 20, 16, 4);
     /** What follows a snatch that has caught somebody. It climbs in the wind-up, and what hurts is the fall. */
     static final Attack CARRY = new Attack("carry", 26, 4, 14, 0, 0);
 
@@ -64,8 +70,18 @@ public final class Owl extends BeastEntity {
     /** How high above your feet its claws come when it goes for the head: over somebody who sneaks, not over one who stands. */
     private static final double HEAD = 1.5;
     /** How far beside its path somebody who ducks still counts as passed over. Ducking also slows them down. */
-    private static final double PASSES = 3;
+    private static final double PASSES_WITHIN = 3;
     private static final int TUMBLED = 60;
+
+    // Three swoops in a row: how long each is, and the climb and the turn after it
+    private static final int PASS = 12;
+    private static final int PASS_AND_TURN = 26;
+    private static final double CLIMBS = 0.2;
+    private static final int PASSES_INTERVAL = 160;
+
+    private static final int MANTLE_INTERVAL = 180;
+    /** The part of a blow that gets through its wings. */
+    private static final float THROUGH_WINGS = 0.25F;
 
     private static final double THROW = 1.1;
     /** Blocks. The fall costs 4 health more. */
@@ -82,6 +98,8 @@ public final class Owl extends BeastEntity {
     private static final int BLIND_TICKS = 70;
     /** By this tick of the stare its wings are spread. */
     private static final int SPREAD = 12;
+    /** Half the angle of the cone in which its stare blinds, in degrees. */
+    private static final float GLARE = 10;
     private static final int GOLD = 0xFFC94A;
     /** From the middle of its body to the eye on a spread wing. */
     private static final double TO_WING_EYE = 1.2;
@@ -133,7 +151,10 @@ public final class Owl extends BeastEntity {
         }
         if (aloft) {
             boolean canDive = phase >= CIRCLE_TICKS && distance < SWOOP.reach();
-            return choose().add(canDive, SWOOP, 3).add(canDive && isRare() && lastAttack() != null && lastAttack() != STARE, SNATCH, 3).pick();
+            // Whoever it has just blinded gets the quick dive, before they can see again.
+            return choose().add(canDive, SWOOP, 3)
+                    .add(canDive && lastAttack() != null && lastAttack() != STARE && hasRested(PASSES, PASSES_INTERVAL), PASSES, 3)
+                    .add(canDive && isRare() && lastAttack() != null && lastAttack() != STARE, SNATCH, 3).pick();
         }
         if (!onGround()) {
             return null;
@@ -141,13 +162,14 @@ public final class Owl extends BeastEntity {
         return choose()
                 .add(distance < TALONS.reach(), TALONS, 3)
                 .add(distance < TALONS.reach(), SHOUT, isCrowded() ? 9 : 1.5)
+                .add(distance < MANTLE.reach() && hasRested(MANTLE, MANTLE_INTERVAL), MANTLE, isCrowded() ? 7 : 2)
                 .add(isRare() && stareNext && distance > 4 && distance < STARE.reach() - 2, STARE, 3)
                 .pick();
     }
 
     @Override
     protected int restAfter(Attack attack) {
-        return attack == TALONS || attack == SHOUT ? 16 : 24;
+        return attack == TALONS || attack == SHOUT || attack == MANTLE ? 16 : 24;
     }
 
     @Override
@@ -204,6 +226,10 @@ public final class Owl extends BeastEntity {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == SWOOP || attack == SNATCH) {
             tickDive(level, attack, tick);
+        } else if (attack == PASSES) {
+            tickPasses(level, tick);
+        } else if (attack == MANTLE) {
+            tickMantle(tick);
         } else if (attack == CARRY) {
             tickCarry(tick);
         } else if (attack == TALONS) {
@@ -217,26 +243,22 @@ public final class Owl extends BeastEntity {
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == SWOOP || attack == SNATCH ? AIM_LOCK + distance / DIVE_SPEED : 0;
+        return attack == SWOOP || attack == SNATCH || attack == PASSES ? AIM_LOCK + distance / DIVE_SPEED : 0;
     }
 
     /** Calls while it hangs in the air, which is all one hears of it, and comes in a straight line. */
     private void tickDive(ServerLevel level, Attack attack, int tick) {
         int windUp = attack.windUp();
         if (tick == 0) {
-            playSound(attack == SWOOP ? OwlModule.CALL : OwlModule.HISS, 2, 1);
+            playSound(attack == SNATCH ? OwlModule.HISS : OwlModule.CALL, 2, 1);
         }
         if (tick < windUp) {
             setDeltaMovement(getDeltaMovement().multiply(0.7, 0, 0.7).add(0, tick < windUp / 2 ? 0.04 : 0, 0));
         }
         if (tick == windUp - AIM_LOCK) {
-            LivingEntity target = getTarget();
-            highDive = target != null && !isLow(target);
-            aimedAt = target == null ? position().add(aim().scale(6)) : aimedPlace(attack, target).add(0, highDive ? HEAD : 0.2, 0);
+            fixAim(attack);
         } else if (tick == windUp) {
-            dive = aimedAt.subtract(position()).normalize().scale(DIVE_SPEED);
-            diving = true;
-            playSound(OwlModule.SCREECH, 1.5F, 1);
+            beginDive();
         }
         if (diving && tick >= windUp) {
             if (!attack.isActive(tick) || horizontalCollision) {
@@ -255,20 +277,86 @@ public final class Owl extends BeastEntity {
         }
     }
 
+    private void fixAim(Attack attack) {
+        LivingEntity target = getTarget();
+        highDive = target != null && !isLow(target);
+        aimedAt = target == null ? position().add(aim().scale(6)) : aimedPlace(attack, target).add(0, highDive ? HEAD : 0.2, 0);
+    }
+
+    private void beginDive() {
+        dive = aimedAt.subtract(position()).normalize().scale(DIVE_SPEED);
+        diving = true;
+        playSound(OwlModule.SCREECH, 1.5F, 1);
+    }
+
+    /** One can duck under each of them, as under a single one. */
+    private void tickPasses(ServerLevel level, int tick) {
+        int since = tick - PASSES.windUp();
+        if (since < 0 || since >= PASSES.active()) {
+            tickDive(level, PASSES, tick);
+            return;
+        }
+        int inPass = since % PASS_AND_TURN;
+        LivingEntity target = getTarget();
+        if (inPass == 0) {
+            nextStrike();
+            beginDive();
+        }
+        if (inPass < PASS) {
+            if (diving && !horizontalCollision) {
+                fly(level, PASSES);
+            }
+            return;
+        }
+        diving = since > PASSES.active() - 2;
+        setDeltaMovement(getDeltaMovement().multiply(0.7, 0, 0.7).add(0, CLIMBS, 0));
+        int left = PASS_AND_TURN - inPass;
+        if (left > AIM_LOCK && target != null) {
+            turnAim(aimedPlace(PASSES, target), 2 * turnSpeed());
+        } else if (left == AIM_LOCK) {
+            fixAim(PASSES);
+        }
+    }
+
+    private void tickMantle(int tick) {
+        if (tick == 0) {
+            playSound(OwlModule.HISS, 1.5F, 1.2F);
+        } else if (tick == MANTLE.windUp() + MANTLE.active()) {
+            playSound(OwlModule.GUST, 0.7F, 1.2F);
+        }
+    }
+
+    private boolean isMantled() {
+        return currentAttack() == MANTLE && MANTLE.isActive(attackTicks());
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean isMantled = isMantled();
+        boolean hurt = super.hurtServer(level, source, isMantled ? damage * THROUGH_WINGS : damage);
+        if (hurt && isMantled && source.getDirectEntity() instanceof LivingEntity attacker && distanceTo(attacker) < MANTLE.reach() + 1) {
+            nextStrike();
+            playSound(OwlModule.TALONS, 1.2F, 0.9F);
+            strike(attacker, MANTLE);
+        }
+        return hurt;
+    }
+
     private void fly(ServerLevel level, Attack attack) {
         if (getY() <= aimedAt.y) {
             // Level from here on, or it would hit the ground at your feet.
             dive = new Vec3(dive.x, Math.max(0, dive.y), dive.z);
         }
         setDeltaMovement(dive);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(PASSES, 1.5, PASSES), this::mayStrike)) {
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(PASSES_WITHIN, 1.5, PASSES_WITHIN), this::mayStrike)) {
             if (highDive && isLow(victim)) {
                 if (victim instanceof Player && hasPassed(victim)) {
                     tumble();
                     return;
                 }
             } else if (getBoundingBox().inflate(0.4, 0.2, 0.4).intersects(victim.getBoundingBox()) && strike(victim, attack)) {
-                if (attack != SNATCH || !grab(victim)) {
+                // From one pass it flies on into the next.
+                if (attack != PASSES && (attack != SNATCH || !grab(victim))) {
                     endDive();
                 }
                 return;
@@ -373,6 +461,16 @@ public final class Owl extends BeastEntity {
         }
     }
 
+    /** From the moment its wings are spread it looks straight on. */
+    @Override
+    protected float turnSpeed() {
+        return currentAttack() == STARE && attackTicks() >= SPREAD ? 0 : super.turnSpeed();
+    }
+
+    private boolean isInGlare(LivingEntity victim) {
+        return victim.position().subtract(position()).multiply(1, 0, 1).normalize().dot(aim()) > Math.cos(GLARE * Mth.DEG_TO_RAD);
+    }
+
     /** Light runs from the eyes on its wings to its own, and they flare up. Whoever is looking at them then sees nothing else for a while. */
     private void tickStare(ServerLevel level, int tick) {
         if (tick == 0) {
@@ -380,6 +478,13 @@ public final class Owl extends BeastEntity {
             playSound(OwlModule.STARE, 2, 1);
         }
         Vec3 eyes = getEyePosition();
+        if (tick >= SPREAD && tick < STARE.windUp()) {
+            // A cone of light shows where it looks. It doesn't turn any more, so one can also walk out of that.
+            for (int side = -1; side <= 1; side++) {
+                Vec3 at = eyes.add(aim().yRot(side * GLARE * Mth.DEG_TO_RAD).scale(1 + (tick - SPREAD) % 9 * (STARE.reach() - 1) / 8));
+                WarningParticles.send(level, ParticleTypes.END_ROD, at.x, at.y - 0.6, at.z, 1, 0, 0, 0, 0);
+            }
+        }
         if (tick >= SPREAD && tick < STARE.windUp() && tick % 2 == 0) {
             Vec3 front = eyes.add(aim().scale(0.7));
             TrailParticleOption light = new TrailParticleOption(front, GOLD, 10);
@@ -394,7 +499,7 @@ public final class Owl extends BeastEntity {
         level.sendParticles(ParticleTypes.END_ROD, eyes.x, eyes.y, eyes.z, 20, 0.3, 0.2, 0.3, 0.15);
         for (Player player : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(STARE.reach()), this::mayStrike)) {
             Vec3 toEyes = eyes.subtract(player.getEyePosition());
-            if (toEyes.length() < STARE.reach() && player.getLookAngle().dot(toEyes.normalize()) > IN_VIEW && player.hasLineOfSight(this)) {
+            if (toEyes.length() < STARE.reach() && player.getLookAngle().dot(toEyes.normalize()) > IN_VIEW && isInGlare(player) && player.hasLineOfSight(this)) {
                 if (strike(player, STARE, isHelper() ? strikeSource() : damageSources().indirectMagic(this, this)) && player == getTarget()) {
                     hasBlinded = true;
                 }
@@ -404,7 +509,9 @@ public final class Owl extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == SHOUT) {
+        if (attack == MANTLE) {
+            toss(victim, victim.position().subtract(position()), THROW / 2);
+        } else if (attack == SHOUT) {
             toss(victim, victim.position().subtract(position()), THROW);
         } else if (attack == SNATCH) {
             if (!(victim instanceof Player && Abyss.isBelow(level(), victim.position()))) {

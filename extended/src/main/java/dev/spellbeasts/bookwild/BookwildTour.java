@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** The places {@code /spellbeasts bookwild <place>} can take you to, for looking around without a long walk. */
+/** The places {@code /spellbeasts rune_wilds <place>} can take you to, for looking around without a long walk. */
 public enum BookwildTour {
     RED_FOREST(BookwildModule.PAPER_FOREST, null),
     WHITE_GROVE(BookwildModule.BLANK_PAGE, null),
@@ -30,7 +30,9 @@ public enum BookwildTour {
     GOLDEN_PLAINS(BookwildModule.GOLDEN_PLAINS, null),
     CAVES(null, null),
     RUIN(null, "archivist_ruin"),
-    ARENA(null, "open_arena");
+    ARENA(null, "open_arena"),
+    ARENA_IN_LAKES_OR_SPIRES(null, "arena_in_lakes_or_spires"),
+    CAVE_ARENA(null, "cave_arena");
 
     /** In the game's own steps of chunks, as for {@code /locate}. */
     private static final int SITE_SEARCH = 100;
@@ -56,7 +58,7 @@ public enum BookwildTour {
                 return;
             }
             BlockPos entrance = WildSites.entrance(site);
-            spot = search(entrance, column -> {
+            spot = this == CAVE_ARENA ? entrance : search(entrance, column -> {
                 int feet = top(wild, column.getX(), column.getZ()) + 1;
                 return Math.abs(feet - entrance.getY()) <= 2 && isFree(wild, column.setY(feet));
             });

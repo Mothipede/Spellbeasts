@@ -26,12 +26,12 @@ public final class GravemareModule {
     static final SoundEvent GRAVE_FIRE = sound("grave_fire");
 
     public static final BeastType<Gravemare> TYPE = BeastType.builder("gravemare", Gravemare::new)
-            .size(1.3F, 1.7F).health(170).speed(7)
+            .size(1.3F, 1.7F).health(100).rareHealth(1.3F).speed(7)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0x52D6D0)
             .attacks(Gravemare.PASS, Gravemare.REAR, Gravemare.KICK, Gravemare.BUCK_LEFT, Gravemare.BUCK_RIGHT,
-                    Gravemare.TRIPLE, Gravemare.GRAVE_FIRE)
-            .rareAttacks(Gravemare.TRIPLE, Gravemare.GRAVE_FIRE).rareScale(1.1F)
+                    Gravemare.TRIPLE, Gravemare.GRAVE_FIRE, Gravemare.GHOSTS)
+            .rareAttacks(Gravemare.TRIPLE, Gravemare.GHOSTS).rareScale(1.1F)
             .gives(BeastGroup.SWAMP, Enchantments.SMITE).givesInNether(Enchantments.SOUL_SPEED)
             .register();
 

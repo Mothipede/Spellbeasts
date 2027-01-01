@@ -27,7 +27,7 @@ public final class RattlequillModule {
     static final SoundEvent PULL = sound("pull");
 
     public static final BeastType<Rattlequill> TYPE = BeastType.builder("rattlequill", Rattlequill::new)
-            .size(1.1F, 1.1F).health(120).speed(3.4F)
+            .size(1.1F, 1.1F).health(85).speed(3.4F)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0xE86A8C)
             .attacks(Rattlequill.VOLLEY, Rattlequill.RAIN, Rattlequill.RUSH, Rattlequill.RECALL, Rattlequill.BURST, Rattlequill.LANCES)

@@ -26,10 +26,6 @@ import org.jspecify.annotations.Nullable;
 final class IslandBlast {
     private static final int LASTS = 90;
     private static final int CHUNKS = 56;
-    /** The seed of an explosion of TNT makes six clouds a tick for eight ticks. */
-    private static final int TNT_TICKS = 8;
-    private static final int TNT_CLOUDS = 6;
-    private static final float TNT_SIZE = 6;
     private static final int FIRE_TICKS = 12;
 
     /** A block that flies off and tumbles. */
@@ -51,21 +47,16 @@ final class IslandBlast {
 
     private final ClientLevel level;
     private final Island island;
-    private final boolean isLikeTnt;
     private final RandomSource random = RandomSource.create();
     private final List<Chunk> chunks = new ArrayList<>();
     private int age;
 
-    IslandBlast(ClientLevel level, Island island, boolean isLikeTnt) {
+    IslandBlast(ClientLevel level, Island island) {
         this.level = level;
         this.island = island;
-        this.isLikeTnt = isLikeTnt;
         Vec3 heart = island.heart();
         // Loud enough to be heard in the whole arena, and at once instead of when the sound would arrive.
         level.playLocalSound(heart.x, heart.y, heart.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 14, 0.55F, false);
-        if (isLikeTnt) {
-            return;
-        }
         level.playLocalSound(heart.x, heart.y, heart.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 14, 0.5F, false);
         // The game's own lightning lights up everything in the same way.
         level.setSkyFlashTime(3);
@@ -87,10 +78,6 @@ final class IslandBlast {
         return age;
     }
 
-    boolean isLikeTnt() {
-        return isLikeTnt;
-    }
-
     Island island() {
         return island;
     }
@@ -98,11 +85,7 @@ final class IslandBlast {
     /** Whether there is still something to see. */
     boolean tick() {
         Vec3 heart = island.heart();
-        if (isLikeTnt && age < TNT_TICKS) {
-            for (int i = 0; i < TNT_CLOUDS; i++) {
-                cloud(ParticleTypes.EXPLOSION, heart.add(somewhere(island.radius)), Vec3.ZERO, TNT_SIZE);
-            }
-        } else if (!isLikeTnt && age < FIRE_TICKS) {
+        if (age < FIRE_TICKS) {
             // Grows from the heart outward: white inside, and in the color of fire where it is older.
             float old = (float) age / FIRE_TICKS;
             for (int i = 0; i < 12; i++) {

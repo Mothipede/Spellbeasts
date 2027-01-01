@@ -1,7 +1,0 @@
-{
-  "placement": {
-    "type": "minecraft:random_spread", "salt": 702915384, "spacing": 8, "separation": 3,
-    "exclusion_zone": {"other_set": "spellbeasts:fortresses", "chunk_count": 6}
-  },
-  "structures": [{"structure": "spellbeasts:drowned_reading_room", "weight": 1}]
-}

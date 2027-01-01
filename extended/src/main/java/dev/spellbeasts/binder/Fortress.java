@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** The fortresses, named after the Elders in them. Decides the look of the Key Hall and which key its Keymaster has. */
+/** The fortresses, named after the Elders in them. Decides the look of all but the arena, and which key its Keymaster has. */
 public enum Fortress {
     OLD_CINDER(BossBarColor.RED, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHISELED_POLISHED_BLACKSTONE, Blocks.POLISHED_BASALT, Blocks.POLISHED_BLACKSTONE,
             Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_WALL,

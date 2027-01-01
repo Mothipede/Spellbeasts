@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -223,10 +222,6 @@ public abstract class LandPiece extends LairPiece {
 
     protected final Paint stones(WorldGenLevel level, BoundingBox chunk, Mix mix) {
         return (x, y, z, along) -> mix(level, chunk, mix, x, y, z);
-    }
-
-    protected static BlockState log(Block log, Direction.Axis along) {
-        return log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, along);
     }
 
     /**

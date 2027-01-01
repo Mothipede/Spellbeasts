@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,15 +19,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.RandomState;
 
-/** Makes a square of Bookwild chunks and measures it: biomes, blocks, heights, and how far you walk without seeing anything. */
+/** Makes a square of Bookwild chunks and measures it: biomes, blocks and heights. */
 final class BookwildSurvey {
     /** The surface of the lakes: the highest block, one lower than where you stand. */
     private static final int INK_TOP = 39;
     /** Nothing reaches higher than this. */
     private static final int TOP = 90;
-
-    /** From this distance a small sight catches the eye. */
-    private static final int SEEN_WITHIN = 24;
 
     final Map<String, Integer> biomes = new TreeMap<>();
     final Map<String, Integer> blocks = new TreeMap<>();
@@ -36,11 +32,6 @@ final class BookwildSurvey {
     final Map<String, List<Integer>> heights = new TreeMap<>();
     /** Columns of the lakes biome that are oil. */
     int lakeColumns;
-    /** The longest straight walk without a chest, a lectern or a page in sight, in blocks. */
-    int longestDullWalk;
-    /** The biome in which that walk begins. */
-    String dullWalkStartsIn = "";
-
     /** Generates the chunks one by one and returns the milliseconds each took on average. */
     static double generate(ServerLevel level, int chunkX, int chunkZ, int side) {
         long start = System.nanoTime();
@@ -96,7 +87,6 @@ final class BookwildSurvey {
         BookwildSurvey survey = new BookwildSurvey();
         NoiseBiomeResolver exact = wild.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(wild.getChunkSource().randomState());
         int size = side * 16;
-        boolean[][] sightNear = new boolean[size][size];
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int px = 0; px < size; px++) {
             for (int pz = 0; pz < size; pz++) {
@@ -114,9 +104,6 @@ final class BookwildSurvey {
                     if (isGround(state)) {
                         ground = y;
                     }
-                    if (state.is(Blocks.CHEST) || state.is(Blocks.BARREL) || state.is(Blocks.LECTERN) || state.is(BookwildBlocks.DOORWAY)) {
-                        markNear(sightNear, px, pz);
-                    }
                 }
                 survey.heights.computeIfAbsent(biome, b -> new ArrayList<>()).add(ground);
                 if (biome.equals("ink_fen") && chunk.getFluidState(pos.set(x, INK_TOP, z)).is(BookwildBlocks.INK_TAG)) {
@@ -125,8 +112,6 @@ final class BookwildSurvey {
             }
         }
         survey.heights.values().forEach(Collections::sort);
-        survey.walk(sightNear, (px, pz) -> exact.getNoiseBiome(QuartPos.fromBlock(chunkX * 16 + px), 12, QuartPos.fromBlock(chunkZ * 16 + pz))
-            .unwrapKey().orElseThrow().identifier().getPath());
         return survey;
     }
 
@@ -134,37 +119,6 @@ final class BookwildSurvey {
     private static boolean isGround(BlockState state) {
         return state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PRESSED_PAPER)
             || state.is(BookwildBlocks.PAGE_BLOCK) || state.is(Blocks.MUD);
-    }
-
-    private static void markNear(boolean[][] sightNear, int px, int pz) {
-        for (int dx = -SEEN_WITHIN; dx <= SEEN_WITHIN; dx++) {
-            for (int dz = -SEEN_WITHIN; dz <= SEEN_WITHIN; dz++) {
-                int x = px + dx, z = pz + dz;
-                if (dx * dx + dz * dz <= SEEN_WITHIN * SEEN_WITHIN && x >= 0 && z >= 0 && x < sightNear.length && z < sightNear.length) {
-                    sightNear[x][z] = true;
-                }
-            }
-        }
-    }
-
-    /** Walks from every sixteenth block in all eight directions until something is in sight, or to the edge of the square. */
-    private void walk(boolean[][] sightNear, BiFunction<Integer, Integer, String> biomeAt) {
-        for (int startX = 0; startX < sightNear.length; startX += 16) {
-            for (int startZ = 0; startZ < sightNear.length; startZ += 16) {
-                for (int direction = 0; direction < 8; direction++) {
-                    int stepX = (int) Math.round(Math.cos(direction * Math.PI / 4)), stepZ = (int) Math.round(Math.sin(direction * Math.PI / 4));
-                    int steps = 0;
-                    for (int x = startX, z = startZ; x >= 0 && z >= 0 && x < sightNear.length && z < sightNear.length && !sightNear[x][z]; x += stepX, z += stepZ) {
-                        steps++;
-                    }
-                    int length = (int) (steps * Math.hypot(stepX, stepZ));
-                    if (length > longestDullWalk) {
-                        longestDullWalk = length;
-                        dullWalkStartsIn = biomeAt.apply(startX, startZ);
-                    }
-                }
-            }
-        }
     }
 
     int count(String block) {

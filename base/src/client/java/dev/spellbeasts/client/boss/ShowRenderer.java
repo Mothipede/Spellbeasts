@@ -211,7 +211,7 @@ final class ShowRenderer extends EntityRenderer<Show, ShowRenderer.State> {
         int pieces = Math.max(1, Mth.ceil(show.size()));
         float height = show.size() / pieces;
         for (int i = 0; i < pieces; i++) {
-            float width = (0.95F - 0.4F * i / pieces) * Math.min(1.25F, 0.75F + show.size() * 0.1F);
+            float width = show.thickness() * (0.95F - 0.4F * i / pieces) * Math.min(1.25F, 0.75F + show.size() * 0.1F);
             Vec3 at = up.scale((i + 0.5) * height - (1 - risen) * (show.size() + 0.3));
             add(state, show.block(), at, show.getYRot() + (chance(show.getId(), i) - 0.5F) * 24, show.wide(), 0, width, height * 1.03F);
         }

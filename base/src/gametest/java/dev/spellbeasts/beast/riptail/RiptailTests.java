@@ -129,10 +129,10 @@ public final class RiptailTests {
     public void aRollThatMissesOnLandStrandsIt(GameTestHelper helper) {
         ServerPlayer player = shore(helper);
         Riptail riptail = riptail(helper, player, 3);
-        riptail.snapTo(helper.absoluteVec(new Vec3(4, 3, 18)));
-        player.snapTo(helper.absoluteVec(new Vec3(10, 3, 18)));
+        riptail.snapTo(helper.absoluteVec(new Vec3(2, 3, 14)));
+        player.snapTo(helper.absoluteVec(new Vec3(9, 3, 14)));
         Poses.attack(riptail, Riptail.SPIN);
-        helper.runAfterDelay(Riptail.SPIN.windUp() - 2, () -> player.snapTo(helper.absoluteVec(new Vec3(10, 3, 22))));
+        helper.runAfterDelay(Riptail.SPIN.windUp() - 2, () -> player.snapTo(helper.absoluteVec(new Vec3(6, 3, 18))));
         helper.runAfterDelay(Riptail.SPIN.windUp() + 10, () -> helper.assertFalse(riptail.isOpen(), "It should still roll"));
         helper.runAfterDelay(Riptail.SPIN.windUp() + Riptail.SPIN.active() + 6, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health beside the roll");
@@ -244,7 +244,7 @@ public final class RiptailTests {
         Riptail riptail = riptail(helper, player, 3);
         Poses.attack(riptail, Riptail.SKIP);
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(player.getHealth(), 8F, "health after the stone");
+            helper.assertValueEqual(player.getHealth(), 11F, "health after the stone");
             RiptailStone stone = stone(helper);
             helper.assertTrue(stone != null && helper.relativeVec(stone.position()).z > BANK, "It should be on the bank");
             Fixtures.leave(player);
@@ -399,15 +399,39 @@ public final class RiptailTests {
         });
     }
 
+    /** Whoever stands at the edge ends up in the middle, where it hurts. */
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void theWhirlpoolDrawsToItsMiddle(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 23, 1, 23).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        Vec3 middle = new Vec3(12, 2, 12);
+        ServerPlayer player = Fixtures.player(helper, middle);
+        Riptail riptail = helper.spawn(RiptailModule.TYPE.entity(), middle.add(0, 0, -5));
+        riptail.setBeastLevel(3);
+        riptail.setTarget(player);
+        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, middle.add(4.5, 0, 0));
+        Poses.attack(riptail, Riptail.WHIRLPOOL);
+        helper.runAfterDelay(Riptail.WHIRLPOOL.windUp() - 1, () -> helper.assertValueEqual(player.getHealth(), 20F, "health in the wind-up"));
+        helper.runAfterDelay(Riptail.WHIRLPOOL.windUp() + 2, () -> {
+            helper.assertTrue(player.getHealth() < 20, "It should hurt in the middle");
+            player.setHealth(20);
+        });
+        helper.runAfterDelay(Riptail.WHIRLPOOL.windUp() + 50, () -> {
+            double away = helper.relativeVec(cow.position()).subtract(middle).horizontalDistance();
+            helper.assertTrue(!cow.isAlive() || away < 3, "It should have drawn the cow in, not left it " + away + " away");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     @GameTest
     public void aRareOneIsTougherAndOnlyItKnowsTheRareAttacks(GameTestHelper helper) {
         Riptail riptail = helper.spawnWithNoFreeWill(RiptailModule.TYPE.entity(), Fixtures.MIDDLE);
         riptail.setBeastLevel(3);
-        helper.assertValueEqual(riptail.getMaxHealth(), 140F, "health");
+        helper.assertValueEqual(riptail.getMaxHealth(), Fixtures.healthOf(RiptailModule.TYPE), "health");
         Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, Fixtures.MIDDLE.add(2, 0, 0));
         helper.assertFalse(picks(riptail, cow).stream().anyMatch(RiptailModule.TYPE.rareAttacks()::contains), "An ordinary one used a rare attack");
         riptail.setRare(true);
-        helper.assertValueEqual(riptail.getMaxHealth(), 210F, "health of a rare one");
+        helper.assertValueEqual(riptail.getMaxHealth(), Fixtures.healthOf(RiptailModule.TYPE) * 1.5F, "health of a rare one");
         helper.assertTrue(picks(riptail, cow).containsAll(RiptailModule.TYPE.rareAttacks()), "A rare one should use all it knows");
         helper.succeed();
     }

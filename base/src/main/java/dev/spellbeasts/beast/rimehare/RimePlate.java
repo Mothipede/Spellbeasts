@@ -12,6 +12,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,6 +33,10 @@ public final class RimePlate extends Fleeting {
 
     private static final EntityDataAccessor<Boolean> DATA_THORNS = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_RARE = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
+
+    /** How it flies in each tick once it has been kicked. Both sides move it by themselves. */
+    private static final EntityDataAccessor<Vector3fc> DATA_FLIGHT = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.VECTOR3);
+    private static final double FLIES_AT = 0.7;
 
     /** Client: how long ago thorns grew out of it. */
     public final AnimationState piercing = new AnimationState();
@@ -90,6 +96,14 @@ public final class RimePlate extends Fleeting {
         entityData.set(DATA_THORNS, true);
     }
 
+    /** Sends it off, for so many ticks. */
+    void fly(Vec3 way, int ticks) {
+        snapTo(getX(), getY() + FLIES_AT, getZ());
+        entityData.set(DATA_FLIGHT, way.toVector3f());
+        setLit(true);
+        ticksLeft = ticks;
+    }
+
     /** Its time starts over, so that it can't melt away in the middle of an attack. */
     void renew() {
         ticksLeft = LIFETIME;
@@ -106,8 +120,16 @@ public final class RimePlate extends Fleeting {
     @Override
     public void tick() {
         super.tick();
+        Vec3 flight = new Vec3(entityData.get(DATA_FLIGHT));
+        boolean flies = !flight.equals(Vec3.ZERO) && !isShattered();
+        if (flies) {
+            setPos(position().add(flight));
+        }
         if (level().isClientSide()) {
             return;
+        }
+        if (flies && maker != null && (maker.plateFlies(this) || !level().noCollision(this))) {
+            shatter();
         }
         if (--ticksLeft <= 0 && isShattered()) {
             discard();
@@ -150,5 +172,6 @@ public final class RimePlate extends Fleeting {
         builder.define(DATA_SHATTERED, false);
         builder.define(DATA_THORNS, false);
         builder.define(DATA_RARE, false);
+        builder.define(DATA_FLIGHT, new Vector3f());
     }
 }

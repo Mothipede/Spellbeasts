@@ -38,7 +38,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * What everything has in common that the mod builds into the land: camps, holds and the small places. In the coordinates
+ * What everything has in common that the mod builds into the land: camps, holds, lairs and all the rest. In the coordinates
  * of a piece z runs ahead, the way one walks in, and x across. For the direction of a block that means: {@link #AHEAD} is z,
  * and east is x.
  *

@@ -159,8 +159,34 @@ public final class WebSpiderTests {
         });
     }
 
+    /** Whoever steps into one of the webs of the ring and stays there is hit by a pounce next, the same one as ever. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 300, skyAccess = true)
+    public void itPouncesAtWhoeverStepsIntoAWeb(GameTestHelper helper) {
+        ground(helper);
+        Vec3 place = new Vec3(22, 4, 22);
+        ServerPlayer player = Fixtures.player(helper, place);
+        WebSpider spider = fighting(helper, player, place.add(0, 0, -6), false);
+        Poses.attack(spider, NET);
+        boolean[] isIn = {false};
+        helper.onEachTick(() -> {
+            List<SilkWeb> webs = silk(helper, SilkWeb.class).stream().filter(SilkWeb::isSpread).toList();
+            if (!isIn[0] && !webs.isEmpty() && spider.currentAttack() == null) {
+                isIn[0] = true;
+                player.snapTo(webs.getFirst().position());
+            }
+            player.setOnGround(true);
+            if (isIn[0] && spider.currentAttack() != null) {
+                helper.assertValueEqual(spider.currentAttack(), POUNCE, "what comes after the web");
+            }
+            if (isIn[0] && player.getHealth() < 20) {
+                spider.discard();
+                done(helper, player);
+            }
+        });
+    }
+
     @GameTest(maxTicks = 100)
-    public void aRareOneThrowsARingOfWebs(GameTestHelper helper) {
+    public void itThrowsARingOfWebs(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4.5));
         WebSpider spider = spider(helper, player);
         Poses.attack(spider, NET);
@@ -243,13 +269,13 @@ public final class WebSpiderTests {
     // Numbers
 
     @GameTest
-    public void aRareOneIsTougherAndOnlyItHasThreeMore(GameTestHelper helper) {
+    public void aRareOneIsTougherAndOnlyItHasTwoMore(GameTestHelper helper) {
         WebSpider spider = helper.spawn(WebSpiderModule.TYPE.entity(), START);
         spider.setBeastLevel(3);
-        helper.assertValueEqual(spider.getMaxHealth(), 160F, "health at level III");
+        helper.assertValueEqual(spider.getMaxHealth(), Fixtures.healthOf(WebSpiderModule.TYPE), "health at level III");
         spider.setRare(true);
-        helper.assertValueEqual(spider.getMaxHealth(), 240F, "health of a rare one");
-        helper.assertValueEqual(WebSpiderModule.TYPE.rareAttacks(), List.of(FLURRY, NET, BROOD), "rare attacks");
+        helper.assertValueEqual(spider.getMaxHealth(), Fixtures.healthOf(WebSpiderModule.TYPE) * 1.5F, "health of a rare one");
+        helper.assertValueEqual(WebSpiderModule.TYPE.rareAttacks(), List.of(FLURRY, BROOD), "rare attacks");
         spider.discard();
         helper.succeed();
     }
@@ -275,8 +301,8 @@ public final class WebSpiderTests {
             if (now[0].currentAttack() != null) {
                 seen.add(now[0].currentAttack());
             }
-            helper.assertTrue(isSecond[0] || Set.of(BITE, POUNCE, SNARE, WEB).containsAll(seen), "Only a rare one uses all of " + seen);
-            if (!isSecond[0] && helper.getTick() >= 1000 && seen.size() == 4) {
+            helper.assertTrue(isSecond[0] || Set.of(BITE, POUNCE, SNARE, WEB, NET).containsAll(seen), "Only a rare one uses all of " + seen);
+            if (!isSecond[0] && helper.getTick() >= 1000 && seen.size() == 5) {
                 now[0].discard();
                 now[0] = fighting(helper, player, new Vec3(30, 4, 22), true);
                 isSecond[0] = true;

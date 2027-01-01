@@ -8,11 +8,8 @@ import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -27,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The way from the altar to the colosseum and back. In the colosseum it opens only once the boss of the bosses has been beaten, so
- * whoever goes in has to win or die. The altar stays open, and what a dead player had waits at the entrance of the arena.
+ * whoever goes in has to win or die. The altar stays whole, and what a dead player had waits at the entrance of the arena.
  */
 public final class ColosseumWay {
     /** The altar a player went in by. */
@@ -36,6 +33,8 @@ public final class ColosseumWay {
     private static final BlockPos ARENA = BlockPos.containing(ColosseumModule.MIDDLE).below();
     /** Half the width of the hole, without its middle. */
     private static final int HALF = 1;
+    /** How far from the altar one may stand and still be taken along. As far as the top of the temple reaches. */
+    private static final int BESIDE = 13;
 
     static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
@@ -47,17 +46,23 @@ public final class ColosseumWay {
 
     // At the altar
 
-    /** All pieces are there: the seal in the middle gives way. */
-    static void openAltar(ServerLevel level, BlockPos stand) {
-        List<BlockPos> seal = BlockPos.betweenClosedStream(stand.offset(-AltarStandBlock.REACH, -2, -AltarStandBlock.REACH), stand.offset(AltarStandBlock.REACH, 0, AltarStandBlock.REACH))
-            .filter(pos -> level.getBlockState(pos).is(GateModule.ALTAR_SEAL)).map(BlockPos::immutable).toList();
-        for (BlockPos pos : seal) {
-            level.setBlockAndUpdate(pos, GateModule.COLOSSEUM_WAY.defaultBlockState());
-            level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 12, 0.3, 0.6, 0.3, 0.08);
+    /**
+     * Takes everyone beside this altar to the colosseum.
+     *
+     * @return false if the land there is still being made, and nobody went
+     */
+    static boolean enter(ServerLevel level, BlockPos altar) {
+        List<ServerPlayer> players = level.getPlayers(player -> player.isAlive() && !player.isSpectator() && player.blockPosition().closerThan(altar, BESIDE));
+        if (!players.stream().allMatch(player -> prepare(level, player))) {
+            return false;
         }
-        level.playSound(null, stand, GateModule.ALTAR_OPENS, SoundSource.BLOCKS, 2, 1);
-        level.getPlayers(player -> player.blockPosition().closerThan(stand, 48))
-            .forEach(player -> player.sendSystemMessage(Component.translatable("message.spellbeasts.altar.open").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)));
+        for (ServerPlayer player : players) {
+            TeleportTransition trip = travel(level, player, altar);
+            if (trip != null) {
+                player.teleport(trip);
+            }
+        }
+        return true;
     }
 
     // In the colosseum
@@ -66,7 +71,7 @@ public final class ColosseumWay {
     public static void openWayBack(ServerLevel colosseum) {
         if (!isWayBackOpen(colosseum)) {
             hole().forEach(pos -> colosseum.setBlockAndUpdate(pos, GateModule.COLOSSEUM_WAY.defaultBlockState()));
-            colosseum.playSound(null, ARENA, GateModule.ALTAR_OPENS, SoundSource.BLOCKS, 2, 1);
+            colosseum.playSound(null, ARENA, GateModule.WAY_OPENS, SoundSource.BLOCKS, 2, 1);
         }
     }
 
@@ -122,9 +127,9 @@ public final class ColosseumWay {
 
     private static @Nullable Vec3 spotBeside(ServerLevel level, BlockPos altar) {
         for (BlockPos pos : BlockPos.withinManhattan(altar.above(), 5)) {
-            boolean isOverHole = BlockPos.betweenClosedStream(pos.offset(-1, -2, -1), pos.offset(1, 0, 1)).anyMatch(near -> level.getBlockState(near).is(GateModule.COLOSSEUM_WAY));
-            Vec3 spot = isOverHole ? null : DismountHelper.findSafeDismountLocation(EntityTypes.PLAYER, level, pos, true);
-            if (spot != null) {
+            boolean isInTheWay = BlockPos.betweenClosedStream(pos.offset(-1, -2, -1), pos.offset(1, 0, 1)).anyMatch(near -> level.getBlockState(near).is(GateModule.ALTAR));
+            Vec3 spot = isInTheWay ? null : DismountHelper.findSafeDismountLocation(EntityTypes.PLAYER, level, pos, true);
+            if (spot != null && level.getWorldBorder().isWithinBounds(spot)) {
                 return spot;
             }
         }

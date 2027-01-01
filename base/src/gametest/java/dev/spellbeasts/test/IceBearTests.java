@@ -4,13 +4,16 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.icebear.IceBear;
 import dev.spellbeasts.beast.icebear.IceBearModule;
+import dev.spellbeasts.boss.Show;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -134,7 +137,7 @@ public final class IceBearTests {
         ServerPlayer bare = Fixtures.player(helper, MIDDLE.add(-0.7, 0, 2));
         ServerPlayer warm = Fixtures.player(helper, MIDDLE.add(0.7, 0, 2));
         warm.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-        attack(helper, "breath", MIDDLE.add(0, 0, -2), false);
+        attack(helper, "breath", MIDDLE.add(0, 0, -2), false).setTarget(bare);
         helper.runAtTickTime(23, () -> helper.assertValueEqual(bare.getHealth(), 20F, "health during the wind-up"));
         helper.runAtTickTime(66, () -> {
             helper.assertTrue(bare.getHealth() < 14, "Several breaths should have hurt, but the health is " + bare.getHealth());
@@ -205,7 +208,7 @@ public final class IceBearTests {
         ServerPlayer stands = Fixtures.player(helper, MIDDLE.add(-2, 0, 2));
         ServerPlayer jumps = Fixtures.player(helper, MIDDLE.add(2, 0, 2));
         stands.setOnGround(true);
-        attack(helper, "slam", MIDDLE.add(0, 0, -2), true);
+        attack(helper, "slam", MIDDLE.add(0, 0, -2), false);
         helper.onEachTick(() -> jumps.setOnGround(false));
         helper.runAtTickTime(45, () -> {
             helper.assertTrue(stands.getHealth() < 20, "The one who stands should be hurt");
@@ -216,30 +219,102 @@ public final class IceBearTests {
         });
     }
 
+    /** The wall stands between the two, costs the bear its coat, stops players, and breaks at one blow. */
     @GameTest(maxTicks = 90)
-    public void shardsFlyFromTheRareOne(GameTestHelper helper) {
+    public void itsCoatStandsUpAsAWall(GameTestHelper helper) {
         Fixtures.floor(helper);
-        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, MIDDLE.add(0, 0, 3));
-        attack(helper, "shake", MIDDLE.add(0, 0, -3), true);
-        helper.runAtTickTime(17, () -> helper.assertValueEqual(golem.getHealth(), 100F, "health during the wind-up"));
-        helper.runAtTickTime(70, () -> {
-            helper.assertTrue(golem.getHealth() < 95, "Shards should have hit it, but its health is " + golem.getHealth());
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.hold(player, Items.DIAMOND_SWORD);
+        IceBear bear = attack(helper, "wall", MIDDLE.add(0, 0, -3), false);
+        bear.setTarget(player);
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(plates(helper).isEmpty(), "Not before the end of the wind-up");
+            loses(helper, player, bear, 6, "of 10 while it still has its coat");
+        });
+        helper.runAtTickTime(32, () -> {
+            List<Show> wall = plates(helper);
+            helper.assertValueEqual(wall.size(), 5, "plates");
+            helper.assertTrue(wall.stream().allMatch(plate -> plate.getZ() < player.getZ() - 1 && plate.getZ() > bear.getZ()), "They stand between the two");
+            helper.assertValueEqual(player.getHealth(), 20F, "health of somebody who stands behind it");
+            loses(helper, player, bear, 10, "of 10 without its coat");
+            Show plate = wall.getFirst();
+            helper.assertTrue(plate.canBeCollidedWith(player) && !plate.canBeCollidedWith(bear), "Only players have to go round it");
+            plate.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+            helper.assertTrue(plate.isRemoved(), "One blow breaks a plate");
+            bear.discard();
+        });
+        helper.runAtTickTime(36, () -> {
+            helper.assertTrue(plates(helper).isEmpty(), "The wall falls with the bear");
+            Fixtures.leave(player);
             helper.succeed();
         });
     }
 
-    @GameTest(maxTicks = 90)
-    public void withItsIceThrownNothingProtectsIt(GameTestHelper helper) {
+    /** What comes next can't be seen, hits whoever stays behind the wall, and is not always the same. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 9000, skyAccess = true)
+    public void itsNextAttackComesThroughTheWall(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 3, 0, 43, 3, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        Vec3 place = new Vec3(22, 4, 22);
+        ServerPlayer player = Fixtures.player(helper, place);
+        IceBear[] bear = {null};
+        int[] tries = {0};
+        int[] hits = {0};
+        boolean[] isHit = {false};
+        Set<String> next = new HashSet<>();
+        String[] now = {""};
+        helper.onEachTick(() -> {
+            if (bear[0] == null) {
+                bear[0] = helper.spawn(IceBearModule.TYPE.entity(), place.add(0, 0, tries[0] % 2 == 0 ? -6.5 : -2.5));
+                bear[0].setBeastLevel(3);
+                bear[0].setTarget(player);
+                Poses.attack(bear[0], IceBearModule.TYPE.attacks().stream().filter(attack -> attack.name().equals("wall")).findFirst().orElseThrow());
+                now[0] = "wall";
+                isHit[0] = false;
+            }
+            isHit[0] |= player.getHealth() < 20;
+            player.setHealth(20);
+            player.snapTo(helper.absoluteVec(place));
+            String doing = bear[0].currentAttack() == null ? now[0] : bear[0].currentAttack().name();
+            boolean isOver = !now[0].equals("wall") && (bear[0].currentAttack() == null || !doing.equals(now[0]));
+            now[0] = doing;
+            if (isOver) {
+                tries[0]++;
+                hits[0] += isHit[0] ? 1 : 0;
+                bear[0].discard();
+                bear[0] = null;
+            } else if (!doing.equals("wall")) {
+                next.add(doing);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(tries[0] >= 12 && next.size() >= 2, "After " + tries[0] + " walls came " + next);
+            helper.assertTrue(hits[0] >= 11, "Only " + hits[0] + " of " + tries[0] + " of " + next + " came through the wall");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest(maxTicks = 160)
+    public void theRareOneBreaksThroughItsWall(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2, 0.5));
-        Fixtures.hold(player, Items.DIAMOND_SWORD);
-        IceBear bear = attack(helper, "shake", MIDDLE, true);
-        helper.runAtTickTime(30, () -> loses(helper, player, bear, 6, "of 10 while it still has ice"));
-        helper.runAtTickTime(50, () -> {
-            loses(helper, player, bear, 10, "of 10 after it has thrown all its ice");
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4.5));
+        IceBear bear = attack(helper, "wall", new Vec3(4, 2, 1), true);
+        bear.setTarget(player);
+        helper.runAtTickTime(45, () -> {
+            helper.assertFalse(plates(helper).isEmpty(), "The wall should stand");
+            // Beside its way. Only the pieces can hurt here.
+            player.snapTo(helper.absoluteVec(new Vec3(0.8, 2, 6)));
+            Poses.attack(bear, IceBearModule.TYPE.attacks().stream().filter(attack -> attack.name().equals("breach")).findFirst().orElseThrow());
+        });
+        helper.runAtTickTime(68, () -> helper.assertFalse(plates(helper).isEmpty(), "It still stands during the wind-up"));
+        helper.runAtTickTime(110, () -> {
+            helper.assertTrue(plates(helper).size() < 5, "It should have broken some of it");
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    private static List<Show> plates(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(Show.class, helper.getBounds().inflate(2), Entity::isAlive);
     }
 
     @GameTest(maxTicks = 1300)
@@ -252,11 +327,11 @@ public final class IceBearTests {
         uses(helper, true);
     }
 
-    /** Lets it fight a player who stands in the opposite corner, and looks at which attacks it chooses. */
+    /** Lets it fight a player with some room behind them, and looks at which attacks it chooses. */
     private static void uses(GameTestHelper helper, boolean rare) {
         Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
-        IceBear bear = helper.spawn(IceBearModule.TYPE.entity(), new Vec3(5.5, 2, 5.5));
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        IceBear bear = helper.spawn(IceBearModule.TYPE.entity(), new Vec3(1, 2, 1));
         bear.setBeastLevel(3);
         bear.setRare(rare);
         Set<Attack> seen = new HashSet<>();
