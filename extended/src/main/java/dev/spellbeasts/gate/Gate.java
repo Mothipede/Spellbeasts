@@ -27,12 +27,12 @@ import org.jspecify.annotations.Nullable;
  * turned in each, a splash of Dragon's Breath in the middle opens it, if the Ender Dragon has been beaten. Where it leads is in {@link GateTravel}.
  */
 public final class Gate {
-    /** Everything falls silent for this long before it opens. */
-    private static final int SILENCE = 30;
+    /** How long the sheet takes to fade in, in ticks. Nobody can go through before. */
+    public static final int FADES = 60;
     private static final double HEARD_WITHIN = 24;
 
     /** From the middle to the ring. */
-    private static final int RING = 2;
+    static final int RING = 2;
 
     // Finding it
 
@@ -105,7 +105,7 @@ public final class Gate {
     }
 
     /**
-     * A splash of Dragon's Breath has landed here.
+     * Dragon's Breath has landed here, from a splash or a lingering bottle. The portal begins to fade in.
      *
      * @param isTrying whether whoever threw it is in creative mode, where the Ender Dragon doesn't matter
      */
@@ -123,10 +123,13 @@ public final class Gate {
             tell(level, middle, "message.spellbeasts.portal.dragon_lives");
         } else {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, middle.getX() + 0.5, middle.getY() + 0.6, middle.getZ() + 0.5, 60, 0.3, 0.4, 0.3, 0.02);
-            // By a keystone that belongs to this portal alone, or it might open the one on its other side.
-            BlockPos opener = Direction.Plane.HORIZONTAL.stream().map(side -> middle.relative(side, RING)).filter(block -> middle.equals(middleBeside(level, block)))
-                .findFirst().orElse(middle.north(RING));
-            level.scheduleTick(opener, GateModule.KEYSTONE, SILENCE);
+            fill(level, middle, false);
+            if (level.getBlockEntity(middle.north(RING)) instanceof KeystoneBlockEntity lock) {
+                lock.fadeIn();
+            }
+            level.scheduleTick(middle, GateModule.PORTAL, FADES);
+            level.playSound(null, middle, GateModule.PORTAL_FADES, SoundSource.BLOCKS, 2, 1);
+            dust(level, middle, 60);
             GateTravel.prepare(level, middle);
         }
     }
@@ -136,18 +139,17 @@ public final class Gate {
         return end == null || end.getDragonFight() == null || end.getDragonFight().hasPreviouslyKilledDragon();
     }
 
-    /** Fills the middle. The ring must stand there already. */
-    public static void open(ServerLevel level, BlockPos middle) {
-        fill(level, middle);
+    /** It has faded in, and from now on it leads to the other side. */
+    static void open(ServerLevel level, BlockPos middle) {
+        fill(level, middle, true);
         GateLinks.of(level.getServer()).add(level.dimension(), middle);
         GateTravel.prepare(level, middle);
         level.playSound(null, middle, GateModule.PORTAL_OPENS, SoundSource.BLOCKS, 2, 1);
-        level.sendParticles(new DustParticleOptions(0xFF5A3C, 1.4F), middle.getX() + 0.5, middle.getY() + 1, middle.getZ() + 0.5, 160, 1.2, 1.2, 1.2, 0.2);
-        level.sendParticles(ParticleTypes.EXPLOSION, middle.getX() + 0.5, middle.getY() + 1, middle.getZ() + 0.5, 1, 0, 0, 0, 0);
+        level.sendParticles(new DustParticleOptions(0xFF5A3C, 1.4F), middle.getX() + 0.5, middle.getY() + 1, middle.getZ() + 0.5, 60, 1.2, 0.6, 1.2, 0.1);
         dust(level, middle, 100);
     }
 
-    private static void fill(ServerLevel level, BlockPos middle) {
+    private static void fill(ServerLevel level, BlockPos middle, boolean isOpen) {
         // Without shape updates, or the first blocks would fall back while the others are still missing.
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         Direction.Plane.HORIZONTAL.forEach(side -> {
@@ -157,7 +159,7 @@ public final class Gate {
             BlockState lock = isFitting ? there : GateModule.KEYSTONE.defaultBlockState().setValue(KeystoneBlock.FACING, side.getClockWise());
             level.setBlock(pos, lock.setValue(KeystoneBlock.LOCK, Lock.OPEN), flags);
         });
-        PortalBlock.fill(middle, false, (pos, state) -> level.setBlock(pos, state, flags));
+        PortalBlock.fill(middle, false, isOpen, (pos, state) -> level.setBlock(pos, state, flags));
     }
 
     /** The other end of a portal, which appears by itself: an open one. Where there is no ground to stand on, it brings some that looks like what is there. */
@@ -172,7 +174,7 @@ public final class Gate {
                 level.setBlockAndUpdate(pos, isFirm ? ground : Blocks.STONE_BRICKS.defaultBlockState());
             }
         }
-        fill(level, middle);
+        fill(level, middle, true);
         GateLinks.of(level.getServer()).add(level.dimension(), middle);
     }
 

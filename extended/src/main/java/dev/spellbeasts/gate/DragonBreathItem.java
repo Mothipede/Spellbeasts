@@ -21,6 +21,14 @@ final class DragonBreathItem extends SplashPotionItem {
         super(properties);
     }
 
+    /** What both kinds of bottle do besides what such a potion always does. */
+    static void land(AbstractThrownPotion bottle, HitResult hit) {
+        if (bottle.level() instanceof ServerLevel level) {
+            level.sendParticles(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1), bottle.getX(), bottle.getY() + 0.2, bottle.getZ(), 80, 0.6, 0.2, 0.6, 0.03);
+            Gate.breathe(level, hit.getLocation(), bottle.getOwner() instanceof Player player && player.isCreative());
+        }
+    }
+
     /** A game that is closed while it flies forgets what it was. Then it only hurts. */
     private static final class Thrown extends ThrownSplashPotion {
         Thrown(Level level, LivingEntity owner, ItemStack stack) {
@@ -34,10 +42,7 @@ final class DragonBreathItem extends SplashPotionItem {
         @Override
         protected void onHit(HitResult hit) {
             super.onHit(hit);
-            if (level() instanceof ServerLevel level) {
-                level.sendParticles(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1), getX(), getY() + 0.2, getZ(), 80, 0.6, 0.2, 0.6, 0.03);
-                Gate.breathe(level, hit.getLocation(), getOwner() instanceof Player player && player.isCreative());
-            }
+            land(this, hit);
         }
     }
 

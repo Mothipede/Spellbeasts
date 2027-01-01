@@ -2,7 +2,9 @@ package dev.spellbeasts.gate;
 
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.shapeshifter.Lands;
+import dev.spellbeasts.test.SoundLog;
 import dev.spellbeasts.test.bookwild.BookwildPictures;
+import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.rune.RuneItems;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -20,12 +22,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The portal in three states, its other end, the temple with the altar, and the hole in the arena, gone through as a player would. Only with "-Pbeast=portal" or "-Pbeast=altar". */
+/** The portal in three states, its other end, the temple with the altar, and the hole in the arena, gone through as a player would. Only with "-Pbeast=portal", "-Pbeast=portal_fade" (only the opening) or "-Pbeast=altar". */
 public final class GatePictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         String beast = System.getProperty("spellbeasts.beast", "");
-        if (!beast.equals("portal") && !beast.equals("altar") && !beast.equals("rune_key")) {
+        if (!beast.equals("portal") && !beast.equals("altar") && !beast.equals("rune_key") && !beast.equals("portal_fade")) {
             return;
         }
         context.runOnClient(client -> {
@@ -39,7 +41,7 @@ public final class GatePictures implements FabricClientGameTest {
             state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }).create()) {
             world.getServer().runCommand("gamerule send_command_feedback false");
-            if (beast.equals("portal")) {
+            if (beast.startsWith("portal")) {
                 portal(context, world);
             } else if (beast.equals("rune_key")) {
                 runeKey(context, world);
@@ -89,6 +91,12 @@ public final class GatePictures implements FabricClientGameTest {
         });
         world.getServer().runCommand("kill @e[type=item]");
         lookAt(world, middle);
+        if (System.getProperty("spellbeasts.beast").equals("portal_fade")) {
+            turnAll(world, middle);
+            context.waitTicks(40);
+            fadeIn(context, world, middle);
+            return;
+        }
         BookwildPictures.shoot(context, world, "portal_1_empty");
         // The key goes in, turns and comes out again.
         BlockPos lock = middle.north(2);
@@ -114,11 +122,9 @@ public final class GatePictures implements FabricClientGameTest {
         }
         world.getServer().runCommand("clear @a");
         lookAt(world, middle);
-        world.getServer().runOnServer(server -> Direction.Plane.HORIZONTAL.forEach(side -> server.overworld()
-            .setBlockAndUpdate(middle.relative(side, 2), server.overworld().getBlockState(middle.relative(side, 2)).setValue(KeystoneBlock.LOCK, KeystoneBlock.Lock.TURNED))));
+        turnAll(world, middle);
         BookwildPictures.shoot(context, world, "portal_2_keys");
-        world.getServer().runOnServer(server -> Gate.breathe(server.overworld(), Vec3.atCenterOf(middle), true));
-        context.waitTicks(50);
+        fadeIn(context, world, middle);
         BookwildPictures.shoot(context, world, "portal_3_open");
         for (int frame = 0; frame < 48; frame++) {
             context.waitTicks(2);
@@ -247,6 +253,37 @@ public final class GatePictures implements FabricClientGameTest {
 
     private static boolean isWayBackOpen(TestSingleplayerContext world) {
         return world.getServer().computeOnServer(server -> ColosseumWay.isWayBackOpen(server.getLevel(dev.spellbeasts.colosseum.ColosseumModule.DIMENSION)));
+    }
+
+    private static void turnAll(TestSingleplayerContext world, BlockPos middle) {
+        world.getServer().runOnServer(server -> Direction.Plane.HORIZONTAL.forEach(side -> server.overworld()
+            .setBlockAndUpdate(middle.relative(side, 2), server.overworld().getBlockState(middle.relative(side, 2)).setValue(KeystoneBlock.LOCK, KeystoneBlock.Lock.TURNED))));
+    }
+
+    /** A bottle falls into the middle, and the sheet fades in. Ten pictures for each second, because each takes two ticks, and a list of the sounds. */
+    private static void fadeIn(ClientGameTestContext context, TestSingleplayerContext world, BlockPos middle) {
+        look(world, middle, 2, 2.6, -4);
+        context.waitTicks(10);
+        SoundLog sounds = new SoundLog(context);
+        long start = context.computeOnClient(client -> client.level.getGameTime());
+        for (int frame = 0; frame < 70; frame++) {
+            sounds.tick((int) (context.computeOnClient(client -> client.level.getGameTime()) - start));
+            if (frame == 5) {
+                world.getServer().runOnServer(server -> {
+                    ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                    // Nobody has beaten her in this world.
+                    ExtendedConfig.get().portalNeedsDragon = false;
+                    var bottle = ((DragonBreathItem) GateModule.SPLASH_DRAGON_BREATH).createPotion(server.overworld(), player, new ItemStack(GateModule.SPLASH_DRAGON_BREATH));
+                    Vec3 from = player.getEyePosition().add(0, -0.1, 0), way = Vec3.atBottomCenterOf(middle).subtract(from);
+                    bottle.setPos(from);
+                    bottle.shoot(way.x, way.y + 0.9, way.z, 0.7F, 0);
+                    server.overworld().addFreshEntity(bottle);
+                });
+            }
+            context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "portal_fade_%03d", frame)).withSize(960, 540).disableCounterPrefix());
+        }
+        System.out.println("PORTAL 70 pictures in " + (context.computeOnClient(client -> client.level.getGameTime()) - start) + " ticks");
+        sounds.save(context, "portal_fade");
     }
 
     private static void film(ClientGameTestContext context, String name, int frame) {
