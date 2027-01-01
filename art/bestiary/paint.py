@@ -67,7 +67,7 @@ def lore():
     scenes.old_door(f'{POSES}/old_door')
     pages = {1: [('scribe', 128, 146, 0, 2)], 2: [('catcher', 62, 76, 2, 0), ('guard', 70, 92, 58, 30), ('scribe', 58, 72, 4, 78)],
              3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)],
-             5: [('shapeshifter_lakes', 62, 100, 0, 6), ('shapeshifter_caves', 62, 100, 66, 0), ('shapeshifter', 72, 118, 26, 20), ('scribe', 40, 58, 88, 90)]}
+             5: [('shapeshifter_lakes', 58, 92, 0, 8), ('shapeshifter_caves', 58, 92, 68, 0), ('shapeshifter', 72, 116, 22, 20), ('scribe', 36, 52, 90, 97)]}
     for page, people in pages.items():
         sheet = Image.new('RGBA', (2 * PERSON[0], PERSON[1]))
         for name, width, height, x, y in people:
