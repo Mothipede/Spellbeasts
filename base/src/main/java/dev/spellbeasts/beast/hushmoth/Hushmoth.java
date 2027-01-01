@@ -311,6 +311,10 @@ public final class Hushmoth extends BeastEntity {
             if (unseenTicks > GLANCE || getHealth() <= healthWhenFrozen - getMaxHealth() * FREEZE_LOSS) {
                 close();
             }
+        } else if (seen && isBoss()) {
+            if (hasRested() && !isOpen()) {
+                tearLoose(level, true);
+            }
         } else if (seen && open(FREEZE)) {
             wasFrozen = true;
             unseenTicks = 0;
@@ -319,12 +323,17 @@ public final class Hushmoth extends BeastEntity {
         }
         if (wasFrozen && !isOpen()) {
             wasFrozen = false;
-            Attack answer = isFalseMoth() ? null : outburst(seen);
-            if (answer != null) {
-                startAttack(answer);
-            } else {
-                turnToDust(level, false);
-            }
+            tearLoose(level, seen);
+        }
+    }
+
+    /** It answers whoever has looked at it. A boss does so as soon as it has rested, because no look freezes it. */
+    private void tearLoose(ServerLevel level, boolean seen) {
+        Attack answer = isFalseMoth() ? null : outburst(seen);
+        if (answer != null) {
+            startAttack(answer);
+        } else {
+            turnToDust(level, false);
         }
     }
 

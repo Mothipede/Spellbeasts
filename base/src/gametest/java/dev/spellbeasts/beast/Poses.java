@@ -18,6 +18,11 @@ public final class Poses {
         }
     }
 
+    /** Makes it lie open for so long, or stagger if it is a boss. */
+    public static void open(Fighter fighter, int ticks) {
+        fighter.loseFooting(ticks);
+    }
+
     /** How many ticks its attack has been going. */
     public static int attackTicks(Fighter fighter) {
         return fighter.attackTicks();

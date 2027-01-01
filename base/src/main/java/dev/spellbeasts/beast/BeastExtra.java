@@ -101,6 +101,11 @@ public class BeastExtra {
         return false;
     }
 
+    /** Whether it fights as a boss, although it isn't one of them; see {@link Fighter#isBoss}. */
+    protected boolean isBoss() {
+        return false;
+    }
+
     /** @param usual what a wild one has at this level */
     protected float maxHealthAt(int beastLevel, float usual) {
         return usual;

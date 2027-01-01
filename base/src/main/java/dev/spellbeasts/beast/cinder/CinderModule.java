@@ -21,7 +21,6 @@ public final class CinderModule {
     public static final SoundEvent LAND = ModSounds.register("beast.cinder.land");
     public static final SoundEvent RATTLE = ModSounds.register("beast.cinder.rattle");
     public static final SoundEvent LASH = ModSounds.register("beast.cinder.lash");
-    public static final SoundEvent PULL = ModSounds.register("beast.cinder.pull");
     public static final SoundEvent INHALE = ModSounds.register("beast.cinder.inhale");
     public static final SoundEvent BREATH_SOUND = ModSounds.register("beast.cinder.breath");
     public static final SoundEvent CLAWS = ModSounds.register("beast.cinder.claws");

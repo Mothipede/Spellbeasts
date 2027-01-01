@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
-/** Puts the shape, animations and textures of Thousandshard together, and lets the back of its body follow the front. */
+/** Puts the shape, animations and textures of Crystal Jaw together, and lets the back of its body follow the front. */
 final class ThousandshardRenderer extends BeastRenderer<Thousandshard, ThousandshardRenderer.State> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(ThousandshardAnimations.ALL, new Gait(ThousandshardAnimations.WALK, 13, 0.5F));
     /** The first piece that follows, the pieces after it, and all pieces of its body. */

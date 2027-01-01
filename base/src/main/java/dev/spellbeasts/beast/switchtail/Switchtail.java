@@ -425,8 +425,8 @@ public final class Switchtail extends BeastEntity {
     }
 
     @Override
-    public boolean open(int ticks) {
-        boolean opened = super.open(ticks);
+    protected boolean loseFooting(int ticks) {
+        boolean opened = super.loseFooting(ticks);
         if (opened) {
             isSecondSwap = false;
             snaresSinceSwap = 0;

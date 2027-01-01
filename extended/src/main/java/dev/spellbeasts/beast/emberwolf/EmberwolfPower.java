@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Fire: weapons set alight, tools smelt, whoever hits the wearer burns, and on the chest it keeps the heat out. With the
- * Stormheron, heavy hits explode.
+ * Storm Heron, heavy hits explode.
  */
 public final class EmberwolfPower extends BeastPower {
     static final SoundEvent BURN_SOUND = ModSounds.register("power.emberwolf.burn");

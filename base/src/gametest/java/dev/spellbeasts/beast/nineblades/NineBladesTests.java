@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -28,19 +27,16 @@ public final class NineBladesTests {
     }
 
     @GameTest(structure = GROUND, maxTicks = 200, skyAccess = true)
-    public void aPulledBladeOpensItAndLiesOnTheGround(GameTestHelper helper) {
+    public void aBladeThatFallsOutSticksInTheGround(GameTestHelper helper) {
         field(helper);
-        ServerPlayer player = Fixtures.player(helper, BULL.add(2, 0, 0));
         NineBlades bull = helper.spawn(NineBladesModule.TYPE.entity(), BULL);
         bull.removeFreeWill();
-        helper.assertFalse(player.interactOn(bull, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction(), "Nothing is loose yet");
-        bull.loosen(NineBlades.LEFT);
-        helper.assertTrue(player.interactOn(bull, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction() && bull.isOpen(), "It should be open");
+        bull.shed(NineBlades.LEFT);
+        helper.assertValueEqual(IntStream.range(0, NineBlades.BLADES).filter(bull::isGone).count(), 1L, "blades that are gone");
         helper.runAtTickTime(20, () -> {
             OldBlade blade = bull.bladesInTheGround().getFirst();
             helper.assertTrue(blade.pose() == OldBlade.Pose.STUCK, "It should have landed");
             helper.assertValueEqual(blade.getBlockY(), helper.absolutePos(new BlockPos(0, 2, 0)).getY(), "height of the blade");
-            Fixtures.leave(player);
             helper.succeed();
         });
     }
@@ -62,7 +58,6 @@ public final class NineBladesTests {
         });
     }
 
-    /** With somebody who pulls every blade, it does all it can. */
     @GameTest(structure = GROUND, maxTicks = 3000, skyAccess = true)
     public void itUsesAllItsAttacks(GameTestHelper helper) {
         field(helper);
@@ -84,9 +79,6 @@ public final class NineBladesTests {
                 int turn = !seen.contains(NineBlades.HORN_HIGH) ? 0 : seen.contains(NineBlades.WALLOW_LEFT) ? 90 : -90;
                 Vec3 side = Vec3.directionFromRotation(0, bull.yBodyRot + turn).scale(random.nextInt(3) > 0 ? 2.5 : 9);
                 player.snapTo(bull.position().add(side));
-            }
-            if (IntStream.range(0, BladeCarrier.BLADES).anyMatch(bull::isLoose) && bull.distanceTo(player) < 4) {
-                player.interactOn(bull, InteractionHand.MAIN_HAND, Vec3.ZERO);
             }
             if (bull.currentAttack() != null) {
                 seen.add(bull.currentAttack());

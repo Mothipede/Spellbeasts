@@ -31,9 +31,8 @@ public final class NineBladesModule {
     public static final SoundEvent DIG = ModSounds.register("boss.nine_swords.dig");
     /** One ring of clods comes down. */
     public static final SoundEvent RAIN = ModSounds.register("boss.nine_swords.rain");
-    /** A blade in its hide is loose. */
-    public static final SoundEvent CLINK = ModSounds.register("boss.nine_swords.clink");
-    public static final SoundEvent PULL = ModSounds.register("boss.nine_swords.pull");
+    /** A blade comes out of its hide. */
+    public static final SoundEvent SHED = ModSounds.register("boss.nine_swords.shed");
     /** A blade lands in the ground. */
     public static final SoundEvent STUCK = ModSounds.register("boss.nine_swords.stuck");
     public static final SoundEvent BLADES_FLY = ModSounds.register("boss.nine_swords.blades_fly");
@@ -43,7 +42,7 @@ public final class NineBladesModule {
             ModEntities.<OldBlade>fleeting(OldBlade::new, 0.4F, 1.2F, 8, 1).fireImmune());
 
     public static final BeastType<NineBlades> TYPE = BeastType.builder("nine_blades", NineBlades::new)
-            .size(1.8F, 1.8F).health(290).strength(1.1F).speed(4.8F)
+            .size(1.8F, 1.8F).health(480).strength(1.15F).speed(4.8F)
             .sounds(GRUNT, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xB8693A)

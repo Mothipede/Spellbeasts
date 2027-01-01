@@ -126,7 +126,7 @@ public final class Pictures implements FabricClientGameTest {
                 pose("skin B", mob -> ((BeastEntity) mob).setRare(false), 5);
                 pose("skin A", mob -> ((BeastEntity) mob).setSecondSkin(false), 5);
             }
-            pose("open", mob -> mob.open(200), 15);
+            pose("open", mob -> Poses.open(mob, 200), 15);
             if (beastType != null) {
                 if (hasModel(BeastModel::canEat)) {
                     pose("eating", Poses::eat, 30);

@@ -511,9 +511,9 @@ public class Leadtoad extends BeastEntity {
         return shown != null && attackTicks() >= BLAZES && attackTicks() < shown.windUp() + shown.active() + BLAZES;
     }
 
-    /** Whether this damage meets solid lead. Works on both sides. */
+    /** Whether this damage meets solid lead. Nobody has to wait for the hop of a boss. Works on both sides. */
     private boolean isTooHeavyFor(DamageSource source) {
-        return !isOpen() && !isWeightless() && !isBellyUp() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return !isBoss() && !isOpen() && !isWeightless() && !isBellyUp() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     @Override

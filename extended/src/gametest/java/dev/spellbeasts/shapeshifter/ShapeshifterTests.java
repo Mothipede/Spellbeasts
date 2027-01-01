@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.bookwild.BookwildModule;
@@ -74,7 +75,7 @@ public final class ShapeshifterTests {
                 if (++since[0] > shapeFightsFor) {
                     Fixtures.kill(player, shape);
                 }
-            } else if (one.isOpen() || one instanceof Founder && !one.isInvisible() && !one.isWaiting()) {
+            } else if (one.isOpen() || one instanceof Founder founder && founder.isItself()) {
                 if (one instanceof Founder || met.size() >= 2) {
                     if (++since[0] > shapeFightsFor + 150) {
                         Fixtures.kill(player, one);
@@ -107,7 +108,7 @@ public final class ShapeshifterTests {
         });
     }
 
-    /** All six spell bosses, himself, and the last level for whoever beats him the first time. */
+    /** All six spell bosses, itself, and the last level for whoever beats it the first time. */
     @GameTest(structure = ARENA, maxTicks = 2500)
     public void founderTurnsIntoAllSpellBosses(GameTestHelper helper) {
         ServerPlayer player = enter(helper);
@@ -115,8 +116,8 @@ public final class ShapeshifterTests {
         List<BeastType<?>> met = new ArrayList<>();
         fight(helper, player, founder, met, new HashSet<>(), 100);
         helper.succeedWhen(() -> {
-            helper.assertFalse(founder.isAlive(), "He is still alive after " + met);
-            helper.assertValueEqual(met, java.util.Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList(), "his shapes");
+            helper.assertFalse(founder.isAlive(), "It is still alive after " + met);
+            helper.assertValueEqual(met, java.util.Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList(), "its shapes");
             helper.assertTrue(LastLevel.has(player), "The first win gives the last level");
             Fixtures.leave(player);
         });
@@ -219,6 +220,26 @@ public final class ShapeshifterTests {
     }
 
     /** No shape just stands there: each of them attacks on dry, flat ground, without its pack and its lair. */
+    /** A shape is a boss as well. The Goldwing also has to come down when it staggers. */
+    @GameTest
+    public void noTrickOpensAShapeButItStaggers(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Vec3 place = new Vec3(4, 3, 4);
+        ServerPlayer player = Fixtures.player(helper, place.add(0, 0, 2));
+        BeastEntity shape = Fixtures.beast(helper, GoldwingModule.TYPE, 3, place);
+        helper.assertTrue(shape.open(20), "A trick opens an ordinary one");
+        shape.discard();
+        shape = helper.spawn(GoldwingModule.TYPE.entity(), place);
+        ExtendedFixtures.borrow(shape);
+        shape.setNoGravity(true);
+        helper.assertFalse(shape.open(20), "A shape has no trick");
+        shape.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), shape.getMaxHealth() / 4);
+        helper.assertTrue(shape.isOpen() && !shape.isNoGravity(), "It should stagger and fall");
+        shape.discard();
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
     @GameTest(structure = ARENA, maxTicks = 6000)
     public void everyShapeAttacks(GameTestHelper helper) {
         ServerPlayer player = enter(helper);

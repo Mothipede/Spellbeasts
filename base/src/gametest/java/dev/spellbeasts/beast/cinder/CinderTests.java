@@ -2,12 +2,9 @@ package dev.spellbeasts.beast.cinder;
 
 import dev.spellbeasts.beast.BossChecks;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.test.Fixtures;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -23,21 +20,6 @@ public final class CinderTests {
         Cinder beast = helper.spawn(CinderModule.TYPE.entity(), PLACE);
         beast.removeFreeWill();
         return beast;
-    }
-
-    @GameTest(structure = GROUND, maxTicks = 60, skyAccess = true)
-    public void aHandOnItsChainStopsItsLeap(GameTestHelper helper) {
-        Cinder beast = onAField(helper);
-        ServerPlayer player = Fixtures.player(helper, PLACE.add(0, 0, 3));
-        beast.setTarget(player);
-        helper.assertFalse(player.interactOn(beast, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction(), "It isn't crouching");
-        Poses.attack(beast, Cinder.LUNGE);
-        helper.runAtTickTime(12, () -> {
-            helper.assertTrue(player.interactOn(beast, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction() && beast.isOpen(), "It should be open");
-            helper.assertTrue(beast.currentAttack() == null, "It should have stopped");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
     }
 
     @GameTest(structure = GROUND, maxTicks = 300, skyAccess = true)

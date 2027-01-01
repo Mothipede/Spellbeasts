@@ -8,7 +8,7 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * The first Stormheron, the colour of a cloud before it breaks. Lightning has struck it so often that the burns branch
+ * The first Storm Heron, the colour of a cloud before it breaks. Lightning has struck it so often that the burns branch
  * all over its wings. Sparks jump along its quills, and while it gathers lightning the quills and the burns light up.
  */
 public class LongThunder implements Creature {

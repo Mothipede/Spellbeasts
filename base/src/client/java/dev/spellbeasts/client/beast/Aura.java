@@ -30,7 +30,8 @@ public final class Aura {
     private static final int FLECK = 8;
     private static final int FRAMES = 4;
 
-    private static final int FLECKS = 12;
+    /** So many kinds of flecks the usual one has in its picture, two in a row. */
+    private static final int KINDS = 8;
     private static final int GOLDEN_FLECKS = 10;
     /** Ticks from the ground until it goes out. */
     private static final int FLECK_LIVES = 46;
@@ -42,14 +43,16 @@ public final class Aura {
     private static final int DEATH = 20;
 
     private boolean isThere;
+    private int flecks;
     private float width;
     private float height;
     private float turned;
     private float blaze;
 
     void extract(SpellBoss boss, float partialTicks) {
-        isThere = !boss.isInvisible();
-        width = boss.getBbWidth();
+        width = boss.auraWidth();
+        isThere = width > 0;
+        flecks = boss.isRare() ? GOLDEN_FLECKS : boss.auraFlecks();
         height = boss.getBbHeight();
         turned = boss.turned(partialTicks);
         blaze = boss.blaze.getFactor(partialTicks);
@@ -83,7 +86,7 @@ public final class Aura {
 
     /** They rise in a slow spiral, each at its own time, and get smaller on the way. */
     private void flecks(PoseStack.Pose pose, VertexConsumer buffer, BeastRenderState state, CameraRenderState camera, float left) {
-        int count = Math.round((state.isRare ? GOLDEN_FLECKS : FLECKS) * left);
+        int count = Math.round(flecks * left);
         Vector3f across = camera.orientation.transform(new Vector3f(FLECK * PIXEL / 2, 0, 0));
         Vector3f up = camera.orientation.transform(new Vector3f(0, FLECK * PIXEL / 2, 0));
         for (int i = 0; i < count; i++) {
@@ -94,7 +97,8 @@ public final class Aura {
             float far = width * (0.6F + 0.6F * chance(i, round + 7));
             Vector3f at = new Vector3f(Mth.cos(angle) * far, 0.1F + done * height * (0.7F + 0.8F * chance(i, round + 3)), Mth.sin(angle) * far);
             int frame = Math.min((int) (done * FRAMES), FRAMES - 1);
-            quad(pose, buffer, at, across, up, 4 * FLOOR + frame * FLECK, state.isRare ? FLECK : 0, FLECK, FLECK);
+            int kind = state.isRare ? KINDS : (i + round) % KINDS;
+            quad(pose, buffer, at, across, up, 4 * FLOOR + (kind % 2 * FRAMES + frame) * FLECK, kind / 2 * FLECK, FLECK, FLECK);
         }
     }
 

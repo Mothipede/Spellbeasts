@@ -8,7 +8,7 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Puts the shape, animations and textures of The Quiet One together. It never walks: its walk is a row of wing beats. */
+/** Puts the shape, animations and textures of Quiet One together. It never walks: its walk is a row of wing beats. */
 final class QuietOneRenderer extends PlainBeastRenderer<QuietOne> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(QuietOneAnimations.ALL, new Gait(QuietOneAnimations.WALK, 46, 1));
 

@@ -102,7 +102,7 @@ public final class Main {
             looks.put(look, frames);
         }
         BufferedImage head = Journal.head(c, looks.get(c.looks().getFirst()).getFirst());
-        if (head != null && c.folder().equals(c.id())) save(head, Mods.asset(Journal.FOLDER + c.id() + ".png"));
+        if (head != null) save(head, Mods.asset(Journal.FOLDER + c.folder() + ".png"));
         return new Ready(c, m, looks);
     }
 

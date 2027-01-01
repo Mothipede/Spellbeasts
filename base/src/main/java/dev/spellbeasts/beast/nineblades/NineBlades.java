@@ -15,14 +15,9 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -31,10 +26,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Nine Swords, the spell boss of the grasslands and the cold lands: an old aurochs with nine blades in its hide. Now and then one
- * works loose, and whoever pulls it out has it open. But it calls the blades that lie on the ground back to it.
+ * Nine Swords, the spell boss of the grasslands and the cold lands: an old aurochs with nine blades in its hide. Now and then a
+ * jolt shakes one out, and it calls those that stick in the ground back to it.
  */
-public final class NineBlades extends SpellBoss implements BladeCarrier {
+public final class NineBlades extends SpellBoss {
     // The three hooks with its horns always follow each other.
     static final Attack HORN_LEFT = new Attack("horn_left", 16, 4, 4, 3, 7);
     static final Attack HORN_RIGHT = new Attack("horn_right", 12, 4, 6, 3, 7);
@@ -49,17 +44,12 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
     static final Attack CLOD_RAIN = new Attack("clod_rain", 22, 42, 14, 0, 7);
     static final Attack OLD_IRON = new Attack("old_iron", 30, 34, 16, 0, 8);
 
-    // Where the blades of each flank begin, and the one in the neck.
+    public static final int BLADES = 9;
+    // Where those of each flank begin, and the one in the neck.
     static final int LEFT = 0;
-    static final int RIGHT = 4;
+    private static final int RIGHT = 4;
     private static final int IN_A_FLANK = 4;
-    static final int NECK = 8;
-    /** No blade is loose. */
-    private static final int NONE = -1;
-    /** How long a blade stays loose, and how long the bull is open after it has been pulled. */
-    static final int LOOSE_FOR = 36;
-    static final int OPEN_FOR = 80;
-    private static final int CLINK_EVERY = 8;
+    private static final int NECK = 8;
 
     // Horns
     /** How far it steps forward with each of them. */
@@ -121,11 +111,9 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
     /** So many blades have to lie on the ground before it calls them. */
     private static final int ENOUGH_BLADES = 2;
 
-    private static final EntityDataAccessor<Integer> DATA_LOOSE = SynchedEntityData.defineId(NineBlades.class, EntityDataSerializers.INT);
-    /** One bit for each blade that has been pulled out. */
-    private static final EntityDataAccessor<Integer> DATA_PULLED = SynchedEntityData.defineId(NineBlades.class, EntityDataSerializers.INT);
+    /** One bit for each blade that is no longer in its hide. */
+    private static final EntityDataAccessor<Integer> DATA_GONE = SynchedEntityData.defineId(NineBlades.class, EntityDataSerializers.INT);
 
-    private int looseFor;
     /** Those that stick in the ground. */
     private final List<OldBlade> blades = new ArrayList<>();
     /** The way of each of them, in the same order, while old iron goes on. */
@@ -141,20 +129,14 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_LOOSE, NONE);
-        builder.define(DATA_PULLED, 0);
+        builder.define(DATA_GONE, 0);
     }
 
     // The blades
 
-    @Override
-    public boolean isLoose(int blade) {
-        return entityData.get(DATA_LOOSE) == blade;
-    }
-
-    @Override
-    public boolean isPulled(int blade) {
-        return (entityData.get(DATA_PULLED) >> blade & 1) == 1;
+    /** Whether this one is no longer in its hide. Works on both sides. */
+    public boolean isGone(int blade) {
+        return (entityData.get(DATA_GONE) >> blade & 1) == 1;
     }
 
     /** The blades that stick in the ground, for the tests. */
@@ -162,77 +144,35 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         return blades;
     }
 
-    /** One blade of this flank works loose, or one of the other flank once this one is empty. The neck comes last. */
-    void loosen(int flank) {
+    /** A jolt shakes one blade out of this flank, or out of the other one once this one is empty. The neck comes last. */
+    void shed(int flank) {
         for (int first : new int[] {flank, LEFT + RIGHT - flank}) {
-            int[] left = IntStream.range(first, first + IN_A_FLANK).filter(blade -> !isPulled(blade)).toArray();
+            int[] left = IntStream.range(first, first + IN_A_FLANK).filter(blade -> !isGone(blade)).toArray();
             if (left.length > 0) {
-                loosenBlade(left[random.nextInt(left.length)]);
+                shedBlade(left[random.nextInt(left.length)]);
                 return;
             }
         }
-        loosenBlade(NECK);
+        shedBlade(NECK);
     }
 
-    private void loosenBlade(int blade) {
-        if (!isPulled(blade)) {
-            entityData.set(DATA_LOOSE, blade);
-            looseFor = LOOSE_FOR;
-        }
-    }
-
-    private void tickLoose() {
-        if (looseFor == 0) {
-            return;
-        }
-        if (looseFor % CLINK_EVERY == 0) {
-            playSound(NineBladesModule.CLINK, 1.5F, 1);
-        }
-        if (--looseFor == 0 || isOpen()) {
-            looseFor = 0;
-            entityData.set(DATA_LOOSE, NONE);
+    private void shedBlade(int blade) {
+        if (!isGone(blade)) {
+            entityData.set(DATA_GONE, entityData.get(DATA_GONE) | 1 << blade);
+            playSound(NineBladesModule.SHED, 2, 1);
+            blades.add(OldBlade.fling(this, OLD_IRON, position().add(0, 1.6, 0), landing()));
         }
     }
 
-    /** A hand on its body, wherever it is and whatever is in it, pulls the loose blade. Nobody has time to look for the hilt. */
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        int blade = entityData.get(DATA_LOOSE);
-        if (blade == NONE) {
-            return super.mobInteract(player, hand);
-        }
-        if (player instanceof ServerPlayer puller) {
-            pull(puller, blade);
-        }
-        // Also on the client, so that the shield or bow in the hand isn't used as well.
-        return InteractionResult.SUCCESS;
-    }
-
-    private void pull(ServerPlayer puller, int blade) {
-        if (!open(OPEN_FOR)) {
-            return;
-        }
-        // Otherwise a blow from just before would swallow the first good one.
-        damageCooldownTime = 0;
-        entityData.set(DATA_PULLED, entityData.get(DATA_PULLED) | 1 << blade);
-        entityData.set(DATA_LOOSE, NONE);
-        looseFor = 0;
-        playSound(NineBladesModule.PULL, 2, 1);
-        blades.add(OldBlade.fling(this, OLD_IRON, position().add(0, 1.6, 0), landing(puller)));
-    }
-
-    /** Where a blade comes down: behind whoever pulled it, or further round where there is no room for it. */
-    private Vec3 landing(ServerPlayer puller) {
-        Vec3 out = puller.position().subtract(position()).multiply(1, 0, 1);
-        out = out.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, yBodyRot + 90) : out.normalize();
+    /** Where a blade comes down: on any side of it where there is room, or else at its feet. */
+    private Vec3 landing() {
         for (int i = 0; i < 24; i++) {
-            float turn = (random.nextFloat() - 0.5F) * i * 0.27F;
-            Vec3 place = position().add(out.yRot(turn).scale(5 + 3 * random.nextDouble()));
+            Vec3 place = position().add(Vec3.directionFromRotation(0, random.nextFloat() * 360).scale(5 + 3 * random.nextDouble()));
             if (isFree(place)) {
                 return place;
             }
         }
-        return puller.position();
+        return position();
     }
 
     /** Whether a blade can be seen here and has a line of its own: on the ground, not behind a wall or beside another blade. */
@@ -242,25 +182,9 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
                 && blades.stream().allMatch(blade -> blade.home().subtract(place).horizontalDistance() > 2.5);
     }
 
-    /** Its hide is thick, and the iron in it stops many a blow. */
-    @Override
-    protected float damageTaken(DamageSource source, float amount) {
-        return super.damageTaken(source, amount) * (isOpen() || entityData.get(DATA_PULLED) == (1 << BLADES) - 1 ? 0.9F : 0.7F);
-    }
-
-    // Every tick
-
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (level() instanceof ServerLevel && isAlive()) {
-            tickLoose();
-        }
-    }
-
     // Choosing
 
-    /** Up close it hooks with its horns, which loosens a blade, and rolls over whoever is beside it. From afar it comes at a gallop. */
+    /** Up close it hooks with its horns, and rolls over whoever is beside it. From afar it comes at a gallop. */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
@@ -352,7 +276,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         } else if (tick == end) {
             dash(0);
             if (hook == HORN_HIGH) {
-                loosen(LEFT);
+                shed(LEFT);
             }
         }
         if (hook == HORN_LEFT) {
@@ -417,7 +341,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
                 // It stops, but the ground in front of it doesn't.
                 wave(position().add(aim()), yawOf(aim()), 65, BRAKE_WAVE, 11, gallop).appear();
                 if (gallop == GALLOP_BACK) {
-                    loosen(RIGHT);
+                    shed(RIGHT);
                 }
             }
             dash(0);
@@ -543,7 +467,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
         } else if (tick == OLD_IRON.windUp()) {
             playSound(NineBladesModule.BLADES_FLY, 2, 1);
         } else if (tick == OLD_IRON.windUp() + OLD_IRON.active()) {
-            loosenBlade(NECK);
+            shedBlade(NECK);
         }
         if (!OLD_IRON.isActive(tick)) {
             return;

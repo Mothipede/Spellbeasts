@@ -16,7 +16,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.phys.Vec3;
 
-/** Goes through both fights: "-Pbeast=shapeshifter_fight" in an open arena ("..._in_lakes_or_spires" for one there), and "-Pbeast=founder_fight" in the colosseum. */
+/**
+ * Goes through both fights: "-Pbeast=shapeshifter_fight" in an open arena ("..._in_lakes_or_spires" for one there), and "-Pbeast=founder_fight" in the
+ * colosseum. "-Pbeast=founder_film" films The Founder there: first from all sides while it waits, then as it turns into each boss, and then as it fights as itself.
+ */
 public final class ShapeshifterPictures implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -25,14 +28,18 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         asked = System.getProperty("spellbeasts.beast", "");
-        boolean isFounder = asked.equals("founder_fight");
-        if (!isFounder && !asked.startsWith("shapeshifter_fight")) {
+        boolean isFounder = asked.startsWith("founder_");
+        boolean isFilm = asked.equals("founder_film");
+        if (!isFilm && !asked.equals("founder_fight") && !asked.startsWith("shapeshifter_fight")) {
             return;
         }
         this.context = context;
         context.runOnClient(client -> {
             client.options.renderDistance().set(isFounder ? 12 : 8);
             client.options.chatVisibility().set(ChatVisiblity.HIDDEN);
+            if (!client.gui.hud.isHidden()) {
+                client.gui.hud.toggle();
+            }
         });
         try (TestSingleplayerContext singleplayer = builder(isFounder).create()) {
             world = singleplayer;
@@ -43,11 +50,24 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
             until("It should be there", one -> true);
             look(isFounder ? 9 : 6);
             shoot("waits");
+            for (int i = 0; isFilm && i < 24; i++) {
+                film("waits", i, 20 + i * 15, 7);
+            }
             run("gamemode survival @a");
             run("effect give @a resistance infinite 4 true");
             run("give @a netherite_sword");
             for (int shape = 1; shape <= (isFounder ? 6 : 3); shape++) {
+                for (int i = 0; isFilm && !isTrue(one -> one.shape() != null); i++) {
+                    film("becomes_" + shape, i, 15, 7);
+                }
                 until("It should have a shape", one -> one.shape() != null);
+                if (isFilm) {
+                    for (int i = 0; i < 8; i++) {
+                        film("is_" + shape, i, 30, 11);
+                    }
+                    each(one -> beat(one.shape()));
+                    continue;
+                }
                 look(isFounder ? 14 : 9);
                 context.waitTicks(30);
                 look(isFounder ? 14 : 9);
@@ -61,14 +81,18 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
                 context.waitTicks(isFounder ? 12 : 20);
                 shoot("after_" + shape);
             }
-            if (isFounder) {
+            until("It should lie open or fight itself", one -> one.isOpen() || one instanceof Founder founder && founder.isItself());
+            if (isFilm) {
+                for (int i = 0; i < 160; i++) {
+                    film("fights", i, 25, 8);
+                }
+            } else if (isFounder) {
                 for (int i = 0; i < 6; i++) {
                     context.waitTicks(14);
                     look(10);
                     shoot("himself_" + i);
                 }
             }
-            until("It should lie open", one -> one.isOpen() || isFounder);
             each(this::beat);
             context.waitTicks(30);
             shoot("won");
@@ -89,11 +113,15 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
         return ((net.minecraft.server.level.ServerLevel) near.level()).players().getFirst();
     }
 
+    private boolean isTrue(java.util.function.Predicate<Shapeshifter> what) {
+        boolean[] found = {false};
+        each(one -> found[0] = what.test(one));
+        return found[0];
+    }
+
     private void until(String what, java.util.function.Predicate<Shapeshifter> isTrue) {
         for (int waited = 0; waited < 60; waited++) {
-            boolean[] found = {false};
-            each(one -> found[0] = isTrue.test(one));
-            if (found[0]) {
+            if (isTrue(isTrue)) {
                 return;
             }
             context.waitTicks(10);
@@ -112,6 +140,19 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
         });
         context.waitTicks(4);
         world.getConnection().waitForChunksRender(false, 20 * 30);
+    }
+
+    /** One picture for every second tick, from this side of it and this far away. */
+    private void film(String what, int number, double around, double away) {
+        each(one -> {
+            ServerPlayer player = player(one);
+            Vec3 at = one.position().add(Vec3.directionFromRotation(0, one.yBodyRot + (float) around).scale(away));
+            player.clearFire();
+            player.teleportTo(at.x, one.getY() + 0.1, at.z);
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, one.position().add(0, 2.3, 0));
+        });
+        context.waitTicks(2);
+        context.takeScreenshot(TestScreenshotOptions.of(String.format(java.util.Locale.ROOT, "%s_%s_%03d", asked, what, number)).disableCounterPrefix().withSize(960, 540));
     }
 
     private void each(Consumer<Shapeshifter> what) {

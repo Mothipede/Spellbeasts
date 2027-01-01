@@ -4,7 +4,7 @@ import java.util.List;
 import kit.Creature;
 import kit.Tex;
 
-/** A crystal off the back of the Thousandshard, in the colours of whoever it fell from. */
+/** A crystal off the back of Crystal Jaw, in the colours of whoever it fell from. */
 public final class StandingShard implements Creature {
     @Override public String id() { return "standing_shard"; }
 

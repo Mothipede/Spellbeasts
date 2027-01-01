@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Stormheron: a spell boss, a stooped and ragged heron that calls lightning. */
+/** The Storm Heron: a spell boss, a stooped and ragged heron that calls lightning. */
 public final class StormheronModule {
     static final SoundEvent AMBIENT_SOUND = ModSounds.register("beast.stormheron.ambient");
     static final SoundEvent HURT_SOUND = ModSounds.register("beast.stormheron.hurt");
@@ -21,7 +21,7 @@ public final class StormheronModule {
     static final SoundEvent WING_BEAT_SOUND = ModSounds.register("power.stormheron.wing_beat");
 
     public static final BeastType<Stormheron> TYPE = BeastType.builder("stormheron", Stormheron::new)
-            .size(1.2F, 3.2F).health(300).speed(3.4F)
+            .size(1.2F, 3.2F).health(400).speed(3.4F)
             .sounds(AMBIENT_SOUND, HURT_SOUND, DEATH_SOUND)
             // Wading doesn't slow it down.
             .attributes(attributes -> attributes.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(Attributes.KNOCKBACK_RESISTANCE, 0.7))

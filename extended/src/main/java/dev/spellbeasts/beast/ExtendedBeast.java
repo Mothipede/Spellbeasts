@@ -323,6 +323,12 @@ public final class ExtendedBeast extends BeastExtra {
         return owner != null || shapeOf != null;
     }
 
+    /** A shape fights like the boss it stands for. */
+    @Override
+    protected boolean isBoss() {
+        return shapeOf != null;
+    }
+
     // Helping from a book
 
     @Override

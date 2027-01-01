@@ -5,11 +5,8 @@ import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.SpellBoss;
 import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.lightning.LightningModule;
-import dev.spellbeasts.util.Later;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,7 +17,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -30,8 +26,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The spell boss of the water, the wetlands and the mountains. It keeps its distance and calls lightning on its prey, fences it in
- * with bolts, lets them march across the land, and comes down from above with its beak first. A lightning rod sends the bolt back
- * into it.
+ * with bolts, lets them march across the land, and comes down from above with its beak first.
  */
 public final class Stormheron extends SpellBoss {
     static final Attack CALL = new Attack("call", 30, 1, 20, 24, 19);
@@ -87,17 +82,9 @@ public final class Stormheron extends SpellBoss {
     /** How far the floor of a room may rise or fall from one place to the next. */
     private static final int STEP_UP = 3;
 
-    private static final int ROD_RANGE = 6;
-    /** How close to the rod the bird must be for the charge to jump back. */
-    private static final double JUMP_BACK_RANGE = 12;
-    private static final int ROD_PAUSE = 10 * 20;
-    private static final int STRUCK_DOWN = 80;
-
     private final List<GroundMark> rings = new ArrayList<>();
     /** Whether the ring of the current {@link #CALL} has stopped following the target. */
     private boolean ringStands;
-    /** When each rod that caught a bolt works again, in game time. */
-    private final Map<BlockPos, Long> restingRods = new HashMap<>();
     private int calls;
     /** Whether its {@link #CALL} comes down on its own feet. */
     private boolean isSlam;
@@ -247,7 +234,7 @@ public final class Stormheron extends SpellBoss {
             if (stops && !ringStands) {
                 ringStands = true;
                 ring.fillFor(left);
-                warn(level, ring);
+                warn(ring);
             }
             // Mobs don't step aside for a helper's bolt, but they walk, so its ring follows them to the end.
             if (target != null && (isHelper() || !ringStands)) {
@@ -273,7 +260,7 @@ public final class Stormheron extends SpellBoss {
                 int life = strikesAt - tick;
                 GroundMark ring = GroundMark.place(this, THREE_STEPS, GroundMark.Style.BOLT, onGround(level, ahead(target, life)), RADIUS, life);
                 rings.add(ring);
-                warn(level, ring);
+                warn(ring);
             } else if (tick == strikesAt) {
                 nextStrike();
                 land(level, rings.get(step), THREE_STEPS);
@@ -322,7 +309,7 @@ public final class Stormheron extends SpellBoss {
     private void addRing(ServerLevel level, Attack attack, Vec3 at, int life) {
         GroundMark ring = GroundMark.place(this, attack, GroundMark.Style.BOLT, onGround(level, at), RADIUS, life);
         rings.add(ring);
-        warn(level, ring);
+        warn(ring);
     }
 
     /** Up, over and down in a bow, and then its beak sticks in the ground for a while. */
@@ -375,13 +362,9 @@ public final class Stormheron extends SpellBoss {
         return !isHelper() && level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ()) > getY() + getBbHeight();
     }
 
-    /** A click when a ring stands still, and sparks to the rod if one is going to catch the bolt. */
-    private void warn(ServerLevel level, GroundMark ring) {
+    /** A click when a ring stands still. */
+    private static void warn(GroundMark ring) {
         ring.playSound(LightningModule.RING_SOUND, 1, 1);
-        BlockPos rod = findRod(level, ring.position());
-        if (rod != null) {
-            Lightning.arc(level, ring.position(), Vec3.atCenterOf(rod));
-        }
     }
 
     // The bolt
@@ -390,56 +373,18 @@ public final class Stormheron extends SpellBoss {
         Vec3 at = ring.position();
         // The quills shoot off what they have gathered, and it comes down there.
         Lightning.arc(level, crest(), crest().add(0, 5, 0));
-        BlockPos rod = findRod(level, at);
-        if (rod != null) {
-            strikeRod(level, rod);
-        } else {
-            Lightning.strike(level, at);
-            // A helper strikes in its owner's name.
-            DamageSource source = isHelper() ? strikeSource() : Lightning.damage(ring, this);
-            float radius = ring.radius();
-            AABB box = AABB.ofSize(at, radius * 2, 6, radius * 2);
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, this::canCallOn)) {
-                if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(radius)
-                        && strike(victim, attack, source) && radius > RADIUS) {
-                    toss(victim, victim.position().subtract(at), SLAM_THROW);
-                }
+        Lightning.strike(level, at);
+        // A helper strikes in its owner's name.
+        DamageSource source = isHelper() ? strikeSource() : Lightning.damage(ring, this);
+        float radius = ring.radius();
+        AABB box = AABB.ofSize(at, radius * 2, 6, radius * 2);
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, this::canCallOn)) {
+            if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(radius)
+                    && strike(victim, attack, source) && radius > RADIUS) {
+                toss(victim, victim.position().subtract(at), SLAM_THROW);
             }
         }
         ring.discard();
-    }
-
-    /** The bolt goes into the rod instead, and from there into the bird if it stands too close. */
-    private void strikeRod(ServerLevel level, BlockPos rod) {
-        Vec3 tip = Vec3.atCenterOf(rod);
-        Lightning.strike(level, tip);
-        BlockState state = level.getBlockState(rod);
-        if (state.getBlock() instanceof LightningRodBlock block) {
-            // A redstone pulse, as from real lightning.
-            block.onLightningStrike(state, level, rod);
-        }
-        restingRods.put(rod, level.getGameTime() + ROD_PAUSE);
-        Later.run(ROD_PAUSE, () -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 12, 0.2, 0.4, 0.2, 0.05));
-        if (position().distanceTo(tip) <= JUMP_BACK_RANGE) {
-            Lightning.arc(level, tip, getEyePosition());
-            open(STRUCK_DOWN);
-        }
-    }
-
-    /** The nearest rod that would catch a bolt falling here, or null. */
-    private @Nullable BlockPos findRod(ServerLevel level, Vec3 at) {
-        if (isHelper()) {
-            return null;
-        }
-        for (BlockPos pos : BlockPos.withinBoxByManhattanDistance(BlockPos.containing(at), ROD_RANGE, ROD_RANGE, ROD_RANGE)) {
-            if (level.getBlockState(pos).is(BlockTags.LIGHTNING_RODS)
-                    && Vec3.atCenterOf(pos).distanceTo(at) <= ROD_RANGE
-                    && restingRods.getOrDefault(pos, 0L) <= level.getGameTime()
-                    && (isUnderARoof() || level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY() + 1)) {
-                return pos.immutable();
-            }
-        }
-        return null;
     }
 
     /**

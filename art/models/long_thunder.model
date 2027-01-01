@@ -1,6 +1,6 @@
-# Long Thunder: the first Stormheron. Stooped and ragged, with its wings hanging behind it like a torn coat,
+# Long Thunder: the first Storm Heron. Stooped and ragged, with its wings hanging behind it like a torn coat,
 # and seven long quills that stand up from its nape like a comb: three on the head, two and two down the neck.
-# It is among the models of the base mod because a rare Stormheron has its shape too.
+# It is among the models of the base mod because a rare Storm Heron has its shape too.
 model long_thunder
 class LongThunder dev.spellbeasts.client.boss.longthunder
 texture 256 128
@@ -74,7 +74,7 @@ part whole 0 32 0
           box toe_in_l 2.9 0 -5 1 1 5 grow=-0.14
   mirror thigh_l
 
-# For the Stormheron. Long Thunder is never rare.
+# For the Storm Heron. Long Thunder is never rare.
 halo head bolt 8 0 63 -4 -45 7
 
 leg l thigh_l shin_l foot_l
