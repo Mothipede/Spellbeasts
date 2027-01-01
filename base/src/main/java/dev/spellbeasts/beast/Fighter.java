@@ -362,6 +362,18 @@ public abstract class Fighter extends Monster {
     }
 
     /**
+     * Where to go to walk round someone: this far from them, and turned this many radians from where it is now. Next to
+     * somebody on a pillar this is down here, because nothing leads to a place in the air.
+     */
+    protected final Vec3 placeRound(LivingEntity target, float turn, double radius) {
+        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
+        // Right below or above them every way is as good.
+        Vec3 way = out.equals(Vec3.ZERO) ? Vec3.directionFromRotation(0, getYRot()) : out.yRot(turn);
+        Vec3 place = target.position().add(way.scale(radius));
+        return new Vec3(place.x, Math.min(getY(), target.getY()), place.z);
+    }
+
+    /**
      * Keeps walking up to someone. Call it every tick, or every tenth. While there is no way to the target, looking for one
      * takes the game the longest, and it already stands as near as it gets. So it looks less often then.
      */

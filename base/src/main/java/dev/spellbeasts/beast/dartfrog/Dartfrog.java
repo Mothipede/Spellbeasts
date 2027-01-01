@@ -246,8 +246,7 @@ public class Dartfrog extends BeastEntity {
             getNavigation().stop();
         } else if (tickCount % 10 == 0 || getNavigation().isDone()) {
             // Never sits still: from one side of its target to the other, always at the distance that suits its tongue.
-            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-            Vec3 place = target.position().add(out.yRot(side * ROUND).scale(CIRCLE));
+            Vec3 place = placeRound(target, side * ROUND, CIRCLE);
             if (Abyss.isBelow(level(), place) || !getNavigation().moveTo(place.x, place.y, place.z, HURRY) || horizontalCollision) {
                 side = -side;
             }

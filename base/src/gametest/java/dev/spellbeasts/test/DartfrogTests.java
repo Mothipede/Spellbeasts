@@ -333,8 +333,19 @@ public final class DartfrogTests {
     /** In between its attacks it never sits still. */
     @GameTest(structure = ARENA, maxTicks = 200)
     public void itHopsRoundItsTarget(GameTestHelper helper) {
+        hopsRound(helper, new Vec3(12, 2, 12));
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 200)
+    public void itHopsRoundAPillar(GameTestHelper helper) {
+        helper.setBlock(12, 2, 12, Blocks.STONE);
+        helper.setBlock(12, 3, 12, Blocks.STONE);
+        hopsRound(helper, new Vec3(12.5, 4, 12.5));
+    }
+
+    private static void hopsRound(GameTestHelper helper, Vec3 at) {
         floor(helper);
-        ServerPlayer player = Fixtures.player(helper, new Vec3(12, 2, 12));
+        ServerPlayer player = Fixtures.player(helper, at);
         BeastEntity frog = helper.spawn(DartfrogModule.TYPE.entity(), new Vec3(12, 2, 6));
         frog.setBeastLevel(3);
         frog.setTarget(player);

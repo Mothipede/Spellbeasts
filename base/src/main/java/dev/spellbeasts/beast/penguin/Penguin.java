@@ -197,8 +197,7 @@ public final class Penguin extends BeastEntity {
         if (random.nextInt(12) == 0) {
             circleSide = -circleSide;
         }
-        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-        Vec3 next = target.position().add(out.yRot(circleSide * Mth.PI / 4).scale(CIRCLE));
+        Vec3 next = placeRound(target, circleSide * Mth.PI / 4, CIRCLE);
         if (!getNavigation().moveTo(next.x, next.y, next.z, GLIDE)) {
             // A wall is in the way: round the other side, and meanwhile straight on.
             circleSide = -circleSide;

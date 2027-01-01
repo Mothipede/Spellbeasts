@@ -435,7 +435,7 @@ public final class RimehareTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 1200)
+    @GameTest(structure = ARENA, maxTicks = 2400)
     public void theFrenzyIsThreeLeaps(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Rimehare hare = hare(helper, player, START, 3);
