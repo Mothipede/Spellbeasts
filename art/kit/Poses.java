@@ -42,8 +42,7 @@ public final class Poses {
         tex.finish();
         Map<Model.Part, Xf> at = model.transforms(model.anims.get(pose[2]).at(Double.parseDouble(pose[3])));
         List<String> hidden = creature.hidden(look);
-        List<Model.Box> boxes = model.boxes.values().stream().filter(box -> !Creature.hides(hidden, box))
-                .filter(box -> pose.length < 8 || Creature.hides(List.of(pose[7].split(",")), box)).toList();
+        List<Model.Box> boxes = model.boxes.values().stream().filter(box -> !Creature.hides(hidden, box)).toList();
 
         double turn = Math.toRadians(Double.parseDouble(pose[4])), tip = Math.toRadians(Double.parseDouble(pose[5]));
         double[][] view = {{-Math.cos(turn), 0, Math.sin(turn)},

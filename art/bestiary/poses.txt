@@ -1,4 +1,4 @@
-# The poses that the bestiary shows: its name in the book, painter, animation, tick, turn to the side, seen from above, the look if it isn't the first, and the boxes if not all of them.
+# The poses that the bestiary shows: its name in the book, painter, animation, tick, turn to the side, seen from above, and the look if it isn't the first.
 anvilback      Anvilback      walk   6  42 14
 bat            Bat            fly    4  32 6
 cinder         Cinder         walk   6  52 10
@@ -37,7 +37,6 @@ catcher        Binder         idle         8  24 4  0
 guard          Binder         guard_idle   8  30 4  1
 scribe         Binder         scribe_idle  8  30 4  2
 keymaster      Keymaster      idle         8  24 4
-mask           Binder         idle         4  20 4  0  mask*
 
 # Extended: the curse beasts, and who waits in the arenas.
 bloat_leech    BloatLeech     walk   6  46 16

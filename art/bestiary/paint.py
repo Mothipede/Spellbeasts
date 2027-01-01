@@ -30,7 +30,7 @@ PERSON = (128, 150)
 IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'lure_angler', 'quiet_one', 'squid'}
 IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder'}
 # Only for the lore pages.
-IN_LORE = {'mask', 'catcher', 'guard', 'scribe', 'keymaster', 'shapeshifter', 'shapeshifter_lakes', 'shapeshifter_caves'}
+IN_LORE = {'catcher', 'guard', 'scribe', 'keymaster', 'shapeshifter', 'shapeshifter_lakes', 'shapeshifter_caves'}
 
 
 def save(image, path):
@@ -65,7 +65,8 @@ def beast(name, seed, to=None):
 
 def lore():
     scenes.old_door(f'{POSES}/old_door')
-    pages = {1: [('mask', 112, 118, 8, 14)],
+    scenes.mask(f'{POSES}/mask')
+    pages = {1: [('mask', 118, 134, 5, 8)],
              # Each of the three has a part of the picture to himself, because they get their colours one by one: see ArchivistDrawing.
              2: [('catcher', 58, 76, 0, 0), ('guard', 68, 92, 60, 30), ('scribe', 58, 72, 0, 78)],
              3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)]}
@@ -76,7 +77,7 @@ def lore():
             size = pose.size_within(width, height)
             heard = Pose(f'{POSES}/{name}_heard') if name == 'old_door' else pose
             place(sheet, rough(heard, size, seed, name != 'mask'), x, y, (width, height))
-            place(sheet, inked(pose, size, seed, name != 'mask', step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
+            place(sheet, inked(pose, size, seed, name != 'mask', step={'old_door': .25, 'mask': .12}.get(name, .07)), PERSON[0] + x, y, (width, height))
         save(sheet, f'gui/bestiary/lore/{page}.png')
         yield sheet
 
@@ -430,7 +431,7 @@ def maps():
         sheet.alpha_composite((cave_map if number in ROCK else land_map)(number), (number % 4 * 128, number // 4 * 96))
     scenes.enchanting_table(f'{POSES}/enchanting_table')
     table = Pose(f'{POSES}/enchanting_table')
-    place(sheet, inked(table, table.size_within(104, 78), 4, False, .08), 384, 192, (128, 96))
+    place(sheet, inked(table, table.size_within(104, 80), 4, False, .08), 384, 192, (128, 96))
     save(sheet, 'gui/bestiary/maps.png')
     return sheet
 
