@@ -89,16 +89,16 @@ def old_door(file):
 
 
 def old_portal(file):
-    """The ring around the portal of Extended, sunk into the ground, with a keyhole in the middle of each side and something red in the corners."""
+    """The ring around the portal of Extended, sunk into the ground, with a keyhole in the middle of each side, something red beside it, and open corners."""
     stone, lock, red = (set_apart(speckled(*one)) for one in (((62, 58, 64), 11, 16), ((96, 88, 92), 12, 12), ((158, 34, 28), 13, 26, 2)))
     hole = speckled((18, 13, 16), 14, 3)
-    deep, shine, brass = speckled((34, 24, 52), 15, 12), speckled((206, 190, 255), 16, 20), speckled((206, 164, 76), 17, 12)
+    deep, shine, brass = speckled((44, 10, 14), 15, 22), speckled((255, 112, 70), 16, 20), speckled((206, 164, 76), 17, 12)
     boxes, glowing = [], []
     for x in range(5):
         for z in range(5):
-            if 0 < x < 4 and 0 < z < 4:
+            if (x in (0, 4)) == (z in (0, 4)):
                 continue
-            paint = red if x in (0, 4) and z in (0, 4) else lock if 2 in (x, z) else stone
+            paint = lock if 2 in (x, z) else red
             boxes.append(((x, 0, z), (x + 1, 1, z + 1), paint))
             if paint is lock:
                 boxes += [((x + .36, 1, z + .22), (x + .64, 1.03, z + .5), hole), ((x + .44, 1, z + .5), (x + .56, 1.03, z + .8), hole)]
