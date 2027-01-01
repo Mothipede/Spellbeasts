@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.bestiary.Bestiary;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.power.PowerEvents;
@@ -103,6 +104,9 @@ public final class ShapeshifterTests {
             Bestiary known = Bestiary.of(player);
             helper.assertTrue(known.knows(WildFinds.piece(Lands.RED_FOREST)) && known.knows(WildFinds.SHAPESHIFTER), "The bestiary knows " + known.finds());
             helper.assertTrue(met.stream().allMatch(type -> known.knows(WildFinds.shape(Lands.RED_FOREST, type))), "The bestiary knows " + known.finds() + " of " + met);
+            List<ItemEntity> pages = helper.getLevel().getEntitiesOfClass(ItemEntity.class, one.getBoundingBox().inflate(16), item -> item.getItem().is(LorePageItem.ITEM));
+            helper.assertTrue(!pages.isEmpty() || known.knows(Bestiary.lorePage(WildFinds.ARENAS_PAGE)) || known.knows(Bestiary.lorePage(WildFinds.THOSE_IN_WHITE)), "It left no lore page");
+            pages.forEach(ItemEntity::discard);
             pieces.forEach(ItemEntity::discard);
             Fixtures.leave(player);
         });
