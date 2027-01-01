@@ -217,7 +217,8 @@ public final class WildPages {
                 homes.put(new Entry(lands.displayName(), () -> book.reader.open(spreadOf(lands))), WildFinds.livesIn(type, lands));
             }
         }
-        return homes;
+        // Six lines wouldn't fit on the page.
+        return homes.size() == Lands.values().length ? Map.of(new Entry(text("curses.everywhere"), null), Bestiary.met(type)) : homes;
     }
 
     private void curse(Pen pen, BeastType<?> type) {
@@ -228,7 +229,7 @@ public final class WildPages {
         y = pen.text(text(words + (isMet ? ".fights" : ".rumour")), RIGHT, y, WIDTH, isMet ? INK : HEARD);
         Map<Entry, String> homes = homesOf(type);
         // Higher up for those with many homes, or the last one would be below the page.
-        int up = homes.size() > 4 ? 26 : homes.size() > 2 ? 14 : 0;
+        int up = homes.size() > 2 ? 14 : 0;
         y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 3, 108 - up));
         boolean isFelt = book.known.knows(WildFinds.cursedBy(type));
         Affliction affliction = Affliction.of(type.id());
