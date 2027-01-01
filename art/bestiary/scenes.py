@@ -113,11 +113,11 @@ def texture(name):
     return np.asarray(Image.open(f'{BLOCKS}/{name}.png').convert('RGBA'))
 
 
-def key_block(x, z):
-    """A key block of Extended with its key turned. Its runes are the ones from the game, but larger, so that they can be read on a small drawing."""
+def keystone(x, z):
+    """A keystone of Extended with its key turned. Its runes are the ones from the game, but larger, so that they can be read on a small drawing."""
     along = z in (0, 4)
     stone, band, plate = speckled((46, 35, 33), 21, 5), np.array((128, 114, 106)), np.array((98, 88, 84))
-    rune = texture('key_block_north_open' if along else 'key_block_west_open')[5:12, 5:10]
+    rune = texture('keystone_north_open' if along else 'keystone_west_open')[5:12, 5:10]
     red, cream, dark = np.array((232, 52, 32)), np.array((255, 228, 190)), np.array((44, 34, 33))
 
     def side(u, v):
@@ -140,7 +140,7 @@ def key_block(x, z):
 
 
 def old_portal(file):
-    """The ring around the portal of Extended, sunk into the ground, with a key block in the middle of each side and something red in the corners."""
+    """The ring around the portal of Extended, sunk into the ground, with a keystone in the middle of each side and something red in the corners."""
     red = set_apart(speckled((158, 34, 28), 13, 26, 2))
     stone, brick = set_apart(speckled((36, 31, 39), 11, 10)), broad_bricks((36, 31, 39), 11)
     sky, shine = texture('bookwild_portal')[..., :3], speckled((196, 52, 36), 16, 40)
@@ -155,7 +155,7 @@ def old_portal(file):
                 continue
             if 2 in (x, z):
                 glowing += [len(boxes), len(boxes) + 1]
-                boxes += key_block(x, z)
+                boxes += keystone(x, z)
             else:
                 boxes.append(((x, 0, z), (x + 1, 1, z + 1), red if x in (0, 4) and z in (0, 4) else brick))
     glowing.append(len(boxes))

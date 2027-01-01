@@ -7,8 +7,7 @@
         "items": [
           {
             "items": [
-              "spellbeasts:gate_key",
-              "spellbeasts:gate_key_fragment"
+              "spellbeasts:rune_key_fragment"
             ]
           }
         ]
@@ -17,7 +16,7 @@
   },
   "rewards": {
     "recipes": [
-      "spellbeasts:key_block"
+      "spellbeasts:rune_stone"
     ]
   }
 }
