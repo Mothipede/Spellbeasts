@@ -28,7 +28,7 @@ Beasts don't only wait in their lairs: some nights one comes near you, and glowi
 - **Cursed nights**: every fifth night in the Rune Wilds, more curse beasts come until the morning
 - **Curse beasts**, whose curses stay on you until you beat one of them
 - **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal, runesilver
-- **Shapeshifters** in the arenas there, and The Founder, the boss of the bosses, in its colosseum
+- **Shifters** in the arenas there, and The Founder, the boss of the bosses, in its colosseum
 - **Bait**, and beasts that remember whom they have beaten
 
 ### Your first hunt

@@ -29,14 +29,14 @@ moth's ladder (1 January 2027). The number is for the whole fight: health, damag
 | 2 | the Keymaster |
 | 2.5 | spell bosses |
 | 3 | super rare spell bosses: the same attacks, only stronger |
-| 3.5 to 4 | shapeshifters |
+| 3.5 to 4 | Shifters |
 | 5 | The Founder, for somebody in the best gear |
 
 `FightReportTests` measures it: a careless and a careful player with a sword and one with a bow, all in diamond without enchantments, fight each of them again and again. What counts is how much health a win costs them, two thirds for the better weapon and one third for the other. The number goes by the square root of that, so a 2 has twice the health and also hits twice as hard. Chance moves it by up to 0.3 from one run to the next.
 
     ./gradlew :base:runGameTest -Ptests=fight_report -Pfights=2400 -Pof=ice_bear,cinder
 
-Whole fights against shapeshifters and The Founder, in the gear that one can have before him:
+Whole fights against Shifters and The Founder, in the gear that one can have before him:
 
     ./gradlew :extended:runGameTest -Ptests=shapeshifter_fight_report -Pfights=10000 -Pof=red_forest,founder -Pgear=runesilver
 
@@ -109,7 +109,7 @@ Solving a trick makes the creature **open**: it can't act and takes **double dam
 No curse beast has a trick either (moth, 1 January 2027: "fighting and killing with a sword", and "you should try to not get hit"). Nothing opens them, and unlike bosses they don't stagger. Dodge, and hit them between their attacks.
 
 ### Bosses
-No boss has a trick (moth, 1 January 2027: "thug it out, kill it, don't die"). Nothing but fighting beats the spell bosses, the Keymaster, the shapeshifters with their shapes, and The Founder. They have much health, hit hard and are hard to dodge, and there is nothing to wait for.
+No boss has a trick (moth, 1 January 2027: "thug it out, kill it, don't die"). Nothing but fighting beats the spell bosses, the Keymaster, the Shifters with their shapes, and The Founder. They have much health, hit hard and are hard to dodge, and there is nothing to wait for.
 
 The one thing on top is the **stagger**. Take a fifth of a boss's health within a short time, and it can't act for 2.5 s. Hits do no more damage than usual then, they are just free. Only the blows and shots of players count. How long that time is depends on its health: 7 HP a second on average, so 7 s for Old Cinder and 11 s for Grand Shell. It can't stagger again for 60 t, and what it lost while it staggered doesn't count for the next time. The numbers are at the top of `Fighter.java`.
 
@@ -736,11 +736,11 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 
 ---
 
-## 5. Shapeshifters and The Founder
+## 5. Shifters and The Founder
 
 The spell bosses, which both mods have, are in the table near the top. The Keymaster and his hold are in the base mod, see `docs/base-mod/PLAN.md`.
 
-### Shapeshifters (`shapeshifter`)
+### Shifters (`shapeshifter`)
 
 One waits in the middle of every open arena of the Rune Wilds. The groups of lands, their pieces and their islands are in
 `Lands.java`, the numbers at the top of `Shapeshifter.java`.
@@ -752,9 +752,9 @@ One waits in the middle of every open arena of the Rune Wilds. The groups of lan
 
 ### The Founder (`founder`)
 
-The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around it). It is a shapeshifter
+The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around it). It is a Shifter
 and no archivist: the same white robe with red runes, about two players tall, but in pain and hardly holding together. Its right side crumbles
-away without end and that arm is gone. Its own model is `art/models/extended/founder.model`. The shapeshifters wear their robe in the colour
+away without end and that arm is gone. Its own model is `art/models/extended/founder.model`. The Shifters wear their robe in the colour
 of their lands, and their aura is of red runes and stays round their shapes too.
 
 White is for those who become a beast, black and red for those who only take its power.

@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The altar on top of the temple: a stone desk of three by three blocks, on which the tablets of all six shapeshifters lie. With
+ * The altar on top of the temple: a stone desk of three by three blocks, on which the tablets of all six Shifters lie. With
  * the last one they become whole, and that takes everyone beside the altar to the colosseum. Whoever dies there comes back with a
  * touch. A win uses the tablets up.
  *

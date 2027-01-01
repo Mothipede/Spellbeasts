@@ -28,9 +28,7 @@
     "title": {
       "translate": "advancements.spellbeasts.lore_page.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.lore_page.description"
-    },
+    "description": "",
     "icon": {
       "id": "spellbeasts:lore_page"
     }

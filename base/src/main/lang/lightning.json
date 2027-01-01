@@ -1,5 +1,4 @@
 {
   "entity.spellbeasts.bolt": "Bolt",
-  "entity.spellbeasts.ground_mark": "Ground Mark",
-  "death.attack.spellbeasts.bolt": "%1$s was struck by the lightning of %2$s"
+  "entity.spellbeasts.ground_mark": "Ground Mark"
 }

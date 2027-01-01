@@ -51,7 +51,7 @@ public final class BinderSounds {
     /** The great key goes into the floor, and a second later the ring of keys snaps shut. */
     static final SoundEvent STAB = ModSounds.register("keymaster.stab");
     static final SoundEvent SHUT = ModSounds.register("keymaster.shut");
-    /** The great key turns, three times before a shapeshifter calls down its rain of keys. */
+    /** The great key turns, three times before a Shifter calls down its rain of keys. */
     static final SoundEvent CLICK = ModSounds.register("keymaster.click");
 
     /** Loads this class, which registers the sounds. */

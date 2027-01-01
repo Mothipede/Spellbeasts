@@ -1,5 +1,4 @@
 {
-  "spellbeasts.runesilver.sneak": "Sneak for Silk Touch",
   "spellbeasts.runesilver.locked": "not unlocked",
   "spellbeasts.runesilver.unlocked": "UNLOCKED",
   "spellbeasts.runesilver.potential": "Max potential: %s",
@@ -7,7 +6,6 @@
   "commands.spellbeasts.last_level.had": "You already have the last level, and it only comes once",
   "commands.spellbeasts.last_level.taken": "You can win the last level again. Your gear keeps its levels.",
   "spellbeasts.enchantment.list": "Enchantments:",
-  "spellbeasts.enchantment.hold": "Hold %s for stats",
   "key.spellbeasts.enchantment_stats": "Show Enchantment Stats",
   "spellbeasts.stat.aqua_affinity": "%s%% mining speed under water",
   "spellbeasts.stat.bane_of_arthropods": "+%s damage to arthropods",

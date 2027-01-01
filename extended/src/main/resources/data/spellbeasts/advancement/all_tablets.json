@@ -9,9 +9,7 @@
     "title": {
       "translate": "advancements.spellbeasts.all_tablets.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.all_tablets.description"
-    },
+    "description": "",
     "frame": "goal"
   },
   "criteria": {

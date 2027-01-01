@@ -34,7 +34,7 @@ import dev.spellbeasts.util.ExtendedSounds;
 import net.fabricmc.api.ModInitializer;
 
 /**
- * Where Spellbeasts Extended starts: hunts at night, curse beasts, the shapeshifters, The Founder and the Bookwild.
+ * Where Spellbeasts Extended starts: hunts at night, curse beasts, the Shifters, The Founder and the Bookwild.
  * The base mod calls this at the end of its own start, and knows nothing else about it.
  */
 public final class SpellbeastsExtended implements ModInitializer {

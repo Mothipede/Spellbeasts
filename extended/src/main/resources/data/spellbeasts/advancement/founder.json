@@ -9,9 +9,7 @@
     "title": {
       "translate": "advancements.spellbeasts.founder.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.founder.description"
-    },
+    "description": "",
     "frame": "challenge",
     "hidden": true
   },

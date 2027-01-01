@@ -60,9 +60,7 @@
     "title": {
       "translate": "advancements.spellbeasts.spell_boss.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.spell_boss.description"
-    },
+    "description": "",
     "icon": {
       "id": "minecraft:netherite_sword"
     },

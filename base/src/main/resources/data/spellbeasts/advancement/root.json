@@ -48,9 +48,7 @@
     "title": {
       "translate": "advancements.spellbeasts.root.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.root.description"
-    },
+    "description": "",
     "icon": {
       "id": "spellbeasts:rune_fragment"
     },

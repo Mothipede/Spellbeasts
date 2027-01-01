@@ -1,8 +1,6 @@
 {
   "entity.spellbeasts.dart_frog": "Dartfrog",
   "entity.spellbeasts.dart_frog_dart": "Poison Dart",
-  "death.attack.spellbeasts.poison_dart": "%1$s was pierced by a poison dart",
-  "death.attack.spellbeasts.poison_dart.player": "%1$s was pierced by the darts of %2$s",
   "subtitles.spellbeasts.beast.dart_frog.ambient": "Dartfrog trills",
   "subtitles.spellbeasts.beast.dart_frog.hurt": "Dartfrog hurts",
   "subtitles.spellbeasts.beast.dart_frog.death": "Dartfrog dies",

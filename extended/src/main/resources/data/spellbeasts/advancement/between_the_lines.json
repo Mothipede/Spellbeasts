@@ -9,9 +9,7 @@
     "title": {
       "translate": "advancements.spellbeasts.between_the_lines.title"
     },
-    "description": {
-      "translate": "advancements.spellbeasts.between_the_lines.description"
-    }
+    "description": ""
   },
   "criteria": {
     "done": {

@@ -67,7 +67,7 @@ public final class WildFinds {
         return "cursed/" + type.id();
     }
 
-    /** That the shapeshifters of these lands turn into this beast. */
+    /** That the Shifters of these lands turn into this beast. */
     public static String shape(Lands lands, BeastType<?> type) {
         return "shape/" + lands.getSerializedName() + "/" + type.id();
     }
@@ -79,7 +79,7 @@ public final class WildFinds {
 
     // What is found out
 
-    /** The shapeshifters are kin of theirs, but they leave no curse of their own. */
+    /** The Shifters are kin of theirs, but they leave no curse of their own. */
     public static boolean isCurseBeast(BeastType<?> type) {
         return BeastTraits.of(type).curse() && Affliction.of(type.id()) != null;
     }
