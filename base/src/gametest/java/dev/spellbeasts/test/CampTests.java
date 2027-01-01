@@ -189,8 +189,8 @@ public final class CampTests {
             level.addFreshEntity(binder);
             player.snapTo(Vec3.atBottomCenterOf(corner.south(distance)), 180, 0);
             // The game overlooks a hit in the very first tick of a mob.
-            helper.runAfterDelay(5, () -> BinderTests.hit(player, binder));
-            helper.runAfterDelay(wait, () -> {
+            helper.startSequence().thenExecuteAfter(5, () -> BinderTests.hit(player, binder));
+            helper.startSequence().thenExecuteAfter(wait, () -> {
                 helper.assertTrue(binder.getTarget() == player, "He should go for the player, not for " + binder.getTarget());
                 then.accept(binder, player);
                 Fixtures.leave(player);
@@ -224,7 +224,7 @@ public final class CampTests {
             catcher.snapTo(Vec3.atBottomCenterOf(pillar.south(2)), 180, 0);
             level.addFreshEntity(catcher);
             catcher.setTarget(player);
-            helper.runAfterDelay(300, () -> {
+            helper.startSequence().thenExecuteAfter(300, () -> {
                 helper.assertTrue(player.getHealth() < player.getMaxHealth(), "His chain should have hit the player");
                 helper.assertValueEqual(catcher.getHealth(), 20F, "health of the Catcher, who should not go away to heal");
                 Fixtures.leave(player);

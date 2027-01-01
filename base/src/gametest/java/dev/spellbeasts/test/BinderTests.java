@@ -333,7 +333,7 @@ public final class BinderTests {
             // Only the stain can hurt from here on.
             scribe.setNoAi(true);
             float before = player.getHealth();
-            helper.runAfterDelay(25, () -> {
+            helper.startSequence().thenExecuteAfter(25, () -> {
                 helper.assertTrue(player.getHealth() < before, "His stain should still hurt");
                 Fixtures.leave(player);
                 helper.succeed();

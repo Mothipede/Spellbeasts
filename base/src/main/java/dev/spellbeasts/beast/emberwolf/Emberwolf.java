@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -182,6 +183,13 @@ public final class Emberwolf extends BeastEntity {
     /** Whether it leads the pack and carries the power. Its mane is white. Works on both sides. */
     public boolean isLeader() {
         return entityData.get(DATA_LEADER);
+    }
+
+    @Override
+    protected List<Emberwolf> wholePack() {
+        List<Emberwolf> all = new ArrayList<>(packmates());
+        all.addFirst(this);
+        return all;
     }
 
     @Override

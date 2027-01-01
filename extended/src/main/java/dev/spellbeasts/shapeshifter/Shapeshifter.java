@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.ExtendedBeast;
+import dev.spellbeasts.beast.Rank;
 import dev.spellbeasts.beast.SpellBoss;
 import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
@@ -188,6 +189,11 @@ public class Shapeshifter extends SpellBoss {
     @Override
     public int auraFlecks() {
         return 6;
+    }
+
+    @Override
+    protected @Nullable Rank rank() {
+        return Rank.SHAPESHIFTER;
     }
 
     /** What it says when somebody has come. */
