@@ -10,7 +10,6 @@ A = sys.argv[1] + '/extended/src/main/resources/assets/spellbeasts/'
 B = 'spellbeasts:block/'
 STONE = ramp('#231B19 #2E2523 #3A2F2C #463A36 #56483F')
 RUNE = ramp('#8A1016 #B31A1B #D62A22 #EE4431 #FF7C58')
-IRON = ramp('#2B2A2E #45434A #66636C #8D8994 #B9B5BE')
 SLANT = 15  # of the altar's top, as in AltarBlock.java
 LANDS = 'red_forest golden_plains black_lakes caves white_grove black_spires'.split()  # as in Lands.java
 
@@ -225,16 +224,17 @@ def altar():
         for side, turn in dict(south=0, west=90, north=180, east=270).items()}))
 
 def rune_key():
-    """A heavy key of black iron, with the red of the runes in its bow."""
+    """A heavy key of runesilver, with the red of the runes in its bow and down its shaft."""
+    tones = {'k': ramp('#6B5A5F')[0], 'H': ramp('#FFFFFF')[0], 'M': ramp('#D3CAC9')[0], 'r': ramp('#D3303A')[0], '*': RUNE[3], '+': RUNE[1]}
     rows = ['................', '..kkkk..........', '.kHHHHk.........', 'kHk**kHk........', 'kHk*+kMk........', 'kHk++kMk........', '.kMMMMk.........', '..kkkMMk........',
-            '.....kHMk.......', '......kHMk......', '.......kHMkkk...', '........kHMMHk..', '.........kHMkk..', '........kMkHMkk.', '.........kkkMHk.', '............kk..']
-    paint(new(), rows, 0, 0, {'k': IRON[0], 'H': IRON[3], 'M': IRON[1], '*': RUNE[3], '+': RUNE[1]}).save(A + 'textures/item/rune_key.png')
+            '.....kHrk.......', '......kHrk......', '.......kHrkkk...', '........kHMMHk..', '.........kHrkk..', '........kMkHrkk.', '.........kkkMHk.', '............kk..']
+    paint(new(), rows, 0, 0, tones).save(A + 'textures/item/rune_key.png')
     write(A + 'models/item/rune_key.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/rune_key')))
     write(A + 'items/rune_key.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/rune_key')))
     # Its lower half, broken off slantwise.
     broken = ['................', '................', '................', '................', '.....k..........', '....kHk.........', '....kMHk........', '.....kkHk.......',
-              '.......kHMk.....', '........kHMkkk..', '.........kHMMHk.', '..........kHMkk.', '.........kMkHMk.', '..........kkkMk.', '.............k..', '................']
-    paint(new(), broken, 0, 0, {'k': IRON[0], 'H': IRON[3], 'M': IRON[1]}).save(A + 'textures/item/rune_key_fragment.png')
+            '.......kHrk.....', '........kHrkkk..', '.........kHMMHk.', '..........kHrkk.', '.........kMkHrk.', '..........kkkMk.', '.............k..', '................']
+    paint(new(), broken, 0, 0, tones).save(A + 'textures/item/rune_key_fragment.png')
     write(A + 'models/item/rune_key_fragment.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/rune_key_fragment')))
     write(A + 'items/rune_key_fragment.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/rune_key_fragment')))
     write(A + 'items/splash_dragon_breath.json', dict(model=dict(type='minecraft:model', model='minecraft:item/splash_potion', tints=[dict(type='minecraft:potion', default=-3912746)])))
