@@ -165,8 +165,9 @@ def old_portal(file):
         boxes.append((low, high, shine))
     # What time has done to it, and the key that somebody left behind.
     boxes += [((3.2, 0, -1.1), (3.9, .5, -.5), stone), ((.9, 0, -.9), (1.3, .3, -.5), stone)]
-    steel = speckled((128, 126, 136), 17, 12)
-    boxes += [((2.44, 1, .44), (2.56, 1.75, .56), steel), ((2.26, 1.75, .42), (2.74, 2.2, .58), steel), ((2.4, 1.87, .4), (2.6, 2.08, .6), speckled((226, 52, 36), 18, 6))]
+    # White with red in it, like the Rune Key in the game.
+    white, red_stone = speckled((244, 240, 236), 17, 8), speckled((222, 40, 34), 18, 6)
+    boxes += [((2.42, 1, .42), (2.58, 1.75, .58), white), ((2.47, 1.1, .4), (2.53, 1.7, .6), red_stone), ((2.22, 1.75, .42), (2.78, 2.28, .58), white), ((2.38, 1.9, .4), (2.62, 2.13, .6), red_stone)]
     draw(boxes, 42, 34, file, glowing)
 
 
