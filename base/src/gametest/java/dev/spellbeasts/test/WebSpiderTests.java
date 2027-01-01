@@ -159,7 +159,7 @@ public final class WebSpiderTests {
         });
     }
 
-    /** Whoever steps into one of the webs of the ring is pounced at next, the same way as ever. */
+    /** Whoever steps into one of the webs of the ring and stays there is hit by a pounce next, the same one as ever. */
     @GameTest(structure = HitRates.GROUND, maxTicks = 300, skyAccess = true)
     public void itPouncesAtWhoeverStepsIntoAWeb(GameTestHelper helper) {
         ground(helper);
@@ -177,6 +177,8 @@ public final class WebSpiderTests {
             player.setOnGround(true);
             if (isIn[0] && spider.currentAttack() != null) {
                 helper.assertValueEqual(spider.currentAttack(), POUNCE, "what comes after the web");
+            }
+            if (isIn[0] && player.getHealth() < 20) {
                 spider.discard();
                 done(helper, player);
             }
