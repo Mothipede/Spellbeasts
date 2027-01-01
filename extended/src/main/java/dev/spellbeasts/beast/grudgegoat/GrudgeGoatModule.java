@@ -19,7 +19,6 @@ public final class GrudgeGoatModule {
     static final SoundEvent IMPACT = ModSounds.register("beast.grudge_goat.impact");
     static final SoundEvent SLAM = ModSounds.register("beast.grudge_goat.slam");
     static final SoundEvent KICK = ModSounds.register("beast.grudge_goat.kick");
-    static final SoundEvent FAINT = ModSounds.register("beast.grudge_goat.faint");
     static final SoundEvent HURT = ModSounds.register("beast.grudge_goat.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.grudge_goat.death");
 

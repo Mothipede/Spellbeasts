@@ -15,13 +15,11 @@ public final class BloatLeechModule {
     static final SoundEvent SLAM = ModSounds.register("beast.bloat_leech.slam");
     static final SoundEvent BURST = ModSounds.register("beast.bloat_leech.burst");
     static final SoundEvent GULP = ModSounds.register("beast.bloat_leech.gulp");
-    /** It is crushed or burned off. */
-    static final SoundEvent SQUASHED = ModSounds.register("beast.bloat_leech.squashed");
     static final SoundEvent HURT = ModSounds.register("beast.bloat_leech.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.bloat_leech.death");
 
     public static final BeastType<BloatLeech> TYPE = BeastType.builder("bloat_leech", BloatLeech::new)
-            .size(0.9F, 0.6F).health(120).strength(1.1F).speed(2.8F)
+            .size(0.9F, 0.6F).health(145).strength(1.1F).speed(2.8F)
             .sounds(SQUIRM, HURT, DEATH)
             .color(RED)
             .attacks(BloatLeech.LATCH, BloatLeech.SLAM, BloatLeech.DRINK, BloatLeech.BURST)

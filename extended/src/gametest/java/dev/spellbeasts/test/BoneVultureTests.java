@@ -54,24 +54,22 @@ public final class BoneVultureTests {
         });
     }
 
-    /** The bone hurts where it lands. Whoever takes it brings the vulture down. */
+    /** The great bone is gone soon after it has landed, and nobody can take it. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 160, skyAccess = true)
-    public void comesDownForItsBone(GameTestHelper helper) {
+    public void boneIsGoneSoon(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         BoneVulture vulture = Arena.hunter(helper, BoneVultureModule.TYPE, player, CENTRE.add(0, 5, -2));
         Poses.attack(vulture, DROP);
         helper.runAfterDelay(DROP.windUp() - 2, () -> Arena.stand(helper, player, CENTRE.add(4, 0, 0)));
-        helper.runAfterDelay(DROP.windUp() + 34, () -> {
+        helper.runAfterDelay(DROP.windUp() + 15, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health of the one who stepped aside");
-            helper.assertFalse(Fixtures.trickWorked(vulture), "Nobody has taken the bone yet");
             List<GreatBone> bones = helper.getLevel().getEntitiesOfClass(GreatBone.class, helper.getBounds());
             helper.assertValueEqual(bones.size(), 1, "bones on the ground");
-            vulture.setHealth(vulture.getMaxHealth());
             player.snapTo(bones.getFirst().position());
         });
-        helper.runAfterDelay(DROP.windUp() + 34 + 50, () -> {
-            helper.assertTrue(Fixtures.trickWorked(vulture), "It should come down for its bone");
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(GreatBone.class, helper.getBounds()).isEmpty(), "The bone is taken");
+        helper.runAfterDelay(DROP.windUp() + 45, () -> {
+            helper.assertFalse(vulture.isOpen(), "It should go on fighting");
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(GreatBone.class, helper.getBounds()).isEmpty(), "The bone should be gone");
             Fixtures.leave(player);
             helper.succeed();
         });

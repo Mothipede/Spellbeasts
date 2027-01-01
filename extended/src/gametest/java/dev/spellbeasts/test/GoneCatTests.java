@@ -134,72 +134,26 @@ public final class GoneCatTests {
         });
     }
 
-    // Strike first
-
+    /** A blow shows where it is for a moment, and no more than that. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 100)
-    public void aHitWhileUnseenOpensIt(GameTestHelper helper) {
+    public void aHitWhileUnseenShowsIt(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         GoneCat cat = Arena.hunter(helper, GoneCatModule.TYPE, player, CENTRE.add(9, 0, 0));
-        int[] open = {0};
-        helper.onEachTick(() -> open[0] += cat.isOpen() ? 1 : 0);
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(cat.isUnseen(), "It should be unseen by now");
             cat.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-            helper.assertTrue(cat.isOpen() && !cat.isUnseen(), "It should be open and visible");
+            helper.assertTrue(!cat.isOpen() && !cat.isUnseen(), "It should be visible, and able to fight");
         });
         helper.runAfterDelay(80, () -> {
-            helper.assertTrue(Math.abs(open[0] - 60) <= 1, "Open for " + open[0] + " ticks and not 60");
+            helper.assertFalse(cat.isOpen(), "It should not be helpless");
             Fixtures.leave(player);
             helper.succeed();
         });
     }
 
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void aHitWhileItIsSeenDoesNot(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        GoneCat cat = Arena.hunter(helper, GoneCatModule.TYPE, player, CENTRE.add(0, 0, -6));
-        Poses.attack(cat, POUNCE);
-        helper.runAfterDelay(POUNCE.windUp() + POUNCE.active() + 3, () -> {
-            cat.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-            helper.assertFalse(cat.isOpen(), "Only a hit while it is unseen counts");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void aSnowballFindsIt(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        GoneCat cat = Arena.hunter(helper, GoneCatModule.TYPE, player, CENTRE.add(9, 0, 0));
-        helper.runAfterDelay(5, () -> {
-            Snowball ball = new Snowball(helper.getLevel(), player, new ItemStack(Items.SNOWBALL));
-            ball.setPos(cat.getX(), cat.getY() + 2, cat.getZ());
-            ball.setDeltaMovement(0, -1, 0);
-            helper.getLevel().addFreshEntity(ball);
-        });
-        helper.runAfterDelay(10, () -> {
-            helper.assertTrue(cat.isOpen() && !cat.isUnseen(), "A snowball should be enough");
-            helper.assertValueEqual(cat.getHealth(), cat.getMaxHealth(), "health after a snowball");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void aBottleOfWaterFindsIt(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        GoneCat cat = Arena.hunter(helper, GoneCatModule.TYPE, player, CENTRE.add(9, 0, 0));
-        helper.runAfterDelay(5, () -> Arena.splash(helper, Potions.WATER, cat.position().add(1.5, 0.5, 0)));
-        helper.runAfterDelay(10, () -> {
-            helper.assertTrue(cat.isOpen() && !cat.isUnseen(), "A splash close by should be enough");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** At a quarter of its health: Darkness, three pounces, and then it is worn out. */
+    /** At a quarter of its health: Darkness and three pounces, one soon after another. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 900)
-    public void aWeakCatPouncesThreeTimesAndPants(GameTestHelper helper) {
+    public void aWeakCatPouncesThreeTimes(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         GoneCat cat = Arena.hunter(helper, GoneCatModule.TYPE, player, CENTRE.add(-7, 0, 0));
         cat.setHealth(cat.getMaxHealth() / 5);
@@ -215,8 +169,8 @@ public final class GoneCatTests {
                 helper.assertTrue(dark[0] && cat.isUnseen(), "It should be dark, and the cat unseen");
             }
             before[0] = cat.currentAttack();
-            if (cat.isOpen()) {
-                helper.assertValueEqual(pounces[0], 3, "pounces before it pants");
+            helper.assertFalse(cat.isOpen(), "It should not be helpless");
+            if (pounces[0] == 3) {
                 Fixtures.leave(player);
                 helper.succeed();
             }

@@ -85,29 +85,30 @@ Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 Once you have beaten three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
 
-| Curse | How you notice it | Its trick |
-|---|---|---|
-| **Clinger** | It jumps onto your back and squeezes | Jump against a wall, or get into water |
-| **Omen Cat** | Pawprints and moving grass, but no cat. When the prints stop, two eyes open and it pounces | Hit where the prints lead, before it pounces |
-| **Glutton Hound** | It eats food from your hotbar and heals | Give it rotten flesh or other spoiled food |
+| Curse | How you notice it |
+|---|---|
+| **Omen Cat** | Pawprints and moving grass, but no cat. When the prints stop, two eyes open and it pounces |
+| **Glutton Hound** | It eats food from your hotbar and heals |
 
-To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound`.
+To meet one at once: `/spellbeasts summon gone_cat` or `glutton_hound`.
 
 **Seven more roam the Rune Wilds,** and besides them only the Omen Cat and the Glutton Hound do. Each land has its own, the black lakes have only Lure Anglers, and three live in the caves.
 
-**Every blow of a curse beast adds one minute of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, its curse stays. Beat any curse beast to lift them all.
+**Every blow of a curse beast adds one minute of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, it adds ten minutes. Nothing ends a curse before its time is up, so try not to get hit.
 
-| Beast | Its curse | Its trick |
+**They have no tricks.** Dodge, and hit them between their attacks.
+
+| Beast | Its curse | What to watch for |
 |---|---|---|
-| **Grudge Goat** | Numb Hands: you hit and mine slower | Sprint at it while it stands on its hind legs |
-| **Pale Adder** | Open Wounds: everything heals you half as much | Let it miss, then jump on its head |
-| **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Take the great bone it drops |
-| **Omen Cat** | Ill Luck: a quarter of what you mine or kill drops nothing | As above |
-| **Glutton Hound** | Hollow Gut: you get hungry twice as fast | As above |
-| **Coffin Leech** (caves) | Thin Blood: two hearts fewer | Jump against a wall while it is on your back |
-| **Grave Rat** (caves) | Rat Stink: monsters notice you from twice as far | Step aside in front of a wall when it runs at you |
-| **Horn Snail** (caves) | Heavy Limbs: you move slower | Hit it right after it comes out of its shell |
-| **Lure Angler** (black lakes) | Short Breath: air runs out twice as fast | Hit it while the eye on its rod stares at you, or look away. You see nothing of it until you are in the oil |
+| **Grudge Goat** | Numb Hands: you hit and mine slower | Its horns throw you up, and it waits below |
+| **Pale Adder** | Open Wounds: everything heals you half as much | Two lines of dust in the ground, where its teeth come up |
+| **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Rings on the ground, where its bones come down |
+| **Omen Cat** | Ill Luck: a quarter of what you mine or kill drops nothing | Prints that stop, and two eyes |
+| **Glutton Hound** | Hollow Gut: you get hungry twice as fast | It eats from your hotbar, and breathes you in |
+| **Coffin Leech** (caves) | Thin Blood: two hearts fewer | Never turn your back to it. Once it is on, it bites three times |
+| **Grave Rat** (caves) | Rat Stink: monsters notice you from twice as far | It runs up to three times in a row |
+| **Horn Snail** (caves) | Heavy Limbs: you move slower | Its track of slime holds your feet, and it comes along it |
+| **Lure Angler** (black lakes) | Short Breath: air runs out twice as fast | Look away when the eye on its rod opens. You see nothing of it until you are in the oil |
 
 To meet one at once: `/spellbeasts summon bloat_leech 3`, and the same with `grave_rat`, `horn_snail`, `lure_angler`, `grudge_goat`, `pale_adder` or `bone_vulture`. `/spellbeasts uncurse` lifts every curse.
 
@@ -164,7 +165,7 @@ No test can judge these.
 - [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
 - [ ] Binders and curses do the same. Run from a Guard: do you see the dust where he will land, and can you still turn round? Is the Scribe's ink still slow enough, now that he throws two drops at runners? Can you get between them?
 - [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? He must not be able to snatch your sword without giving you a chance.
-- [ ] On a cursed night, just run. The Clinger is a little faster than a sprint, the Glutton Hound keeps up, and the Omen Cat's prints get ahead of you. Is that frightening or only annoying?
+- [ ] On a cursed night, just run. The Glutton Hound keeps up, and the Omen Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too. And do its columns of wind throw you up so that the fall hurts, but not so much that it feels unfair?
 - [ ] The Kitefox's dive and whirl: can you tell where they go while you are running? Is it ever out of reach for so long that it gets boring?
@@ -204,7 +205,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
-| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, teeth_in, fangs, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, squashed, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, dazed, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, blinded, flop, hurt, death |
+| Curses | `beast.gone_cat.` **hiss**, hurt, death; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, teeth_in, fangs, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, flop, hurt, death |
 | Nine Swords | `boss.nine_swords.` grunt, hurt, death, **bellow**, **snort**, **roar** |
 | Every beast | `beast.open` (it is open now) |
 

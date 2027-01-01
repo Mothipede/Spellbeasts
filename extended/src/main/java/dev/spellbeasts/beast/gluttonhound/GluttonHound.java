@@ -8,9 +8,6 @@ import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -27,7 +24,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Eats its prey's food to heal, and would rather eat than fight. Something rotten among it makes it sick. */
+/** Eats its prey's food to heal, whatever it is, and would rather eat than fight. */
 public final class GluttonHound extends BeastEntity {
     static final Attack GULP = new Attack("gulp", 16, 5, 16, 2.4F, 10);
     static final Attack BELLY_FLOP = new Attack("belly_flop", 20, 9, 26, 2.5F, 14);
@@ -73,16 +70,9 @@ public final class GluttonHound extends BeastEntity {
     /** While its prey is far away. The game squares this, which makes it about as fast as a sprinting player. */
     private static final double GALLOP = 1.25;
     private static final float HEALED = 0.06F;
-    private static final int OPEN = 100;
-    /** How long it keeps off spoiled food, counted from the end of the open state. */
-    private static final int SICK_AFTERWARDS = 200;
     /** A weak one forgets its prey for a moment after a meal. */
     private static final int REST_AFTER_MEAL_WHEN_WEAK = 60;
 
-    private static final EntityDataAccessor<Boolean> DATA_SICK =
-            SynchedEntityData.defineId(GluttonHound.class, EntityDataSerializers.BOOLEAN);
-
-    private int sickTicks;
     private int inhaleWait;
     private int whirlWait;
     /** The food on the ground that it is going for, or null. */
@@ -93,33 +83,17 @@ public final class GluttonHound extends BeastEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_SICK, false);
-    }
-
-    @Override
     protected void registerGoals() {
         super.registerGoals();
         // Before the goal that fights.
         goalSelector.addGoal(1, new FoodGoal());
     }
 
-    /** Whether it has eaten something spoiled. Works on both sides. */
-    public boolean isSick() {
-        return entityData.get(DATA_SICK);
-    }
-
     // Eating
-
-    /** Whether it would eat this now. Never golden or named food, nor anything that isn't food. */
-    private boolean wants(ItemStack stack) {
-        return Food.isFood(stack) && !(isSick() && Food.isSpoiled(stack));
-    }
 
     /** Only in a fight: what lies around otherwise may be what a player lost by dying. */
     private boolean mayEat(ItemEntity food) {
-        return getTarget() != null && food.isAlive() && wants(food.getItem());
+        return getTarget() != null && food.isAlive() && Food.isFood(food.getItem());
     }
 
     /** Has a meal, which was taken from its place already. */
@@ -129,11 +103,6 @@ public final class GluttonHound extends BeastEntity {
                 mouth.x, mouth.y, mouth.z, 12, 0.15, 0.15, 0.15, 0.06);
         playSound(GluttonHoundModule.BITE, 1, 1);
         heal(getMaxHealth() * HEALED);
-        if (Food.isSpoiled(meal)) {
-            entityData.set(DATA_SICK, true);
-            sickTicks = OPEN + SICK_AFTERWARDS;
-            open(OPEN);
-        }
     }
 
     /** Takes one piece from the pile. */
@@ -152,7 +121,7 @@ public final class GluttonHound extends BeastEntity {
 
     /** Takes one piece out of the first slot with food, so a player can choose what to offer it. */
     private void eatFromHotbar(ServerLevel level, ServerPlayer player) {
-        Food.findInHotbar(player, this::wants).ifPresent(stack -> {
+        Food.findInHotbar(player, Food::isFood).ifPresent(stack -> {
             ItemStack meal = stack.split(1);
             Food.remainder(meal).ifPresent(player::handleExtraItemsCreatedOnUse);
             eat(level, meal);
@@ -245,11 +214,7 @@ public final class GluttonHound extends BeastEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (level() instanceof ServerLevel) {
-            if (sickTicks > 0 && --sickTicks == 0) {
-                entityData.set(DATA_SICK, false);
-            }
-        } else if (shownAttack() == INHALE && INHALE.isActive(attackTicks())) {
+        if (level().isClientSide() && shownAttack() == INHALE && INHALE.isActive(attackTicks())) {
             showInhale();
         }
     }
@@ -421,9 +386,6 @@ public final class GluttonHound extends BeastEntity {
                     item.syncVelocity = true;
                 } else if (tick % SWALLOWS_EVERY == 0 && mayEat(item)) {
                     eatFromGround(level, item);
-                    if (isOpen()) {
-                        return;
-                    }
                 }
             } else if (arrived) {
                 strike((LivingEntity) entity, INHALE);

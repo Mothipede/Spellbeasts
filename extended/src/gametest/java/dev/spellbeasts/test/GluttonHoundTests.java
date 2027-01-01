@@ -138,7 +138,7 @@ public final class GluttonHoundTests {
                 helper.assertTrue(helper.getTick() > 20 && helper.getTick() < 80, "Eaten after " + helper.getTick() + " ticks");
                 helper.assertValueEqual(Fixtures.count(helper, Items.COOKED_BEEF), 2, "beef that is left");
                 helper.assertValueEqual(hound.getHealth(), 40 + hound.getMaxHealth() * 0.06F, "its health after one meal");
-                helper.assertFalse(hound.isOpen() || hound.isSick(), "Beef does it no harm");
+                helper.assertFalse(hound.isOpen(), "Beef does it no harm");
                 Fixtures.leave(player);
                 helper.succeed();
             }
@@ -160,42 +160,17 @@ public final class GluttonHoundTests {
         });
     }
 
-    /** The second one has to wait until it feels better, and then makes it sick again. It fights in the meantime. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 700)
-    public void spoiledFoodMakesItSick(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -6));
-        Vec3 meal = CENTRE.add(-3, 0, -6);
-        drop(helper, new ItemStack(Items.ROTTEN_FLESH), meal);
-        int[] open = {0};
-        int[] sick = {0};
-        helper.onEachTick(() -> {
-            player.setHealth(20);
-            open[0] += hound.isOpen() ? 1 : 0;
-            sick[0] += hound.isSick() ? 1 : 0;
-            if (sick[0] == 110 && Fixtures.count(helper, Items.SPIDER_EYE) == 0) {
-                drop(helper, new ItemStack(Items.SPIDER_EYE), meal);
-            }
-            if (sick[0] > 110 && sick[0] < 299) {
-                helper.assertValueEqual(Fixtures.count(helper, Items.SPIDER_EYE), 1, "spider eyes while it is still sick");
-                helper.assertTrue(open[0] >= 99 && open[0] <= 101, "It was open for " + open[0] + " ticks");
-            } else if (sick[0] > 310) {
-                helper.assertValueEqual(Fixtures.count(helper, Items.SPIDER_EYE), 0, "spider eyes once it is sick again");
-                Fixtures.leave(player);
-                helper.succeed();
-            }
-        });
-    }
-
+    /** Nothing spoils its appetite. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void aBiteOfRottenFleshOpensIt(GameTestHelper helper) {
+    public void rottenFleshIsAMealLikeAnyOther(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         player.getInventory().setItem(0, new ItemStack(Items.ROTTEN_FLESH, 2));
         player.getInventory().setItem(1, new ItemStack(Items.BREAD, 2));
         GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -2.5));
+        hound.setHealth(40);
         Poses.attack(hound, GULP);
         helper.runAfterDelay(GULP.windUp() + 4, () -> {
-            helper.assertTrue(hound.isOpen() && hound.isSick(), "It should be open and sick");
+            helper.assertTrue(!hound.isOpen() && hound.getHealth() > 40, "It should heal it, and nothing else");
             helper.assertValueEqual(player.getInventory().countItem(Items.ROTTEN_FLESH), 1, "rotten flesh");
             helper.assertValueEqual(player.getInventory().countItem(Items.BREAD), 2, "bread");
             Fixtures.leave(player);

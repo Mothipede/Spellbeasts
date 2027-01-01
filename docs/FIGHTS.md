@@ -59,7 +59,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 - **Kept away:** you have been more than 8 away for 3 s. Now it reaches for you.
 - **Eating, drinking or drawing a bow** within 10 blocks of it cuts its rest short too. Heal behind something, or right after an opening.
 - **Behind it:** the attacks that reach there weigh more.
-- Wind-ups never get shorter, and a trick always opens it. Bosses have no trick.
+- Wind-ups never get shorter, and a trick always opens it. Bosses and curse beasts have no trick.
 
 **Every beast's set:** one plain hit or charge, two of the common types (breath, fan of shots, shock ring, spin, burst, rain, three in a row, haul) and one attack that is its own. A rare one has a second one of its own. Attacks of the same kind are about as hard on every beast.
 
@@ -104,6 +104,9 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 
 ### Open
 Solving a trick makes the creature **open**: it can't act and takes **double damage**. The sign is the same for all: `crit` over its head and `entity.ravager.stunned`. It can't be opened again for 60 t afterwards.
+
+### Curse beasts
+No curse beast has a trick either (moth, 1 January 2027: "fighting and killing with a sword", and "you should try to not get hit"). Nothing opens them, and unlike bosses they don't stagger. Dodge, and hit them between their attacks.
 
 ### Bosses
 No boss has a trick (moth, 1 January 2027: "thug it out, kill it, don't die"). Nothing but fighting beats the spell bosses, the Keymaster, the shapeshifters with their shapes, and The Founder. They have much health, hit hard and are hard to dodge, and there is nothing to wait for.
@@ -492,37 +495,21 @@ A stone lost in lava or the void is back after 60 t. It is part of the otter, no
 ---
 
 ## 3. The curses
-**Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd, or 50 % and any night for a player whom a night hunter has cursed. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
+**Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### The death curse
-**By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). A curse beast leaves its own, the others any that is free. Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks; for a curse beast's, any curse beast will do. One curse for each kind, three at most.
+**By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks. One curse for each kind, three at most. Curse beasts do it differently, see [their curses](#the-curse-beasts-of-the-rune-wilds).
 
 **By a Binder or the Keymaster.** Also a use of every rune, and one item that was worn or in the hotbar gets a curse of the game: Binding if it can be worn, otherwise Vanishing. It takes hold once the player has the item back, so Vanishing costs it only at the next death. Every such death curses one more item. Beating any Binder lifts it from all of them, even from what lay somewhere else.
 
 For an operator: `/spellbeasts uncurse`. The code is in `curse/`.
-
-### Clinger
-**It is on your back. Use the world to get it off.**
-
-**Look:** a wet hide coat with nobody in it, 0.9 x 1.7, flat when it creeps. Hood 9x9x8 with two pale dots inside, three hide panels 12x16x2, long arms 3x20x3 with thin fingers. Hide `#6E5F58` `#87766E`, lining `#8A4F52`, dots `#F4F0DC`.
-**Sound:** `entity.spider.step` (0.6), `item.armor.equip_leather` (0.6).
-**Health** 60. **Speed** 6.0, a little faster than you sprint, and climbs like a spider.
-
-| Attack | Timing | Reach | Damage | You see | You do |
-|---|---|---|---|---|---|
-| Drop (from above) | 16/15/20 | Straight down, onto the place you are running to | 5, clings | Dust falls just ahead of you, a creak | Stop or turn round |
-| Leap (from up to 9 away) | 18/12/20 | 11 in a line, 0.9 b/t | 5, clings | Folds flat, arms spread | Sidestep, against the way you were running, or shield |
-| Arm lash (within 2.5) | 12/4/14 | 3.5 | 10 | One arm swings back, then its empty sleeve runs out to more than twice its length | Step back |
-
-**Trick: shake it off.** While it clings it does 5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Before each squeeze the seams of the coat light up and it closes round your sides. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
-**Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
 ### Omen Cat
 **You can't see it. Read the ground.**
 
 **Look:** a small black cat, 0.65 x 0.85, whose head is mostly two huge amber eyes and a grin of crooked square teeth. One ear is bent, and no two whiskers are alike.
 **Sound:** only its steps, quiet. Pounce `entity.cat.hiss` (0.6).
-**Health** 140. **Speed** 3.2 stalking.
+**Health** 145. **Speed** 3.2 stalking.
 
 Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and drips in rain. It circles at 7 to 9 blocks, stops for 20 t, then pounces. If you run, it circles the place you are running to, and hurries there at 8.2 b/s, so the prints get ahead of you.
 
@@ -534,15 +521,15 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 
 Its claws only come out to pounce and rake. Before it vanishes again its tail smokes more and more for 16 t: the last chance to hit it.
 
-**Trick: strike first.** Hit it while it is unseen: **open 60 t**, and visible. Swing where the prints lead. A snowball or splash bottle that hits it counts too.
-**Low health:** Darkness for 60 t and three pounces, each with its eyes and hiss. Then it stands panting: open 60 t. **Extras:** string, phantom membrane.
+A blow shows where it is for 40 t, and it goes on fighting.
+**Low health:** Darkness for 60 t and three pounces, each with its eyes and hiss. **Extras:** string, phantom membrane.
 
 ### Glutton Hound
-**It eats your food to heal. Serve it something rotten.**
+**It eats your food to heal.**
 
-**Look:** a barrel-shaped hound, 1.2 x 1.2, 1.7 long, mostly mouth. Body 17x14x20, head 12x10x10, jaw 12x4x11 hinged far back, tongue 4x1x10, legs 5x6x5, a collar with a broken chain. Hide `#7A3B38` `#96504A`, belly `#D9A79A`, mouth `#C4574E`, sick tint `#8FA85A`.
+**Look:** a barrel-shaped hound, 1.2 x 1.2, 1.7 long, mostly mouth. Body 17x14x20, head 12x10x10, jaw 12x4x11 hinged far back, tongue 4x1x10, legs 5x6x5, a collar with a broken chain. Hide `#7A3B38` `#96504A`, belly `#D9A79A`, mouth `#C4574E`.
 **Sound:** belly `entity.ravager.ambient` (0.6, quiet), bite `entity.fox.bite` (0.5).
-**Health** 150. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
+**Health** 180. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -551,13 +538,12 @@ Its claws only come out to pounce and rake. Before it vanishes again its tail sm
 | Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 11 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
 | Whirl (every 5 s, only at who stands within 3.2 behind it) | 14/8/22 | 2.4 all round, once and a half, with its broken chain | 9 | Turns its head away and the chain rattles out to full length | Don't stay behind it: hit and back off |
 
-Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
+Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It eats anything, rotten or poisonous too, but never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
-**Trick: spoiled food.** Rotten flesh, spider eyes, poisonous potatoes, pufferfish or raw chicken make it sick, whether you throw it, it inhales it, or it bites it from your hotbar: **open 100 t**. For 200 t afterwards it won't pick spoiled food off the ground.
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
 
 ## The curse beasts of the Rune Wilds
-Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from above, and the seven below, which live nowhere else. The Clinger comes on cursed nights only.
+Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from above, and the seven below, which live nowhere else.
 
 | Where | Who |
 |---|---|
@@ -570,7 +556,9 @@ Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from a
 
 To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
 
-**Every blow adds one minute** of the beast's own curse to you, and the icon shows how much is left. The Clinger does this too. Milk and dying to something else don't stop the clock. The setting is `curseMinutesPerBlow`. **Dying to one** costs the same as dying to any other beast: a use of every rune, and its curse stays until you beat any curse beast. A win ends the minutes of all of them as well.
+**Every blow adds one minute** of the beast's own curse to you, and the icon shows how much is left. The setting is `curseMinutesPerBlow`. **Dying to one** costs a use of every rune and adds ten minutes more (`curseMinutesPerDeath`). Nothing ends a curse before its time is up: no milk, no death and no win.
+
+To go back to how it was, set `winLiftsCurses` to true: then the curse of one that kills you stays until you beat any curse beast, and that win ends the curses of all of them.
 
 | Beast | Curse | What it does |
 |---|---|---|
@@ -580,7 +568,7 @@ To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBoo
 | Glutton Hound | Hollow Gut | You get hungry twice as fast |
 | Omen Cat | Ill Luck | A quarter of what you mine or kill drops nothing. What somebody owned is never lost: neither what is in a chest, nor what a mob wore |
 | Coffin Leech | Thin Blood | You have two hearts fewer |
-| Horn Snail, Clinger | Heavy Limbs | You move 15 % slower |
+| Horn Snail | Heavy Limbs | You move 15 % slower |
 | Grave Rat | Rat Stink | Monsters notice you from twice as far |
 | Lure Angler | Short Breath | Air runs out twice as fast |
 
@@ -589,7 +577,7 @@ To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBoo
 The seven below stay out of the cursed nights.
 
 ### Grudge Goat
-**It rises to scare you. Scare it first.**
+**It rises to scare you, and it means it.**
 
 **Look:** an old billy, 1.1 x 1.7, with a skirt of long hair and ribbed horns that sweep back over its neck. Coal black with bone horns, or ash white with black horns. Two gold eyes bulge out of the sides of its head and a third out of its forehead, each with a lying black bar.
 **Health** 150. **Speed** 3.5. **Curse: Numb Hands**, 20 % slower to hit and to mine.
@@ -598,56 +586,55 @@ The seven below stay out of the cursed nights.
 |---|---|---|---|---|---|
 | Ram (2.5 to 11 away) | 18/12/24 | 8.4 in a line, 0.7 b/t | 10, throws you | Head down, a hoof paws the ground twice | Sidestep |
 | Kick (at who stands behind it) | 12/3/14 | 2.2 behind it | 9 | Looks back over its shoulder | Don't stay behind it |
-| Rear (within 5) | 20/12/12 | A shock ring to 6 blocks | 10 | Bleats and rises on its hind legs | Jump the ring, or run at it |
+| Rear (within 5) | 20/12/12 | A shock ring to 6 blocks | 10 | Bleats and rises on its hind legs | Jump the ring |
 | Own: juggle (within 3.8, every 8 s) | 18/34/20 | 2.2 in front of its horns | 6.5, twice | Lowers its horns to the ground and scrapes. The first butt throws you 4.5 up, and it runs to where you come down | Step back. In the air, steer aside |
 
-**Trick: run at it.** Sprint straight at it while it stands on its hind legs, from 4.5 blocks or nearer: it goes stiff and falls over, **open 80 t**. Walking isn't enough. **Extras:** leather.
+**Extras:** leather.
 
 ### Pale Adder
-**It reaches farther than you think, and then it lies there.**
+**It reaches farther than you think.**
 
 **Look:** a fat viper with a head far too big for it. Bone white with a red zigzag, or black with a gold one.
 **Health** 130. **Speed** 3.3. **Curse: Open Wounds**, everything heals you half as much.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Strike | 16/5/30 | 2.8, 50 degrees | 10 | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
+| Strike | 16/5/30 | 2.8, 50 degrees | 10 | Its neck draws back into a tight S, mouth open | Sidestep |
 | Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 9 | Presses itself flat, coils gathered | Sidestep |
 | Spit (2.8 to 10 away, every 5 s) | 16/4/18 | Five drops in a fan, 20 degrees apart, 0.8 b/t | 9 | Rises high and swells its throat | Stand between two drops |
-| Own: fangs (3.5 to 8 away, every 7 s) | 20/18/30 | Two straight fangs come up 1.1 to the side and in front of you and stab at your stomach, 14 t after the blow. 0.65 round that place, and along each fang | 13 | Rises high with its teeth bared and rams them into the ground. Two lines of dust run to the left and right in front of you, and the points look out | Step aside or back. Then jump on its head: its teeth stick until 36 t after the blow |
+| Own: fangs (3.5 to 8 away, every 7 s) | 20/18/30 | Two straight fangs come up 1.1 to the side and in front of you and stab at your stomach, 14 t after the blow. 0.65 round that place, and along each fang | 13 | Rises high with its teeth bared and rams them into the ground. Two lines of dust run to the left and right in front of you, and the points look out | Step aside or back |
 
-**Trick: jump on its head.** After a strike that hit nobody its head lies flat on the ground for 30 t. While its teeth stick in the ground it can't lift it either. Land on it: **open 80 t**. **Extras:** spider eyes.
+**Extras:** spider eyes.
 
 ### Bone Vulture
-**It wants its bone back.**
+**Watch the ground for its rings.**
 
 **Look:** a bearded vulture, 1.2 x 1.4, hunched, with a red ring round its eye. Rust red breast and white head, or black with a gold breast.
-**Health** 150. It circles 5 above you and 6 away, at 5.6 b/s. **Curse: Brittle Bones**, falls hurt you twice as much.
+**Health** 110. It circles 5 above you and 6 away, at 5.6 b/s. **Curse: Brittle Bones**, falls hurt you twice as much.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Peck (on the ground) | 12/3/12 | 1.8 | 9 | Stretches up, wings half open | Step back |
 | Swoop | 20/12/30 | A straight line, 1 b/t | 7, throws you 5 up | Hangs in the air with its claws open | Sidestep. It sits on the ground afterwards |
 | Bones (every 6 s) | 20/45/20 | Five small bones, 1.3 round each place | 10 | A ring marks each place 18 t before. They fall where you are running to or just beside that | Stay out of the rings |
-| Own: drop (every 6 s, with 4 blocks of air above you) | 24/2/22 | 1.7 round the place where the bone lands, about 9 t later | 13 | Climbs above you with a great bone. A ring marks the place | Walk out of the ring |
+| Own: drop (every 6 s, with 4 blocks of air above you) | 24/2/22 | 1.7 round the place where the bone lands, about 9 t later | 13 | Climbs above you with a great bone. A ring marks the place | Walk out of the ring. The bone is gone 1 s after it lands |
 
-**Trick: take the bone.** The great one lies there for 160 t. Walk over it, and the vulture comes straight down for it: **open 90 t**.
 **Low health:** it can't get higher than a sword reaches. **Extras:** bones.
 
 ### Coffin Leech
-**It wants your back. Give it a wall.**
+**It wants your back. Don't turn it.**
 
 **Look:** a fat leech as long as a dog, 0.9 x 0.6, that is all mouth in front: thick lips round a ring of teeth, and darker teeth further in.
-**Health** 120. **Speed** 2.8. **Curse: Thin Blood**.
+**Health** 145. **Speed** 2.8. **Curse: Thin Blood**.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Slam (within 2.4) | 18/4/24 | 2.4, 60 degrees | 10 | Rears up | Step back |
 | Burst (within 7, every 5 s) | 24/4/20 | Ten drops of blood all round, 0.5 b/t, to 9 blocks | 10 | Its back end swells up fat and red | Stand between two drops, the farther away the wider the gap |
-| Own: latch (2 to 7 away) | 16/8/20 | 0.85 b/t | 4, holds on | Bunches up, mouth wide open | Sidestep, or shield |
-| Drink (on your back) | 20/120 | | 2 every 20 t, and heals it 5 % each time | It swells | See below |
+| Own: latch (2 to 7 away) | 16/8/20 | 0.85 b/t | 4, and holds on if your back is turned to it | Bunches up, mouth wide open | Sidestep or shield, or at least face it: then it only bumps into you |
+| Drink (on your back) | 20/60 | | 6 three times, every 20 t, and heals it 10 % each time | It swells | Nothing gets it off before it is full, and you can't hit it. Somebody else can |
 
-**Trick: crush it.** Jump against a wall while it drinks, or burn: it falls off, **open 80 t**. Otherwise it lets go when it is full. **Extras:** slime balls.
+**Extras:** slime balls.
 
 ### Grave Rat
 **It can't turn once it runs.**
@@ -658,13 +645,13 @@ The seven below stay out of the cursed nights.
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Nip | 12/4/12 | 1.8, and comes 1.2 forward | 8 | Head back | Step back |
-| Gnaw (3 to 10 away) | 16/57/22 | Three runs of 7.7, 0.7 b/t, 12 t to turn between them. It stops at the first one that hits | 10 | Crouches with its mouth open and squeals | Sidestep each run, best in front of a wall |
+| Gnaw (3 to 10 away) | 16/57/22 | Three runs of 7.7, 0.7 b/t, 12 t to turn between them. It stops at the first one that hits | 10 | Crouches with its mouth open and squeals | Sidestep each run. One that ends at a wall is the last |
 | Own: knot (more often if you crowd it or stand behind it) | 18/18/20 | 3.6 behind it: three lanes 42 degrees apart, and 14 t later the space between them | 13 | Turns its back and lifts its three tails apart | Stand between two tails, then get out before they snap together. Or step back |
 
-**Trick: its own teeth.** If a run ends at a wall it bites into it and is stuck: **open 80 t**. **Extras:** rotten flesh.
+**Extras:** rotten flesh.
 
 ### Horn Snail
-**Wait until it looks out.**
+**Its horn is the problem.**
 
 **Look:** a snail, 1 x 1.1, whose shell is a ram's horn that ends in a long point, with white eyes on stalks.
 **Health** 170. **Speed** 2.0. **Curse: Heavy Limbs**.
@@ -676,7 +663,7 @@ The seven below stay out of the cursed nights.
 | Whirl (within 9, every 8 s) | 18/40/30 | 1.6 all round, 0.24 b/t, turns after you | 6 each time round, throws you | Pulls itself into its shell | Walk away. Nothing hurts it now |
 | Own: slide (3 to 11 away, every 6 s) | 28/14/26 | 11.9 along its track, 0.85 b/t | 13 | Spits a track of slime past you, which sticks to your feet, and tips its horn forward | Get off the track |
 
-**Trick: hit its eyes.** For 24 t after the whirl it is dizzy. Hit it then: **open 90 t**. **Extras:** bone meal.
+**Extras:** bone meal.
 
 ### Lure Angler
 **The lake looks empty.**
@@ -694,7 +681,7 @@ They come in groups of 3 to 6. A small lake has one group, a middle one two and 
 | Rush (3 to 8 away) | 18/52/20 | Three rushes of 7.2, 0.6 b/t, 8 t to turn between them | 4 each | Draws back, fins spread | Swim aside, or get out |
 | Own: stare (within 4, every 10 s) | 20/30/16 | 1.7, once the light has pulled you in | 10 | The eye on the rod opens and glitters. It pulls whoever looks at it | Look away |
 
-**Trick: put the eye out.** Hit or shoot it while it stares: **open 70 t**. **Extras:** glow ink.
+**Extras:** glow ink.
 
 ---
 
@@ -788,7 +775,7 @@ White is for those who become a beast, black and red for those who only take its
 4. Goldwing: the stolen item is on the ground after `/kill` and after the chunk was unloaded.
 5. Quarrymole: no block has changed after a fight.
 6. Catcher: what he throws away is never lost, and only its owner can pick it up.
-7. Clinger comes off at a wall, in water, and after 200 t.
+7. The leech holds on only to a turned back, and lets go after three gulps.
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Every sound in our `sounds.json` exists.
 10. Each beast, curse and Binder fights a player who circles it, runs away or strafes without watching. Its attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The log has the numbers.

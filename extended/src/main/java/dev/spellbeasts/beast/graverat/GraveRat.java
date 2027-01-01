@@ -19,9 +19,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A big mangy rat with three tails that have grown into one knot. It runs at people with its teeth in front, up to three times in a row.
  * Its own attack is the knot: it comes undone, the three tails come down in three lanes, and then they snap together again.
- *
- * <p><b>Its trick is its own teeth.</b> It can't turn once it runs. Whoever steps aside in front of a wall lets it bite into the wall, and
- * there it is stuck.
+ * It can't turn once it runs, and a run that ends at a wall is its last one.
  */
 public final class GraveRat extends BeastEntity {
     /** Three runs, or fewer if one of them gets somebody. Between two of them it turns round. */
@@ -49,8 +47,6 @@ public final class GraveRat extends BeastEntity {
 
     /** It comes this much nearer with each bite. */
     private static final double NIP_STEP = 0.3;
-    private static final int STUCK = 80;
-    private static final int SHIELDED = 30;
 
     public GraveRat(EntityType<? extends GraveRat> type, Level level) {
         super(type, level);
@@ -188,10 +184,7 @@ public final class GraveRat extends BeastEntity {
         }
         setDeltaMovement(0, getDeltaMovement().y, 0);
         playSound(GraveRatModule.STUCK, 1.4F, 1);
-        if (!open(STUCK)) {
-            // It was open a moment ago, and gets out at once this time.
-            endEarly();
-        }
+        endEarly();
     }
 
     @Override
@@ -210,7 +203,7 @@ public final class GraveRat extends BeastEntity {
         super.blockedByItem(defender, source, damage, fullyBlocked);
         if (currentAttack() == GNAW) {
             setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
-            openByChance(SHIELDED);
+            endEarly();
         }
     }
 
