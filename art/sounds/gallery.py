@@ -12,7 +12,7 @@ import listen
 
 ROOT = listen.ROOT
 # Whose sounds these are, if that isn't in their name. Everything else is a block or a thing that is shown instead.
-SHOWN = [(r"^beast\.(bind|open|step)$", "entity:razorback"), (r"^beast\.(\w+)\.", r"entity:\1"), (r"^boss\.", "entity:nine_blades"),
+SHOWN = [(r"^beast\.(open|step)$", "entity:razorback"), (r"^beast\.(\w+)\.", r"entity:\1"), (r"^boss\.", "entity:nine_blades"),
          (r"^keymaster\.", "entity:keymaster"), (r"^binder\.(ink|blot|light|burn)", "entity:binder_scribe"), (r"^binder\.(throw|chain|slap|whirl)", "entity:binder_catcher"),
          (r"^binder\.", "entity:binder_warden"), (r"^(shapeshifter|founder)\.", r"entity:\1"), (r"^power\.kitefox", "entity:kitefox"),
          (r"^power\.stormheron", "entity:stormheron"), (r"^block\.wax\.", "blocks:red_wax"), (r"^rune_stone\.", "blocks:rune_stone"),

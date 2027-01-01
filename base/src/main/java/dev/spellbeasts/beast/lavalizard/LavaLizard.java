@@ -238,7 +238,7 @@ public class LavaLizard extends BeastEntity {
 
     private void tickBlow(Attack attack, int tick, SoundEvent sound, float degrees) {
         if (tick == 0) {
-            playSound(LavaLizardModule.HISS, 1, getVoicePitch());
+            playSound(LavaLizardModule.CHARGE, 1, getVoicePitch());
         } else if (tick == attack.windUp()) {
             playSound(sound, 1, getVoicePitch());
         }
@@ -311,7 +311,7 @@ public class LavaLizard extends BeastEntity {
 
     private void tickCrust(ServerLevel level, int tick) {
         if (tick == 0) {
-            playSound(LavaLizardModule.HISS, 1.5F, getVoicePitch() * 0.6F);
+            playSound(LavaLizardModule.CHARGE, 1.5F, getVoicePitch() * 0.6F);
         } else if (tick == CRUST.windUp()) {
             playSound(LavaLizardModule.SLAM, 1.5F, 0.6F);
         }
@@ -340,7 +340,7 @@ public class LavaLizard extends BeastEntity {
         int flown = tick - POUNCE.windUp();
         if (tick == 0) {
             landed = false;
-            playSound(LavaLizardModule.HISS, 1.5F, getVoicePitch() * 0.8F);
+            playSound(LavaLizardModule.CHARGE, 1.5F, getVoicePitch() * 0.8F);
         } else if (flown == 0) {
             playSound(LavaLizardModule.LASH, 1.2F, getVoicePitch() * 0.8F);
             setDeltaMovement(0, POUNCE_RISE, 0);
