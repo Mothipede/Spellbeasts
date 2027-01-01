@@ -1,10 +1,24 @@
 {
   "parent": "spellbeasts:so_thats_how",
   "display": {
-    "icon": {"id": "spellbeasts:journal", "components": {"minecraft:item_model": "spellbeasts:journal_gold"}},
-    "title": {"translate": "advancements.spellbeasts.old_hand.title"},
-    "description": {"translate": "advancements.spellbeasts.old_hand.description"},
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.spellbeasts.old_hand.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.old_hand.description"
+    },
     "frame": "goal"
   },
-  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "trick_solved", "at_least": 8}}}
+  "criteria": {
+    "done": {
+      "trigger": "spellbeasts:deed",
+      "conditions": {
+        "deed": "trick_solved",
+        "at_least": 8
+      }
+    }
+  }
 }

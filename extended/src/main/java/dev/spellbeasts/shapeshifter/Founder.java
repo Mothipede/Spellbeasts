@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.boss.Burst;
 import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.colosseum.ColosseumModule;
+import dev.spellbeasts.journal.Deed;
 import dev.spellbeasts.runesilver.LastLevel;
 import java.util.Arrays;
 import java.util.List;
@@ -199,6 +200,7 @@ public final class Founder extends Shapeshifter {
     @Override
     protected void onWin(ServerLevel level, List<ServerPlayer> winners) {
         winners.forEach(LastLevel::give);
+        winners.forEach(Deed.FOUNDER_BEATEN::done);
         FounderFight.won(level);
     }
 

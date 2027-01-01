@@ -1,0 +1,24 @@
+{
+  "parent": "spellbeasts:all_tablets",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.spellbeasts.founder.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.founder.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "spellbeasts:deed",
+      "conditions": {
+        "deed": "founder_beaten"
+      }
+    }
+  }
+}

@@ -1,9 +1,22 @@
 {
-  "parent": "spellbeasts:keymaster",
+  "parent": "spellbeasts:rune_key",
   "display": {
-    "icon": {"id": "minecraft:chiseled_bookshelf"},
-    "title": {"translate": "advancements.spellbeasts.between_the_lines.title"},
-    "description": {"translate": "advancements.spellbeasts.between_the_lines.description"}
+    "icon": {
+      "id": "spellbeasts:keystone"
+    },
+    "title": {
+      "translate": "advancements.spellbeasts.between_the_lines.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.between_the_lines.description"
+    }
   },
-  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "bookwild_entered"}}}
+  "criteria": {
+    "done": {
+      "trigger": "spellbeasts:deed",
+      "conditions": {
+        "deed": "bookwild_entered"
+      }
+    }
+  }
 }
