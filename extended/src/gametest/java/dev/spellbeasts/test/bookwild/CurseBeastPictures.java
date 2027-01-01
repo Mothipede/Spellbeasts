@@ -89,8 +89,11 @@ public class CurseBeastPictures implements FabricClientGameTest {
             new Scene(PaleAdderModule.TYPE, "spit", 6, 14, 21), new Scene(PaleAdderModule.TYPE, "swallow", 2.6, 16, 46),
             new Scene(BoneVultureModule.TYPE, "bones", 5, 20, 40), new Scene(GoneCatModule.TYPE, "hiss", 3, 14, 36),
             new Scene(BloatLeechModule.TYPE, "burst", 4, 22, 29), new Scene(GraveRatModule.TYPE, "knot", 3, 16, 24),
-            new Scene(GraveRatModule.TYPE, "gnaw", 5, 14), new Scene(HornSnailModule.TYPE, "slide", 6, 22, 33),
-            new Scene(GluttonHoundModule.TYPE, "inhale", 5, 40), new Scene(GluttonHoundModule.TYPE, "belly_flop", 4, 24));
+            new Scene(HornSnailModule.TYPE, "slide", 6, 22, 33),
+            new Scene(GluttonHoundModule.TYPE, "inhale", 5, 40), new Scene(GluttonHoundModule.TYPE, "belly_flop", 4, 24),
+            new Scene(BoneVultureModule.TYPE, "drop", 4, 23, 33), new Scene(GoneCatModule.TYPE, "pounce", 5, 14, 19),
+            new Scene(BloatLeechModule.TYPE, "latch", 4, 15, 19), new Scene(GraveRatModule.TYPE, "gnaw", 6, 20),
+            new Scene(HornSnailModule.TYPE, "whirl", 4, 30, 40));
 
     /** The new attacks from the side, against somebody who just stands there. */
     private static void shootAttacks(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -171,6 +174,12 @@ public class CurseBeastPictures implements FabricClientGameTest {
         world.getServer().runCommand("gamemode creative @a");
         context.waitTicks(10);
         context.takeScreenshot("bookwild_curse_beasts_in_the_oil");
+        world.getServer().runOnServer(server -> {
+            BeastEntity angler = server.getPlayerList().getPlayers().getFirst().level().getEntities(LureAnglerModule.TYPE.entity(), Entity::isAlive).getFirst();
+            Poses.attack(angler, LureAnglerModule.TYPE.attacks().stream().filter(attack -> attack.name().equals("stare")).findFirst().orElseThrow());
+        });
+        context.waitTicks(24);
+        context.takeScreenshot("bookwild_curse_beasts_stare");
         world.getServer().runCommand("gamemode spectator @a");
         world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=!player]");
     }
