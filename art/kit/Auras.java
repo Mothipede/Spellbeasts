@@ -1,6 +1,5 @@
 package kit;
 
-import beasts.Founder;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -31,15 +30,11 @@ public final class Auras {
     }
 
     private static List<Style> styles() {
-        List<Fleck> red = new ArrayList<>(), own = new ArrayList<>();
+        List<Fleck> red = new ArrayList<>(), scraps = new ArrayList<>();
         for (int i = 0; i < KINDS; i++) red.add(new Fleck(rune(i), "#A81E18", "#EE4431", "#FF8A62"));
-        String[][] star = {{"..c..", "..c..", "ccccc", "..c..", "..c.."}, {".b.", "bcb", ".b."}, {".b.", "bcb", ".b."}, {"b"}};
-        // Its runes come out of such stars.
-        for (int i = 0; i < Founder.LANDS.length; i++) {
-            String[][] rune = rune(Founder.RUNES[i]);
-            own.add(new Fleck(new String[][] {star[1], rune[1], rune[2], rune[3]}, Founder.LANDS[i], Founder.LANDS[i], "#FFE28A"));
-        }
-        for (int i = own.size(); i < KINDS; i++) own.add(new Fleck(star, "#D9921A", "#F0AE2C", "#FFFDF2"));
+        // Bits of its robe.
+        String[][][] bits = {{{"bcc", "bb.", "a.."}, {"bc", "b."}, {"bc"}, {"b"}}, {{".cb", "cb.", "ba."}, {"cb", "ba"}, {"c", "b"}, {"b"}}};
+        for (String[][] bit : bits) scraps.add(new Fleck(bit, "#8C8278", "#D2CABD", "#FBF8F1"));
         return List.of(
             new Style("nine_blades", false, new String[][] {{"ab.", "bcb", ".ba"}, {".b", "ca"}, {"bc"}, {"a"}}, "#6E3A22", "#B8693A", "#FFB45A"),
             new Style("stormheron", true, new String[][] {{"..b", ".bc", "cc.", ".cb", "b.."}, {"b.", "cc", ".b"}, {".c", "b."}, {"c"}}, "#2E6A9A", "#6FC7F2", "#F2FCFF"),
@@ -47,7 +42,7 @@ public final class Auras {
             new Style("cinder", false, new String[][] {{".b.", "bcb", "aba", ".a."}, {"b.", "cb", ".a"}, {"c", "a"}, {"a"}}, "#8E1408", "#FF7A1C", "#FFE08A"),
             new Style("quiet_one", false, new String[][] {{"b..b", "cbbc", ".aa.", "b..b"}, {"b.b", ".a."}, {"c.", ".b"}, {"b"}}, "#423958", "#A294B8", "#F6EEDC"),
             new Style("mother_shell", false, new String[][] {{".bb", "bcb", "ab."}, {"bb", "ab"}, {".b", "a."}, {"a"}}, "#4C5A31", "#839353", "#FFC58A"),
-            new Style("shapeshifter", false, red), new Style("founder", false, own));
+            new Style("shapeshifter", false, red), new Style("founder", false, scraps));
     }
 
     /** One of the old runes as it rises: bright at first, then in its colour, and in the end it crumbles. */

@@ -17,7 +17,7 @@ class Wood:
         self.old = [log] + [n for n in (planks, stairs) if n]  # There already, with files of their own.
         self.planks, self.stairs = planks or name + '_planks', stairs or name + '_stairs'
 
-WOODS = [Wood('duskwood', 'black_log', '#22130C #3A2216 #4B2D1D #5D3A26 #724A32', 'shelf_planks', 'shelf_stairs'),
+WOODS = [Wood('duskwood', 'black_log', '#171312 #272120 #38302E #4A403D #61534F', 'shelf_planks', 'shelf_stairs'),
          Wood('whitewood', 'paper_log', '#A79A83 #C8BDA6 #DAD1BD #E8E1D0 #F4EFE3'),
          Wood('bleached', 'bleached_log', '#7E5D3D #A58058 #C09B6D #D5B587 #E7CDA3')]
 

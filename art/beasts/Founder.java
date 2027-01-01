@@ -1,5 +1,6 @@
 package beasts;
 
+import java.util.ArrayList;
 import java.util.List;
 import kit.Auras;
 import kit.Model.Face;
@@ -8,97 +9,69 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * The Founder, the shapeshifter that turns into bosses: a white robe like those of the others, with gold where they have the colour of
- * their lands, and an empty hood. What it has of each boss wears the colours of that boss. Each of the six tablets behind it has the
- * light of one of the lands in Lands.java.
+ * The Founder, the shapeshifter that turns into bosses: the same white robe with red runes as the others, but it crumbles away from its
+ * right side, and its eyes are drawn together in pain.
  */
 public final class Founder extends Shapeshifter {
-    private static final Ramp GOLD = Ramp.of("#5A3E10", "#8E651C", "#C08A28", "#E5AE3E", "#FFDF8A", "#FFF6D0");
-    private static final Ramp STONE = Ramp.of("#1E1A22", "#2C2731", "#3C3642", "#504957", "#696172");
-    private static final Ramp BONE = Ramp.of("#6E6252", "#948671", "#B9AB94", "#DACFBA", "#F2EBDD");
-    // Of the bosses: shell and moss, steel and copper, feathers, carapace and crystal, moth, and soot.
-    private static final Ramp SHELL = Ramp.of("#1B232A", "#28333B", "#37454E", "#4A5B64", "#647781"), MOSS = Ramp.of("#3A4A22", "#56692F", "#76893F");
-    private static final Ramp STEEL = Ramp.of("#4B5058", "#717883", "#9BA3AD", "#C6CDD4", "#F0F4F7"), COPPER = Ramp.of("#5A2C18", "#8A4524", "#B8693A", "#DC8F58");
-    private static final Ramp FEATHER = Ramp.of("#141C28", "#1F2C3D", "#2F4158", "#455D78");
-    private static final Ramp CARAPACE = Ramp.of("#1A1018", "#3A1A1E", "#5E2A28", "#854037"), CRYSTAL = Ramp.of("#2A1A78", "#4A2FA8", "#7A55E0", "#A77BFF", "#E6DAFF");
-    private static final Ramp MOTH = Ramp.of("#15111F", "#241D33", "#362D4B", "#4D4267", "#6A5D86");
-    /** The colours of the lands, in their order. Its aura has them too. */
-    public static final String[] LANDS = {"#F0403A", "#F5CF4A", "#45B4E8", "#9A78FF", "#F2F2FF", "#FF7A1C"};
+    private static final Ramp TRIM = Ramp.blend(10, "#5A0E10", "#8E1C1A", "#C23228", "#EE6A58");
+    /** What there is less and less of towards the right. */
+    private static final String CRUMBLES = "skirt,robe_*,body,cowl,hood,hood_tip,hood_end,arm_r";
+    /** The first rune that the tablet of each of the lands in Lands.java has in gate.py. */
+    private static final int[] RUNES = {0, 3, 4, 2, 7, 1};
+    /** From whole to gone: so many skins follow each other when it flies to pieces, founder_gone_1 and so on. FounderRenderer counts them too. */
+    private static final int GONE = 6;
 
-    /** The first rune that the tablet of each of these lands has in gate.py. */
-    public static final int[] RUNES = {0, 3, 4, 2, 7, 1};
+    @Override public String id() { return "founder"; }
 
-    @Override public String folder() { return "founder"; }
+    @Override public List<Look> looks() {
+        List<Look> looks = new ArrayList<>(List.of(new Look("usual", "founder", "founder_glow", 1)));
+        for (int i = 1; i <= GONE; i++) looks.add(new Look("gone " + i, "founder_gone_" + i, "founder_gone_" + i + "_glow", 1));
+        return looks;
+    }
 
-    @Override public List<Look> looks() { return List.of(new Look("usual", "founder", "founder_glow", 1), new Look("waits", "founder", "founder_glow", 1)); }
-
-    /** While it waits it has nothing of the bosses on it. */
     @Override public List<String> hidden(Look look) {
-        return look.name().equals("usual") ? List.of() : BOSSES;
+        return List.of("rune_1", "rune_2", "rune_3", "rune_4", "rune_5", "rune_6");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        shapeshifter(t, GOLD, "#FFC94A", "#7A3A10");
-        bosses(t);
-        for (int i = 0; i < LANDS.length; i++) tablet(t, "shard_" + (i + 1), LANDS[i], Auras.rune(RUNES[i])[0]);
-        t.fill("shard_tip_1", p -> STONE.at(p.tone() + 0.1));
-        Tex.Paint ring = p -> Ramp.hex(p.side() && p.fx % 4 == 1 ? "#FFE28A" : "#F0AE2C");
-        t.fill("arc_1", ring);
-        t.light("arc_1", ring);
+        t.fill("*", p -> p.face == Face.BOTTOM && p.box.name.startsWith("robe_") ? 0 : cloth(p));
+        t.fill("robe_*", p -> {
+            int end = p.fh - (int) (Pattern.hash((int) Math.floor((p.x + p.z) / 2), 5, 3) * 4) - (int) (Pattern.hash((int) Math.floor(p.x + p.z), 6, 3) * 2);
+            return !p.side() ? Tex.KEEP : p.down >= end ? 0 : p.down == p.fh - 7 ? braid(p, TRIM) : Tex.KEEP;
+        });
+        t.fill("sash,cuff_l,cowl_hem", p -> p.side() ? braid(p, TRIM) : Tex.KEEP);
+        t.fill("rim_top:front,rim_l:front,rim_corner_l:front", p -> braid(p, TRIM));
+        t.fill("rim_l:right,rim_top:bottom,rim_corner_l:right+bottom", p -> TRIM.at(0));
+        t.fill("fore_l,hand_l,fingers_l", p -> SKIN.at(p.tone() + 0.1));
+        t.fill("inside,face", p -> Ramp.hex("#050407"));
+        t.pens("r", "#EE4431/#EE4431", "w", "#FFF4EC/#FFF4EC", "d", "#8A3A30");
+        t.fill("stole_l", p -> LINING.at(p.tone() + 0.1));
+        t.stamp("stole_l", Face.FRONT, 0, 0, "", ".r.", ".rr", "..r", "", "rr.", "r..", "rr.", "", ".rr");
+        // Drawn up in the middle.
+        t.stamp("face", Face.FRONT, 0, 0, "", "", "", "", "", "..w..w..", ".w....w.", "d......d");
+        t.fill("rune_*", p -> 0);
+        rune(t, "rune_own", "rrrrrrr", "r......", "r.rrrrr", "r.r...r", "r.r.r.r", "r.rrr.r", "r.....r", "rrrrrrr");
+        for (int i = 0; i < RUNES.length; i++) rune(t, "rune_" + (i + 1), Auras.rune(RUNES[i])[1]);
+        int gone = look.name().equals("usual") ? 0 : Integer.parseInt(look.name().substring(5));
+        t.fill(CRUMBLES, p -> crumbled(p, p.x < 0 ? -p.x / 15 : p.x / 30, gone));
+        if (gone > 0) {
+            t.fill("arm_l,sleeve_l,cuff_l,fore_l,hand_l,fingers_l,sash,cowl_hem,rim_*,stole_l,inside,face,rune_*", p -> crumbled(p, 0, gone));
+            t.light("*", p -> t.base[p.v * t.w + p.u] >>> 24 == 0 ? 0 : Tex.KEEP);
+        }
+        shine(t, CRUMBLES + ",arm_l,sleeve_l,cuff_l,cowl_hem,rim_*,scrap_*");
     }
 
-    private static void bosses(Tex t) {
-        // Grand Shell
-        t.fill("shell_arm,shell_rim", p -> SHELL.at(p.tone() + 0.5 * Pattern.plate(p.fx, p.fy, 4, 5) - 0.2));
-        t.fill("shell_arm,shell_rim", p -> Pattern.patches(p.x, p.y, p.z, 2.4, 8) > 0 && p.up >= 0 ? MOSS.at(p.tone()) : Tex.KEEP);
-        t.fill("shell_fist", p -> COPPER.at(p.tone() - 0.35 + 0.1 * Pattern.patches(p.x, p.y, p.z, 2, 4)));
-        t.fill("shell_spike_a", p -> SHELL.at(p.tone() + 0.3 - 0.06 * p.down));
-        t.pens("o", "#FF7A3C/#FF7A3C");
-        for (Face face : new Face[] {Face.FRONT, Face.BACK, Face.LEFT, Face.RIGHT}) t.stamp("shell_arm", face, 0, 0, "", "", "..o....", "..oo...", "...o...", "...oo..", "....o..");
-        // Nine Swords
-        t.fill("sword_a,sword_b", p -> STEEL.at(p.tone() + 0.15 + (p.fw > 1 && (p.fx == 0 || p.fx == p.fw - 1) ? 0.3 : 0)));
-        t.fill("sword_a:left+right", p -> p.fy == p.fh - 1 && p.fx != 1 && p.fx != 2 ? 0 : p.fw > 3 && (p.fx == 1 || p.fx == 2) && p.fy < p.fh - 4 ? STEEL.at(0.2) : Tex.KEEP);
-        t.fill("sword_hilt", p -> COPPER.at(p.tone() + 0.1 + (p.side() && p.fx % 2 == 0 ? 0.15 : 0)));
-        // Storm Heron
-        t.fill("plume_m", p -> p.fy < 3 && p.side() || p.face == Face.TOP ? Ramp.hex("#7FD8FF") : FEATHER.at(p.tone() + 0.2));
-        t.light("plume_m", p -> p.fy < 3 && p.side() || p.face == Face.TOP ? Ramp.hex("#7FD8FF") : 0);
-        // Crystal Jaw
-        t.fill("tail_1,tail_2,tail_3,leg_a_l", p -> CARAPACE.at(p.tone() + 0.1 + (p.side() && p.fy % 3 == 2 ? -0.3 : 0)));
-        t.fill("tail_shard_*,tail_spike", p -> CRYSTAL.at(p.tone() + 0.15 + (p.fx % 2 == 0 ? 0.2 : 0)));
-        t.light("tail_shard_*,tail_spike", p -> p.fx % 2 == 0 ? CRYSTAL.step(2) : 0);
-        // Quiet One
-        t.fill("wing_l", p -> wing(p.fx, p.fy, p.fw, p.fh));
-        t.light("wing_l", p -> eye(p.fx, p.fy) > 2.2 && eye(p.fx, p.fy) < 4 ? Ramp.hex("#FF8A94") : 0);
-        // Old Cinder
-        Tex.Paint fire = p -> {
-            int height = 3 + (int) (Pattern.hash(p.fx, 3, 5) * (p.fh - 2)), up = p.fh - 1 - p.fy;
-            return up >= height ? 0 : Ramp.hex(up < height * 0.3 ? "#FFE08A" : up < height * 0.65 ? "#FF8A1C" : "#D8330E");
-        };
-        t.fill("flame_back,flame_l", fire);
-        t.light("flame_back,flame_l", fire);
+    private static int cloth(Tex.Px p) { return CLOTH.at(p.tone() + 0.22 + (p.side() ? 0.14 * fold(p) : 0)); }
+
+    private static void rune(Tex t, String box, String... rows) {
+        String[] red = List.of(rows).stream().map(row -> row.replaceAll("[a-c]", "r")).toArray(String[]::new);
+        t.stamp(box, Face.FRONT, 0, 0, red);
     }
 
-    /** How far this place on a wing is from the middle of its eye spot. */
-    private static double eye(int x, int y) { return Math.hypot(x - 10.5, (y - 9) * 0.85); }
-
-    private static int wing(int x, int y, int w, int h) {
-        // The fore edge rises to the tip, and the hem hangs in rags.
-        double top = 8 - x * 0.38, bottom = h - Math.abs(x - 8) * 0.6 - Pattern.hash(x, 1, 4) * 4;
-        if (y < top || y > bottom) return 0;
-        double far = eye(x, y);
-        if (far < 2.2) return Ramp.hex("#0C0812");
-        if (far < 4) return Ramp.hex("#FF8A94");
-        if (far < 5.2) return Ramp.hex("#F6EEDC");
-        return y < top + 1 ? BONE.at(0.5) : MOTH.at(0.55 + (x % 4 == 0 ? 0.25 : 0) - 0.02 * y);
-    }
-
-    /** Dark stone with a light rim and the rune that the tablet of these lands has on the altar. */
-    private static void tablet(Tex t, String box, String colour, String[] rune) {
-        t.fill(box, p -> STONE.at(p.tone() + (p.side() ? 0.1 : p.fx == 0 || p.fy == 0 || p.fx == p.fw - 1 ? 0.35 : 0)));
-        t.pens("c", colour + "/" + colour);
-        // Upright when it hangs at the top of the ring.
-        String[] turned = List.of(rune).reversed().stream().map(row -> new StringBuilder(row).reverse().toString()).toArray(String[]::new);
-        t.stamp(box, Face.TOP, 0, 1, turned);
-        t.stamp(box, Face.BOTTOM, 0, 1, turned);
+    /** Holes with a dark edge, more of them the larger {@code most} is, from 0 to 1. */
+    private static int crumbled(Tex.Px p, double most, int gone) {
+        double holes = gone == 0 ? most + (p.y > 24 ? 0.1 : -0.12) : most * 0.6 + (double) gone / GONE * 0.85;
+        double at = 0.75 * Pattern.field(p.x / 2.6, p.y / 2.6, p.z / 2.6, 21) + 0.25 * Pattern.hash((int) Math.floor(p.x + 50), (int) Math.floor(p.y * 3 + p.z * 7), 4);
+        return at < holes ? 0 : at < holes + 0.07 ? Ramp.hex("#4A4444") : Tex.KEEP;
     }
 }
