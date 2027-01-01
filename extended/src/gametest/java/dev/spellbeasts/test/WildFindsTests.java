@@ -114,6 +114,8 @@ public final class WildFindsTests {
             for (String key : List.of("", ".title")) {
                 helper.assertTrue(Language.getInstance().has("spellbeasts.lore." + page + key), "No text for the page " + page);
             }
+            String look = "/assets/spellbeasts/items/lore_page/" + page + ".json";
+            helper.assertTrue(LorePageItem.class.getResource(look) != null || WildFinds.class.getResource(look) != null, "No drawing for the item of the page " + page);
         }
         helper.succeed();
     }

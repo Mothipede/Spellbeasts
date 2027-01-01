@@ -190,7 +190,8 @@ def archivists():
     catcher = dict(size=1.16, rasp=.7, breath=.36, ring=5.1, back=.45, bright=.4)
     guard = dict(size=1.3, rasp=.85, breath=.34, ring=6.1, back=.5)
     scribe = dict(size=1.06, rasp=.42, breath=.5, ring=4.2, back=.35, bright=.1, drive=1.5)
-    keymaster = dict(size=1.2, rasp=.6, breath=.42, ring=7.3, back=.6, bright=.5, drive=1.5, low=95)
+    # Between two things moth didn't like: weak, and booming like music before the drop.
+    keymaster = dict(size=1.28, rasp=.78, breath=.42, ring=7.3, back=.6, bright=.6, drive=1.9, low=125)
     for i in range(1, 4):
         r = lambda salt: np.random.default_rng(100 * salt + i)
         up = [1, 1.07, .94][i - 1]
@@ -201,19 +202,19 @@ def archivists():
         # The Scribe keeps his mouth almost shut: a short, offended breath with a little voice in it.
         yield f"scribe_hurt_{i}", voice(.33, [(0, 150 * up), (.07, 146 * up), (.33, 112 * up)], [(0, 0), (.03, 1), (.12, .7), (.33, 0)],
             [(0, "m"), (.08, "uou"[i - 1]), (.33, "m")], r(3), shaky=.02, loudness=-17, **scribe)
-        yield f"keymaster_hurt_{i}", voice(.52, [(0, 98 * up), (.12, 92 * up), (.52, 70 * up)], [(0, 0), (.03, 1), (.22, .8), (.52, 0)],
-            [(0, "o"), (.12, "aoa"[i - 1]), (.52, "u")], r(4), shaky=.02, loudness=-14, **keymaster)
+        yield f"keymaster_hurt_{i}", voice(.52, [(0, 87 * up), (.12, 81 * up), (.52, 61 * up)], [(0, 0), (.03, 1), (.22, .8), (.52, 0)],
+            [(0, "o"), (.12, "aoa"[i - 1]), (.52, "u")], r(4), shaky=.02, loudness=-13, **keymaster)
         yield f"catcher_mutter_{i}", mutter(["uo-au", "ou-o", "aou-uo"][i - 1], .2, 98 * up, r(9), loudness=-20, **catcher)
         yield f"guard_mutter_{i}", mutter(["ou-o", "uo", "ao-u"][i - 1], .27, 72 * up, r(10), loudness=-19, **guard)
         # Quick, light and through his nose.
         yield f"scribe_mutter_{i}", mutter(["eue-oe", "uoe-ue", "oeu-e"][i - 1], .15, 138 * up, r(11), falls=.9, loudness=-22, **scribe)
         # Slow. He takes his time, because nobody interrupts him.
-        yield f"keymaster_speaks_{i}", mutter(["ao-uo", "oau-o", "uo-a"][i - 1], .34, 88 * up, r(12), falls=.8, loudness=-16, **keymaster)
+        yield f"keymaster_speaks_{i}", mutter(["ao-uo", "oau-o", "uo-a"][i - 1], .34, 77 * up, r(12), falls=.8, loudness=-14, **keymaster)
         # One long, heavy breath out through iron, with the throat in it.
         seconds = [1.5, 1.3, 1.7][i - 1]
         air = breath(seconds, [(0, 0), (.25, .9), (.5, 1), (seconds, 0)], [(0, "o"), (.5, "a"), (seconds, "u")], r(13), .4)
         throat = voice(seconds, [(0, 62), (.4, 70), (seconds, 52)], [(0, 0), (.3, .8), (.6, 1), (seconds, 0)], [(0, "u"), (.5, "o"), (seconds, "u")], r(14), shaky=.04,
-            **{**keymaster, "rasp": 1, "breath": .6})
+            size=1.2, rasp=1, breath=.6, ring=7.3, back=.6, bright=.5, drive=1.5, low=95)
         yield f"keymaster_breath_{i}", finish(joined([(0, air, 1), (0, throat, .45)], seconds), -20, 95)
     for i in range(1, 3):
         r = lambda salt: np.random.default_rng(100 * salt + i)
@@ -225,9 +226,9 @@ def archivists():
         yield f"scribe_death_{i}", voice(.95, [(0, 158 * up), (.2, 140 * up), (.95, 78 * up)], [(0, 0), (.04, 1), (.4, .7), (.95, 0)],
             [(0, "u"), (.25, "o"), (.95, "m")], r(7), shaky=.03, loudness=-16, **{**scribe, "rasp": .6})
     r = np.random.default_rng(900)
-    fall = voice(1.6, [(0, 108), (.35, 92), (1.6, 46)], [(0, 0), (.04, 1), (.9, .75), (1.6, 0)], [(0, "a"), (.5, "o"), (1.6, "u")], r, shaky=.025, **{**keymaster, "rasp": .8})
+    fall = voice(1.6, [(0, 96), (.35, 82), (1.6, 42)], [(0, 0), (.04, 1), (.9, .75), (1.6, 0)], [(0, "a"), (.5, "o"), (1.6, "u")], r, shaky=.025, **{**keymaster, "rasp": .9})
     last = breath(1.3, [(0, 0), (.2, 1), (1.3, 0)], [(0, "a"), (1.3, "u")], r, .4)
-    yield "keymaster_death_1", finish(joined([(0, fall, 1), (1.35, last, .35)], 2.7), -14, 95)
+    yield "keymaster_death_1", finish(joined([(0, fall, 1), (1.35, last, .35)], 2.7), -13, 75)
 
 def write(file, s):
     """As .wav, or as .ogg for the game."""
