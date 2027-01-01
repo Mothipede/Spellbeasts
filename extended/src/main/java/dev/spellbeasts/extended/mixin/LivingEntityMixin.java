@@ -8,10 +8,12 @@ import dev.spellbeasts.beast.gonecat.BadLuck;
 import dev.spellbeasts.beast.graverat.GraveRatModule;
 import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
+import dev.spellbeasts.bookwild.CaveSpores;
 import dev.spellbeasts.runesilver.OwnValues;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -45,6 +47,12 @@ abstract class LivingEntityMixin {
         if (BadLuck.spoilsKill(level, (LivingEntity) (Object) this, source.getEntity())) {
             info.cancel();
         }
+    }
+
+    /** Whoever chokes on the toxic air of the caves can't eat their way out of it. */
+    @ModifyReturnValue(method = "canHealNaturally", at = @At("RETURN"))
+    private boolean spellbeasts$notWhileChoking(boolean can) {
+        return can && !((Object) this instanceof Player player && CaveSpores.isChoking(player));
     }
 
     /** The game never lets enchantments block more than 80%. Runesilver with Protection past IV goes further. */
