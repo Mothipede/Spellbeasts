@@ -16,20 +16,16 @@ import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 
 /** What a player's bestiary knows, and what it doesn't. */
 public final class BestiaryTests {
@@ -47,7 +43,7 @@ public final class BestiaryTests {
         helper.assertValueEqual(Bestiary.of(player).finds(), Set.of(MET), "what one blow outside of a lair tells");
         helper.assertTrue(Bestiary.of(watcher).finds().isEmpty(), "Each player has their own");
         player.hurtServer(helper.getLevel(), mare.damageSources().mobAttack(mare), 1);
-        Bestiary.note(player, Set.of(Bestiary.mapItem(BeastGroup.SWAMP)));
+        Bestiary.note(player, Set.of(Bestiary.livesIn(GravemareModule.TYPE, BeastGroup.SWAMP)));
         helper.assertValueEqual(player.getInventory().countItem(BestiaryItem.ITEM), 1, "books");
         mare.discard();
         Fixtures.leave(player);
@@ -74,7 +70,7 @@ public final class BestiaryTests {
     public void sharingOnlyAdds(GameTestHelper helper) {
         ServerPlayer from = Fixtures.player(helper, MIDDLE);
         ServerPlayer to = Fixtures.player(helper, MIDDLE.add(1, 0, 0));
-        String own = Bestiary.mapItem(BeastGroup.SNOW);
+        String own = Bestiary.lorePage(2);
         Bestiary.note(from, Set.of(MET, SMITE));
         Bestiary.note(to, Set.of(MET, own));
         ItemStack book = new ItemStack(BestiaryItem.ITEM);
@@ -95,35 +91,31 @@ public final class BestiaryTests {
         helper.succeed();
     }
 
-    @GameTest
-    public void aLorePageIsTakenFromTheDeskIntoTheBook(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BlockPos desk = helper.absolutePos(new BlockPos(1, 1, 1));
-        helper.getLevel().setBlockAndUpdate(desk, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
-        for (int page = 1; page <= LorePageItem.PAGES + 1; page++) {
-            LorePageItem.lie(helper.getLevel(), desk, 0);
-            ItemFrame lying = helper.getLevel().getEntitiesOfClass(ItemFrame.class, new AABB(desk.above())).getFirst();
-            helper.assertFalse(lying.hurtServer(helper.getLevel(), lying.damageSources().playerAttack(player), 5), "Nobody can knock it off");
-            UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, lying, null);
-            boolean isNew = page <= LorePageItem.PAGES;
-            helper.assertValueEqual(lying.isRemoved(), isNew, "page " + page + " is taken");
-            helper.assertTrue(!isNew || Bestiary.of(player).knows(Bestiary.lorePage(page)), "They come in order, page " + page);
-            helper.assertValueEqual(Fixtures.has(player, "all_lore_pages"), page >= LorePageItem.PAGES, "the advancement for all");
-            lying.discard();
-        }
-        helper.assertTrue(Fixtures.has(player, "lore_page"), "the advancement for the first");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
+    /** Each one that is found is another one, until there are none left. What is too much stays, for somebody else. */
     @GameTest
     public void aLorePageInThePocketGoesIntoTheBook(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack pages = new ItemStack(LorePageItem.ITEM, LorePageItem.PAGES + 2);
-        for (int i = 0; i < 10; i++) {
+        for (int found = 1; found <= LorePageItem.PAGES + 1; found++) {
             pages.inventoryTick(helper.getLevel(), player, null);
+            long inBook = IntStream.rangeClosed(1, LorePageItem.PAGES).filter(page -> Bestiary.of(player).knows(Bestiary.lorePage(page))).count();
+            helper.assertValueEqual((int) inBook, Math.min(found, LorePageItem.PAGES), "pages in the book");
+            helper.assertTrue(Fixtures.has(player, "lore_page"), "the advancement for the first");
+            helper.assertValueEqual(Fixtures.has(player, "all_lore_pages"), found >= LorePageItem.PAGES, "the advancement for all");
         }
         helper.assertValueEqual(pages.getCount(), 2, "pages left for somebody else");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** The server keeps what the client has read, and nothing that the player can't have seen. */
+    @GameTest
+    public void whatWasReadIsKept(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Bestiary.note(player, Set.of(MET));
+        ReadPages.note(player, Set.of(ReadPages.page("owl"), MET, SMITE));
+        ReadPages.note(player, Set.of(ReadPages.page("owl/met")));
+        helper.assertValueEqual(ReadPages.of(player), Set.of(ReadPages.page("owl"), ReadPages.page("owl/met"), MET), "read");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -148,7 +140,9 @@ public final class BestiaryTests {
             keys.add("spellbeasts.lore." + page);
             keys.add("spellbeasts.lore." + page + ".title");
         }
-        BeastTypes.all().stream().filter(BeastType::isBoss).forEach(type -> keys.add("spellbeasts.bestiary.tale." + type.id().getPath()));
+        for (String words : List.of("heard", "looks", "rumour", "fights")) {
+            BeastTypes.all().stream().filter(BeastType::hasLairs).forEach(type -> keys.add("spellbeasts.bestiary." + type.id().getPath() + "." + words));
+        }
         keys.forEach(key -> helper.assertTrue(Language.getInstance().has(key), key + " is missing"));
         helper.succeed();
     }

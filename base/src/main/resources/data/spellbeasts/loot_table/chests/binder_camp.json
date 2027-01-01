@@ -20,6 +20,10 @@
     },
     {
       "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "spellbeasts:lore_page"}, {"type": "minecraft:empty"}]
+    },
+    {
+      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item", "name": "minecraft:filled_map",

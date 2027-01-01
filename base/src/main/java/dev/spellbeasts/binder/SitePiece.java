@@ -4,7 +4,6 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
-import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.lair.LandPiece;
 import dev.spellbeasts.lair.Rooms;
 import java.util.HashSet;
@@ -195,14 +194,5 @@ abstract class SitePiece extends LandPiece {
                 .flatMap(group -> group.beastsIn(biome).stream()).toList();
         List<BeastType<?>> choice = local.isEmpty() ? BeastGroup.PLAINS.beasts() : local;
         return choice.get(random.nextInt(choice.size()));
-    }
-
-    /** A low shelf that is their desk, with a lore page on it in every second place. Call it once in each place. */
-    final void desk(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
-        put(level, chunk, Blocks.BOOKSHELF, x, y, z);
-        BlockPos pos = world(x, y, z);
-        if (chunk.isInside(pos) && chance(x, y, z, 2) == 0) {
-            LorePageItem.lie(level, pos, chance(x, y + 1, z, 8));
-        }
     }
 }

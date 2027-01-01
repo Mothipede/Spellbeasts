@@ -11,6 +11,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
@@ -286,6 +287,6 @@ public final class HoldPiece extends SitePiece {
         for (int z = HALL - 1; z <= HALL + 1; z++) {
             fill(level, chunk, Blocks.BOOKSHELF, M - 12, 1, z, M - 12, 2, z);
         }
-        desk(level, chunk, M - 10, 1, HALL);
+        put(level, chunk, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.EAST), M - 10, 1, HALL);
     }
 }

@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -172,7 +173,7 @@ public final class CampPiece extends SitePiece {
             // They make runes themselves.
             put(level, chunk, RuneItems.STONE, at.x(1, 2), 0, at.z(1, 2));
         }
-        desk(level, chunk, at.x - at.stepX(), 0, at.z - at.stepZ());
+        put(level, chunk, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, at.toFire), at.x - at.stepX(), 0, at.z - at.stepZ());
         hang(level, chunk, at.x, 4, at.z);
     }
 

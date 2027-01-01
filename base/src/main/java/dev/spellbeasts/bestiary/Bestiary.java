@@ -45,6 +45,7 @@ public record Bestiary(Set<String> finds) {
     public static void register() {
         BestiaryItem.register();
         LorePageItem.register();
+        ReadPages.register();
         // A blow that kills is not among the first ones. A win is noted with its reward.
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> blow(victim, source.getEntity()));
         ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> blow(victim, source.getEntity()));
@@ -70,10 +71,6 @@ public record Bestiary(Set<String> finds) {
 
     public static String gives(BeastType<?> type, ResourceKey<Enchantment> enchantment) {
         return "gives/" + type.id() + "/" + enchantment.identifier();
-    }
-
-    public static String mapItem(BeastGroup land) {
-        return "map/" + land.getSerializedName();
     }
 
     /** That there is a rare one of its kind, by having fought it. */
