@@ -763,7 +763,7 @@ of their lands, and their aura is of red runes and stays round their shapes too.
 
 White is for those who become a beast, black and red for those who only take its power.
 
-* Wakes when a player steps over the inner ring. Its bosses hit 2.6 times as hard as wild ones and it itself 1.7 times, because it is made for the best gear there is.
+* Wakes when a player steps over the inner ring. Its bosses hit 1.8 times as hard as wild ones and it itself 1.1 times, because it is made for the best gear there is.
 * Turns into the six spell bosses by turns (moth): it is one for about 15 seconds, then itself for a move or two, and then another one. Each boss
   has a bar of its own and comes back with the health that it had left. One with less than a tenth left fights to the end. The island of its
   lands follows that health, so it breaks open in the last tenth and blows up at the end.
@@ -774,7 +774,10 @@ White is for those who become a beast, black and red for those who only take its
 * Its own moves, with the one arm that it has left: a fan of cuts, a sweep all round it with a wave behind it, stones that
   it pulls out of the sky, and a slam with two rings of waves.
   Whoever keeps more than ten blocks away finds it right in front of them.
-* Everybody in the colosseum gets the last level and runesilver's max potential the first time. The way back opens.
+* Beaten, it isn't gone at once (moth, 1 January 2027): it goes down on its arm and fades away over about three seconds. Meanwhile light comes out of the
+  middle of the arena, more and more, until it bursts after not quite six seconds. That shakes the screen and sends a wave through the floor, but
+  hurts and breaks nothing, and the way back is there.
+* Everybody in the colosseum gets the last level and runesilver's max potential the first time.
 * To fight it again, go out and come in once more. It sits there again, the islands are back, and there is no second reward.
 
 ## 6. Game tests

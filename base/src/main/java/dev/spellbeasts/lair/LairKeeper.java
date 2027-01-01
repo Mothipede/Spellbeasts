@@ -18,10 +18,11 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.RandomizableContainer;
@@ -79,9 +80,7 @@ public final class LairKeeper {
             if (player.isCreative() || !holds(level, pos, state)) {
                 return true;
             }
-            if (player instanceof ServerPlayer serverPlayer) {
-                sayItHolds(serverPlayer, blockEntity);
-            }
+            level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1, 1);
             return false;
         });
     }
@@ -192,8 +191,6 @@ public final class LairKeeper {
             BossLuck.of(level).beaten(beast.beastType().isBoss());
         } else if (beast.isDeadOrDying()) {
             state.restUntil(level.getGameTime() + REST);
-            level.players().stream().filter(player -> player.distanceTo(beast) < STRAY)
-                    .forEach(player -> player.sendSystemMessage(Component.translatable("message.spellbeasts.lair.unfair")));
         }
     }
 
@@ -226,12 +223,6 @@ public final class LairKeeper {
      */
     public static boolean isShut(RandomizableContainer chest) {
         return chest.getLootTable() != null && (isLivedIn(chest.getLevel(), chest.getBlockPos()) || Binder.areGuarding(chest));
-    }
-
-    /** Tells a player why they can't get at this block. */
-    public static void sayItHolds(ServerPlayer player, @Nullable Object block) {
-        boolean isBinders = block instanceof RandomizableContainer chest && Binder.areGuarding(chest);
-        player.sendOverlayMessage(Component.translatable(isBinders ? "message.spellbeasts.binder.holds" : "message.spellbeasts.lair.holds"));
     }
 
     /** Whether this block is a wall or the chest of a lair whose beast lives. Webs and what players have placed are none. */

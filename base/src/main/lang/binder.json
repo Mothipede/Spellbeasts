@@ -34,8 +34,5 @@
   "subtitles.spellbeasts.binder.shove": "Archivist Guard shoves",
   "subtitles.spellbeasts.binder.leap": "Archivist Guard leaps",
   "subtitles.spellbeasts.binder.smash": "Mace hits the ground",
-  "spellbeasts.binder.snatched": "Your %s was snatched",
-  "message.spellbeasts.binder.holds": "Locked as long as an Archivist stands guard",
-  "message.spellbeasts.keymaster.unfair": "He didn't fall by your hand, so that doesn't count. The Keymaster is back",
   "item.spellbeasts.hold_map": "Map to the Black Hall"
 }

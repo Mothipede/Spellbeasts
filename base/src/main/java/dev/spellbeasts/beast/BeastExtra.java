@@ -157,11 +157,6 @@ public class BeastExtra {
     public void onOneOfMany(ServerPlayer killer) {
     }
 
-    /** Whether something else has told this player already why this win gives them nothing. */
-    public boolean isTold(ServerPlayer killer) {
-        return false;
-    }
-
     // Saving
 
     protected void save(ValueOutput output) {

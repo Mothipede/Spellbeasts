@@ -11,15 +11,19 @@ import dev.spellbeasts.journal.Deed;
 import dev.spellbeasts.runesilver.LastLevel;
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Util;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  * The boss of the bosses, in the middle of the colosseum: the first of the shapeshifters, and no archivist. It is one of
  * the six spell bosses for a while, then itself for a move or two, and then another boss. Each of them comes back with the health
  * that it had left, and the island of its lands is tied to that. As long as one of them is left, hardly anything hurts The Founder
- * itself. Once all are beaten, it only fights as itself, and every blow counts.
+ * itself. Once all are beaten, it only fights as itself, and every blow counts. Beaten, it kneels and fades away, and the way back
+ * bursts open in a light from the middle of the arena.
  *
  * <p>Its own attacks: cuts that fly out like a fan, a sweep all round it, stones that fall where its enemy goes, and waves of the
  * floor. Whoever keeps away finds it right in front of them.
@@ -44,8 +49,8 @@ public final class Founder extends Shapeshifter {
     /** The health of the spell bosses it turns into, compared with wild ones. */
     private static final float SHAPE_HEALTH = 1;
     /** How hard its bosses hit, and how hard it hits itself. */
-    private static final float SHAPE_DAMAGE = 2.6F;
-    private static final float DAMAGE = 1.7F;
+    private static final float SHAPE_DAMAGE = 1.8F;
+    private static final float DAMAGE = 1.1F;
 
     /** It is one boss for so many ticks, and then until the end of what that is doing. */
     private static final int SHAPED_FOR = 300;
@@ -73,6 +78,20 @@ public final class Founder extends Shapeshifter {
     public static final int CHANGES_FOR = 50;
     /** Client: ticks until it has come together again after a boss. */
     public static final int COMES_BACK_FOR = 12;
+
+    // Its end, in ticks since it has been beaten. The movement is "death" in its model file.
+    /** It kneels on its arm by now, and begins to fade. */
+    public static final int FADES_FROM = 45;
+    public static final int FADES_FOR = 60;
+    /** Light comes out of the middle of the arena, more and more, until that bursts and the way back is there. */
+    public static final int LIGHT_FROM = 40;
+    public static final int BURSTS_AT = 115;
+    /** So long the light takes to go out after that. */
+    public static final int GOES_OUT_FOR = 20;
+    /** The screen shakes as from TNT next to one: so many jolts, one every so many ticks. */
+    private static final int JOLTS = 4;
+    private static final int JOLT_EVERY = 4;
+
     /** What breaks off it is white like its robe. */
     private static final int SCRAPS = 0xEAE4D9;
 
@@ -275,6 +294,43 @@ public final class Founder extends Shapeshifter {
         FounderFight.won(level);
     }
 
+    // Its end
+
+    /** Where the light comes from. Works on both sides. */
+    public Vec3 heart() {
+        return level().dimension() == ColosseumModule.DIMENSION ? ColosseumModule.MIDDLE : position();
+    }
+
+    @Override
+    protected void tickDeath() {
+        deathTime++;
+        int since = deathTime - BURSTS_AT;
+        if (!(level() instanceof ServerLevel level)) {
+            if (since >= 0 && since < JOLTS * JOLT_EVERY && since % JOLT_EVERY == 0) {
+                level().players().stream().filter(Player::isLocalPlayer).forEach(player -> player.animateHurt(since % (2 * JOLT_EVERY) == 0 ? 90 : -90));
+            }
+            return;
+        }
+        if (deathTime == LIGHT_FROM) {
+            level.playSound(null, BlockPos.containing(heart()), SoundEvents.BEACON_ACTIVATE, getSoundSource(), 4, 0.5F);
+        } else if (since == 0) {
+            burst(level);
+        } else if (since >= GOES_OUT_FOR) {
+            remove(RemovalReason.KILLED);
+        }
+    }
+
+    /** Only looks and sounds like an explosion. */
+    private void burst(ServerLevel level) {
+        Vec3 heart = heart();
+        level.playSound(null, BlockPos.containing(heart), SoundEvents.GENERIC_EXPLODE.value(), getSoundSource(), 8, 0.6F);
+        // Seen from everywhere in the arena.
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, heart.x, heart.y + 1.5, heart.z, 3, 1.5, 1, 1.5, 0);
+        level.sendParticles(ParticleTypes.END_ROD, true, true, heart.x, heart.y + 1.5, heart.z, 160, 0.5, 0.5, 0.5, 0.6);
+        wave(heart, 0, 180, STAYS_WITHIN / 2F, 24, SLAM).hits(null).appear();
+        FounderFight.openWayBack(level);
+    }
+
     // Itself
 
     @Override
@@ -357,7 +413,7 @@ public final class Founder extends Shapeshifter {
         GroundMark.place(this, null, GroundMark.Style.GOLD, at, STONE_RADIUS, STONE_FALLS);
         Show.of(this, Show.Kind.FALL, at, 0, STONE_FALLS).size(2.2).block(ground(at)).from(above(at, new Vec3(3, 16, 3))).appear();
         later(STONE_FALLS, () -> {
-            level.playSound(null, net.minecraft.core.BlockPos.containing(at), ShapeshifterModule.CRASH, getSoundSource(), 2, 1.2F);
+            level.playSound(null, BlockPos.containing(at), ShapeshifterModule.CRASH, getSoundSource(), 2, 1.2F);
             nextStrike();
             strikeAround(at, STONE_RADIUS, RAIN);
             wave(at, 0, 180, STONE_RADIUS + 1, 6, RAIN).hits(null).appear();

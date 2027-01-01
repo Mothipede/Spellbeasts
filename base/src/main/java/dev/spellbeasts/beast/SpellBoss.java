@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.BinaryAnimator;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -191,6 +192,14 @@ public abstract class SpellBoss extends BeastEntity {
         Vec3 start = from.add(0, 1.2, 0);
         return level().clip(new ClipContext(start, start.add(way.scale(length)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
                 .getLocation().subtract(0, 1.2, 0);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (isDeadOrDying()) {
+            bar.removeAllPlayers();
+        }
     }
 
     @Override

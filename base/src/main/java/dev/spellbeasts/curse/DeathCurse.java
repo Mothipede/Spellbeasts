@@ -345,7 +345,6 @@ public final class DeathCurse {
         player.setAttached(CURSES, of(player).stream().filter(which.negate()).toList());
         lifted.forEach(curse -> curse.affliction().ifPresent(affliction -> player.removeEffect(affliction.effect())));
         checkItems(player);
-        player.sendOverlayMessage(Component.translatable("spellbeasts.death_curse.lifted"));
         player.level().playSound(null, player.blockPosition(), LIFTED, SoundSource.PLAYERS, 1, 1);
         player.level().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY(0.6), player.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
         return true;

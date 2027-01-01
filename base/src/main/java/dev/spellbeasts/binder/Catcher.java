@@ -2,7 +2,6 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
 import java.util.List;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -121,7 +120,6 @@ public class Catcher extends Binder {
         if (held.isEmpty()) {
             return;
         }
-        player.sendOverlayMessage(Component.translatable("spellbeasts.binder.snatched", held.getHoverName()));
         ItemEntity snatched = new ItemEntity(level(), getX(), getEyeY(), getZ(), held.copyAndClear());
         snatched.setDeltaMovement(position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(SNATCH_THROW).add(0, 0.3, 0));
         snatched.setPickUpDelay(20);

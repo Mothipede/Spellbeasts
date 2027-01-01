@@ -153,7 +153,6 @@ public final class GateModule {
     private static void pull(ServerPlayer player) {
         BlockPos altar = nearestAltar(player);
         if (altar == null) {
-            player.sendOverlayMessage(Component.translatable("message.spellbeasts.altar.none"));
             return;
         }
         Vec3 from = player.getEyePosition().add(0, -0.4, 0);
@@ -162,7 +161,6 @@ public final class GateModule {
             Vec3 at = from.add(way.scale(far));
             player.level().sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0);
         }
-        player.sendOverlayMessage(Component.translatable("message.spellbeasts.altar.pulls"));
         player.level().playSound(null, player.blockPosition(), TABLET_LAID, SoundSource.PLAYERS, 0.4F, 1.4F);
     }
 

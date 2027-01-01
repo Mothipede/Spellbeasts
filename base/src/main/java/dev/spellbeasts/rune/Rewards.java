@@ -61,7 +61,6 @@ public final class Rewards {
         // A data pack may have taken one out of the game.
         gives.forEach(key -> all.get(key).filter(one -> runed.stream().anyMatch(stack -> canRaise(player, stack, one))).ifPresent(useful::add));
         if (useful.isEmpty()) {
-            player.sendSystemMessage(Component.translatable(runed.isEmpty() ? "spellbeasts.reward.no_rune" : "spellbeasts.reward.nothing"));
             return false;
         }
         Holder<Enchantment> chosen = Util.getRandom(useful, player.getRandom());

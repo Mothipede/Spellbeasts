@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -95,7 +94,6 @@ public final class CaveSpores {
         level.sendParticles(player, ParticleTypes.CRIMSON_SPORE, false, false, head.getX() + 0.5, head.getY() + 0.5, head.getZ() + 0.5,
             Math.min(12 + breathed, 130), 5, 2.5, 5, 0);
         if (breathed == WARNING) {
-            player.sendOverlayMessage(Component.translatable("message.spellbeasts.cave_spores"));
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.7F);
         }
         if (breathed > HARMLESS && breathed % 3 == 0) {

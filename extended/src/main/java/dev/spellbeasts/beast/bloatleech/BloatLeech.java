@@ -5,9 +5,7 @@ import dev.spellbeasts.beast.BackRider;
 import dev.spellbeasts.beast.spit.Spit;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -179,9 +177,6 @@ public final class BloatLeech extends BackRider {
         } else if (attack == LATCH && victim.isAlive() && canHold(victim)) {
             playSound(BloatLeechModule.GULP, 1.2F, 0.8F);
             holdOnTo(victim);
-            if (victim instanceof ServerPlayer player) {
-                player.sendOverlayMessage(Component.translatable("spellbeasts.bloat_leech.on_your_back"));
-            }
         }
     }
 

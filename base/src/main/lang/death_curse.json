@@ -9,7 +9,6 @@
   "spellbeasts.death_curse.by_blow": "The %s's blow has cursed you for a while: %s. Every blow makes it last longer",
   "spellbeasts.death_curse.by_binder": "The Archivists have cursed your %s: %s. Beat any of them to lift it",
   "spellbeasts.death_curse.runes": "Every rune you carried has lost a use, and any book with one is cursed now",
-  "spellbeasts.death_curse.lifted": "The curse is lifted",
   "spellbeasts.tooltip.death_curse": "Cursed until you beat an Archivist",
   "commands.spellbeasts.uncurse.done": "Lifted every curse from %s",
   "commands.spellbeasts.uncurse.none": "%s isn't cursed",

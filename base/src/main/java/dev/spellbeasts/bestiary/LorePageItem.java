@@ -108,8 +108,6 @@ public final class LorePageItem extends Item {
         }
         String page = stack.get(PAGE);
         if (Bestiary.note(player, Set.of(Bestiary.lorePage(page))) > 0) {
-            long found = ALL.stream().filter(one -> Bestiary.of(player).knows(Bestiary.lorePage(one))).count();
-            player.sendOverlayMessage(Component.translatable("spellbeasts.lore.found", found, ALL.size(), title(page)));
             stack.shrink(1);
         }
     }

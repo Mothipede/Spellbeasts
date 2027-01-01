@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.resources.ResourceKey;
@@ -124,9 +123,6 @@ public record Bestiary(Set<String> finds) {
                 award(player, "lore_page", page);
                 award(player, "all_lore_pages", page);
             }
-        }
-        if (old.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("spellbeasts.bestiary.begun", Component.keybind("key.spellbeasts.bestiary")));
         }
         return all.size() - old.size();
     }

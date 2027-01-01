@@ -11,7 +11,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -309,8 +308,6 @@ public class Keymaster extends Binder {
             return;
         }
         level.sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 30, 0.4, 0.8, 0.4, 0.05);
-        level.players().stream().filter(player -> player.distanceTo(this) < KEY_FAN.reach() * 2)
-                .forEach(player -> player.sendSystemMessage(Component.translatable("message.spellbeasts.keymaster.unfair")));
         stopAttack();
         setTarget(null);
         clearFire();
