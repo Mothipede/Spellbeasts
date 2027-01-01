@@ -50,7 +50,7 @@ final class BestiaryPages {
     static final int BELOW_TITLE = 60;
     private static final int BELOW_LOW_TITLE = 65;
     private static final int LAST_LINE = 206;
-    private static final int TICK_BOX = 15;
+    static final int TICK_BOX = 15;
     private static final int BOX_LINE = 12;
     private static final Identifier MAPS = Spellbeasts.id("textures/gui/bestiary/maps.png");
 

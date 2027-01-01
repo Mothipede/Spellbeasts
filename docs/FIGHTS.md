@@ -549,7 +549,7 @@ Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from a
 | Golden Plains | Bone Vulture, Pale Adder, Glutton Hound |
 | Black Lakes | Lure Anglers, deep in the oil |
 | The caves under all of them | Coffin Leech, Grave Rat, Horn Snail |
-| Everywhere, the caves too | Clinger |
+| Everywhere, the caves too, but only on a cursed night | Clinger |
 
 To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
 
@@ -576,7 +576,7 @@ To go back to how it was, set `winLiftsCurses` to true: then the curse of one th
 
 **Look:** an empty coat of hide with long sleeves and nobody in it, 1.1 x 0.9. It crawls flat on the ground and up walls, on its hands.
 
-**Where:** everywhere in the Rune Wilds, in all five lands and in the caves, and about twice as often as any other beast there. On a cursed night more of them come.
+**Where:** everywhere in the Rune Wilds, in all five lands and in the caves, but only on a cursed night.
 
 **Health** 85. **Speed** 8.5, so nobody outruns it. **Curse: Heavy Limbs**, like the Horn Snail.
 

@@ -3,6 +3,7 @@ package dev.spellbeasts.client.bestiary;
 import static dev.spellbeasts.client.bestiary.BestiaryPages.BELOW_TITLE;
 import static dev.spellbeasts.client.bestiary.BestiaryPages.DRAWING_HEIGHT;
 import static dev.spellbeasts.client.bestiary.BestiaryPages.DRAWING_WIDTH;
+import static dev.spellbeasts.client.bestiary.BestiaryPages.TICK_BOX;
 import static dev.spellbeasts.client.bestiary.BestiaryPages.boxes;
 import static dev.spellbeasts.client.bestiary.BestiaryPages.nameOf;
 import static dev.spellbeasts.client.bestiary.BestiaryPages.text;
@@ -27,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -218,14 +220,20 @@ public final class WildPages {
             }
         }
         // Six lines wouldn't fit on the page.
-        return homes.size() == Lands.values().length ? Map.of(new Entry(text("curses.everywhere"), null), Bestiary.met(type)) : homes;
+        return isEverywhere(type) ? Map.of(new Entry(text("curses.everywhere"), null), Bestiary.met(type)) : homes;
+    }
+
+    /** Only the Clinger. It comes to every land, but only on a cursed night, which has a green sky. */
+    private boolean isEverywhere(BeastType<?> type) {
+        return Stream.of(Lands.values()).allMatch(lands -> lands.isHomeOf(type, registries));
     }
 
     private void curse(Pen pen, BeastType<?> type) {
         boolean isMet = book.isMet(type);
         String words = "curses." + type.id().getPath();
         drawing(pen, nameOf(type), BestiaryPages.pictureOf(type), isMet, words);
-        int y = pen.heading(text("fights"), RIGHT, FIRST_LINE);
+        // Higher, because it has one more line at the end.
+        int y = pen.heading(text("fights"), RIGHT, FIRST_LINE - (isEverywhere(type) ? 6 : 0));
         y = pen.text(text(words + (isMet ? ".fights" : ".rumour")), RIGHT, y, WIDTH, isMet ? INK : HEARD);
         Map<Entry, String> homes = homesOf(type);
         // Higher up for those with many homes, or the last one would be below the page.
@@ -238,6 +246,9 @@ public final class WildPages {
             y = pen.text(text(words + ".curse"), RIGHT + 2, y - 1, WIDTH - 2, INK);
         }
         y = pen.heading(text("lives"), RIGHT, Math.max(y + 4, 151 - up));
-        boxes(pen, homes.entrySet().stream().map(home -> book.known.knows(home.getValue()) ? home.getKey() : new Entry(null, home.getKey().open())).toList(), y);
+        y = boxes(pen, homes.entrySet().stream().map(home -> book.known.knows(home.getValue()) ? home.getKey() : new Entry(null, home.getKey().open())).toList(), y);
+        if (isEverywhere(type) && isMet) {
+            pen.text(text("curses.green_night"), RIGHT + TICK_BOX, y - 1, WIDTH - TICK_BOX, INK);
+        }
     }
 }
