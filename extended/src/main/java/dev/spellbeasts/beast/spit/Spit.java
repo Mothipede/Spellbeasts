@@ -2,8 +2,11 @@ package dev.spellbeasts.beast.spit;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.util.Fleeting;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.function.BiConsumer;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -25,13 +28,15 @@ import org.jspecify.annotations.Nullable;
 public final class Spit extends Fleeting {
     /** What it is a drop of. The names are those of the pictures. */
     public enum Kind {
-        VENOM(Blocks.HONEY_BLOCK), BLOOD(Blocks.REDSTONE_BLOCK);
+        VENOM(Blocks.SLIME_BLOCK, 0xB6D321), BLOOD(Blocks.REDSTONE_BLOCK, 0x9E1219);
 
         /** What it bursts into. */
         private final Block splash;
+        private final ParticleOptions drip;
 
-        Kind(Block splash) {
+        Kind(Block splash, int colour) {
             this.splash = splash;
+            drip = new DustParticleOptions(colour, 0.7F);
         }
     }
 
@@ -83,6 +88,10 @@ public final class Spit extends Fleeting {
         Vec3 to = from.add(getDeltaMovement());
         if (!(level() instanceof ServerLevel level)) {
             setPos(to);
+            // Fine drops that hang in the air behind it.
+            Vec3 back = getDeltaMovement().scale(-random.nextDouble());
+            WarningParticles.add(level(), kind().drip, getX() + back.x + random.nextGaussian() * 0.06, getY() + back.y + random.nextGaussian() * 0.06,
+                    getZ() + back.z + random.nextGaussian() * 0.06, 0, -0.03, 0);
             return;
         }
         if (--ticksLeft < 0 || owner == null || onHit == null || !owner.isAlive()) {
