@@ -10,7 +10,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,7 +19,6 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -554,16 +552,6 @@ public final class LeadtoadTests {
             }
         });
         return player;
-    }
-
-    @GameTest
-    public void itLivesInThreeBiomesOfTheNether(GameTestHelper helper) {
-        var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
-        for (var home : Set.of(Biomes.BASALT_DELTAS, Biomes.NETHER_WASTES, Biomes.CRIMSON_FOREST)) {
-            helper.assertTrue(biomes.getOrThrow(home).is(LeadtoadModule.TYPE.biomes()), home + " is missing");
-        }
-        helper.assertValueEqual(biomes.getOrThrow(LeadtoadModule.TYPE.biomes()).size(), 3, "biomes");
-        helper.succeed();
     }
 
     // Tools for these tests

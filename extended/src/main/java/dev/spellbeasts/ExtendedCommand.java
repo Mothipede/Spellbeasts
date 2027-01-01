@@ -2,8 +2,6 @@ package dev.spellbeasts;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.runesilver.LastLevel;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -20,32 +18,17 @@ import net.minecraft.world.item.Items;
 
 /** What Extended adds to {@code /spellbeasts}: a hunt, a kit and what The Founder gives. */
 final class ExtendedCommand {
-    private static final SimpleCommandExceptionType NOTHING_FITS = SpellbeastsCommand.error("nothing_fits");
     private static final SimpleCommandExceptionType HAS_LAST_LEVEL = SpellbeastsCommand.error("last_level.had");
 
     static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
                 Commands.literal(Spellbeasts.MOD_ID)
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("tracks").executes(context -> startHunt(context.getSource())))
                         .then(Commands.literal("last_level")
                                 .executes(context -> lastLevel(context.getSource()))
                                 .then(Commands.literal("take").executes(context -> takeLastLevel(context.getSource()))))
                         // Comes after the base mod's and takes its place.
                         .then(Commands.literal("kit").executes(context -> kit(context.getSource().getPlayerOrException())))));
-    }
-
-    /** What happens by itself at night, but now. */
-    private static int startHunt(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        SpellbeastsCommand.refuseInPeaceful(player);
-        BeastEntity beast = Hunts.start(player);
-        if (beast == null) {
-            throw NOTHING_FITS.create();
-        }
-        source.sendSuccess(() -> Component.translatable("commands.spellbeasts.tracks", beast.getDisplayName(),
-                Math.round(beast.distanceTo(player))), false);
-        return 1;
     }
 
     /** What the first win over the boss of the bosses will give. */

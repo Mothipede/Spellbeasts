@@ -4,24 +4,20 @@ import dev.spellbeasts.curse.DeathCurse;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
 
 /**
  * What Extended knows about a beast on top of its {@link BeastType}. Make one with {@link #add}.
  *
  * @param noticeRange how close a player may come before it attacks unprovoked, in blocks; 0 means never
- * @param spawns      when it can appear by itself, or null if only something else brings it (curses, lairs, commands)
- * @param underground whether it appears in caves instead of on the surface. Without it, the ice caves are still open to a
- *                    beast that has them among its biomes
+ * @param spawns      when it can appear by itself, or null if only something else brings it (lairs, a cursed night, commands)
  * @param swims       whether it appears on open water too, and not only on land
  * @param curse       whether it is a curse beast, which curses players
  * @param inBookwildCaves whether it roams the caves of the Bookwild, whatever land is above. The lands it roams are its biomes
- * @param bait        what it comes to eat when a player throws it on the ground, or null if nothing tempts it
- * @param sleeps      whether one that came by night sleeps from sunrise until it leaves
+ * @param sleeps      whether the owner of a lair sleeps in the morning
  */
-public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean underground, boolean swims,
-                          boolean curse, boolean inBookwildCaves, @Nullable Item bait, boolean sleeps) {
+public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean swims,
+                          boolean curse, boolean inBookwildCaves, boolean sleeps) {
     private static final BeastTraits NONE = new Builder().build();
     private static final Map<BeastType<?>, BeastTraits> ALL = new HashMap<>();
 
@@ -43,11 +39,9 @@ public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean u
     public static final class Builder {
         private int noticeRange = 24;
         private @Nullable SpawnRule spawns;
-        private boolean underground;
         private boolean swims;
         private boolean curse;
         private boolean inBookwildCaves;
-        private @Nullable Item bait;
         private boolean sleeps;
 
         public Builder noticesWithin(int blocks) {
@@ -57,11 +51,6 @@ public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean u
 
         public Builder spawns(SpawnRule rule) {
             spawns = rule;
-            return this;
-        }
-
-        public Builder underground() {
-            underground = true;
             return this;
         }
 
@@ -80,20 +69,14 @@ public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean u
             return this;
         }
 
-        /** Its renderer then needs an animation for eating. */
-        public Builder bait(Item bait) {
-            this.bait = bait;
-            return this;
-        }
-
         /** Its renderer then needs an animation for sleeping. */
-        public Builder sleepsAtSunrise() {
+        public Builder sleepsInTheMorning() {
             sleeps = true;
             return this;
         }
 
         private BeastTraits build() {
-            return new BeastTraits(noticeRange, spawns, underground, swims, curse, inBookwildCaves, bait, sleeps);
+            return new BeastTraits(noticeRange, spawns, swims, curse, inBookwildCaves, sleeps);
         }
     }
 }
