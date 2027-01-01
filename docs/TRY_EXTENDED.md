@@ -29,7 +29,7 @@ Tell Claude what to change.
 - The portal fades in over three seconds, and only then lets you through.
 
 **The Rune Wilds**
-- The air in the caves is toxic, and dark green fog shows it. In survival, a meter of ten skulls runs out in 1.5 minutes while you get slower and dark mould grows over your view from the edges, and then it hurts. Beside a lit candle, a torch or a fire it fills up again in half a minute.
+- The air in the caves is toxic, and dark green fog shows it. In survival, a meter of ten skulls runs out in 1.5 minutes while you get slower and dark mould grows over your view from the edges, and then you lose a heart every second, whatever you wear. Beside a lit candle, a torch or a fire it fills up again in half a minute.
 - Only curse beasts roam. Every hit of one adds two and a half minutes of its curse, and nothing ends that sooner.
 
 **Runesilver gear**
