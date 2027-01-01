@@ -25,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -116,6 +117,10 @@ public final class ShapeshifterFightReportTests {
     private static final class WholeFight extends Fight {
         /** Something is wrong if it takes longer than this after the time is up. */
         private static final int TOO_LONG = 30000;
+        /** Ticks. A shape that lasts longer than this is written down. */
+        private static final int STUCK_AFTER = 4000;
+        /** From the middle to where the ground ends, in blocks. */
+        private static final double EDGE = 21;
 
         private final @Nullable Lands lands;
         private final String name;
@@ -124,6 +129,7 @@ public final class ShapeshifterFightReportTests {
         private @Nullable Fighter before;
         private Shapeshifter one;
         private int shapes;
+        private int longFor;
         private boolean isOver;
 
         private WholeFight(GameTestHelper helper, @Nullable Lands lands, String name, Style style) {
@@ -173,6 +179,13 @@ public final class ShapeshifterFightReportTests {
             player.setItemSlot(slot, stack);
         }
 
+        /** Into the corners too, or a shape that stands there would never be beaten. */
+        @Override
+        protected Vec3 keepIn(Vec3 goal) {
+            Vec3 middle = helper.absoluteVec(FightReportTests.MIDDLE);
+            return new Vec3(Math.clamp(goal.x, middle.x - EDGE, middle.x + EDGE), goal.y, Math.clamp(goal.z, middle.z - EDGE, middle.z + EDGE));
+        }
+
         @Override
         protected boolean isWon() {
             return !one.isAlive();
@@ -194,8 +207,14 @@ public final class ShapeshifterFightReportTests {
                     now = parts.computeIfAbsent(nameOf(foe), key -> new Part());
                     now.times++;
                     before = foe;
+                    longFor = 0;
                 }
                 now.ticks++;
+                if (foe != one && ++longFor % STUCK_AFTER == 0) {
+                    Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "STUCK %s %s: %s has %.0f of %.0f health, does %s, invulnerable %b, at %s, the player at %s", name, style,
+                            nameOf(foe), foe.getHealth(), foe.getMaxHealth(), foe.currentAttack(), foe.isInvulnerable(),
+                            helper.relativeVec(foe.position()), helper.relativeVec(player.position())));
+                }
             }
             return foe == null ? List.of() : List.of(foe);
         }

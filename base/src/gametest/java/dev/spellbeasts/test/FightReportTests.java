@@ -566,6 +566,13 @@ public final class FightReportTests {
             }
         }
 
+        /** As far towards this goal as the player may go. */
+        protected Vec3 keepIn(Vec3 goal) {
+            Vec3 middle = helper.absoluteVec(MIDDLE);
+            Vec3 fromMiddle = goal.subtract(middle).multiply(1, 0, 1);
+            return fromMiddle.length() > RADIUS ? middle.add(fromMiddle.normalize().scale(RADIUS)) : goal;
+        }
+
         private void walk(Fighter foe, @Nullable Vec3 answer) {
             Vec3 out = player.position().subtract(foe.position()).multiply(1, 0, 1);
             Vec3 away = out.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : out.normalize();
@@ -575,9 +582,7 @@ public final class FightReportTests {
             }
             Vec3 goal = answer != null ? answer : style == Style.SHOOTS
                     ? foe.position().add(away.yRot(side * 0.4F).scale(SHOOTS_FROM)) : foe.position().add(away.scale(foe.getBbWidth() / 2 + 1.5));
-            Vec3 middle = helper.absoluteVec(MIDDLE);
-            Vec3 fromMiddle = goal.subtract(middle).multiply(1, 0, 1);
-            Vec3 there = fromMiddle.length() > RADIUS ? middle.add(fromMiddle.normalize().scale(RADIUS)) : goal;
+            Vec3 there = keepIn(goal);
             if (style == Style.READS) {
                 FloorReader floor = new FloorReader(player, LATE);
                 legs.walkTo(floor.safeWay(there), 0, floor.isTimeToJump());
