@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "spellbeasts:block/whitewood_planks"
+  }
+}

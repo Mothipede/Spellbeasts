@@ -67,12 +67,13 @@ public class BookwildTests {
     public void beastsAndBindersStayOnTheirSide(GameTestHelper helper) {
         Fixtures.floor(helper);
         BlockPos middle = new BlockPos(3, 2, 4);
-        Direction.Plane.HORIZONTAL.forEach(side -> helper.setBlock(middle.relative(side), GateModule.KEY_BLOCK));
-        helper.setBlock(middle, GateModule.PORTAL);
+        // Without the ring, so nobody may look at whether it is whole.
+        helper.getLevel().setBlock(helper.absolutePos(middle), GateModule.PORTAL.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, Vec3.atBottomCenterOf(middle));
         Catcher catcher = helper.spawn(BinderModule.CATCHER, Vec3.atBottomCenterOf(middle));
         catcher.setNoAi(true);
         helper.runAfterDelay(40, () -> {
+            helper.assertBlockPresent(GateModule.PORTAL, middle);
             for (Entity fighter : List.of(beast, catcher)) {
                 helper.assertTrue(fighter.isAlive() && fighter.level() == helper.getLevel(), fighter.getType() + " went through the portal");
                 fighter.discard();
@@ -147,7 +148,7 @@ public class BookwildTests {
             assertRecipe(helper, "runesilver_" + name);
         }
         for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
-            "orange_dye_from_ember_bloom", "paper_from_paper_log", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
+            "orange_dye_from_ember_bloom", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
             assertRecipe(helper, name);
         }
         helper.succeed();

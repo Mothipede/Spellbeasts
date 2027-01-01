@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_0",
+  "textures": {
+    "all": "spellbeasts:block/duskwood_sign",
+    "particle": "spellbeasts:block/shelf_planks"
+  }
+}

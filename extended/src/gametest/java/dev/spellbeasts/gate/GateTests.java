@@ -41,7 +41,13 @@ public class GateTests {
 
     private static void ring(GameTestHelper helper) {
         Fixtures.floor(helper);
-        Direction.Plane.HORIZONTAL.forEach(side -> helper.setBlock(MIDDLE.relative(side), GateModule.KEY_BLOCK));
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                if (Math.max(Math.abs(x), Math.abs(z)) == 2 && Math.abs(x) != Math.abs(z)) {
+                    helper.setBlock(MIDDLE.offset(x, 0, z), x == 0 || z == 0 ? GateModule.KEY_BLOCK : Blocks.REDSTONE_BLOCK);
+                }
+            }
+        }
     }
 
     /** Dropped from right above the middle. */
@@ -60,30 +66,87 @@ public class GateTests {
     @GameTest(maxTicks = 200)
     public void keysAndBreathOpenThePortal(GameTestHelper helper) {
         ring(helper);
-        ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
-        List<BlockPos> locks = Direction.Plane.HORIZONTAL.stream().map(MIDDLE::relative).toList();
-        for (BlockPos lock : locks.subList(0, 3)) {
-            use(helper, player, GateModule.GATE_KEY, lock);
-            helper.assertBlockProperty(lock, KeyBlock.LOCK, Lock.TURNED);
-        }
-        helper.assertTrue(!isTold(player, "portal.keys_set"), "the hint came too early");
+        ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2, 0.5));
+        List<BlockPos> locks = Direction.Plane.HORIZONTAL.stream().map(side -> MIDDLE.relative(side, 2)).toList();
+        locks.subList(0, 3).forEach(lock -> helper.setBlock(lock, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, Lock.TURNED)));
         use(helper, player, GateModule.GATE_KEY, locks.get(3));
-        helper.assertTrue(isTold(player, "portal.keys_set"), "no hint");
-        helper.assertTrue(player.getMainHandItem().is(GateModule.GATE_KEY), "the key should still be there");
-        splash(helper, player);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "the key should be in the lock");
+        helper.runAfterDelay(10, () -> {
+            use(helper, player, Items.AIR, locks.get(3));
+            helper.assertBlockProperty(locks.get(3), KeyBlock.LOCK, Lock.EMPTY);
+            helper.assertTrue(!isTold(player, "portal.keys_set"), "the hint came too early");
+        });
+        helper.runAfterDelay(25, () -> {
+            locks.forEach(lock -> helper.assertBlockProperty(lock, KeyBlock.LOCK, Lock.TURNED));
+            helper.assertTrue(isTold(player, "portal.keys_set"), "no hint");
+            helper.assertTrue(Gate.middleBeside(helper.getLevel(), helper.absolutePos(locks.getFirst())) != null, "should be ready");
+            for (BlockPos stone : List.of(MIDDLE.offset(2, 0, -1), MIDDLE.offset(1, 0, 2))) {
+                Block was = helper.getBlockState(stone).getBlock();
+                helper.setBlock(stone, Blocks.GLASS_PANE);
+                helper.assertTrue(Gate.middleBeside(helper.getLevel(), helper.absolutePos(locks.getFirst())) == null, "a ring without " + was);
+                helper.setBlock(stone, was);
+            }
+            splash(helper, player);
+        });
         // The dragon of the test world is alive.
-        helper.runAfterDelay(70, () -> {
+        helper.runAfterDelay(95, () -> {
             helper.assertBlockNotPresent(GateModule.PORTAL, MIDDLE);
             helper.assertTrue(isTold(player, "portal.dragon_lives"), "nobody says that the dragon lives");
             player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             splash(helper, player);
         });
-        helper.runAfterDelay(140, () -> {
-            helper.assertBlockPresent(GateModule.PORTAL, MIDDLE);
+        helper.runAfterDelay(165, () -> {
+            BlockPos.betweenClosed(MIDDLE.offset(-1, 0, -1), MIDDLE.offset(1, 0, 1)).forEach(pos -> helper.assertBlockPresent(GateModule.PORTAL, pos));
             locks.forEach(lock -> helper.assertBlockProperty(lock, KeyBlock.LOCK, Lock.OPEN));
             helper.setBlock(locks.getFirst(), Blocks.AIR);
             helper.assertBlockNotPresent(GateModule.PORTAL, MIDDLE);
             locks.subList(1, 4).forEach(lock -> helper.assertBlockProperty(lock, KeyBlock.LOCK, Lock.EMPTY));
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** In, round by hitting it, and out again. The lock stays turned. Whoever mines it gets the key and a locked block. */
+    @GameTest(maxTicks = 100)
+    public void theKeyComesOutAgain(GameTestHelper helper) {
+        helper.setBlock(MIDDLE, GateModule.KEY_BLOCK);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
+        BlockPos at = helper.absolutePos(MIDDLE);
+        use(helper, player, GateModule.GATE_KEY, MIDDLE);
+        helper.runAfterDelay(10, () -> helper.getBlockState(MIDDLE).attack(helper.getLevel(), at, player));
+        helper.runAfterDelay(35, () -> {
+            helper.assertBlockProperty(MIDDLE, KeyBlock.LOCK, Lock.TURNED);
+            use(helper, player, Items.AIR, MIDDLE);
+            helper.assertTrue(player.getInventory().contains(stack -> stack.is(GateModule.GATE_KEY)), "the key should be back");
+            helper.assertBlockProperty(MIDDLE, KeyBlock.LOCK, Lock.TURNED);
+            helper.setBlock(MIDDLE, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, Lock.EMPTY));
+        });
+        helper.runAfterDelay(50, () -> use(helper, player, GateModule.GATE_KEY, MIDDLE));
+        helper.runAfterDelay(60, () -> {
+            helper.getLevel().destroyBlock(at, true);
+            helper.assertItemEntityPresent(GateModule.GATE_KEY, MIDDLE, 2);
+            helper.assertItemEntityPresent(GateModule.KEY_BLOCK_ITEM, MIDDLE, 2);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** The key stands above its block. Looking at it is enough, but looking past it isn't. */
+    @GameTest
+    public void oneTurnsTheKeyOneLooksAt(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        helper.setBlock(MIDDLE, GateModule.KEY_BLOCK);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 1.5));
+        use(helper, player, GateModule.GATE_KEY, MIDDLE);
+        KeyBlockEntity lock = helper.getBlockEntity(MIDDLE, KeyBlockEntity.class);
+        helper.runAfterDelay(10, () -> {
+            BlockPos behind = MIDDLE.south(2);
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(6.5, 3.4, 4.5)));
+            use(helper, player, Items.AIR, behind);
+            helper.assertFalse(lock.isTurning(), "turned without being looked at");
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(4.5, 3.4, 4.5)));
+            use(helper, player, Items.AIR, behind);
+            helper.assertTrue(lock.isTurning(), "looking at the key should be enough");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -127,11 +190,11 @@ public class GateTests {
             helper.assertValueEqual(secondExit, firstExit, "exit of a portal close by");
             helper.assertTrue(firstExit.distManhattan(GateTravel.scaled(home, wild, first).atY(firstExit.getY())) <= 32, "came out at " + firstExit);
             TeleportTransition back = GateTravel.travel(wild, player, secondExit);
-            helper.assertTrue(back.newLevel() == home && back.position().distanceTo(Vec3.atCenterOf(second)) < 6, "came home at " + back.position());
+            helper.assertTrue(back.newLevel() == home && back.position().distanceTo(Vec3.atCenterOf(second)) < 7, "came home at " + back.position());
             // The command goes the same way, and never into the portal, which would take one straight back.
             GateTravel.goHome(player);
-            helper.assertTrue(player.level() == home && player.position().distanceTo(Vec3.atCenterOf(second)) < 6, "the command came home at " + player.position());
-            helper.assertFalse(new AABB(second).inflate(0, 3, 0).intersects(player.getBoundingBox()), "the command put them into the portal");
+            helper.assertTrue(player.level() == home && player.position().distanceTo(Vec3.atCenterOf(second)) < 7, "the command came home at " + player.position());
+            helper.assertFalse(new AABB(second).inflate(1, 3, 1).intersects(player.getBoundingBox()), "the command put them into the portal");
             BlockPos farExit = go(helper, player, home, far);
             helper.assertTrue(Math.abs(farExit.getX() - firstExit.getX() - 100) <= 32, "12800 blocks should be 100, not " + (farExit.getX() - firstExit.getX()));
 
@@ -207,7 +270,7 @@ public class GateTests {
         }
         helper.assertTrue(to.getWorldBorder().isWithinBounds(trip.position()), "arrived behind the border at " + trip.position());
         return BlockPos.betweenClosedStream(BlockPos.containing(trip.position()).offset(-5, -4, -5), BlockPos.containing(trip.position()).offset(5, 4, 5))
-            .filter(pos -> to.getBlockState(pos).is(GateModule.PORTAL)).map(BlockPos::immutable).findFirst()
+            .filter(pos -> to.getBlockState(pos).is(GateModule.PORTAL)).map(pos -> PortalBlock.middle(to.getBlockState(pos), pos)).findFirst()
             .orElseThrow(() -> helper.assertionException("no portal near " + trip.position()));
     }
 

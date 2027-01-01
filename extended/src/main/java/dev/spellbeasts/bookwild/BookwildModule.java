@@ -61,6 +61,7 @@ public final class BookwildModule {
         BuiltInRegistries.BLOCK.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
         BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
         CaveBlocks.register();
+        WoodSet.register();
         RuinBlocks.register();
         CaveSpores.register();
         BookwildItems.register();

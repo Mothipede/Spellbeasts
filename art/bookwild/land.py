@@ -129,15 +129,14 @@ for i in range(4):
     write(A + 'models/block/' + nth('bleached_log', i), {'parent': 'minecraft:block/cube_column', 'textures': {'side': B + nth('bleached_log_side', i), 'end': B + 'bleached_log_top'}})
 tint(texture('black_log_top'), [BLACK[1], *ramp('#6B3A2E #7F4838 #925743')], [SUN[1], *ramp('#9C774E #BD9664 #D8B280')]).save(A + 'textures/block/bleached_log_top.png')
 def like_black_log(name):
-    """Everything a log needs besides its models."""
+    """Everything a log needs besides its models. What can be made of it is in woods.py."""
     swap = lambda o: json.loads(json.dumps(o).replace('black_log', name)); load = lambda path: json.load(open(path + '.json'))
     write(A + 'blockstates/' + name, swap(load(A + 'blockstates/black_log'))); write(A + 'items/' + name, {'model': {'type': 'minecraft:model', 'model': B + name}})
     write(D + 'spellbeasts/loot_table/blocks/' + name, swap(load(D + 'spellbeasts/loot_table/blocks/black_log')))
     for tag in ('block/logs_that_burn', 'block/blocks_motion_no_leaves', 'item/logs_that_burn'): change(D + 'minecraft/tags/' + tag, lambda o: add(o['values'], 'spellbeasts:' + name))
-    write(D + 'spellbeasts/recipe/oak_planks_from_' + name, {'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'planks', 'ingredients': ['spellbeasts:' + name], 'result': {'id': 'minecraft:oak_planks', 'count': 4}})
 def learn(name, items, recipes): write(D + 'spellbeasts/advancement/recipes/' + name, {'parent': 'minecraft:recipes/root', 'criteria': {'has_it': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': ['spellbeasts:' + n for n in items]}]}}},
     'rewards': {'recipes': ['spellbeasts:' + n for n in recipes]}})
-like_black_log('bleached_log'); learn('bleached_log', ['bleached_log'], ['oak_planks_from_bleached_log'])
+like_black_log('bleached_log')
 
 # The logs of the thorn trees: the bark of a bleached log, with a few teeny thorns on all four sides. Each is two flat pieces crossed at a slant, like grass.
 # Few and small, and not drawn where a block covers that side, so that whole plains of these trees stay cheap.
@@ -169,7 +168,7 @@ for i in range(4):
     cube = {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {f: {'texture': '#end' if f in ('up', 'down') else '#side', 'cullface': f} for f in ('down', 'up', 'north', 'south', 'west', 'east')}}
     write(A + 'models/block/' + nth('thorny_bleached_log', i), {'parent': 'minecraft:block/block', 'textures': {'particle': side, 'side': side, 'end': end, 'spikes': B + 'log_spikes'}, 'elements': [cube] + thorny(30 + i)})
 like_black_log('thorny_bleached_log'); craft('thorny_bleached_log', ['spellbeasts:bleached_log', 'spellbeasts:bramble'], 'thorny_bleached_log', 1)
-learn('thorny_bleached_log', ['thorny_bleached_log', 'bramble'], ['thorny_bleached_log', 'oak_planks_from_thorny_bleached_log'])
+learn('thorny_bleached_log', ['thorny_bleached_log', 'bramble'], ['thorny_bleached_log'])
 
 # Leaves one can look through, nearly as much as through the game's own oak: the drawing stays, but its gaps grow into the shade around them.
 def airy(im, gaps=72):
@@ -253,14 +252,5 @@ patches('pale_stone_lower', 4, 52, {'type': 'minecraft:count', 'count': 1}); pat
 for place in ('black_spires', 'blank_page', 'golden_plains', 'ink_fen', 'paper_forest'):
     def stones(o):
         o['features'][6] = ['spellbeasts:pale_stone_lower', 'spellbeasts:pale_stone_upper']
-        o['effects']['dry_foliage_color'] = '#8A5A34'  # Brown leaves, and not the olive that the game works out for this land.
         if place == 'paper_forest': o['features'][9] = ['spellbeasts:crimson_grass' if f == 'spellbeasts:golden_grass' else f for f in o['features'][9]]
     change(W + 'biome/' + place, stones)
-# Fallen leaves: under each kind of tree twice as many in its own color as brown ones.
-def litter(own, *trees):
-    def f(o):
-        size = {'height': 2, 'radius': 7, 'tries': 110} if o['trunk_placer']['type'] == 'minecraft:mega_jungle_trunk_placer' else {'height': 2, 'radius': 5, 'tries': 60}
-        o['decorators'] = [d for d in o['decorators'] if d['type'] != 'minecraft:place_on_ground'] + [{'type': 'minecraft:place_on_ground', 'block_state_provider': {'type': 'minecraft:weighted', 'entries': [
-            {'data': {'id': leaf, 'properties': {'facing': side, 'segment_amount': str(n)}}, 'weight': often} for leaf, often in ((own, 2), ('minecraft:leaf_litter', 1)) for side in ('north', 'east', 'south', 'west') for n in (1, 2, 3)]}, **size}]
-    for tree in trees: change(W + 'feature/' + tree, f)
-litter('spellbeasts:crimson_litter', *['crimson_tree' + kind for kind in ('', '_bare', '_big', '_flat', '_giant', '_grand', '_small')])

@@ -73,7 +73,7 @@ public final class ColosseumWay {
     /** Opens the way back in the middle of the arena. Call it when the boss of the bosses has been beaten. */
     public static void openWayBack(ServerLevel colosseum) {
         if (!isWayBackOpen(colosseum)) {
-            hole().forEach(pos -> colosseum.setBlockAndUpdate(pos, part(pos)));
+            PortalBlock.fill(ARENA, true, colosseum::setBlockAndUpdate);
             colosseum.playSound(null, ARENA, GateModule.WAY_OPENS, SoundSource.BLOCKS, 2, 1);
         }
     }
@@ -101,10 +101,6 @@ public final class ColosseumWay {
 
     private static Stream<BlockPos> hole() {
         return BlockPos.betweenClosedStream(ARENA.offset(-HALF, 0, -HALF), ARENA.offset(HALF, 0, HALF));
-    }
-
-    private static BlockState part(BlockPos pos) {
-        return GateModule.PORTAL.defaultBlockState().setValue(PortalBlock.PART, 1 + (pos.getX() - ARENA.getX() + HALF) + 3 * (pos.getZ() - ARENA.getZ() + HALF));
     }
 
     /** Called right after the player's things have dropped where they died. They also have to survive a fall into the void. */

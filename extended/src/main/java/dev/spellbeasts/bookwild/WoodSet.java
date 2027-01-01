@@ -11,14 +11,17 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
@@ -88,7 +91,7 @@ public final class WoodSet {
     public final Block trapdoor;
     public final EntityType<Boat> boat;
     public final EntityType<ChestBoat> chestBoat;
-    /** All that has an item and isn't in {@link BookwildBlocks#WITH_ITEMS}, in the order of the creative tab. */
+    /** All whose item is an ordinary one, in the order of the creative tab. */
     private final List<Block> plain = new ArrayList<>();
     private final MapColor colour;
     private Item boatItem;
@@ -99,13 +102,19 @@ public final class WoodSet {
         this.log = log;
         this.colour = colour;
         BlockSetType set = BlockSetType.DEFAULT_WOOD;
-        WoodType type = WoodTypeBuilder.copyOf(WoodType.PALE_OAK).register(Spellbeasts.id(name), set);
+        WoodType type = WoodTypeBuilder.copyOf(WoodType.PALE_OAK).build(Spellbeasts.id(name), set);
 
+        plain(log);
+        if (log == BookwildBlocks.BLEACHED_LOG) {
+            plain(BookwildBlocks.THORNY_BLEACHED_LOG);
+        }
         wood = add("wood", RotatedPillarBlock::new, Blocks.PALE_OAK_WOOD);
         strippedLog = plain(register("stripped_" + name + "_log", RotatedPillarBlock::new, Blocks.STRIPPED_PALE_OAK_LOG));
         strippedWood = plain(register("stripped_" + name + "_wood", RotatedPillarBlock::new, Blocks.STRIPPED_PALE_OAK_WOOD));
-        planks = oldPlanks != null ? oldPlanks : add("planks", Block::new, Blocks.PALE_OAK_PLANKS);
-        if (oldStairs == null) {
+        planks = oldPlanks != null ? plain(oldPlanks) : add("planks", Block::new, Blocks.PALE_OAK_PLANKS);
+        if (oldStairs != null) {
+            plain(oldStairs);
+        } else {
             add("stairs", p -> new StairBlock(planks.defaultBlockState(), p), Blocks.PALE_OAK_STAIRS);
         }
         add("slab", SlabBlock::new, Blocks.PALE_OAK_SLAB);
@@ -126,7 +135,7 @@ public final class WoodSet {
         chestBoat = ModEntities.register(Spellbeasts.id(name + "_chest_boat"), floating((kind, level) -> new ChestBoat(kind, level, dropsChestBoat)));
     }
 
-    private static <T extends net.minecraft.world.entity.Entity> EntityType.Builder<T> floating(EntityType.EntityFactory<T> factory) {
+    private static <T extends Entity> EntityType.Builder<T> floating(EntityType.EntityFactory<T> factory) {
         return EntityType.Builder.of(factory, MobCategory.MISC).noLootTable().sized(1.375F, 0.5625F).eyeHeight(0.5625F).clientTrackingRange(10);
     }
 
@@ -163,25 +172,24 @@ public final class WoodSet {
             set.plain.stream().filter(block -> block instanceof SlabBlock || block instanceof StairBlock || block instanceof FenceBlock || block instanceof FenceGateBlock)
                 .forEach(block -> fire.add(block, 5, 20));
         }
-        fire.add(BookwildBlocks.SHELF_STAIRS, 5, 20);
         fire.add(BookwildBlocks.THORNY_BLEACHED_LOG, 5, 5);
         UseBlockCallback.EVENT.register(WoodSet::strip);
     }
 
     /** The items, in the order of the creative tab. */
-    void registerItems(BookwildItems.Registrar items) {
+    void registerItems() {
         for (Block block : plain) {
-            items.register(path(block), p -> new BlockItem(block, p), named().cookingFuel(burns(block)));
+            BookwildItems.register(path(block), p -> new BlockItem(block, p), named().cookingFuel(burns(block)));
         }
-        items.register(name + "_door", p -> new DoubleHighBlockItem(door, p), named().cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE));
-        items.register(name + "_shelf", p -> new BlockItem(shelf, p), named().cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_BLOCKS)
+        BookwildItems.register(name + "_door", p -> new DoubleHighBlockItem(door, p), named().cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE));
+        BookwildItems.register(name + "_shelf", p -> new BlockItem(shelf, p), named().cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_BLOCKS)
             .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
-        items.register(name + "_sign", p -> new StandingAndWallBlockItem(sign, wallSign, net.minecraft.core.Direction.DOWN, p),
+        BookwildItems.register(name + "_sign", p -> new StandingAndWallBlockItem(sign, wallSign, Direction.DOWN, p),
             named().cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE).stacksTo(16).signText());
-        items.register(name + "_hanging_sign", p -> new HangingSignItem(hangingSign, wallHangingSign, p),
+        BookwildItems.register(name + "_hanging_sign", p -> new HangingSignItem(hangingSign, wallHangingSign, p),
             named().cookingFuel(ContextIntProviders.COOKING_TIME_HANGING_SIGNS).stacksTo(16).signText());
-        boatItem = items.register(name + "_boat", BoatItem::new, boat(boat));
-        chestBoatItem = items.register(name + "_chest_boat", BoatItem::new, boat(chestBoat));
+        boatItem = BookwildItems.register(name + "_boat", BoatItem::new, boat(boat));
+        chestBoatItem = BookwildItems.register(name + "_chest_boat", BoatItem::new, boat(chestBoat));
     }
 
     private static Item.Properties named() {
@@ -198,7 +206,7 @@ public final class WoodSet {
     }
 
     static String path(Block block) {
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+        return BuiltInRegistries.BLOCK.getKey(block).getPath();
     }
 
     /** What is left of a log or its bark once an axe has peeled it, or null for any other block. */

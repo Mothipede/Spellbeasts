@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_attached_hanging_sign_rot_2",
+  "textures": {
+    "all": "spellbeasts:block/whitewood_hanging_sign",
+    "particle": "spellbeasts:block/stripped_whitewood_log"
+  }
+}

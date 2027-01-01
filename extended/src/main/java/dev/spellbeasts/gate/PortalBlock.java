@@ -2,6 +2,7 @@ package dev.spellbeasts.gate;
 
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.bookwild.BookwildSounds;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -29,28 +31,48 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A hole with red light in it that leads somewhere else. One drops into it from above. Alone, it is the middle of a {@link Gate}
- * between the worlds. Nine of them side by side are the way out of the colosseum, see {@link ColosseumWay}.
+ * A hole of three by three blocks that leads somewhere else. One drops into it from above. In a ring of stone it is a {@link Gate}
+ * between the worlds. In the floor of the colosseum it is the way out, see {@link ColosseumWay}.
  */
 public final class PortalBlock extends Block implements Portal {
-    /** 0 alone, or which ninth of a large one: 1 to 3 in the north, from west to east, and so on. */
-    static final IntegerProperty PART = IntegerProperty.create("part", 0, 9);
+    /** Which ninth it is: 1 to 3 in the north, from west to east, and so on. */
+    private static final IntegerProperty PART = IntegerProperty.create("part", 1, 9);
+    private static final int MIDDLE = 5;
+    /** Whether it is the way out of the colosseum. */
+    private static final BooleanProperty LEADS_TO_ALTAR = BooleanProperty.create("leads_to_altar");
     /** Down to the ground, because small things lie there while the other side isn't ready. */
     private static final VoxelShape SHAPE = Block.column(16, 0, 15);
     private static final DustParticleOptions SPARK = new DustParticleOptions(0xFF5A3C, 0.9F);
 
     PortalBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(PART, 0));
+        registerDefaultState(defaultBlockState().setValue(PART, MIDDLE).setValue(LEADS_TO_ALTAR, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PART);
+        builder.add(PART, LEADS_TO_ALTAR);
     }
 
     private static boolean leadsToAltar(BlockState state) {
-        return state.getValue(PART) > 0;
+        return state.getValue(LEADS_TO_ALTAR);
+    }
+
+    /** Hands out all nine blocks of a hole. */
+    static void fill(BlockPos middle, boolean leadsToAltar, BiConsumer<BlockPos, BlockState> put) {
+        for (int part = 1; part <= 9; part++) {
+            BlockState state = GateModule.PORTAL.defaultBlockState().setValue(PART, part).setValue(LEADS_TO_ALTAR, leadsToAltar);
+            put.accept(middle.subtract(toMiddle(state)), state);
+        }
+    }
+
+    private static BlockPos toMiddle(BlockState state) {
+        int part = state.getValue(PART) - 1;
+        return new BlockPos(1 - part % 3, 0, 1 - part / 3);
+    }
+
+    static BlockPos middle(BlockState state, BlockPos pos) {
+        return pos.offset(toMiddle(state));
     }
 
     @Override
@@ -63,11 +85,16 @@ public final class PortalBlock extends Block implements Portal {
         return SHAPE;
     }
 
-    /** Between key blocks it closes when one of them goes. */
+    /** It closes when a key block goes, or a block of redstone beside it. */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
-        return !leadsToAltar(state) && direction.getAxis().isHorizontal() && !neighbour.is(GateModule.KEY_BLOCK) ? Blocks.AIR.defaultBlockState() : state;
+        if (leadsToAltar(state) || direction.getAxis().isVertical()) {
+            return state;
+        }
+        BlockPos fromMiddle = neighbourPos.subtract(middle(state, pos));
+        boolean isInside = Math.abs(fromMiddle.getX()) <= 1 && Math.abs(fromMiddle.getZ()) <= 1;
+        return (isInside ? neighbour.is(this) : Gate.isRingStone(neighbour, fromMiddle)) ? state : Blocks.AIR.defaultBlockState();
     }
 
     @Override
@@ -86,17 +113,21 @@ public final class PortalBlock extends Block implements Portal {
         }
         // Beasts and Archivists stay on their side. Everyone else waits in it until the land on the other side is there.
         if (world instanceof ServerLevel level && entity.canUsePortal(false)
-            && entity.getSelfAndPassengers().noneMatch(Fighter.class::isInstance) && GateTravel.prepare(level, pos, entity)) {
+            && entity.getSelfAndPassengers().noneMatch(Fighter.class::isInstance) && GateTravel.prepare(level, middle(state, pos), entity)) {
             entity.setAsInsidePortal(this, pos);
         }
     }
 
     @Override
     public @Nullable TeleportTransition getPortalDestination(ServerLevel level, Entity entity, BlockPos pos) {
-        if (leadsToAltar(level.getBlockState(pos))) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(this)) {
+            return null;
+        }
+        if (leadsToAltar(state)) {
             return entity instanceof ServerPlayer player ? ColosseumWay.travel(level, player, pos) : null;
         }
-        return GateTravel.travel(level, entity, pos);
+        return GateTravel.travel(level, entity, middle(state, pos));
     }
 
     @Override
@@ -104,7 +135,7 @@ public final class PortalBlock extends Block implements Portal {
         for (int i = 0; i < 2; i++) {
             level.addParticle(SPARK, pos.getX() + random.nextDouble(), pos.getY() + 1 + random.nextDouble() * 1.5, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
         }
-        if (random.nextInt(120) == 0) {
+        if (random.nextInt(600) == 0) {
             level.playLocalSound(pos, BookwildSounds.PORTAL_TRAVEL, SoundSource.BLOCKS, 0.25F, 0.8F, false);
         }
     }

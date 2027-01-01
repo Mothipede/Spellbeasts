@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "spellbeasts:block/whitewood_slab"
+    },
+    "type=double": {
+      "model": "spellbeasts:block/whitewood_planks"
+    },
+    "type=top": {
+      "model": "spellbeasts:block/whitewood_slab_top"
+    }
+  }
+}

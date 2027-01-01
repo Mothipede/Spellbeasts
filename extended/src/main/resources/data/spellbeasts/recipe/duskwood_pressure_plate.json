@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_pressure_plate",
+  "key": {
+    "#": "spellbeasts:shelf_planks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "spellbeasts:duskwood_pressure_plate"
+  }
+}

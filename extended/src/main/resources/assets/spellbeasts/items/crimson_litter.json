@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "spellbeasts:item/crimson_litter"
+    "model": "spellbeasts:item/litter",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2999757
+      }
+    ]
   }
 }

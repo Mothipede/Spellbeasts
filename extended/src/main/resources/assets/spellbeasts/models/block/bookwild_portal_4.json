@@ -3,7 +3,11 @@
   "textures": {
     "particle": "spellbeasts:block/bookwild_portal_wall",
     "wall": "spellbeasts:block/bookwild_portal_wall",
-    "a": "spellbeasts:block/bookwild_portal_large_a"
+    "light": "spellbeasts:block/bookwild_portal_light",
+    "a": "spellbeasts:block/bookwild_portal_a",
+    "b": "spellbeasts:block/bookwild_portal_b",
+    "c": "spellbeasts:block/bookwild_portal_c",
+    "d": "spellbeasts:block/bookwild_portal_d"
   },
   "elements": [
     {
@@ -15,6 +19,81 @@
       "to": [
         16,
         2,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#d",
+          "uv": [
+            0.0,
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        0
+      ],
+      "to": [
+        16,
+        7,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#c",
+          "uv": [
+            0.0,
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        0
+      ],
+      "to": [
+        16,
+        11,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#b",
+          "uv": [
+            0.0,
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14.5,
+        0
+      ],
+      "to": [
+        16,
+        14.5,
         16
       ],
       "shade": false,
@@ -33,12 +112,12 @@
     },
     {
       "from": [
-        0,
+        0.03,
         0,
         0
       ],
       "to": [
-        0,
+        0.03,
         15,
         16
       ],
@@ -50,6 +129,40 @@
           "uv": [
             0,
             1,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.03,
+        15,
+        0
+      ],
+      "to": [
+        0.03,
+        31,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
             16,
             16
           ]

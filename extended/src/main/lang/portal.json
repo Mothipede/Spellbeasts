@@ -5,6 +5,7 @@
   "item.spellbeasts.gate_key": "Gate Key",
   "item.spellbeasts.gate_key_fragment": "Gate Key Fragment",
   "item.spellbeasts.splash_dragon_breath": "Splash Potion of Dragon's Breath",
+  "message.spellbeasts.portal.ring_open": "All four locks are open, but the ring around them isn't whole. Nothing stirs.",
   "message.spellbeasts.portal.keys_set": "All four locks are open. The ground trembles, holding its breath.",
   "message.spellbeasts.portal.dragon_lives": "The breath sinks into the ground. She whose breath it was still lives, and nothing opens.",
   "message.spellbeasts.portal.wrong_place": "The ground here doesn't answer.",

@@ -3,7 +3,7 @@
   "textures": {
     "particle": "spellbeasts:block/smooth_black_stone",
     "down": "spellbeasts:block/smooth_black_stone",
-    "up": "spellbeasts:block/key_block_top",
+    "up": "spellbeasts:block/key_block_top_across",
     "north": "spellbeasts:block/key_block_north",
     "east": "spellbeasts:block/key_block_east",
     "south": "spellbeasts:block/key_block_south",

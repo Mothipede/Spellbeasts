@@ -55,17 +55,50 @@ public final class GatePictures implements FabricClientGameTest {
             ServerLevel level = player.level();
             BlockPos pos = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.blockPosition().offset(8, 0, 8));
             BlockPos.betweenClosed(pos.offset(-9, 0, -9), pos.offset(9, 14, 9)).forEach(leaf -> level.setBlockAndUpdate(leaf, Blocks.AIR.defaultBlockState()));
-            Direction.Plane.HORIZONTAL.forEach(side -> level.setBlockAndUpdate(pos.relative(side), GateModule.KEY_BLOCK.defaultBlockState()));
+            Gate.build(level, pos);
+            BlockPos.betweenClosed(pos.offset(-9, -1, -9), pos.offset(9, -1, 9)).forEach(ground -> level.setBlockAndUpdate(ground, Blocks.GRASS_BLOCK.defaultBlockState()));
+            BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1)).forEach(hole -> level.setBlockAndUpdate(hole, Blocks.AIR.defaultBlockState()));
             return pos;
         });
+        world.getServer().runCommand("kill @e[type=item]");
         lookAt(world, middle);
         BookwildPictures.shoot(context, world, "portal_1_empty");
+        // The key goes in, turns and comes out again.
+        BlockPos lock = middle.north(2);
+        look(world, lock, 1.2, 1.3, -2);
+        context.waitTicks(10);
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+        });
+        for (int frame = 0; frame < 50; frame++) {
+            if (frame == 3 || frame == 17 || frame == 41) {
+                boolean isFirst = frame == 3;
+                world.getServer().runOnServer(server -> {
+                    ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                    player.setItemInHand(InteractionHand.MAIN_HAND, isFirst ? new ItemStack(GateModule.GATE_KEY) : ItemStack.EMPTY);
+                    server.overworld().getBlockState(lock).useItemOn(player.getMainHandItem(), server.overworld(), player, InteractionHand.MAIN_HAND,
+                        new BlockHitResult(Vec3.atCenterOf(lock), Direction.UP, lock, false));
+                });
+            }
+            film(context, "key", frame);
+        }
+        world.getServer().runCommand("clear @a");
+        lookAt(world, middle);
         world.getServer().runOnServer(server -> Direction.Plane.HORIZONTAL.forEach(side -> server.overworld()
-            .setBlockAndUpdate(middle.relative(side), GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, KeyBlock.Lock.TURNED))));
+            .setBlockAndUpdate(middle.relative(side, 2), GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, KeyBlock.Lock.TURNED))));
         BookwildPictures.shoot(context, world, "portal_2_keys");
         world.getServer().runOnServer(server -> Gate.breathe(server.overworld(), Vec3.atCenterOf(middle), true));
         context.waitTicks(50);
         BookwildPictures.shoot(context, world, "portal_3_open");
+        for (int frame = 0; frame < 48; frame++) {
+            context.waitTicks(2);
+            film(context, "portal", frame);
+        }
+        look(world, middle, 0.6, 5, -2.6);
+        BookwildPictures.shoot(context, world, "portal_3_from_above");
 
         // Drops in from above, and then waits to be taken along.
         world.getServer().runCommand("gamemode survival @a");
@@ -173,8 +206,12 @@ public final class GatePictures implements FabricClientGameTest {
         return world.getServer().computeOnServer(server -> ColosseumWay.isWayBackOpen(server.getLevel(dev.spellbeasts.colosseum.ColosseumModule.DIMENSION)));
     }
 
+    private static void film(ClientGameTestContext context, String name, int frame) {
+        context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "%s_film_%03d", name, frame)).withSize(640, 360).disableCounterPrefix());
+    }
+
     private static void lookAt(TestSingleplayerContext world, BlockPos middle) {
-        look(world, middle, 2.5, 2.2, -4.5);
+        look(world, middle, 3, 3, -5.5);
     }
 
     /** Looks at the altar as someone who reads it would. @param right, up, back from it */

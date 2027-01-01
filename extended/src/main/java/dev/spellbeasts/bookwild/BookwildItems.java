@@ -76,6 +76,7 @@ public final class BookwildItems {
     private static final List<Item> TAB = new ArrayList<>();
 
     static {
+        WoodSet.ALL.forEach(WoodSet::registerItems);
         for (Block block : Iterables.concat(BookwildBlocks.WITH_ITEMS, RuinBlocks.WITH_ITEMS)) {
             Function<Item.Properties, Item> factory = block instanceof DoublePlantBlock
                 ? p -> new DoubleHighBlockItem(block, p)
@@ -138,7 +139,7 @@ public final class BookwildItems {
         return register("runesilver_" + piece, Item::new, new Item.Properties().humanoidArmor(ARMOUR, type));
     }
 
-    private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
+    static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Spellbeasts.id(name));
         Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
         TAB.add(item);

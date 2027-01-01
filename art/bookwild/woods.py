@@ -275,4 +275,7 @@ def tags():
     write(path, dict(values=old))
 
 for w in WOODS: paint(w); files(w)
+# The planks of Duskwood are older than this file, and had a recipe of their own.
+write(RES + 'data/spellbeasts/recipe/shelf_planks.json', dict(type='minecraft:crafting_shapeless', category='building', group='planks', ingredients=['#spellbeasts:duskwood_logs'], result=dict(id='spellbeasts:shelf_planks', count=4)))
+write(RES + 'data/spellbeasts/advancement/recipes/black_log.json', dict(parent='minecraft:recipes/root', criteria=dict(has_it=dict(trigger='minecraft:inventory_changed', conditions=dict(items=[dict(items='#spellbeasts:duskwood_logs')]))), rewards=dict(recipes=['spellbeasts:shelf_planks'])))
 tags()

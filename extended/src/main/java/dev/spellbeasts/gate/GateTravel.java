@@ -26,7 +26,7 @@ public final class GateTravel {
     /** Portals nearer to each other than this share the one on the other side. In blocks of the Bookwild, so at home it is much more. */
     private static final int SHARE_WITHIN = 8;
     /** Between two portals that appear by themselves, so that none is built into another. */
-    private static final int APART = 8;
+    private static final int APART = 10;
     /** How far inside the world border one comes out. */
     private static final int FROM_BORDER = 24;
     /** How far from the exact place to look for level ground. */
@@ -147,7 +147,7 @@ public final class GateTravel {
         return exit;
     }
 
-    /** Whether it still stands, and inside the world border. */
+    /** Whether it still stands, and is inside the world border. */
     private static boolean isUsable(ServerLevel level, BlockPos pos) {
         return level.getWorldBorder().getDistanceToBorder(pos.getX() + 0.5, pos.getZ() + 0.5) > 2 && level.getBlockState(pos).is(GateModule.PORTAL);
     }
@@ -164,7 +164,7 @@ public final class GateTravel {
                 free = column.immutable();
             }
             BlockPos ground = surface(level, column);
-            boolean isLevel = BlockPos.betweenClosedStream(ground.offset(-2, 0, -2), ground.offset(2, 0, 2)).allMatch(pos -> {
+            boolean isLevel = BlockPos.betweenClosedStream(ground.offset(-3, 0, -3), ground.offset(3, 0, 3)).allMatch(pos -> {
                 BlockPos top = surface(level, pos);
                 return Math.abs(top.getY() - ground.getY()) <= 1 && level.getBlockState(top.below()).getFluidState().isEmpty()
                     && level.getBlockState(top.below()).isFaceSturdy(level, top.below(), Direction.UP);
@@ -174,7 +174,7 @@ public final class GateTravel {
             }
         }
         BlockPos column = free == null ? wanted : free;
-        int highest = BlockPos.betweenClosedStream(column.offset(-2, 0, -2), column.offset(2, 0, 2)).mapToInt(pos -> surface(level, pos).getY()).max().orElseThrow();
+        int highest = BlockPos.betweenClosedStream(column.offset(-3, 0, -3), column.offset(3, 0, 3)).mapToInt(pos -> surface(level, pos).getY()).max().orElseThrow();
         return column.atY(highest + 1);
     }
 
@@ -222,15 +222,15 @@ public final class GateTravel {
             : new TeleportTransition(level, spot, Vec3.ZERO, player.getYRot(), 0, TeleportTransition.PLACE_PORTAL_TICKET.then(GateTravel::playSound)));
     }
 
-    /** Beside the key blocks, or on top of one if there is no room. */
+    /** Beside the ring, or on top of it if there is no room. */
     private static Vec3 spotBeside(ServerLevel level, Entity entity, BlockPos portal) {
         Vec3 spot = freeSpotBeside(level, entity, portal);
-        return spot != null ? spot : Vec3.atBottomCenterOf(portal.south().above());
+        return spot != null ? spot : Vec3.atBottomCenterOf(portal.south(2).above());
     }
 
     private static @Nullable Vec3 freeSpotBeside(ServerLevel level, Entity entity, BlockPos portal) {
         for (BlockPos pos : BlockPos.withinManhattan(portal, 4)) {
-            boolean isInside = Math.abs(pos.getX() - portal.getX()) <= 1 && Math.abs(pos.getZ() - portal.getZ()) <= 1;
+            boolean isInside = Math.abs(pos.getX() - portal.getX()) <= 2 && Math.abs(pos.getZ() - portal.getZ()) <= 2;
             Vec3 spot = isInside ? null : DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
             if (spot != null && level.getWorldBorder().isWithinBounds(spot)) {
                 return spot;
