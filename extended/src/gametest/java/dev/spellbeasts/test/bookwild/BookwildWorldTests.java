@@ -487,7 +487,9 @@ public class BookwildWorldTests {
                 continue;
             }
             all++;
-            long open = Direction.Plane.HORIZONTAL.stream().filter(side -> !wild.getBlockState(pos.relative(side)).canOcclude()).count();
+            // A cave that runs past the back of a split is still inside the mountain.
+            long open = Direction.Plane.HORIZONTAL.stream().map(side -> wild.getBlockState(pos.relative(side)))
+                    .filter(beside -> !beside.canOcclude() && !beside.is(Blocks.CAVE_AIR)).count();
             if (open > 1) {
                 outside++;
                 System.out.println("BOOKWILD magma outside at " + pos.toShortString());
