@@ -28,8 +28,6 @@ public final class MapsModule {
     public static final MenuType<MapTableMenu> MAP_TABLE = Registry.register(BuiltInRegistries.MENU, Spellbeasts.id("map_table"),
             new MenuType<>(MapTableMenu::new, FeatureFlags.VANILLA_SET));
 
-    /** A map gets its magic at the table. */
-    static final SoundEvent MADE_SOUND = ModSounds.register("map.made");
     static final SoundEvent NEAR_SOUND = ModSounds.register("map.near");
 
     private static <T> DataComponentType<T> component(String path, Codec<T> codec) {
