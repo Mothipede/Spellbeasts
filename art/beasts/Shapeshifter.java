@@ -3,7 +3,6 @@ package beasts;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
@@ -12,14 +11,11 @@ import kit.Tex;
 
 /** A shapeshifter as itself: a white robe with the colour of its lands and red runes, and an empty hood. {@link Founder} is another. */
 public class Shapeshifter implements Creature {
-    private static final Ramp CLOTH = Ramp.of("#6A6058", "#8C8278", "#B4AA9E", "#D2CABD", "#EAE4D9", "#FBF8F1");
-    private static final Ramp LINING = Ramp.of("#1E0608", "#3A0C10", "#62141A", "#8C1E22", "#B52C2C");
-    private static final Ramp SKIN = Ramp.of("#17151C", "#25222C", "#37333F", "#4A4553");
+    static final Ramp CLOTH = Ramp.of("#6A6058", "#8C8278", "#B4AA9E", "#D2CABD", "#EAE4D9", "#FBF8F1");
+    static final Ramp LINING = Ramp.of("#1E0608", "#3A0C10", "#62141A", "#8C1E22", "#B52C2C");
+    static final Ramp SKIN = Ramp.of("#17151C", "#25222C", "#37333F", "#4A4553");
     private static final int SHEEN = 0x50F4EEE2;
     private static final String CLOTHES = "skirt,robe_*,body,cowl,arm_l,sleeve_l,hood,hood_tip,hood_end,rim_*:left+right+top+back";
-    /** What only The Founder has. */
-    static final List<String> BOSSES = List.of("tail_*", "leg_*", "plume_*", "flame_*", "wing_*", "sword_*", "shell_*");
-    private static final List<String> RING = List.of("arc_*", "shard_*");
     /** Trim and glow for each of the lands in Lands.java. */
     private static final Map<String, String[]> LANDS = new LinkedHashMap<>();
 
@@ -38,19 +34,17 @@ public class Shapeshifter implements Creature {
         return LANDS.keySet().stream().map(land -> new Look(land, "shapeshifter_" + land, "shapeshifter_" + land + "_glow", 1)).toList();
     }
 
-    @Override public List<String> hidden(Look look) { return Stream.concat(BOSSES.stream(), RING.stream()).toList(); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         String[] c = LANDS.get(look.name());
-        shapeshifter(t, Ramp.blend(10, c[0], c[1], c[2], c[3]), c[4], c[0]);
+        Ramp trim = Ramp.blend(10, c[0], c[1], c[2], c[3]);
+        robe(t, trim, c[4]);
+        hood(t, trim, c[4], c[0]);
+        shine(t, CLOTHES);
     }
 
-    /** @param glow of its eyes, and {@code dim} the rim of it */
-    static void shapeshifter(Tex t, Ramp trim, String glow, String dim) {
-        robe(t, trim, glow);
-        hood(t, trim, glow, dim);
-        // What is white of it shines a little, or it would be grey in the dusk of the colosseum.
-        t.light(CLOTHES, p -> {
+    /** What is white of it shines a little, or it would be grey in the dusk of the colosseum. */
+    static void shine(Tex t, String clothes) {
+        t.light(clothes, p -> {
             int at = p.v * t.w + p.u, red = t.base[at] >> 16 & 0xFF, blue = t.base[at] & 0xFF;
             return t.glow[at] == 0 && Math.min(red, blue) > 0x80 && red > blue && t.base[at] >>> 24 != 0 ? SHEEN : Tex.KEEP;
         });
@@ -76,18 +70,18 @@ public class Shapeshifter implements Creature {
     }
 
     /** Straight heavy folds that run the whole length of the cloth. */
-    private static double fold(Tex.Px p) {
+    static double fold(Tex.Px p) {
         double h = Pattern.hash(p.fx, p.face.ordinal(), p.box.name.length());
         return h > 0.62 ? 1 : h < 0.3 ? -1 : 0;
     }
 
     /** A band of heavy thread: worn unevenly, with a light stitch now and then. */
-    private static int braid(Tex.Px p, Ramp trim) {
+    static int braid(Tex.Px p, Ramp trim) {
         double worn = Pattern.hash(p.fx, p.fy, p.face.ordinal() + p.box.name.length());
         return trim.at(p.tone() + 0.16 * (worn - 0.5) + (Math.floorMod(p.fx + 2 * p.fy, 5) == 0 ? 0.24 : 0));
     }
 
-    /** Nothing in it but dark, and two eyes. */
+    /** Nothing in it but dark, and two eyes that glow, with a dim rim. */
     private static void hood(Tex t, Ramp trim, String glow, String dim) {
         t.fill("hood,hood_tip,hood_end", p -> CLOTH.at(Math.max(p.tone(), 0.42) + 0.24 + (p.side() ? 0.1 * fold(p) : 0)));
         t.fill("hood:front", p -> Ramp.hex("#050407"));

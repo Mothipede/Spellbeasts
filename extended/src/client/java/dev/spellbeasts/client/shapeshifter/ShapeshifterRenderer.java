@@ -9,7 +9,6 @@ import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.shapeshifter.Shapeshifter;
 import dev.spellbeasts.shapeshifter.ShapeshifterModule;
 import java.util.Map;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Draws a shapeshifter as itself: an empty hooded robe, white with the colour of its lands. */
@@ -23,7 +22,7 @@ final class ShapeshifterRenderer extends BeastRenderer<Shapeshifter, Shapeshifte
             Map.of());
 
     ShapeshifterRenderer(EntityRendererProvider.Context context) {
-        super(context, ShapeshifterModule.SHAPESHIFTER, new Model(context.bakeLayer(ShapeshifterClientModule.SHAPESHIFTER)), 0.5F);
+        super(context, ShapeshifterModule.SHAPESHIFTER, new BeastModel<>(context.bakeLayer(ShapeshifterClientModule.SHAPESHIFTER), ANIMATIONS, "head"), 0.5F);
     }
 
     @Override
@@ -51,14 +50,5 @@ final class ShapeshifterRenderer extends BeastRenderer<Shapeshifter, Shapeshifte
     /** What to draw in one frame. */
     static final class State extends BeastRenderState {
         private Lands lands;
-    }
-
-    private static final class Model extends BeastModel<State> {
-        private Model(ModelPart root) {
-            super(root, ANIMATIONS, "head");
-            // Only The Founder has these.
-            root.createPartLookup().apply("ring").visible = false;
-            FounderRenderer.bossParts(root).values().forEach(part -> part.visible = false);
-        }
     }
 }

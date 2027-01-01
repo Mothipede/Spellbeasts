@@ -1,0 +1,259 @@
+# The Founder, who turns into bosses: a shapeshifter that is falling apart. Its right side crumbles away and that arm is gone, and with the
+# other one it holds on to what is left. The scraps break off without end, which FounderRenderer does. The rune on its robe is its own, and
+# before it turns into a boss it is rune_1 to rune_6, the rune of the lands that the boss is from.
+model founder
+class Founder dev.spellbeasts.client.shapeshifter
+texture 128 128
+
+part whole 0 0 0
+  part hips 0 28 0
+    box skirt -5.5 16 -3.5 11 12 7
+    part robe_front 0 28 -4 -5 0 0
+      box robe_front -6 2 -5 12 26 1
+      part rune_own 0 15 -5.2
+        box rune_own -4 11 -5.2 8 8 0
+      part rune_1 0 15 -5.2
+        box rune_1 -4 11 -5.2 8 8 0
+      part rune_2 0 15 -5.2
+        box rune_2 -4 11 -5.2 8 8 0
+      part rune_3 0 15 -5.2
+        box rune_3 -4 11 -5.2 8 8 0
+      part rune_4 0 15 -5.2
+        box rune_4 -4 11 -5.2 8 8 0
+      part rune_5 0 15 -5.2
+        box rune_5 -4 11 -5.2 8 8 0
+      part rune_6 0 15 -5.2
+        box rune_6 -4 11 -5.2 8 8 0
+    part robe_back 0 28 4 9 0 0
+      box robe_back -6.5 1 4.2 13 27 1
+    part robe_l 6.5 28 0 0 0 -7
+      box robe_l 6 1 -4.6 1 27 10
+    part robe_r -6.5 28 0 0 0 7
+      box robe_r -7 1 -4.6 1 27 10
+  part torso 0 28 0 16 0 7
+    box inside -4 28 -2.5 8 12 5
+    box body -6 27 -4 12 14 8
+    box sash -6.5 26 -4.6 13 2 9
+    box stole_l 1 29 -4.6 3 10 1
+    box stole_r -4 29 -4.6 3 10 1 like=stole_l flip
+    box cowl -9 38 -5.5 18 5 11
+    box cowl_hem -9.2 37.5 -5.8 18 1 12 grow=0.1
+    part head 0 43 0 8 0 8
+      box hood -5.5 43 -5 11 12 10
+      box face -4 43 -5.2 8 11 1
+      box rim_top -5 54 -6.4 10 1 2 grow=0.15
+      box rim_peak -2 54.9 -6.7 4 1 5
+      box rim_l 4 42 -6.2 1 12 2
+      box rim_r -5 42 -6.2 1 12 2 like=rim_l flip
+      box rim_corner_l 3 53 -6 1 1 1
+      box rim_corner_r -4 53 -6 1 1 1 like=rim_corner_l flip
+      part hood_tip 0 54 4 -30 0 0
+        box hood_tip -3.5 49.5 3 7 5 6
+        box hood_end -2 51 8 4 2 4
+    part arm_l 9.5 40 0 -26 0 -4
+      box arm_l 6.7 28 -3 6 13 6
+      part fore_l 9.7 29 0 -70 64 0
+        box sleeve_l 6.2 18 -3.5 7 12 7
+        box cuff_l 5.9 18 -4 8 2 8
+        part hand_l 9.7 18 0 -30 0 0
+          box fore_l 8.2 14 -1.5 3 5 3
+          box hand_l 7.7 11 -2 4 4 4
+          box fingers_l 8.2 8 -1.7 3 3 3
+    part arm_r -9.5 40 0 -6 0 10
+      box arm_r -12.7 28 -3 6 13 6
+  part scrap_1 -8.7 8.0 1.9 88 83 67
+    box scrap_1 -9.7 7.0 1.9 3 2 0
+  part scrap_2 -8.1 27.1 -0.3 31 83 6
+    box scrap_2 -9.1 26.1 -0.3 2 2 0
+  part scrap_3 -7.8 46.2 -3.1 60 31 48
+    box scrap_3 -8.8 45.2 -3.1 2 1 0
+  part scrap_4 -8.6 20.4 0.6 1 27 52
+    box scrap_4 -9.6 19.4 0.6 1 2 0
+  part scrap_5 -10.6 39.5 3.3 49 20 9
+    box scrap_5 -11.6 38.5 3.3 3 2 0 like=scrap_1
+  part scrap_6 -7.8 13.6 0.9 16 16 0
+    box scrap_6 -8.8 12.6 0.9 2 2 0 like=scrap_2
+  part scrap_7 -9.9 32.8 -4.0 27 21 21
+    box scrap_7 -10.9 31.8 -4.0 2 1 0 like=scrap_3
+  part scrap_8 -6.6 51.9 3.7 69 86 80
+    box scrap_8 -7.6 50.9 3.7 1 2 0 like=scrap_4
+  part scrap_9 -8.4 26.0 3.5 88 25 49
+    box scrap_9 -9.4 25.0 3.5 3 2 0 like=scrap_1
+  part scrap_10 -6.6 45.1 -1.1 21 18 33
+    box scrap_10 -7.6 44.1 -1.1 2 2 0 like=scrap_2
+  part scrap_11 -7.6 19.2 -1.6 77 75 0
+    box scrap_11 -8.6 18.2 -1.6 2 1 0 like=scrap_3
+  part scrap_12 -11.2 38.4 1.7 8 39 45
+    box scrap_12 -12.2 37.4 1.7 1 2 0 like=scrap_4
+  part scrap_13 -9.1 12.5 -0.2 40 23 61
+    box scrap_13 -10.1 11.5 -0.2 3 2 0 like=scrap_1
+  part scrap_14 -8.9 31.6 -2.6 32 2 45
+    box scrap_14 -9.9 30.6 -2.6 2 2 0 like=scrap_2
+  part scrap_15 -7.7 50.8 -3.9 53 46 48
+    box scrap_15 -8.7 49.8 -3.9 2 1 0 like=scrap_3
+  part scrap_16 -8.7 24.9 -3.9 5 90 23
+    box scrap_16 -9.7 23.9 -3.9 1 2 0 like=scrap_4
+  part scrap_17 -7.2 44.0 3.6 15 31 59
+    box scrap_17 -8.2 43.0 3.6 3 2 0 like=scrap_1
+  part scrap_18 -8.2 18.1 -1.2 67 32 59
+    box scrap_18 -9.2 17.1 -1.2 2 2 0 like=scrap_2
+  part scrap_19 -8.2 37.2 2.0 47 37 4
+    box scrap_19 -9.2 36.2 2.0 2 1 0 like=scrap_3
+  part scrap_20 -8.4 11.4 3.8 26 43 65
+    box scrap_20 -9.4 10.4 3.8 1 2 0 like=scrap_4
+  part scrap_21 -9.2 30.5 3.3 43 35 89
+    box scrap_21 -10.2 29.5 3.3 3 2 0 like=scrap_1
+  part scrap_22 -7.1 49.6 -1.5 40 39 22
+    box scrap_22 -8.1 48.6 -1.5 2 2 0 like=scrap_2
+  part scrap_23 -9.1 23.8 1.0 88 39 61
+    box scrap_23 -10.1 22.8 1.0 2 1 0 like=scrap_3
+  part scrap_24 -10.3 42.9 -3.6 76 68 51
+    box scrap_24 -11.3 41.9 -3.6 1 2 0 like=scrap_4
+  part scrap_25 -7.6 17.0 1.9 44 32 58
+    box scrap_25 -8.6 16.0 1.9 3 2 0 like=scrap_1
+  part scrap_26 -9.3 36.1 -2.8 81 4 63
+    box scrap_26 -10.3 35.1 -2.8 2 2 0 like=scrap_2
+  part scrap_27 -8.2 10.2 -2.3 72 16 80
+    box scrap_27 -9.2 9.2 -2.3 2 1 0 like=scrap_3
+  part scrap_28 -9.8 29.4 -0.7 21 55 47
+    box scrap_28 -10.8 28.4 -0.7 1 2 0 like=scrap_4
+  part scrap_29 -6.3 48.5 2.8 37 18 58
+    box scrap_29 -7.3 47.5 2.8 3 2 0 like=scrap_1
+  part scrap_30 -9.3 22.6 1.0 21 66 58
+    box scrap_30 -10.3 21.6 1.0 2 2 0 like=scrap_2
+  part scrap_31 -11.9 41.8 1.5 40 61 35
+    box scrap_31 -12.9 40.8 1.5 2 1 0 like=scrap_3
+  part scrap_32 -8.1 15.9 -0.8 18 14 48
+    box scrap_32 -9.1 14.9 -0.8 1 2 0 like=scrap_4
+  part scrap_33 -9.6 35.0 0.3 22 80 63
+    box scrap_33 -10.6 34.0 0.3 3 2 0 like=scrap_1
+  part scrap_34 -9.2 9.1 -2.6 62 34 65
+    box scrap_34 -10.2 8.1 -2.6 2 2 0 like=scrap_2
+  part scrap_35 -9.6 28.2 2.9 46 8 45
+    box scrap_35 -10.6 27.2 2.9 2 1 0 like=scrap_3
+  part scrap_36 -7.4 47.4 1.3 39 46 71
+    box scrap_36 -8.4 46.4 1.3 1 2 0 like=scrap_4
+  part scrap_37 -8.9 21.5 -1.8 62 33 88
+    box scrap_37 -9.9 20.5 -1.8 3 2 0 like=scrap_1
+  part scrap_38 -11.4 40.6 3.7 43 83 22
+    box scrap_38 -12.4 39.6 3.7 2 2 0 like=scrap_2
+  part scrap_39 -8.7 14.8 -3.9 70 32 41
+    box scrap_39 -9.7 13.8 -3.9 2 1 0 like=scrap_3
+  part scrap_40 -9.3 33.9 -0.3 64 82 86
+    box scrap_40 -10.3 32.9 -0.3 1 2 0 like=scrap_4
+
+# It trembles, throws its head back and looks after what it loses.
+anim idle 80 loop
+  torso wave rot 1,0,1 times=8
+  head rot 0:0,0,0 26:-10,0,-4 40:-18,-10,-6 56:-16,8,-4 80:0,0,0
+  arm_l rot 0:0,0,0 26:-8,0,4 40:-14,0,6 56:-12,0,4 80:0,0,0
+  robe_front wave rot 2,0,0 times=2
+  robe_back wave rot 2.4,0,0 phase=0.3 times=2
+  robe_l wave rot 0,0,2 times=2
+  robe_r wave rot 0,0,2 times=2 phase=0.4
+
+# It drags itself along: it sinks to its broken side, and heaves itself up again.
+anim walk 32 loop
+  whole pos 0:0,0,0 8:0,-1.5,0 18:0,1,0 32:0,0,0
+  hips rot 0:8,0,0 8:8,0,-3 18:10,0,2 32:8,0,0
+  torso rot 0:8,0,0 8:14,-4,8 18:4,3,-3 32:8,0,0
+  head rot 0:-8,0,0 8:-12,0,-8 18:-8,0,2 32:-8,0,0
+  arm_l rot 0:0,0,0 8:-8,0,4 18:4,0,0 32:0,0,0
+  robe_front wave rot 4,0,0 bias=6,0,0 times=2
+  robe_back wave rot 5,0,0 bias=14,0,0 times=2 phase=0.3
+  robe_l wave rot 0,0,2 bias=10,0,0 times=2
+  robe_r wave rot 0,0,2 bias=10,0,0 times=2 phase=0.4
+
+# Between two bosses: it comes back together and holds its side. Then it can't any longer: it rears up, and flies to pieces.
+anim change 70
+  whole pos 0:0,-5,0 12:0,0,0 46:0,0,0 58:0,3,0 70:0,5,0
+  torso wave rot 1.4,0,1.4 times=10
+  hips rot 0:0,0,0 46:0,0,0 58:-4,0,0 70:-6,0,0
+  head rot 0:30,0,0 12:14,0,0 22:12,10,0 30:12,-10,0 38:14,0,0 46:10,0,0 56:-34,0,-6 70:-44,0,-8
+  arm_l rot 0:10,0,0 12:0,0,0 38:-4,0,2 46:0,0,0 56:8,0,-44 70:10,0,-60
+  fore_l rot 0:0,0,0 46:0,0,0 56:44,-64,0 70:50,-64,0
+  hand_l rot 0:0,0,0 46:0,0,0 56:44,0,0 70:50,0,0
+  arm_r rot 0:0,0,0 46:0,0,0 56:10,0,40 70:10,0,56
+  robe_front rot 0:0,0,0 46:0,0,0 58:-12,0,0 70:-16,0,0
+  robe_back rot 0:0,0,0 46:0,0,0 58:14,0,0 70:20,0,0
+  robe_l rot 0:0,0,0 46:0,0,0 58:0,0,-12 70:0,0,-18
+  robe_r rot 0:0,0,0 46:0,0,0 58:0,0,12 70:0,0,18
+
+# It has gone down and holds itself up on the arm that it has left.
+anim open 40 loop
+  whole wave pos 0,0.3,0 bias=0,-13,0
+  torso wave rot 3,0,1 bias=20,0,-8 phase=0.2
+  head wave rot 5,0,8 bias=10,0,0 phase=0.35
+  arm_l wave rot 3,0,0 bias=-30,0,-14
+  fore_l rot 0:56,-64,0
+  hand_l rot 0:10,0,0
+  robe_front rot 0:-54,0,0
+  robe_back rot 0:46,0,0
+  robe_l rot 0:0,0,-30
+  robe_r rot 0:0,0,30
+
+# It reaches up once more, and there is nothing left that holds it.
+anim death 20
+  whole pos 0:0,0,0 7:0,3,0 20:0,-9,0
+  torso rot 0:0,0,0 7:-28,0,0 20:30,0,-10
+  head rot 0:0,0,0 7:-40,0,0 20:10,0,10
+  arm_l rot 0:0,0,0 7:-110,0,-10 20:-30,0,-40
+  fore_l rot 0:0,0,0 7:50,-64,0 20:40,-64,0
+  hand_l rot 0:0,0,0 7:30,0,0 20:30,0,0
+  robe_front rot 0:0,0,0 7:-8,0,0 20:-50,0,0
+  robe_back rot 0:0,0,0 7:6,0,0 20:46,0,0
+  robe_l rot 0:0,0,0 7:0,0,-6 20:0,0,-44
+  robe_r rot 0:0,0,0 7:0,0,6 20:0,0,44
+
+# The arm goes back across its body, and tears out flat. What comes off it flies at you.
+anim cuts 34 marks=16,2,16
+  whole pos 0:0,0,0 12:0,1,3 16:0,1,3.6 18:0,0,-4/l 24:0,0,-3 34:0,0,0
+  torso rot 0:0,0,0 12:-4,40,0 16:-4,48,0 18:12,-44,0/l 24:8,-36,0 34:0,0,0
+  head rot 0:0,0,0 12:-10,-34,0 16:-10,-42,0 18:-14,38,0/l 24:-12,30,0 34:0,0,0
+  arm_l rot 0:0,0,0 10:-50,0,10 16:-56,0,16 18:-50,0,-62/l 24:-40,0,-56 34:0,0,0
+  fore_l rot 0:0,0,0 10:10,0,0 16:6,4,0 18:66,-64,0/l 24:60,-64,0 34:0,0,0
+  hand_l rot 0:0,0,0 16:-10,0,0 18:40,0,0/l 24:34,0,0 34:0,0,0
+  arm_r rot 0:0,0,0 16:16,0,16 18:30,0,40/l 24:24,0,30 34:0,0,0
+  robe_front rot 0:0,0,0 16:-10,0,0 20:12,0,0 34:0,0,0
+  robe_back rot 0:0,0,0 16:-4,0,0 20:26,0,0 34:0,0,0
+
+# It wraps its arm round itself, and then turns twice with its robe and its arm flung out.
+anim sweep 52 marks=20,14,18
+  whole pos 0:0,0,0 12:0,-2,0 20:0,-3,0 24:0,1,0 34:0,1,0 42:0,-1,0 52:0,0,0
+  whole rot 0:0,0,0 20:0,60,0 34:0,-660,0/l 38:0,-700,0 44:0,-722,0 52:0,-720,0
+  torso rot 0:0,0,0 12:16,14,0 20:22,24,0 23:4,-10,-8 34:4,-10,-8 42:12,-8,0 52:0,0,0
+  head rot 0:0,0,0 20:-10,-30,0 24:-20,10,0 34:-20,10,0 42:10,0,0 52:0,0,0
+  arm_l rot 0:0,0,0 20:-20,0,12 24:36,0,-76 34:36,0,-76 42:10,0,-20 52:0,0,0
+  fore_l rot 0:0,0,0 20:0,10,0 24:64,-64,0 34:64,-64,0 42:20,-20,0 52:0,0,0
+  hand_l rot 0:0,0,0 20:0,0,0 24:36,0,0 34:36,0,0 52:0,0,0
+  arm_r rot 0:0,0,0 20:-10,0,-4 24:6,0,60 34:6,0,60 52:0,0,0
+  robe_front rot 0:0,0,0 20:4,0,0 24:-34,0,0 34:-34,0,0 42:-6,0,0 52:0,0,0
+  robe_back rot 0:0,0,0 20:-6,0,0 24:40,0,0 34:40,0,0 42:8,0,0 52:0,0,0
+  robe_l rot 0:0,0,0 20:0,0,4 24:0,0,-38 34:0,0,-38 42:0,0,-6 52:0,0,0
+  robe_r rot 0:0,0,0 20:0,0,-4 24:0,0,38 34:0,0,38 42:0,0,6 52:0,0,0
+
+# It screams at the sky, its hand up in it, and pulls it down with the last stone.
+anim rain 70 marks=50,20,0
+  whole pos 0:0,0,0 10:0,-3,0 18:0,3,0 48:0,4,0 54:0,-3,-2/l 60:0,-3,-1 70:0,0,0
+  torso rot 0:0,0,0 10:14,0,0 18:-26,0,-4 24:-24,0,-7 30:-27,0,-3 36:-24,0,-7 42:-27,0,-3 48:-28,0,-5 54:22,0,0/l 60:16,0,0 70:0,0,0
+  head rot 0:0,0,0 10:14,0,0 18:-36,0,0 24:-32,8,-4 30:-38,-8,4 36:-32,8,-4 42:-38,-8,4 48:-40,0,0 54:0,0,0 70:0,0,0
+  arm_l rot 0:0,0,0 10:-10,0,-6 18:-128,0,-14 48:-136,0,-10 54:-24,0,-20/l 60:-20,0,-16 70:0,0,0
+  fore_l rot 0:0,0,0 18:54,-64,0 48:58,-64,0 54:52,-64,0 60:40,-50,0 70:0,0,0
+  hand_l rot 0:0,0,0 18:20,0,0 48:10,0,0 54:30,0,0 70:0,0,0
+  arm_r rot 0:0,0,0 18:-20,0,30 48:-20,0,34 54:10,0,20 70:0,0,0
+  robe_front rot 0:0,0,0 18:4,0,0 48:4,0,0 56:-20,0,0 70:0,0,0
+  robe_back rot 0:0,0,0 18:-4,0,0 48:-4,0,0 56:24,0,0 70:0,0,0
+
+# It throws itself up with its fist over its head and comes down with all of its weight, and then once more.
+anim slam 60 marks=30,14,16
+  whole pos 0:0,0,0 8:0,-5,1 20:0,13,2 27:0,14,2 30:0,-8,-4/l 34:0,-7,-3 39:0,5,-1 42:0,-8,-4/l 48:0,-7,-3 60:0,0,0
+  torso rot 0:0,0,0 8:18,0,0 20:-32,-10,0 27:-38,-12,0 30:28,8,0/l 34:24,8,0 39:-22,-8,0 42:30,8,0/l 48:22,6,0 60:0,0,0
+  head rot 0:0,0,0 8:10,0,0 20:16,0,0 27:18,0,0 30:-26,0,0/l 39:8,0,0 42:-26,0,0/l 48:-16,0,0 60:0,0,0
+  arm_l rot 0:0,0,0 8:10,0,-10 20:-138,0,4 27:-146,0,6 30:-34,0,2/l 34:-32,0,2 39:-124,0,4 42:-34,0,2/l 48:-30,0,0 60:0,0,0
+  fore_l rot 0:0,0,0 20:40,-64,0 27:34,-64,0 30:66,-64,0/l 39:40,-64,0 42:66,-64,0/l 48:60,-60,0 60:0,0,0
+  hand_l rot 0:0,0,0 20:20,0,0 30:30,0,0 48:30,0,0 60:0,0,0
+  arm_r rot 0:0,0,0 20:-20,0,30 30:30,0,30/l 48:20,0,20 60:0,0,0
+  robe_front rot 0:0,0,0 20:8,0,0 27:8,0,0 31:-40,0,0/l 39:-6,0,0 43:-40,0,0/l 48:-34,0,0 60:0,0,0
+  robe_back rot 0:0,0,0 20:-4,0,0 27:-4,0,0 31:40,0,0/l 39:8,0,0 43:40,0,0/l 48:34,0,0 60:0,0,0
+  robe_l rot 0:0,0,0 27:0,0,2 31:0,0,-26/l 39:0,0,-4 43:0,0,-26/l 60:0,0,0
+  robe_r rot 0:0,0,0 27:0,0,-2 31:0,0,26/l 39:0,0,4 43:0,0,26/l 60:0,0,0
