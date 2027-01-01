@@ -7,6 +7,8 @@ import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.bestiary.Bestiary;
+import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.runesilver.LastLevel;
@@ -98,6 +100,9 @@ public final class ShapeshifterTests {
             helper.assertTrue(met.size() >= 2 && Lands.RED_FOREST.beasts().containsAll(met), "It turned into " + met);
             List<ItemEntity> pieces = helper.getLevel().getEntitiesOfClass(ItemEntity.class, one.getBoundingBox().inflate(16), item -> item.getItem().is(Lands.PIECES));
             helper.assertTrue(pieces.size() == 1 && pieces.getFirst().getItem().is(Lands.RED_FOREST.piece()), "It left " + pieces);
+            Bestiary known = Bestiary.of(player);
+            helper.assertTrue(known.knows(WildFinds.piece(Lands.RED_FOREST)) && known.knows(WildFinds.SHAPESHIFTER), "The bestiary knows " + known.finds());
+            helper.assertTrue(met.stream().allMatch(type -> known.knows(WildFinds.shape(Lands.RED_FOREST, type))), "The bestiary knows " + known.finds() + " of " + met);
             pieces.forEach(ItemEntity::discard);
             Fixtures.leave(player);
         });

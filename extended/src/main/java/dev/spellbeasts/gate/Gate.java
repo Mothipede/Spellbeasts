@@ -50,6 +50,11 @@ public final class Gate {
         return x == z ? Blocks.REDSTONE_BLOCK : x == 0 || z == 0 ? GateModule.KEY_BLOCK : Blocks.POLISHED_BLACKSTONE_BRICKS;
     }
 
+    /** Whether the slot of a turned lock points at the middle. It lies across its facing then. */
+    private static boolean pointsInwards(BlockState lock, BlockPos fromMiddle) {
+        return lock.getValue(KeyBlock.FACING).getAxis() == (fromMiddle.getX() == 0 ? Direction.Axis.X : Direction.Axis.Z);
+    }
+
     private static boolean isInside(BlockPos fromMiddle) {
         return Math.max(Math.abs(fromMiddle.getX()), Math.abs(fromMiddle.getZ())) < RING;
     }
@@ -72,7 +77,7 @@ public final class Gate {
         return areUnlocked(level, middle) && BlockPos.betweenClosedStream(middle.offset(-RING, 0, -RING), middle.offset(RING, 0, RING)).allMatch(pos -> {
             BlockState state = level.getBlockState(pos);
             BlockPos from = pos.subtract(middle);
-            return isInside(from) ? state.canBeReplaced() : state.is(ringStone(from));
+            return isInside(from) ? state.canBeReplaced() : state.is(ringStone(from)) && (!state.is(GateModule.KEY_BLOCK) || pointsInwards(state, from));
         });
     }
 

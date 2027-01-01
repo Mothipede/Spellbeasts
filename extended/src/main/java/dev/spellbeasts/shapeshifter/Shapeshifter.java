@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.ExtendedBeast;
 import dev.spellbeasts.beast.SpellBoss;
+import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.boss.Burst;
 import dev.spellbeasts.util.ExtendedSounds;
 import java.util.ArrayList;
@@ -206,8 +207,14 @@ public class Shapeshifter extends SpellBoss {
         loseFooting(DAZED_FOR);
     }
 
+    /** It fights as this beast from now on. */
+    protected void onNewShape(BeastType<?> shape, List<ServerPlayer> fighters) {
+        fighters.forEach(player -> WildFinds.sawShape(player, lands(), shape));
+    }
+
     /** It has been beaten itself. */
     protected void onWin(ServerLevel level, List<ServerPlayer> winners) {
+        winners.forEach(player -> WildFinds.wonPiece(player, lands()));
         ItemEntity piece = spawnAtLocation(level, new ItemStack(lands().piece()));
         if (piece != null) {
             piece.setGlowingTag(true);
@@ -308,6 +315,7 @@ public class Shapeshifter extends SpellBoss {
         enter(State.SHAPED);
         level.addFreshEntity(next);
         next.setTarget(nearest(fighters, next));
+        onNewShape(next.beastType(), fighters);
         glitter(level, 120);
         Burst.show(this, middle, 3);
         playSound(ExtendedSounds.PULL, 2, 0.7F);

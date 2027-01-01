@@ -14,7 +14,8 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you to the foot of the nearest temple. Climb the stair and use each piece on the altar. With the last one the tablets come together, and a few seconds later you are in the colosseum. The tablets are used up once you beat The Founder. Until then a touch on the altar brings you back to it.
 7. **The Founder.** You are in the colosseum now. Walk through the gate and over the inner ring. `/spellbeasts colosseum` takes you straight there, and to fight again, leave and come back.
 8. **Max potential.** Wear runesilver when you win. Everything with a rune gets three levels, and runesilver goes two past the normal maximum. Hold H over an item to see what its enchantments do. `/spellbeasts last_level` gives the same without the fight.
-9. **Home.** Drop into the hole in the middle of the arena, then `/spellbeasts rune_wilds`. Stuck in the colosseum? `/spellbeasts way_back`.
+9. **The bestiary.** Look at the last three bookmarks: the old portal, the Rune Wilds and the curses. Whatever you have been to or fought by now is drawn in colour.
+10. **Home.** Drop into the hole in the middle of the arena, then `/spellbeasts rune_wilds`. Stuck in the colosseum? `/spellbeasts way_back`.
 
 ## What was picked for you
 

@@ -5,7 +5,10 @@ import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.gate.KeyBlock.Lock;
 import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.test.Fixtures;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,7 +76,7 @@ public class GateTests {
         ring(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2, 0.5));
         List<BlockPos> locks = Direction.Plane.HORIZONTAL.stream().map(side -> MIDDLE.relative(side, 2)).toList();
-        locks.subList(0, 3).forEach(lock -> helper.setBlock(lock, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, Lock.TURNED)));
+        locks.subList(0, 3).forEach(lock -> helper.setBlock(lock, helper.getBlockState(lock).setValue(KeyBlock.LOCK, Lock.TURNED)));
         use(helper, player, GateModule.GATE_KEY, locks.get(3));
         helper.assertTrue(player.getMainHandItem().isEmpty(), "the key should be in the lock");
         helper.runAfterDelay(10, () -> {
@@ -172,6 +175,39 @@ public class GateTests {
         }
         Gate.build(helper.getLevel(), helper.absolutePos(MIDDLE));
         Direction.Plane.HORIZONTAL.forEach(side -> helper.assertTrue(helper.getBlockState(MIDDLE.relative(side, 2)).getValue(KeyBlock.FACING).getAxis() != side.getAxis(), "a lock of a new portal lies wrong"));
+        helper.succeed();
+    }
+
+    /** Redstone in the corners, four turned locks that point inwards, and polished blackstone bricks between them. Nothing else will do. */
+    @GameTest
+    public void onlyTheWholeRingOpens(GameTestHelper helper) {
+        ring(helper);
+        BlockPos anyLock = MIDDLE.north(2);
+        BooleanSupplier isReady = () -> Gate.middleBeside(helper.getLevel(), helper.absolutePos(anyLock)) != null;
+        Direction.Plane.HORIZONTAL.forEach(side -> helper.setBlock(MIDDLE.relative(side, 2), helper.getBlockState(MIDDLE.relative(side, 2)).setValue(KeyBlock.LOCK, Lock.TURNED)));
+        helper.assertTrue(isReady.getAsBoolean(), "the whole ring should be ready");
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                if (Math.max(Math.abs(x), Math.abs(z)) < 2) {
+                    continue;
+                }
+                BlockPos pos = MIDDLE.offset(x, 0, z);
+                BlockState right = helper.getBlockState(pos);
+                List<BlockState> wrong = new ArrayList<>(Stream.of(Blocks.AIR, Blocks.STONE_BRICKS, Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS,
+                    Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.REDSTONE_BLOCK).filter(block -> !right.is(block)).map(Block::defaultBlockState).toList());
+                if (right.is(GateModule.KEY_BLOCK)) {
+                    wrong.add(right.setValue(KeyBlock.LOCK, Lock.EMPTY));
+                    wrong.add(right.setValue(KeyBlock.FACING, right.getValue(KeyBlock.FACING).getClockWise()));
+                }
+                for (BlockState state : wrong) {
+                    // Without shape updates, or the locks would turn themselves the right way again.
+                    helper.getLevel().setBlock(helper.absolutePos(pos), state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    helper.assertFalse(isReady.getAsBoolean(), "ready with " + state + " at " + x + ", " + z);
+                }
+                helper.getLevel().setBlock(helper.absolutePos(pos), right, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        helper.assertTrue(isReady.getAsBoolean(), "the whole ring should be ready again");
         helper.succeed();
     }
 

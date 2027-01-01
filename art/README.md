@@ -39,7 +39,7 @@ javac -d build/art/classes art/kit/*.java art/beasts/*.java
 java -cp build/art/classes kit.Poses art/bestiary/poses.txt build/art/poses     large pictures of every beast in its pose, about a minute
 python3 art/bestiary/paint.py                                                   all textures of the book, a few seconds; needs Pillow, numpy and fontTools
 ```
-A new beast gets a line in `art/bestiary/poses.txt`, and its four texts in `base/src/main/lang/bestiary.json`. `hand.py` is how the pen draws, `scenes.py` has the things that are no beasts, and `build/art/bestiary.png` shows everything at once. The handwriting is Kalam and Caveat, both free under the Open Font License, which is in `art/bestiary/fonts/`.
+A new beast gets a line in `art/bestiary/poses.txt`, and its four texts in `base/src/main/lang/bestiary.json`. `hand.py` is how the pen draws, `scenes.py` has the things that are no beasts, and `build/art/bestiary.png` shows everything at once. Places of the Rune Wilds are in `wilds.py`. A curse beast gets its pose there too, and its name goes into `IN_EXTENDED` in `paint.py`, so that its drawing lands in Extended; its five texts are in `extended/src/main/lang/bestiary_wilds.json`. The handwriting is Kalam and Caveat, both free under the Open Font License, which is in `art/bestiary/fonts/`.
 
 ## The model file
 Pixels, 16 to a block. **y points up, the ground is 0, the creature looks towards -z, its left is +x.** Pivots and boxes are absolute, as if no part were turned. Turns are the game's own, in degrees: `rx+` tips a nose down and swings a foot back, `ry+` turns the face to its right, `rz+` swings a foot to its right (and a head to its left).
