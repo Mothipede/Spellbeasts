@@ -1,6 +1,7 @@
 package dev.spellbeasts.test.bookwild;
 
 import dev.spellbeasts.bookwild.BookwildBlocks;
+import dev.spellbeasts.bookwild.RuinBlocks;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +31,8 @@ final class BookwildSurvey {
     final Map<String, Integer> blocks = new TreeMap<>();
     /** The heights of the ground in each biome, from low to high. */
     final Map<String, List<Integer>> heights = new TreeMap<>();
+    /** What the ground is made of in each biome, as "biome block". */
+    final Map<String, Integer> grounds = new TreeMap<>();
     /** Columns of the lakes biome that are oil. */
     int lakeColumns;
     /** Generates the chunks one by one and returns the milliseconds each took on average. */
@@ -95,6 +98,7 @@ final class BookwildSurvey {
                 String biome = exact.getNoiseBiome(QuartPos.fromBlock(x), 12, QuartPos.fromBlock(z)).unwrapKey().orElseThrow().identifier().getPath();
                 survey.biomes.merge(biome, 1, Integer::sum);
                 int ground = 0;
+                String groundBlock = "none";
                 for (int y = 0; y < TOP; y++) {
                     BlockState state = chunk.getBlockState(pos.set(x, y, z));
                     if (state.isAir()) {
@@ -103,8 +107,10 @@ final class BookwildSurvey {
                     survey.blocks.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
                     if (isGround(state)) {
                         ground = y;
+                        groundBlock = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
                     }
                 }
+                survey.grounds.merge(biome + " " + groundBlock, 1, Integer::sum);
                 survey.heights.computeIfAbsent(biome, b -> new ArrayList<>()).add(ground);
                 if (biome.equals("ink_fen") && chunk.getFluidState(pos.set(x, INK_TOP, z)).is(BookwildBlocks.INK_TAG)) {
                     survey.lakeColumns++;
@@ -118,11 +124,16 @@ final class BookwildSurvey {
     /** Whether you walk on this, and don't climb it. */
     private static boolean isGround(BlockState state) {
         return state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PRESSED_PAPER)
-            || state.is(Blocks.MUD);
+            || state.is(Blocks.MUD) || state.is(RuinBlocks.PALE_STONE);
     }
 
     int count(String block) {
         return blocks.getOrDefault(block, 0);
+    }
+
+    /** How much of this biome's ground is made of this block. */
+    double groundShare(String biome, String block) {
+        return grounds.getOrDefault(biome + " " + block, 0) / (double) biomes.getOrDefault(biome, 1);
     }
 
     /** The height that this share of the biome's ground lies below. */

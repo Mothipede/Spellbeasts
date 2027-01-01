@@ -39,7 +39,10 @@
     [],
     [],
     [],
-    [],
+    [
+      "spellbeasts:pale_stone_lower",
+      "spellbeasts:pale_stone_upper"
+    ],
     [],
     [],
     [
@@ -54,7 +57,7 @@
       "spellbeasts:inkcaps",
       "spellbeasts:poison_caps",
       "spellbeasts:brambles",
-      "spellbeasts:golden_grass"
+      "spellbeasts:crimson_grass"
     ]
   ]
 }

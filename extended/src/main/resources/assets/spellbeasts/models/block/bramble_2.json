@@ -7,32 +7,31 @@
   "elements": [
     {
       "from": [
-        2.8,
+        -2,
         0,
-        11
+        9
       ],
       "to": [
-        17.2,
-        16,
-        11
+        22,
+        24,
+        9
       ],
       "rotation": {
         "origin": [
           10,
           8,
-          11
+          9
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
+        "angle": 45
       },
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "north": {
           "uv": [
             0,
-            0,
-            16,
+            4,
+            12,
             16
           ],
           "texture": "#cross"
@@ -40,8 +39,8 @@
         "south": {
           "uv": [
             0,
-            0,
-            16,
+            4,
+            12,
             16
           ],
           "texture": "#cross"
@@ -52,30 +51,29 @@
       "from": [
         10,
         0,
-        3.8
+        -3
       ],
       "to": [
         10,
-        16,
-        18.2
+        24,
+        21
       ],
       "rotation": {
         "origin": [
           10,
           8,
-          11
+          9
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
+        "angle": 45
       },
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "west": {
           "uv": [
             0,
-            0,
-            16,
+            4,
+            12,
             16
           ],
           "texture": "#cross"
@@ -83,8 +81,8 @@
         "east": {
           "uv": [
             0,
-            0,
-            16,
+            4,
+            12,
             16
           ],
           "texture": "#cross"

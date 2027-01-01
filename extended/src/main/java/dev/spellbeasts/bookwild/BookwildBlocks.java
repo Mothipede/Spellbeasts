@@ -87,8 +87,10 @@ public final class BookwildBlocks {
 
     // The land's own trees and plants. They have nothing to do with books.
     public static final Block BLACK_LOG = ModBlocks.register("black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    /** The wood of the golden trees, bleached by the sun. */
+    public static final Block BLEACHED_LOG = ModBlocks.register("bleached_log", RotatedPillarBlock::new, paper().mapColor(MapColor.WOOD).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
     /** From the thorn trees: small thorns all over its bark. */
-    public static final Block THORNY_BLACK_LOG = ModBlocks.register("thorny_black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block THORNY_BLEACHED_LOG = ModBlocks.register("thorny_bleached_log", RotatedPillarBlock::new, paper().mapColor(MapColor.WOOD).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
     public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED, 0xFFB5302B);
     public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD, 0xFFD0A044);
     public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", WildTurfBlock::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F).randomTicks());
@@ -126,7 +128,7 @@ public final class BookwildBlocks {
     static final List<Block> WITH_ITEMS = List.of(
         SHELF_PLANKS, SHELF_STAIRS, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
         PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED,
-        CRIMSON_MOSS, BLACK_LOG, THORNY_BLACK_LOG, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
+        CRIMSON_MOSS, BLACK_LOG, BLEACHED_LOG, THORNY_BLEACHED_LOG, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
         TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
         CaveBlocks.RED_WAX, CaveBlocks.RED_SPIKE, CaveBlocks.BLACK_SPIKE, CaveBlocks.CRIMSON_VINE,
         RUNESILVER_ORE, RUNESILVER_BLOCK);
