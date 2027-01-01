@@ -184,8 +184,8 @@ runGameTest {
 // Pictures end up in build/pictures. "-Pbeast=emberwolf" takes only those of one beast.
 runClientGameTest {
     // Fabric's test library sometimes locks up while the game starts, and would then wait for ever.
-    // One beast takes a few minutes. The Bookwild, the places and the five fortresses take longer because they make a lot of land.
-    timeout = Duration.ofMinutes(providers.gradleProperty('beast').getOrElse('').split(',').sum { [bookwild: 15, places: 15, fortresses: 12, '': 25].getOrDefault(it, it.startsWith('lair_walks') ? 40 : it.startsWith('lair_') ? 10 : 6) })
+    // One beast takes a few minutes. The Bookwild and the places take longer because they make a lot of land.
+    timeout = Duration.ofMinutes(providers.gradleProperty('beast').getOrElse('').split(',').sum { [bookwild: 15, places: 15, '': 25].getOrDefault(it, it.startsWith('lair_walks') ? 40 : it.startsWith('lair_') ? 10 : 6) })
     jvmArgs "-Dspellbeasts.pictures=${layout.buildDirectory.dir('pictures').get().asFile}",
             "-Dspellbeasts.beast=${providers.gradleProperty('beast').getOrElse('')}"
 }

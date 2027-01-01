@@ -1,4 +1,0 @@
-{
-  "parent": "spellbeasts:block/storm_rod",
-  "textures": {"colour": "minecraft:block/magenta_concrete"}
-}

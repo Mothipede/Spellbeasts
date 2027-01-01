@@ -2,7 +2,7 @@ package dev.spellbeasts.beast.gravemare;
 
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.ExtendedBeast;
-import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.test.ExtendedFixtures;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -24,7 +24,7 @@ public final class GravemareExtendedTests {
     public void nobodyRidesABorrowedOne(GameTestHelper helper) {
         ServerPlayer player = GravemareTests.arena(helper, GravemareTests.BESIDE);
         Gravemare mare = GravemareTests.mare(helper, player, GravemareTests.CENTRE, 3);
-        ExtendedBeast.of(mare).pullOut(new BoundBeast(GravemareModule.TYPE, 3), 1);
+        ExtendedFixtures.borrow(mare);
         int[] rested = {0};
         helper.onEachTick(() -> {
             player.setHealth(player.getMaxHealth());

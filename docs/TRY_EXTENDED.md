@@ -11,7 +11,7 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
 4. **A ruin.** `/spellbeasts rune_wilds ruin`. There are four kinds, each with a dungeon below. Its chests hold runesilver upgrades, which turn diamond gear into runesilver.
 5. **A shapeshifter.** `/spellbeasts rune_wilds arena` (or `arena_in_lakes_or_spires`, or `cave_arena`), then walk to the middle, in survival. Beat a shape, and hit the shapeshifter while it kneels. It leaves a piece for the altar. `/spellbeasts shapeshifter red_forest` brings a chosen one, also `golden_plains`, `black_lakes`, `caves`, `white_grove` or `black_spires`.
-6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you to the foot of the nearest temple. Climb the stair and use each piece on the altar. With the last one the tablets come together, and a few seconds later you are in the colosseum. To go again, touch the altar.
+6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you to the foot of the nearest temple. Climb the stair and use each piece on the altar. With the last one the tablets come together, and a few seconds later you are in the colosseum. The tablets are used up once you beat The Founder. Until then a touch on the altar brings you back to him.
 7. **The Founder.** You are in the colosseum now. Walk through the gate and over the inner ring. `/spellbeasts colosseum` takes you straight there, and to fight again, leave and come back.
 8. **Max potential.** Wear runesilver when you win. Everything with a rune gets three levels, and runesilver goes two past the normal maximum. Hold H over an item to see what its enchantments do. `/spellbeasts last_level` gives the same without the fight.
 9. **Home.** Drop into the hole in the middle of the arena, then `/spellbeasts rune_wilds`. Stuck in the colosseum? `/spellbeasts way_back`.
@@ -25,12 +25,10 @@ Tell Claude what to change.
 - Every Keymaster of a hold drops a key fragment, and four fragments make the gate key. One key turns all locks of every portal and is never used up.
 - Portals within 1,024 blocks of each other at home share one exit there.
 - The dragon leaves four bottles of her breath.
-- The old way in, a page between two bookshelves, is switched off.
 
 **The Rune Wilds**
 - In the caves the spores warn you after 1 minute and hurt after 1.5 minutes. A lit candle clears the air for a while.
 - Only curse beasts roam. Their curse stays until you beat any curse beast.
-- The five old boss fortresses and Hundredhide's arena still stand there too.
 
 **Runesilver gear**
 - Runesilver upgrades lie in about every second chest of the dungeons below the ruins.

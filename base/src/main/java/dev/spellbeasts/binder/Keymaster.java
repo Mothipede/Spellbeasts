@@ -70,12 +70,12 @@ public class Keymaster extends Binder {
     /** The chain passes below feet that are higher than this. */
     private static final double ANKLE = 0.4;
 
-    protected static final int OPEN = 100;
+    private static final int OPEN = 100;
     private static final int FORGET = 100;
     /** Reaches the corners of his hall. */
     private static final int HOME = 12;
 
-    protected final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), getDisplayName(),
+    private final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), getDisplayName(),
             BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
     private int untilSweep;
     private int untilShut;
@@ -105,29 +105,14 @@ public class Keymaster extends Binder {
         return HEALTH;
     }
 
-    /** What others have at this level. */
-    protected final float healthOfLevel(int beastLevel) {
-        return super.maxHealthAt(beastLevel);
-    }
-
     @Override
     protected float damageOf(Attack attack) {
-        return damageOfLevel(attack) * DAMAGE;
-    }
-
-    /** What this attack does at his level, before the strength he has in his hold. */
-    protected final float damageOfLevel(Attack attack) {
-        return super.damageOf(attack);
+        return super.damageOf(attack) * DAMAGE;
     }
 
     /** The name of the picture he wears. Works on both sides. */
     public String skin() {
         return showsSecondSkin() ? "hold_b" : "hold";
-    }
-
-    /** Whether he stands back because something else fights for him. Never so in his hold. Works on both sides. */
-    public boolean isWaiting() {
-        return false;
     }
 
     /** The numbers on his sheet are meant as they are, so his level is always III. */
@@ -147,7 +132,7 @@ public class Keymaster extends Binder {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean sees = hasLineOfSight(target);
-        boolean canShut = setsRings() && untilShut <= 0 && sees && distance < SHUT.reach() && (distance > SHUT_FROM || isCrowded());
+        boolean canShut = untilShut <= 0 && sees && distance < SHUT.reach() && (distance > SHUT_FROM || isCrowded());
         Attack next = choose()
                 .add(canShut, SHUT, isKeptAway() || isCrowded() ? 6 : 4)
                 .add(distance < CHAIN_SWEEP.reach() && untilSweep <= (isCrowded() ? SWEEP_PAUSE / 2 : 0), CHAIN_SWEEP, 8)
@@ -159,11 +144,6 @@ public class Keymaster extends Binder {
             untilSweep = SWEEP_PAUSE;
         }
         return next;
-    }
-
-    /** Whether he makes the {@link KeyTrap rings} his enemy can beat him with. */
-    protected boolean setsRings() {
-        return true;
     }
 
     @Override
@@ -268,7 +248,7 @@ public class Keymaster extends Binder {
     protected void moveInFight(LivingEntity target, double distance) {
         // He comes a few steps out of his hall, but no further, whoever calls him.
         boolean isAtTheEdge = !isWithinHome() && !isWithinHome(target.blockPosition());
-        if (isWaiting() || distance < 3 || isAtTheEdge) {
+        if (distance < 3 || isAtTheEdge) {
             getNavigation().stop();
         } else {
             super.moveInFight(target, distance);
@@ -280,7 +260,7 @@ public class Keymaster extends Binder {
     protected boolean canReach(LivingEntity target) {
         // From the edge of his home, where he stops. He is slow, so he may not be there yet.
         double furthest = getHomeRadius() + KEY_FAN.reach() - 1;
-        return isWaiting() || distanceTo(target) < KEY_FAN.reach() && hasLineOfSight(target)
+        return distanceTo(target) < KEY_FAN.reach() && hasLineOfSight(target)
                 || getHomePosition().closerThan(target.blockPosition(), furthest) && super.canReach(target);
     }
 
@@ -294,19 +274,14 @@ public class Keymaster extends Binder {
         untilShut--;
         bossBar.setProgress(getHealth() / getMaxHealth());
         bossBar.setVisible(ticksAlone < FORGET);
-        ticksAlone = getTarget() == null && !isWaiting() ? ticksAlone + 1 : 0;
+        ticksAlone = getTarget() == null ? ticksAlone + 1 : 0;
         if (ticksAlone > FORGET && ticksAlone % 20 == 0 && getHealth() < getMaxHealth()) {
             // Whoever comes back later starts from the beginning.
             heal(getMaxHealth() / 10);
-            onRecovering();
             if (getHealth() >= getMaxHealth()) {
                 fighters.clear();
             }
         }
-    }
-
-    /** Nobody has fought him for a while, and he has just got back some of his health. */
-    protected void onRecovering() {
     }
 
     // Being beaten
@@ -346,7 +321,6 @@ public class Keymaster extends Binder {
         clearFire();
         removeAllEffects();
         setHealth(getMaxHealth());
-        onRecovering();
         fighters.clear();
         if (hasHome()) {
             BlockPos home = getHomePosition();
@@ -361,12 +335,6 @@ public class Keymaster extends Binder {
             return;
         }
         dropKey(level, Math.max(1, fighters.size()));
-        for (UUID id : fighters) {
-            ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
-            if (player != null) {
-                onBeatenBy(player);
-            }
-        }
     }
 
     /** What he guards. @param shares for how many who fought him */
@@ -374,10 +342,6 @@ public class Keymaster extends Binder {
         // One is enough for all: there is only one cage.
         dropForGood(level, BinderModule.CAGE_KEY, 1);
         dropForGood(level, RuneItems.RUNE, SpellbeastsConfig.get().runes ? shares : 0);
-    }
-
-    /** Called for everyone who has hurt him in this fight and is still on the server. */
-    protected void onBeatenBy(ServerPlayer player) {
     }
 
     /** Drops what one gets nowhere else around here, so it lies there until somebody takes it. */

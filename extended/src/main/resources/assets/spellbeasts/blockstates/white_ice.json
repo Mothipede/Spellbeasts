@@ -6,60 +6,28 @@
       },
       {
         "model": "spellbeasts:block/white_ice",
-        "y": 90
-      },
-      {
-        "model": "spellbeasts:block/white_ice",
         "y": 180
-      },
-      {
-        "model": "spellbeasts:block/white_ice",
-        "y": 270
       },
       {
         "model": "spellbeasts:block/white_ice_2"
       },
       {
         "model": "spellbeasts:block/white_ice_2",
-        "y": 90
-      },
-      {
-        "model": "spellbeasts:block/white_ice_2",
         "y": 180
-      },
-      {
-        "model": "spellbeasts:block/white_ice_2",
-        "y": 270
       },
       {
         "model": "spellbeasts:block/white_ice_3"
       },
       {
         "model": "spellbeasts:block/white_ice_3",
-        "y": 90
-      },
-      {
-        "model": "spellbeasts:block/white_ice_3",
         "y": 180
-      },
-      {
-        "model": "spellbeasts:block/white_ice_3",
-        "y": 270
       },
       {
         "model": "spellbeasts:block/white_ice_4"
       },
       {
         "model": "spellbeasts:block/white_ice_4",
-        "y": 90
-      },
-      {
-        "model": "spellbeasts:block/white_ice_4",
         "y": 180
-      },
-      {
-        "model": "spellbeasts:block/white_ice_4",
-        "y": 270
       }
     ]
   }

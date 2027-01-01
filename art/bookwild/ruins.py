@@ -17,22 +17,22 @@ def write(path, o):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w').write(json.dumps(o, indent=2) + '\n')
 
-def bricks(seed, cracked=False):
+def bricks(seed, cracked=False, colors=STONE):
     """Two rows of long bricks with a light upper and left edge."""
     R = random.Random(seed); im = new(); p = im.load()
-    grain = shapes(STONE, seed, [(3, 1), (2, 1), (4, 1)], .2, (2, 2, 2, 2, 1), 2, .1).load()
+    grain = shapes(colors, seed, [(3, 1), (2, 1), (4, 1)], .2, (2, 2, 2, 2, 1), 2, .1).load()
     for y in range(16):
         for x in range(16):
             row, at = y // 8, (x + 8 * (y // 8)) % 16
-            if y % 8 == 7 or at == 15: p[x, y] = STONE[0]
-            elif y % 8 == 0 or at == 0: p[x, y] = STONE[4 if R.random() < .35 else 3]
-            elif y % 8 == 6 or at == 14: p[x, y] = STONE[1]
+            if y % 8 == 7 or at == 15: p[x, y] = colors[0]
+            elif y % 8 == 0 or at == 0: p[x, y] = colors[4 if R.random() < .35 else 3]
+            elif y % 8 == 6 or at == 14: p[x, y] = colors[1]
             else: p[x, y] = grain[x, y]
     if cracked:
         for x, y in ((R.randrange(3, 7), 1), (R.randrange(10, 13), 9), (R.randrange(1, 4), 10)):
             for _ in range(7):
-                p[x % 16, y % 16] = STONE[0]
-                if p[(x + 1) % 16, y % 16] != STONE[0]: p[(x + 1) % 16, y % 16] = STONE[3]
+                p[x % 16, y % 16] = colors[0]
+                if p[(x + 1) % 16, y % 16] != colors[0]: p[(x + 1) % 16, y % 16] = colors[3]
                 if R.random() < .75: y += 1
                 x += R.choice((-1, 0, 1))
     return im
@@ -106,6 +106,14 @@ stairs('black_brick_stairs', 'black_bricks')
 slab('black_brick_slab', 'black_bricks')
 full('pale_stone', pick(lambda s: rock(PALE, s)), (0, 90, 180, 270))
 stairs('pale_stone_stairs', 'pale_stone')
+slab('pale_stone_slab', 'pale_stone')
+full('pale_stone_bricks', [bricks(s, colors=PALE) for s in (3, 7, 11)])
+full('cracked_pale_stone_bricks', [bricks(s, True, PALE) for s in (4, 8, 15)])
+stairs('pale_stone_brick_stairs', 'pale_stone_bricks')
+slab('pale_stone_brick_slab', 'pale_stone_bricks')
+full('smooth_pale_stone', [smooth(5, PALE)])
+stairs('smooth_pale_stone_stairs', 'smooth_pale_stone')
+slab('smooth_pale_stone_slab', 'smooth_pale_stone')
 full('old_rune', pick(glow), (0, 90))
 full('brass', [smooth(6, BRASS)])
 recipe('black_bricks', 'pressed_paper', ['##', '##'], 4)
@@ -118,13 +126,23 @@ cut('smooth_black_stone', 'pressed_paper', 'black_bricks')
 cut('black_brick_stairs', 'pressed_paper', 'black_bricks', 'smooth_black_stone')
 cut('black_brick_slab', 'pressed_paper', 'black_bricks', 'smooth_black_stone', count=2)
 cut('pale_stone_stairs', 'pale_stone')
-make('brass', 'pale_stone', dict(type='minecraft:crafting_shapeless', category='building', ingredients=['minecraft:copper_ingot'] * 3 + ['minecraft:gold_nugget'], result=dict(id='spellbeasts:brass', count=2)))
+cut('pale_stone_slab', 'pale_stone', count=2)
+recipe('pale_stone_bricks', 'pale_stone', ['##', '##'], 4)
+recipe('smooth_pale_stone', 'pale_stone_bricks', ['##', '##'], 4)
+smelt('cracked_pale_stone_bricks', 'pale_stone_bricks')
+cut('pale_stone_bricks', 'pale_stone', 'smooth_pale_stone')
+cut('smooth_pale_stone', 'pale_stone', 'pale_stone_bricks')
+for shape, count in (('stairs', 1), ('slab', 2)):
+    cut('pale_stone_brick_' + shape, 'pale_stone', 'pale_stone_bricks', 'smooth_pale_stone', count=count)
+    cut('smooth_pale_stone_' + shape, 'pale_stone', 'pale_stone_bricks', 'smooth_pale_stone', count=count)
+# Brass has no recipe: nobody knows how to make it any more, so it is only found in the observatory.
 make('old_rune', 'pale_stone', dict(type='minecraft:crafting_shapeless', category='building', ingredients=['spellbeasts:pale_stone', 'minecraft:glowstone_dust', 'minecraft:red_dye'], result=dict(id='spellbeasts:old_rune')))
 
-FULL = 'black_bricks cracked_black_bricks smooth_black_stone pale_stone old_rune brass'.split()
-STAIRS = ['black_brick_stairs', 'pale_stone_stairs']
-tag('block/mineable/pickaxe', *FULL, *STAIRS, 'black_brick_slab')
-tag('block/blocks_motion_no_leaves', *FULL, *STAIRS, 'black_brick_slab')
+FULL = 'black_bricks cracked_black_bricks smooth_black_stone pale_stone old_rune brass pale_stone_bricks cracked_pale_stone_bricks smooth_pale_stone'.split()
+STAIRS = [name + '_stairs' for name in ('black_brick', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')]
+SLABS = [name + '_slab' for name in ('black_brick', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')]
+tag('block/mineable/pickaxe', *FULL, *STAIRS, *SLABS)
+tag('block/blocks_motion_no_leaves', *FULL, *STAIRS, *SLABS)
 for kind in ('block', 'item'):
     tag(kind + '/stairs', *STAIRS)
-    tag(kind + '/slabs', 'black_brick_slab')
+    tag(kind + '/slabs', *SLABS)

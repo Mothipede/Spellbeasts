@@ -98,9 +98,13 @@ public class BookwildTests {
         ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
         for (Block block : BuiltInRegistries.BLOCK) {
             String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
-            // These drop nothing, or only by chance or with shears.
-            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Spellbeasts.MOD_ID)
-                || List.of("ink", "doorway", "page_grass", "page_leaves", "crimson_leaves", "golden_leaves", "crimson_grass", "crimson_fern", "tall_golden_grass", "tall_crimson_fern").contains(name) || name.endsWith("_strands") || block.asItem() == Items.AIR) {
+            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Spellbeasts.MOD_ID) || List.of("ink", "doorway").contains(name) || block.asItem() == Items.AIR) {
+                continue;
+            }
+            // Like the game's grass: whole only with shears. Without them they give nothing, or only now and then something.
+            if (name.endsWith("_strands") || List.of("bramble", "crimson_fern", "crimson_grass", "crimson_leaves", "crimson_vine", "golden_leaves", "page_grass", "page_leaves", "quill_reed", "tall_crimson_fern", "tall_golden_grass").contains(name)) {
+                helper.assertTrue(drops(helper, block, new ItemStack(Items.SHEARS)).stream().anyMatch(stack -> stack.is(block.asItem())), "shears should take " + name);
+                helper.assertTrue(name.endsWith("_leaves") || drops(helper, block, pickaxe).stream().noneMatch(stack -> stack.is(block.asItem())), "a pickaxe should not take " + name);
                 continue;
             }
             List<ItemStack> drops = drops(helper, block, pickaxe);
@@ -139,8 +143,8 @@ public class BookwildTests {
             "ingot_from_block", "ingot_from_smelting", "ingot_from_blasting"}) {
             assertRecipe(helper, "runesilver_" + name);
         }
-        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "page_block", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
-            "orange_dye_from_ember_bloom", "paper_from_page_block", "paper_from_paper_log", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
+        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
+            "orange_dye_from_ember_bloom", "paper_from_paper_log", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
             assertRecipe(helper, name);
         }
         helper.succeed();

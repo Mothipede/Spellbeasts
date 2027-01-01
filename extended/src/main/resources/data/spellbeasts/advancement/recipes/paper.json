@@ -7,7 +7,6 @@
         "items": [
           {
             "items": [
-              "spellbeasts:page_block",
               "spellbeasts:paper_log"
             ]
           }
@@ -17,8 +16,6 @@
   },
   "rewards": {
     "recipes": [
-      "spellbeasts:page_block",
-      "spellbeasts:paper_from_page_block",
       "spellbeasts:paper_from_paper_log"
     ]
   }

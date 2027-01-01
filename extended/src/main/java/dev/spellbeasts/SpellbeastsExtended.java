@@ -23,24 +23,13 @@ import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import dev.spellbeasts.beast.spit.SpitModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.ExtendedLoot;
-import dev.spellbeasts.binder.FortressKeymaster;
-import dev.spellbeasts.binder.Fortresses;
+import dev.spellbeasts.binder.RuneKeymaster;
 import dev.spellbeasts.binder.WildSites;
 import dev.spellbeasts.binder.RobbingCatcher;
 import dev.spellbeasts.bookwild.BookwildModule;
-import dev.spellbeasts.boss.BossModule;
-import dev.spellbeasts.boss.fatherfathom.FatherFathomModule;
-import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
-import dev.spellbeasts.boss.hundredhide.HundredhideModule;
-import dev.spellbeasts.boss.longthunder.LongThunderModule;
-import dev.spellbeasts.boss.nineswords.NineSwordsModule;
-import dev.spellbeasts.boss.oldcinder.OldCinderModule;
-import dev.spellbeasts.boss.quietone.TheQuietOneModule;
-import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.gate.GateModule;
-import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastTrophies;
 import dev.spellbeasts.item.ExtendedItems;
@@ -55,8 +44,8 @@ import dev.spellbeasts.util.ModStats;
 import net.fabricmc.api.ModInitializer;
 
 /**
- * Where Spellbeasts Extended starts: hunts at night, beasts that are caught in books and items, their powers, hammers, the big
- * bosses and the Bookwild. The base mod calls this at the end of its own start, and knows nothing else about it.
+ * Where Spellbeasts Extended starts: hunts at night, beasts that are caught in books and items, their powers, the
+ * shapeshifters, The Founder and the Bookwild. The base mod calls this at the end of its own start, and knows nothing else about it.
  */
 public final class SpellbeastsExtended implements ModInitializer {
     /** Only names the mod and its settings. All its ids begin with {@code spellbeasts:}, as those of the base mod do. */
@@ -72,7 +61,7 @@ public final class SpellbeastsExtended implements ModInitializer {
         BeastTrophies.register();
         BeastExtra.makeWith(ExtendedBeast::new);
         BinderModule.CATCHERS.use(RobbingCatcher::new);
-        BinderModule.KEYMASTERS.use(FortressKeymaster::new);
+        BinderModule.KEYMASTERS.use(RuneKeymaster::new);
         WildBeasts.register();
         BeastBook.register();
         Heating.register();
@@ -84,23 +73,11 @@ public final class SpellbeastsExtended implements ModInitializer {
         ExtendedCommand.register();
         ExtendedLoot.register();
         JournalKeeper.register();
-        HammersModule.register();
-        OldCinderModule.register();
-        LongThunderModule.register();
-        GrandmotherShellModule.register();
-        TheQuietOneModule.register();
-        FatherFathomModule.register();
-        SlowWinterModule.register();
-        NineSwordsModule.register();
-        // After the four Elders whose keys wake it.
-        HundredhideModule.register();
-        BossModule.register();
         BookwildModule.register();
         ShapeshifterModule.register();
         Runesilver.register();
         ColosseumModule.register();
         GateModule.register();
-        Fortresses.register();
         WildSites.register();
         GoneCatModule.register();
         ClingerModule.register();

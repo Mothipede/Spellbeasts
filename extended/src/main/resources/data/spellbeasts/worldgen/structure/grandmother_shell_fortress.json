@@ -1,7 +1,0 @@
-{
-  "type": "spellbeasts:fortress",
-  "elder": "grandmother_shell",
-  "biomes": "spellbeasts:ink_fen",
-  "spawn_overrides": {},
-  "step": "top_layer_modification"
-}

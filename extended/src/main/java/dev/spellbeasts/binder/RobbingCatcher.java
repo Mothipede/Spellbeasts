@@ -53,8 +53,8 @@ public final class RobbingCatcher extends Catcher {
     @Override
     protected void rob(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
-        // Books are safe from him, because they are no weapon, and Elders are too big for his.
-        BoundBeast beast = loot == null && BeastItems.canHold(held) ? BeastItems.strongest(held, false) : null;
+        // Books are safe from him, because they are no weapon.
+        BoundBeast beast = loot == null && BeastItems.canHold(held) ? BeastItems.strongest(held) : null;
         if (beast == null) {
             super.rob(player);
             return;

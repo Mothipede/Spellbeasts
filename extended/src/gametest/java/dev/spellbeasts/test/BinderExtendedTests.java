@@ -160,15 +160,13 @@ public final class BinderExtendedTests {
         Fixtures.floor(helper);
         Catcher catcher = BinderTests.binder(helper, BinderModule.CATCHER, MIDDLE.add(0, 0, -1));
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 1));
-        // An Elder is too big for his book.
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
-        BeastItems.put(sword, new BoundBeast(EmberwolfModule.TYPE.id(), 5, true));
         player.setItemInHand(InteractionHand.MAIN_HAND, sword);
         catcher.setTarget(player);
         slapThrice(helper, catcher);
         helper.runAfterDelay(THIRD_SLAP_DONE, () -> {
             ItemStack thrown = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(4)).getFirst().getItem();
-            helper.assertTrue(player.getMainHandItem().isEmpty() && BeastItems.hasBeasts(thrown), "He throws the sword away, and the Elder stays in it");
+            helper.assertTrue(player.getMainHandItem().isEmpty() && thrown.is(Items.DIAMOND_SWORD), "He throws the sword away");
             helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "He should be weak instead");
             helper.assertValueEqual(Chains.on(player), 0, "chains after the third");
             Fixtures.leave(player);

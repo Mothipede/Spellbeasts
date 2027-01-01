@@ -33,7 +33,7 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 public final class BaseBinderTests {
     private static final int CHESTS = 60;
 
-    /** An egg or a command makes the one with the ring of keys, because there are no fortresses. */
+    /** An egg or a command makes the one who keeps a hold, with all his health. */
     @GameTest
     public void everyKeymasterKeepsAHold(GameTestHelper helper) {
         if (Fixtures.isAlone()) {

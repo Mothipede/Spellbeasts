@@ -3,11 +3,7 @@
     "type": "minecraft:random_spread",
     "salt": 702915901,
     "spacing": 18,
-    "separation": 13,
-    "exclusion_zone": {
-      "other_set": "spellbeasts:fortresses",
-      "chunk_count": 9
-    }
+    "separation": 13
   },
   "structures": [
     {

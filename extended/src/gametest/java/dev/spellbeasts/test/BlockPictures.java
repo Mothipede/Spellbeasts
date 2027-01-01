@@ -175,22 +175,24 @@ public final class BlockPictures implements FabricClientGameTest {
 
     private void tiles() {
         for (String name : List.of("paper_turf", "paper_soil", "crimson_moss", "pressed_paper", "red_wax", "white_ice", "runesilver_ore", "runesilver_block",
-            "shelf_planks", "black_bricks", "cracked_black_bricks", "smooth_black_stone", "pale_stone", "old_rune", "brass",
+            "shelf_planks", "black_bricks", "cracked_black_bricks", "smooth_black_stone", "pale_stone", "pale_stone_bricks", "cracked_pale_stone_bricks", "smooth_pale_stone", "old_rune", "brass",
             "page_leaves", "crimson_leaves", "golden_leaves")) {
             cube(name);
         }
-        for (String name : List.of("paper_log", "black_log", "thorny_black_log", "page_block", "petrified_bone")) {
+        for (String name : List.of("paper_log", "black_log", "thorny_black_log", "petrified_bone")) {
             pillar(name);
         }
-        for (String name : List.of("shelf_stairs", "black_brick_stairs", "pale_stone_stairs")) {
+        for (String name : List.of("shelf_stairs", "black_brick_stairs", "pale_stone_stairs", "pale_stone_brick_stairs", "smooth_pale_stone_stairs")) {
             tile(name, "straight").put(0, 0, 0, state(name, "facing=north"));
             tile(name, "outer corner").put(0, 0, 0, state(name, "facing=north,shape=outer_left"));
             tile(name, "inner corner").put(0, 0, 0, state(name, "facing=north,shape=inner_left"));
             tile(name, "upside down").put(0, 0, 0, state(name, "facing=north,half=top"));
         }
-        tile("black_brick_slab", "lower half").put(0, 0, 0, state("black_brick_slab", "type=bottom"));
-        tile("black_brick_slab", "upper half").put(0, 0, 0, state("black_brick_slab", "type=top"));
-        tile("black_brick_slab", "both halves").put(0, 0, 0, state("black_brick_slab", "type=double"));
+        for (String name : List.of("black_brick_slab", "pale_stone_slab", "pale_stone_brick_slab", "smooth_pale_stone_slab")) {
+            tile(name, "lower half").put(0, 0, 0, state(name, "type=bottom"));
+            tile(name, "upper half").put(0, 0, 0, state(name, "type=top"));
+            tile(name, "both halves").put(0, 0, 0, state(name, "type=double"));
+        }
 
         for (String name : List.of("page_grass", "crimson_grass", "crimson_fern", "wax_bloom", "white_lily", "golden_bell", "inkcap", "ember_bloom", "poison_cap",
             "paper_sapling", "crimson_sapling", "golden_sapling")) {
@@ -266,31 +268,6 @@ public final class BlockPictures implements FabricClientGameTest {
         altar("without tablets", 0);
         altar("three tablets", 7);
         altar("all six tablets", 63);
-
-        for (Block lectern : ours()) {
-            if (id(lectern).endsWith("_lectern")) {
-                tile(id(lectern), "looks the same for all eight").put(0, 0, 0, state(id(lectern), "facing=south"));
-            }
-        }
-        // In the order of KeyStandBlock.ELDERS.
-        String[] keys = {"empty", "Old Cinder's key", "Grandmother Shell's key", "The Quiet One's key", "Long Thunder's key", "Father Fathom's key", "Slow Winter's key", "Nine Swords' key"};
-        for (int key = 0; key < keys.length; key++) {
-            tile("key_stand", keys[key]).put(0, 0, 0, state("key_stand", "key=" + key));
-        }
-        for (int number = 1; number <= 4; number++) {
-            tile("storm_rod", "number " + number + ", down").put(0, 0, 0, state("storm_rod", "raised=false,number=" + number));
-            tile("storm_rod", "number " + number + ", raised").put(0, 0, 0, state("storm_rod", "raised=true,number=" + number)).bigger(1.4);
-        }
-        for (int number = 1; number <= 4; number++) {
-            tile("storm_cloud", "number " + number + ", dark").put(0, 0, 0, state("storm_cloud", "lit=false,number=" + number)).bigger(2.1).above = true;
-            tile("storm_cloud", "number " + number + ", lit").put(0, 0, 0, state("storm_cloud", "lit=true,number=" + number)).bigger(2.1).above = true;
-        }
-        tile("scale_plate", "up").put(0, 0, 0, state("scale_plate", "sunk=false"));
-        tile("scale_plate", "sunk").put(0, 0, 0, state("scale_plate", "sunk=true"));
-        tile("quiet_bell", "plain").prop(0, 1, 0, Blocks.DARK_OAK_PLANKS.defaultBlockState()).put(0, 0, 0, state("quiet_bell", "silk=false"));
-        tile("quiet_bell", "wrapped in silk").prop(0, 1, 0, Blocks.DARK_OAK_PLANKS.defaultBlockState()).put(0, 0, 0, state("quiet_bell", "silk=true"));
-        tile("water_tank", "the only look").put(0, 0, 0, state("water_tank", ""));
-        tile("ink_pool", "the only look").put(0, 0, 0, state("ink_pool", ""));
 
         for (int fragments = 0; fragments <= 3; fragments++) {
             tile("rune_stone", fragments == 0 ? "empty" : fragments + (fragments == 1 ? " fragment" : " fragments")).put(0, 0, 0, state("rune_stone", "lit=false")).with("{Fragments:" + fragments + "}");

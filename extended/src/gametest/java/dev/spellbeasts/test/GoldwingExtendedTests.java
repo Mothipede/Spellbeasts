@@ -3,16 +3,15 @@ package dev.spellbeasts.test;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-import dev.spellbeasts.beast.ExtendedBeast;
 import dev.spellbeasts.beast.goldwing.Goldwing;
-import dev.spellbeasts.beast.goldwing.GoldwingModule;
-import dev.spellbeasts.item.BoundBeast;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,13 +19,15 @@ import net.minecraft.world.item.Items;
 
 /** What Extended adds to {@link GoldwingTests}. */
 public final class GoldwingExtendedTests {
-    /** One that the Keymaster has pulled out of an item fights, but it isn't saved, so it must not hold anyone's things. */
+    /** One that a shapeshifter has turned into fights, but it isn't saved, so it must not hold anyone's things. */
     @GameTest(maxTicks = 60)
     public void aBorrowedBirdFightsButNeverSteals(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = GoldwingTests.rich(helper, Items.DIAMOND, 5);
         Goldwing bird = GoldwingTests.bird(helper, 3, GoldwingTests.IN_THE_AIR);
-        ExtendedBeast.of(bird).pullOut(new BoundBeast(GoldwingModule.TYPE, 3), 1);
+        ExtendedFixtures.borrow(bird);
+        // A shape hits harder than the beast itself, and a dead player would lose the diamonds too.
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 2));
         helper.assertTrue(bird.canAttack(player), "It should fight");
         GoldwingTests.begin(bird, player, "swoop");
         helper.runAfterDelay(35, () -> {

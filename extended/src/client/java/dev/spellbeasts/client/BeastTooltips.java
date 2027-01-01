@@ -3,7 +3,6 @@ package dev.spellbeasts.client;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
-import dev.spellbeasts.boss.Elders;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
@@ -75,10 +74,6 @@ final class BeastTooltips {
                     lines.add(pair);
                 }
             }
-            Component elder = Elders.describe(beast);
-            if (elder != null) {
-                lines.add(elder.copy().withStyle(ChatFormatting.GOLD));
-            }
         }
         if (namesOnly) {
             lines.add(Component.translatable("spellbeasts.tooltip.more").withStyle(ChatFormatting.DARK_GRAY));
@@ -87,10 +82,7 @@ final class BeastTooltips {
             lines.add(Component.translatable("spellbeasts.tooltip.curse").withStyle(ChatFormatting.DARK_RED));
         }
         int free = BeastItems.freePlaces(stack);
-        if (BeastItems.isOpenToEveryBeast(stack)) {
-            // Instead of a number of free places, which wouldn't mean anything here.
-            lines.add(Component.translatable("spellbeasts.tooltip.every_hide").withStyle(ChatFormatting.GOLD));
-        } else if (free > 0 && (hot || BeastItems.hasBeasts(stack))) {
+        if (free > 0 && (hot || BeastItems.hasBeasts(stack))) {
             lines.add(Component.translatable("spellbeasts.tooltip.free", free).withStyle(ChatFormatting.DARK_GRAY));
         }
         return lines;

@@ -157,7 +157,7 @@ public class RuinPictures implements FabricClientGameTest {
             return all;
         });
         for (int i = 0; i < shots.length; i++) {
-            // One in a fortress near by would show the bar of his health.
+            // One near by would show the bar of his health.
             world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=spellbeasts:keymaster]");
             BookwildPictures.look(world, views[i][0], views[i][1], views[i][2], (float) views[i][3], (float) views[i][4]);
             BookwildPictures.shoot(context, world, name + "_" + shots[i].name);

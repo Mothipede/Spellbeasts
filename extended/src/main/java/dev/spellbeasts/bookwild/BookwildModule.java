@@ -32,7 +32,7 @@ import net.minecraft.world.level.biome.Biome;
  *     may wait for night or noon.
  * <li>Beasts and camps: use the biome keys below, or list the biomes in a {@code spellbeasts:spawns/<id>} tag. The biomes
  *     have no vanilla mob spawns. Beasts never go through a page.
- * <li>Fortresses and arenas: add them as structures with {@code "terrain_adaptation"}; the terrain already honours it. The
+ * <li>Arenas: add them as structures with {@code "terrain_adaptation"}; the terrain already honours it. The
  *     golden plains are the flattest land.
  * <li>Moving players: {@link GateTravel#visit} takes them in from any position and always leaves a way back.
  * </ul>

@@ -1,3 +1,0 @@
-{
-  "power.nine_swords.blood_up": {"subtitle": "subtitles.spellbeasts.power.nine_swords.blood_up", "sounds": [{"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.864}, {"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.9}, {"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.936}]}
-}

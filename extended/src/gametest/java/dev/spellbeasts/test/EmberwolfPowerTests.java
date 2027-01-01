@@ -384,7 +384,7 @@ public final class EmberwolfPowerTests {
     }
 
     private static void withStormheron(ItemStack stack, int level) {
-        BeastItems.put(stack, new BoundBeast(Spellbeasts.id("stormheron"), level, false));
+        BeastItems.put(stack, new BoundBeast(Spellbeasts.id("stormheron"), level));
     }
 
     /** A mob without a will of its own, this far from the middle. */

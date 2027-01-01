@@ -33,7 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A book that holds one beast. Use it and the beast helps you for a while, unless it is a curse or an Elder; sneak and use it
+ * A book that holds one beast. Use it and the beast helps you for a while, unless it is a curse; sneak and use it
  * and the beast goes free.
  * While it helps, the book still holds it, so it can never be lost.
  */
@@ -86,9 +86,9 @@ public final class BeastBook extends Item {
         lines.accept(Component.translatable("spellbeasts.tooltip.book.free").withStyle(ChatFormatting.GRAY));
     }
 
-    /** Curses and Elders serve nobody; they can only be set free. */
+    /** Curses serve nobody; they can only be set free. */
     private static boolean canHelp(BoundBeast beast, BeastType<?> type) {
-        return !BeastTraits.of(type).curse() && !beast.elder();
+        return !BeastTraits.of(type).curse();
     }
 
     @Override

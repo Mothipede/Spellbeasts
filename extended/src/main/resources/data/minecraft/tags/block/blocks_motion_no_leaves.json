@@ -3,17 +3,12 @@
     "spellbeasts:red_wax",
     "spellbeasts:shelf_planks",
     "spellbeasts:shelf_stairs",
-    "spellbeasts:page_block",
     "spellbeasts:pressed_paper",
     "spellbeasts:paper_soil",
     "spellbeasts:paper_turf",
     "spellbeasts:paper_log",
     "spellbeasts:runesilver_ore",
     "spellbeasts:runesilver_block",
-    "spellbeasts:water_tank",
-    "spellbeasts:scale_plate",
-    "spellbeasts:ink_pool",
-    "spellbeasts:key_stand",
     "spellbeasts:crimson_moss",
     "spellbeasts:black_log",
     "spellbeasts:black_bricks",
@@ -28,6 +23,14 @@
     "spellbeasts:brass",
     "spellbeasts:white_ice",
     "spellbeasts:altar",
-    "spellbeasts:thorny_black_log"
+    "spellbeasts:thorny_black_log",
+    "spellbeasts:pale_stone_bricks",
+    "spellbeasts:cracked_pale_stone_bricks",
+    "spellbeasts:smooth_pale_stone",
+    "spellbeasts:pale_stone_brick_stairs",
+    "spellbeasts:smooth_pale_stone_stairs",
+    "spellbeasts:pale_stone_slab",
+    "spellbeasts:pale_stone_brick_slab",
+    "spellbeasts:smooth_pale_stone_slab"
   ]
 }

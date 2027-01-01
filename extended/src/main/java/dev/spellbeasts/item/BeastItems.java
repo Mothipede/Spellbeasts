@@ -1,20 +1,14 @@
 package dev.spellbeasts.item;
 
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.config.ExtendedConfig;
-import dev.spellbeasts.hammer.Tempering;
 import dev.spellbeasts.power.Weapon;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Unit;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.Item;
@@ -64,23 +58,10 @@ public final class BeastItems {
     /** How many beasts fit into this stack; 0 if it can't hold any. */
     public static int capacity(ItemStack stack) {
         if (!canHold(stack)) return 0;
-        // An item holds no beast twice, so this is as many as there can ever be.
-        if (isOpenToEveryBeast(stack)) return BeastTypes.all().size();
-        int extra = Tempering.extraPlaces(stack);
-        if (stack.is(CAPACITY_5)) return 5 + extra;
-        if (stack.is(CAPACITY_3)) return 3 + extra;
-        if (stack.is(CAPACITY_2)) return 2 + extra;
-        return 1 + extra;
-    }
-
-    /** Whether it has killed Hundredhide, and so can hold one of every beast. */
-    public static boolean isOpenToEveryBeast(ItemStack stack) {
-        return stack.has(ModComponents.EVERY_HIDE);
-    }
-
-    /** Gives it room for one of every beast, for good. */
-    public static void openToEveryBeast(ItemStack stack) {
-        stack.set(ModComponents.EVERY_HIDE, Unit.INSTANCE);
+        if (stack.is(CAPACITY_5)) return 5;
+        if (stack.is(CAPACITY_3)) return 3;
+        if (stack.is(CAPACITY_2)) return 2;
+        return 1;
     }
 
     /** The beasts in this stack, oldest first. Never null, can't be changed, may contain unknown types. */
@@ -127,7 +108,7 @@ public final class BeastItems {
             put(stack, beast);
             return BindResult.REPLACED;
         }
-        if (old.level() == beast.level() && old.elder() == beast.elder() && old.level() < BoundBeast.MAX_MERGED_LEVEL) {
+        if (old.level() == beast.level() && old.level() < BoundBeast.MAX_MERGED_LEVEL) {
             // A name outlives this, whichever of the two has it.
             put(stack, (old.name().isPresent() ? old : beast).oneHigher());
             return BindResult.MERGED;
@@ -151,49 +132,15 @@ public final class BeastItems {
         return beast;
     }
 
-    /** The strongest known beast in this stack, or null if there is none. @param elders whether it may be an Elder */
-    public static @Nullable BoundBeast strongest(ItemStack stack, boolean elders) {
+    /** The strongest known beast in this stack, or null if there is none. */
+    public static @Nullable BoundBeast strongest(ItemStack stack) {
         BoundBeast best = null;
         for (BoundBeast beast : beasts(stack)) {
-            if ((elders || !beast.elder()) && beast.resolve() != null && (best == null || beast.isStrongerThan(best))) {
+            if (beast.resolve() != null && (best == null || beast.isStrongerThan(best))) {
                 best = beast;
             }
         }
         return best;
-    }
-
-    // Marks
-
-    /** Marks this stack, so that {@link #takeMark} finds it wherever the player has put it. Returns the mark, never 0. */
-    public static long mark(ItemStack stack) {
-        long mark = ThreadLocalRandom.current().nextLong(1, Long.MAX_VALUE);
-        stack.set(ModComponents.MARK, mark);
-        return mark;
-    }
-
-    /** Also true for the copy of a bow that an arrow carries. */
-    public static boolean hasMark(ItemStack stack, long mark) {
-        return stack.getOrDefault(ModComponents.MARK, 0L) == mark;
-    }
-
-    /**
-     * Finds the marked stack and takes the mark off: among the player's things, on their mouse pointer, or in a trident they
-     * have thrown in this level. Null if the player no longer has it.
-     */
-    public static @Nullable ItemStack takeMark(ServerLevel level, Player player, long mark) {
-        List<ItemStack> places = new ArrayList<>();
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            places.add(player.getInventory().getItem(slot));
-        }
-        places.add(player.containerMenu.getCarried());
-        level.getEntities(EntityTypes.TRIDENT, trident -> trident.getOwner() == player).forEach(trident -> places.add(trident.getWeaponItem()));
-        for (ItemStack stack : places) {
-            if (hasMark(stack, mark)) {
-                stack.remove(ModComponents.MARK);
-                return stack;
-            }
-        }
-        return null;
     }
 
     private static void store(ItemStack stack, BoundBeasts beasts) {

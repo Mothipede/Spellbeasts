@@ -296,8 +296,8 @@ public final class AnvilbackPowerTests {
         player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 3, 5)));
         helper.assertBlockPresent(Blocks.STONE, 2, 4, 5);
         helper.setBlock(5, 3, 5, Blocks.IRON_ORE);
-        BeastItems.put(player.getMainHandItem(), new BoundBeast(Spellbeasts.id("quarrymole"), 3, false));
-        BeastItems.put(player.getMainHandItem(), new BoundBeast(Spellbeasts.id("goldwing"), 3, false));
+        BeastItems.put(player.getMainHandItem(), new BoundBeast(Spellbeasts.id("quarrymole"), 3));
+        BeastItems.put(player.getMainHandItem(), new BoundBeast(Spellbeasts.id("goldwing"), 3));
         player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 3, 5)));
         helper.runAfterDelay(4, () -> {
             helper.assertBlockPresent(Blocks.STONE, 5, 2, 5);
@@ -322,7 +322,7 @@ public final class AnvilbackPowerTests {
         ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 3));
         ItemStack pickaxe = ExtendedFixtures.with(Items.IRON_PICKAXE, AnvilbackModule.TYPE, 3);
         if (other != null) {
-            BeastItems.put(pickaxe, new BoundBeast(Spellbeasts.id(other), 3, false));
+            BeastItems.put(pickaxe, new BoundBeast(Spellbeasts.id(other), 3));
         }
         player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
         return player;
