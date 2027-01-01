@@ -971,6 +971,12 @@ public abstract class Fighter extends Monster {
         }
     }
 
+    /** Takes that away again, for one that can be fought more than once. */
+    protected final void forgetCrowd() {
+        getAttribute(Attributes.MAX_HEALTH).removeModifier(MANY_PLAYERS);
+        setHealth(getMaxHealth());
+    }
+
     /** Whether it can get at the target at all. Those that shoot or fly should say so here. Asked once a second. */
     protected boolean canReach(LivingEntity target) {
         if (distanceTo(target) < 3 && hasLineOfSight(target)) {

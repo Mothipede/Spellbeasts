@@ -328,7 +328,7 @@ public final class MotherShell extends SpellBoss {
         playSound(MotherShellModule.SWING, 1.5F, 1);
         Vec3 at = floor(aimedPlace(STONES, getTarget()));
         Vec3 from = stones.get(since / STONE_EVERY);
-        GroundMark.place(this, STONES, GroundMark.Style.EARTH, at, STONE_RADIUS, STONE_FLIES);
+        GroundMark.place(this, null, GroundMark.Style.EARTH, at, STONE_RADIUS, STONE_FLIES);
         Show.of(this, Show.Kind.FALL, at, 0, STONE_FLIES).size(1.5).block(ground(from)).from(from.subtract(at)).appear();
         later(STONE_FLIES, () -> {
             level.playSound(null, BlockPos.containing(at), MotherShellModule.CRASH, getSoundSource(), 2, 1);

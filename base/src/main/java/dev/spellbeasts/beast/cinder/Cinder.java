@@ -249,7 +249,7 @@ public final class Cinder extends SpellBoss {
 
     private void rock(ServerLevel level, Vec3 place) {
         Vec3 at = floor(place);
-        GroundMark.place(this, HOWL, GroundMark.Style.EMBER, at, ROCK_RADIUS, ROCK_FALLS_FOR);
+        GroundMark.place(this, null, GroundMark.Style.EMBER, at, ROCK_RADIUS, ROCK_FALLS_FOR);
         Show.of(this, Show.Kind.FALL, at, 0, ROCK_FALLS_FOR).size(1.3).block(Blocks.MAGMA_BLOCK.defaultBlockState()).from(above(at, ROCK_FROM)).appear();
         later(ROCK_FALLS_FOR, () -> {
             level.playSound(null, BlockPos.containing(at), CinderModule.CRASH, getSoundSource(), 1.5F, 1);
@@ -355,7 +355,7 @@ public final class Cinder extends SpellBoss {
     /** Once it is through, the middle of the ring goes up. */
     private void erupt() {
         Vec3 at = floor(middle);
-        GroundMark.place(this, WILDFIRE, GroundMark.Style.EMBER, at, ERUPTION, ERUPTS_AFTER);
+        GroundMark.place(this, null, GroundMark.Style.EMBER, at, ERUPTION, ERUPTS_AFTER);
         later(ERUPTS_AFTER, () -> {
             playSound(CinderModule.CRASH, 3, 1);
             nextStrike();
