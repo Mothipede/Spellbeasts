@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -56,8 +55,7 @@ final class IslandBlast {
         this.island = island;
         Vec3 heart = island.heart();
         // Loud enough to be heard in the whole arena, and at once instead of when the sound would arrive.
-        level.playLocalSound(heart.x, heart.y, heart.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 14, 0.55F, false);
-        level.playLocalSound(heart.x, heart.y, heart.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 14, 0.5F, false);
+        level.playLocalSound(heart.x, heart.y, heart.z, island.breaks, SoundSource.HOSTILE, 14, 1, false);
         // The game's own lightning lights up everything in the same way.
         level.setSkyFlashTime(3);
         List<BlockPos> places = new ArrayList<>(island.blocks().keySet());

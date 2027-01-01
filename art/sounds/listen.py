@@ -126,8 +126,11 @@ def film(pictures, clip, out, *how):
     """
     track, rnd = np.zeros((int(RATE * len(glob.glob(f"{pictures}/{clip}_[0-9]*.png")) / 10), 2)), random.Random(5)
     log = f"{pictures}/{clip}.sounds"
-    for line in open(log if os.path.exists(log) else f"{ROOT}/base/build/pictures/{clip}.sounds"):
+    places = [log, f"{ROOT}/base/build/pictures/{clip}.sounds", f"{ROOT}/extended/build/pictures/{clip}.sounds"]
+    for line in open(next(place for place in places if os.path.exists(place))):
         tick, event, file, pitch, volume, asked_pitch, asked_volume, reach, *spots = line.split()
+        # The game's music isn't ours, and "get" doesn't fetch it.
+        if int(tick) < 0 or ":music/" in file: continue
         x, y, z, ex, ey, ez, turn = map(float, spots)
         away = np.array([x - ex, y - ey, z - ez]); far = np.linalg.norm(away)
         near = max(0, 1 - far / float(reach))

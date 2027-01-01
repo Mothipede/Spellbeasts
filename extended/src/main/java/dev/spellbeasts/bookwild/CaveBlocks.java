@@ -1,7 +1,13 @@
 package dev.spellbeasts.bookwild;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.util.ModBlocks;
+import dev.spellbeasts.util.ModSounds;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -9,10 +15,13 @@ import net.minecraft.world.level.material.PushReaction;
 
 /** What only the caves of the Bookwild have. Everything else in them comes from the land above or from the game itself. */
 public final class CaveBlocks {
+    /** Somewhere between stone and slime. Which sound is for what is in {@code data/spellbeasts/block_sound_set/wax.json}. */
+    private static final ResourceKey<BlockSoundSet> WAX = ResourceKey.create(Registries.BLOCK_SOUND_SET, Spellbeasts.id("wax"));
+
     public static final Block RED_WAX = ModBlocks.register("red_wax", Block::new, BlockBehaviour.Properties.of()
-        .mapColor(MapColor.COLOR_RED).strength(0.6F).sound(BlockSoundSets.CANDLE));
+        .mapColor(MapColor.COLOR_RED).strength(0.6F).sound(WAX));
     /** Stalactites and stalagmites, of the crimson rock and of the black rock. */
-    public static final Block RED_SPIKE = ModBlocks.register("red_spike", SpikeBlock::new, spike(MapColor.COLOR_RED).strength(0.6F).sound(BlockSoundSets.CANDLE));
+    public static final Block RED_SPIKE = ModBlocks.register("red_spike", SpikeBlock::new, spike(MapColor.COLOR_RED).strength(0.6F).sound(WAX));
     public static final Block BLACK_SPIKE = ModBlocks.register("black_spike", SpikeBlock::new, spike(MapColor.COLOR_BLACK).strength(1.0F).sound(BlockSoundSets.POINTED_DRIPSTONE));
     /** The bud at the end of each string glows. */
     public static final Block CRIMSON_VINE = ModBlocks.register("crimson_vine", HangingBlock::new, thin()
@@ -21,8 +30,9 @@ public final class CaveBlocks {
     private CaveBlocks() {
     }
 
-    /** Does nothing itself: calling it loads this class, and that registers the fields above. */
+    /** Also loads this class, and that registers the fields above. */
     static void register() {
+        List.of("break", "step", "place", "hit", "fall").forEach(what -> ModSounds.register("block.wax." + what));
     }
 
     private static BlockBehaviour.Properties spike(MapColor colour) {

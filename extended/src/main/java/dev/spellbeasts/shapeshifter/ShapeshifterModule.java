@@ -24,12 +24,27 @@ import net.minecraft.world.phys.Vec3;
 /** The shapeshifters in the arenas of the Bookwild, and the boss of the bosses. */
 public final class ShapeshifterModule {
     static final SoundEvent WAKES = ModSounds.register("shapeshifter.wakes");
-    static final SoundEvent VOICE = ModSounds.register("shapeshifter.voice");
+    // They speak runic, a language that nobody knows any more.
+    static final SoundEvent MURMURS = ModSounds.register("shapeshifter.murmurs");
+    static final SoundEvent INCANTS = ModSounds.register("shapeshifter.incants");
+    static final SoundEvent GASPS = ModSounds.register("shapeshifter.gasps");
     static final SoundEvent HURT = ModSounds.register("shapeshifter.hurt");
     static final SoundEvent DEATH = ModSounds.register("shapeshifter.death");
     static final SoundEvent CUT = ModSounds.register("shapeshifter.cut");
     static final SoundEvent SWEEP = ModSounds.register("shapeshifter.sweep");
     static final SoundEvent CRASH = ModSounds.register("shapeshifter.crash");
+
+    // The Founder is only a former shell and has no words left.
+    static final SoundEvent FOUNDER_WAKES = ModSounds.register("founder.wakes");
+    static final SoundEvent FOUNDER_BREATHES = ModSounds.register("founder.breathes");
+    static final SoundEvent FOUNDER_GRUNTS = ModSounds.register("founder.grunts");
+    static final SoundEvent FOUNDER_STRAINS = ModSounds.register("founder.strains");
+    static final SoundEvent FOUNDER_HURT = ModSounds.register("founder.hurt");
+    static final SoundEvent FOUNDER_RISES = ModSounds.register("founder.rises");
+    static final SoundEvent FOUNDER_DEATH = ModSounds.register("founder.death");
+    static final SoundEvent FOUNDER_CRUMBLES = ModSounds.register("founder.crumbles");
+    static final SoundEvent FOUNDER_LIGHT = ModSounds.register("founder.light");
+    static final SoundEvent FOUNDER_BURSTS = ModSounds.register("founder.bursts");
 
     /** The names of the pieces in the first try-out, so that a world from then keeps them. */
     private static final Map<String, String> RENAMED_PIECES = Map.of("green", "red_forest", "dry", "golden_plains", "water", "black_lakes",
@@ -37,13 +52,13 @@ public final class ShapeshifterModule {
 
     public static final BeastType<Shapeshifter> SHAPESHIFTER = BeastType.builder("shapeshifter", Shapeshifter::new)
             .size(0.8F, 2.5F).health(800).speed(3)
-            .sounds(null, HURT, DEATH)
+            .sounds(MURMURS, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xE9E2D6)
             .register();
     public static final BeastType<Founder> FOUNDER = BeastType.builder("founder", Founder::new)
             .size(1.2F, 3.4F).health(800).speed(4.5F).fireImmune()
-            .sounds(null, HURT, DEATH)
+            .sounds(FOUNDER_BREATHES, FOUNDER_HURT, FOUNDER_DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xE9E2D6)
             .attacks(Founder.CUTS, Founder.SWEEP, Founder.RAIN, Founder.SLAM)

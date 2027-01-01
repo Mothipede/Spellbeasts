@@ -1,4 +1,11 @@
 {
   "biome.spellbeasts.colosseum": "The Colosseum",
-  "block.spellbeasts.bed.no_sleep_in_colosseum": "Nobody sleeps under these stars"
+  "block.spellbeasts.bed.no_sleep_in_colosseum": "Nobody sleeps under these stars",
+  "subtitles.spellbeasts.island.trembles": "An island trembles",
+  "subtitles.spellbeasts.island.forest": "Trees and earth burst",
+  "subtitles.spellbeasts.island.nether": "Nether bricks burst",
+  "subtitles.spellbeasts.island.dry": "Sandstone bursts",
+  "subtitles.spellbeasts.island.water": "Water and stone burst",
+  "subtitles.spellbeasts.island.mountains": "Ice and rock burst",
+  "subtitles.spellbeasts.island.caves": "Deep rock bursts"
 }
