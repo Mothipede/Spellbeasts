@@ -2,6 +2,8 @@ package dev.spellbeasts.client.bookwild;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.CaveSpores;
+import java.util.List;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudStatusBarHeightRegistry;
@@ -15,12 +17,15 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
-/** What a player sees of the toxic air in the caves: a meter like the one for air under water, and a view that turns green. */
+/** What a player sees of the toxic air in the caves: a meter like the one for air under water, and a view that goes green and black from the edges. */
 final class ToxicAir {
     private static final Identifier METER = Spellbeasts.id("toxic_air"), TINT = Spellbeasts.id("toxic_tint");
     private static final Identifier FULL = Spellbeasts.id("hud/toxic"), HALF = Spellbeasts.id("hud/toxic_half"), EMPTY = Spellbeasts.id("hud/toxic_empty");
-    private static final Identifier EDGE = Spellbeasts.id("textures/gui/toxic_edge.png");
     private static final int SYMBOLS = 10, SIZE = 9, SPACING = 8, ROW = 10;
+    /** Mould that grows in from the edges, a bit further for each symbol that is gone. */
+    private static final List<Identifier> EDGES = IntStream.rangeClosed(1, SYMBOLS).mapToObj(step -> Spellbeasts.id("textures/gui/toxic_edge_" + step + ".png")).toList();
+    /** How dark the whole view is with an empty meter, out of 255. */
+    private static final int DARKEST = 90;
     /** The server tells a new number each second. The tint goes there in small steps. */
     private static final float STEP = 0.01F;
 
@@ -49,10 +54,12 @@ final class ToxicAir {
 
     private static void drawTint(GuiGraphicsExtractor graphics) {
         float strength = Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), lastTint, tint);
-        if (strength > 0.01F) {
+        int step = Mth.ceil(strength * SYMBOLS);
+        if (step > 0) {
             int width = graphics.guiWidth(), height = graphics.guiHeight();
-            graphics.fill(0, 0, width, height, ARGB.color((int) (36 * strength), 0x6F, 0x8F, 0x2A));
-            graphics.blit(GuiPipeline.TEXTURED, EDGE, 0, 0, 0, 0, width, height, width, height, ARGB.white(strength));
+            // Hardly anything at first, and like fainting at the end.
+            graphics.fill(0, 0, width, height, ARGB.color((int) (DARKEST * strength * strength), 0, 0, 0));
+            graphics.blit(GuiPipeline.TEXTURED, EDGES.get(Math.min(step, SYMBOLS) - 1), 0, 0, 0, 0, width, height, width, height);
         }
     }
 
