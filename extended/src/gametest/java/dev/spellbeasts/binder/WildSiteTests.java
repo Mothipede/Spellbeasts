@@ -133,7 +133,7 @@ public final class WildSiteTests {
         });
     }
 
-    /** Built into the real caves: its floor is clear, passages lead to it, and there are no spores in it. */
+    /** Built into the real caves: its floor is clear, the passage leads to it, and there are no spores in it. */
     @GameTest(maxTicks = 2400)
     public void caveArenasAreClearAndJoinedToTheCaves(GameTestHelper helper) {
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
@@ -171,8 +171,8 @@ public final class WildSiteTests {
             helper.assertTrue(in.contains(arena.front()), "The stair should lead up");
             long sides = in.stream().filter(pos -> Math.max(Math.abs(pos.getX() - center.getX()), Math.abs(pos.getZ() - center.getZ())) > 50)
                     .map(pos -> Math.round(Math.atan2(pos.getZ() - center.getZ(), pos.getX() - center.getX()) / Math.PI * 2) & 3).distinct().count();
-            System.out.println("CAVE ARENA at " + center + " has passages on " + sides + " sides");
-            helper.assertTrue(sides >= 2, "Only " + sides + " passages lead to the arena at " + center);
+            System.out.println("CAVE ARENA at " + center + " has a passage on " + sides + " sides");
+            helper.assertTrue(sides >= 1, "No passage leads to the arena at " + center);
 
             wild.getChunk(start.getChunkPos().x(), start.getChunkPos().z()).setStartForStructure(start.getStructure(), start);
             wild.getChunk(center).addReferenceForStructure(start.getStructure(), start.getChunkPos().pack());

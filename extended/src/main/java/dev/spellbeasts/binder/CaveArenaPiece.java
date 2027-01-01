@@ -20,10 +20,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
  * The same arena as in the open, but in a wide cavern: a round floor, steps around it and a ring of stones. It is no room that one
- * enters by a door. The ground of the cave goes on around it to the passages, which come in from all sides, and its light shows
- * from far away. Two stairs lead down to the floor.
+ * enters by a door. The ground of the cave goes on around it and up to the passage, and its light shows from far away. Two
+ * stairs lead down to the floor, and the gate looks at the passage.
  *
- * <p>The caves are dug first. This takes the place of the hall that was here, so height 0 is about where the passages come in.
+ * <p>The caves are dug first. This takes the place of the last and deepest hall, and height 0 is about its floor.
  */
 final class CaveArenaPiece extends RuneArena {
     static final int SIZE = 89;
@@ -87,9 +87,13 @@ final class CaveArenaPiece extends RuneArena {
         if (out < RIM) {
             return -DEPTH + WALL + (int) ((out - FLOOR - 0.5) / 2);
         }
-        BlockPos here = world(x, 0, z);
-        double passage = Math.max(CaveFeature.floor(level.getSeed(), here.getX(), here.getZ()), 9) - here.getY();
-        double part = Math.clamp((out - RIM - 5) / (EDGE - RIM - 6), 0, 1);
+        BlockPos here = world(x, 0, z), middle = world(C, 0, C);
+        CaveFeature.Cave cave = CaveFeature.at(level.getSeed(), CaveFeature.Land.of(level.getLevel()), middle.getX(), middle.getZ());
+        if (cave == null) {
+            return 0;
+        }
+        double passage = Math.max(cave.floor(here.getX(), here.getZ()), 9) - here.getY();
+        double part = Math.clamp((out - STONES) / (EDGE - STONES - 1), 0, 1);
         return Mth.floor(passage * part + 0.8 * part * noise(x, z, 5, 2));
     }
 
