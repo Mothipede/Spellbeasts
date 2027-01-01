@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -166,12 +167,20 @@ public class CaveFeature implements Feature {
             }
         }
         // The way in: a slope from the open to the hall.
-        if (slope > 0 && land > DRY_LAND) {
+        // A tree of the next chunk that already stands here keeps the ground under it.
+        if (slope > 0 && land > DRY_LAND && !level.getBlockState(pos.set(x, land, z)).is(BlockTags.LOGS)) {
             double height = slope;
             int foot = Mth.floor(height);
             double wide = 5.5 + 2 * noise(seed + 8, x / 8.0, 0, z / 8.0);
             for (int y = Math.max(foot, 4); y < Math.min(land + 1, height + wide); y++) {
                 dig(level, pos.set(x, y, z));
+            }
+            // And its litter and plants go with the ground.
+            for (int y = land; y < land + 3; y++) {
+                BlockState left = level.getBlockState(pos.set(x, y, z));
+                if (!left.isAir() && !left.canSurvive(level, pos)) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
             }
         }
     }
@@ -211,28 +220,38 @@ public class CaveFeature implements Feature {
     private static void dress(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int z, int land) {
         double wax = noise(seed + 9, x / 26.0, 0, z / 26.0) + 0.35 * noise(seed + 10, x / 6.0, 0, z / 6.0);
         double moss = noise(seed + 11, x / 21.0, 0, z / 21.0) + 0.35 * noise(seed + 12, x / 5.0, 0, z / 5.0);
+        // First where it is open, and only then what grows there. Or it would take the end of a spike for the next ceiling.
         int ceiling = -1;
-        boolean above = false;
-        for (int y = Math.min(land + 1, 60); y > 2; y--) {
+        for (int y = land + 1; y > 2; y--) {
             boolean here = level.getBlockState(pos.set(x, y, z)).is(Blocks.CAVE_AIR);
-            if (here && !above) {
+            if (here && ceiling < 0) {
                 ceiling = y;
-                if (y < land - 1) {
-                    ceiling(level, pos, seed, x, y, z, wax);
+            } else if (!here && ceiling >= 0) {
+                int top = ceiling, floor = y;
+                ceiling = -1;
+                if (top < land - 1) {
+                    ceiling(level, pos, seed, x, top, z, wax);
                 }
-            } else if (!here && above && ceiling - y >= 2) {
-                floor(level, pos, seed, x, y, z, ceiling - y, wax, moss, ceiling >= land - 1);
+                if (top - floor >= 2) {
+                    floor(level, pos, seed, x, floor, z, free(level, pos, x, floor + 1, z, 1), wax, moss, top >= land - 1);
+                }
+                y = floor;
             }
-            above = here;
         }
+    }
+
+    /** How many blocks are open from here on. */
+    private static int free(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z, int step) {
+        int free = 0;
+        while (free < 40 && level.getBlockState(pos.set(x, y + free * step, z)).is(Blocks.CAVE_AIR)) {
+            free++;
+        }
+        return free;
     }
 
     private static void ceiling(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int y, int z, double wax) {
         double roll = random(seed + 20, x, y, z);
-        int free = 0;
-        while (free < 14 && level.getBlockState(pos.set(x, y - free, z)).is(Blocks.CAVE_AIR)) {
-            free++;
-        }
+        int free = Math.min(free(level, pos, x, y, z, -1), 14);
         if (cone(level, pos, seed, x, y, z, free, true)) {
             return;
         }
@@ -279,7 +298,7 @@ public class CaveFeature implements Feature {
             // Candles grow where wax dripped for long, in groups and on stumps.
             double group = noise(seed + 15, x / 3.0, 0, z / 3.0);
             if (group > 0.17 && room > 5) {
-                int stump = (int) ((group - 0.17) * 16);
+                int stump = Math.min((int) ((group - 0.17) * 16), room - 4);
                 for (int i = 1; i <= stump; i++) {
                     level.setBlock(pos.set(x, y + i, z), CaveBlocks.RED_WAX.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
@@ -342,13 +361,12 @@ public class CaveFeature implements Feature {
         return false;
     }
 
-    /** {@code y} is the end at the rock. */
+    /** {@code y} is the end at the rock. Shorter where there is less room, so that its point never touches anything. */
     private static void spike(WorldGenLevel level, BlockPos.MutableBlockPos pos, Block block, int x, int y, int z, int length, boolean hanging) {
+        int step = hanging ? -1 : 1;
+        length = Math.min(length, free(level, pos, x, y, z, step) - 2);
         for (int i = 0; i < length; i++) {
-            if (!level.getBlockState(pos.set(x, hanging ? y - i : y + i, z)).is(Blocks.CAVE_AIR)) {
-                return;
-            }
-            level.setBlock(pos, block.defaultBlockState().setValue(SpikeBlock.HANGING, hanging).setValue(SpikeBlock.THICK, Math.min(length - 1 - i, 2)), Block.UPDATE_CLIENTS);
+            level.setBlock(pos.set(x, y + i * step, z), block.defaultBlockState().setValue(SpikeBlock.HANGING, hanging).setValue(SpikeBlock.THICK, Math.min(length - 1 - i, 2)), Block.UPDATE_CLIENTS);
         }
     }
 
