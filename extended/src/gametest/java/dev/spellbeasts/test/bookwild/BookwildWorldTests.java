@@ -211,6 +211,8 @@ public class BookwildWorldTests {
         helper.assertTrue(land.groundShare("paper_forest", "crimson_moss") > 0.7 && land.groundShare("paper_forest", "paper_turf") < 0.1, "the red trees should stand on moss");
         helper.assertTrue(land.groundShare("black_spires", "pressed_paper") > land.groundShare("black_spires", "crimson_moss"), "the spires should be mostly rock");
         helper.assertTrue(land.groundShare("black_spires", "crimson_moss") > 0.1, "the spires should have some moss");
+        long open = land.grounds.entrySet().stream().filter(entry -> entry.getKey().endsWith(" pale_stone")).mapToInt(Map.Entry::getValue).sum();
+        helper.assertTrue(open == 0, "white stone lies open in " + open + " places");
         for (String block : new String[] {"runesilver_ore", "pale_stone", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "bleached_log", "thorny_bleached_log", "crimson_leaves",
             "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "crimson_litter", "white_litter", "golden_litter", "leaf_litter", "bramble", "poison_cap",
             "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
