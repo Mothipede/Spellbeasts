@@ -17,7 +17,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
-/** An empty book. Thrown at a weak beast it becomes a {@link BeastBook}. */
+/**
+ * An empty book. Thrown at a weak beast it becomes a {@link BeastBook}. Taken out of play on 1 January 2027: it has no recipe and is in
+ * no chest, and only {@code /give} still has it. To bring it back, take back the commit that says so.
+ */
 public final class ChainedBook extends Item {
     ChainedBook(Properties properties) {
         super(properties);

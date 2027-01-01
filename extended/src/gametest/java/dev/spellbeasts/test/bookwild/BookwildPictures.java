@@ -208,7 +208,7 @@ public class BookwildPictures implements FabricClientGameTest {
             }
         });
         String armour = "head:{id:'spellbeasts:runesilver_helmet'},chest:{id:'spellbeasts:runesilver_chestplate'},legs:{id:'spellbeasts:runesilver_leggings'},feet:{id:'spellbeasts:runesilver_boots'}";
-        String[] held = {"runesilver_sword", "runesilver_spear", "runesilver_pickaxe", "page_glider"};
+        String[] held = {"runesilver_sword", "runesilver_spear", "runesilver_pickaxe"};
         for (int i = 0; i < held.length; i++) {
             world.getServer().runCommand("execute in overworld run summon armor_stand " + (41 + i * 2) + ".0 150 3.5 {ShowArms:1b,NoBasePlate:1b,equipment:{"
                 + armour + ",mainhand:{id:'spellbeasts:" + held[i] + "'}}}");

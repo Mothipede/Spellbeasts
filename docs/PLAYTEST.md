@@ -17,8 +17,6 @@ Spellbeasts are wild beasts with magic in them. Kill one with a red-hot weapon a
 4. **Feed** it: in your inventory, pick up the essence and left-click it onto the item. That costs 4, 8, 14 and 22 essence for levels II, III, IV and V.
 5. **Combine:** the same beast at the same level makes it one level higher, up to V. Two different beasts in one item can make a pair. An item holds 1 beast, diamond tools and weapons, bow, crossbow, trident and mace 2, netherite tools and weapons 3, runesilver ones 5.
 
-**Set free or keep in a book:** craft a chained book from a book, an iron chain and an amethyst shard. Throw it at a beast that has a quarter of its health or less. Use the beast book and the beast fights beside you for a while. Sneak and use it to set the beast free, then finish it hot to move it into an item.
-
 **If you die,** the strongest beast in your gear breaks out and waits where your things lie. Kill it hot to get it back.
 
 The **Beast Journal** comes to you with the first beast you track or fight. It writes itself: signs, tricks, and what you have caught.
@@ -27,11 +25,11 @@ The **Beast Journal** comes to you with the first beast you track or fight. It w
 
 Make a new world: Survival, cheats allowed, difficulty Normal. Stay in Survival for the fights. These steps show you everything quickly. For the real first evening make a second world without commands: until you have caught a beast, one of level I comes on each of the first three nights while you are outdoors, and calls after a minute.
 
-1. **Get ready.** `/spellbeasts kit` gives armour, tools, campfires, chained books and food. Put the shield in your other hand. Then `/time set 14000` and `/locate biome minecraft:plains`, and click the coordinates to go there. Do that in `/gamemode spectator`, because they may lie inside a hill or high in the air, and go back to `/gamemode survival` on the ground.
+1. **Get ready.** `/spellbeasts kit` gives armour, tools, campfires and food. Put the shield in your other hand. Then `/time set 14000` and `/locate biome minecraft:plains`, and click the coordinates to go there. Do that in `/gamemode spectator`, because they may lie inside a hill or high in the air, and go back to `/gamemode survival` on the ground.
 2. **First catch.** Place a campfire and heat the sword. `/spellbeasts summon razorback 1`. Stand in front of a tree or a wall, let it charge from a few blocks away and step aside. It gets stuck: hit it. Look at the sword's tooltip.
 3. **Essence.** Empty the water bucket on the ground and step in, so that the sword goes cold. `/spellbeasts summon razorback 3` and kill it cold. It drops 4 to 6 essence. Click 4 of them onto the sword: Razorback II.
 4. **A real hunt.** Heat the sword again. On the plains, `/time set 14000`, because the night may be over by now, and `/weather clear`, then `/spellbeasts tracks`. Emberwolves appear 40 to 80 blocks away. Follow the pawprints. Only the wolf with the **white mane** carries the power. Rain or water puts them out.
-5. **Beast book.** `/spellbeasts summon stormheron 2`, weaken it until it sheds scraps of paper, throw a chained book at it. Then use the book. After a bit more than three minutes, when it is no longer grey, sneak and use it.
+5. **Beast book.** `/spellbeasts summon stormheron 2`, weaken it until it sheds scraps of paper, and throw a chained book at it (only `/give @s spellbeasts:chained_book` still has one). Then use the book. After a bit more than three minutes, when it is no longer grey, sneak and use it.
 6. **A pair.** Hold the netherite pickaxe: `/spellbeasts give quarrymole 3`, then `/spellbeasts give goldwing 3`. Mine one block of a coal vein. Hold sneak to mine just one block.
 7. **Binders.** Stand on flat, open ground with a hot sword: `/spellbeasts camp`. The camp appears right beside you. Open the cage.
 8. **A cursed night.** `/time set 14000`, then `/spellbeasts cursednight`. Something comes for you.
@@ -199,7 +197,6 @@ Another world: a red forest, a white grove, black spires, golden plains and lake
 - **Runesilver** ore grows only in the walls of the caves. Runesilver tools and weapons hold 5 beasts.
 - **Runesilver upgrade:** turns diamond into runesilver. Put the upgrade, a diamond tool, weapon or piece of armor and one runesilver ingot in a smithing table. It keeps its enchantments, beasts and wear. The upgrades lie in the chests of the dungeons below the ruins, in about every second one. Seven diamonds and a block of Wild Rock turn one into two. To try it: `/give @s spellbeasts:runesilver_upgrade`. The game's own netherite upgrade now shows netherite in the middle instead of diamond.
 - **Runesilver's enchantments:** the metal is as strong as diamond, but beasts can raise its enchantments one level past the normal maximum, and all enchantments go together, also those that clash elsewhere. A pickaxe with Fortune and Silk Touch uses Fortune, and Silk Touch while you sneak. The first win over The Founder, the boss of the bosses, raises every enchantment on your gear with a rune by three levels. From then on beasts can raise everything one level further: runesilver to two past the maximum, all other gear to one. `/spellbeasts last_level` gives you that now. The tooltips show each level out of its highest, such as Sharpness V / VI, and on runesilver whether you have unlocked its max potential. Hold H over an item to see what each of its enchantments does, in numbers. The key can be changed in the controls. `/spellbeasts last_level take` lets you try it again.
-- **Page glider:** from white leaves, a string and a stick. Hold use in the air to glide where you look. It lasts 24 seconds of flight.
 - You can just about swim in the oil. You see three blocks far in it, it slows you, and a breath lasts seven and a half seconds. It spreads almost as slowly as lava.
 
 ### Places to find

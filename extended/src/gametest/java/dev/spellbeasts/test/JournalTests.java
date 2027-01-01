@@ -296,7 +296,6 @@ public final class JournalTests {
         beast.setHealth(beast.getMaxHealth() / 5);
         hit(player, beast);
         helper.assertTrue(page(player).has(Note.LIMPED), "Limped");
-        helper.assertTrue(has(player, "recipes/chained_book"), "The recipe of the chained book is known now");
         throwBook(player, beast);
         helper.assertTrue(page(player).has(Note.TAKEN), "Taken");
         helper.assertValueEqual(page(player).level(), 4, "best level");
@@ -557,11 +556,6 @@ public final class JournalTests {
         BeastEntity open = Fixtures.beast(helper, ExtendedTestMod.testBeast, 1, NEXT);
         expect(helper, player, "so_thats_how", () -> open.open(20));
         open.discard();
-        expect(helper, player, "on_a_short_chain", () -> {
-            BeastEntity weak = Fixtures.beast(helper, ExtendedTestMod.testBeast, 1, NEXT);
-            weak.setHealth(1);
-            throwBook(player, weak);
-        });
         expect(helper, player, "it_remembers_you", () -> {
             BeastEntity loose = Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT);
             ExtendedBeast.of(loose).escapeFrom(player.getUUID(), new BoundBeast(ExtendedTestMod.testBeast, 3), List.of());
@@ -588,7 +582,7 @@ public final class JournalTests {
     @GameTest
     public void everyAdvancementLoads(GameTestHelper helper) {
         for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how",
-                "not_just_for_swords", "better_together", "it_remembers_you", "on_a_short_chain", "old_hand", "the_whole_alphabet",
+                "not_just_for_swords", "better_together", "it_remembers_you", "old_hand", "the_whole_alphabet",
                 "between_the_lines"}) {
             var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
             helper.assertTrue(advancement != null, "Didn't load: " + name);
