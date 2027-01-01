@@ -113,7 +113,7 @@ public final class GateTravel {
             exit = findOrBuildExit(from, to, here);
         }
         if (to.dimension() == BookwildModule.DIMENSION) {
-            WayHome.remember(entity, here);
+            WayHome.remember(entity, here, exit);
         }
         return new TeleportTransition(to, spotBeside(to, entity, exit), Vec3.ZERO, entity.getYRot(), entity.getXRot(),
             TeleportTransition.PLACE_PORTAL_TICKET.then(GateTravel::playSound));
@@ -223,7 +223,7 @@ public final class GateTravel {
     }
 
     /** Beside the ring, or on top of it if there is no room. */
-    private static Vec3 spotBeside(ServerLevel level, Entity entity, BlockPos portal) {
+    static Vec3 spotBeside(ServerLevel level, Entity entity, BlockPos portal) {
         Vec3 spot = freeSpotBeside(level, entity, portal);
         return spot != null ? spot : Vec3.atBottomCenterOf(portal.south(2).above());
     }

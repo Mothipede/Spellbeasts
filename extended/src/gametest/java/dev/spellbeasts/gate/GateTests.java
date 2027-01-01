@@ -22,10 +22,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.BrewingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -393,5 +397,47 @@ public class GateTests {
             stars.forEach(Entity::discard);
             Fixtures.leave(player);
         });
+    }
+
+    /** To the bed in the Rune Wilds, or else to where one first arrived there. Never to a bed at home. */
+    @GameTest(maxTicks = 1200)
+    public void theColosseumLeadsBackIntoTheRuneWilds(GameTestHelper helper) {
+        ServerLevel home = helper.getLevel(), wild = home.getServer().getLevel(BookwildModule.DIMENSION), colosseum = home.getServer().getLevel(ColosseumModule.DIMENSION);
+        BlockPos first = helper.absolutePos(MIDDLE).offset(-20000, 30, 0), second = first.offset(-6400, 0, 0);
+        List.of(first, second).forEach(pos -> Gate.build(home, pos));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
+        BlockPos[] exit = {null}, bed = {null};
+        helper.startSequence()
+            .thenWaitUntil(() -> helper.assertTrue(GateTravel.prepare(home, first) & GateTravel.prepare(home, second), "the land never got ready"))
+            .thenExecute(() -> {
+                exit[0] = go(helper, player, home, first);
+                BlockPos other = go(helper, player, home, second);
+                bed[0] = other.offset(0, 20, 0);
+                BlockPos.betweenClosed(bed[0].offset(-3, -1, -3), bed[0].offset(3, -1, 3)).forEach(pos -> wild.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+                player.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(home.dimension(), helper.absolutePos(MIDDLE), 0, 0), true), false);
+            })
+            .thenWaitUntil(() -> assertWayOut(helper, colosseum, player, wild, exit[0], "should come out where they first arrived"))
+            .thenExecute(() -> {
+                BlockState foot = Blocks.BED.red().defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+                wild.setBlockAndUpdate(bed[0], foot);
+                wild.setBlockAndUpdate(bed[0].north(), foot.setValue(BedBlock.PART, BedPart.HEAD));
+                player.teleport(new TeleportTransition(wild, Vec3.atBottomCenterOf(bed[0].east()), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+                player.gameMode.useItemOn(player, wild, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(bed[0]), Direction.UP, bed[0], false));
+                helper.assertFalse(player.isSleeping(), "nobody sleeps there");
+            })
+            .thenWaitUntil(() -> assertWayOut(helper, colosseum, player, wild, bed[0], "should come out at the bed"))
+            .thenExecute(() -> {
+                wild.setBlockAndUpdate(bed[0], Blocks.AIR.defaultBlockState());
+                wild.setBlockAndUpdate(bed[0].north(), Blocks.AIR.defaultBlockState());
+            })
+            .thenWaitUntil(() -> assertWayOut(helper, colosseum, player, wild, exit[0], "should come out where they first arrived once the bed is gone"))
+            .thenExecute(() -> Fixtures.leave(player))
+            .thenSucceed();
+    }
+
+    private static void assertWayOut(GameTestHelper helper, ServerLevel colosseum, ServerPlayer player, ServerLevel wild, BlockPos near, String message) {
+        helper.assertTrue(ColosseumWay.prepare(colosseum, player), "the land never got ready");
+        TeleportTransition out = ColosseumWay.travel(colosseum, player, BlockPos.ZERO);
+        helper.assertTrue(out.newLevel() == wild && out.position().distanceTo(Vec3.atCenterOf(near)) < 8, message + " at " + near + ", not at " + out.position());
     }
 }

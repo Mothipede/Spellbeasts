@@ -200,7 +200,8 @@ public class CaveFeature implements Feature {
 
     private static void dig(WorldGenLevel level, BlockPos.MutableBlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS)) {
+        if (state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS)
+            || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.GRAVEL) || state.is(Blocks.POWDER_SNOW)) {
             level.setBlock(pos, AIR, Block.UPDATE_CLIENTS);
         }
     }

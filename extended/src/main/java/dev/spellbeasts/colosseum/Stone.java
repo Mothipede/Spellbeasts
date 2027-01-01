@@ -1,5 +1,6 @@
 package dev.spellbeasts.colosseum;
 
+import dev.spellbeasts.bookwild.RuinBlocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +17,7 @@ enum Stone {
     /** The bricks inside the wall. Only seen where it broke. */
     CORE(Blocks.MUD_BRICKS, Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_SLAB),
     /** The shields in the attic. */
-    METAL(Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.POLISHED_BLACKSTONE_SLAB),
+    METAL(RuinBlocks.SMOOTH_BLACK_STONE, RuinBlocks.BLACK_BRICK_STAIRS, RuinBlocks.BLACK_BRICK_SLAB),
     /** The lowest blocks, worn rough by the sand. */
     FOOT(Blocks.SANDSTONE, Blocks.SANDSTONE_STAIRS, Blocks.SANDSTONE_SLAB);
 
