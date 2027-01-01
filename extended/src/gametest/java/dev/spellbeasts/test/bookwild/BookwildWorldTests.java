@@ -318,7 +318,11 @@ public class BookwildWorldTests {
             });
             if (biome == BookwildModule.INK_FEN) {
                 // Anglers never come alone. The first one calls the others a moment later.
-                sequence.thenExecute(() -> Hunts.start(player)).thenIdle(5).thenExecute(() -> {
+                sequence.thenExecute(() -> {
+                    // Now and then no place it looks at is in the lake.
+                    for (int i = 0; i < 10 && Hunts.start(player) == null; i++) {
+                    }
+                }).thenIdle(5).thenExecute(() -> {
                     List<? extends BeastEntity> anglers = wild.getEntities(EntityTypeTest.forClass(BeastEntity.class), beast -> beast.beastType() == LureAnglerModule.TYPE);
                     System.out.println("BOOKWILD anglers in a black lake: " + anglers.size());
                     helper.assertTrue(anglers.size() >= 3 && anglers.size() <= 18, anglers.size() + " anglers came at once");
