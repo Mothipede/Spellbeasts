@@ -67,6 +67,7 @@ public final class BookwildModule {
         BookwildItems.register();
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("caves"), CaveFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("small_find"), SmallFindFeature.CODEC);
+        Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("living_or_dead_tree"), LivingOrDeadTreeFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("landmark"), LandmarkFeature.CODEC);
         Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Spellbeasts.id("thorny_ends"), ThornyEndsDecorator.TYPE);
         // Joins the core's /spellbeasts, which has the same permission.

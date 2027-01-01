@@ -25,6 +25,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.Entity;
@@ -286,6 +287,24 @@ public class BookwildTests {
         }
         helper.assertValueEqual(player.getRemainingFireTicks(), 40, "ticks on fire from an ember bloom");
         helper.assertTrue(player.hasEffect(MobEffects.POISON), "a poison cap should poison");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Standing in a White Ice Bloom is like standing in powder snow: first you shiver, then it hurts until you die. */
+    @GameTest
+    public void iceBloomFreezes(GameTestHelper helper) {
+        BlockPos plant = new BlockPos(3, 2, 3);
+        helper.setBlock(plant.below(), Blocks.SNOW_BLOCK);
+        helper.setBlock(plant, BookwildBlocks.WHITE_LILY);
+        helper.assertTrue(BookwildBlocks.WHITE_LILY.defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(plant)), "it should grow on snow");
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2.0, 3.5));
+        Fixtures.tick(player, 100);
+        helper.assertTrue(player.getTicksFrozen() > 50 && player.getLastDamageSource() == null, "it should only shiver at first, frozen for " + player.getTicksFrozen() + " ticks");
+        // The game itself counts a player's ticks, and frost hurts at every fortieth.
+        player.tickCount = 40;
+        Fixtures.tick(player, 120);
+        helper.assertTrue(player.isFullyFrozen() && player.getLastDamageSource() != null && player.getLastDamageSource().is(DamageTypes.FREEZE), "it should hurt by now, frozen for " + player.getTicksFrozen() + " ticks");
         Fixtures.leave(player);
         helper.succeed();
     }

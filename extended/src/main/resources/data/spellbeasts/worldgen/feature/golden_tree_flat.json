@@ -265,7 +265,7 @@
     "id": "spellbeasts:paper_soil"
   },
   "trunk_provider": {
-    "id": "spellbeasts:bleached_log",
+    "id": "spellbeasts:thorny_bleached_log",
     "properties": {
       "axis": "y"
     }

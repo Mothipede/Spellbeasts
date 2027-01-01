@@ -1,5 +1,8 @@
 {
-  "feature": "spellbeasts:white_grove_trees",
+  "feature": {
+    "type": "spellbeasts:living_or_dead_tree",
+    "living": "spellbeasts:white_grove_trees"
+  },
   "placement": [
     {
       "type": "minecraft:count",
@@ -22,8 +25,19 @@
     {
       "type": "minecraft:block_predicate_filter",
       "predicate": {
-        "type": "minecraft:would_survive",
-        "state": "spellbeasts:paper_sapling"
+        "type": "minecraft:matching_blocks",
+        "offset": [
+          0,
+          -1,
+          0
+        ],
+        "blocks": [
+          "minecraft:snow_block",
+          "minecraft:gravel",
+          "spellbeasts:crimson_moss",
+          "spellbeasts:paper_soil",
+          "minecraft:mud"
+        ]
       }
     }
   ]
