@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
@@ -25,8 +26,8 @@ import org.jspecify.annotations.Nullable;
  * leaves its piece of the altar. The {@link Island} beside the colosseum has the spell boss that the boss of the bosses turns into.
  *
  * <p>This is the only place that says what belongs together. To move a beast, change its line here. To swap two spell bosses, swap
- * them in {@link Island}. In the lairs of the normal world nothing changes with it. The stands of the altar save the place of a
- * piece in this list, so new ones come at the end.
+ * them in {@link Island}. In the lairs of the normal world nothing changes with it. The altar saves the place of a tablet in
+ * this list, so new ones come at the end.
  */
 public enum Lands implements StringRepresentable {
     RED_FOREST("red_forest", BookwildModule.PAPER_FOREST, 0xD62828, Island.FOREST, "owl", "mending_stag", "mockmonkey", "switchtail", "dart_frog"),
@@ -58,9 +59,18 @@ public enum Lands implements StringRepresentable {
         this.piece = ModItems.register("altar_piece_" + name, Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
     }
 
+    /** Does nothing itself: calling it loads this class, and that registers the pieces. */
+    static void register() {
+    }
+
     /** The place with this biome, or null outside the Bookwild. */
     static @Nullable Lands of(Holder<Biome> biome) {
         return Arrays.stream(values()).filter(lands -> lands.biome != null && biome.is(lands.biome)).findAny().orElse(null);
+    }
+
+    /** The place whose piece this is, or null. */
+    public static @Nullable Lands ofPiece(ItemStack stack) {
+        return Arrays.stream(values()).filter(lands -> stack.is(lands.piece)).findAny().orElse(null);
     }
 
     /** What its shapeshifter leaves, for the altar: {@code altar_piece_<name>}. */

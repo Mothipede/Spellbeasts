@@ -45,6 +45,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -64,11 +65,11 @@ public final class GateModule {
         .lightLevel(state -> state.getValue(KeyBlock.LOCK) == KeyBlock.Lock.EMPTY ? 0 : 10));
     public static final Block PORTAL = ModBlocks.register("bookwild_portal", PortalBlock::new, hole(MapColor.COLOR_RED, 13));
 
-    // The altar can't be broken, or its pieces could be lost.
-    public static final Block ALTAR_STAND = ModBlocks.register("altar_stand", AltarStandBlock::new, unbreakable()
-        .mapColor(MapColor.TERRACOTTA_WHITE).noOcclusion().lightLevel(state -> state.getValue(AltarStandBlock.PIECE) == 0 ? 0 : 11));
-    /** Closes the middle of the altar until all pieces are there. */
-    public static final Block ALTAR_SEAL = ModBlocks.register("altar_seal", Block::new, unbreakable().mapColor(MapColor.COLOR_BLACK));
+    /** Can't be broken, or its tablets could be lost. */
+    public static final Block ALTAR = ModBlocks.register("altar", AltarBlock::new, unbreakable()
+        .mapColor(MapColor.TERRACOTTA_WHITE).noOcclusion().lightLevel(state -> state.getValue(AltarBlock.LIT) ? 15 : 0));
+    public static final BlockEntityType<AltarBlockEntity> ALTAR_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Spellbeasts.id("altar"),
+        new BlockEntityType<>(AltarBlockEntity::new, Set.of(ALTAR)));
     public static final Block COLOSSEUM_WAY = ModBlocks.register("colosseum_way", ColosseumWayBlock::new, hole(MapColor.COLOR_BLACK, 11));
 
     /** Every Keymaster of a hold leaves one. Four make a {@link #GATE_KEY}. */
@@ -84,8 +85,11 @@ public final class GateModule {
     static final SoundEvent KEY_BLOCK_HUMS = sound("key_block.hum");
     static final SoundEvent GROUND_TREMBLES = sound("bookwild_portal.tremble");
     static final SoundEvent PORTAL_OPENS = sound("bookwild_portal.open");
-    static final SoundEvent PIECE_SET = sound("altar_stand.set");
-    static final SoundEvent ALTAR_OPENS = sound("altar.open");
+    static final SoundEvent TABLET_LAID = sound("altar.lay");
+    static final SoundEvent TABLETS_SHAKE = sound("altar.shake");
+    static final SoundEvent TABLETS_JOIN = sound("altar.join");
+    static final SoundEvent ALTAR_SHINES = sound("altar.shine");
+    static final SoundEvent WAY_OPENS = sound("colosseum_way.open");
 
     /** What the Ender Dragon leaves, so that nobody has to have caught her breath during the fight. */
     private static final int BREATHS = 4;
@@ -140,13 +144,13 @@ public final class GateModule {
             player.level().sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0);
         }
         player.sendOverlayMessage(Component.translatable("message.spellbeasts.altar.pulls"));
-        player.level().playSound(null, player.blockPosition(), PIECE_SET, SoundSource.PLAYERS, 0.4F, 1.4F);
+        player.level().playSound(null, player.blockPosition(), TABLET_LAID, SoundSource.PLAYERS, 0.4F, 1.4F);
     }
 
-    /** The place in front of the altar, or null. Only in the Bookwild. */
+    /** The foot of the nearest temple with an altar, or null. Only in the Bookwild. */
     static @Nullable BlockPos nearestAltar(ServerPlayer player) {
         ServerLevel wild = player.level();
-        var structure = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("altar")));
+        var structure = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("altar_temple")));
         BlockPos found = wild.findNearestMapStructure(HolderSet.direct(structure), player.blockPosition(), ALTAR_SEARCH, false);
         StructureStart start = found == null ? null : wild.getChunk(found).getStartForStructure(structure.value());
         return start == null ? null : WildSites.entrance(start);

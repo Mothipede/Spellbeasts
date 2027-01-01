@@ -1,8 +1,7 @@
 {
   "block.spellbeasts.key_block": "Key Block",
   "block.spellbeasts.bookwild_portal": "Portal to the Rune Wilds",
-  "block.spellbeasts.altar_stand": "Altar Stand",
-  "block.spellbeasts.altar_seal": "Altar Seal",
+  "block.spellbeasts.altar": "Altar",
   "block.spellbeasts.colosseum_way": "Hole Full of Stars",
   "item.spellbeasts.gate_key": "Gate Key",
   "item.spellbeasts.gate_key_fragment": "Gate Key Fragment",
@@ -13,14 +12,16 @@
   "message.spellbeasts.altar.needs": "Something is missing here, a piece of something larger",
   "message.spellbeasts.altar.twice": "This piece lies here already",
   "message.spellbeasts.altar.left": "Pieces still missing: %s",
-  "message.spellbeasts.altar.open": "The altar is whole. Below the seal there is no ground, only stars.",
   "message.spellbeasts.altar.pulls": "The piece pulls you along",
   "message.spellbeasts.altar.none": "The piece lies still. Nothing near here calls it",
-  "commands.spellbeasts.altar.none": "There is no altar near here. They only stand in the black lakes of the Rune Wilds",
+  "commands.spellbeasts.altar.none": "There is no altar near here. The temples only stand in the golden plains of the Rune Wilds",
   "subtitles.spellbeasts.key_block.turn": "Key turns",
   "subtitles.spellbeasts.key_block.hum": "Key block hums",
   "subtitles.spellbeasts.bookwild_portal.tremble": "Ground trembles",
   "subtitles.spellbeasts.bookwild_portal.open": "Portal opens",
-  "subtitles.spellbeasts.altar_stand.set": "Piece clicks into place",
-  "subtitles.spellbeasts.altar.open": "Altar opens"
+  "subtitles.spellbeasts.altar.lay": "Tablet clicks into place",
+  "subtitles.spellbeasts.altar.shake": "Tablets shake",
+  "subtitles.spellbeasts.altar.join": "Tablets become one",
+  "subtitles.spellbeasts.altar.shine": "Altar shines",
+  "subtitles.spellbeasts.colosseum_way.open": "Ground opens"
 }
