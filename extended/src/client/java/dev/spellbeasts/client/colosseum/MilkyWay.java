@@ -12,14 +12,14 @@ import org.joml.Vector3f;
  * arrives at the colosseum, stands still, fades out at both ends and stays far from the black hole.
  */
 final class MilkyWay {
-    /** It is drawn in squares of half a degree. */
-    private static final float PIXEL = 0.5F;
+    /** It is drawn in big pixels, as thick as the circles around the black hole. In degrees. */
+    private static final float PIXEL = 0.75F;
     /** How many squares it is long and wide. */
-    private static final int LONG = 240, WIDE = 72;
+    private static final int LONG = 160, WIDE = 48;
     static final int SQUARES = LONG * WIDE;
     /** Where its middle is, in degrees: how far to the left of north, how high, and how much it tilts. */
     private static final float LEFT = 184, UP = 33, TILT = 24;
-    private static final int SHADES = 32;
+    private static final int SHADES = 12;
     private static final int PURPLE = 0xFF5E5A96, TEAL = 0xFF4A7C90, BRIGHT = 0xFFF0E6EE;
 
     /** @return how many squares it took, because the dark ones are left out */
@@ -54,7 +54,7 @@ final class MilkyWay {
         // Brightest in its middle, and nothing is left of it at both ends.
         light *= (float) Math.pow(Mth.sin(along / (LONG * PIXEL) * Mth.PI), 1.5);
         float shade = Math.round(Math.min(light, 1) * SHADES) / (float) SHADES;
-        int tint = ARGB.srgbLerp(noise(along / 18, across / 10, 8), PURPLE, TEAL);
+        int tint = ARGB.srgbLerp(Math.round(noise(along / 18, across / 10, 8) * 3) / 3F, PURPLE, TEAL);
         return ARGB.color(Math.round(shade * 190), ARGB.srgbLerp(shade, tint, BRIGHT));
     }
 
