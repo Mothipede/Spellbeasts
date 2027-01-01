@@ -21,7 +21,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -110,6 +112,47 @@ public final class ColosseumTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    /** The falls end in the air, and nothing of them runs on or stays behind when the island blows up. */
+    @GameTest(maxTicks = 300)
+    public void theWaterOfAnIslandStaysInPlace(GameTestHelper helper) {
+        ServerPlayer player = visitor(helper);
+        ServerLevel level = player.level();
+        // Water only flows in chunks that are kept running, and only once something has stirred it.
+        keepRunning(level, true);
+        Islands.setHealth(level, Island.WATER, 0);
+        Islands.restore(level);
+        Island.WATER.blocks().forEach((pos, state) -> {
+            if (state.is(Blocks.WATER)) {
+                level.scheduleTick(pos, state.getFluidState().getType(), 5);
+            }
+        });
+        helper.runAfterDelay(150, () -> {
+            assertThere(helper, level, Island.WATER, true);
+            helper.assertTrue(strayWater(level) == 0, strayWater(level) + " blocks of water ran away");
+            Islands.setHealth(level, Island.WATER, 0);
+        });
+        helper.runAfterDelay(200, () -> {
+            assertThere(helper, level, Island.WATER, false);
+            helper.assertTrue(strayWater(level) == 0, strayWater(level) + " blocks of water are left");
+            Islands.restore(level);
+            keepRunning(level, false);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static void keepRunning(ServerLevel level, boolean isRunning) {
+        ChunkPos middle = ChunkPos.containing(BlockPos.containing(Island.WATER.heart()));
+        ChunkPos.rangeClosed(middle, 2).forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), isRunning));
+    }
+
+    /** How many blocks of water are around the island that don't belong to it. */
+    private static long strayWater(ServerLevel level) {
+        BlockPos heart = BlockPos.containing(Island.WATER.heart());
+        return BlockPos.betweenClosedStream(heart.offset(-28, -60, -28), heart.offset(28, 15, 28))
+            .filter(pos -> level.getBlockState(pos).is(Blocks.WATER) && !Island.WATER.blocks().containsKey(pos)).count();
     }
 
     /** Shader packs look for the sun by the angle or by the time, so both have to say sunset. */
