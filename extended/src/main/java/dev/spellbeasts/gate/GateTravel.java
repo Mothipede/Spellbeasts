@@ -1,14 +1,12 @@
 package dev.spellbeasts.gate;
 
 import dev.spellbeasts.bookwild.BookwildModule;
-import dev.spellbeasts.bookwild.BookwildSounds;
 import dev.spellbeasts.bookwild.Doorways;
 import dev.spellbeasts.config.ExtendedConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
@@ -81,6 +79,23 @@ public final class GateTravel {
         if (to == null) {
             return false;
         }
+        return prepare(from, to, portal);
+    }
+
+    /** The same for somebody who stands in it, and may have a way back of their own. */
+    static boolean prepare(ServerLevel from, BlockPos portal, Entity entity) {
+        ServerLevel to = otherSide(from);
+        if (to == null) {
+            return false;
+        }
+        BlockPos entry = linkedEntry(from, to, entity, portal);
+        if (entry == null) {
+            return prepare(from, to, portal);
+        }
+        return Arrivals.isReady(to, entry) && (isUsable(to, entry) || prepare(from, to, portal));
+    }
+
+    private static boolean prepare(ServerLevel from, ServerLevel to, BlockPos portal) {
         BlockPos exit = knownExit(from, to, portal);
         return Arrivals.isReady(to, exit != null ? exit : scaled(from, to, portal));
     }
@@ -99,14 +114,19 @@ public final class GateTravel {
             Doorways.rememberEntry(entity, here);
         }
         return new TeleportTransition(to, spotBeside(to, entity, exit), Vec3.ZERO, entity.getYRot(), entity.getXRot(),
-            TeleportTransition.PLACE_PORTAL_TICKET.then(GateTravel::playSound));
+            TeleportTransition.PLACE_PORTAL_TICKET.then(Doorways::playTravelSound));
     }
 
     /** Several portals at home can share one in the Bookwild. Then everybody comes out of the one they went in by. */
     private static @Nullable BlockPos ownWayBack(ServerLevel from, ServerLevel to, Entity entity, BlockPos portal) {
+        BlockPos entry = linkedEntry(from, to, entity, portal);
+        return entry != null && isUsable(to, entry) ? entry : null;
+    }
+
+    /** Where they last went in, if that leads to this portal. It may be gone. */
+    private static @Nullable BlockPos linkedEntry(ServerLevel from, ServerLevel to, Entity entity, BlockPos portal) {
         GlobalPos entry = Doorways.lastEntry(entity);
-        return entry != null && entry.dimension() == to.dimension() && portal.equals(GateLinks.of(from.getServer()).other(entry))
-            && isUsable(to, entry.pos()) ? entry.pos() : null;
+        return entry != null && entry.dimension() == to.dimension() && portal.equals(GateLinks.of(from.getServer()).other(entry)) ? entry.pos() : null;
     }
 
     private static BlockPos findOrBuildExit(ServerLevel from, ServerLevel to, GlobalPos here) {
@@ -156,9 +176,8 @@ public final class GateTravel {
         return column.atY(highest + 1);
     }
 
-    /** The block above the ground. Asks the chunk, because the level answers with the bottom of the world while nobody is near. */
     private static BlockPos surface(ServerLevel level, BlockPos column) {
-        return column.atY(level.getChunk(column).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) + 1);
+        return Doorways.surface(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
     }
 
     /** Beside the key blocks, or on top of one if there is no room. */
@@ -171,10 +190,6 @@ public final class GateTravel {
             }
         }
         return Vec3.atBottomCenterOf(portal.south().above());
-    }
-
-    private static void playSound(Entity entity) {
-        entity.level().playSound(null, entity.blockPosition(), BookwildSounds.DOORWAY_TRAVEL, SoundSource.PLAYERS, 0.8F, 1);
     }
 
     private GateTravel() {

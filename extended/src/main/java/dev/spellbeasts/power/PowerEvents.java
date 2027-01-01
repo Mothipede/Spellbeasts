@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -60,6 +61,8 @@ public final class PowerEvents {
     public static void register() {
         PlayerPowers.register();
         AirMoves.register();
+        // It holds on to the player, and with them to their whole world.
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> criticalSwing = null);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 // Spread over the ticks, so that a full server doesn't do everyone at once.

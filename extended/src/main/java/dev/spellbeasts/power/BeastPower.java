@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * What a beast does in an item. Override the hooks you need; the others do nothing.
  *
- * <p>All hooks run on the server, and only {@link PowerEvents} and {@link AirMoves} call them. While one runs, nothing it
- * causes calls another: a power never sets off a power. There is one object for each beast, so it can't remember anything
+ * <p>All hooks run on the server, and only {@link PowerEvents} and {@link AirMoves} call them, and {@link dev.spellbeasts.beast.ExtendedBeast}
+ * calls {@link #tickHelping}. While one runs, nothing it causes calls another: a power never sets off a power. There is one object for each beast, so it can't remember anything
  * about a player.
  */
 public class BeastPower {
@@ -164,10 +164,10 @@ public class BeastPower {
 
     /**
      * The tooltip line for one family: text {@code power.spellbeasts.<id>.<family>}, with {@link #numbers} filled in.
-     * Runs on the client.
+     * A beast that none has been made for says so. Runs on the client.
      */
     public final Component describe(BeastType<?> beast, Family family, int level) {
-        return Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
+        return getClass() == BeastPower.class ? Component.translatable("spellbeasts.tooltip.no_power") : Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
     }
 
     /**

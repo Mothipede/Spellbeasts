@@ -18,9 +18,9 @@ import net.minecraft.world.entity.LivingEntity;
  * goes into the item with it.
  */
 final class OldFoes {
-    /** So many can wait for one player. */
     /** The highest level an old foe grows to. */
     private static final int STRONGEST = 5;
+    /** So many can wait for one player. */
     private static final int MOST = 3;
     private static final List<String> NAMES = List.of("Old Ashjaw", "Split-Ear", "Mother Thorn", "Grey Widow", "Half-Tail",
             "The Miller", "Crooked Nell", "Nobody's Friend", "Tatter", "Hollow Jack");

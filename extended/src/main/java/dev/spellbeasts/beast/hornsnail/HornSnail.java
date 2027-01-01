@@ -191,8 +191,9 @@ public final class HornSnail extends BeastEntity {
         boolean wasDizzy = isDizzy;
         boolean hurt = super.hurtServer(level, source, damage);
         if (hurt && wasDizzy && isAlive() && source.getEntity() instanceof Player) {
-            playSound(HornSnailModule.DAZED, 1.3F, 1);
-            open(KNOCKED_OUT);
+            if (open(KNOCKED_OUT)) {
+                playSound(HornSnailModule.DAZED, 1.3F, 1);
+            }
         }
         return hurt;
     }

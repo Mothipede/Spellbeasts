@@ -33,6 +33,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -410,6 +411,18 @@ public final class JournalTests {
         for (BeastType<?> type : BeastTypes.all()) {
             for (String part : new String[] {"signs", "hint", "trick"}) {
                 String key = "journal." + type.id().toLanguageKey() + "." + part;
+                helper.assertTrue(type.id().getPath().startsWith("test_") || Language.getInstance().has(key), "No text for " + key);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** In a tooltip a missing text shows its key. */
+    @GameTest
+    public void everyPowerHasItsTexts(GameTestHelper helper) {
+        for (BeastType<?> type : BeastTypes.all()) {
+            for (Family family : Family.values()) {
+                String key = ((TranslatableContents) BeastTraits.of(type).power().describe(type, family, 1).getContents()).getKey();
                 helper.assertTrue(type.id().getPath().startsWith("test_") || Language.getInstance().has(key), "No text for " + key);
             }
         }

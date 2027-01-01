@@ -10,7 +10,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 public final class ExtendedLoot {
     /** For each table those that are rolled as well. */
     private static final Map<ResourceKey<LootTable>, List<ResourceKey<LootTable>>> ADDED = Map.of(
-            BinderLoot.table("chests/binder_camp"), List.of(BinderLoot.table("chained_books/one")),
+            BinderLoot.CAMP, List.of(BinderLoot.table("chained_books/one")),
             BinderLoot.table("entities/keymaster"), List.of(BinderLoot.table("chained_books/one")));
 
     public static void register() {

@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,8 +19,6 @@ import org.jspecify.annotations.Nullable;
  * eighths, and the answers are the bits of a number: 1 for x, 2 for z and 4 for y.
  */
 final class Masonry {
-    static final int FULL = 0xFF;
-
     private final Block stairs;
     private final Block slab;
     /** For each of the 256 shapes. Null is air, and a full block where {@link #isFull} says so. */

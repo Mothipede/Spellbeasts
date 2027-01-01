@@ -14,8 +14,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * What the first win over the boss of the bosses gives: every enchantment on gear with a rune rises, and from then on this player's
- * gear can go one level further, runesilver to two past the normal maximum and everything else to one. That boss isn't built yet: his death has to call
- * {@link #give}.
+ * gear can go one level further, runesilver to two past the normal maximum and everything else to one.
  */
 public final class LastLevel {
     private static final AttachmentType<Boolean> HAS = AttachmentRegistry.create(Spellbeasts.id("last_level"),

@@ -298,7 +298,7 @@ final class KeepRuin extends ArchivistRuin {
     private static boolean isRib(int x, int y, int z) {
         // The floor is close by as well, but only from two blocks up on it no longer counts.
         double away = NAVE_ROOM.away(x, Math.max(y, DEEP + 2), z);
-        return z > NAVE_FROM + 2 && z < NAVE_TO && (z - BAYS[0]) % 6 == 3 && y >= DEEP && away <= 0 && away > -1.3;
+        return z < NAVE_TO && (z - BAYS[0]) % 6 == 3 && y >= DEEP && away <= 0 && away > -1.3;
     }
 
     private void wall(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {

@@ -21,7 +21,7 @@ public final class ClingerModule {
             .register();
 
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().spawns((level, pos, hunter) -> true).power(new ClingerPower()));
+        BeastTraits.add(TYPE, curse -> curse.curse().power(new ClingerPower()));
         Grip.register();
     }
 

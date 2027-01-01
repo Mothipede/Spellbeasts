@@ -139,7 +139,7 @@ public final class AltarRenderer implements BlockEntityRenderer<AltarBlockEntity
             float apart = 1 - state.joined;
             poses.pushPose();
             poses.translate((i % 3 - 1) * ASIDE * apart + shaking * Mth.sin(state.time * 2.9F + i * 2), (i < 3 ? ALONG : -ALONG) * apart + shaking * Mth.cos(state.time * 3.7F + i * 3),
-                Math.abs(shaking * Mth.sin(state.time * 2.3F + i)) + 0.5F * Mth.sin(state.joined * Mth.PI) * (state.risen > 0 ? 0 : 0.5F));
+                Math.abs(shaking * Mth.sin(state.time * 2.3F + i)) + 0.25F * Mth.sin(state.joined * Mth.PI));
             poses.scale(SIZE, SIZE, THICK);
             tablet.stone.submit(poses, collector, stoneLight, OverlayTexture.NO_OVERLAY, 0);
             // The runes stand out a little on both sides.

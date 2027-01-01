@@ -245,7 +245,7 @@ final class GatePiece extends FortressPiece {
     /**
      * What stands on the roof, so that one knows from afar whose fortress this is.
      *
-     * @return how far above the roof the fire burns
+     * @return how far above the roof the hay under the fire lies
      */
     private int landmark(WorldGenLevel level, BoundingBox chunk, int roof) {
         return switch (fortress) {
@@ -333,7 +333,8 @@ final class GatePiece extends FortressPiece {
                     }
                 }
                 yield 7;
-            }        };
+            }
+        };
     }
 
     /** Layers of a square around the middle of the hut, this far to each side. */
