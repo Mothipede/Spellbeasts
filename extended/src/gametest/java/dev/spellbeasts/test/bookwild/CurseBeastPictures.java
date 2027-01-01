@@ -86,7 +86,7 @@ public class CurseBeastPictures implements FabricClientGameTest {
 
     private static final List<Scene> SCENES = List.of(
             new Scene(GrudgeGoatModule.TYPE, "rear", 3.5, 16, 26), new Scene(GrudgeGoatModule.TYPE, "juggle", 2.2, 14, 32),
-            new Scene(PaleAdderModule.TYPE, "spit", 6, 14, 21), new Scene(PaleAdderModule.TYPE, "swallow", 2.6, 16, 46),
+            new Scene(PaleAdderModule.TYPE, "spit", 6, 14, 21), new Scene(PaleAdderModule.TYPE, "fangs", 4.5, 19, 31, 35),
             new Scene(BoneVultureModule.TYPE, "bones", 5, 20, 40), new Scene(GoneCatModule.TYPE, "hiss", 3, 14, 36),
             new Scene(BloatLeechModule.TYPE, "burst", 4, 22, 29), new Scene(GraveRatModule.TYPE, "knot", 3, 16, 24),
             new Scene(HornSnailModule.TYPE, "slide", 6, 22, 33),

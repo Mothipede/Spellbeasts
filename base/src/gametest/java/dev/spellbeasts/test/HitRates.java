@@ -71,8 +71,8 @@ final class HitRates {
 
     /** Throws something in an arc to where one will be. */
     private static final String THROWN = "stone";
-    /** Falls from above, one by one, and a ring shows each place. */
-    private static final String RAIN = "bones";
+    /** Fall from above or come out of the ground, and show each place on it, see {@link #withRings}. */
+    private static final Set<String> MARKED = Set.of("bones", "fangs");
     /** Throws three things in a row across one's view, so to stop is no answer. */
     private static final String THROWN_ACROSS = "three";
 
@@ -376,8 +376,8 @@ final class HitRates {
             }
             return stands ? player.position() : null;
         }
-        if (then.attack.name().equals(RAIN)) {
-            // Only the rings on the ground tell where to go.
+        if (MARKED.contains(then.attack.name())) {
+            // Only what shows on the ground tells where to go.
             return null;
         }
         boolean isAcross = then.attack.name().equals(THROWN_ACROSS);

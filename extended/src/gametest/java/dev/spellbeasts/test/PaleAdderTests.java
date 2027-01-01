@@ -8,8 +8,6 @@ import dev.spellbeasts.curse.DeathCurse;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
@@ -18,7 +16,7 @@ import static dev.spellbeasts.test.Arena.CENTRE;
 public final class PaleAdderTests {
     private static final Attack STRIKE = Arena.attack(PaleAdderModule.TYPE, "strike");
     private static final Attack SPIT = Arena.attack(PaleAdderModule.TYPE, "spit");
-    private static final Attack SWALLOW = Arena.attack(PaleAdderModule.TYPE, "swallow");
+    private static final Attack FANGS = Arena.attack(PaleAdderModule.TYPE, "fangs");
     private static final Attack DART = Arena.attack(PaleAdderModule.TYPE, "dart");
 
     /** The bite does its damage once, after the wind-up. */
@@ -112,74 +110,52 @@ public final class PaleAdderTests {
         });
     }
 
-    /** It takes somebody into its mouth, gulps three times, and spits them out. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 130)
-    public void swallowsAndSpitsOut(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -2.6));
-        Poses.attack(adder, SWALLOW);
-        // The clock of this player doesn't run.
-        helper.onEachTick(() -> player.damageCooldownTime = 0);
-        helper.runAfterDelay(SWALLOW.windUp() + 8, () -> helper.assertTrue(player.getVehicle() == adder, "They should be in its mouth"));
-        helper.runAfterDelay(SWALLOW.windUp() + SWALLOW.active() + 2, () -> {
-            helper.assertFalse(player.isPassenger(), "It should have spat them out");
-            Fixtures.assertTook(helper, player, PaleAdderModule.TYPE, 14, "health after the snap and three gulps");
-            Fixtures.leave(player);
+    /** Its teeth come out in front of somebody and stab. One step is enough, to the side or back, but not half a one. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
+    public void fangsStabFromTheFront(GameTestHelper helper) {
+        ServerPlayer stands = Arena.enter(helper);
+        ServerPlayer toTheSide = Arena.enter(helper);
+        ServerPlayer back = Arena.enter(helper);
+        ServerPlayer barely = Arena.enter(helper);
+        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, stands, CENTRE.add(0, 0, -5));
+        Poses.attack(adder, FANGS);
+        helper.runAfterDelay(FANGS.windUp() + 4, () -> {
+            helper.assertValueEqual(stands.getHealth(), 20F, "health while the dust still runs");
+            move(helper, toTheSide, CENTRE.add(1.3, 0, 0.3));
+            move(helper, barely, CENTRE.add(0.5, 0, 0));
+            move(helper, back, CENTRE.add(0, 0, 1.2));
+        });
+        helper.runAfterDelay(FANGS.windUp() + FANGS.active(), () -> {
+            Fixtures.assertTook(helper, stands, PaleAdderModule.TYPE, 13, "health of who stays");
+            helper.assertValueEqual(toTheSide.getHealth(), 20F, "health of who steps aside");
+            Fixtures.assertTook(helper, barely, PaleAdderModule.TYPE, 13, "health of who barely moves");
+            helper.assertValueEqual(back.getHealth(), 20F, "health of who steps back");
+            Fixtures.leave(stands);
+            Fixtures.leave(toTheSide);
+            Fixtures.leave(back);
+            Fixtures.leave(barely);
             helper.succeed();
         });
     }
 
-    /** Three blows from inside, and it lets go and lies open. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 130)
-    public void whoHitsItFromInsideGetsOut(GameTestHelper helper) {
+    private static void move(GameTestHelper helper, ServerPlayer player, Vec3 to) {
+        player.snapTo(helper.absoluteVec(to));
+    }
+
+    /** As after a strike. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
+    public void headIsPinnedWhileItsTeethStick(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
-        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -2.6));
-        Poses.attack(adder, SWALLOW);
-        float health = adder.getHealth();
-        helper.onEachTick(() -> {
-            if (player.isPassenger()) {
-                player.doTick();
-                // A new one every half a second, which the swing of a bare hand needs.
-                if (player.tickCount % 10 == 0) {
-                    player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
-                }
-            }
+        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -5));
+        Poses.attack(adder, FANGS);
+        helper.runAfterDelay(FANGS.windUp() + 20, () -> {
+            player.setOnGround(false);
+            player.fallDistance = 1;
+            move(helper, player, CENTRE.add(0, 0.8, -2.7));
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(adder.isOpen(), "It should choke");
-            helper.assertFalse(player.isPassenger(), "It should have spat them out");
-            helper.assertTrue(adder.getHealth() < health, "The blows should have hurt it");
-            helper.assertTrue(player.getHealth() > 6, "They should get off lightly");
+            helper.assertTrue(adder.isOpen(), "It should be pinned");
             Fixtures.leave(player);
-        });
-    }
-
-    @GameTest
-    public void wallsDoNotChokeWhoIsInItsMouth(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
-        PaleAdder adder = helper.spawnWithNoFreeWill(PaleAdderModule.TYPE.entity(), new Vec3(4, 2, 4));
-        DamageSource wall = helper.getLevel().damageSources().inWall();
-        player.startRiding(adder, true, false);
-        helper.assertFalse(player.hurtServer(helper.getLevel(), wall, 1), "Its head goes through walls, and they can't help it");
-        player.stopRiding();
-        helper.assertTrue(player.hurtServer(helper.getLevel(), wall, 1), "Everybody else chokes as always");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    /** To sneak is enough. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 130)
-    public void whoSneaksSlipsOut(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -2.6));
-        Poses.attack(adder, SWALLOW);
-        // What the game does when somebody sneaks on a horse.
-        helper.runAfterDelay(SWALLOW.windUp() + 10, player::stopRiding);
-        helper.runAfterDelay(SWALLOW.windUp() + 14, () -> helper.assertFalse(adder.isVehicle(), "Its mouth should be empty"));
-        helper.runAfterDelay(SWALLOW.windUp() + SWALLOW.active(), () -> {
-            Fixtures.assertTook(helper, player, PaleAdderModule.TYPE, 3.5F, "health after the snap alone");
-            Fixtures.leave(player);
-            helper.succeed();
         });
     }
 

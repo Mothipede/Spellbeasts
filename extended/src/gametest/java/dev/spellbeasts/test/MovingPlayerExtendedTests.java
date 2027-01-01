@@ -9,9 +9,11 @@ import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.graverat.GraveRatModule;
 import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
 import dev.spellbeasts.beast.hornsnail.HornSnailModule;
+import dev.spellbeasts.beast.paleadder.GroundFangs;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.Entity;
 
 /** The curse beasts against a player who walks past. */
 public final class MovingPlayerExtendedTests {
@@ -50,8 +52,10 @@ public final class MovingPlayerExtendedTests {
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void paleAdder(GameTestHelper helper) {
-        HitRates rates = new HitRates(helper, PaleAdderModule.TYPE);
-        rates.measure(() -> rates.assertFair("strike", "spit", "dart"));
+        HitRates rates = new HitRates(helper, PaleAdderModule.TYPE).withRings(beast -> beast.level()
+                .getEntitiesOfClass(GroundFangs.class, beast.getBoundingBox().inflate(16), fangs -> fangs.tickCount < GroundFangs.STABS_AT)
+                .stream().map(Entity::position).toList(), 0.7);
+        rates.measure(() -> rates.assertFair("strike", "spit", "fangs", "dart"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)

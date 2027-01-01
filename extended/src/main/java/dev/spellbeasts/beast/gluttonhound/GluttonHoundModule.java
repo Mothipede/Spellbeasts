@@ -18,7 +18,7 @@ public final class GluttonHoundModule {
     static final SoundEvent FEED = ModSounds.register("power.glutton_hound.feed");
 
     public static final BeastType<GluttonHound> TYPE = BeastType.builder("glutton_hound", GluttonHound::new)
-            .size(1.2F, 1.2F).health(150).rareHealth(1.9F).strength(1.15F).speed(3.6F)
+            .size(1.2F, 1.2F).health(180).rareHealth(1.9F).strength(1.25F).speed(3.6F)
             .sounds(BELLY, HURT, DEATH)
             .color(0xC4574E)
             .attacks(GluttonHound.GULP, GluttonHound.BELLY_FLOP, GluttonHound.INHALE, GluttonHound.EAT, GluttonHound.WHIRL)
