@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.paleadder;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.spit.Spit;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -55,6 +56,11 @@ public final class PaleAdder extends BeastEntity {
     private static final double MOUTH_AHEAD = 2.2;
     private static final double MOUTH_HEIGHT = -0.35;
     private static final double SPITS_OUT = 0.6;
+    /** So many blows from inside are more than it can stand, and then it chokes for this long. */
+    private static final int BLOWS_TO_CHOKE = 3;
+    private static final int CHOKING = 60;
+    /** So that this is the last thing written there, after how to get off. */
+    private static final int HINTS_AT = 6;
 
     /** From its middle to its head while it lies stretched out, and how near one has to land, in blocks. */
     private static final double TO_HEAD = 2.3;
@@ -64,6 +70,9 @@ public final class PaleAdder extends BeastEntity {
 
     /** Whom it has in its mouth. */
     private @Nullable LivingEntity prey;
+    /** How often whoever is in its mouth has hit it, and how far their swing was a tick ago. */
+    private int blows;
+    private float lastSwing;
     /** Whether its last strike has found somebody. */
     private boolean hasBitten;
 
@@ -165,8 +174,13 @@ public final class PaleAdder extends BeastEntity {
         } else if (prey == null || !hasPassenger(prey)) {
             // It has bitten into the air, or they have got out.
             endEarly();
+        } else if (isHitFromInside(prey)) {
+            spitOut();
+            open(CHOKING);
         } else if (ticks == SWALLOW.active() - 1) {
             spitOut();
+        } else if (ticks == SNAPS_FOR + HINTS_AT && prey instanceof Player player) {
+            player.sendOverlayMessage(Component.translatable("spellbeasts.pale_adder.swallowed"));
         } else if (ticks % GULP_EVERY == 0) {
             playSound(PaleAdderModule.GULP, 1.2F, 1);
             // Not with strike, which would pull them out of its mouth.
@@ -174,9 +188,29 @@ public final class PaleAdder extends BeastEntity {
         }
     }
 
+    /**
+     * The game lets nobody hit what they ride on, so here every swing counts as a blow, wherever they look.
+     *
+     * @return whether it has had enough of them
+     */
+    private boolean isHitFromInside(LivingEntity inside) {
+        float swing = inside.isSwinging() ? inside.getSwingAnimation(1) : -1;
+        // A new swing can begin before the last one is over.
+        boolean isNew = swing >= 0 && (lastSwing < 0 || swing < lastSwing);
+        lastSwing = swing;
+        if (!isNew || !(inside instanceof Player player)) {
+            return false;
+        }
+        player.attack(this);
+        return isAlive() && ++blows >= BLOWS_TO_CHOKE;
+    }
+
     private void takeIntoMouth(LivingEntity victim) {
         if (victim.isAlive() && victim.getBbWidth() < WIDEST_PREY && victim.startRiding(this)) {
             prey = victim;
+            blows = 0;
+            // The swing that has just been going on was meant for its outside.
+            lastSwing = 0;
             playSound(PaleAdderModule.GULP, 1.3F, 0.8F);
         }
     }
