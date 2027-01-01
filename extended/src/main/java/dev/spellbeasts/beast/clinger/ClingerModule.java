@@ -5,7 +5,10 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 
-/** The Clinger: a curse that crawls very fast and jumps through faces. It roams all of the Bookwild, and more of them come on a {@link dev.spellbeasts.beast.CursedNight}. */
+/**
+ * The Clinger: a curse that crawls very fast and jumps through faces. It only comes on a
+ * {@link dev.spellbeasts.beast.CursedNight}, and then everywhere in the Bookwild.
+ */
 public final class ClingerModule {
     static final SoundEvent STEP = ModSounds.register("beast.clinger.step");
     static final SoundEvent CREAK = ModSounds.register("beast.clinger.creak");
@@ -29,7 +32,8 @@ public final class ClingerModule {
             .register();
 
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().comesOften().spawns((level, pos, hunter) -> true));
+        // No rule for when it spawns, because only a cursed night brings it.
+        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves());
     }
 
     private ClingerModule() {

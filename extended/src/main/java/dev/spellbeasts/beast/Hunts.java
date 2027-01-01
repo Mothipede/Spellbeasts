@@ -122,7 +122,7 @@ public final class Hunts {
      */
     private static boolean isHunt(BeastEntity beast, boolean inCave) {
         return !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
-                // Those come besides the others.
+                // The Clingers of a cursed night come besides the others.
                 && !CursedNight.hasBrought(beast)
                 && (isBookwild(beast.level()) ? isInBookwildCave(beast.level(), beast.blockPosition()) == inCave
                 : beast.level().dimensionType().hasCeiling() || isAtHome(beast.beastType(), inCave, beast.level().getBiome(beast.blockPosition())));
@@ -224,9 +224,7 @@ public final class Hunts {
             }
             // The choice stands until there is room for that beast, or the small ones would come far more often than the big ones.
             if (!fitting.contains(chosen)) {
-                List<BeastType<?>> lots = new ArrayList<>(fitting);
-                fitting.stream().filter(type -> BeastTraits.of(type).comesOften()).forEach(lots::add);
-                chosen = Util.getRandom(lots, level.getRandom());
+                chosen = Util.getRandom(fitting, level.getRandom());
             }
             if (level.noCollision(chosen.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))) {
                 BeastEntity beast = chosen.entity().spawn(level, pos, EntitySpawnReason.NATURAL);

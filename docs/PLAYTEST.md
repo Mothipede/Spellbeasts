@@ -93,7 +93,7 @@ Every fifth night is cursed in the Rune Wilds, and never in the Overworld. Night
 
 To meet one at once: `/spellbeasts summon gone_cat`, `glutton_hound` or `clinger`.
 
-**Seven more roam the Rune Wilds,** and besides them only the Omen Cat, the Glutton Hound and the Clinger do. The Clinger is in every land. Of the others each land has its own, in the black lakes only Lure Anglers swim, and three live in the caves.
+**Seven more roam the Rune Wilds,** and besides them only the Omen Cat and the Glutton Hound do. The Clinger comes to every land, but only on a cursed night. Of the others each land has its own, in the black lakes only Lure Anglers swim, and three live in the caves.
 
 **Every blow of a curse beast adds two and a half minutes of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, it adds ten minutes. Nothing ends a curse before its time is up, so try not to get hit.
 
