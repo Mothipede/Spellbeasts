@@ -46,7 +46,7 @@ public final class PortalBlock extends Block implements Portal {
     /** Down to the ground, because small things lie there while the other side isn't ready. */
     private static final VoxelShape TOUCHES = Block.column(16, 0, 12);
     /** How often each rises out of it. A rune lasts more than four times as long as a spark, so about 72% of what one sees at a time is runes. */
-    private static final float RUNES = 0.45F, SPARKS = 0.78F;
+    private static final float RUNES = 0.36F, SPARKS = 0.62F;
     private static final DustParticleOptions SPARK = new DustParticleOptions(0xFF5A3C, 0.9F);
 
     PortalBlock(BlockBehaviour.Properties properties) {
