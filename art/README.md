@@ -7,6 +7,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 | `art/models/<id>.model` | Parts, boxes, legs and animations. Those of Extended are in `art/models/extended` |
 | `art/beasts/<Name>.java` | The painter: colours, markings and looks |
 | `art/items.icons` | Item icons, block and particle textures and the journal's small pictures, drawn with letters |
+| `art/runesilver/` | The blocks, items and armor of runesilver, drawn with letters in `runesilver.txt`. `python3 art/runesilver/paint.py` makes the textures; it needs Pillow |
 | `art/mod.icons` | The picture of the mod for lists, drawn the same way; `run.ps1 items` makes it too |
 | `art/kit/` | The tools |
 | `art/sounds/listen.py` | Makes a sound of the mod as the game would play it, to hear or measure it: see `docs/SOUND.md` |
