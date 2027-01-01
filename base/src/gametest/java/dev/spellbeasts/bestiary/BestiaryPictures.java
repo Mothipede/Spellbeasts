@@ -20,7 +20,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The bestiary with nothing found, with a few finds and with everything, opened with the real button. Written to {@code build/pictures/bestiary*.png}. */
@@ -52,7 +54,22 @@ public final class BestiaryPictures implements FabricClientGameTest {
                     throw new AssertionError("Escape leads to " + client.gui.screen() + " and not back to the inventory");
                 }
             });
+            context.runOnClient(client -> ((AbstractRecipeBookScreen<?>) client.gui.screen()).children().stream().filter(ImageButton.class::isInstance)
+                    .map(ImageButton.class::cast).findFirst().orElseThrow().onPress(null));
+            context.waitTicks(3);
+            where.shoot("beside the recipe book");
             context.setScreen(() -> null);
+            world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitTicks(3);
+            where.shoot("Creative mode, where it is only in the last tab");
+            context.getInput().setCursorPos(976, 808);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            where.shoot("the last tab");
+            context.setScreen(() -> null);
+            world.getServer().runCommand("gamemode survival @a");
             where.save();
             // A screen has no less room than this, whatever the size of the window.
             context.getInput().resizeWindow(1280, 960);

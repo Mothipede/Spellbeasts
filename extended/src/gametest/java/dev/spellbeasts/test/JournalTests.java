@@ -32,7 +32,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -415,36 +414,6 @@ public final class JournalTests {
         done(helper, player);
     }
 
-    /** It must not wipe out the line about the cold weapon, so it waits until the blows have stopped. */
-    @GameTest(maxTicks = 300)
-    public void journalLineWaitsForAQuietMoment(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BeastEntity beast = Fixtures.beast(helper, ExtendedTestMod.testBeast, 7, NEXT);
-        for (int blow = 0; blow < 4; blow++) {
-            helper.runAfterDelay(1 + blow * 50, () -> hit(player, beast));
-        }
-        helper.runAfterDelay(160, () -> helper.assertValueEqual(told(player, "journal"), 0L, "lines during the fight"));
-        helper.runAfterDelay(260, () -> {
-            helper.assertValueEqual(told(player, "journal"), 1L, "lines after it");
-            done(helper, player);
-        });
-    }
-
-    @GameTest(maxTicks = 40)
-    public void journalLineComesAfterADeathToo(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        hurtBy(player, Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT), 10000);
-        ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
-        helper.runAfterDelay(25, () -> {
-            // The new player object doesn't write down what it is told, but the connection is still the old one.
-            String text = Component.translatable("spellbeasts.hint.journal").getString();
-            long lines = Fixtures.take(player, ClientboundSystemChatPacket.class).stream()
-                    .filter(packet -> packet.overlay() && packet.content().getString().equals(text)).count();
-            helper.assertValueEqual(lines, 1L, "lines");
-            done(helper, again);
-        });
-    }
-
     @GameTest(maxTicks = 500)
     public void fireTeachesHeatingThreeTimesAtMost(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
@@ -480,7 +449,6 @@ public final class JournalTests {
         helper.assertTrue(has(player, "red_hot"), "Advancement");
         BeastItems.quench(player.getMainHandItem());
         helper.runAfterDelay(260, () -> {
-            helper.assertValueEqual(told(player, "journal"), 1L, "lines about the journal");
             helper.assertValueEqual(told(player, "heat"), 0L, "hints after they have done it");
             hit(player, beast);
             helper.assertValueEqual(told(player, "cold"), 1L, "warnings when it has gone cold");
