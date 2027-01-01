@@ -26,7 +26,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
@@ -180,10 +179,6 @@ public final class Quarrymole extends BeastEntity {
     protected void onAppear(ServerLevel level) {
         hide();
         untilBurst = WARNING;
-        if (bait() != null) {
-            // It comes for that, see tickHidden.
-            return;
-        }
         // It can appear farther away than it hears, but it comes for a player anyway.
         setTarget(level.getNearestPlayer(getX(), getY(), getZ(), FOLLOWS, player -> canAttack((LivingEntity) player)));
     }
@@ -238,13 +233,6 @@ public final class Quarrymole extends BeastEntity {
     private void tickHidden(ServerLevel level) {
         // Earth smothers flames.
         clearFire();
-        ItemEntity bait = bait();
-        if (bait != null && getTarget() == null) {
-            // Comes up beside it, and eats like any other beast.
-            wayDown = bait.position();
-            comeUp(level);
-            return;
-        }
         LivingEntity target = hiddenTarget(level);
         if (target == null) {
             if (++ticksWithoutTarget >= BORED_AFTER) {

@@ -38,7 +38,7 @@ public final class LureAnglerModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().swims().spawns((level, pos, hunter) -> AnglerLake.isDeepEnough(level, pos)));
+        BeastTraits.add(TYPE, curse -> curse.curse().swims().spawns((level, pos) -> AnglerLake.isDeepEnough(level, pos)));
     }
 
     private LureAnglerModule() {

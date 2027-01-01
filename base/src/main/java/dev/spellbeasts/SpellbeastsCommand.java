@@ -116,7 +116,7 @@ final class SpellbeastsCommand {
     }
 
     /** The beast would be gone a tick later, without a word. */
-    static void refuseInPeaceful(ServerPlayer player) throws CommandSyntaxException {
+    private static void refuseInPeaceful(ServerPlayer player) throws CommandSyntaxException {
         if (player.level().getDifficulty() == Difficulty.PEACEFUL) {
             throw PEACEFUL.create();
         }

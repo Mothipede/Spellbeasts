@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.bloatleech;
 
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.curse.Affliction;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
@@ -27,7 +28,7 @@ public final class BloatLeechModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().spawns((level, pos, hunter) -> true));
+        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().spawns(SpawnRule.ANYWHERE));
         // Thin blood, two hearts fewer.
         Affliction.GONE_CAT.alsoLeftBy(TYPE.id());
     }
