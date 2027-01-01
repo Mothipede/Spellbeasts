@@ -68,7 +68,23 @@ public final class BinderTests {
         helper.runAfterDelay(Catcher.CHAIN_THROW.windUp() + 8, () -> {
             helper.assertTrue(player.getMainHandItem().isEmpty(), "The sword should be gone");
             helper.assertValueEqual(Fixtures.count(helper, Items.DIAMOND_SWORD), 1, "swords on the floor");
-            helper.assertTrue(player.getActiveEffects().isEmpty(), "Losing the sword is enough");
+            helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS) && !player.hasEffect(MobEffects.WEAKNESS), "The chain should make slow, not weak");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void slapMakesWeakAndSnatchesNothing(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Catcher catcher = binder(helper, BinderModule.CATCHER, MIDDLE.add(0, 0, -1));
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 1));
+        Fixtures.hold(player, Items.DIAMOND_SWORD);
+        catcher.setTarget(player);
+        Poses.attack(catcher, Catcher.SLAP);
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS) && !player.hasEffect(MobEffects.SLOWNESS), "The slap should make weak, not slow");
+            helper.assertFalse(player.getMainHandItem().isEmpty(), "Only the chain snatches");
             Fixtures.leave(player);
             helper.succeed();
         });
