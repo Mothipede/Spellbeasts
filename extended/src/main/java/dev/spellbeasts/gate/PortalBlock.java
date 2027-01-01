@@ -135,7 +135,8 @@ public final class PortalBlock extends Block implements Portal {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        for (int i = 0; i < 2; i++) {
+        level.addParticle(GateModule.PORTAL_RUNE, pos.getX() + random.nextDouble(), pos.getY() + 0.85, pos.getZ() + random.nextDouble(), 0, 0, 0);
+        if (random.nextInt(5) == 0) {
             level.addParticle(SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.8 + random.nextDouble() * 1.5, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
         }
         if (random.nextInt(600) == 0) {
