@@ -44,7 +44,7 @@ Neither mod ever writes above the hotbar, because that wipes out what other mods
 5. **Do it again.** A beaten lair stays empty.
 
 ## Runes and levels
-- An ordinary beast gives **1 level on up to 4** runed items, a rare one **2 levels on up to 2** (moth, 31 December 2026). In this order: in the hands, worn, hotbar, rest of the inventory. Only items that can take the enchantment count.
+- An ordinary beast gives **1 level on up to 4** runed items, a rare one **2 levels on up to 3** (moth, 1 January 2027; it was 2 items before). In this order: in the hands, worn, hotbar, rest of the inventory. Only items that can take the enchantment count.
 - Every beast can set its own (`BeastType.Builder.prize`). The spell bosses give **2 levels on up to 4** (moth said so for Storm Heron).
 - A rune lasts **3 wins**, then needs replacing. No rune, no enchantment.
 - Vanilla maximum levels and vanilla clashes apply. Sharpness and Smite can't share a sword; the item keeps what it has.
