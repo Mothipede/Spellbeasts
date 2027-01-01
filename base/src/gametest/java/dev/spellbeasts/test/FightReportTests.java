@@ -103,7 +103,8 @@ public final class FightReportTests {
     private static final boolean BEST_GEAR = GEAR.equals("best");
     public static final int SIZE = 44;
     public static final Vec3 MIDDLE = new Vec3(22, 4, 22);
-    private static final double RADIUS = 19;
+    /** From the middle to where the player turns back, in blocks. */
+    private static final double EDGE = 20.5;
     private static final double ARM = 3;
     private static final double SHOOTS_FROM = 11;
     private static final int SHOT_EVERY = 25;
@@ -566,11 +567,10 @@ public final class FightReportTests {
             }
         }
 
-        /** As far towards this goal as the player may go. */
-        protected Vec3 keepIn(Vec3 goal) {
+        /** As far towards this goal as the ground goes. Into the corners too, or nobody could reach a creature that stands there. */
+        private Vec3 keepIn(Vec3 goal) {
             Vec3 middle = helper.absoluteVec(MIDDLE);
-            Vec3 fromMiddle = goal.subtract(middle).multiply(1, 0, 1);
-            return fromMiddle.length() > RADIUS ? middle.add(fromMiddle.normalize().scale(RADIUS)) : goal;
+            return new Vec3(Math.clamp(goal.x, middle.x - EDGE, middle.x + EDGE), goal.y, Math.clamp(goal.z, middle.z - EDGE, middle.z + EDGE));
         }
 
         private void walk(Fighter foe, @Nullable Vec3 answer) {

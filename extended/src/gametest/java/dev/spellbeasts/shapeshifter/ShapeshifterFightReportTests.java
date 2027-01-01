@@ -20,13 +20,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -77,7 +77,7 @@ public final class ShapeshifterFightReportTests {
     @GameTest(structure = GROUND, maxTicks = FightReportTests.AT_MOST, skyAccess = true)
     public void founderDodge(GameTestHelper helper) {
         DodgeReportTests.report(helper, "founder_dodge", () -> {
-            Founder founder = ShapeshifterModule.FOUNDER.entity().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            Founder founder = ShapeshifterModule.FOUNDER.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
             founder.setLands(Lands.RED_FOREST);
             founder.enter(Shapeshifter.State.ITSELF);
             return founder;
@@ -137,8 +137,6 @@ public final class ShapeshifterFightReportTests {
         private static final int TOO_LONG = 30000;
         /** Ticks. A shape that lasts longer than this is written down. */
         private static final int STUCK_AFTER = 4000;
-        /** From the middle to where the ground ends, in blocks. */
-        private static final double EDGE = 20.5;
 
         private final @Nullable Lands lands;
         private final String name;
@@ -170,7 +168,7 @@ public final class ShapeshifterFightReportTests {
             // The first win over The Founder changes what one wears.
             LastLevel.take(player);
             dress();
-            one = (lands == null ? ShapeshifterModule.FOUNDER : ShapeshifterModule.SHAPESHIFTER).entity().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            one = (lands == null ? ShapeshifterModule.FOUNDER : ShapeshifterModule.SHAPESHIFTER).entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
             one.setBeastLevel(Fighter.WILD_LEVEL);
             one.snapTo(helper.absoluteVec(FightReportTests.MIDDLE));
             if (lands != null) {
@@ -195,13 +193,6 @@ public final class ShapeshifterFightReportTests {
             ItemStack stack = new ItemStack(item);
             stack.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment), level);
             player.setItemSlot(slot, stack);
-        }
-
-        /** Into the corners too, or a shape that stands there would never be beaten. */
-        @Override
-        protected Vec3 keepIn(Vec3 goal) {
-            Vec3 middle = helper.absoluteVec(FightReportTests.MIDDLE);
-            return new Vec3(Math.clamp(goal.x, middle.x - EDGE, middle.x + EDGE), goal.y, Math.clamp(goal.z, middle.z - EDGE, middle.z + EDGE));
         }
 
         @Override

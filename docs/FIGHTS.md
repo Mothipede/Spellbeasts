@@ -34,6 +34,12 @@ moth's ladder (1 January 2027). The number is for the whole fight: health, damag
 
     ./gradlew :base:runGameTest -Ptests=fight_report -Pfights=2400 -Pof=ice_bear,cinder
 
+Whole fights against shapeshifters and The Founder, in the gear that one can have before him:
+
+    ./gradlew :extended:runGameTest -Ptests=shapeshifter_fight_report -Pfights=10000 -Pof=red_forest,founder -Pgear=runesilver
+
+`-Preads` adds a skilled player who also jumps waves and leaves marks. They don't count for the number, they only show what skill is worth. `-Ptests=dodge_report -Pfights -Pof=cinder` tries twelve ways out of every attack of a boss, each early and late.
+
 After any change to an attack, measure again and set `health` in the module of the beast until it fits. If it would need far more health than suits its size, use `strength` too, which multiplies all its damage.
 
 ### Attacks

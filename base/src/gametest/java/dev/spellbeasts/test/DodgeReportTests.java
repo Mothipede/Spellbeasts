@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -191,7 +192,7 @@ public final class DodgeReportTests {
             foe = null;
             Fixtures.leave(player);
             // What is left in the world would hit the next one.
-            helper.getLevel().getEntities((net.minecraft.world.entity.Entity) null, helper.getBounds().inflate(3, 30, 3), thing -> !(thing instanceof ServerPlayer)).forEach(net.minecraft.world.entity.Entity::discard);
+            helper.getLevel().getEntities((Entity) null, helper.getBounds().inflate(3, 30, 3), thing -> !(thing instanceof ServerPlayer)).forEach(Entity::discard);
             most = Math.max(most, hurt);
             if (now.direction < 0) {
                 standing = hurt;
