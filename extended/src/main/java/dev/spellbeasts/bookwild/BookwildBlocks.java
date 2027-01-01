@@ -93,7 +93,7 @@ public final class BookwildBlocks {
     /** From the thorn trees: small thorns all over its bark. */
     public static final Block THORNY_BLEACHED_LOG = ModBlocks.register("thorny_bleached_log", RotatedPillarBlock::new, paper().mapColor(MapColor.WOOD).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
     public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED, 0xFFB5302B);
-    public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD, 0xFFE8B068);
+    public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD, 0xFFD0A044);
     public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", Block::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F));
     public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));

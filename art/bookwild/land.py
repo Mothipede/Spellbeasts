@@ -114,7 +114,7 @@ write(A + 'models/item/bramble', {'parent': 'minecraft:item/generated', 'texture
 write(A + 'blockstates/bramble', {'variants': {'facing=up,on_wood=false': bushes, 'facing=up,on_wood=true': {'model': B + 'thorns'}, 'facing=down': {'model': B + 'thorns', 'x': 180}, 'facing=north': {'model': B + 'thorns', 'x': 90},
     'facing=east': {'model': B + 'thorns', 'x': 90, 'y': 90}, 'facing=south': {'model': B + 'thorns', 'x': 90, 'y': 180}, 'facing=west': {'model': B + 'thorns', 'x': 90, 'y': 270}}})
 
-# The golden trees: the drawing of the black logs in the colors of sun-bleached wood, and leaves in sunnier tones.
+# The golden trees: the drawing of the black logs in the colors of sun-bleached wood.
 def nth(n, i): return n + (f'_{i + 1}' if i else '')
 def tint(im, old, new):
     p = im.load(); to = dict(zip(old, new))
@@ -125,7 +125,6 @@ def texture(n): return Image.open(A + f'textures/block/{n}.png').convert('RGBA')
 for i in range(4):
     tint(texture(nth('black_log_side', i)), BLACK, SUN).save(A + f'textures/block/{nth("bleached_log_side", i)}.png')
     write(A + 'models/block/' + nth('bleached_log', i), {'parent': 'minecraft:block/cube_column', 'textures': {'side': B + nth('bleached_log_side', i), 'end': B + 'bleached_log_top'}})
-    tint(texture(nth('golden_leaves', i)), GILT, ramp('#965C2A #C88542 #EBAC5C #FCC881 #FFE0AC')).save(A + f'textures/block/{nth("golden_leaves", i)}.png')
 tint(texture('black_log_top'), [BLACK[1], *ramp('#6B3A2E #7F4838 #925743')], [SUN[1], *ramp('#9C774E #BD9664 #D8B280')]).save(A + 'textures/block/bleached_log_top.png')
 def like_black_log(name):
     """Everything a log needs besides its models."""
@@ -238,3 +237,19 @@ def shore(o):
     for rule in o['sequence']:
         if rule.get('if_true', {}).get('biome_is') == 'spellbeasts:ink_fen': rule['then_run']['then_run']['result_state'] = 'minecraft:mud'; rule['then_run']['if_true']['invert']['anchor']['absolute'] = 41
 change(W + 'material_rule/bookwild_top', shore)
+# The ground: red moss under the red trees, and mostly bare black rock in the spires, with moss in patches.
+def ground(o):
+    rules = o['sequence']
+    rules[0]['then_run']['sequence'][1]['if_true']['min_threshold'] = 0.12
+    rules[1]['if_true']['biome_is'] = ['spellbeasts:blank_page', 'spellbeasts:paper_forest']
+change(W + 'material_rule/bookwild_top', ground)
+# White stone in the rock, in patches as big as those of diorite. The spires have rock higher up too.
+write(W + 'feature/pale_stone_patch', {'type': 'minecraft:ore', 'discard_chance_on_air_exposure': 0.0, 'size': 64, 'targets': [{'state': 'spellbeasts:pale_stone', 'target': {'predicate_type': 'minecraft:block_match', 'block': 'spellbeasts:pressed_paper'}}]})
+def patches(name, low, high, how): write(W + 'placed_feature/' + name, {'feature': 'spellbeasts:pale_stone_patch', 'placement': [how, {'type': 'minecraft:in_square'},
+    {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': low}, 'max_inclusive': {'absolute': high}}}, {'type': 'minecraft:biome'}]})
+patches('pale_stone_lower', 4, 52, {'type': 'minecraft:count', 'count': 1}); patches('pale_stone_upper', 53, 110, {'type': 'minecraft:rarity_filter', 'chance': 2})
+for place in ('black_spires', 'blank_page', 'golden_plains', 'ink_fen', 'paper_forest'):
+    def stones(o):
+        o['features'][6] = ['spellbeasts:pale_stone_lower', 'spellbeasts:pale_stone_upper']
+        if place == 'paper_forest': o['features'][9] = ['spellbeasts:crimson_grass' if f == 'spellbeasts:golden_grass' else f for f in o['features'][9]]
+    change(W + 'biome/' + place, stones)

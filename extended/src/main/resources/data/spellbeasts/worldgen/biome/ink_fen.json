@@ -43,7 +43,10 @@
       "spellbeasts:ink_chests"
     ],
     [],
-    [],
+    [
+      "spellbeasts:pale_stone_lower",
+      "spellbeasts:pale_stone_upper"
+    ],
     [],
     [],
     [
