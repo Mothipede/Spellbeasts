@@ -40,7 +40,12 @@ part whole 0 0 0
     box stole_r -3 20 -3 2 9 1 like=stole_l flip
     part head 0 32 0
       box hood -4 31.6 -4 8 10 8
-      box hood_rim -5 31.4 -5 10 11 1
+      box rim_top -4 40.6 -5.2 8 1 2 grow=0.2
+      box rim_peak -2 41.5 -5.6 4 1 5
+      box rim_l 3 31.4 -5 1 9 2 grow=0.1
+      box rim_r -4 31.4 -5 1 9 2 grow=0.1 like=rim_l flip
+      box rim_corner_l 2 39.4 -4.9 1 1 1
+      box rim_corner_r -3 39.4 -4.9 1 1 1 like=rim_corner_l flip
       part hood_tip 0 41 2.6 -30 0 0
         box hood_tip -3 37.4 2 6 4 5
         box hood_end -1.5 38.6 6.6 3 2 4
