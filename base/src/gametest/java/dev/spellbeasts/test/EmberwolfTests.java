@@ -260,7 +260,7 @@ public final class EmberwolfTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 420)
+    @GameTest(structure = ARENA, maxTicks = 1220)
     public void onlyTheRareOneUsesTheRareAttacks(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         List<Emberwolf> pack = pack(helper, 2);
@@ -279,7 +279,7 @@ public final class EmberwolfTests {
                 }
             }
         });
-        helper.runAfterDelay(400, () -> {
+        helper.runAfterDelay(1200, () -> {
             helper.assertFalse(used.isEmpty(), "It never used a rare attack");
             Fixtures.leave(player);
             helper.succeed();

@@ -62,7 +62,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Dartfrog | 80 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
 | Emberwolf | 58 | shakes embers off all round; rare: encircle | three leaps |
 | Goldwing | 145 | rare: whirl | feathers, three fans, three dives; rare: two rows of falling blades |
-| Gravemare | 110 | hind kick | pass, grave fire, also under runners; rare: with two ghost horses |
+| Gravemare | 100 | hind kick | pass, grave fire, also under runners; rare: with two ghost horses |
 | Hushmoth | 100 | needle, mirage, gale | scale cloud, falling scales; rare: brood |
 | Ice bear | 110 | slam, breath | ice wall in front of you, which hides the next attack: slide, slam or breath, right through it; rare: the wall bursts at you |
 | Kitefox | 105 | whirl, updraft | gust and dive; rare: razor |
