@@ -1,6 +1,8 @@
 {
   "parent": "spellbeasts:between_the_lines",
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "icon": {
       "id": "spellbeasts:altar_piece_red_forest"
     },

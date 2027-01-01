@@ -5,6 +5,7 @@ repo = sys.argv[1]; RES = repo + '/extended/src/main/resources/'; A, D = RES + '
 def save(im, n): im.save(A + f'textures/block/{n}.png')
 def load(p): return json.load(open(p))
 def wj(path, obj):
+    if '/recipe/' in path: obj = {'type': obj['type'], 'show_notification': False, **obj}  # No pop-up.
     os.makedirs(os.path.dirname(path), exist_ok=True); json.dump(obj, open(path, 'w'), indent=2); open(path, 'a').write('\n')
 # ---------- textures ----------
 gold, mossy, earth = turf(GOLD, 3), moss(MOSS, 5), soil(SOIL, 4)

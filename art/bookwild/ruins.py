@@ -14,6 +14,7 @@ BRASS = ramp('#5E3F16 #85601F #B0842B #D3A83F #EDCB6C')
 RUNE = ramp('#8A1016 #B31A1B #D62A22 #EE4431 #FF7C58')
 
 def write(path, o):
+    if '/recipe/' in path: o = {'type': o['type'], 'show_notification': False, **o}  # No pop-up.
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w').write(json.dumps(o, indent=2) + '\n')
 
