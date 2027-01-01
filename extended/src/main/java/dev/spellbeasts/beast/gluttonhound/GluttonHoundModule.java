@@ -26,7 +26,7 @@ public final class GluttonHoundModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().power(new GluttonHoundPower()));
+        BeastTraits.add(TYPE, curse -> curse.curse().spawns((level, pos, hunter) -> true).power(new GluttonHoundPower()));
     }
 
     private GluttonHoundModule() {

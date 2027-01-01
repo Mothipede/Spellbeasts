@@ -50,6 +50,8 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `gone_cat` | Blade makes you invisible while you stand still; you take more damage while moving | Invisible until it pounces; leaves pawprints and moves grass particles |
 | `glutton_hound` | Hits feed you; you get hungry twice as fast | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
 
+**The curse beasts of the Bookwild:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat` and `glutton_hound`, and nothing else does. The first seven can't be caught and give no power. Every blow of a curse beast adds a minute of its effect on the player, and dying to one makes it last, see `docs/FIGHTS.md`.
+
 ## Powers
 Each beast defines one `BeastPower` with one effect for each item family. Every effect listed in `docs/POWERS.md` must do something you can see and feel. Pairs in one item can combine: `emberwolf+stormheron` heavy hits explode (no block damage); `quarrymole+goldwing` mines the whole ore vein (cap 32); `hushmoth+razorback` triples a blow from behind. Two more are in `docs/POWERS.md`.
 **Beast book:** use a captured book anywhere and the beast fights beside you for 20 to 40 s, then goes back into the book and rests. One at a time. Each beast helps in its own way: Emberwolf burns your target, Goldwing brings you the drops, Mending Stag heals you. Curses refuse. Sneak and use the book to set the beast free instead, wild, so you can finish it with a hot item.

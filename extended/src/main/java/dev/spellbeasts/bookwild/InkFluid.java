@@ -1,5 +1,6 @@
 package dev.spellbeasts.bookwild;
 
+import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -70,7 +71,7 @@ public class InkFluid extends WaterFluid {
         // Respiration helps here as much as it does in water.
         if (!MobEffectUtil.hasWaterBreathing(swimmer) && swimmer.getAirSupply() > 0
             && level.getRandom().nextDouble() * (swimmer.getAttributeValue(Attributes.OXYGEN_BONUS) + 1) < 1) {
-            swimmer.setAirSupply(Math.max(0, swimmer.getAirSupply() - EXTRA_AIR));
+            swimmer.setAirSupply(Math.max(0, swimmer.getAirSupply() - LureAnglerModule.airLost(swimmer, EXTRA_AIR)));
         }
         // Only every tenth tick, so the effect isn't sent to the client all the time.
         if (entity instanceof ServerPlayer player && player.tickCount % 10 == 0) {

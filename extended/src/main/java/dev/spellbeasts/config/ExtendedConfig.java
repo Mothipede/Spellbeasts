@@ -21,6 +21,8 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     public boolean weakEnchantingTables = true;
     /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. They have at least level 3. */
     public boolean nightHunters = true;
+    /** How many minutes every blow of a curse beast adds to its curse. 0 means that only dying to one curses you. */
+    public double curseMinutesPerBlow = 1;
 
     public static ExtendedConfig get() {
         return instance;
@@ -34,5 +36,6 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     public void clamp() {
         heatSeconds = Math.clamp(heatSeconds, 5, 86400);
         spawnRate = Double.isFinite(spawnRate) ? Math.clamp(spawnRate, 0.0, 20.0) : 1.0;
+        curseMinutesPerBlow = Double.isFinite(curseMinutesPerBlow) ? Math.clamp(curseMinutesPerBlow, 0.0, 60.0) : 1.0;
     }
 }

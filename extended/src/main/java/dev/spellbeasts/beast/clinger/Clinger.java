@@ -1,15 +1,12 @@
 package dev.spellbeasts.beast.clinger;
 
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BackRider;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  * <p>It doesn't ride its host the way mobs ride horses, because the game can't let anything ride a player. Both sides put
  * it on the host's back every tick instead.
  */
-public final class Clinger extends BeastEntity {
+public final class Clinger extends BackRider {
     static final Attack DROP = new Attack("drop", 16, 15, 20, 3, 5);
     static final Attack LEAP = new Attack("leap", 18, 12, 20, 9, 5);
     static final Attack ARM_LASH = new Attack("arm_lash", 12, 4, 14, 3.5F, 10);
@@ -59,10 +56,6 @@ public final class Clinger extends BeastEntity {
     /** It gives up if it isn't at the ceiling after this long. */
     private static final int CLIMB = 30;
 
-    /** The entity id of the creature it holds; 0 for none. Not saved, so it never comes back from disk holding someone. */
-    private static final EntityDataAccessor<Integer> DATA_HOST =
-            SynchedEntityData.defineId(Clinger.class, EntityDataSerializers.INT);
-
     /** The place at the ceiling that it jumps up to or hangs from, or null. */
     private @Nullable Vec3 perch;
     private int climbTicks;
@@ -73,49 +66,32 @@ public final class Clinger extends BeastEntity {
         super(type, level);
     }
 
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_HOST, 0);
-    }
-
     // Holding on
 
-    private boolean isClinging() {
-        return entityData.get(DATA_HOST) != 0;
+    @Override
+    protected Attack hold() {
+        return CLING;
     }
 
-    /** Whom it holds, or null. Works on both sides. Also null when the host has left this world or logged out. */
-    public @Nullable LivingEntity host() {
-        return isClinging() && level().getEntity(entityData.get(DATA_HOST)) instanceof LivingEntity host ? host : null;
-    }
-
-    /** Where it is on a host who stands here: against the back, with its arms at the shoulders. */
-    public static Vec3 onBackOf(LivingEntity host, Vec3 hostPos, float hostYaw) {
+    /** Against the back, with its arms at the shoulders. */
+    @Override
+    public Vec3 placeOn(LivingEntity host, Vec3 hostPos, float hostYaw) {
         return hostPos.add(Vec3.directionFromRotation(0, hostYaw).scale(-host.getBbWidth() / 2 - 0.02))
                 .add(0, Math.max(0, host.getBbHeight() - 1.55), 0);
     }
 
-    private void stickTo(LivingEntity host) {
-        setPos(onBackOf(host, host.position(), host.yBodyRot));
-        setDeltaMovement(Vec3.ZERO);
-        setYRot(host.yBodyRot);
-        setYHeadRot(host.yBodyRot);
-        yBodyRot = host.yBodyRot;
-    }
-
-    /** One on a back is enough. */
-    private boolean canCling(LivingEntity victim) {
-        return level().getEntitiesOfClass(Clinger.class, victim.getBoundingBox().inflate(1), other -> other.host() == victim).isEmpty();
+    /** A wall crushes it, and water makes it heavy. */
+    @Override
+    protected boolean isShakenOff(LivingEntity host) {
+        return host.horizontalCollision && !host.onGround() || host.isInWater();
     }
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == CLING) {
             playSound(ClingerModule.CREAK, 0.8F, 0.8F);
-        } else if (attack != ARM_LASH && victim.isAlive() && canCling(victim)) {
-            entityData.set(DATA_HOST, victim.getId());
-            startAttack(CLING);
+        } else if (attack != ARM_LASH && victim.isAlive() && canHold(victim)) {
+            holdOnTo(victim);
             playSound(ClingerModule.CREAK, 1, 1.2F);
             if (victim instanceof ServerPlayer player) {
                 player.sendOverlayMessage(Component.translatable("spellbeasts.clinger.on_your_back"));
@@ -124,83 +100,28 @@ public final class Clinger extends BeastEntity {
     }
 
     private void tickCling(ServerLevel level, int tick) {
-        LivingEntity host = host();
-        if (host == null || !canAttack(host)) {
-            stopAttack();
-            return;
-        }
-        stickTo(host);
-        boolean crushed = host.horizontalCollision && !host.onGround();
-        if (tick >= FIRM_GRIP && (crushed || host.isInWater())) {
-            level.sendParticles(ParticleTypes.POOF, getX(), getY(0.6), getZ(), 8, 0.3, 0.3, 0.3, 0.02);
-            if (!open(OPEN)) {
-                // It was open a moment ago. It still has to let go.
-                stopAttack();
-            }
-        } else if (tick % SQUEEZE_EVERY == CLING.windUp()) {
+        LivingEntity host = tickHold(level, tick, FIRM_GRIP, OPEN);
+        if (host != null && tick % SQUEEZE_EVERY == CLING.windUp()) {
             nextStrike();
             // Not with its body's centre, which can be in the wall that the host leans on.
             strike(host, CLING, strikeSource());
         }
     }
 
-    /** Runs as soon as the hold is over, for whatever reason. */
-    private void getOff() {
-        LivingEntity host = host();
-        entityData.set(DATA_HOST, 0);
-        noPhysics = false;
-        if (host != null && !level().noCollision(this)) {
-            // The host's back was in a wall, but where the host stands there is room.
-            setPos(host.position());
-        }
-        setDeltaMovement(Vec3.directionFromRotation(0, getYRot()).scale(-0.3).add(0, 0.2, 0));
-    }
-
     @Override
     public void tick() {
         if (level() instanceof ServerLevel) {
-            if (isClinging() && (!isAlive() || currentAttack() != CLING)) {
-                getOff();
-            }
             climbTicks--;
             if (!isGoingToDrop()) {
                 perch = null;
             }
         }
-        noPhysics = isClinging();
         super.tick();
-        if (level().isClientSide() && host() instanceof LivingEntity host) {
-            // The host moves smoothly here, so it must not wait for the next packet.
-            stickTo(host);
-        }
-    }
-
-    @Override
-    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
-        return isClinging() && source.getEntity() == host() || super.isInvulnerableTo(level, source);
-    }
-
-    /** The host's eyes are inside its box. Without this they could aim at nothing else. */
-    @Override
-    public boolean canBePickedFromInside() {
-        return !isClinging();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isClinging() && super.isPushable();
-    }
-
-    @Override
-    protected void pushEntities() {
-        if (!isClinging()) {
-            super.pushEntities();
-        }
     }
 
     @Override
     public boolean isNoGravity() {
-        return isClinging() || perch != null || super.isNoGravity();
+        return perch != null || super.isNoGravity();
     }
 
     // Fighting
@@ -213,7 +134,7 @@ public final class Clinger extends BeastEntity {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        boolean canCling = canCling(target);
+        boolean canCling = canHold(target);
         // Not at its full reach: someone who moves is a step further away by the time the arm comes down.
         if (distance < ARM_LASH.reach() - 1 && !isWeak() && !(lashed && canCling)) {
             lashed = true;

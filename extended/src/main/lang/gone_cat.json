@@ -1,5 +1,7 @@
 {
   "entity.spellbeasts.gone_cat": "Gone Cat",
+  "effect.spellbeasts.curse_of_the_black_cat": "Bad Luck",
+  "spellbeasts.death_curse.black_cat": "a quarter of what you mine or kill drops nothing",
   "power.spellbeasts.gone_cat.gift": "stand still for %s s and you turn invisible",
   "power.spellbeasts.gone_cat.catch": "While you move, you take 20%% more damage",
   "power.spellbeasts.gone_cat.melee": "your first hit out of hiding does %s more damage",

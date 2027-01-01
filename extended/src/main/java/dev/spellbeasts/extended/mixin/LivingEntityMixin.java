@@ -9,6 +9,10 @@ import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.hushmoth.Forgetting;
 import dev.spellbeasts.beast.hushmoth.HushmothPower;
+import dev.spellbeasts.beast.gonecat.BadLuck;
+import dev.spellbeasts.beast.graverat.GraveRatModule;
+import dev.spellbeasts.beast.lureangler.LureAnglerModule;
+import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.runesilver.OwnValues;
@@ -24,6 +28,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -91,10 +96,32 @@ abstract class LivingEntityMixin {
         }
     }
 
-    /** Mobs notice a player with a Hushmoth in the armour later. */
+    /** Whoever an adder has bitten heals badly. */
+    @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
+    private float spellbeasts$openWounds(float amount) {
+        return PaleAdderModule.healing((LivingEntity) (Object) this, amount);
+    }
+
+    /** Mobs notice a player with a Hushmoth in the armour later, and one who smells of rat sooner. */
     @ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
     private double spellbeasts$noticeRange(double visibility) {
-        return (Object) this instanceof Player player ? visibility * HushmothPower.noticeRange(player) : visibility;
+        double seen = GraveRatModule.noticed((LivingEntity) (Object) this, visibility);
+        return (Object) this instanceof Player player ? seen * HushmothPower.noticeRange(player) : seen;
+    }
+
+    /** Whoever an angler has bitten runs out of air sooner. */
+    @ModifyReturnValue(method = "decreaseAirSupply", at = @At("RETURN"))
+    private int spellbeasts$shortBreath(int left, @Local(argsOnly = true) int before) {
+        return before - LureAnglerModule.airLost((LivingEntity) (Object) this, before - left);
+    }
+
+    /** Whoever a black cat has scratched sometimes gets nothing from what they kill. */
+    @Inject(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V",
+            at = @At("HEAD"), cancellable = true)
+    private void spellbeasts$badLuck(ServerLevel level, DamageSource source, boolean killedByPlayer, CallbackInfo info) {
+        if (BadLuck.spoilsKill(level, (LivingEntity) (Object) this, source.getEntity())) {
+            info.cancel();
+        }
     }
 
     /** The game never lets enchantments block more than 80%. Runesilver with Protection past IV goes further. */
