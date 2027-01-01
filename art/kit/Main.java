@@ -53,11 +53,13 @@ public final class Main {
             items();
             Marks.all();
             Auras.all();
+            Shine.all();
         } else if (args[0].equals("items")) {
             items();
         } else if (args[0].equals("marks")) {
             Marks.all();
             Auras.all();
+            Shine.all();
         } else if (args[0].equals("choose")) {
             Choose.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else {
