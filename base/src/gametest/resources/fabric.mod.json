@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "name": "Spellbeasts tests",
   "environment": "*",
+  "mixins": ["spellbeasts_test.mixins.json"],
   "entrypoints": {
     "main": ["dev.spellbeasts.test.TestMod"],
     "fabric-gametest": [$tests],

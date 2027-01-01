@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Lets a cursed night change the colours of the sky, in the same way as the game's own lightning does. The caves of the Rune Wilds
+ * Lets a cursed night change the sky and the light of the Rune Wilds, in the same way as the game's own lightning does. The caves there
  * get their toxic fog that way too. And at the colosseum the light comes from the west.
  */
 @Mixin(ClientLevel.class)
@@ -25,18 +25,22 @@ abstract class ClientLevelMixin {
                                             CallbackInfoReturnable<EnvironmentAttributeSystem.Builder> info) {
         ClientLevel level = (ClientLevel) (Object) this;
         if (level.dimension() == BookwildModule.DIMENSION) {
+            builder.addTimeBasedLayer(EnvironmentAttributes.SKY_COLOR, (color, tick) -> CursedSky.sky(color));
+            builder.addTimeBasedLayer(EnvironmentAttributes.FOG_COLOR, (color, tick) -> CursedSky.fog(color));
+            builder.addTimeBasedLayer(EnvironmentAttributes.SUNRISE_SUNSET_COLOR, (color, tick) -> CursedSky.glow(color));
+            builder.addTimeBasedLayer(EnvironmentAttributes.CLOUD_COLOR, (color, tick) -> CursedSky.clouds(color));
+            builder.addTimeBasedLayer(EnvironmentAttributes.SKY_LIGHT_COLOR, (color, tick) -> CursedSky.light(color));
+            builder.addTimeBasedLayer(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, (color, tick) -> CursedSky.shade(color));
+            builder.addTimeBasedLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (factor, tick) -> CursedSky.brightness(factor));
+            builder.addTimeBasedLayer(EnvironmentAttributes.STAR_BRIGHTNESS, (brightness, tick) -> CursedSky.stars(brightness));
+            builder.addTimeBasedLayer(EnvironmentAttributes.SUN_ANGLE, (angle, tick) -> CursedSky.turned(angle));
+            builder.addTimeBasedLayer(EnvironmentAttributes.MOON_ANGLE, (angle, tick) -> CursedSky.turned(angle));
+            // After them, because in the toxic air nobody sees the sky.
             builder.addTimeBasedLayer(EnvironmentAttributes.FOG_COLOR, (color, tick) -> ToxicFog.color(color));
             builder.addTimeBasedLayer(EnvironmentAttributes.FOG_START_DISTANCE, (distance, tick) -> ToxicFog.start(distance));
             builder.addTimeBasedLayer(EnvironmentAttributes.FOG_END_DISTANCE, (distance, tick) -> ToxicFog.end(distance));
             builder.addTimeBasedLayer(EnvironmentAttributes.SKY_FOG_END_DISTANCE, (distance, tick) -> ToxicFog.end(distance));
         }
-        // Not in the Nether, the End or the colosseum, where a cursed player may flee to.
-        if (level.dimensionType().hasFixedTime() || level.dimension() == ColosseumModule.DIMENSION) {
-            return;
-        }
-        builder.addTimeBasedLayer(EnvironmentAttributes.SKY_COLOR, (color, tick) -> CursedSky.sky(color));
-        builder.addTimeBasedLayer(EnvironmentAttributes.FOG_COLOR, (color, tick) -> CursedSky.fog(color));
-        builder.addTimeBasedLayer(EnvironmentAttributes.SUNRISE_SUNSET_COLOR, (color, tick) -> CursedSky.glow(color));
     }
 
     @Inject(method = "cardinalLighting", at = @At("HEAD"), cancellable = true)

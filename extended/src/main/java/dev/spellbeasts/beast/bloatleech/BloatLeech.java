@@ -41,8 +41,6 @@ public final class BloatLeech extends BackRider {
     private static final int GULP_EVERY = 20;
     /** What a gulp gives back to it, as a share of all its health. */
     private static final float GULP_HEALS = 0.075F;
-    /** The cosine of how far somebody may look to the side of the way it flies and still have their back to it: 70 degrees. */
-    private static final double BACK_TURNED = 0.34;
     private static final int REST_AFTER_DRINK = 60;
 
     public BloatLeech(EntityType<? extends BloatLeech> type, Level level) {
@@ -109,11 +107,6 @@ public final class BloatLeech extends BackRider {
         } else {
             tickSlam(level, tick);
         }
-    }
-
-    /** Whether somebody looks the same way as it comes from, so that it gets at their back. */
-    private static boolean hasBackTurned(LivingEntity victim, Vec3 way) {
-        return Vec3.directionFromRotation(0, victim.getYHeadRot()).dot(way.multiply(1, 0, 1).normalize()) > BACK_TURNED;
     }
 
     private void tickLatch(ServerLevel level, int tick) {

@@ -38,7 +38,7 @@ public final class BoneVultureModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().onlyInBookwild().spawns((level, pos, hunter) -> true));
+        BeastTraits.add(TYPE, curse -> curse.curse().spawns((level, pos, hunter) -> true));
     }
 
     private BoneVultureModule() {

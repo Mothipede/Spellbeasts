@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
 import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
+import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.graverat.GraveRatModule;
@@ -13,6 +14,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 /** {@link FightReportTests} for the curse beasts, all but the Lure Angler, which only fights in the oil. */
 public final class CurseFightReportTests {
+    @GameTest(structure = HitRates.GROUND, maxTicks = FightReportTests.AT_MOST, skyAccess = true)
+    public void clinger(GameTestHelper helper) {
+        FightReportTests.report(helper, ClingerModule.TYPE);
+    }
+
     @GameTest(structure = HitRates.GROUND, maxTicks = FightReportTests.AT_MOST, skyAccess = true)
     public void grudgeGoat(GameTestHelper helper) {
         FightReportTests.report(helper, GrudgeGoatModule.TYPE);

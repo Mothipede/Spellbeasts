@@ -4,26 +4,21 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.clinger.ClingerModule;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.ExtendedConfig;
-import dev.spellbeasts.curse.DeathCurse;
-import dev.spellbeasts.util.Daytime;
 import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
-import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -33,241 +28,136 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
-import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Some nights a night hunter, the Omen Cat or the Glutton Hound, follows a player who has beaten a few beasts.
- * The code calls them curses. It is over at sunrise, when the hunter is gone, or when it has got its prey. Each player has
- * nights of their own; the others see and hear nothing of the warning.
+ * Every fifth night is cursed in the Bookwild, where the sun never sets otherwise. Nights are counted at home, because the
+ * clock doesn't show in the Bookwild. A bell tolls for everybody there, the sun goes down, the sky turns green-black, and until the
+ * morning one Clinger after the other comes, in all lands and caves, besides the beasts that roam there anyway.
  */
 public final class CursedNight {
-    private static final int BEATEN = 3;
-    private static final double CHANCE = 0.2;
-    /** For a player whom one of them has cursed: they need another to get rid of it, so it doesn't keep them waiting. */
-    private static final double CHANCE_WHEN_HAUNTED = 0.5;
-    private static final int NIGHTS_BETWEEN = 3;
+    /** In ticks, as long as a night at home. For one that somebody has asked for. */
+    private static final int LENGTH = 11000;
     private static final int RINGS = 3;
     private static final int RING_EVERY = 35;
-    /** If its prey is farther away than this, it comes after them another way. */
-    private static final double LOST_BEYOND = 64;
-    /** It doesn't appear above someone in a cave, or below someone on a tower. */
-    private static final int SAME_HEIGHT = 16;
+    /** Ticks from the first toll to the first Clinger, and from each one to the next. */
+    private static final int FIRST_AFTER = 20 * 20;
+    private static final int NEXT_AFTER = 90 * 20, NEXT_AFTER_AT_MOST = 150 * 20;
+    private static final int FROM = 24, TO = 40;
 
-    /** On the level: the day of the last night that has begun. */
-    static final AttachmentType<Long> LAST_NIGHTFALL =
-            AttachmentRegistry.createPersistent(Spellbeasts.id("last_nightfall"), Codec.LONG);
-    /** There while a player's night is cursed. The player's own game colours the sky by it. */
+    /** There while it is a cursed night around a player. The player's own game colours the sky by it. */
     public static final AttachmentType<Boolean> CURSED = AttachmentRegistry.create(Spellbeasts.id("cursed_night"),
-            builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
-    /** The day of the player's last cursed night. */
-    private static final AttachmentType<Long> LAST = AttachmentRegistry.create(Spellbeasts.id("last_cursed_night"),
-            builder -> builder.persistent(Codec.LONG).copyOnDeath());
-    /** On the player: the curse that follows them, once it has appeared. */
-    private static final AttachmentType<UUID> FOLLOWER =
-            AttachmentRegistry.createPersistent(Spellbeasts.id("cursed_night_follower"), UUIDUtil.CODEC);
-    /** On the curse: the player it follows. */
-    private static final AttachmentType<UUID> PREY =
-            AttachmentRegistry.createPersistent(Spellbeasts.id("cursed_night_prey"), UUIDUtil.CODEC);
+            builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+    /** On a player: the game time at which the next Clinger comes for them. */
+    static final AttachmentType<Long> NEXT = AttachmentRegistry.create(Spellbeasts.id("next_clinger"));
+    /** On the level: the game time until which the night that somebody asked for lasts. */
+    private static final AttachmentType<Long> ASKED_UNTIL = AttachmentRegistry.create(Spellbeasts.id("cursed_night_until"));
+
+    /** On a Clinger that came with such a night, and goes with it. */
+    private static final AttachmentType<Boolean> OF_THE_NIGHT = AttachmentRegistry.createPersistent(Spellbeasts.id("of_the_cursed_night"), Codec.BOOL);
 
     private static final SoundEvent BELL = ModSounds.register("cursed_night.bell");
-    private static final SimpleCommandExceptionType NOT_NOW =
-            new SimpleCommandExceptionType(Component.translatable("commands.spellbeasts.cursednight.not_now"));
+    private static final SimpleCommandExceptionType NOT_HERE =
+            new SimpleCommandExceptionType(Component.translatable("commands.spellbeasts.cursednight.not_here"));
 
     public static void register() {
-        ServerTickEvents.END_LEVEL_TICK.register(level -> tick(level, CHANCE, CHANCE_WHEN_HAUNTED));
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            // It has what it came for. Without this it would wait for them at every respawn.
-            if (entity instanceof ServerPlayer player && isCursed(player)) {
-                end(player);
-            } else if (entity.level() instanceof ServerLevel level && hunted(entity, level) instanceof ServerPlayer prey) {
-                end(prey);
+        ServerTickEvents.END_LEVEL_TICK.register(level -> {
+            if (level.dimension() == BookwildModule.DIMENSION) {
+                tick(level, isCursed(level));
             }
         });
-        // The night stays cursed: if they come back in time, so does the curse.
-        ServerPlayerEvents.LEAVE.register(player -> loseFollower(player, player.level()));
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> loseFollower(player, from));
-        ServerEntityEvents.ENTITY_UNLOAD.register(CursedNight::onGone);
-        ServerEntityEvents.ENTITY_LOAD.register(CursedNight::onLoad);
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> end(player));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
             // The whole word needs the rights: whoever registers it first decides that for all its parts.
             dispatcher.register(Commands.literal(Spellbeasts.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                    .then(Commands.literal("cursednight").executes(command -> force(command.getSource().getPlayerOrException()))));
+                    .then(Commands.literal("cursednight").executes(command -> ask(command.getSource().getLevel()))));
         });
     }
 
-    static boolean isCursed(ServerPlayer player) {
-        return player.hasAttached(CURSED);
+    private static boolean isCursed(ServerLevel wilds) {
+        return wilds.getDifficulty() != Difficulty.PEACEFUL
+                && (isCursed(wilds.getServer().overworld().getDefaultClockTime()) || wilds.getGameTime() < wilds.getAttachedOrElse(ASKED_UNTIL, 0L));
     }
 
-    /**
-     * @param chance  that a night is cursed for a player who is due
-     * @param haunted the same for one who has the curse of a night hunter
-     */
-    static void tick(ServerLevel level, double chance, double haunted) {
-        if (!Daytime.hasDays(level)) {
-            return;
-        }
-        if (hasNightBegun(level)) {
-            for (ServerPlayer player : level.players()) {
-                if (isDue(player) && level.getRandom().nextDouble() < (DeathCurse.isByKin(player) ? haunted : chance)) {
-                    start(player);
-                }
+    /** @param time of the clock at home */
+    static boolean isCursed(long time) {
+        int every = ExtendedConfig.get().cursedNightEvery;
+        long hour = time % 24000;
+        return every > 0 && hour >= 12000 && hour < 23000 && time / 24000 % every == every - 1;
+    }
+
+    /** Begins or ends the night for whoever is there, and sends the Clingers. */
+    static void tick(ServerLevel wilds, boolean isCursed) {
+        for (ServerPlayer player : List.copyOf(wilds.players())) {
+            if (isCursed && !player.hasAttached(CURSED)) {
+                begin(player);
+            } else if (!isCursed && player.hasAttached(CURSED)) {
+                end(player);
+            }
+            if (isCursed && wilds.getGameTime() % 20 == 0 && wilds.getGameTime() >= player.getAttachedOrElse(NEXT, 0L)) {
+                send(player);
             }
         }
-        if (level.getGameTime() % 20 == 0) {
-            level.players().stream().filter(CursedNight::isCursed).toList().forEach(CursedNight::follow);
+        if (!isCursed && wilds.getGameTime() % 20 == 0) {
+            wilds.getEntities(EntityTypeTest.forClass(BeastEntity.class), beast -> beast.isAlive() && hasBrought(beast)).forEach(CursedNight::vanish);
         }
     }
 
-    /**
-     * Whether a night has begun since the last call: true once for each night. It doesn't wait for a certain tick, because the
-     * clock may stop at it or jump over it.
-     */
-    static boolean hasNightBegun(ServerLevel level) {
-        long today = Hunts.day(level);
-        if (!SpawnRule.isNight(level) || level.getAttachedOrElse(LAST_NIGHTFALL, -1L) == today) {
-            return false;
-        }
-        level.setAttached(LAST_NIGHTFALL, today);
-        return true;
-    }
-
-    /** Whether this night may be cursed for the player at all. */
-    static boolean isDue(ServerPlayer player) {
-        ServerLevel level = player.level();
-        Long last = player.getAttached(LAST);
-        return ExtendedConfig.get().nightHunters && player.canBeSeenAsEnemy() && level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL
-                && beaten(player) >= BEATEN
-                // An operator may have set the time back.
-                && (last == null || DeathCurse.isByKin(player) || Math.abs(Hunts.day(level) - last) >= NIGHTS_BETWEEN);
-    }
-
-    /** How many beasts the player has killed, by the game's own statistics. */
-    static int beaten(ServerPlayer player) {
-        return BeastTypes.all().stream().mapToInt(type -> player.getStats().getValue(Stats.ENTITY_KILLED.get(type.entity()))).sum();
-    }
-
-    /** The warning. The curse itself appears within a second, and needs a while to get to the player. */
-    static void start(ServerPlayer player) {
-        end(player);
-        player.setAttached(LAST, Hunts.day(player.level()));
+    private static void begin(ServerPlayer player) {
         player.setAttached(CURSED, true);
+        player.setAttached(NEXT, player.level().getGameTime() + FIRST_AFTER);
         for (int ring = 0; ring < RINGS; ring++) {
-            // For this player only, and from no direction.
+            // From no direction, and for each player when it begins for them.
             Later.run(1 + ring * RING_EVERY, () -> player.connection.send(new ClientboundSoundPacket(
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(BELL), SoundSource.AMBIENT,
                     player.getX(), player.getY(), player.getZ(), 1, 1, player.getRandom().nextLong())));
         }
     }
 
-    /** Ends the night, or keeps the curse on the player's heels. Every second. */
-    private static void follow(ServerPlayer player) {
-        ServerLevel level = player.level();
-        // Another day: the player logged out in a cursed night, and it is long over.
-        if (!SpawnRule.isNight(level) || player.getAttachedOrElse(LAST, -1L) != Hunts.day(level)) {
-            end(player);
-            return;
-        }
-        BeastEntity curse = follower(player);
-        if (!player.canBeSeenAsEnemy()) {
-            loseFollower(player, level);
-            return;
-        }
-        if (curse != null && !curse.isAlive()) {
-            return;
-        }
-        if (curse != null) {
-            // Nobody else, not even those who hit it.
-            if (curse.getTarget() != player) {
-                curse.setTarget(player);
-            }
-            if (curse.distanceTo(player) < LOST_BEYOND) {
-                return;
-            }
-        }
-        BlockPos pos = Hunts.surfaceNear(player, 24, 40);
-        if (pos == null || Math.abs(pos.getY() - player.getY()) > SAME_HEIGHT) {
-            return;
-        }
-        if (curse != null) {
-            curse.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        } else {
-            appear(player, pos);
-        }
-    }
-
-    private static void appear(ServerPlayer player, BlockPos pos) {
-        ServerLevel level = player.level();
-        List<BeastType<?>> curses = BeastTypes.all().stream().filter(type -> BeastTraits.of(type).curse() && !BeastTraits.of(type).onlyInBookwild()).toList();
-        BeastType<?> type = Util.getRandom(curses, level.getRandom());
-        if (!level.noCollision(type.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))) {
-            return;
-        }
-        BeastEntity curse = type.entity().spawn(level, pos, EntitySpawnReason.EVENT);
-        if (curse != null) {
-            curse.setAttached(PREY, player.getUUID());
-            player.setAttached(FOLLOWER, curse.getUUID());
-            curse.setTarget(player);
-        }
-    }
-
-    /** The curse that follows this player, if it is loaded in the player's world. */
-    static @Nullable BeastEntity follower(ServerPlayer player) {
-        UUID id = player.getAttached(FOLLOWER);
-        return id != null && player.level().getEntity(id) instanceof BeastEntity beast ? beast : null;
-    }
-
     private static void end(ServerPlayer player) {
-        // First, because sending the curse away calls this as well.
         player.removeAttached(CURSED);
-        loseFollower(player, player.level());
+        player.removeAttached(NEXT);
     }
 
-    /** Sends the player's curse away from this level, so that it doesn't look for somebody else. */
-    private static void loseFollower(ServerPlayer player, ServerLevel level) {
-        // First, because without this the night is over when the curse is gone.
-        UUID id = player.removeAttached(FOLLOWER);
-        // A dying one still drops its things.
-        if (id != null && level.getEntity(id) instanceof BeastEntity curse && curse.isAlive()) {
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, curse.getX(), curse.getY(0.5), curse.getZ(), 25, 0.4, 0.4, 0.4, 0.02);
-            curse.discard();
+    /** One more Clinger for this player. If there is no place for it right now, it is tried again a second later. */
+    static @Nullable BeastEntity send(ServerPlayer player) {
+        ServerLevel level = player.level();
+        if (!player.canBeSeenAsEnemy() || !level.isSpawningMonsters()) {
+            return null;
         }
-    }
-
-    /** Lost in some other way than by dying. */
-    private static void onGone(Entity entity, ServerLevel level) {
-        Entity.RemovalReason reason = entity.getRemovalReason();
-        if (reason != null && reason.shouldDestroy() && hunted(entity, level) instanceof ServerPlayer player) {
-            end(player);
+        BlockPos pos = Hunts.near(player, FROM, TO);
+        if (pos == null || !level.noCollision(ClingerModule.TYPE.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))) {
+            return null;
         }
-    }
-
-    /** One that was left behind far away is not needed any more: the night is over, or another took its place. */
-    private static void onLoad(Entity entity, ServerLevel level) {
-        if (entity.hasAttached(PREY) && hunted(entity, level) == null) {
-            // Not while the game is still busy loading it.
-            Later.run(1, entity::discard);
+        BeastEntity clinger = ClingerModule.TYPE.entity().spawn(level, pos, EntitySpawnReason.EVENT);
+        if (clinger != null) {
+            clinger.setAttached(OF_THE_NIGHT, true);
+            clinger.setTarget(player);
+            player.setAttached(NEXT, level.getGameTime() + player.getRandom().nextIntBetweenInclusive(NEXT_AFTER, NEXT_AFTER_AT_MOST));
         }
+        return clinger;
     }
 
-    /** The player whom this curse, and no other, follows right now. */
-    private static @Nullable ServerPlayer hunted(Entity curse, ServerLevel level) {
-        UUID prey = curse.getAttached(PREY);
-        ServerPlayer player = prey == null ? null : level.getServer().getPlayerList().getPlayer(prey);
-        return player != null && curse.getUUID().equals(player.getAttached(FOLLOWER)) ? player : null;
+    /** Whether this one came with such a night. */
+    static boolean hasBrought(BeastEntity beast) {
+        return beast.hasAttached(OF_THE_NIGHT);
     }
 
-    private static int force(ServerPlayer player) throws CommandSyntaxException {
-        if (!Daytime.hasDays(player.level()) || !SpawnRule.isNight(player.level()) || player.level().getDifficulty() == Difficulty.PEACEFUL) {
-            throw NOT_NOW.create();
+    private static void vanish(BeastEntity beast) {
+        ((ServerLevel) beast.level()).sendParticles(ParticleTypes.LARGE_SMOKE, beast.getX(), beast.getY(0.5), beast.getZ(), 25, 0.4, 0.4, 0.4, 0.02);
+        beast.discard();
+    }
+
+    /** {@code /spellbeasts cursednight}: one that begins right now. */
+    private static int ask(ServerLevel level) throws CommandSyntaxException {
+        if (level.dimension() != BookwildModule.DIMENSION || level.getDifficulty() == Difficulty.PEACEFUL) {
+            throw NOT_HERE.create();
         }
-        start(player);
+        level.setAttached(ASKED_UNTIL, level.getGameTime() + LENGTH);
         return 1;
     }
 

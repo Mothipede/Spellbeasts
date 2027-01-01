@@ -15,14 +15,14 @@ import org.jspecify.annotations.Nullable;
  * @param underground whether it appears in caves instead of on the surface. Without it, the ice caves are still open to a
  *                    beast that has them among its biomes
  * @param swims       whether it appears on open water too, and not only on land
- * @param curse       whether it is a night hunter or a curse beast, which curses players
- * @param onlyInBookwild whether it is one of the curse beasts that belong to the Bookwild: it never comes in a cursed night
+ * @param curse       whether it is a curse beast, which curses players
+ * @param comesOften  whether it comes twice as often as another that fits the place
  * @param inBookwildCaves whether it roams the caves of the Bookwild, whatever land is above. The lands it roams are its biomes
  * @param bait        what it comes to eat when a player throws it on the ground, or null if nothing tempts it
  * @param sleeps      whether one that came by night sleeps from sunrise until it leaves
  */
 public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean underground, boolean swims,
-                          boolean curse, boolean onlyInBookwild, boolean inBookwildCaves, @Nullable Item bait, boolean sleeps) {
+                          boolean curse, boolean comesOften, boolean inBookwildCaves, @Nullable Item bait, boolean sleeps) {
     private static final BeastTraits NONE = new Builder().build();
     private static final Map<BeastType<?>, BeastTraits> ALL = new HashMap<>();
 
@@ -47,7 +47,7 @@ public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean u
         private boolean underground;
         private boolean swims;
         private boolean curse;
-        private boolean onlyInBookwild;
+        private boolean comesOften;
         private boolean inBookwildCaves;
         private @Nullable Item bait;
         private boolean sleeps;
@@ -77,8 +77,8 @@ public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean u
             return this;
         }
 
-        public Builder onlyInBookwild() {
-            onlyInBookwild = true;
+        public Builder comesOften() {
+            comesOften = true;
             return this;
         }
 
@@ -100,7 +100,7 @@ public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean u
         }
 
         private BeastTraits build() {
-            return new BeastTraits(noticeRange, spawns, underground, swims, curse, onlyInBookwild, inBookwildCaves, bait, sleeps);
+            return new BeastTraits(noticeRange, spawns, underground, swims, curse, comesOften, inBookwildCaves, bait, sleeps);
         }
     }
 }

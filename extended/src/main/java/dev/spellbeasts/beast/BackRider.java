@@ -16,6 +16,9 @@ public abstract class BackRider extends BeastEntity {
     /** The entity id of the creature it holds; 0 for none. Not saved, so it never comes back from disk holding someone. */
     private static final EntityDataAccessor<Integer> DATA_HOST = SynchedEntityData.defineId(BackRider.class, EntityDataSerializers.INT);
 
+    /** The cosine of how far somebody may look to the side of the way it flies and still have their back to it: 70 degrees. */
+    private static final double BACK_TURNED = 0.34;
+
     protected BackRider(EntityType<? extends BackRider> type, Level level) {
         super(type, level);
     }
@@ -39,6 +42,11 @@ public abstract class BackRider extends BeastEntity {
     /** Whom it holds, or null. Works on both sides. Also null when the host has left this world or logged out. */
     public final @Nullable LivingEntity host() {
         return isRiding() && level().getEntity(entityData.get(DATA_HOST)) instanceof LivingEntity host ? host : null;
+    }
+
+    /** Whether somebody has their back to what comes flying this way. */
+    protected static boolean hasBackTurned(LivingEntity victim, Vec3 way) {
+        return Vec3.directionFromRotation(0, victim.getYHeadRot()).dot(way.multiply(1, 0, 1).normalize()) > BACK_TURNED;
     }
 
     /** One on a back is enough. */
