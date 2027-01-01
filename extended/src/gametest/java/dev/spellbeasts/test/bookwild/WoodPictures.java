@@ -119,21 +119,21 @@ public final class WoodPictures implements FabricClientGameTest {
         return wood.replace(":", ":stripped_");
     }
 
-    /** Every stone from the left to the right, and from the back to the front the block, stairs, slab, wall, pressure plate and button. */
+    /** Every stone from the left to the right, and from the back to the front the block with a button on it, stairs, slab, wall and pressure plate. */
     private static void stones(ClientGameTestContext context, TestSingleplayerContext world) {
-        go(context, world, 7.5, 6.5, 12.5, 32);
+        go(context, world, 5, 8, 13.5, 43);
         List<String> stones = List.of("wild_rock", "black_brick", "smooth_black_stone", "pale_stone", "pale_stone_brick", "smooth_pale_stone");
         for (int i = 0; i < stones.size(); i++) {
             String stone = "spellbeasts:" + stones.get(i);
-            int x = i * 3;
+            int x = i * 2;
             boolean isBrick = stone.endsWith("brick");
             set(world, x, 0, 0, stone.endsWith("wild_rock") ? "spellbeasts:pressed_paper" : isBrick ? stone + "s" : stone);
-            set(world, x, 0, 2, stone + "_stairs[facing=north]");
-            set(world, x, 0, 4, stone + "_slab");
-            set(world, x, 0, 6, stone + "_wall");
+            set(world, x, 0, 3, stone + "_stairs[facing=north]");
+            set(world, x, 0, 5, stone + "_slab");
+            set(world, x, 0, 7, stone + "_wall");
             if (!isBrick) {
-                set(world, x, 0, 8, stone + "_pressure_plate");
-                set(world, x + 1, 0, 8, stone + "_button[face=floor]");
+                set(world, x, 0, 9, stone + "_pressure_plate");
+                set(world, x, 0, 1, stone + "_button[face=wall,facing=south]");
             }
         }
         shoot(context, world, "stones");
