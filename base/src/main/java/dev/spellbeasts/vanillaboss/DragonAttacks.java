@@ -1,6 +1,7 @@
 package dev.spellbeasts.vanillaboss;
 
 import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.HashSet;
 import java.util.List;
@@ -21,7 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * What the Ender Dragon does besides its vanilla fight. In the air: burning breath that rains on marked places, and a dive at
- * one player. On its perch: a beat of the wings that rolls outwards along the ground, to be jumped over.
+ * one player. On its perch: a beat of the wings that rolls outwards along the ground and throws whoever doesn't jump over it
+ * into the sky.
  */
 public final class DragonAttacks {
     /** One of its new attacks. */
@@ -52,6 +54,10 @@ public final class DragonAttacks {
     private static final double GUST_TO = 18;
     private static final double GUST_SPEED = 0.6;
     private static final float GUST_DAMAGE = 6;
+    /** Carries a player about 15 blocks up, whatever they wear. The fall from there takes 12, past all armour but Feather Falling. */
+    private static final double GUST_UP = 1.7;
+    /** They come down about four blocks further out. */
+    private static final double GUST_OUT = 0.4;
     /** A player this much higher or lower than the feet of the dragon is not in its way. */
     private static final double GUST_HEIGHT = 5;
 
@@ -209,10 +215,17 @@ public final class DragonAttacks {
             boolean isReached = Math.abs(out.horizontalDistance() - radius) <= GUST_SPEED && Math.abs(out.y) < GUST_HEIGHT;
             if (isReached && player.onGround() && struck.add(player)
                     && player.hurtServer(level, dragon.damageSources().mobAttack(dragon), GUST_DAMAGE)) {
-                Targets.tossSafely(player, out, 1);
+                throwUp(level, player, out);
             }
         }
         return radius < GUST_TO;
+    }
+
+    /** Straight up where the way out leads over lava or the void. */
+    private static void throwUp(ServerLevel level, ServerPlayer player, Vec3 out) {
+        boolean isSafe = !Abyss.isOnTheWay(level, player.position(), out, GUST_OUT * Targets.THROW_LENGTH * 2);
+        Vec3 flat = isSafe ? out.multiply(1, 0, 1).normalize().scale(GUST_OUT) : Vec3.ZERO;
+        Targets.fling(player, flat.add(0, GUST_UP, 0));
     }
 
     private boolean isAngry() {

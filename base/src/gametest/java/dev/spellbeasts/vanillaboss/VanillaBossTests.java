@@ -5,6 +5,7 @@ import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.rune.RuneItems;
 import dev.spellbeasts.rune.Runes;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -20,11 +21,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -144,10 +147,10 @@ public final class VanillaBossTests {
             // As when it is built out of soul sand.
             wither.makeInvulnerable();
             level.addFreshEntity(wither);
-            check(helper, dragon.getMaxHealth() == 300 && dragon.getHealth() == 300, "The dragon has " + dragon.getHealth());
-            check(helper, wither.getMaxHealth() == 400 && Math.abs(wither.getHealth() - 400 / 3F) < 1, "The Wither starts with " + wither.getHealth());
+            check(helper, dragon.getMaxHealth() == 400 && dragon.getHealth() == 400, "The dragon has " + dragon.getHealth());
+            check(helper, wither.getMaxHealth() == 450 && Math.abs(wither.getHealth() - 150) < 1, "The Wither starts with " + wither.getHealth());
             helper.runAfterDelay(240, () -> {
-                check(helper, wither.getHealth() == 400, "After growing the Wither has " + wither.getHealth());
+                check(helper, wither.getHealth() == 450, "After growing the Wither has " + wither.getHealth());
                 dragon.discard();
                 end(helper, wither);
             });
@@ -209,6 +212,47 @@ public final class VanillaBossTests {
         });
     }
 
+    /** Armour doesn't help against the fall, Feather Falling does. */
+    @GameTest(maxTicks = 600)
+    public void theFallAfterTheGustHurts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        onFloor(helper, 11, middle -> {
+            EnderDragon dragon = dragon(level, middle);
+            ServerPlayer plain = player(level, middle.add(0, 0, 12));
+            ServerPlayer feather = player(level, middle.add(0, 0, -12));
+            ItemStack boots = new ItemStack(Items.NETHERITE_BOOTS);
+            plain.setItemSlot(EquipmentSlot.FEET, boots.copy());
+            boots.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FEATHER_FALLING), 4);
+            feather.setItemSlot(EquipmentSlot.FEET, boots);
+            double[] top = {0};
+            float[] fall = {0, 0};
+            List<ServerPlayer> both = List.of(plain, feather);
+            List<Legs> legs = both.stream().map(Legs::new).toList();
+            both.forEach(player -> {
+                player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+                player.setHealth(100);
+            });
+            VanillaBossModule.attacks(dragon).start(DragonAttacks.Kind.GUST);
+            helper.onEachTick(() -> {
+                for (int i = 0; i < 2; i++) {
+                    ServerPlayer player = both.get(i);
+                    player.doTick();
+                    legs.get(i).drift();
+                    float before = player.getHealth();
+                    legs.get(i).walkTo(player.position(), 0, false);
+                    fall[i] += before - player.getHealth();
+                    top[0] = Math.max(top[0], player.getY() - middle.y);
+                }
+            });
+            helper.runAfterDelay(120, () -> {
+                check(helper, top[0] > 13 && top[0] < 17, "It should throw them about 15 blocks up, not " + top[0]);
+                check(helper, fall[0] >= 10 && fall[0] <= 14, "The fall should take about 12, not " + fall[0]);
+                check(helper, fall[1] > 0 && fall[1] <= 7, "With Feather Falling it should take about half, not " + fall[1]);
+                end(helper, dragon, plain, feather);
+            });
+        });
+    }
+
     @GameTest(maxTicks = 600)
     public void theDashGoesThroughWhoStaysInLine(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -254,9 +298,9 @@ public final class VanillaBossTests {
         });
     }
 
-    /** At half health it calls its skeletons, once. */
+    /** At half health it calls its skeletons. */
     @GameTest(maxTicks = 600)
-    public void gravesWitherAndSkeletonsComeOnce(GameTestHelper helper) {
+    public void gravesWitherAndSkeletonsCome(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         onFloor(helper, 6, middle -> {
             WitherBoss wither = wither(level, middle);
@@ -267,7 +311,7 @@ public final class VanillaBossTests {
             withoutSkulls(helper, wither);
             VanillaBossModule.attacks(wither).start(WitherAttacks.Kind.GRAVES);
             AABB around = new AABB(BlockPos.containing(middle)).inflate(20);
-            helper.runAfterDelay(5, () -> {
+            helper.runAfterDelay(21, () -> {
                 var skeletons = level.getEntitiesOfClass(Mob.class, around, mob -> mob.is(EntityTypes.WITHER_SKELETON));
                 check(helper, skeletons.size() == 3, "Skeletons: " + skeletons.size());
                 skeletons.forEach(Entity::discard);
@@ -281,10 +325,47 @@ public final class VanillaBossTests {
                 check(helper, target.hasEffect(MobEffects.WITHER), "Whoever stays should wither");
                 check(helper, leaves.getHealth() == 20, "Whoever left should not be hurt");
                 check(helper, level.getEntitiesOfClass(Mob.class, around, mob -> mob.is(EntityTypes.WITHER_SKELETON)).isEmpty(),
-                        "They should come only once");
+                        "No new ones should come this early");
                 end(helper, wither, target, leaves);
             });
         });
+    }
+
+    /** One of the three is left out of its reach, which counts like one that is dead. */
+    @GameTest(maxTicks = 1600)
+    public void newSkeletonsComeHalfAMinuteAfterTheLast(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        onFloor(helper, 12, middle -> {
+            WitherBoss wither = wither(level, middle);
+            ServerPlayer target = player(level, middle.add(0, 0, 10));
+            target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            wither.setTarget(target);
+            withoutSkulls(helper, wither);
+            helper.onEachTick(() -> {
+                // It heals by itself, and above half health it calls nobody.
+                wither.setHealth(200);
+                target.setHealth(1000);
+                wither.snapTo(middle);
+            });
+            int alive = 800;
+            helper.runAfterDelay(alive, () -> {
+                List<WitherSkeleton> skeletons = skeletons(wither);
+                check(helper, skeletons.size() == 3, "None should come while the first three are there, but there are " + skeletons.size());
+                skeletons.getFirst().setNoAi(true);
+                skeletons.getFirst().setNoGravity(true);
+                skeletons.getFirst().snapTo(middle.add(-44, 0, 0));
+                skeletons.stream().skip(1).forEach(skeleton -> skeleton.kill(level));
+            });
+            helper.runAfterDelay(alive + 580, () -> check(helper, skeletons(wither).isEmpty(), "No new ones should come before half a minute has passed"));
+            helper.runAfterDelay(alive + 660, () -> {
+                check(helper, skeletons(wither).size() == 3, "Three new ones should have come, not " + skeletons(wither).size());
+                end(helper, wither, target);
+            });
+        });
+    }
+
+    private static List<WitherSkeleton> skeletons(WitherBoss wither) {
+        return wither.level().getEntitiesOfClass(WitherSkeleton.class, wither.getBoundingBox().inflate(35), Entity::isAlive);
     }
 
     @GameTest(maxTicks = 600)
