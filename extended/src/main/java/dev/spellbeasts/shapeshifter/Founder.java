@@ -49,8 +49,8 @@ public final class Founder extends Shapeshifter {
     /** The health of the spell bosses it turns into, compared with wild ones. */
     private static final float SHAPE_HEALTH = 1;
     /** How hard its bosses hit, and how hard it hits itself. */
-    private static final float SHAPE_DAMAGE = 2.2F;
-    private static final float DAMAGE = 1.7F;
+    private static final float SHAPE_DAMAGE = 1.8F;
+    private static final float DAMAGE = 1.1F;
 
     /** It is one boss for so many ticks, and then until the end of what that is doing. */
     private static final int SHAPED_FOR = 300;

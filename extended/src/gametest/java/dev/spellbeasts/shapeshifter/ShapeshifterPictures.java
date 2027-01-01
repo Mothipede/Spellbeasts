@@ -132,8 +132,8 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
         });
         context.waitTicks(6);
         each(this::beat);
-        for (int i = 0; i < (Founder.BURSTS_AT + Founder.GOES_OUT_FOR) / 2 + 15; i++) {
-            frame("ends", i, 1);
+        for (int i = 0; i < (Founder.BURSTS_AT + Founder.GOES_OUT_FOR) / 2 + 20; i++) {
+            frame("ends", i, 0);
         }
     }
 
