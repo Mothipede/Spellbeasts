@@ -158,7 +158,6 @@ public final class CursedNight {
         end(player);
         player.setAttached(LAST, Hunts.day(player.level()));
         player.setAttached(CURSED, true);
-        player.sendOverlayMessage(Component.translatable("spellbeasts.cursed_night"));
         for (int ring = 0; ring < RINGS; ring++) {
             // For this player only, and from no direction.
             Later.run(1 + ring * RING_EVERY, () -> player.connection.send(new ClientboundSoundPacket(

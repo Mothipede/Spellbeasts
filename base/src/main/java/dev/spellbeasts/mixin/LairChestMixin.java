@@ -3,6 +3,8 @@ package dev.spellbeasts.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.spellbeasts.lair.LairKeeper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
@@ -19,7 +21,7 @@ abstract class LairChestMixin implements RandomizableContainer {
             return canOpen;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            LairKeeper.sayItHolds(serverPlayer, this);
+            serverPlayer.level().playSound(null, getBlockPos(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1, 1);
         }
         return false;
     }

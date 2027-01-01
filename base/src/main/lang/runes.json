@@ -5,8 +5,6 @@
   "spellbeasts.reward.raised": "%1$s rises on: %2$s",
   "spellbeasts.reward.raised_all": "Every enchantment rises on: %s",
   "spellbeasts.reward.rune_gone": "The rune on %s has worn away",
-  "spellbeasts.reward.no_rune": "You carry nothing with a rune, so the win gives nothing",
-  "spellbeasts.reward.nothing": "Nothing you carry with a rune can take more from this beast",
   "block.spellbeasts.rune_stone": "Rune Stone",
   "subtitles.spellbeasts.rune_stone.place": "Fragment placed",
   "subtitles.spellbeasts.rune_stone.take": "Fragment taken",

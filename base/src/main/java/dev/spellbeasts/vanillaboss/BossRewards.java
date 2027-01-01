@@ -8,7 +8,6 @@ import dev.spellbeasts.rune.RuneItems;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,9 +38,7 @@ final class BossRewards {
     /** Two levels for everything with a rune the first time, one level every other time. */
     static void dragon(EnderDragon dragon) {
         for (ServerPlayer player : winners(dragon, DRAGON_RANGE)) {
-            if (!raise(player, BEAT_DRAGON, player.hasAttached(BEAT_DRAGON) ? 1 : 2)) {
-                player.sendSystemMessage(Component.translatable("spellbeasts.reward.boss_nothing"));
-            }
+            raise(player, BEAT_DRAGON, player.hasAttached(BEAT_DRAGON) ? 1 : 2);
         }
     }
 

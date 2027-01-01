@@ -14,7 +14,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -287,9 +286,6 @@ public final class Emberwolf extends BeastEntity {
         }
         passWorthTo(heir);
         heir.succeed(level, this);
-        if (getLastHurtByPlayer() instanceof ServerPlayer killer && !extra().isTold(killer)) {
-            killer.sendOverlayMessage(Component.translatable("spellbeasts.emberwolf.passed_on"));
-        }
         return true;
     }
 

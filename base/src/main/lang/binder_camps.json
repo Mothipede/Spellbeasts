@@ -1,7 +1,6 @@
 {
   "item.spellbeasts.cage_key": "Cage Key",
   "entity.spellbeasts.key_trap": "Ring of Keys",
-  "spellbeasts.cage.locked": "Locked. The Keymaster has the key",
   "subtitles.spellbeasts.keymaster.stab": "Great key hits the floor",
   "subtitles.spellbeasts.keymaster.shut": "Ring of keys shuts"
 }

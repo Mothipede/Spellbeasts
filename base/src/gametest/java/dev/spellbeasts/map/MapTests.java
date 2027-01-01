@@ -283,7 +283,6 @@ public final class MapTests {
             MapItemSavedData land = MapItem.getSavedData(player.getMainHandItem(), level);
             helper.assertTrue(land != null && land.scale == 3, "It shows no land, or too little: " + land);
         }).thenWaitUntil(() -> helper.assertFalse(Fixtures.runes(player).isEmpty(), "No runes")).thenExecute(() -> {
-            helper.assertTrue(said(player, "map.spellbeasts.distance"), "Nobody said how far it is");
             Fixtures.leave(player);
         }).thenSucceed();
     }
@@ -361,7 +360,6 @@ public final class MapTests {
             helper.assertTrue(left.is(Items.FILLED_MAP) && !left.hasFoil() && LairMapItem.groupOf(left) == null, "Still magic: " + left);
             helper.assertValueEqual(left.get(DataComponents.MAP_ID), map.get(DataComponents.MAP_ID), "the land on it");
             helper.assertTrue(LairMapItem.groupOf(player.getInventory().getItem(21)) == BeastGroup.SNOW, "The other one has lost it too");
-            helper.assertTrue(said(player, "map.spellbeasts.arrived"), "Not a word");
             level.getChunk(chunk.x(), chunk.z()).setAllStarts(Map.of());
             Fixtures.leave(player);
         });

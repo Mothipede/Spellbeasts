@@ -4,7 +4,6 @@ import dev.spellbeasts.shapeshifter.Lands;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -115,18 +114,12 @@ public final class AltarBlock extends Block implements EntityBlock {
             return;
         }
         Lands lands = Lands.ofPiece(stack);
-        if (lands == null) {
-            player.sendOverlayMessage(Component.translatable("message.spellbeasts.altar.needs"));
-        } else if (altar.has(lands)) {
-            player.sendOverlayMessage(Component.translatable("message.spellbeasts.altar.twice"));
-        } else {
+        if (lands != null && !altar.has(lands)) {
             stack.consume(1, player);
             altar.lay(lands);
             level.playSound(null, altar.getBlockPos(), GateModule.TABLET_LAID, SoundSource.BLOCKS, 1, 1);
             if (altar.isWhole()) {
                 altar.begin(level);
-            } else {
-                player.sendOverlayMessage(Component.translatable("message.spellbeasts.altar.left", altar.missing()));
             }
         }
     }

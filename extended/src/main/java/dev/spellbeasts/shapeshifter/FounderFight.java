@@ -48,6 +48,8 @@ final class FounderFight {
     }
 
     private static void sitDown(ServerLevel level) {
+        // One that is still fading away would open the way back in the middle of the new fight.
+        level.getEntities(EntityTypeTest.forClass(Founder.class), Founder::isDeadOrDying).forEach(Founder::discard);
         List<? extends Founder> there = level.getEntities(EntityTypeTest.forClass(Founder.class), Founder::isAlive);
         if (!there.isEmpty()) {
             // The last fight may have ended without it, for example with the server.
@@ -82,11 +84,17 @@ final class FounderFight {
         }
     }
 
-    /** The way back opens, in the middle of the arena, and the altar is empty again. */
+    /** The altar is empty again. */
     static void won(ServerLevel level) {
         if (isColosseum(level)) {
-            ColosseumWay.openWayBack(level);
             ColosseumWay.useUpTablets(level);
+        }
+    }
+
+    /** In the middle of the arena. */
+    static void openWayBack(ServerLevel level) {
+        if (isColosseum(level)) {
+            ColosseumWay.openWayBack(level);
         }
     }
 

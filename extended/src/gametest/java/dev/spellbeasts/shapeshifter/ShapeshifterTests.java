@@ -167,6 +167,25 @@ public final class ShapeshifterTests {
         });
     }
 
+    /** Beaten, it kneels and fades instead of being gone at once. The explosion after that breaks nothing and hurts nobody. */
+    @GameTest(structure = ARENA, maxTicks = 300)
+    public void founderFadesAway(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        player.removeAllEffects();
+        Founder founder = place(helper, ShapeshifterModule.FOUNDER);
+        BlockPos floor = BlockPos.containing(MIDDLE).below();
+        founder.kill(helper.getLevel());
+        helper.startSequence()
+                .thenExecuteAfter(Founder.BURSTS_AT - 5, () -> helper.assertFalse(founder.isRemoved(), "It is gone before the light bursts"))
+                .thenExecuteAfter(Founder.GOES_OUT_FOR + 10, () -> {
+                    helper.assertTrue(founder.isRemoved(), "It is still there");
+                    helper.assertBlockPresent(Blocks.STONE, floor);
+                    helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "the player's health");
+                    Fixtures.leave(player);
+                })
+                .thenSucceed();
+    }
+
     /** The last stones land when the attack is already over, and their marks have to stay until then. */
     @GameTest(structure = ARENA, maxTicks = 200)
     public void marksStayUntilTheStonesLand(GameTestHelper helper) {

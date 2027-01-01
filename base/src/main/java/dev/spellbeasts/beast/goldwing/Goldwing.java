@@ -14,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -481,7 +480,6 @@ public final class Goldwing extends BeastEntity {
     private void rob(ServerPlayer player) {
         List<ItemStack> wanted = lootOf(player);
         ItemStack loot = wanted.get(random.nextInt(wanted.size())).split(beastLevel() < 3 ? 1 : 2);
-        player.sendOverlayMessage(Component.translatable("spellbeasts.goldwing.stole", loot.getHoverName()));
         setItemSlot(EquipmentSlot.MAINHAND, loot);
         robbed = player.getUUID();
         playSound(GoldwingModule.STEAL, 1, 1);

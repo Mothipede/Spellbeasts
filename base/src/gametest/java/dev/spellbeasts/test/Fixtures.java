@@ -116,7 +116,7 @@ public final class Fixtures {
                 .filter(kind::isInstance).map(kind::cast).toList();
     }
 
-    /** The messages shown above the player's hotbar so far. */
+    /** What the player has read in the chat so far. */
     public static List<Component> messages(ServerPlayer player) {
         return ((TestPlayer) player).messages;
     }
@@ -202,9 +202,9 @@ public final class Fixtures {
         }
 
         @Override
-        public void sendOverlayMessage(Component message) {
+        public void sendSystemMessage(Component message) {
             messages.add(message);
-            super.sendOverlayMessage(message);
+            super.sendSystemMessage(message);
         }
     }
 

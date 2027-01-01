@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Goes through both fights: "-Pbeast=shapeshifter_fight" in an open arena ("..._in_lakes_or_spires" for one there), and "-Pbeast=founder_fight" in the
  * colosseum. "-Pbeast=founder_film" films The Founder there: first from all sides while it waits, then between its bosses, two of which it
- * leaves before they are beaten, and then as it fights to the end.
+ * leaves before they are beaten, and then as it fights to the end. "-Pbeast=founder_end" films only what happens once it is beaten.
  */
 public final class ShapeshifterPictures implements FabricClientGameTest {
     /** So many bosses it leaves half beaten in the film. */
@@ -34,15 +34,16 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
         asked = System.getProperty("spellbeasts.beast", "");
         boolean isFounder = asked.startsWith("founder_");
         boolean isFilm = asked.equals("founder_film");
-        if (!isFilm && !asked.equals("founder_fight") && !asked.startsWith("shapeshifter_fight")) {
+        boolean isEnd = asked.equals("founder_end");
+        if (!isFilm && !isEnd && !asked.equals("founder_fight") && !asked.startsWith("shapeshifter_fight")) {
             return;
         }
         this.context = context;
         context.runOnClient(client -> {
             client.options.renderDistance().set(isFounder ? 12 : 8);
             client.options.chatVisibility().set(ChatVisiblity.HIDDEN);
-            // The film shows the bars over the fight.
-            if (client.gui.hud.isHidden() == isFilm) {
+            // The films show the bars over the fight.
+            if (client.gui.hud.isHidden() == (isFilm || isEnd)) {
                 client.gui.hud.toggle();
             }
         });
@@ -78,6 +79,10 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
                     }
                     continue;
                 }
+                if (isEnd) {
+                    each(one -> beat(one.shape()));
+                    continue;
+                }
                 look(isFounder ? 14 : 9);
                 context.waitTicks(30);
                 look(isFounder ? 14 : 9);
@@ -96,16 +101,39 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
                 for (int i = 0; i < 110; i++) {
                     film("fights", i, 25, 8);
                 }
-            } else if (isFounder) {
+            } else if (isFounder && !isEnd) {
                 for (int i = 0; i < 6; i++) {
                     context.waitTicks(14);
                     look(10);
                     shoot("himself_" + i);
                 }
             }
+            if (isFilm || isEnd) {
+                end();
+                return;
+            }
             each(this::beat);
-            context.waitTicks(30);
+            context.waitTicks(isFounder ? Founder.BURSTS_AT + Founder.GOES_OUT_FOR : 30);
             shoot("won");
+        }
+    }
+
+    /** Beside the middle of the arena, so that one sees both it and the light. */
+    private void end() {
+        each(one -> {
+            Vec3 middle = ((Founder) one).heart();
+            one.teleportTo(middle.x + 4, middle.y, middle.z + 5);
+            one.setYRot(25);
+            one.setYBodyRot(25);
+            ServerPlayer player = player(one);
+            player.clearFire();
+            player.teleportTo(middle.x + 1, middle.y + 0.1, middle.z + 12);
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, middle.add(1.6, 2.6, 0));
+        });
+        context.waitTicks(6);
+        each(this::beat);
+        for (int i = 0; i < (Founder.BURSTS_AT + Founder.GOES_OUT_FOR) / 2 + 15; i++) {
+            frame("ends", i, 1);
         }
     }
 
@@ -161,7 +189,11 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
             player.teleportTo(at.x, one.getY() + 0.1, at.z);
             player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, one.position().add(0, 1.9, 0));
         });
-        context.waitTicks(2);
+        frame(what, number, 2);
+    }
+
+    private void frame(String what, int number, int ticks) {
+        context.waitTicks(ticks);
         context.takeScreenshot(TestScreenshotOptions.of(String.format(java.util.Locale.ROOT, "%s_%s_%03d", asked, what, number)).disableCounterPrefix().withSize(960, 540));
     }
 

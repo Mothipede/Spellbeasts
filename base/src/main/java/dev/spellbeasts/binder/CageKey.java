@@ -4,9 +4,8 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.item.ModItems;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -25,9 +24,7 @@ final class CageKey extends Item {
             if (player.isCreative() || !(level instanceof ServerLevel server) || BeastEntity.lockedBehind(server, pos) == null) {
                 return true;
             }
-            if (player instanceof ServerPlayer) {
-                player.sendOverlayMessage(Component.translatable("spellbeasts.cage.locked"));
-            }
+            server.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1, 1);
             return false;
         });
     }

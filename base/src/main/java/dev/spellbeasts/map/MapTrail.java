@@ -41,9 +41,6 @@ final class MapTrail {
     private static final double SEEN_WITHIN = 24;
     /** So far from the straight line it is laid anew from where the player is now. */
     private static final double ASTRAY = 8;
-    /** The trail can't climb or dig. So close, if the lair is that much higher or lower, words have to do. */
-    private static final double ABOVE_IT = 16;
-    private static final int MUCH_LOWER = 10;
     /** The time in each tick that one player's search may take. A tick has 50 million. */
     private static final long SEARCH_NANOS = 3_000_000;
 
@@ -108,7 +105,7 @@ final class MapTrail {
     private static void search(ServerLevel level, ServerPlayer player, ItemStack map, Trail trail) {
         if (trail.hasLairs && trail.search != null && trail.search.isDone() && trail.search.nearest() == null && trail.search.isFarFrom(player.blockPosition())) {
             trail.search = null;
-            trail.hasSpoken = false;
+            trail.isNew = true;
         }
         if (trail.search == null) {
             HolderSet<Structure> lairs = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(trail.group.lairs())
@@ -117,8 +114,6 @@ final class MapTrail {
             trail.hasLairs = !trail.search.isDone();
         }
         if (!trail.search.isDone()) {
-            // A place that is far away can take ten seconds.
-            player.sendOverlayMessage(Component.translatable("map.spellbeasts.searching", trail.group.displayName()));
             return;
         }
         StructureStart found = trail.search.nearest();
@@ -145,14 +140,9 @@ final class MapTrail {
     private static void lead(ServerLevel level, ServerPlayer player, BeastGroup group, LairTarget target, Trail trail) {
         Vec3 way = Vec3.atBottomCenterOf(target.at()).subtract(player.position());
         double distance = way.horizontalDistance();
-        if (!trail.hasSpoken) {
+        if (trail.isNew) {
             level.playSound(null, player.blockPosition(), MapsModule.TRAIL_SOUND, SoundSource.PLAYERS, 1, 1);
-        }
-        // In tens, because a map is no measuring tape.
-        trail.sayOnce(player, Component.translatable("map.spellbeasts.distance", group.displayName(), Math.max(1, Math.round(distance / 10)) * 10));
-        int deeper = (int) Math.round(-way.y);
-        if (distance < ABOVE_IT && Math.abs(deeper) >= MUCH_LOWER) {
-            player.sendOverlayMessage(Component.translatable(deeper > 0 ? "map.spellbeasts.below" : "map.spellbeasts.above", Math.abs(deeper)));
+            trail.isNew = false;
         }
 
         // The runes keep their places while the player walks along them, so they are counted from a fixed start.
@@ -257,7 +247,6 @@ final class MapTrail {
         inventory.setItem(slot, LairMapItem.withoutMagic(inventory.getItem(slot)));
         level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(0.6), player.getZ(), 20, 0.3, 0.3, 0.3, 0.5);
         level.playSound(null, player.blockPosition(), MapsModule.ARRIVE_SOUND, SoundSource.PLAYERS, 1, 1);
-        player.sendOverlayMessage(Component.translatable("map.spellbeasts.arrived"));
     }
 
     /** One player's trail. */
@@ -271,7 +260,8 @@ final class MapTrail {
         private boolean hasLairs;
         /** Where the straight line to the lair begins. */
         private @Nullable Vec3 from;
-        private boolean hasSpoken;
+        /** Whether it still has to sound, or to say that it leads nowhere. */
+        private boolean isNew = true;
 
         private Trail(ServerLevel level, BeastGroup group, int range) {
             this.level = level;
@@ -279,10 +269,11 @@ final class MapTrail {
             this.range = range;
         }
 
+        /** In the chat, because the line above the hotbar may belong to another mod. */
         private void sayOnce(ServerPlayer player, Component message) {
-            if (!hasSpoken) {
-                player.sendOverlayMessage(message);
-                hasSpoken = true;
+            if (isNew) {
+                player.sendSystemMessage(message);
+                isNew = false;
             }
         }
     }
