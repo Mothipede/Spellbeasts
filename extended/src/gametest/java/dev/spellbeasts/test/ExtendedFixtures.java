@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 
 /** What the tests of Extended need besides {@link Fixtures}. */
 public final class ExtendedFixtures {
-    /** Makes this one of the shapes of a shapeshifter, so it is only here for that fight. */
+    /** Makes this one of the shapes of a Shifter, so it is only here for that fight. */
     public static void borrow(BeastEntity beast) {
         Shapeshifter shapeshifter = ShapeshifterModule.SHAPESHIFTER.entity().create(beast.level(), EntitySpawnReason.COMMAND);
         shapeshifter.setLands(Lands.BLACK_LAKES);

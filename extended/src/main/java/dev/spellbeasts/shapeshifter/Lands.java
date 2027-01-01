@@ -27,7 +27,7 @@ import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The places of the Bookwild, and what belongs to each. The shapeshifter in an arena there turns into the beasts of its place and
+ * The places of the Bookwild, and what belongs to each. The Shifter in an arena there turns into the beasts of its place and
  * leaves its piece of the altar. The {@link Island} beside the colosseum has the spell boss that the boss of the bosses turns into.
  *
  * <p>This is the only place that says what belongs together. To move a beast, change its line here. To swap two spell bosses, swap
@@ -112,7 +112,7 @@ public enum Lands implements StringRepresentable {
         return island;
     }
 
-    /** What its shapeshifter turns into. */
+    /** What its Shifter turns into. */
     public List<BeastType<?>> beasts() {
         return beasts.stream().<BeastType<?>>map(id -> BeastTypes.get(Spellbeasts.id(id))).toList();
     }
