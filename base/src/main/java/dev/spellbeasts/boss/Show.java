@@ -125,6 +125,12 @@ public final class Show extends Fleeting {
         return this;
     }
 
+    /** Moves it there, while the place that it comes from stays where it is. */
+    public void aimAt(Vec3 at) {
+        from(new Vec3(from()).add(position()).subtract(at));
+        setPos(at);
+    }
+
     /** Called once for everyone it reaches. With null it only looks like it. A wave doesn't reach whoever jumps. */
     public Show hits(@Nullable Consumer<LivingEntity> onHit) {
         this.onHit = onHit;

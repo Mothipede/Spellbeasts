@@ -49,27 +49,25 @@ public final class QuietOneTests {
         });
     }
 
-    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 220, skyAccess = true)
     public void itsEyesHitWhoStandsStill(GameTestHelper helper) {
         shotAt(helper, false);
     }
 
-    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 220, skyAccess = true)
     public void whoKeepsWalkingIsSafeFromItsEyes(GameTestHelper helper) {
         shotAt(helper, true);
     }
 
-    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
-    public void aBlowStopsItFromHealing(GameTestHelper helper) {
+    @GameTest(structure = GROUND, maxTicks = 220, skyAccess = true)
+    public void itHealsWhileItsEyesShoot(GameTestHelper helper) {
         QuietOne beast = onAField(helper);
         ServerPlayer player = player(helper, beast, true);
         beast.setHealth(50);
-        Poses.attack(beast, QuietOne.MEND);
-        helper.runAtTickTime(50, () -> {
-            float healed = beast.getHealth();
-            helper.assertTrue(healed > 60, "It should have healed, but has " + healed);
-            beast.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 6);
-            helper.assertTrue(beast.currentAttack() == null && beast.getHealth() < healed, "It should have stopped");
+        Poses.attack(beast, QuietOne.STARE);
+        helper.runAtTickTime(QuietOne.STARE.length(), () -> {
+            float share = (beast.getHealth() - 50) / beast.getMaxHealth();
+            helper.assertTrue(share > 0.08F && share < 0.12F, "It should have got a tenth of its health back, but got " + share);
             Fixtures.leave(player);
             helper.succeed();
         });

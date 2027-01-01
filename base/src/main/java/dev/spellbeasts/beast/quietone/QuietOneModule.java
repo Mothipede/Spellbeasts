@@ -33,7 +33,7 @@ public final class QuietOneModule {
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0x75688E)
             .bossOf(Set.of(BeastGroup.CAVES), List.of(Enchantments.EFFICIENCY, Enchantments.SWIFT_SNEAK, Enchantments.SILK_TOUCH))
-            .attacks(QuietOne.SWOOP, QuietOne.BEAT, QuietOne.GALE, QuietOne.STARE, QuietOne.KISS, QuietOne.SCATTER, QuietOne.MEND)
+            .attacks(QuietOne.SWOOP, QuietOne.BEAT, QuietOne.GALE, QuietOne.STARE, QuietOne.KISS, QuietOne.SCATTER)
             .rareScale(1.15F)
             .register();
 

@@ -25,6 +25,7 @@ final class MothShow {
     private static final float PICTURE_HEIGHT = 128;
     private static final int FRAMES = 5;
     private static final int EYE_CLOSES = 6;
+    private static final float BEAM_FADES = 3;
     private static final float WING = 0.34F;
 
     /** One flat piece of the picture: its middle, the way from there to its right and to its upper edge, and where in the picture it is. */
@@ -68,11 +69,11 @@ final class MothShow {
         quads.add(new Quad(middle.add(0, 0.25, 0), new Vec3(0, show.wide() * 0.75, 0), way.scale(show.wide() * 0.5), left, 112, 48, 16));
     }
 
-    /** From the eye to the ground, in pieces of one block. It stays thick for its first half, and then gets thinner until it is gone. */
+    /** From the eye to the ground, in pieces of one block. It gets thinner at the end until it is gone. */
     private static void beam(Show show, float age, int skin, List<Quad> quads) {
         Vec3 from = new Vec3(show.from());
         Vec3 way = from.normalize();
-        double thick = show.wide() / 2 * Math.clamp(2 * (show.life() - age) / show.life(), 0, 1) * (1 + 0.15 * Mth.sin(age * 5));
+        double thick = show.wide() / 2 * Math.clamp((show.life() - age) / BEAM_FADES, 0, 1) * (1 + 0.15 * Mth.sin(age * 5));
         Vec3 right = way.cross(new Vec3(0, 1, 0)).normalize().scale(thick);
         Vec3 up = right.cross(way);
         int pieces = Mth.ceil(from.length() / 2);
