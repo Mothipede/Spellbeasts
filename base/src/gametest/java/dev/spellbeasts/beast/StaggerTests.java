@@ -50,12 +50,13 @@ public final class StaggerTests {
         });
     }
 
-    @GameTest(maxTicks = 300)
+    @GameTest(maxTicks = 1000)
     public void slowBlowsDoNot(GameTestHelper helper) {
         BeastEntity boss = boss(helper);
         ServerPlayer player = Fixtures.player(helper, PLACE.add(0, 0, 2));
         hit(player, boss, A_BLOW);
-        helper.runAtTickTime(250, () -> {
+        // The more health it has, the longer it remembers a blow, and the players in other tests give it more.
+        helper.runAtTickTime(900, () -> {
             hit(player, boss, A_BLOW);
             helper.assertFalse(boss.isOpen(), "The first blow was too long ago");
             Fixtures.leave(player);
