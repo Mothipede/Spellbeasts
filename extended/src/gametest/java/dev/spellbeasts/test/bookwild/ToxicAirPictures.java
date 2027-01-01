@@ -11,12 +11,13 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * The meter and the green view in the caves, from clean air to an empty meter, and then beside a torch. Runs with -Pbeast=toxic_air.
- * "-Pbeast=toxic_film" films it in real time, five pictures a second.
+ * "-Pbeast=toxic_film" films it in real time, about three pictures a second, until the meter is
+ * empty. "-Pbeast=toxic_film_torch" goes on from there beside a torch. They are apart because a run may only take 6 minutes.
  */
 public class ToxicAirPictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
-        boolean isFilm = System.getProperty("spellbeasts.beast", "").equals("toxic_film");
+        boolean isFilm = System.getProperty("spellbeasts.beast", "").startsWith("toxic_film");
         if (!isFilm && !System.getProperty("spellbeasts.beast", "").equals("toxic_air")) {
             return;
         }
@@ -40,7 +41,11 @@ public class ToxicAirPictures implements FabricClientGameTest {
             world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ ~180 0");
             world.getServer().runCommand("gamemode survival @a");
             if (isFilm) {
-                film(context, 0, 96);
+                if (!System.getProperty("spellbeasts.beast", "").equals("toxic_film_torch")) {
+                    film(context, 0, 96);
+                    return;
+                }
+                breathed(context, world, CaveSpores.HARMLESS);
                 world.getServer().runCommand("execute as @a at @s run setblock ^ ^ ^2 torch");
                 film(context, 96, 130);
                 return;
