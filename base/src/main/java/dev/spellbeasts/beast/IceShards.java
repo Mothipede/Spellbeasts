@@ -15,19 +15,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-/** The fans of ice that an ice bear shakes out of its coat, one after another, for as long as its attack lasts. */
+/** Pieces of ice in the air: the fans that Slow Winter shakes out of its coat one after another, or what bursts out of a wall of ice. */
 public final class IceShards {
     private static final int FANS = 3;
     private static final int FAN_EVERY = 10;
     private static final int IN_FAN = 11;
     private static final float BETWEEN = 16.5F;
+    private static final int IN_BURST = 10;
     private static final double SPEED = 0.6;
     /** They fly this high over the ground. */
     private static final double HEIGHT = 1;
-
-    /** When the last fan flies, in ticks after the wind-up. */
-    public static final int LAST_FAN = (FANS - 1) * FAN_EVERY;
 
     public static final ParticleOptions FROST = new DustParticleOptions(0xEAF9FE, 1.6F);
     public static final ParticleOptions ICE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
@@ -41,7 +40,7 @@ public final class IceShards {
 
     private final Fighter bear;
     private final Attack shake;
-    private final FanStart onFan;
+    private final @Nullable FanStart onFan;
     private final List<Shard> shards = new ArrayList<>();
 
     /** Makes the noise of a fan that is about to fly, and whatever else belongs to it. The first has number 0. */
@@ -55,13 +54,27 @@ public final class IceShards {
         this.onFan = onFan;
     }
 
+    /** Without fans. Pieces only fly after a {@link #burst}. */
+    public IceShards(Fighter bear, Attack pieces) {
+        this.bear = bear;
+        this.shake = pieces;
+        this.onFan = null;
+    }
+
+    /** Pieces to all sides from here, one of them the way the bear looks. */
+    public void burst(Vec3 from, int tick) {
+        for (int i = 0; i < IN_BURST; i++) {
+            shards.add(new Shard(from.add(0, HEIGHT, 0), bear.aim().yRot(i * Mth.TWO_PI / IN_BURST), tick));
+        }
+    }
+
     /** Call this in each tick of the attack. */
     public void tick(ServerLevel level, int tick) {
         if (tick == 0) {
             shards.clear();
         }
         int since = tick - shake.windUp();
-        if (since >= 0 && since % FAN_EVERY == 0 && since / FAN_EVERY < FANS) {
+        if (onFan != null && since >= 0 && since % FAN_EVERY == 0 && since / FAN_EVERY < FANS) {
             onFan.start(level, since / FAN_EVERY);
             throwFan(tick, since / FAN_EVERY);
         }

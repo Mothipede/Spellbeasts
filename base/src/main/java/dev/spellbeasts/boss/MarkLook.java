@@ -1,6 +1,5 @@
 package dev.spellbeasts.boss;
 
-
 /** The colours in which a mark on the floor is drawn, as ARGB. Both edges stay visible on any floor: one is pale, one dark. */
 public enum MarkLook {
     /** Lightning. A line crackles for as long as it hurts. */

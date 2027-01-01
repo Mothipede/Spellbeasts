@@ -27,7 +27,7 @@ public final class MotherShellModule {
     public static final SoundEvent CRASH = ModSounds.register("beast.mother_shell.crash");
 
     public static final BeastType<MotherShell> TYPE = BeastType.builder("mother_shell", MotherShell::new)
-            .size(2.6F, 2.5F).health(270).speed(3.4F)
+            .size(2.6F, 2.5F).health(380).strength(1.5F).speed(3.4F)
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0x6E7F45)

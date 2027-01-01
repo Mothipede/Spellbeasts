@@ -2,12 +2,14 @@
   "entity.spellbeasts.pale_adder": "Pale Adder",
   "effect.spellbeasts.curse_of_the_pale_adder": "Open Wounds",
   "spellbeasts.death_curse.pale_adder": "everything heals you half as much",
+  "spellbeasts.pale_adder.swallowed": "Hit it from inside!",
   "subtitles.spellbeasts.beast.pale_adder.hiss": "Pale Adder hisses",
   "subtitles.spellbeasts.beast.pale_adder.strike": "Pale Adder strikes",
   "subtitles.spellbeasts.beast.pale_adder.bite": "Pale Adder bites",
-  "subtitles.spellbeasts.beast.pale_adder.sweep": "Pale Adder's tail sweeps",
   "subtitles.spellbeasts.beast.pale_adder.slither": "Pale Adder darts",
   "subtitles.spellbeasts.beast.pale_adder.pinned": "Pale Adder is pinned down",
+  "subtitles.spellbeasts.beast.pale_adder.spit": "Pale Adder spits",
+  "subtitles.spellbeasts.beast.pale_adder.gulp": "Pale Adder gulps",
   "subtitles.spellbeasts.beast.pale_adder.hurt": "Pale Adder hurts",
   "subtitles.spellbeasts.beast.pale_adder.death": "Pale Adder dies"
 }

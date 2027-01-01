@@ -38,12 +38,12 @@ public final class Switchtail extends BeastEntity {
     /** With a leap forward, so a step back isn't enough. */
     static final Attack SCRATCH = new Attack("scratch", 12, 3, 10, 2.2F, 10);
 
-    // Only a rare one has these.
-
+    /** Only a rare one has this and {@link #JUGGLE}: rings all round, with one way out. */
     static final Attack CAGE = new Attack("cage", 24, 30, 14, 14, 12);
+    /** Its ringed tail goes round close to the ground: jump, or step back. */
     static final Attack LASH = new Attack("lash", 18, 14, 16, 7, 12);
     /** Three trades, one after the other. */
-    static final Attack JUGGLE = new Attack("juggle", 28, 37, 20, 16, 13);
+    static final Attack JUGGLE = new Attack("juggle", 28, 37, 20, 16, 10);
 
     private static final DustParticleOptions LIGHT = new DustParticleOptions(0xCB94F2, 1.2F);
 
@@ -169,7 +169,7 @@ public final class Switchtail extends BeastEntity {
 
     /**
      * From where it likes to be it lays rings, and trades once there are enough. Whoever comes near is scratched. Whoever stays
-     * there gets a ring under their own feet, so that it can skip off, or the tail of a rare one.
+     * there gets a ring under their own feet, so that it can skip off, or its tail.
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
@@ -177,13 +177,13 @@ public final class Switchtail extends BeastEntity {
             return null;
         }
         boolean isNear = distance < SCRATCHES_WITHIN;
-        if (!isNear && isReadyToTrade() && canTrade(target) && !(isRare() && distance < LASHES_WITHIN && lastAttack() != LASH)) {
+        if (!isNear && isReadyToTrade() && canTrade(target) && !(distance < LASHES_WITHIN && lastAttack() != LASH)) {
             return choose().add(true, SWAP, 3).add(isRare(), JUGGLE, 3).pick();
         }
         return choose()
                 .add(isNear, SCRATCH, 3)
                 .add(!isNear || isCrowded() || lastAttack() == SCRATCH, SNARE, 4)
-                .add(isRare() && distance < LASHES_WITHIN, LASH, isCrowded() ? 8 : 4)
+                .add(distance < LASHES_WITHIN && lastAttack() != LASH, LASH, isCrowded() ? 8 : 4)
                 .add(isRare() && !isNear, CAGE, 5)
                 .pick();
     }

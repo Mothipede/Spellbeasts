@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "spellbeasts:block/white_ice_spike_up_0"
+  }
+}

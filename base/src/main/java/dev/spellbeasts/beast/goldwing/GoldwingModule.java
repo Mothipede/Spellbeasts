@@ -38,12 +38,13 @@ public final class GoldwingModule {
     static final SoundEvent DEATH = ModSounds.register("beast.goldwing.death");
 
     public static final BeastType<Goldwing> TYPE = BeastType.builder("goldwing", Goldwing::new)
-            .size(1.1F, 1.5F).health(130).speed(3)
+            .size(1.1F, 1.5F).health(145).speed(3)
             .sounds(RATTLE, HURT, DEATH)
             .gives(BeastGroup.MOUNTAIN, Enchantments.FORTUNE, Enchantments.LOOTING)
             .color(GOLD)
-            .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK, Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL)
-            .rareAttacks(Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL).rareScale(1.5F)
+            .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK, Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL,
+                    Goldwing.BOMBS)
+            .rareAttacks(Goldwing.WHIRL, Goldwing.BOMBS).rareScale(1.5F)
             .register();
 
     public static final EntityType<GoldFeather> FEATHER = ModEntities.fleeting("gold_feather", GoldFeather::new, 0.3F, 0.3F, 4, 10);

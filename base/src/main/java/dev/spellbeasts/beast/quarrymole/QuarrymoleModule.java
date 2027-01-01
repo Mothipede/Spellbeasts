@@ -25,8 +25,8 @@ public final class QuarrymoleModule {
             .color(0xB98A6A)
             .gives(BeastGroup.CAVES, Enchantments.SWIFT_SNEAK)
             .attacks(Quarrymole.BURST, Quarrymole.RAKE, Quarrymole.RAKE_LEFT, Quarrymole.MOUND_RUN, Quarrymole.DIG_IN, Quarrymole.DIG_OUT,
-                    Quarrymole.FISSURE, Quarrymole.UPHEAVAL)
-            .rareAttacks(Quarrymole.FISSURE, Quarrymole.UPHEAVAL).rareScale(1.25F)
+                    Quarrymole.FISSURE, Quarrymole.UPHEAVAL, Quarrymole.POUND)
+            .rareAttacks(Quarrymole.UPHEAVAL).rareScale(1.25F)
             .register();
 
     /** Loading this class has already registered everything. */

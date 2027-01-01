@@ -1,7 +1,6 @@
 package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BoundBeast;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +19,8 @@ import net.minecraft.world.entity.LivingEntity;
  */
 final class OldFoes {
     /** So many can wait for one player. */
+    /** The highest level an old foe grows to. */
+    private static final int STRONGEST = 5;
     private static final int MOST = 3;
     private static final List<String> NAMES = List.of("Old Ashjaw", "Split-Ear", "Mother Thorn", "Grey Widow", "Half-Tail",
             "The Miller", "Crooked Nell", "Nobody's Friend", "Tatter", "Hollow Jack");
@@ -57,8 +58,8 @@ final class OldFoes {
         }
         List<String> free = NAMES.stream().filter(name -> foes.stream().noneMatch(foe -> foe.name().equals(Optional.of(name)))).toList();
         String name = known.orElseGet(() -> Util.getRandom(free, player.getRandom()));
-        // No stronger than anything in the wild, but no weaker than it was.
-        int next = Math.max(beast.beastLevel(), Math.min(beast.beastLevel() + 1, SpellbeastsConfig.get().maxWildLevel));
+        // It only grows so far, but never gets weaker than it was.
+        int next = Math.max(beast.beastLevel(), Math.min(beast.beastLevel() + 1, STRONGEST));
         BoundBeast foe = new BoundBeast(beast.beastType().id(), next, false, Optional.of(name));
         foes.add(foe);
         player.setAttached(FOES, foes);

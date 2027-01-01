@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -173,6 +174,26 @@ public final class RockBeetleTests {
         });
     }
 
+    @GameTest(maxTicks = 100)
+    public void theHeapStopsArrowsAndHitsWhatIsInItsWay(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        LivingEntity ahead = cow(helper, START.add(0, 0, 3.5));
+        BeastEntity beetle = attack(helper, "bulldoze", START);
+        float full = beetle.getHealth();
+        helper.runAtTickTime(24, () -> {
+            for (int side = 1; side >= -1; side -= 2) {
+                Arrow arrow = helper.spawn(EntityTypes.ARROW, START.add(0, 1, 2 * side));
+                beetle.hurtServer(helper.getLevel(), helper.getLevel().damageSources().arrow(arrow, ahead), 5);
+                helper.assertValueEqual(beetle.getHealth(), side == 1 ? full : full - 5, "health after an arrow from " + side);
+                arrow.discard();
+            }
+        });
+        helper.runAtTickTime(60, () -> {
+            helper.assertTrue(ahead.getHealth() < 40, "The heap should have reached the cow");
+            helper.succeed();
+        });
+    }
+
     // The rare one
 
     @GameTest(maxTicks = 120)
@@ -269,7 +290,7 @@ public final class RockBeetleTests {
         BeastEntity beetle = helper.spawn(RockBeetleModule.TYPE.entity(), START);
         beetle.setBeastLevel(3);
         beetle.setRare(rare);
-        helper.assertValueEqual(beetle.getMaxHealth(), rare ? 255F : 170F, "health");
+        helper.assertValueEqual(beetle.getMaxHealth(), Fixtures.healthOf(RockBeetleModule.TYPE) * (rare ? 1.5F : 1), "health");
         beetle.setPersistenceRequired();
         beetle.setTarget(player);
         Set<String> rareOnes = RockBeetleModule.TYPE.rareAttacks().stream().map(Attack::name).collect(Collectors.toSet());

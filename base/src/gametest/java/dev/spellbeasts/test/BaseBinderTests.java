@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Keymaster;
+import dev.spellbeasts.map.LairMapItem;
 import dev.spellbeasts.rune.RuneItems;
 import dev.spellbeasts.trophy.Trophies;
 import dev.spellbeasts.trophy.Trophy;
@@ -68,13 +69,17 @@ public final class BaseBinderTests {
     @GameTest
     public void chestsHoldFragments(GameTestHelper helper) {
         if (Fixtures.isAlone()) {
-            for (String place : List.of("binder_camp", "keymaster_hold", "broken_wagon", "hunters_hide", "sunken_reading_room")) {
+            for (String place : List.of("binder_camp", "keymaster_hold")) {
                 List<ItemStack> found = open(helper, Spellbeasts.id("chests/" + place));
                 helper.assertTrue(count(found) > 0, place + " never has a fragment");
             }
-            int inDungeons = count(open(helper, BuiltInLootTables.SIMPLE_DUNGEON.identifier()));
+            List<ItemStack> dungeons = open(helper, BuiltInLootTables.SIMPLE_DUNGEON.identifier());
+            int inDungeons = count(dungeons);
             // One chest in five, one or two each.
             helper.assertTrue(inDungeons > 2 && inDungeons < 45, CHESTS + " dungeon chests had " + inDungeons + " fragments");
+            // One chest in eight.
+            long maps = dungeons.stream().filter(stack -> LairMapItem.groupOf(stack) != null).count();
+            helper.assertTrue(maps > 0 && maps < CHESTS / 3, CHESTS + " dungeon chests had " + maps + " maps to lairs");
         }
         helper.succeed();
     }

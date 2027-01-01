@@ -38,8 +38,8 @@ public final class RockBeetleModule {
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.8))
             .color(0xE0523A)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.EFFICIENCY)
-            .attacks(RockBeetle.BITE, RockBeetle.SPEW, RockBeetle.RUSH, RockBeetle.ROCKFALL, RockBeetle.RAMPAGE, RockBeetle.SHATTER)
-            .rareAttacks(RockBeetle.ROCKFALL, RockBeetle.RAMPAGE, RockBeetle.SHATTER).rareScale(1.3F)
+            .attacks(RockBeetle.BITE, RockBeetle.SPEW, RockBeetle.RUSH, RockBeetle.ROCKFALL, RockBeetle.RAMPAGE, RockBeetle.SHATTER, RockBeetle.BULLDOZE)
+            .rareAttacks(RockBeetle.RAMPAGE, RockBeetle.SHATTER).rareScale(1.3F)
             .register();
 
     /** What it spits, shakes loose and bursts into. It moves by itself on the client, so it needs few updates. */

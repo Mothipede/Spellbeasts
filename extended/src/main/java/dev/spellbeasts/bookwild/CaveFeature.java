@@ -62,6 +62,46 @@ public class CaveFeature implements Feature {
         return new Vec3[] {new Vec3(best.x, 0, best.z), new Vec3(Math.cos(best.turn), 0, Math.sin(best.turn))};
     }
 
+    /** The middle of the nearest hall, at the height of the {@link #floor}. Passages lead away from it on all sides. */
+    public static BlockPos middleOfHall(long worldSeed, int x, int z) {
+        int seed = Long.hashCode(worldSeed);
+        Hall best = null;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                Hall hall = Hall.of(seed, Math.floorDiv(x, CELL) + i, Math.floorDiv(z, CELL) + j);
+                if (best == null || Math.hypot(hall.x - x, hall.z - z) < Math.hypot(best.x - x, best.z - z)) {
+                    best = hall;
+                }
+            }
+        }
+        // The place that is bent to the middle, and not the middle itself.
+        double atX = best.x, atZ = best.z;
+        for (int i = 0; i < 12; i++) {
+            double offX = best.x - bentX(seed, atX, atZ), offZ = best.z - bentZ(seed, atX, atZ);
+            atX += offX / 2;
+            atZ += offZ / 2;
+        }
+        BlockPos middle = BlockPos.containing(atX, 0, atZ);
+        return middle.atY(Mth.floor(floor(worldSeed, middle.getX(), middle.getZ())));
+    }
+
+    /** How high the floor of a passage is where one leads through this column. */
+    public static double floor(long worldSeed, int x, int z) {
+        return low(Long.hashCode(worldSeed), x, z) + 0.4;
+    }
+
+    private static double low(int seed, int x, int z) {
+        return FLOOR + 5 + 9 * noise(seed + 4, x / 34.0, 0, z / 34.0);
+    }
+
+    private static double bentX(int seed, double x, double z) {
+        return x + 15 * noise(seed, x / 29.0, 0, z / 29.0) + 5 * noise(seed + 1, x / 9.0, 0, z / 9.0);
+    }
+
+    private static double bentZ(int seed, double x, double z) {
+        return z + 15 * noise(seed + 2, x / 29.0, 0, z / 29.0) + 5 * noise(seed + 3, x / 9.0, 0, z / 9.0);
+    }
+
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         int seed = Long.hashCode(level.getSeed());
@@ -85,8 +125,8 @@ public class CaveFeature implements Feature {
 
     private static void column(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, Hall[][] halls, int x, int z, int land) {
         // Bent a little, so that no passage is straight and no hall is a circle.
-        double bentX = x + 15 * noise(seed, x / 29.0, 0, z / 29.0) + 5 * noise(seed + 1, x / 9.0, 0, z / 9.0);
-        double bentZ = z + 15 * noise(seed + 2, x / 29.0, 0, z / 29.0) + 5 * noise(seed + 3, x / 9.0, 0, z / 9.0);
+        double bentX = bentX(seed, x, z);
+        double bentZ = bentZ(seed, x, z);
         double room = 0;
         double slope = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < 3; i++) {
@@ -103,7 +143,7 @@ public class CaveFeature implements Feature {
                 slope = Math.max(slope, hall.way(bentX, bentZ));
             }
         }
-        double low = FLOOR + 5 + 9 * noise(seed + 4, x / 34.0, 0, z / 34.0);
+        double low = low(seed, x, z);
         double middle = low + 4;
         int bottom = Mth.floor(middle - Math.min(room * 0.45, 7)), top = Mth.floor(middle + room * 0.75);
         bottom = Math.max(bottom, POOL - 4);

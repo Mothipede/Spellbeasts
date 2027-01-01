@@ -26,13 +26,14 @@
     [],
     [
       "spellbeasts:way_out",
-      "spellbeasts:page_nooks"
+      "spellbeasts:frozen_pools"
     ],
     [],
     [],
     [],
     [],
     [
+      "spellbeasts:ice_clumps",
       "spellbeasts:white_grove_trees",
       "spellbeasts:fallen_white_trees",
       "spellbeasts:white_bushes",
@@ -41,7 +42,8 @@
       "spellbeasts:tall_ferns",
       "spellbeasts:poison_caps",
       "spellbeasts:few_brambles",
-      "spellbeasts:crimson_grass"
+      "spellbeasts:crimson_grass",
+      "spellbeasts:snow_patches"
     ]
   ]
 }

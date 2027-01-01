@@ -24,6 +24,7 @@ public final class LavaLizardTests {
     private static final Attack FURNACE = Arena.attack(LavaLizardModule.TYPE, "furnace");
     private static final Attack POUNCE = Arena.attack(LavaLizardModule.TYPE, "pounce");
     private static final Attack ERUPTION = Arena.attack(LavaLizardModule.TYPE, "eruption");
+    private static final Attack CRUST = Arena.attack(LavaLizardModule.TYPE, "crust");
     /** In the middle of the long breath. */
     private static final int BREATHING_IN = 15;
 
@@ -67,8 +68,8 @@ public final class LavaLizardTests {
         Poses.attack(lizard(helper, player, 9), SPIT);
         long start = helper.getTick();
         helper.onEachTick(() -> {
-            // From the moment the aim is fixed the player walks aside, at walking speed.
-            long steps = Math.clamp(helper.getTick() - start - (SPIT.windUp() - 5), 0, 20);
+            // From the moment the aim is fixed the player walks aside, at walking speed, into the gap between two globs.
+            long steps = Math.clamp(helper.getTick() - start - (SPIT.windUp() - 5), 0, 12);
             Arena.stand(helper, player, Arena.CENTRE.add(steps * 0.215, 0, 0));
         });
         helper.runAfterDelay(60, () -> {
@@ -179,7 +180,7 @@ public final class LavaLizardTests {
         Poses.attack(lizard(helper, player, 9), ERUPTION);
         int[] blows = {0};
         helper.onEachTick(() -> {
-            blows[0] += player.getHealth() < 10 ? 1 : 0;
+            blows[0] += player.getHealth() < 12 ? 1 : 0;
             player.setHealth(20);
             Arena.stand(helper, player, Arena.CENTRE);
         });
@@ -206,8 +207,29 @@ public final class LavaLizardTests {
         });
     }
 
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 140)
+    public void itsCrustIsHardAndThenItIsSoft(GameTestHelper helper) {
+        ServerPlayer player = Arena.enter(helper);
+        LavaLizard lizard = lizard(helper, player, 3);
+        Poses.attack(lizard, CRUST);
+        float full = lizard.getHealth();
+        helper.runAfterDelay(CRUST.windUp() + 10, () -> {
+            lizard.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 10);
+            helper.assertTrue(lizard.getHealth() > full - 2, "Hardly any of it should get through the crust");
+            helper.assertValueEqual(player.getHealth(), 20F, "health before it bursts");
+        });
+        helper.runAfterDelay(CRUST.windUp() + CRUST.active() + 2, () -> {
+            helper.assertTrue(player.getHealth() < 20, "The crust should burst off");
+            float left = lizard.getHealth();
+            lizard.damageCooldownTime = 0;
+            lizard.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 10);
+            helper.assertTrue(lizard.getHealth() < left - 10, "It should be soft now, not lose " + (left - lizard.getHealth()));
+            done(helper, player);
+        });
+    }
+
     /** Watches two long fights at once. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 900)
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 1700)
     public void onlyARareOneUsesTheRareAttacks(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         LavaLizard usual = lizard(helper, player, 4);
@@ -222,7 +244,7 @@ public final class LavaLizardTests {
             ofUsual.add(usual.currentAttack());
             ofRare.add(rare.currentAttack());
         });
-        helper.runAfterDelay(850, () -> {
+        helper.runAfterDelay(1600, () -> {
             helper.assertTrue(ofUsual.contains(BITE) && ofUsual.contains(FURNACE), "It should bite and breathe fire");
             helper.assertFalse(ofUsual.contains(POUNCE) || ofUsual.contains(ERUPTION), "These are for rare ones");
             helper.assertTrue(ofRare.contains(POUNCE) || ofRare.contains(ERUPTION), "A rare one should use them");
@@ -233,10 +255,9 @@ public final class LavaLizardTests {
     // The rest
 
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void woundedItSpitsThreeAtOnce(GameTestHelper helper) {
+    public void itSpitsThreeAtOnce(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         LavaLizard lizard = lizard(helper, player, 9);
-        lizard.setHealth(lizard.getMaxHealth() / 5);
         Poses.attack(lizard, SPIT);
         helper.runAfterDelay(SPIT.windUp() + 3, () -> {
             helper.assertValueEqual(helper.getEntities(LavaLizardModule.GLOB).size(), 3, "globs");

@@ -1,6 +1,7 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.places.TestLair;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -17,6 +18,7 @@ public final class TestMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        TestLair.register();
         Fighter.TRICK_WORKED.register(TRICKED::add);
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
             // The test world is kept between runs. Without this, noon, when beasts leave, or rain could come in the middle of any.

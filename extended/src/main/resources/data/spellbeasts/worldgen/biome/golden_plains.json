@@ -40,13 +40,15 @@
     [
       "spellbeasts:way_out",
       "spellbeasts:boulders",
-      "spellbeasts:page_nooks"
+      "spellbeasts:cracked_earth",
+      "spellbeasts:ribs"
     ],
     [],
     [],
     [],
     [],
     [
+      "spellbeasts:thorn_trees",
       "spellbeasts:plains_trees",
       "spellbeasts:plains_bushes",
       "spellbeasts:golden_strands",

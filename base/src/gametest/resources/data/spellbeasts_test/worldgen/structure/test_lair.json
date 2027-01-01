@@ -1,9 +1,6 @@
 {
-  "type": "spellbeasts:place",
-  "place": "hunters_hide",
-  "cell": 40,
+  "type": "spellbeasts_test:lair",
   "biomes": "#minecraft:is_overworld",
   "spawn_overrides": {},
-  "step": "surface_structures",
-  "terrain_adaptation": "beard_thin"
+  "step": "surface_structures"
 }

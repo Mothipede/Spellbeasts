@@ -1,21 +1,25 @@
 package dev.spellbeasts.gate;
 
 import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.test.bookwild.BookwildPictures;
-import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The portal in three states, its other end, the altar, and the hole in the arena, gone through as a player would. Only with "-Pbeast=portal" or "-Pbeast=altar". */
+/** The portal in three states, its other end, the temple with the altar, and the hole in the arena, gone through as a player would. Only with "-Pbeast=portal" or "-Pbeast=altar". */
 public final class GatePictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -26,6 +30,7 @@ public final class GatePictures implements FabricClientGameTest {
         context.runOnClient(client -> {
             client.options.renderDistance().set(10);
             client.options.simulationDistance().set(5);
+            client.options.autoJump().set(true);
             client.gui.hud.toggle();
         });
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(state -> {
@@ -76,32 +81,44 @@ public final class GatePictures implements FabricClientGameTest {
     private static void altar(ClientGameTestContext context, TestSingleplayerContext world) {
         world.getServer().runCommand("execute as @p at @s run spellbeasts altar");
         context.waitTicks(60);
-        BlockPos altar = world.getServer().computeOnServer(server -> {
-            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-            System.out.println("PORTAL at " + player.blockPosition() + " in " + player.level().dimension() + ", altar at " + GateModule.nearestAltar(player));
-            BlockPos at = player.blockPosition();
-            BlockPos seal = BlockPos.betweenClosedStream(at.offset(-24, -6, -24), at.offset(24, 6, 24)).filter(pos -> player.level().getBlockState(pos).is(GateModule.ALTAR_SEAL)
-                && List.of(pos.north(), pos.south(), pos.east(), pos.west()).stream().allMatch(side -> player.level().getBlockState(side).is(GateModule.ALTAR_SEAL)))
-                .map(BlockPos::immutable).findFirst().orElseThrow();
-            System.out.println("PORTAL altar at " + seal + ")");
-            return seal;
-        });
-        look(world, altar, -24, 14, -24);
+        BlockPos front = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());
+        BlockPos altar = world.getServer().computeOnServer(server -> BlockPos.betweenClosedStream(front.offset(-60, 10, -60), front.offset(60, 45, 60))
+            .filter(pos -> server.getLevel(BookwildModule.DIMENSION).getBlockEntity(pos) instanceof AltarBlockEntity).map(BlockPos::immutable).findFirst().orElseThrow());
+        Direction side = world.getServer().computeOnServer(server -> server.getLevel(BookwildModule.DIMENSION).getBlockState(altar).getValue(AltarBlock.FACING));
+        System.out.println("PORTAL altar at " + altar + ", foot of the temple at " + front);
+        see(world, altar, side, 40, 4, 72);
         BookwildPictures.shoot(context, world, "altar_1_outside");
-        look(world, altar, 0, 3, -13);
-        BookwildPictures.shoot(context, world, "altar_2_empty");
-        world.getServer().runOnServer(server -> {
-            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
-            int[] next = {1};
-            BlockPos.betweenClosedStream(altar.offset(-9, 1, -9), altar.offset(9, 1, 9)).filter(pos -> wild.getBlockState(pos).is(GateModule.ALTAR_STAND))
-                .map(BlockPos::immutable).toList().forEach(pos -> wild.setBlockAndUpdate(pos, GateModule.ALTAR_STAND.defaultBlockState().setValue(AltarStandBlock.PIECE, next[0]++)));
-            ColosseumWay.openAltar(wild, altar.offset(5, 1, 5));
-        });
-        look(world, altar, 0, 6, -10);
-        BookwildPictures.shoot(context, world, "altar_3_open");
+        see(world, altar, side, 1, -26, 47);
+        BookwildPictures.shoot(context, world, "altar_2_stair");
+        see(world, altar, side, -40, 14, -44);
+        BookwildPictures.shoot(context, world, "altar_3_behind");
+        see(world, altar, side, 7, 5, 9);
+        BookwildPictures.shoot(context, world, "altar_4_top");
 
+        climb(context, world, front, altar);
+        for (Lands lands : Lands.values()) {
+            lay(world, altar, lands);
+            if (lands == Lands.BLACK_LAKES) {
+                see(world, altar, side, 0.8, 2.1, 2.6);
+                BookwildPictures.shoot(context, world, "altar_5_three_tablets");
+            }
+        }
+        see(world, altar, side, 1.5, 2, 5);
+        for (int frame = 0; frame <= AltarBlockEntity.END / 2; frame++) {
+            context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "altar_film_%03d", frame)).withSize(960, 540).disableCounterPrefix());
+        }
+        context.waitTicks(20);
+        BookwildPictures.shoot(context, world, "altar_6_whole");
+
+        // Once more from afar, and then as someone who stands there.
+        touch(world, altar);
+        see(world, altar, side, 34, 0, 72);
+        context.waitTicks(85);
+        context.takeScreenshot(TestScreenshotOptions.of("bookwild_altar_7_beam").withSize(1280, 720).disableCounterPrefix());
+        context.waitTicks(40);
+        see(world, altar, side, 0, 0, 3);
         world.getServer().runCommand("gamemode survival @a");
-        world.getServer().runCommand("execute as @p at @s run tp @s " + (altar.getX() + 0.5) + " " + (altar.getY() + 1) + " " + (altar.getZ() + 0.5));
+        touch(world, altar);
         context.waitFor(client -> client.level != null && client.level.dimension() == dev.spellbeasts.colosseum.ColosseumModule.DIMENSION, 20 * 60);
         // The Founder sits down in the middle and shuts the way back. Only his death in a fight opens it.
         world.getServer().runCommand("effect give @a resistance 60 4");
@@ -116,10 +133,40 @@ public final class GatePictures implements FabricClientGameTest {
             context.waitTicks(20);
         }
         world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p 0.5 84 12.5 180 25");
-        BookwildPictures.shoot(context, world, "altar_4_way_back");
+        BookwildPictures.shoot(context, world, "altar_8_way_back");
         world.getServer().runCommand("gamemode survival @a");
         world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p 0.5 80.5 0.5");
         context.waitFor(client -> client.level != null && client.level.dimension() == BookwildModule.DIMENSION, 20 * 60);
+    }
+
+    /** Walks from the foot of the temple straight up to the altar. */
+    private static void climb(ClientGameTestContext context, TestSingleplayerContext world, BlockPos front, BlockPos altar) {
+        world.getServer().runCommand("gamemode survival @a");
+        float yaw = (float) Math.toDegrees(Math.atan2(front.getX() - altar.getX(), altar.getZ() - front.getZ()));
+        world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @p %d %d %d %.1f 0", front.getX(), front.getY() + 1, front.getZ(), yaw));
+        context.waitTicks(20);
+        for (int i = 0; i < 40; i++) {
+            context.getInput().holdKeyFor(options -> options.keyUp, 10);
+            if (world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition().closerThan(altar, 4))) {
+                return;
+            }
+        }
+        throw new AssertionError("The stair from " + front + " doesn't lead to " + altar);
+    }
+
+    private static void lay(TestSingleplayerContext world, BlockPos altar, Lands lands) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            use(player, new ItemStack(lands.piece()), altar);
+        });
+    }
+
+    private static void touch(TestSingleplayerContext world, BlockPos altar) {
+        world.getServer().runOnServer(server -> use(server.getPlayerList().getPlayers().getFirst(), ItemStack.EMPTY, altar));
+    }
+
+    private static void use(ServerPlayer player, ItemStack stack, BlockPos altar) {
+        player.level().getBlockState(altar).useItemOn(stack, player.level(), player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false));
     }
 
     private static boolean isWayBackOpen(TestSingleplayerContext world) {
@@ -128,6 +175,12 @@ public final class GatePictures implements FabricClientGameTest {
 
     private static void lookAt(TestSingleplayerContext world, BlockPos middle) {
         look(world, middle, 2.5, 2.2, -4.5);
+    }
+
+    /** Looks at the altar as someone who reads it would. @param right, up, back from it */
+    private static void see(TestSingleplayerContext world, BlockPos altar, Direction side, double right, double up, double back) {
+        Direction across = side.getCounterClockWise();
+        look(world, altar, right * across.getStepX() + back * side.getStepX(), up, right * across.getStepZ() + back * side.getStepZ());
     }
 
     private static void look(TestSingleplayerContext world, BlockPos at, double x, double y, double z) {

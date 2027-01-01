@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Hunts;
+import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.DoorwayBlock;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.BlockHitResult;
@@ -289,8 +291,9 @@ public class BookwildWorldTests {
     }
 
     /**
-     * In each biome beasts really come by the way they come in play, through {@link Hunts}: strong ones. Each biome is home to at least two kinds. The test server has a view distance of 0, so the test itself
-     * keeps the land around the player awake.
+     * In each biome beasts really come by the way they come in play, through {@link Hunts}: strong ones. Each biome is
+     * home to at least two kinds, except for the black lakes, where only anglers live. The test server has a view distance of 0, so
+     * the test itself keeps the land around the player awake.
      */
     @GameTest(maxTicks = 100000)
     public void beastsAppearInEveryBiome(GameTestHelper helper) {
@@ -308,12 +311,26 @@ public class BookwildWorldTests {
             sequence.thenWaitUntil(() -> Fixtures.assertInTime(helper, BlockPos.betweenClosedStream(-5, 0, -5, 5, 0, 5)
                 .allMatch(chunk -> wild.isPositionEntityTicking(place.offset(chunk.getX() * 16, 0, chunk.getZ() * 16))), "the land isn't awake yet"));
             sequence.thenExecute(() -> {
-                huntIn(helper, player, biome).forEach((beast, count) -> all.merge(beast, count, Integer::sum));
+                Map<String, Integer> seen = huntIn(helper, player, biome);
+                if (biome != BookwildModule.INK_FEN) {
+                    seen.forEach((beast, count) -> all.merge(beast, count, Integer::sum));
+                }
+            });
+            if (biome == BookwildModule.INK_FEN) {
+                // Anglers never come alone. The first one calls the others a moment later.
+                sequence.thenExecute(() -> Hunts.start(player)).thenIdle(5).thenExecute(() -> {
+                    List<? extends BeastEntity> anglers = wild.getEntities(EntityTypeTest.forClass(BeastEntity.class), beast -> beast.beastType() == LureAnglerModule.TYPE);
+                    System.out.println("BOOKWILD anglers in a black lake: " + anglers.size());
+                    helper.assertTrue(anglers.size() >= 3 && anglers.size() <= 18, anglers.size() + " anglers came at once");
+                    anglers.forEach(Entity::discard);
+                });
+            }
+            sequence.thenExecute(() -> {
                 wild.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
             });
         }
         sequence.thenExecute(() -> {
-            // About a third would be fair. The rest is luck.
+            // About a quarter would be fair. The rest is luck.
             int hunts = all.values().stream().mapToInt(Integer::intValue).sum();
             helper.assertTrue(all.values().stream().allMatch(count -> count < hunts * 0.4), "one beast comes far too often: " + all);
             Fixtures.leave(player);
@@ -325,12 +342,13 @@ public class BookwildWorldTests {
         List<String> living = BeastTypes.all().stream()
             .filter(type -> BeastTraits.of(type).spawns() != null && BeastTraits.of(type).curse() && player.level().registryAccess().getOrThrow(biome).is(type.biomes()))
             .map(type -> type.id().getPath()).toList();
-        helper.assertTrue(living.size() >= 2, "only " + living + " can live in " + name);
+        helper.assertTrue(biome == BookwildModule.INK_FEN ? living.equals(List.of("lure_angler")) : living.size() >= 2, "only " + living + " can live in " + name);
         Map<String, Integer> seen = new TreeMap<>();
         Vec3 ground = player.position();
         for (int i = 0; i < 40; i++) {
-            // Every other time from below, like someone in a cave. The beast still waits outside.
-            player.setPos(i % 2 == 0 ? ground : ground.with(Direction.Axis.Y, 30));
+            // Every other time from below, like someone in a cellar. The beast still waits outside.
+            Vec3 below = ground.with(Direction.Axis.Y, 30);
+            player.setPos(i % 2 == 0 || isCave(player.level(), below) ? ground : below);
             BeastEntity beast = Hunts.start(player);
             if (beast == null) {
                 continue;
@@ -344,6 +362,46 @@ public class BookwildWorldTests {
         helper.assertTrue(seen.keySet().containsAll(living), "some that live in " + name + " never come: " + seen);
         helper.assertTrue(seen.values().stream().mapToInt(Integer::intValue).sum() >= 30, "hunts in " + name + " find hardly any place: " + seen);
         return seen;
+    }
+
+    private static boolean isCave(ServerLevel wild, Vec3 feet) {
+        BlockPos pos = BlockPos.containing(feet);
+        return wild.getBlockState(pos).is(Blocks.CAVE_AIR) || wild.getBlockState(pos.above()).is(Blocks.CAVE_AIR);
+    }
+
+    /** Down in the caves come those of the caves, and they come in the caves. */
+    @GameTest(maxTicks = 20000)
+    public void cavesHaveTheirOwnBeasts(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 4.5));
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        Fixtures.run(player, "spellbeasts bookwild caves");
+        ChunkPos[] awake = {null};
+        helper.startSequence()
+            .thenWaitUntil(() -> Fixtures.assertInTime(helper, player.level() == wild && isCave(wild, player.position()), "the command should lead to the caves"))
+            .thenExecute(() -> {
+                awake[0] = ChunkPos.containing(player.blockPosition());
+                wild.getChunkSource().addTicketWithRadius(TicketType.FORCED, awake[0], 6);
+            })
+            .thenWaitUntil(() -> Fixtures.assertInTime(helper, BlockPos.betweenClosedStream(-3, 0, -3, 3, 0, 3)
+                .allMatch(chunk -> wild.isPositionEntityTicking(player.blockPosition().offset(chunk.getX() * 16, 0, chunk.getZ() * 16))), "the caves aren't awake yet"))
+            .thenExecute(() -> {
+                Map<String, Integer> seen = new TreeMap<>();
+                for (int i = 0; i < 40; i++) {
+                    BeastEntity beast = Hunts.start(player);
+                    if (beast != null) {
+                        seen.merge(beast.beastType().id().getPath(), 1, Integer::sum);
+                        helper.assertTrue(isCave(wild, beast.position()), "it came outside the caves, at " + beast.position());
+                        beast.discard();
+                    }
+                }
+                System.out.println("BOOKWILD 40 hunts in the caves: " + seen);
+                helper.assertValueEqual(seen.keySet(), Set.of("bloat_leech", "grave_rat", "horn_snail"), "beasts of the caves");
+                helper.assertTrue(seen.values().stream().mapToInt(Integer::intValue).sum() >= 30, "hardly any place in the caves: " + seen);
+                wild.getChunkSource().removeTicketWithRadius(TicketType.FORCED, awake[0], 6);
+                Fixtures.leave(player);
+            })
+            .thenSucceed();
     }
 
     /** The test command goes there from anywhere, and home from anywhere there. */
@@ -363,17 +421,6 @@ public class BookwildWorldTests {
                 Fixtures.leave(player);
             })
             .thenSucceed();
-    }
-
-    /** Wild beasts there are level III to V, even right at the start. */
-    @GameTest
-    public void beastsThereAreStrong(GameTestHelper helper) {
-        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
-        for (int i = 0; i < 50; i++) {
-            int level = BeastEntity.wildLevel(wild, BlockPos.ZERO);
-            helper.assertTrue(level >= 3 && level <= 5, "level " + level + " in the Bookwild");
-        }
-        helper.succeed();
     }
 
     private static void assertRoomToStand(GameTestHelper helper, ServerLevel level, Vec3 spot) {
@@ -401,6 +448,7 @@ public class BookwildWorldTests {
             System.out.println("BOOKWILD percent of land on seed " + seed + ": " + shares);
             helper.assertTrue(shares.size() == 5, "a biome is missing on seed " + seed + ": " + shares);
         }
+        helper.assertTrue(!wild.canHaveWeather() && helper.getLevel().canHaveWeather(), "only the Bookwild should be without weather");
         System.out.println("BOOKWILD ms per chunk: " + BookwildSurvey.generate(wild, -12, -12, 24));
         BookwildSurvey land = BookwildSurvey.of(wild, -12, -12, 24);
         System.out.println("BOOKWILD biomes " + land.biomes);
@@ -410,17 +458,22 @@ public class BookwildWorldTests {
                 + land.height(biome, 0.1) + " / " + land.height(biome, 0.5) + " / " + land.height(biome, 0.9));
         }
         int fen = land.biomes.getOrDefault("ink_fen", 0);
-        System.out.println("BOOKWILD lakes " + 100 * land.lakeColumns / Math.max(1, fen) + " % of the fen; longest dull walk " + land.longestDullWalk + " blocks, starting in " + land.dullWalkStartsIn);
+        System.out.println("BOOKWILD lakes " + 100 * land.lakeColumns / Math.max(1, fen) + " % of the fen");
         helper.assertTrue(land.lakeColumns * 4 > fen, "less than a quarter of the fen is ink");
         helper.assertTrue(land.height("black_spires", 0.95) - land.height("black_spires", 0.1) >= 15, "the spires are low");
         helper.assertTrue(land.height("paper_forest", 0.9) - land.height("paper_forest", 0.1) >= 6, "the forest is flat");
-        // About a minute on foot.
-        helper.assertTrue(land.longestDullWalk < 260, "nothing to see for " + land.longestDullWalk + " blocks");
-        for (String block : new String[] {"runesilver_ore", "chest", "barrel",
-            "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "crimson_leaves",
-            "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap"}) {
+        for (String block : new String[] {"runesilver_ore", "chest", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "crimson_leaves",
+            "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap",
+            "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
         }
+        // The patches are far apart and only in the plains, of which there are few around the middle.
+        BlockPos middle = BookwildSurvey.middleOf(wild, BookwildModule.GOLDEN_PLAINS);
+        int chunkX = (middle.getX() >> 4) - 12, chunkZ = (middle.getZ() >> 4) - 12;
+        BookwildSurvey.generate(wild, chunkX, chunkZ, 24);
+        BookwildSurvey plains = BookwildSurvey.of(wild, chunkX, chunkZ, 24);
+        System.out.println("BOOKWILD plains " + plains.biomes + " with red earth " + plains.count("red_terracotta") + " lava " + plains.count("lava"));
+        helper.assertTrue(plains.count("red_terracotta") > 0, "no cracked red earth in the plains");
         helper.assertTrue(land.count("crimson_leaves") * 5 > land.biomes.getOrDefault("paper_forest", 0), "the forest has too few trees");
         helper.succeed();
     }

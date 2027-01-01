@@ -1,23 +1,18 @@
 package dev.spellbeasts.beast;
 
-import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.Daytime;
 import dev.spellbeasts.util.Later;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -67,11 +62,10 @@ public abstract class BeastEntity extends Fighter {
 
     private static final EntityDataAccessor<Boolean> DATA_RARE =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.BOOLEAN);
-    /** Where every beast is a strong one, however near the way in is. */
-    public static final Set<ResourceKey<Level>> STRONG_LANDS = new HashSet<>(Set.of(Level.END));
-    /** What a rare one has more of than others of its level. */
-    private static final float RARE_HEALTH = 1.5F;
+    /** What a rare one has more of than others of its level, besides {@link BeastType#rareHealth}. */
     private static final float RARE_DAMAGE = 1.15F;
+    /** A spell boss has less to gain, because a rare one has no attacks that others don't have. */
+    private static final float RARE_BOSS_HEALTH = 1.25F;
 
     /** Client: how far it has settled down to eat or to sleep. */
     public final BinaryAnimator eating = new BinaryAnimator(CALM_DOWN_TICKS);
@@ -140,7 +134,7 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     protected final float maxHealthAt(int beastLevel) {
-        return extra.maxHealthAt(beastLevel, super.maxHealthAt(beastLevel) * (isRare() ? RARE_HEALTH : 1));
+        return extra.maxHealthAt(beastLevel, super.maxHealthAt(beastLevel) * (!isRare() ? 1 : beastType().isBoss() ? RARE_BOSS_HEALTH : beastType().rareHealth()));
     }
 
     @Override
@@ -174,28 +168,11 @@ public abstract class BeastEntity extends Fighter {
         setBeastLevel(beastLevel());
     }
 
-    /**
-     * The level a wild beast has here: higher far from spawn and where the local difficulty is high. The Nether counts as
-     * far as the places in the Overworld that its portals lead to. The dimensions in {@link #STRONG_LANDS} are only for strong ones.
-     */
-    public static int wildLevel(ServerLevelAccessor level, BlockPos pos) {
-        SpellbeastsConfig config = SpellbeastsConfig.get();
-        if (STRONG_LANDS.contains(level.getLevel().dimension())) {
-            return Math.min(3 + level.getRandom().nextInt(3), config.maxWildLevel);
-        }
-        double scale = level.dimensionType().coordinateScale();
-        BlockPos inOverworld = BlockPos.containing(pos.getX() * scale, pos.getY(), pos.getZ() * scale);
-        double distance = Math.sqrt(inOverworld.distSqr(level.getLevel().getRespawnData().pos()));
-        double wild = 1 + Math.min(3, distance / config.blocksPerLevel)
-                + 1.5 * level.getCurrentDifficultyAt(pos).getSpecialMultiplier() + level.getRandom().nextDouble() - 0.5;
-        return Math.clamp((int) Math.round(wild), 1, config.maxWildLevel);
-    }
-
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                                   EntitySpawnReason reason, @Nullable SpawnGroupData group) {
         if (hasNoLevel()) {
-            setBeastLevel(wildLevel(level, blockPosition()));
+            setBeastLevel(WILD_LEVEL);
         }
         if (reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND) {
             // Someone put it here on purpose, so it doesn't leave at noon.
@@ -246,17 +223,11 @@ public abstract class BeastEntity extends Fighter {
         extra.disturb();
     }
 
-    @Override
-    protected Component getTypeName() {
-        return Component.translatable("spellbeasts.beast_with_level", super.getTypeName(),
-                Component.translatable("enchantment.level." + beastLevel()));
-    }
-
     // Fighting
 
     @Override
     protected float damageOf(Attack attack) {
-        return extra.damageOf(super.damageOf(attack) * (isRare() ? RARE_DAMAGE : 1));
+        return extra.damageOf(super.damageOf(attack) * beastType().strength() * (isRare() ? RARE_DAMAGE : 1));
     }
 
     @Override

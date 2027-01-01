@@ -15,6 +15,7 @@ import dev.spellbeasts.binder.KeyTrap;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.binder.Scribe;
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -69,6 +71,8 @@ final class HitRates {
 
     /** Throws something in an arc to where one will be. */
     private static final String THROWN = "stone";
+    /** Falls from above, one by one, and a ring shows each place. */
+    private static final String RAIN = "bones";
     /** Throws three things in a row across one's view, so to stop is no answer. */
     private static final String THROWN_ACROSS = "three";
 
@@ -87,8 +91,8 @@ final class HitRates {
 
     /** The Rimehare leaps when its ice has missed. The two are one try, or each track would count twice. */
     private static final String FOLLOW_UP = "leap";
-    /** What a Clinger does once its leap or drop has hit. That is no try of its own. */
-    private static final String HOLD = "cling";
+    /** What a beast does once its leap has brought it onto a back. That is no try of its own. */
+    private static final Set<String> HOLDS = Set.of("cling", "drink");
 
     /** How often an attack began, and how often it hurt the player. */
     static final class Count {
@@ -138,6 +142,10 @@ final class HitRates {
     private Runner runner;
     private boolean isRare;
     private int way;
+    private Function<Fighter, Collection<Vec3>> rings = beast -> List.of();
+    private double ringRadius;
+    /** How many ticks each ring on the ground has shown. */
+    private final Map<Vec3, Integer> shownFor = new HashMap<>();
     /** Whether the player who heeds the warnings has stopped because of a throw. */
     private boolean stands;
     /** Where the last ink was poured out, and the ticks between which the player who heeds the warnings sees it. */
@@ -161,7 +169,7 @@ final class HitRates {
     HitRates(GameTestHelper helper, EntityType<? extends Fighter> type, List<Attack> attacks) {
         this.helper = helper;
         this.type = type;
-        attacks.stream().filter(attack -> attack.damage() > 0 && !attack.name().equals(HOLD)).forEach(harmful::add);
+        attacks.stream().filter(attack -> attack.damage() > 0 && !HOLDS.contains(attack.name())).forEach(harmful::add);
         for (Attack attack : attacks) {
             if (harmful.contains(attack)) {
                 counts.put(attack.name(), Stream.generate(Count::new).limit(HEEDS + 1).toList());
@@ -306,11 +314,12 @@ final class HitRates {
         if (player.getHealth() < player.getMaxHealth()) {
             countHit(player.getLastDamageSource().getEntity());
         }
-        player.setHealth(player.getMaxHealth());
         player.damageCooldownTime = 0;
         // The burning after a hit is no second hit.
         player.clearFire();
         player.removeAllEffects();
+        // Last, because the Gone Cat's curse takes hearts away, and that is no hit either.
+        player.setHealth(player.getMaxHealth());
         player.doTick();
         Fighter nearest = nearest(beasts);
         // First all of them, because each call also notes what the player sees of that beast.
@@ -318,7 +327,8 @@ final class HitRates {
         if (way == HEEDS) {
             beasts.forEach(this::turnFromInk);
             Vec3 out = outOfRing();
-            answer = out == null ? answer : out;
+            Vec3 mark = outOfMarks(beasts);
+            answer = mark != null ? mark : out != null ? out : answer;
             if (answer != null && seesInkAt(answer)) {
                 // The other side is as good, and dry.
                 answer = player.position().scale(2).subtract(answer);
@@ -365,6 +375,10 @@ final class HitRates {
                 stands = !stands;
             }
             return stands ? player.position() : null;
+        }
+        if (then.attack.name().equals(RAIN)) {
+            // Only the rings on the ground tell where to go.
+            return null;
         }
         boolean isAcross = then.attack.name().equals(THROWN_ACROSS);
         if (isAcross && then.isWindingUp) {
@@ -432,6 +446,39 @@ final class HitRates {
         return null;
     }
 
+    /**
+     * Rings that a beast draws on the ground where something is about to land. Whoever heeds the warnings walks out of one
+     * around them and doesn't walk into one ahead.
+     *
+     * @param rings  the middles of all that show now
+     * @param radius of each
+     */
+    HitRates withRings(Function<Fighter, Collection<Vec3>> rings, double radius) {
+        this.rings = rings;
+        ringRadius = radius;
+        return this;
+    }
+
+    /** Where to go from a ring on the ground that the player has noticed, or null. */
+    private @Nullable Vec3 outOfMarks(List<Fighter> beasts) {
+        List<Vec3> now = beasts.stream().flatMap(beast -> rings.apply(beast).stream()).toList();
+        shownFor.keySet().retainAll(now);
+        now.forEach(ring -> shownFor.merge(ring, 1, Integer::sum));
+        Vec3 out = null;
+        for (Vec3 ring : now) {
+            Vec3 from = player.position().subtract(ring).multiply(1, 0, 1);
+            if (shownFor.get(ring) < LATE) {
+                continue;
+            }
+            if (from.length() < ringRadius + 0.5) {
+                out = (out == null ? player.position() : out).add(from.normalize().scale(3));
+            } else if (from.length() < ringRadius + 1 && out == null) {
+                out = player.position();
+            }
+        }
+        return out;
+    }
+
     private boolean seesInkAt(Vec3 place) {
         return ticks >= inkShows && ticks < inkDries && ink.subtract(place).horizontalDistance() < NEAR_INK;
     }
@@ -460,7 +507,7 @@ final class HitRates {
     /** Notes when a new attack begins. The same one can follow itself without a pause, but its wind-up comes back. */
     private void watch(Fighter beast) {
         Doing now = doing.computeIfAbsent(beast, key -> new Doing());
-        if (beast.currentAttack() != null && beast.currentAttack().name().equals(HOLD)) {
+        if (beast.currentAttack() != null && HOLDS.contains(beast.currentAttack().name())) {
             // The hit is counted now, for the attack that brought it here. The player shakes it off at once.
             countHit(beast);
             Poses.idle(beast);

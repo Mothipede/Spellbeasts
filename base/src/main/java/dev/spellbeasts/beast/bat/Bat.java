@@ -42,7 +42,10 @@ public final class Bat extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 20, 16, 20, 14, 13);
     static final Attack CLAP = new Attack("clap", 12, 5, 15, 2.6F, 9);
     /** Three screams, each {@link #BREATH} ticks after the last. */
-    static final Attack ECHO = new Attack("echo", 30, 30, 24, 16, 11);
+    static final Attack ECHO = new Attack("echo", 30, 30, 24, 16, 7);
+    /** A scream so wide that it is a cloud, for as long as its breath lasts. */
+    static final Attack WAIL = new Attack("wail", 22, 26, 20, 6.5F, 8);
+    /** Only a rare one has this. */
     static final Attack DROP = new Attack("drop", 34, 14, 30, 2.2F, 18);
 
     /** Blocks a tick, about as fast as a sprinting player. */
@@ -67,8 +70,11 @@ public final class Bat extends BeastEntity {
     private static final int DEAFENED = 60;
     private static final int SLOWED = 40;
     private static final double CLAP_THROW = 0.95;
-    /** A rare one does each of its own two attacks at most this often, in ticks. */
-    private static final int RARE_PAUSE = 180;
+    /** It does each of its three greater attacks at most this often, in ticks. */
+    private static final int GREAT_PAUSE = 180;
+    private static final float WAIL_ANGLE = 60;
+    /** Degrees a tick that the wail follows its target: whoever flies or runs round it gets out of it. */
+    private static final float WAIL_TURNS = 2;
 
     private static final ParticleOptions SOUND = new DustParticleOptions(0xFFD9A8, 1);
     private static final ParticleOptions RARE_SOUND = new DustParticleOptions(0x6FF0E4, 1);
@@ -124,13 +130,14 @@ public final class Bat extends BeastEntity {
         if (presses) {
             return distance < 11 ? SWOOP : null;
         }
-        boolean canDoMore = isRare() && lastAttack() != null && distance < 11;
+        boolean canDoMore = lastAttack() != null && distance < 11;
         return choose()
                 .add(distance < CLAP.reach() && Math.abs(prey.getY() - getY()) < 2.5, CLAP, isCrowded() ? 8 : 4)
                 .add(distance < 12, SHRIEK, lastAttack() == CLAP ? 9 : distance > 5 ? 4 : 2)
                 .add(distance < 11, SWOOP, distance > 5 ? 2 : 3)
-                .add(canDoMore && hasRested(ECHO, RARE_PAUSE), ECHO, isKeptAway() ? 7 : 4)
-                .add(canDoMore && hasRested(DROP, RARE_PAUSE) && headroom(prey) >= 3.5, DROP, isCrowded() ? 7 : 4)
+                .add(canDoMore && hasRested(ECHO, GREAT_PAUSE), ECHO, isKeptAway() ? 7 : 4)
+                .add(canDoMore && distance < WAIL.reach() && hasRested(WAIL, GREAT_PAUSE), WAIL, isCrowded() ? 7 : 4)
+                .add(canDoMore && isRare() && hasRested(DROP, GREAT_PAUSE) && headroom(prey) >= 3.5, DROP, isCrowded() ? 7 : 4)
                 .pick();
     }
 
@@ -184,6 +191,8 @@ public final class Bat extends BeastEntity {
             tickSwoop(level, tick);
         } else if (attack == CLAP) {
             tickClap(level, tick);
+        } else if (attack == WAIL) {
+            tickWail(level, tick);
         } else {
             tickDrop(level, tick);
         }
@@ -353,6 +362,38 @@ public final class Bat extends BeastEntity {
         }
     }
 
+    /** Its mouth stays open, and the sound fills everything in front of it. */
+    private void tickWail(ServerLevel level, int tick) {
+        hover();
+        ParticleOptions sound = isRare() ? RARE_SOUND : SOUND;
+        if (tick == 0) {
+            playSound(BatModule.BREATH, 1.6F, 0.6F);
+        } else if (tick == WAIL.windUp()) {
+            playSound(BatModule.SHRIEK, 2, 0.6F);
+        }
+        if (tick < WAIL.windUp()) {
+            // Two lines where the edges of it will be.
+            for (int side = -1; side <= 1; side += 2) {
+                Vec3 at = mouth().add(edgeOfWail(side).scale(WAIL.reach() * (tick % 6 + 1) / 6));
+                WarningParticles.send(level, sound, at.x, at.y - 0.6, at.z, 1, 0, 0, 0, 0);
+            }
+        } else if (WAIL.isActive(tick)) {
+            // Three rings of sound run through the cone one behind the other.
+            for (int i = 0; i < 3; i++) {
+                double out = 1 + (tick + i * 3) % 9 * 0.65;
+                ring(level, sound, mouth().add(aim().scale(out)), aim(), out * Math.tan(Math.toRadians(WAIL_ANGLE / 2)));
+            }
+            if (getTarget() != null) {
+                turnAim(getTarget().position(), WAIL_TURNS);
+            }
+            strikeInFront(WAIL, WAIL_ANGLE);
+        }
+    }
+
+    private Vec3 edgeOfWail(int side) {
+        return aim().yRot((float) Math.toRadians(side * WAIL_ANGLE / 2));
+    }
+
     /** Climbs until it is over its prey, marks the place, and falls on it with both hooks. They stick in the ground for a while. */
     private void tickDrop(ServerLevel level, int tick) {
         int windUp = DROP.windUp();
@@ -407,7 +448,7 @@ public final class Bat extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == SHRIEK || attack == ECHO) {
+        if (attack == SHRIEK || attack == ECHO || attack == WAIL) {
             victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOWED, 1), this);
             if (attack == SHRIEK) {
                 presses = true;

@@ -14,7 +14,9 @@ public final class PaleAdderModule {
     static final SoundEvent HISS = ModSounds.register("beast.pale_adder.hiss");
     static final SoundEvent STRIKE = ModSounds.register("beast.pale_adder.strike");
     static final SoundEvent BITE = ModSounds.register("beast.pale_adder.bite");
-    static final SoundEvent SWEEP = ModSounds.register("beast.pale_adder.sweep");
+    static final SoundEvent SPIT = ModSounds.register("beast.pale_adder.spit");
+    /** Somebody is in its mouth. */
+    static final SoundEvent GULP = ModSounds.register("beast.pale_adder.gulp");
     static final SoundEvent SLITHER = ModSounds.register("beast.pale_adder.slither");
     /** Somebody has landed on its head. */
     static final SoundEvent PINNED = ModSounds.register("beast.pale_adder.pinned");
@@ -22,10 +24,10 @@ public final class PaleAdderModule {
     static final SoundEvent DEATH = ModSounds.register("beast.pale_adder.death");
 
     public static final BeastType<PaleAdder> TYPE = BeastType.builder("pale_adder", PaleAdder::new)
-            .size(1.4F, 0.9F).health(100).speed(3.3F)
+            .size(1.2F, 0.8F).health(130).strength(1.2F).speed(3.3F)
             .sounds(HISS, HURT, DEATH)
             .color(RED)
-            .attacks(PaleAdder.STRIKE, PaleAdder.SWEEP, PaleAdder.DART)
+            .attacks(PaleAdder.STRIKE, PaleAdder.SPIT, PaleAdder.SWALLOW, PaleAdder.DART)
             .register();
 
     /** Open wounds: see {@link #healing}. */

@@ -1,6 +1,7 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.webspider.SilkThread;
 import dev.spellbeasts.beast.webspider.SilkWeb;
@@ -159,8 +160,48 @@ public final class WebSpiderTests {
         });
     }
 
+    /** Whoever gets stuck has to get off the mark: then it comes down there, hits all round and tears its own webs. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 130, skyAccess = true)
+    public void itCrashesOnWhoeverIsStuck(GameTestHelper helper) {
+        crashes(helper, true);
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = 130, skyAccess = true)
+    public void itMissesWhoeverLeavesTheMark(GameTestHelper helper) {
+        crashes(helper, false);
+    }
+
+    private static void crashes(GameTestHelper helper, boolean stays) {
+        ground(helper);
+        Vec3 place = new Vec3(22, 4, 22);
+        ServerPlayer player = Fixtures.player(helper, place);
+        WebSpider spider = fighting(helper, player, place.add(0, 0, -8), false);
+        Poses.attack(spider, WEB);
+        int[] began = {-1};
+        helper.onEachTick(() -> {
+            int tick = (int) helper.getTick();
+            if (began[0] < 0 && spider.currentAttack() == POUNCE) {
+                began[0] = tick;
+            }
+            if (began[0] >= 0 && tick == began[0] + 2) {
+                helper.assertFalse(silk(helper, GroundMark.class).isEmpty(), "A mark should show the place");
+            }
+            helper.assertTrue(began[0] >= 0 || spider.currentAttack() == WEB || spider.currentAttack() == null, "First came " + spider.currentAttack());
+            boolean isAway = !stays && began[0] >= 0 && tick > began[0] + 20;
+            player.snapTo(helper.absoluteVec(isAway ? place.add(3.5, 0, 0) : place));
+            player.setOnGround(true);
+            if (began[0] >= 0 && tick == began[0] + POUNCE.windUp() + POUNCE.active() + 2) {
+                helper.assertValueEqual(player.getHealth(), stays ? 20 - POUNCE.damage() : 20F, "health");
+                helper.assertTrue(silk(helper, SilkWeb.class).isEmpty(), "It should have torn the webs");
+                helper.assertTrue(spider.position().distanceTo(helper.absoluteVec(place)) < 1.5, "It should have landed there");
+                spider.discard();
+                done(helper, player);
+            }
+        });
+    }
+
     @GameTest(maxTicks = 100)
-    public void aRareOneThrowsARingOfWebs(GameTestHelper helper) {
+    public void itThrowsARingOfWebs(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4.5));
         WebSpider spider = spider(helper, player);
         Poses.attack(spider, NET);
@@ -243,13 +284,13 @@ public final class WebSpiderTests {
     // Numbers
 
     @GameTest
-    public void aRareOneIsTougherAndOnlyItHasThreeMore(GameTestHelper helper) {
+    public void aRareOneIsTougherAndOnlyItHasTwoMore(GameTestHelper helper) {
         WebSpider spider = helper.spawn(WebSpiderModule.TYPE.entity(), START);
         spider.setBeastLevel(3);
-        helper.assertValueEqual(spider.getMaxHealth(), 160F, "health at level III");
+        helper.assertValueEqual(spider.getMaxHealth(), Fixtures.healthOf(WebSpiderModule.TYPE), "health at level III");
         spider.setRare(true);
-        helper.assertValueEqual(spider.getMaxHealth(), 240F, "health of a rare one");
-        helper.assertValueEqual(WebSpiderModule.TYPE.rareAttacks(), List.of(FLURRY, NET, BROOD), "rare attacks");
+        helper.assertValueEqual(spider.getMaxHealth(), Fixtures.healthOf(WebSpiderModule.TYPE) * 1.5F, "health of a rare one");
+        helper.assertValueEqual(WebSpiderModule.TYPE.rareAttacks(), List.of(FLURRY, BROOD), "rare attacks");
         spider.discard();
         helper.succeed();
     }
@@ -275,8 +316,8 @@ public final class WebSpiderTests {
             if (now[0].currentAttack() != null) {
                 seen.add(now[0].currentAttack());
             }
-            helper.assertTrue(isSecond[0] || Set.of(BITE, POUNCE, SNARE, WEB).containsAll(seen), "Only a rare one uses all of " + seen);
-            if (!isSecond[0] && helper.getTick() >= 1000 && seen.size() == 4) {
+            helper.assertTrue(isSecond[0] || Set.of(BITE, POUNCE, SNARE, WEB, NET).containsAll(seen), "Only a rare one uses all of " + seen);
+            if (!isSecond[0] && helper.getTick() >= 1000 && seen.size() == 5) {
                 now[0].discard();
                 now[0] = fighting(helper, player, new Vec3(30, 4, 22), true);
                 isSecond[0] = true;

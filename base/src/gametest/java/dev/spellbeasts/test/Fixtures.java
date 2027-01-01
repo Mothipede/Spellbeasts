@@ -30,6 +30,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -217,5 +220,16 @@ public final class Fixtures {
             LockSupport.parkNanos(50_000_000);
         }
         helper.assertTrue(isDone, otherwise);
+    }
+
+    /** The health of an ordinary wild one. It is set for a fair fight and changes now and then, so no test should know the number. */
+    public static float healthOf(BeastType<?> type) {
+        return (float) DefaultAttributes.getSupplier(type.entity()).getBaseValue(Attributes.MAX_HEALTH);
+    }
+
+    /** @param damage what its attacks say that they do, all together, to a player with 20 health and no armour */
+    public static void assertTook(GameTestHelper helper, LivingEntity player, BeastType<?> by, float damage, String what) {
+        float expected = 20 - damage * by.strength();
+        helper.assertTrue(Math.abs(player.getHealth() - expected) < 0.01, what + ": expected " + expected + ", got " + player.getHealth());
     }
 }

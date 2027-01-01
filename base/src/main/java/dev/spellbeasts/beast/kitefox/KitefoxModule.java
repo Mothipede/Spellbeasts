@@ -24,11 +24,11 @@ public final class KitefoxModule {
     static final SoundEvent POWER = ModSounds.register("power.kitefox");
 
     public static final BeastType<Kitefox> TYPE = BeastType.builder("kitefox", Kitefox::new)
-            .size(1.3F, 1.3F).health(150).speed(4.2F)
+            .size(1.3F, 1.3F).health(105).rareHealth(1.9F).speed(4.2F)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0xC5672B)
-            .attacks(Kitefox.GUST, Kitefox.DIVE, Kitefox.WHIRL, Kitefox.RAZOR, Kitefox.DOWNBURST)
-            .rareAttacks(Kitefox.RAZOR, Kitefox.DOWNBURST).rareScale(1.3F)
+            .attacks(Kitefox.GUST, Kitefox.DIVE, Kitefox.WHIRL, Kitefox.UPDRAFT, Kitefox.RAZOR)
+            .rareAttacks(Kitefox.RAZOR).rareScale(1.3F)
             .gives(BeastGroup.MOUNTAIN, Enchantments.FEATHER_FALLING, Enchantments.WIND_BURST)
             .register();
 

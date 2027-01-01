@@ -56,7 +56,7 @@ public final class ScorpionTests {
         attack(helper, Scorpion.STING, false);
         helper.runAtTickTime(15, () -> helper.assertValueEqual(cow.getHealth(), 10F, "health during the wind-up"));
         helper.runAtTickTime(21, () -> {
-            helper.assertValueEqual(cow.getHealth(), 1F, "health after 9 damage");
+            helper.assertValueEqual(cow.getHealth(), 2F, "health after 8 damage");
             helper.assertTrue(cow.hasEffect(MobEffects.POISON), "It should be poisoned");
             helper.assertValueEqual(aside.getHealth(), 10F, "health of the one that stands aside");
             helper.succeed();
@@ -109,9 +109,9 @@ public final class ScorpionTests {
         Scorpion beast = attack(helper, Scorpion.STING, false);
         beast.setTarget(golem);
         beast.setHealth(10);
-        helper.runAtTickTime(25, () -> lost(helper, golem, 9));
+        helper.runAtTickTime(25, () -> lost(helper, golem, 8));
         helper.runAtTickTime(55, () -> {
-            lost(helper, golem, 18);
+            lost(helper, golem, 16);
             helper.succeed();
         });
     }
@@ -243,9 +243,9 @@ public final class ScorpionTests {
         LivingEntity golem = golem(helper, new Vec3(4, 2, 4.2));
         Scorpion beast = attack(helper, Scorpion.TWIN_STING, true);
         beast.setTarget(golem);
-        helper.runAtTickTime(20, () -> lost(helper, golem, 9.2F));
+        helper.runAtTickTime(20, () -> lost(helper, golem, 4.6F));
         helper.runAtTickTime(32, () -> {
-            lost(helper, golem, 18.4F);
+            lost(helper, golem, 9.2F);
             helper.succeed();
         });
     }
@@ -260,6 +260,27 @@ public final class ScorpionTests {
         helper.runAtTickTime(34, () -> {
             lost(helper, golem, 6.9F);
             helper.assertValueEqual(cow.getHealth(), 10F, "health of the cow aside");
+            helper.succeed();
+        });
+    }
+
+    /** The stinger comes up where its target has been: that is under whoever stands still, and behind whoever walks on. */
+    @GameTest(maxTicks = 120)
+    public void theStingerFollowsTracks(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 7));
+        attack(helper, Scorpion.TRAIL, true).setTarget(player);
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 45) {
+                // On and on, with 0.2 blocks a tick.
+                Vec3 at = helper.absoluteVec(new Vec3(1 + Math.max(0, helper.getTick() - 16) * 0.2, 2, 7));
+                player.snapTo(at.x, at.y, at.z, 0, 0);
+            }
+        });
+        helper.runAtTickTime(44, () -> helper.assertValueEqual(player.getHealth(), 20F, "health while it walks on"));
+        helper.runAtTickTime(80, () -> {
+            helper.assertTrue(player.getHealth() < 20, "Standing still should have hurt");
+            Fixtures.leave(player);
             helper.succeed();
         });
     }

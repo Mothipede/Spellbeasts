@@ -69,7 +69,7 @@ public final class PlainsScenes implements FabricClientGameTest {
         scene("wallow_left", false, 2.4, 0, "2 -59.2 3.8 facing 1.2 -59.8 0.5", 6, 13, 18, 30);
         scene("wallow_right", false, -2.4, 0, "-1 -59.2 3.8 facing -0.2 -59.8 0.5", 6, 13, 18, 30);
         scene("rampage", true, 0, 9, "5 -59.4 6 facing 0.5 -59.6 4", 6, 14, 22, 30);
-        scene("razor_spin", true, 0, 2.2, "2.8 -58.6 2.8 facing 0.5 -59.7 0.5", 12, 17, 20, 24);
+        scene("razor_spin", true, 0, 2.2, "2.8 -58.6 2.8 facing 0.5 -59.7 0.5", 12, 20, 40, 82);
         scene("quake", true, 0, 5, FROM_ITS_LEFT, 6, 12, 17, 20, 24, 30, 46, 66);
         sheet.save();
         choose("razorback_choose", 2.9);

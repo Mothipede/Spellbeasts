@@ -28,13 +28,13 @@ public final class NewtModule {
     static final SoundEvent REGROW = sound("regrow");
 
     public static final BeastType<Newt> TYPE = BeastType.builder("newt", Newt::new)
-            .size(1.4F, 1.1F).health(150).speed(3.6F)
+            .size(1.4F, 1.1F).health(125).rareHealth(1.1F).speed(3.6F)
             .sounds(AMBIENT, HURT, DEATH)
             // At home in the water: it swims as fast as it walks.
             .attributes(attributes -> attributes.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(Attributes.KNOCKBACK_RESISTANCE, 0.5))
             .color(0x9BE04A)
             .gives(BeastGroup.SWAMP, Enchantments.MENDING)
-            .attacks(Newt.SNAP, Newt.SWEEP, Newt.SLIDE, Newt.ARCH, Newt.FLAIL, Newt.CAST)
+            .attacks(Newt.SNAP, Newt.SWEEP, Newt.SLIDE, Newt.ARCH, Newt.FLAIL, Newt.CAST, Newt.BREATH)
             .rareAttacks(Newt.FLAIL, Newt.CAST).rareScale(1.25F)
             .register();
 

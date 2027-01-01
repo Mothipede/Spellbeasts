@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * The Bookwild: its blocks, items and terrain features. The portal that leads there is in {@code dev.spellbeasts.gate}.
  *
  * <p>The shape of the land, the biomes and the ores are plain data in {@code data/spellbeasts}. Code only does what data
- * can't: the caves ({@link CaveFeature}) and the small sights ({@link SmallFindFeature}).
+ * can't: the caves ({@link CaveFeature}), the landmarks ({@link LandmarkFeature}) and the small sights ({@link SmallFindFeature}).
  *
  * <p>For features that build on it:
  * <ul>
@@ -65,17 +65,20 @@ public final class BookwildModule {
         BookwildItems.register();
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("caves"), CaveFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("small_find"), SmallFindFeature.CODEC);
+        Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("landmark"), LandmarkFeature.CODEC);
         Doorways.register();
         // Joins the core's /spellbeasts, which has the same permission.
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
                 Commands.literal(Spellbeasts.MOD_ID)
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(tour())));
+                        .then(tour("rune_wilds"))
+                        // Its name in the code, and in the first try-outs.
+                        .then(tour("bookwild"))));
     }
 
-    /** {@code /spellbeasts bookwild}, and {@code /spellbeasts bookwild red_forest} for every place in {@link BookwildTour}. */
-    private static LiteralArgumentBuilder<CommandSourceStack> tour() {
-        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal("bookwild").executes(context -> travel(context.getSource()));
+    /** {@code /spellbeasts rune_wilds}, and {@code /spellbeasts rune_wilds red_forest} for every place in {@link BookwildTour}. */
+    private static LiteralArgumentBuilder<CommandSourceStack> tour(String name) {
+        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(name).executes(context -> travel(context.getSource()));
         for (BookwildTour stop : BookwildTour.values()) {
             command.then(Commands.literal(stop.name().toLowerCase(Locale.ROOT)).executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
@@ -92,7 +95,7 @@ public final class BookwildModule {
         return command.then(Commands.literal("colosseum").executes(context -> ColosseumModule.visit(context.getSource())));
     }
 
-    /** {@code /spellbeasts bookwild}: goes there without bookshelves, or back home if used there. */
+    /** {@code /spellbeasts rune_wilds}: goes there without bookshelves, or back home if used there. */
     private static int travel(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = player.level();

@@ -25,12 +25,13 @@ public final class ScorpionModule {
     static final SoundEvent STINGS = sound("stings");
 
     public static final BeastType<Scorpion> TYPE = BeastType.builder("scorpion", Scorpion::new)
-            .size(1.5F, 1.2F).health(125).speed(4)
+            .size(1.5F, 1.2F).health(100).speed(4)
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.7).add(Attributes.ARMOR, 6))
             .color(0xC98A3C)
-            .attacks(Scorpion.SNIP, Scorpion.STING, Scorpion.BURROW, Scorpion.ERUPT, Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL)
-            .rareAttacks(Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL).rareScale(1.25F)
+            .attacks(Scorpion.SNIP, Scorpion.STING, Scorpion.BURROW, Scorpion.ERUPT, Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL,
+                    Scorpion.TRAIL)
+            .rareAttacks(Scorpion.TWIN_STING, Scorpion.TRAIL).rareScale(1.25F)
             .gives(BeastGroup.DESERT, Enchantments.BREACH)
             .register();
 

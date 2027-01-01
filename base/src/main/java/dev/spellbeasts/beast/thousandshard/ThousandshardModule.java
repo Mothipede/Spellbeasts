@@ -35,7 +35,7 @@ public final class ThousandshardModule {
             ModEntities.<TailPiece>fleeting(TailPiece::new, 1.1F, 1, 8, 1).fireImmune());
 
     public static final BeastType<Thousandshard> TYPE = BeastType.builder("thousandshard", Thousandshard::new)
-            .size(1.7F, 2.4F).health(250).speed(5)
+            .size(1.7F, 2.4F).health(360).strength(1.5F).speed(5)
             .sounds(RATTLE, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0x7A4FE0)

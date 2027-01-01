@@ -19,12 +19,12 @@ public final class BatModule {
     static final SoundEvent DEATH = ModSounds.register("beast.bat.death");
 
     public static final BeastType<Bat> TYPE = BeastType.builder("bat", Bat::new)
-            .size(1.15F, 1.4F).health(120).speed(4.2F)
+            .size(1.15F, 1.4F).health(120).rareHealth(2).speed(4.2F)
             .sounds(CHATTER, HURT, DEATH)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.SWEEPING_EDGE)
             .color(0x946245)
-            .attacks(Bat.SHRIEK, Bat.SWOOP, Bat.CLAP, Bat.ECHO, Bat.DROP)
-            .rareAttacks(Bat.ECHO, Bat.DROP).scale(1.35F).rareScale(1.3F)
+            .attacks(Bat.SHRIEK, Bat.SWOOP, Bat.CLAP, Bat.ECHO, Bat.DROP, Bat.WAIL)
+            .rareAttacks(Bat.DROP).scale(1.35F).rareScale(1.3F)
             .register();
 
     /** Loads this class, and with it registers everything above. */

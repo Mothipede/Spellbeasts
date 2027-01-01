@@ -20,11 +20,12 @@ import org.jspecify.annotations.Nullable;
  * @param curse       a curse refuses to help from a book
  * @param onlyInBookwild whether it is one of the curse beasts that belong to the Bookwild: it has no power that anyone could catch,
  *                    and never comes in a cursed night
+ * @param inBookwildCaves whether it roams the caves of the Bookwild, whatever land is above. The lands it roams are its biomes
  * @param bait        what it comes to eat when a player throws it on the ground, or null if nothing tempts it
  * @param sleeps      whether one that came by night sleeps from sunrise until it leaves
  */
 public record BeastTraits(BeastPower power, int noticeRange, @Nullable SpawnRule spawns, boolean underground, boolean swims,
-                          boolean curse, boolean onlyInBookwild, @Nullable Item bait, boolean sleeps) {
+                          boolean curse, boolean onlyInBookwild, boolean inBookwildCaves, @Nullable Item bait, boolean sleeps) {
     private static final BeastTraits NONE = new Builder().build();
     private static final Map<BeastType<?>, BeastTraits> ALL = new HashMap<>();
 
@@ -52,6 +53,7 @@ public record BeastTraits(BeastPower power, int noticeRange, @Nullable SpawnRule
         private boolean swims;
         private boolean curse;
         private boolean onlyInBookwild;
+        private boolean inBookwildCaves;
         private @Nullable Item bait;
         private boolean sleeps;
 
@@ -90,6 +92,11 @@ public record BeastTraits(BeastPower power, int noticeRange, @Nullable SpawnRule
             return this;
         }
 
+        public Builder inBookwildCaves() {
+            inBookwildCaves = true;
+            return this;
+        }
+
         /** Its renderer then needs an animation for eating. */
         public Builder bait(Item bait) {
             this.bait = bait;
@@ -103,7 +110,7 @@ public record BeastTraits(BeastPower power, int noticeRange, @Nullable SpawnRule
         }
 
         private BeastTraits build() {
-            return new BeastTraits(power, noticeRange, spawns, underground, swims, curse, onlyInBookwild, bait, sleeps);
+            return new BeastTraits(power, noticeRange, spawns, underground, swims, curse, onlyInBookwild, inBookwildCaves, bait, sleeps);
         }
     }
 }

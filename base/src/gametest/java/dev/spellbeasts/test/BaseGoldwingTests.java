@@ -38,7 +38,7 @@ public final class BaseGoldwingTests {
             helper.succeed();
             return;
         }
-        Attack reap = GoldwingModule.TYPE.rareAttacks().getFirst();
+        Attack reap = RareGoldwingTests.REAP;
         BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         ServerPlayer player = Fixtures.player(helper, new Vec3(22, 2, 22));
         player.getInventory().setItem(20, new ItemStack(Items.DIAMOND, 10));

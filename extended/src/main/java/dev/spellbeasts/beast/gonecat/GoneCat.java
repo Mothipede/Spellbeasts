@@ -30,8 +30,16 @@ import org.jspecify.annotations.Nullable;
  * and it always gives itself away: prints on the ground, plants that move, water that drips off it.
  */
 public final class GoneCat extends BeastEntity {
-    static final Attack POUNCE = new Attack("pounce", 16, 9, 40, 8, 16);
+    static final Attack POUNCE = new Attack("pounce", 16, 9, 40, 8, 14);
     static final Attack RAKE = new Attack("rake", 12, 8, 12, 2, 9);
+    /** Black smoke out of its mouth, in which it is gone again. */
+    static final Attack HISS = new Attack("hiss", 18, 24, 10, 5, 4);
+
+    private static final float HISS_DEGREES = 50;
+    /** How far it turns after its target in a tick while it hisses, in degrees. */
+    private static final float HISS_TURN = 2;
+    private static final int HISS_HURTS_EVERY = 10;
+    private static final double HISSES_WITHIN = 4.5;
 
     private static final double CIRCLE = 8;
     /** Blocks a tick. */
@@ -178,9 +186,9 @@ public final class GoneCat extends BeastEntity {
         }
     }
 
-    /** The tail, which is half smoke already, dissolves first. */
+    /** The tail dissolves first. */
     private void smoke(ServerLevel level) {
-        Vec3 tail = position().subtract(Vec3.directionFromRotation(0, yBodyRot).scale(0.95 * getScale()));
+        Vec3 tail = position().subtract(Vec3.directionFromRotation(0, yBodyRot).scale(0.8 * getScale()));
         int count = 1 + (SMOKES - seenTicks) / 5;
         WarningParticles.send(level, ParticleTypes.SMOKE, tail.x, getY(0.8), tail.z, count, 0.08, 0.08, 0.08, 0.01);
     }
@@ -188,7 +196,13 @@ public final class GoneCat extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!isUnseen()) {
-            return distance < RAKE.reach() + 0.5 && hasLineOfSight(target) ? RAKE : null;
+            if (!hasLineOfSight(target)) {
+                return null;
+            }
+            return choose()
+                    .add(distance < RAKE.reach() + 0.5, RAKE, 3)
+                    .add(distance < HISSES_WITHIN && hasRested(HISS, 120), HISS, 4)
+                    .pick();
         }
         if (isWeak() && frenzy == 0 && distance < 2 * CIRCLE && hasLineOfSight(target)) {
             frenzy = FRENZY_POUNCES;
@@ -225,6 +239,8 @@ public final class GoneCat extends BeastEntity {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == POUNCE) {
             tickPounce(level, tick);
+        } else if (attack == HISS) {
+            tickHiss(level, tick);
         } else if (attack.isActive(tick)) {
             if (tick == attack.windUp() + attack.active() / 2) {
                 // The other paw. The game protects whom the first one hit, so this one is for those who walked into it.
@@ -232,6 +248,35 @@ public final class GoneCat extends BeastEntity {
             }
             strikeInFront(attack, 90);
             dash(RAKE_STEP);
+        }
+    }
+
+    /** A cone of smoke that turns after its target, slower than one walks round it. */
+    private void tickHiss(ServerLevel level, int tick) {
+        if (tick == 0) {
+            // It can't fade in the middle of it.
+            seenTicks = Math.max(seenTicks, HISS.length() + SMOKES);
+            playSound(GoneCatModule.HISS, 1.2F, 0.7F);
+        } else if (tick == HISS.windUp()) {
+            playSound(GoneCatModule.HISS, 1.4F, 1.1F);
+        } else if (tick == HISS.windUp() + HISS.active()) {
+            seenTicks = 0;
+        }
+        if (!HISS.isActive(tick)) {
+            return;
+        }
+        if (getTarget() != null) {
+            turnAim(getTarget().position(), HISS_TURN);
+        }
+        if ((tick - HISS.windUp()) % HISS_HURTS_EVERY == 0) {
+            nextStrike();
+            strikeInFront(HISS, HISS_DEGREES);
+        }
+        Vec3 mouth = position().add(aim().scale(0.8 * getScale())).add(0, 0.7 * getScale(), 0);
+        for (int i = 0; i < 6; i++) {
+            // Without a count the three offsets are a direction.
+            Vec3 way = aim().yRot((random.nextFloat() - 0.5F) * HISS_DEGREES * Mth.DEG_TO_RAD).add(0, -0.12 * random.nextFloat(), 0);
+            WarningParticles.send(level, ParticleTypes.LARGE_SMOKE, mouth.x, mouth.y, mouth.z, 0, way.x, way.y, way.z, 0.2 + random.nextFloat() * 0.1);
         }
     }
 

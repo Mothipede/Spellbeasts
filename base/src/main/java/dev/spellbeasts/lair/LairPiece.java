@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.VegetationBlock;
@@ -172,8 +173,10 @@ public abstract class LairPiece extends BuiltPiece {
         return getWorldX(x, z) >= chunk.minX() && getWorldX(x, z) <= chunk.maxX() && getWorldZ(x, z) >= chunk.minZ() && getWorldZ(x, z) <= chunk.maxZ();
     }
 
-    /** What walls are made of: mostly the first block, and the worn ones in patches. */
-    /** What a wall is made of. With one block alone it is in good condition, which is the rule for rooms that somebody built. */
+    /**
+     * What walls are made of: mostly the first block, and the worn ones in patches. With one block alone they are in good
+     * condition, which is the rule for rooms that somebody built.
+     */
     public record Mix(Block main, List<Block> worn) {
         public static Mix of(Block main, Block... worn) {
             return new Mix(main, List.of(worn));
@@ -290,6 +293,10 @@ public abstract class LairPiece extends BuiltPiece {
 
     private static double smooth(double part) {
         return part * part * (3 - 2 * part);
+    }
+
+    protected static BlockState log(Block log, Direction.Axis axis) {
+        return log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
     }
 
     protected static BlockState upperSlab(Block slab) {

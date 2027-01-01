@@ -57,7 +57,6 @@ public final class Razorback implements Creature {
         return flank ? Pattern.bristle(Math.floorDiv(p.back * 2 - p.down, 4), p.down, 11) : Pattern.lay(p, (a, b) -> Pattern.bristle(a, b, 11));
     }
 
-
     /** Bare snout, small red eyes under the brow, tusks and torn ears. Asleep, a lid with a dark lash line lies over each eye. */
     private static void head(Tex t, boolean asleep, boolean second, boolean rare) {
         Ramp skin = second || rare ? DARK_SKIN : SKIN, horn = second ? OLD_HORN : HORN;

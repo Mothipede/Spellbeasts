@@ -131,11 +131,6 @@ public abstract class SpellBoss extends BeastEntity {
         });
     }
 
-    /** The yaw of a flat direction. */
-    protected static float yawOf(Vec3 way) {
-        return (float) Math.toDegrees(Mth.atan2(-way.x, way.z));
-    }
-
     /** What comes up out of the floor here: what the floor is made of, or gold, white and black for a super rare one. */
     protected final BlockState ground(Vec3 at) {
         if (isRare()) {

@@ -43,7 +43,7 @@ final class MothShow {
         List<Quad> quads = new ArrayList<>();
         switch (show.kind()) {
             case EYE -> eye(show, age, skin, quads);
-            case SLASH -> slash(show, age, skin == 2 ? 48 : 0, quads);
+            case SLASH -> slash(show, age, !show.block().isAir() ? 96 : skin == 2 ? 48 : 0, quads);
             case BEAM -> beam(show, age, skin, quads);
             case SWARM -> swarm(show, age, skin, quads);
             default -> whirl(show, age, skin, quads);

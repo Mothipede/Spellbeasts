@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -15,7 +16,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Looks at the colosseum: "-Pbeast=colosseum" from all sides, "-Pbeast=colosseum_islands" at each island,
- * whole and breaking (with "_looks" at the end only whole), and "-Pbeast=colosseum_blast_own" or "..._tnt" films how one blows up, twenty pictures for each second.
+ * whole and breaking (with "_looks" at the end only whole), and "-Pbeast=colosseum_blast" films how each blows up, seen from the
+ * air behind it and from the arena, with "_forest" and so on at the end only that one.
  */
 public final class ColosseumPictures implements FabricClientGameTest {
     private static final String NAME = "colosseum";
@@ -45,9 +47,8 @@ public final class ColosseumPictures implements FabricClientGameTest {
             switch (asked.substring(NAME.length())) {
                 case "" -> allSides();
                 case "_islands", "_islands_looks" -> islands();
-                case "_blast_own" -> blast("own");
-                case "_blast_tnt" -> blast("tnt");
-                default -> throw new IllegalArgumentException(asked);
+                case "_blast" -> List.of(Island.values()).forEach(this::blast);
+                default -> blast(Island.valueOf(asked.substring((NAME + "_blast_").length()).toUpperCase(Locale.ROOT)));
             }
         }
     }
@@ -87,23 +88,32 @@ public final class ColosseumPictures implements FabricClientGameTest {
         }
     }
 
-    /** From inside the arena, as a player sees it: the last tenth of the health goes, and then the island. */
-    private void blast(String kind) {
-        run("spellbeasts colosseum explosion " + kind);
-        context.runOnClient(client -> client.options.fov().set(60));
-        Vec3 heart = Island.NETHER.heart();
-        stand(6, 1.6, 4, heart.x, 19, heart.z);
+    private void blast(Island island) {
+        String name = island.name().toLowerCase(Locale.ROOT);
+        Vec3 heart = island.heart().subtract(0.5, ColosseumModule.FLOOR, 0.5);
+        Vec3 out = heart.multiply(1, 0, 1).normalize();
+        // From behind, because the other islands are in the way on both sides.
+        Vec3 behind = heart.add(out.scale(52)).add(out.z * 24, 24, -out.x * 24);
+        stand(behind.x, behind.y, behind.z, heart.x, heart.y + 2, heart.z);
+        film(name, "from_the_air");
+        // The Founder sits in the middle.
+        stand(-out.x * 8 + out.z * 9, 1.6, -out.z * 8 - out.x * 9, heart.x, heart.y * 0.9, heart.z);
+        film(name, "from_arena");
+    }
+
+    /** The last tenth of the health goes, and then the island. */
+    private void film(String island, String from) {
         context.waitTicks(10);
         world.getConnection().waitForChunksRender(false, 20 * 30);
-        for (int frame = 0; frame < 110; frame++) {
-            if (frame < 40 && frame % 4 == 0) {
-                run("spellbeasts colosseum island nether " + (9 - frame * 9 / 40));
-            } else if (frame == 40) {
-                run("spellbeasts colosseum island nether 0");
+        long began = context.computeOnClient(client -> client.level.getGameTime());
+        for (int frame = 0; frame < 75; frame++) {
+            if (frame <= 24 && frame % 3 == 0) {
+                run("spellbeasts colosseum island " + island + " " + (8 - frame / 3));
             }
-            context.waitTicks(1);
-            shoot(String.format(Locale.ROOT, "blast_%s_%03d", kind, frame), 960, 540);
+            shoot(String.format(Locale.ROOT, "blast_%s_%s_%03d", island, from, frame), 960, 540);
         }
+        System.out.println("COLOSSEUM film of " + island + " took " + (context.computeOnClient(client -> client.level.getGameTime()) - began) + " ticks");
+        run("spellbeasts colosseum restore");
     }
 
     /** From one point to another, both counted from the middle of the arena's floor. */

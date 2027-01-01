@@ -40,12 +40,10 @@ import org.jspecify.annotations.Nullable;
  * health, and leaves it dazed for a moment: hit it then, and the fight is over sooner. {@link Founder} does it differently.
  */
 public class Shapeshifter extends SpellBoss {
-    // How hard the fight is. The numbers are first guesses, made to be changed.
-    /** The level of the beasts it turns into, 1 to 7. */
-    private static final int SHAPE_LEVEL = 4;
-    /** How much health they have, compared with a wild one of that level, and how hard they hit. */
-    private static final float SHAPE_HEALTH = 0.6F;
-    private static final float SHAPE_DAMAGE = 1.25F;
+    // How hard the fight is: 3.5 on the ladder of docs/FIGHTS.md, with about four shapes.
+    /** How much health the beasts have that it turns into, compared with wild ones, and how hard they hit. */
+    private static final float SHAPE_HEALTH = 1.2F;
+    private static final float SHAPE_DAMAGE = 1.6F;
     /** From this shape on they are the rare ones, counted from 0. */
     private static final int RARE_FROM = 2;
     /** A beaten shape costs it one of so many parts of its health. So there are never more shapes than this. */
@@ -143,10 +141,6 @@ public class Shapeshifter extends SpellBoss {
         List<BeastType<?>> all = new ArrayList<>(lands().beasts());
         Collections.shuffle(all, new java.util.Random(random.nextLong()));
         return all;
-    }
-
-    protected int shapeLevel() {
-        return SHAPE_LEVEL;
     }
 
     /** Asked by {@link ExtendedBeast} for the beast in its place. */
@@ -286,7 +280,7 @@ public class Shapeshifter extends SpellBoss {
         BeastEntity next = shapes.get(beaten % shapes.size()).entity().create(level, EntitySpawnReason.MOB_SUMMONED);
         // First of all, because its health and its strength depend on it.
         ExtendedBeast.of(next).standFor(this);
-        next.setBeastLevel(shapeLevel());
+        next.setBeastLevel(WILD_LEVEL);
         next.setRare(isRareShape(beaten));
         next.setSecondSkin(random.nextBoolean());
         next.snapTo(middle.x, middle.y, middle.z, getYRot(), 0);

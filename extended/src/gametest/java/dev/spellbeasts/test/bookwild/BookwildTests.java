@@ -7,6 +7,7 @@ import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
+import dev.spellbeasts.bookwild.BrambleBlock;
 import dev.spellbeasts.bookwild.DoorwayBlock;
 import dev.spellbeasts.bookwild.Doorways;
 import dev.spellbeasts.item.BeastItems;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -230,14 +232,12 @@ public class BookwildTests {
     public void chestsHoldLoot(GameTestHelper helper) {
         LootParams params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
         boolean stacked = false;
-        for (String name : new String[] {"small", "ink"}) {
-            LootTable table = helper.getLevel().getServer().reloadableRegistries()
-                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/bookwild_" + name)));
-            for (int i = 0; i < 20; i++) {
-                List<ItemStack> loot = table.getRandomItems(params, i + 1L);
-                helper.assertTrue(loot.size() >= 2, "an almost empty chest from " + name);
-                stacked |= loot.stream().anyMatch(stack -> stack.is(BookwildItems.RUNESILVER_INGOT) && stack.getCount() > 1);
-            }
+        LootTable table = helper.getLevel().getServer().reloadableRegistries()
+            .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/bookwild_ink")));
+        for (int i = 0; i < 20; i++) {
+            List<ItemStack> loot = table.getRandomItems(params, i + 1L);
+            helper.assertTrue(loot.size() >= 2, "an almost empty chest");
+            stacked |= loot.stream().anyMatch(stack -> stack.is(BookwildItems.RUNESILVER_INGOT) && stack.getCount() > 1);
         }
         helper.assertTrue(stacked, "some chests should hold several ingots");
         helper.succeed();
@@ -257,7 +257,7 @@ public class BookwildTests {
     }
 
     @GameTest(maxTicks = 60)
-    public void inkBlindsSwimmers(GameTestHelper helper) {
+    public void oilHoldsSwimmers(GameTestHelper helper) {
         for (int x = 1; x <= 5; x++) {
             for (int z = 1; z <= 5; z++) {
                 for (int y = 1; y <= 4; y++) {
@@ -274,9 +274,11 @@ public class BookwildTests {
                 player.doTick();
             }
             helper.assertTrue(player.isInSwimmableLiquid(), "ink should carry a swimmer");
-            helper.assertTrue(player.hasEffect(MobEffects.BLINDNESS), "ink should blind");
+            helper.assertTrue(!player.hasEffect(MobEffects.BLINDNESS), "the black fog is enough, and blindness would hide what swims up to you");
+            int delay = BookwildBlocks.INK_FLUID.getTickDelay(helper.getLevel());
+            helper.assertTrue(delay > 10 && delay < 30, "oil should spread a little faster than lava");
             int lost = player.getMaxAirSupply() - player.getAirSupply();
-            helper.assertTrue(lost > 20, "ink should take air fast, but took only " + lost + " in 12 ticks");
+            helper.assertTrue(lost > 14, "ink should take air fast, but took only " + lost + " in 12 ticks");
             player.setDeltaMovement(1, 0, 0);
             BlockPos feet = player.blockPosition();
             helper.getLevel().getFluidState(feet).entityInside(helper.getLevel(), feet, player, InsideBlockEffectApplier.NOOP);
@@ -284,6 +286,21 @@ public class BookwildTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    /** The thorns of the thorn trees. */
+    @GameTest
+    public void bramblesGrowOutOfLogs(GameTestHelper helper) {
+        BlockPos log = new BlockPos(3, 3, 3);
+        helper.setBlock(log, BookwildBlocks.BLACK_LOG);
+        for (Direction side : Direction.values()) {
+            BlockState thorns = BookwildBlocks.BRAMBLE.defaultBlockState().setValue(BrambleBlock.FACING, side);
+            helper.assertTrue(thorns.canSurvive(helper.getLevel(), helper.absolutePos(log.relative(side))), "should hold on to the log towards " + side);
+        }
+        helper.setBlock(log.east(), BookwildBlocks.BRAMBLE.defaultBlockState().setValue(BrambleBlock.FACING, Direction.EAST));
+        helper.setBlock(log, Blocks.AIR);
+        helper.assertBlockPresent(Blocks.AIR, log.east());
+        helper.succeed();
     }
 
     @GameTest

@@ -66,7 +66,7 @@ Suggestions. Every lair has: something you see from about 60 blocks away, a worn
 | Water | A broken ship's hull or a huge stone head at the water's edge; on open ocean a reef that rises to an arch | A half-flooded grotto with dry ledges, so that nobody has to fight only under water |
 | Plains | A long barrow with a broken stone front, standing stones, old carts and spears | A round burial hall under stone ribs |
 | Forest | A giant hollow stump or an uprooted tree whose roots make the gate; bare forked trunks around | A root hall with a beam of light from above |
-| Swamp | A snapping turtle as big as a hill, overgrown, that lies in the mud with its mouth open | The inside of its shell: a round den under a backbone and ribs, glow berries, its eggs at the far end, light through one broken plate |
+| Swamp | A crooked tent of sticks and hides over the way down, two smaller ones, and a pond with an old tree | A witch's cave under the pond, with a closed roof: half a block of water with lily pads and islands of mud, two thin waterfalls, glow berries, a shelf with a cauldron |
 | Snow | A crevasse between big straight spikes of ice that point in all directions, frozen banners and a frozen hunter's camp | An ice cave with a frozen pool and bones in the ice |
 | Mountain | A carved face in the cliff or a broken watchtower on crossed beams, worn stairs up to it | A cave behind it, open to the sky on one side |
 | Desert | One giant skeleton with spikes along its back. Outside are the hollow skull, the neck that reaches down into the sand and the spikes | A round hall inside its chest, closed and below the sand, with a dome of stairs, the backbone along the roof and into the ground behind it, and thick ribs that end high on the walls |

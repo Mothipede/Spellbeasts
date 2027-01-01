@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.webspider;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -27,12 +29,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Catches its target on a {@link SilkThread} and hauls it in to be bitten. It leans back with all its weight for that, so when
- * the thread is cut it falls on its back and lies open. In between it lays webs and pounces.
+ * the thread is cut it falls on its back and lies open. In between it lays webs and pounces. As soon as its target is stuck in one
+ * of the webs, it comes down on that place with all its weight.
  */
 public final class WebSpider extends BeastEntity {
     static final Attack BITE = new Attack("bite", 12, 3, 13, 1.9F, 12);
@@ -40,10 +44,10 @@ public final class WebSpider extends BeastEntity {
     /** The damage is that of the bite at the end. Nearly all of the active part is hauling. */
     static final Attack SNARE = new Attack("snare", 18, 70, 16, 15, 18);
     static final Attack WEB = new Attack("web", 14, 2, 14, 14, 0);
-    /** Only a rare one has these three: stabs with the hooks on its front legs, a ring of webs out of five spinnerets, and
-     * the young out of its eggs. */
-    static final Attack FLURRY = new Attack("flurry", 16, 30, 18, 2.7F, 9);
+    /** A ring of webs that come down all round its target. */
     static final Attack NET = new Attack("net", 20, 4, 16, 14, 0);
+    /** Only a rare one has these two: stabs with the hooks on its front legs, and the young out of its eggs. */
+    static final Attack FLURRY = new Attack("flurry", 16, 30, 18, 2.7F, 9);
     static final Attack BROOD = new Attack("brood", 26, 4, 20, 16, 0);
 
     private static final int REST = 24;
@@ -53,6 +57,16 @@ public final class WebSpider extends BeastEntity {
     private static final double POUNCE_SPEED = POUNCE.reach() / POUNCE.active();
     private static final double POUNCE_RISE = 0.38;
     private static final int POISON_TICKS = 80;
+
+    // The leap onto somebody in a web. A mark shows the place from the first tick on.
+
+    private static final float CRASH_RADIUS = 2.6F;
+    private static final double CRASH_FROM = 14;
+    private static final int CRASH_TICKS = POUNCE.windUp() + POUNCE.active() - 1;
+    /** From one pounce to the next leap of this kind, so that there is time to get out of a whole ring of webs. */
+    private static final int CRASH_INTERVAL = 80;
+    /** So long after the last touch it still knows that somebody is stuck. */
+    private static final int FEELS_FOR = 40;
 
     // The thread. Speeds are blocks a tick.
 
@@ -93,6 +107,10 @@ public final class WebSpider extends BeastEntity {
     private int caughtAt;
     private long broodAgainAt;
     private final List<Mob> young = new ArrayList<>();
+    /** Until when it thinks that its target is stuck in a web. */
+    private long stuckUntil;
+    /** Where this {@link #POUNCE} comes down with all its weight, or null for a usual one. */
+    private @Nullable Vec3 crashesOn;
     /** Which way round it circles: 1 or -1. */
     private int side = 1;
 
@@ -124,6 +142,25 @@ public final class WebSpider extends BeastEntity {
         if (!hasEggs() && currentAttack() == null && level.getGameTime() >= broodAgainAt) {
             entityData.set(DATA_EGGS_HATCHED, false);
         }
+        if (getTarget() != null && canCrashOn(getTarget())) {
+            stuckUntil = 0;
+            crashesOn = getTarget().position();
+            startAttack(POUNCE);
+        }
+    }
+
+    /** One of its webs tells it that this creature is in it. */
+    void feel(LivingEntity victim) {
+        if (victim == getTarget()) {
+            stuckUntil = level().getGameTime() + FEELS_FOR;
+        }
+    }
+
+    /** Whether its target is stuck, so that this has to be its next attack. It doesn't even rest before it. */
+    private boolean canCrashOn(LivingEntity target) {
+        return level().getGameTime() < stuckUntil && currentAttack() == null && !isOpen() && onGround() && target.onGround()
+                && distanceTo(target) < CRASH_FROM && hasRested(POUNCE, CRASH_INTERVAL) && getSensing().hasLineOfSight(target)
+                && !Abyss.isOnTheWay(level(), position(), target.position().subtract(position()), distanceTo(target));
     }
 
     // Choosing
@@ -134,6 +171,7 @@ public final class WebSpider extends BeastEntity {
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        crashesOn = null;
         boolean sees = getSensing().hasLineOfSight(target);
         boolean canDoMore = isRare() && !isHelper() && sees;
         boolean canPounce = sees && distance > POUNCE_FROM && distance < POUNCE.reach() && onGround()
@@ -144,7 +182,7 @@ public final class WebSpider extends BeastEntity {
                 .add(sees && distance > SNARE_FROM && distance < SNARE.reach() - 1 && hasRested(SNARE, SNARE_INTERVAL), SNARE, isKeptAway() ? 8 : 5)
                 .add(sees && !isHelper() && distance > 4 && distance < WEB.reach() && hasRested(WEB, WEB_INTERVAL), WEB, 3)
                 .add(canDoMore && distance < FLURRY_RANGE && hasRested(FLURRY, FLURRY_INTERVAL), FLURRY, isCrowded() ? 9 : 4)
-                .add(canDoMore && distance > 4 && distance < NET.reach() && hasRested(NET, NET_INTERVAL), NET, 4)
+                .add(sees && !isHelper() && distance > 4 && distance < NET.reach() && hasRested(NET, NET_INTERVAL), NET, 4)
                 .add(canDoMore && distance < 14 && hasEggs() && level().getGameTime() >= broodAgainAt && young.stream().noneMatch(Entity::isAlive),
                         BROOD, isKeptAway() ? 6 : 3)
                 .pick();
@@ -215,8 +253,13 @@ public final class WebSpider extends BeastEntity {
     private void tickPounce(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(WebSpiderModule.CROUCH, 1.2F, 1);
+            if (crashesOn != null) {
+                GroundMark.place(this, POUNCE, GroundMark.Style.DUST, crashesOn, CRASH_RADIUS, CRASH_TICKS).fillFor(CRASH_TICKS);
+            }
         }
-        if (POUNCE.isActive(tick)) {
+        if (crashesOn != null) {
+            tickCrash(level, crashesOn, tick);
+        } else if (POUNCE.isActive(tick)) {
             if (tick == POUNCE.windUp()) {
                 playSound(WebSpiderModule.LEAP, 1.2F, 1);
                 setDeltaMovement(0, POUNCE_RISE, 0);
@@ -233,6 +276,29 @@ public final class WebSpider extends BeastEntity {
         }
     }
 
+    /** It lands on the mark, and hits everyone on it at once. That tears the webs there as well. */
+    private void tickCrash(ServerLevel level, Vec3 place, int tick) {
+        Vec3 way = place.subtract(position());
+        if (tick == POUNCE.windUp()) {
+            playSound(WebSpiderModule.LEAP, 1.5F, 0.8F);
+            setDeltaMovement(0, POUNCE_RISE + way.y / POUNCE.active(), 0);
+        }
+        if (POUNCE.isActive(tick)) {
+            turnAim(place, 180);
+            dash(way.horizontalDistance() / (CRASH_TICKS - tick + 1));
+        }
+        if (tick == CRASH_TICKS) {
+            setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
+            // A wall may have stopped it.
+            if (way.horizontalDistance() < CRASH_RADIUS) {
+                strikeAround(place, CRASH_RADIUS, POUNCE);
+                playSound(SoundEvents.MACE_SMASH_GROUND, 1, 0.8F);
+                level.sendParticles(ParticleTypes.POOF, place.x, place.y + 0.2, place.z, 30, CRASH_RADIUS / 2, 0.1, CRASH_RADIUS / 2, 0.05);
+                level.getEntitiesOfClass(SilkWeb.class, AABB.ofSize(place, 2 * CRASH_RADIUS, 2, 2 * CRASH_RADIUS), SilkWeb::isSpread).forEach(SilkWeb::tear);
+            }
+        }
+    }
+
     /**
      * The thread goes where its target will be. The webs are thrown there too, see {@link #tickWeb}. The spider is so wide that a
      * pounce aimed just as well could hardly be dodged, so it only half counts its own flight.
@@ -240,6 +306,11 @@ public final class WebSpider extends BeastEntity {
     @Override
     protected double aimsAhead(Attack attack, double distance) {
         return attack == POUNCE ? AIM_LOCK + distance / POUNCE_SPEED / 2 : attack == SNARE ? AIM_LOCK + distance / THREAD_SPEED : 0;
+    }
+
+    @Override
+    protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
+        return attack == POUNCE && crashesOn != null ? crashesOn : super.aimedPlace(attack, target);
     }
 
     @Override
@@ -384,7 +455,7 @@ public final class WebSpider extends BeastEntity {
         return position().add(0, getBbHeight() * 1.7, 0);
     }
 
-    // What only a rare one does
+    // Stabs, nets and young
 
     private void tickFlurry(int tick) {
         if (tick == 0) {

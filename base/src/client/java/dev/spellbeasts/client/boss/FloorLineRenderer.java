@@ -106,19 +106,14 @@ final class FloorLineRenderer extends EntityRenderer<FloorLine, FloorLineRendere
         for (int i = 0; i < kinks; i++) {
             float from = length * i / kinks;
             float to = length * (i + 1) / kinks;
-            float height = 0.15F + 0.35F * chance(pen.state.seed, i + 100);
+            float height = 0.15F + 0.35F * ShowRenderer.chance(pen.state.seed, i + 100);
             pen.wall(from, side(pen.state.seed, i), to, side(pen.state.seed, i + 1), height, height + 0.12F, look.border, look.border);
         }
     }
 
     /** How far to the side the bolt is at this kink. */
     private static float side(int seed, int kink) {
-        return (chance(seed, kink) - 0.5F) * 2 * (FloorLine.HALF_WIDTH - 0.2F);
-    }
-
-    /** From 0 to 1, always the same for the same numbers, so that the bolt keeps its shape between two frames. */
-    private static float chance(int seed, int index) {
-        return (Mth.murmurHash3Mixer(seed * 131 + index) & 0xFFFF) / 65535F;
+        return (ShowRenderer.chance(seed, kink) - 0.5F) * 2 * (FloorLine.HALF_WIDTH - 0.2F);
     }
 
     /** Draws in the line's own directions: along it, and to its side. */

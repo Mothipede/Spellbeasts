@@ -101,7 +101,7 @@ public final class BookwildBlocks {
     public static final Block TALL_CRIMSON_FERN = ModBlocks.register("tall_crimson_fern", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     // Glows between the spires, and burns whoever touches it.
     public static final Block EMBER_BLOOM = ModBlocks.register("ember_bloom", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FIRE, p), plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block BRAMBLE = ModBlocks.register("bramble", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.THORNS, p), plant().sound(BlockSoundSets.SWEET_BERRY_BUSH).offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block BRAMBLE = ModBlocks.register("bramble", BrambleBlock::new, plant().sound(BlockSoundSets.SWEET_BERRY_BUSH));
     public static final Block POISON_CAP = ModBlocks.register("poison_cap", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.POISON, p), plant().lightLevel(state -> 5).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block RED_LILY_PAD = ModBlocks.register("red_lily_pad", RedLilyPadBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).instabreak().sound(BlockSoundSets.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED));
@@ -110,6 +110,10 @@ public final class BookwildBlocks {
     public static final Block GOLDEN_STRANDS = ModBlocks.register("golden_strands", StrandsBlock::new, plant());
     public static final Block CRIMSON_SAPLING = ModBlocks.register("crimson_sapling", p -> new SaplingBlock(CRIMSON_TREE, p), plant().randomTicks());
     public static final Block GOLDEN_SAPLING = ModBlocks.register("golden_sapling", p -> new SaplingBlock(GOLDEN_TREE, p), plant().randomTicks());
+
+    /** The ice of the white grove. As slippery as the game's own, but it isn't blue and never melts. */
+    public static final Block WHITE_ICE = ModBlocks.register("white_ice", Block::new, whiteIce().strength(0.5F).friction(0.98F));
+    public static final Block WHITE_ICE_SPIKE = ModBlocks.register("white_ice_spike", SpikeBlock::new, whiteIce().strength(0.3F).noOcclusion().dynamicShape().pushReaction(PushReaction.POPPED));
 
     /** Only in the walls of the caves, and as hard as obsidian: every piece costs time in the spores. */
     public static final Block RUNESILVER_ORE = ModBlocks.register("runesilver_ore", p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
@@ -127,7 +131,7 @@ public final class BookwildBlocks {
         SHELF_PLANKS, SHELF_STAIRS, PAGE_BLOCK, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
         PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED,
         CRIMSON_MOSS, BLACK_LOG, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
-        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER,
+        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
         CaveBlocks.RED_WAX, CaveBlocks.RED_SPIKE, CaveBlocks.BLACK_SPIKE, CaveBlocks.CRIMSON_VINE,
         RUNESILVER_ORE, RUNESILVER_BLOCK);
 
@@ -145,6 +149,10 @@ public final class BookwildBlocks {
         return ModBlocks.register(name, p -> new UntintedParticleLeavesBlock(0.02F, ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, falling), Optional.empty(), p),
             paper().mapColor(colour).strength(0.2F).randomTicks().sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion()
                 .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false).pushReaction(PushReaction.POPPED));
+    }
+
+    private static BlockBehaviour.Properties whiteIce() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).sound(BlockSoundSets.GLASS);
     }
 
     private static BlockBehaviour.Properties wood() {

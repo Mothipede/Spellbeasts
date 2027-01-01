@@ -14,13 +14,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What only a rare Goldwing does: three dives in a row, three fans of feathers, and a spin with its blades.
+ * What only a rare Goldwing does: the blades in its three fans of feathers, and a spin with them. Also its three dives in a row.
  * That it goes on diving after it has stolen something is in {@link BaseGoldwingTests}: in the wild it would leave.
  */
 public final class RareGoldwingTests {
-    private static final Attack REAP = GoldwingModule.TYPE.rareAttacks().get(0);
-    private static final Attack STORM = GoldwingModule.TYPE.rareAttacks().get(1);
-    private static final Attack WHIRL = GoldwingModule.TYPE.rareAttacks().get(2);
+    static final Attack REAP = attack("reap");
+    private static final Attack STORM = attack("storm");
+    private static final Attack WHIRL = attack("whirl");
+
+    private static Attack attack(String name) {
+        return GoldwingModule.TYPE.attacks().stream().filter(attack -> attack.name().equals(name)).findFirst().orElseThrow();
+    }
 
     /** The first blow ends all three dives. */
     @GameTest(maxTicks = 80)
@@ -80,9 +84,9 @@ public final class RareGoldwingTests {
     @GameTest
     public void isTougher(GameTestHelper helper) {
         BeastEntity bird = Fixtures.beast(helper, GoldwingModule.TYPE, 3, MIDDLE);
-        helper.assertValueEqual(bird.getMaxHealth(), 130F, "health");
+        helper.assertValueEqual(bird.getMaxHealth(), Fixtures.healthOf(GoldwingModule.TYPE), "health");
         bird.setRare(true);
-        helper.assertValueEqual(bird.getMaxHealth(), 195F, "health of a rare one");
+        helper.assertValueEqual(bird.getMaxHealth(), Fixtures.healthOf(GoldwingModule.TYPE) * 1.5F, "health of a rare one");
         helper.succeed();
     }
 

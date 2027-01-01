@@ -18,9 +18,9 @@ public final class NineBladesModule {
     public static final SoundEvent HURT = ModSounds.register("boss.nine_swords.hurt");
     public static final SoundEvent DEATH = ModSounds.register("boss.nine_swords.death");
     public static final SoundEvent BELLOW = ModSounds.register("boss.nine_swords.bellow");
-    /** The third hook with the horns is still to come. */
     /** The voice of its trophy, which looks for it under the name of the beast. */
     static final SoundEvent TROPHY = ModSounds.register("beast.nine_blades.bellow");
+    /** The third hook with the horns is still to come. */
     public static final SoundEvent SNORT = ModSounds.register("boss.nine_swords.snort");
     public static final SoundEvent ROAR = ModSounds.register("boss.nine_swords.roar");
     public static final SoundEvent SWING = ModSounds.register("boss.nine_swords.swing");
@@ -43,7 +43,7 @@ public final class NineBladesModule {
             ModEntities.<OldBlade>fleeting(OldBlade::new, 0.4F, 1.2F, 8, 1).fireImmune());
 
     public static final BeastType<NineBlades> TYPE = BeastType.builder("nine_blades", NineBlades::new)
-            .size(1.8F, 1.8F).health(260).speed(4.8F)
+            .size(1.8F, 1.8F).health(290).strength(1.1F).speed(4.8F)
             .sounds(GRUNT, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xB8693A)

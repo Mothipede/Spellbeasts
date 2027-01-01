@@ -25,8 +25,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * A walking bunker. Its shell stops nearly everything, its head half. When it rears up to stamp, its belly is bare: hit
  * that hard enough and it topples onto its back. Under its chin it has a plough, as some real tortoises do to turn their rivals
- * over: with it it rams, and shoves its stone off. A rare one has the heat of the forge in its shell: it spins across the
- * ground with glowing spikes, pounds the hammer in its crown deeper with each of three stamps, and ploughs up three stones.
+ * over: with it it rams, shoves its stone off, and ploughs up three stones at once. A rare one has the heat of the forge in its shell: it spins across the
+ * ground with glowing spikes, and pounds the hammer in its crown deeper with each of three stamps.
  */
 public class Anvilback extends BeastEntity {
     static final Attack STAMP = new Attack("stamp", 34, 12, 30, 6, 17);
@@ -35,8 +35,8 @@ public class Anvilback extends BeastEntity {
     /** Rare: into the shell, and three times across the ground at whoever is there. */
     static final Attack SPIN = new Attack("spin", 24, 66, 26, 10, 15);
     /** Rare: rears up as for a stamp, and pounds the ground three times. */
-    static final Attack QUAKE = new Attack("quake", 34, 11, 53, 7, 14);
-    /** Rare: three stones side by side. */
+    static final Attack QUAKE = new Attack("quake", 34, 11, 53, 7, 8);
+    /** Three stones side by side. */
     static final Attack ROCKSLIDE = new Attack("rockslide", 26, 32, 20, 16, 13);
 
     private static final double STAMP_WITHIN = 4;
@@ -124,20 +124,21 @@ public class Anvilback extends BeastEntity {
 
     /**
      * Whoever stands close gets the plough or the stamp. The stamp shows its belly, so it is also what one waits for there.
-     * From afar it shoves stones, and a rare one spins across to whoever stays away. What only that one can do takes long, so
-     * never two of those in a row.
+     * From afar it shoves stones, and a rare one spins across to whoever stays away. What only that one can do takes long, and so does ploughing
+     * up three stones, so never two of those in a row.
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean isClose = distance <= STAMP_WITHIN && level().getGameTime() >= nextStampAt;
         boolean isFar = distance >= BOULDER_FROM && distance < BOULDER.reach() && hasLineOfSight(target);
-        boolean canDoMore = isRare() && lastAttack() != null && !beastType().rareAttacks().contains(lastAttack());
+        boolean isAfterSmallOne = lastAttack() != null && lastAttack() != ROCKSLIDE && !beastType().rareAttacks().contains(lastAttack());
+        boolean canDoMore = isRare() && isAfterSmallOne;
         return choose()
                 .add(distance < BUTT_WITHIN && isInFront(target.position().subtract(position())), BUTT, 3)
                 .add(isClose, STAMP, isCrowded() ? 5 : 3)
                 .add(isClose && canDoMore, QUAKE, isCrowded() ? 6 : 3)
                 .add(isFar, BOULDER, 3)
-                .add(isFar && canDoMore, ROCKSLIDE, 4)
+                .add(isFar && isAfterSmallOne, ROCKSLIDE, 3)
                 .add(isFar && canDoMore, SPIN, isKeptAway() ? 7 : 3)
                 .pick();
     }

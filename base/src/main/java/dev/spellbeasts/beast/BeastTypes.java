@@ -3,12 +3,9 @@ package dev.spellbeasts.beast;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
 
 /** Every beast there is, in the order they were registered. */
@@ -34,11 +31,6 @@ public final class BeastTypes {
 
     public static Collection<BeastType<?>> all() {
         return Collections.unmodifiableCollection(BY_ID.values());
-    }
-
-    /** The beasts that are met under the open sky in this biome. */
-    public static List<BeastType<?>> onLandIn(Holder<Biome> biome) {
-        return BY_ID.values().stream().filter(type -> type.group() != BeastGroup.CAVES && biome.is(type.biomes())).<BeastType<?>>map(type -> type).toList();
     }
 
     private BeastTypes() {
