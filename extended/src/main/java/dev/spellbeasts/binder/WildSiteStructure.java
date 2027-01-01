@@ -100,10 +100,15 @@ public final class WildSiteStructure extends Structure {
         return heights[heights.length / 2];
     }
 
-    /** In the nearest hall of the caves, if there is enough rock over it. */
+    /** In the last hall of the cave that is here, if there is enough rock over it. */
     private Optional<GenerationStub> inCaves(GenerationContext context) {
-        BlockPos middle = CaveFeature.middleOfHall(context.seed(), context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ());
-        middle = middle.atY(Math.max(middle.getY(), CaveArenaPiece.LOWEST));
+        CaveFeature.Cave cave = CaveFeature.at(context.seed(), CaveFeature.Land.of(context.chunkGenerator(), context.heightAccessor(), context.randomState()),
+                context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ());
+        if (cave == null) {
+            return Optional.empty();
+        }
+        BlockPos last = cave.middles().getLast();
+        BlockPos middle = last.atY(Math.max(last.getY(), CaveArenaPiece.LOWEST));
         int half = kind.size / 2;
         for (int x = -half; x <= half; x += half / 3) {
             for (int z = -half; z <= half; z += half / 3) {
@@ -115,8 +120,7 @@ public final class WildSiteStructure extends Structure {
             }
         }
         BlockPos corner = middle.offset(-half, 0, -half);
-        Direction ahead = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
-        return Optional.of(new GenerationStub(middle, pieces -> pieces.addPiece(kind.make(corner, ahead, context.random()))));
+        return Optional.of(new GenerationStub(middle, pieces -> pieces.addPiece(kind.make(corner, cave.lastWay(), context.random()))));
     }
 
     @Override
