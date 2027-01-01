@@ -1,7 +1,0 @@
-{
-  "type": "spellbeasts:fortress",
-  "elder": "the_quiet_one",
-  "biomes": "spellbeasts:paper_forest",
-  "spawn_overrides": {},
-  "step": "top_layer_modification"
-}

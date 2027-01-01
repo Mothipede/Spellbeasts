@@ -1,7 +1,6 @@
 package dev.spellbeasts.extended.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import dev.spellbeasts.boss.ArenaRules;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -12,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Keeps explosions from taking a boss's arena apart in the middle of a fight, and the colosseum at any time. */
+/** Keeps explosions from taking the colosseum apart. */
 @Mixin(ServerExplosion.class)
 abstract class ServerExplosionMixin {
     @Shadow
@@ -20,8 +19,7 @@ abstract class ServerExplosionMixin {
     private ServerLevel level;
 
     @ModifyReturnValue(method = "calculateExplodedPositions", at = @At("RETURN"))
-    private List<BlockPos> spellbeasts$spareArenas(List<BlockPos> exploded) {
-        ArenaRules.spare(level, exploded);
+    private List<BlockPos> spellbeasts$spareColosseum(List<BlockPos> exploded) {
         if (level.dimension() == ColosseumModule.DIMENSION) {
             exploded.clear();
         }

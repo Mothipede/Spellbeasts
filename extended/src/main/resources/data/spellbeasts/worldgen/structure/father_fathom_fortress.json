@@ -1,7 +1,0 @@
-{
-  "type": "spellbeasts:fortress",
-  "elder": "father_fathom",
-  "biomes": "spellbeasts:ink_fen",
-  "spawn_overrides": {},
-  "step": "top_layer_modification"
-}

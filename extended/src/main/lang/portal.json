@@ -1,8 +1,7 @@
 {
   "block.spellbeasts.key_block": "Key Block",
-  "block.spellbeasts.bookwild_portal": "Portal to the Rune Wilds",
+  "block.spellbeasts.bookwild_portal": "Rune Portal",
   "block.spellbeasts.altar": "Altar",
-  "block.spellbeasts.colosseum_way": "Hole Full of Stars",
   "item.spellbeasts.gate_key": "Gate Key",
   "item.spellbeasts.gate_key_fragment": "Gate Key Fragment",
   "item.spellbeasts.splash_dragon_breath": "Splash Potion of Dragon's Breath",
@@ -18,6 +17,7 @@
   "subtitles.spellbeasts.key_block.turn": "Key turns",
   "subtitles.spellbeasts.key_block.hum": "Key block hums",
   "subtitles.spellbeasts.bookwild_portal.tremble": "Ground trembles",
+  "subtitles.spellbeasts.bookwild_portal.travel": "Portal whooshes",
   "subtitles.spellbeasts.bookwild_portal.open": "Portal opens",
   "subtitles.spellbeasts.altar.lay": "Tablet clicks into place",
   "subtitles.spellbeasts.altar.shake": "Tablets shake",

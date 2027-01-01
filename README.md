@@ -31,7 +31,7 @@ Heat your sword at a campfire, track a burning wolf through the night, and land 
 - **Cursed nights**: three curses with a gift and a catch
 - **Archivists**, who camp in the wild and steal beasts from your weapon
 - **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal
-- **Five bosses** in fortresses there. Their hammers improve anvils, smithing tables, enchanting tables and grindstones for the whole world
+- **Shapeshifters** in the arenas there, and The Founder, the boss of the bosses, in his colosseum
 - **Bait**, and beasts that remember whom they have beaten
 - **A journal** that writes itself as you learn
 
@@ -56,7 +56,6 @@ On a server, the server and every player need the same ones.
 ## Good to know
 
 - Settings are in `config/spellbeasts.json`, those of Extended in `config/spellbeasts_extended.json`. Restart the game after a change.
-- With Extended, enchanting tables offer nothing above level II until a boss's hammer improves them. To turn that off, set `weakEnchantingTables` to `false`.
 - Lairs, camps and the other places only appear in newly made land.
 - In Peaceful, wild beasts vanish.
 - Shader packs haven't been tested yet.

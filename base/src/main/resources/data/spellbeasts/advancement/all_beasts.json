@@ -2,836 +2,160 @@
   "parent": "spellbeasts:beast",
   "criteria": {
     "riptail": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:riptail",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "riptail_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:riptail",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "squid": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:squid",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "squid_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:squid",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "rattlequill": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:rattlequill",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "rattlequill_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:rattlequill",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "razorback": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:razorback",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "razorback_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:razorback",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "owl": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:owl",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "owl_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:owl",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "mending_stag": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:mending_stag",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "mending_stag_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:mending_stag",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "gravemare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:gravemare",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "gravemare_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:gravemare",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "newt": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:newt",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "newt_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:newt",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "rimehare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:rimehare",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "rimehare_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:rimehare",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "ice_bear": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:ice_bear",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "ice_bear_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:ice_bear",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "penguin": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:penguin",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "penguin_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:penguin",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "goldwing": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:goldwing",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "goldwing_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:goldwing",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "kitefox": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:kitefox",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "kitefox_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:kitefox",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "anvilback": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:anvilback",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "anvilback_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:anvilback",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "scorpion": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:scorpion",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "scorpion_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:scorpion",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "mockmonkey": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:mockmonkey",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "mockmonkey_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:mockmonkey",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "switchtail": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:switchtail",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "switchtail_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:switchtail",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "dart_frog": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:dart_frog",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "dart_frog_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:dart_frog",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "hushmoth": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:hushmoth",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "hushmoth_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:hushmoth",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "quarrymole": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:quarrymole",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "quarrymole_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:quarrymole",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "leadtoad": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:leadtoad",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "leadtoad_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:leadtoad",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "web_spider": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:web_spider",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "web_spider_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:web_spider",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "rock_beetle": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:rock_beetle",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "rock_beetle_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:rock_beetle",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "bat": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:bat",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "bat_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:bat",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "emberwolf": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:emberwolf",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "emberwolf_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:emberwolf",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "lava_lizard": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:lava_lizard",
-                "rare": false
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "lava_lizard_rare": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:lava_lizard",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

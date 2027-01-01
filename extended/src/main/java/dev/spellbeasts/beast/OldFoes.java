@@ -60,7 +60,7 @@ final class OldFoes {
         String name = known.orElseGet(() -> Util.getRandom(free, player.getRandom()));
         // It only grows so far, but never gets weaker than it was.
         int next = Math.max(beast.beastLevel(), Math.min(beast.beastLevel() + 1, STRONGEST));
-        BoundBeast foe = new BoundBeast(beast.beastType().id(), next, false, Optional.of(name));
+        BoundBeast foe = new BoundBeast(beast.beastType().id(), next, Optional.of(name));
         foes.add(foe);
         player.setAttached(FOES, foes);
         if (beast.holdsPower()) {

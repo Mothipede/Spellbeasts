@@ -32,7 +32,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     private static final int GLOW_FRAMES = 4;
     private static final int TICKS_PER_FRAME = 3;
     /**
-     * Wings, noses and tails stand out of the box in which it can be hit, those of the Elders by about 2 blocks. The game only
+     * Wings, noses and tails stand out of the box in which it can be hit, those of the largest by about 2 blocks. The game only
      * looks at the box, so without this all of it would vanish while a wing is still on the screen.
      */
     public static final float BEYOND_ITS_BOX = 2;

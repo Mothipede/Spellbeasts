@@ -23,7 +23,6 @@ import org.jspecify.annotations.Nullable;
  */
 final class GateLinks extends SavedData {
     private static final Codec<GateLinks> CODEC = Link.CODEC.listOf().xmap(GateLinks::new, saved -> saved.links);
-    // The same choice as in DoorwayLinks.
     private static final SavedDataType<GateLinks> TYPE = new SavedDataType<>(
         Spellbeasts.id("portals"), () -> new GateLinks(List.of()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 

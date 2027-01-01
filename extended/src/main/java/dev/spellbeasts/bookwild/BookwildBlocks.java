@@ -67,10 +67,9 @@ public final class BookwildBlocks {
     public static final Block SHELF_PLANKS = ModBlocks.register("shelf_planks", Block::new, wood());
     public static final Block SHELF_STAIRS = ModBlocks.register("shelf_stairs", p -> new StairBlock(SHELF_PLANKS.defaultBlockState(), p), wood());
 
-    public static final Block PAGE_BLOCK = ModBlocks.register("page_block", RotatedPillarBlock::new, paper().strength(0.6F));
     public static final Block PRESSED_PAPER = ModBlocks.register("pressed_paper", Block::new, paper().strength(1.0F));
     public static final Block PAPER_SOIL = ModBlocks.register("paper_soil", Block::new, paper().strength(0.5F));
-    public static final Block PAPER_TURF = ModBlocks.register("paper_turf", Block::new, paper().strength(0.5F));
+    public static final Block PAPER_TURF = ModBlocks.register("paper_turf", WildTurfBlock::new, paper().strength(0.5F).randomTicks());
 
     public static final Block PAPER_LOG = ModBlocks.register("paper_log", RotatedPillarBlock::new, paper().strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
     public static final Block PAGE_LEAVES = ModBlocks.register("page_leaves",
@@ -92,7 +91,7 @@ public final class BookwildBlocks {
     public static final Block THORNY_BLACK_LOG = ModBlocks.register("thorny_black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
     public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED, 0xFFB5302B);
     public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD, 0xFFD0A044);
-    public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", Block::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F));
+    public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", WildTurfBlock::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F).randomTicks());
     public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_FERN = ModBlocks.register("crimson_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
@@ -123,14 +122,9 @@ public final class BookwildBlocks {
     public static final Block RUNESILVER_BLOCK = ModBlocks.register("runesilver_block", Block::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).requiresCorrectToolForDrops().strength(10.0F, 600.0F).sound(BlockSoundSets.METAL));
 
-    /** The upright page you step through. It has no item: it only appears between two bookshelves, or in the wild. */
-    public static final Block DOORWAY = ModBlocks.register("doorway", DoorwayBlock::new, BlockBehaviour.Properties.of()
-        .mapColor(MapColor.SNOW).noCollision().strength(-1.0F, 3600000.0F).noLootTable().sound(BlockSoundSets.CHERRY_LEAVES)
-        .lightLevel(state -> 9).pushReaction(PushReaction.IMMOVEABLE));
-
     /** Blocks that have an item, in the order of the creative tab. */
     static final List<Block> WITH_ITEMS = List.of(
-        SHELF_PLANKS, SHELF_STAIRS, PAGE_BLOCK, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
+        SHELF_PLANKS, SHELF_STAIRS, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
         PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED,
         CRIMSON_MOSS, BLACK_LOG, THORNY_BLACK_LOG, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
         TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,

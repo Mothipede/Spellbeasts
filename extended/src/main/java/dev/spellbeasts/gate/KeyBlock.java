@@ -3,7 +3,7 @@ package dev.spellbeasts.gate;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -39,6 +39,8 @@ public final class KeyBlock extends Block {
     }
 
     public static final EnumProperty<Lock> LOCK = EnumProperty.create("lock", Lock.class);
+
+    private static final DustParticleOptions SPARK = new DustParticleOptions(0xEE4431, 0.6F);
 
     KeyBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -89,8 +91,8 @@ public final class KeyBlock extends Block {
             return;
         }
         if (random.nextInt(3) == 0) {
-            level.addParticle(ParticleTypes.SMALL_FLAME, pos.getX() + 0.2 + 0.6 * random.nextDouble(), pos.getY() + 1.05,
-                pos.getZ() + 0.2 + 0.6 * random.nextDouble(), 0, 0.01, 0);
+            level.addParticle(SPARK, pos.getX() + 0.2 + 0.6 * random.nextDouble(), pos.getY() + 1.05,
+                pos.getZ() + 0.2 + 0.6 * random.nextDouble(), 0, 0.05, 0);
         }
         if (state.getValue(LOCK) == Lock.TURNED && random.nextInt(60) == 0) {
             // Deeper and fuller with every key.

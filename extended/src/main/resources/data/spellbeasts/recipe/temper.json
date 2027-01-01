@@ -1,6 +1,0 @@
-{
-  "type": "spellbeasts:temper",
-  "template": "#spellbeasts:temper_ingots",
-  "base": "#spellbeasts:temperable",
-  "addition": "minecraft:netherite_ingot"
-}

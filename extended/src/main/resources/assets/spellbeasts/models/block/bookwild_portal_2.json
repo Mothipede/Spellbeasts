@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "top": "spellbeasts:block/bookwild_portal_large",
+    "particle": "spellbeasts:block/bookwild_portal",
+    "light": "spellbeasts:block/bookwild_portal_light"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        15,
+        0
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#top",
+          "uv": [
+            5.333333333333333,
+            0.0,
+            10.666666666666666,
+            5.333333333333333
+          ]
+        },
+        "down": {
+          "texture": "#top",
+          "uv": [
+            5.333333333333333,
+            0.0,
+            10.666666666666666,
+            5.333333333333333
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        0
+      ],
+      "to": [
+        16,
+        31,
+        0
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

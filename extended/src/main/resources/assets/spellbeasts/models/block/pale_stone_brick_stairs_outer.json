@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "spellbeasts:block/pale_stone_bricks",
+    "top": "spellbeasts:block/pale_stone_bricks",
+    "side": "spellbeasts:block/pale_stone_bricks"
+  }
+}

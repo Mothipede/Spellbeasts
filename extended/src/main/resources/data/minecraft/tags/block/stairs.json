@@ -1,6 +1,8 @@
 {
   "values": [
     "spellbeasts:black_brick_stairs",
-    "spellbeasts:pale_stone_stairs"
+    "spellbeasts:pale_stone_stairs",
+    "spellbeasts:pale_stone_brick_stairs",
+    "spellbeasts:smooth_pale_stone_stairs"
   ]
 }

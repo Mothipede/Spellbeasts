@@ -72,8 +72,8 @@ public final class LostBeastsTests {
         MinecraftServer server = helper.getLevel().getServer();
         GameProfile profile = new GameProfile(UUID.randomUUID(), "tester");
         Fixtures.leave(Fixtures.player(helper, MIDDLE, profile));
-        // One of each kind of thing that has to survive the restart: level, count and Elder.
-        List<BoundBeast> beasts = List.of(new BoundBeast(EmberwolfModule.TYPE, 4), new BoundBeast(EmberwolfModule.TYPE.id(), 5, true));
+        // One of each kind of thing that has to survive the restart: level and count.
+        List<BoundBeast> beasts = List.of(new BoundBeast(EmberwolfModule.TYPE, 4), new BoundBeast(EmberwolfModule.TYPE, 5));
         beasts.forEach(beast -> LostBeasts.giveBack(server, profile.id(), beast));
         helper.assertValueEqual(owedAfterRestart(server, profile.id()), beasts, "owed while the player is away");
         ServerPlayer back = Fixtures.player(helper, MIDDLE, profile);
@@ -86,17 +86,17 @@ public final class LostBeastsTests {
     @GameTest
     public void escapedBeastStillBelongsToItsPlayerAfterLoading(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BoundBeast elder = new BoundBeast(EmberwolfModule.TYPE.id(), 4, true);
+        BoundBeast bound = new BoundBeast(EmberwolfModule.TYPE, 4);
         // Never added to the world: the saved one is what counts.
         BeastEntity before = EmberwolfModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         before.snapTo(player.position());
-        ExtendedBeast.of(before).escapeFrom(player.getUUID(), elder, List.of(new BoundBeast(EmberwolfModule.TYPE, 2)));
+        ExtendedBeast.of(before).escapeFrom(player.getUUID(), bound, List.of(new BoundBeast(EmberwolfModule.TYPE, 2)));
         TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         before.saveWithoutId(saved);
 
         BeastEntity after = EmberwolfModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.LOAD);
         after.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
-        helper.assertValueEqual(ExtendedBeast.of(after).asBound(), elder, "the beast");
+        helper.assertValueEqual(ExtendedBeast.of(after).asBound(), bound, "the beast");
         after.remove(Entity.RemovalReason.KILLED);
         helper.assertValueEqual(books(player), 2, "books after it was lost, with one for the beast that was still to come");
         Fixtures.leave(player);

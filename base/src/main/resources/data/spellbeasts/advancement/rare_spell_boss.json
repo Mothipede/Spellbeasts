@@ -2,100 +2,22 @@
   "parent": "spellbeasts:spell_boss",
   "criteria": {
     "stormheron": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:stormheron",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "nine_blades": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:nine_blades",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "thousandshard": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:thousandshard",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "cinder": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:cinder",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "quiet_one": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:quiet_one",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     },
     "mother_shell": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "spellbeasts:trophy",
-            "components": {
-              "spellbeasts:trophy": {
-                "beast": "spellbeasts:mother_shell",
-                "rare": true
-              }
-            }
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -116,13 +38,11 @@
       "translate": "advancements.spellbeasts.rare_spell_boss.description"
     },
     "icon": {
-      "id": "spellbeasts:trophy",
+      "id": "spellbeasts:boss_trophy",
       "components": {
         "spellbeasts:trophy": {
-          "beast": "spellbeasts:nine_blades",
-          "rare": true
-        },
-        "minecraft:item_model": "spellbeasts:trophy_rare"
+          "beast": "spellbeasts:nine_blades"
+        }
       }
     },
     "frame": "challenge",

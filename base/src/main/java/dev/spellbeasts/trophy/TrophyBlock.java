@@ -30,13 +30,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A plinth with a small beast on it, which shows one of its attacks when it is touched. */
-class TrophyBlock extends BaseEntityBlock {
+public class TrophyBlock extends BaseEntityBlock {
     static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
     /** The plinth of a rare one is gilded. */
     static final BooleanProperty RARE = BooleanProperty.create("rare");
     private static final VoxelShape SHAPE = Block.column(12, 0, 14);
 
-    TrophyBlock(Properties properties) {
+    public TrophyBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(ROTATION, 0).setValue(RARE, false));
     }

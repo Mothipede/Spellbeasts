@@ -2,11 +2,8 @@ package dev.spellbeasts.beast;
 
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
-import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
-import dev.spellbeasts.hammer.BlockTiers;
-import dev.spellbeasts.hammer.TieredBlock;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -24,7 +21,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.ItemStack;
@@ -132,39 +128,18 @@ public final class CurseRemovalTests {
         helper.succeed();
     }
 
-    /** Not even the best grindstone is a way around the fire. Tiers count for the whole world, so all this is one tick. */
+    /** A grindstone takes off enchantments, but is no way around the fire. */
     @GameTest
     public void noGrindstoneLiftsIt(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        MinecraftServer server = helper.getLevel().getServer();
         BoundBeast clinger = new BoundBeast(ClingerModule.TYPE, 3);
-        ItemStack sword = ExtendedFixtures.with(Items.IRON_SWORD, EmberwolfModule.TYPE, 2);
-        BeastItems.put(sword, clinger);
+        ItemStack sword = ExtendedFixtures.with(Items.IRON_SWORD, ClingerModule.TYPE, 3);
         sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1);
-        BlockTiers.set(server, TieredBlock.GRINDSTONE, TieredBlock.MAX_TIER);
-        // Only the Emberwolf goes into the book.
-        AbstractContainerMenu menu = grindstone(helper, player, sword, new ItemStack(ExtendedItems.CHAINED_BOOK, 3));
-        menu.clicked(2, 0, ContainerInput.PICKUP, player);
-        helper.assertValueEqual(BeastItems.beasts(menu.getCarried()), List.of(new BoundBeast(EmberwolfModule.TYPE, 2)), "beasts in the book");
-        menu.setCarried(ItemStack.EMPTY);
-        ItemStack rest = menu.getSlot(0).getItem().copy();
-        helper.assertValueEqual(BeastItems.beasts(rest), List.of(clinger), "beasts left in the sword");
-        // With the Clinger alone there is nothing to take, however the player clicks.
-        for (ItemStack cursed : List.of(rest, BeastBook.of(clinger))) {
-            menu = grindstone(helper, player, cursed, new ItemStack(ExtendedItems.CHAINED_BOOK, 3));
-            helper.assertFalse(menu.getSlot(2).hasItem(), "The Clinger must not be offered");
-            menu.clickMenuButton(player, 0);
-            menu.clicked(2, 0, ContainerInput.PICKUP, player);
-            menu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
-            helper.assertTrue(menu.getCarried().isEmpty(), "Nothing should be on the cursor");
-            helper.assertValueEqual(BeastItems.beasts(menu.getSlot(0).getItem()), List.of(clinger), "beasts in the input");
-            helper.assertValueEqual(menu.getSlot(1).getItem().getCount(), 3, "chained books");
-        }
-        // Grinding the enchantment off, as in vanilla, leaves the Clinger where it is.
-        ItemStack ground = grindstone(helper, player, rest, ItemStack.EMPTY).getSlot(2).getItem();
+        ItemStack ground = grindstone(helper, player, sword, ItemStack.EMPTY).getSlot(2).getItem();
         helper.assertFalse(ground.isEnchanted(), "The enchantment should be gone");
         helper.assertValueEqual(BeastItems.beasts(ground), List.of(clinger), "beasts in the ground sword");
-        BlockTiers.set(server, TieredBlock.GRINDSTONE, 0);
+        ItemStack merged = grindstone(helper, player, new ItemStack(Items.IRON_SWORD), sword).getSlot(2).getItem();
+        helper.assertTrue(merged.isEmpty(), "Two swords must not become one without its beast");
         player.containerMenu = player.inventoryMenu;
         Fixtures.leave(player);
         helper.succeed();

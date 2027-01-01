@@ -10,8 +10,8 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 
 /** A trophy in a hand. It is called after its beast. */
-final class TrophyItem extends BlockItem {
-    TrophyItem(Block block, Properties properties) {
+public final class TrophyItem extends BlockItem {
+    public TrophyItem(Block block, Properties properties) {
         super(block, properties);
     }
 

@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param name what it is called, if it once killed a player
  */
-public record BoundBeast(Identifier type, int level, boolean elder, Optional<String> name) {
+public record BoundBeast(Identifier type, int level, Optional<String> name) {
     public static final int MIN_LEVEL = 1;
     /** Highest level that joining two equal beasts can reach. */
     public static final int MAX_MERGED_LEVEL = 5;
@@ -29,14 +29,12 @@ public record BoundBeast(Identifier type, int level, boolean elder, Optional<Str
     public static final Codec<BoundBeast> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf("type").forGetter(BoundBeast::type),
             Codec.INT.optionalFieldOf("level", MIN_LEVEL).forGetter(BoundBeast::level),
-            Codec.BOOL.optionalFieldOf("elder", false).forGetter(BoundBeast::elder),
             Codec.STRING.optionalFieldOf("name").forGetter(BoundBeast::name)
     ).apply(instance, BoundBeast::new));
 
     public static final StreamCodec<ByteBuf, BoundBeast> STREAM_CODEC = StreamCodec.composite(
             Identifier.STREAM_CODEC, BoundBeast::type,
             ByteBufCodecs.VAR_INT, BoundBeast::level,
-            ByteBufCodecs.BOOL, BoundBeast::elder,
             ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), BoundBeast::name,
             BoundBeast::new);
 
@@ -44,17 +42,17 @@ public record BoundBeast(Identifier type, int level, boolean elder, Optional<Str
         level = Math.clamp(level, MIN_LEVEL, MAX_LEVEL);
     }
 
-    public BoundBeast(Identifier type, int level, boolean elder) {
-        this(type, level, elder, Optional.empty());
+    public BoundBeast(Identifier type, int level) {
+        this(type, level, Optional.empty());
     }
 
     public BoundBeast(BeastType<?> type, int level) {
-        this(type.id(), level, false);
+        this(type.id(), level);
     }
 
     /** The same beast after it has grown. */
     public BoundBeast oneHigher() {
-        return new BoundBeast(type, level + 1, elder, name);
+        return new BoundBeast(type, level + 1, name);
     }
 
     /** The registered type, or null if nothing by this id is installed. */
@@ -74,8 +72,8 @@ public record BoundBeast(Identifier type, int level, boolean elder, Optional<Str
                 .withColor(known == null ? 0xAAAAAA : known.color());
     }
 
-    /** Whether this beast is stronger than the other: elders first, then by level. */
+    /** Whether this beast is stronger than the other. */
     public boolean isStrongerThan(BoundBeast other) {
-        return elder != other.elder ? elder : level > other.level;
+        return level > other.level;
     }
 }

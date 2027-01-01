@@ -59,8 +59,7 @@ public final class Essence extends Item {
         ItemStack holder = slot.getItem();
         BoundBeast beast = id == null ? null : BeastItems.get(holder, id);
         // Books are left out: a beast there isn't yours to wear yet.
-        if (click != ClickAction.PRIMARY || beast == null || !BeastItems.canHold(holder) || !slot.allowModification(player)
-                || beast.elder() || beast.level() >= BoundBeast.MAX_MERGED_LEVEL) {
+        if (click != ClickAction.PRIMARY || beast == null || !BeastItems.canHold(holder) || !slot.allowModification(player) || beast.level() >= BoundBeast.MAX_MERGED_LEVEL) {
             return false;
         }
         int cost = COST[beast.level() - 1];

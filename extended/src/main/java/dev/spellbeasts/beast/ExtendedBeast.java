@@ -5,7 +5,6 @@ import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.power.PowerDamage;
-import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.shapeshifter.Shapeshifter;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Daytime;
@@ -48,16 +47,13 @@ public final class ExtendedBeast extends BeastExtra {
     private @Nullable String givenName;
     private @Nullable UUID foeOf;
 
-    /** The player whose gear it broke out of, and whether it was an Elder there. */
+    /** The player whose gear it broke out of. */
     private @Nullable UUID escapedFrom;
-    private boolean elder;
     /** What else was in the item that broke. The next one breaks out when this one has been killed or caught. */
     private List<BoundBeast> waiting = List.of();
 
     private @Nullable ServerPlayer owner;
     private int helperTicks;
-    /** The mark of the item that the Keymaster has pulled it out of, or 0. */
-    private long pulledFrom;
     /** The shapeshifter that has turned into it, or null. */
     private @Nullable Shapeshifter shapeOf;
 
@@ -184,12 +180,12 @@ public final class ExtendedBeast extends BeastExtra {
 
     /** What goes into an item or book when it is caught. */
     public BoundBeast asBound() {
-        return new BoundBeast(beast.beastType().id(), beast.beastLevel(), elder, givenName());
+        return new BoundBeast(beast.beastType().id(), beast.beastLevel(), givenName());
     }
 
-    /** Moves it into a book and takes it out of the world. Null if it is too strong, borrowed, an Elder, or holds no power. */
+    /** Moves it into a book and takes it out of the world. Null if it is too strong, borrowed, or holds no power. */
     @Nullable ItemStack catchInBook() {
-        if (isBorrowed() || elder || !beast.isWeak() || !beast.holdsPower()) {
+        if (isBorrowed() || !beast.isWeak() || !beast.holdsPower()) {
             return null;
         }
         ItemStack book = BeastBook.of(asBound());
@@ -225,7 +221,6 @@ public final class ExtendedBeast extends BeastExtra {
 
     /** Makes this the wild beast that was in an item or book until now. It doesn't leave by itself. */
     public void release(BoundBeast bound) {
-        elder = bound.elder();
         beast.setBeastLevel(bound.level());
         bound.name().ifPresent(this::giveName);
         beast.appearHere();
@@ -280,10 +275,6 @@ public final class ExtendedBeast extends BeastExtra {
             stopHelping(true);
             return true;
         }
-        if (pulledFrom != 0) {
-            vanish();
-            return true;
-        }
         if (shapeOf != null) {
             shapeOf.onShapeBeaten(beast);
             vanish();
@@ -314,18 +305,7 @@ public final class ExtendedBeast extends BeastExtra {
         return BeastItems.isHot(killer.getMainHandItem(), beast.level());
     }
 
-    // Pulled out of an item
-
-    /**
-     * Makes this a beast that the Keymaster has pulled out of an item. It exists only for that fight, and only the marked
-     * item hurts it fully. He looks after what becomes of the beast in the end.
-     *
-     * @param mark see {@link BeastItems#mark}
-     */
-    public void pullOut(BoundBeast bound, long mark) {
-        beast.setBeastLevel(bound.elder() ? BoundBeast.MAX_LEVEL : bound.level());
-        pulledFrom = mark;
-    }
+    // Here only for a while
 
     /**
      * Makes this one of the shapes of a shapeshifter. It exists only for that fight, and leaves nothing. Called before it gets its
@@ -335,21 +315,12 @@ public final class ExtendedBeast extends BeastExtra {
         shapeOf = shapeshifter;
     }
 
-    @Override
-    protected float damageBy(DamageSource source, float damage) {
-        if (pulledFrom == 0) {
-            return damage;
-        }
-        Weapon weapon = Weapon.of(source);
-        return weapon == null || !BeastItems.hasMark(weapon.stack(), pulledFrom) ? damage / 4 : damage;
-    }
-
     /**
      * Whether it has its real place in an item. Whatever catches beasts must leave it alone, or there would be two of it.
      */
     @Override
     protected boolean isBorrowed() {
-        return owner != null || pulledFrom != 0 || shapeOf != null;
+        return owner != null || shapeOf != null;
     }
 
     // Helping from a book
@@ -436,7 +407,6 @@ public final class ExtendedBeast extends BeastExtra {
         output.storeNullable("GivenName", Codec.STRING, givenName);
         output.storeNullable("FoeOf", UUIDUtil.CODEC, foeOf);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
-        output.putBoolean("Elder", elder);
         output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
     }
 
@@ -446,7 +416,6 @@ public final class ExtendedBeast extends BeastExtra {
         givenName = input.read("GivenName", Codec.STRING).orElse(null);
         foeOf = input.read("FoeOf", UUIDUtil.CODEC).orElse(null);
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
-        elder = input.getBooleanOr("Elder", false);
         waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());
     }
 }

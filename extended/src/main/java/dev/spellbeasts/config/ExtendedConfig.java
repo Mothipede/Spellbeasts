@@ -14,11 +14,6 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     public double spawnRate = 1.0;
     /** Whether new players see a few lines above the hotbar that explain the basics, each once or a few times ever. */
     public boolean hints = true;
-    /**
-     * Whether enchanting tables offer nothing above level II until a hammer improves them. Books, loot and villagers are
-     * never touched. Turn it off to keep vanilla enchanting, for example in an old world.
-     */
-    public boolean weakEnchantingTables = true;
     /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. They have level 3. */
     public boolean nightHunters = true;
     /** How many minutes every blow of a curse beast adds to its curse. 0 means that only dying to one curses you. */
@@ -32,8 +27,6 @@ public final class ExtendedConfig implements ConfigFile.Settings {
     public double bookwildRatio = 128;
     /** Whether a portal to the Bookwild only opens in a world whose Ender Dragon has been beaten. */
     public boolean portalNeedsDragon = true;
-    /** The old way into the Bookwild: a beast book used on one of two chiseled bookshelves. It goes around the portal and all it takes. */
-    public boolean bookshelfDoorways = false;
 
     public static ExtendedConfig get() {
         return instance;

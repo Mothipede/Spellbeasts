@@ -25,7 +25,7 @@ public final class SpellbeastsConfig implements ConfigFile.Settings {
     public boolean deathCurse = true;
     /** Whether the Keymaster and his hold can be found. */
     public boolean keymaster = true;
-    /** The first win over each kind of beast, and over each rare one, leaves a small one for the shelf. */
+    /** Whether the first win over each super rare spell boss leaves a golden trophy. With the extended mod, every beast leaves one. */
     public boolean trophies = true;
     /** Whether a tame wolf stops, stares and growls when it smells a lair that nobody has beaten. */
     public boolean dogsSmellLairs = true;
