@@ -99,16 +99,13 @@ for i, (seed, dx, dz) in enumerate(((0, -2.5, 1.5), (4, 2, 3), (8, 3, -2), (10, 
 write(A + 'blockstates/bramble', {'variants': {'facing=up': bushes, 'facing=down': {'model': B + 'thorns', 'x': 180}, 'facing=north': {'model': B + 'thorns', 'x': 90},
     'facing=east': {'model': B + 'thorns', 'x': 90, 'y': 90}, 'facing=south': {'model': B + 'thorns', 'x': 90, 'y': 180}, 'facing=west': {'model': B + 'thorns', 'x': 90, 'y': 270}}})
 
-# The logs of the thorn trees: the bark of a black log, with small spikes that stand out of all four sides. Each is two flat pieces crossed at a slant, like grass.
+# The logs of the thorn trees: the bark of a black log, with a few teeny thorns on all four sides. Each is two flat pieces crossed at a slant, like grass.
+# Few and small, and not drawn where a block covers that side, so that whole plains of these trees stay cheap.
 def spikes():
-    im = new(); p = im.load(); C = {'k': hx('#544639'), 'm': hx('#65564A'), 'b': hx('#7D6B59'), 'l': hx('#A08C70'), 't': hx('#D8C3A0')}
-    for y0, rows in ((0, ('kk...', 'mmblt', 'kk...')), (4, ('k...', 'mblt', 'k...')), (8, ('mlt',))):
-        for y, row in enumerate(rows):
-            for x, c in enumerate(row):
-                if c != '.': p[x, y0 + y] = C[c]
+    im = new(); p = im.load(); p[0, 0], p[1, 0] = hx('#7D6B59'), hx('#C4AF8D'); p[0, 1] = hx('#9A876C')
     return im
 spikes().save(A + 'textures/block/log_spikes.png')
-SPIKES = ((5, 3, 0), (4, 3, 4), (3, 1, 8))  # How long and wide, and where in the texture.
+SPIKES = ((2, 1, 0), (1, 1, 1))  # How long and wide, and where in the texture.
 def spike(side, across, up, size):
     """One spike on this side of the log: two elements."""
     long, wide, v = SPIKES[size]; far = side in ('east', 'south'); a, b = (16, 16 + long) if far else (-long, 0); alongX = side in ('east', 'west')
@@ -116,17 +113,17 @@ def spike(side, across, up, size):
     out, back = [0, v, long, v + wide], [long, v, 0, v + wide]
     faces = {'south': out if far else back, 'north': back if far else out} if alongX else {'west': out if far else back, 'east': back if far else out}
     return [{'from': at(a, up - wide / 2), 'to': at(b, up + wide / 2), 'rotation': {'origin': at(a, up), 'axis': 'x' if alongX else 'z', 'angle': angle}, 'shade': False,
-        'faces': {f: {'uv': uv, 'texture': '#spikes'} for f, uv in faces.items()}} for angle in (45, -45)]
+        'faces': {f: {'uv': uv, 'texture': '#spikes', 'cullface': side} for f, uv in faces.items()}} for angle in (45, -45)]
 def thorny(seed):
     R = random.Random(seed); all = []
     for side in ('north', 'east', 'south', 'west'):
         taken = []
-        for size in (0, 0, 1, 1, 1, 2, 2, 2):
+        for size in (0, 0, 1):
             for _ in range(80):
                 x, y = R.randrange(2, 15), R.randrange(1, 16)
                 if all_far(taken, x, y): taken.append((x, y)); all += spike(side, x, y, size); break
     return all
-def all_far(taken, x, y): return all(abs(x - a) + abs(y - b) > 4 and abs(x - a) != 0 and abs(y - b) != 0 for a, b in taken)
+def all_far(taken, x, y): return all(abs(x - a) + abs(y - b) > 6 and abs(x - a) > 1 and abs(y - b) > 1 for a, b in taken)
 def nth(n, i): return n + (f'_{i + 1}' if i else '')
 for i in range(4):
     side = B + nth('black_log_side', i); end = B + 'black_log_top'

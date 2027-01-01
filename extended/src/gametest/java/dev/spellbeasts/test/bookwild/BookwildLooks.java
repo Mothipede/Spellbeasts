@@ -106,8 +106,11 @@ public class BookwildLooks implements FabricClientGameTest {
                         isClear = BlockPos.betweenClosedStream(at.offset(-2, 3, -15), at.offset(2, 10, -1)).allMatch(wild::isEmptyBlock)
                             && BlockPos.betweenClosedStream(at.offset(-2, 1, 3), at.offset(2, 14, 3)).allMatch(p -> wild.getBlockState(p).is(BookwildBlocks.PRESSED_PAPER));
                     }
+                    if (name.equals("cracked_earth")) {
+                        // It looks for a level spot of its own.
+                        isClear = wild.getBiome(at).is(biome);
+                    }
                     if (isClear && feature.place(wild, wild.getChunkSource().getGenerator(), RandomSource.create(7), at)) {
-                        // The red earth looks for a level spot of its own.
                         return name.equals("cracked_earth") ? deepest(wild, at).map(p -> {
                             BlockPos top = p;
                             while (!wild.getBlockState(top).is(Blocks.AIR) || !wild.canSeeSky(top) || wild.getBlockState(top.east()).canOcclude() || wild.getBlockState(top.west()).canOcclude()) {
@@ -132,8 +135,9 @@ public class BookwildLooks implements FabricClientGameTest {
                 BookwildPictures.look(world, spot.getX() + 0.5, 68, spot.getZ(), 0, 90);
                 BookwildPictures.shoot(context, world, "landmark_cracked_earth_above");
                 BlockPos bottom = world.getServer().computeOnServer(server -> deepest(server.getLevel(BookwildModule.DIMENSION), spot).orElse(spot));
+                LoggerFactory.getLogger("looks").info("its bottom is at {}", bottom);
                 for (int turn = 0; turn < 360; turn += 90) {
-                    BookwildPictures.look(world, bottom.getX() + 0.5, bottom.getY(), bottom.getZ() + 0.5, turn, -20);
+                    BookwildPictures.look(world, bottom.getX() + 0.5, bottom.getY() + 2.5, bottom.getZ() + 0.5, turn, 32);
                     BookwildPictures.shoot(context, world, "landmark_cracked_earth_inside_" + turn);
                 }
             }
@@ -151,7 +155,7 @@ public class BookwildLooks implements FabricClientGameTest {
     /** The lowest place to stand in the red earth around here. */
     private static Optional<BlockPos> deepest(ServerLevel wild, BlockPos around) {
         return BlockPos.betweenClosedStream(around.offset(-26, -12, -26), around.offset(26, 4, 26))
-            .filter(p -> wild.isEmptyBlock(p) && wild.isEmptyBlock(p.above()) && wild.getBlockState(p.below()).is(Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN)))
+            .filter(p -> wild.isEmptyBlock(p) && wild.isEmptyBlock(p.above()) && wild.getBlockState(p.below()).is(Blocks.MAGMA_BLOCK))
             .map(BlockPos::immutable).min(Comparator.comparingInt(BlockPos::getY));
     }
 
