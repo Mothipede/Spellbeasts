@@ -153,7 +153,7 @@ final class SwampLair extends LairDesign {
 
         // Above
 
-        /** A pond with a bank of moss, which lies on the roof of the cave, and an old tree with its roots in it. */
+        /** A pond, one block deep, with a bank of moss, which lies on the roof of the cave, and an old tree with its roots in it. */
         private void pond(WorldGenLevel level, BoundingBox chunk) {
             for (int x = C - 18; x <= C + 18; x++) {
                 for (int z = S - 18; z <= S + 18; z++) {
@@ -167,7 +167,8 @@ final class SwampLair extends LairDesign {
                             put(level, chunk, Blocks.AIR, x, up, z);
                         }
                         put(level, chunk, Blocks.WATER, x, -1, z);
-                        put(level, chunk, out < 6 ? Blocks.WATER : Blocks.MUD, x, -2, z);
+                        // Hides the roof of the cave. Turf would turn into dirt here.
+                        put(level, chunk, noise(x, z, 3, 36) > 0.5 ? Blocks.MOSS_BLOCK : Blocks.DIRT, x, -2, z);
                         if (chance(x, 5, z, 5) == 0) {
                             put(level, chunk, Blocks.LILY_PAD, x, 0, z);
                         }
