@@ -1,6 +1,6 @@
 """The portal to the Bookwild and the altar: pictures, models and what the game needs to know about them. python3 gate.py <repo>
 
-The key block belongs to the Archivists' black and pale stone, and what shines out of its carvings is the red of the old runes. The
+The keystone belongs to the Archivists' black and pale stone, and what shines out of its carvings is the red of the old runes. The
 portal is a thin sheet of stars with red light that swells in it. The one out of the colosseum is the same, three blocks wide."""
 import json, math, os, random, sys
 from PIL import Image
@@ -29,7 +29,7 @@ def paint(im, rows, left, up, tones):
 RUNES = ['  #  | # # |#   #|  #  |#####|  #  |  #  ', '#   #|#   #| # # |  #  | ### |#   #|#   #', '#### |#    |# ###|# # #|# # #|#   #|#####', '  #  |  #  |# # #|# # #| ### |  #  |  #  ',
          '  #  | # # |#   #| # # |  #  | # # |#   #', '#####|  #  |  #  |# # #|#   #| # # |  #  ', '  #  | ### |# # #|  #  |  #  |#   #| ### ', '#   #|##  #|# # #|#  ##|#   #|     |#####']
 SILVER = ramp('#2F2826 #463D3A #5C524D #756A64 #90857D')
-SIDES = dict(north=3, east=1, south=0, west=4)  # which rune each side of a key block has
+SIDES = dict(north=3, east=1, south=0, west=4)  # which rune each side of a keystone has
 # A disc of dull silver with a hole for the key. K is the hole, o the carved ring around it, and # the four marks at its rim.
 DISC = ['................', '................', '.....abbbba.....', '....bcc##ccb....', '...bccooooccb...', '..accocKKcocca..', '..bcoccKKccocb..', '..b#occKKcco#b..',
         '..b#occKKcco#b..', '..bcoccKKccocd..', '..accocKKcocca..', '...bccooooccd...', '....bcc##ccd....', '.....abdddd.....', '................', '................']
@@ -44,11 +44,11 @@ def slab(seed):
     for a, b in ((0, 0), (15, 0), (0, 15), (15, 15)): p[a, b] = STONE[2]
     return im
 
-def key_block():
+def keystone():
     """Black stone with a disc of dull silver on top that holds the lock. Every side carries an old rune. What is carved glows once the key has turned."""
     glow = {'turned': dict(ring=RUNE[1], mark=RUNE[2], hole=RUNE[3], rune=RUNE[2], hot=RUNE[3]), 'open': dict(ring=RUNE[3], mark=RUNE[4], hole=ramp('#FFE2B8')[0], rune=RUNE[3], hot=RUNE[4])}
     disc = {'a': SILVER[1], 'b': SILVER[2], 'c': SILVER[3], 'd': SILVER[0], 'n': SILVER[3], 'o': SILVER[0], '#': SILVER[0], 'k': BLACK[0], 'K': BLACK[0]}
-    for name, lies in (('key_block_top', DISC), ('key_block_top_across', ACROSS)):
+    for name, lies in (('keystone_top', DISC), ('keystone_top_across', ACROSS)):
         top = slab(21); p = top.load()
         for y in range(16):
             for x in range(16):
@@ -56,7 +56,7 @@ def key_block():
                 if 6.2 < math.hypot(x - 7.5, y - 7.5) < 7.4: p[x, y] = STONE[0]
         paint(top, lies, 0, 0, disc).save(A + f'textures/block/{name}.png')
     for state, g in glow.items():
-        paint(new(), [''.join(c if c in 'o#kK' else '.' for c in r) for r in ACROSS], 0, 0, {'o': g['ring'], '#': g['mark'], 'k': g['hole'], 'K': g['hole']}).save(A + f'textures/block/key_block_top_{state}.png')
+        paint(new(), [''.join(c if c in 'o#kK' else '.' for c in r) for r in ACROSS], 0, 0, {'o': g['ring'], '#': g['mark'], 'k': g['hole'], 'K': g['hole']}).save(A + f'textures/block/keystone_top_{state}.png')
     for side, rune in SIDES.items():
         im = slab(30 + rune); p = im.load(); dots = [(5 + u, 5 + v) for v, line in enumerate(RUNES[rune].split('|')) for u, dot in enumerate(line) if dot == '#']
         # A band of dull silver runs round it under the top.
@@ -65,22 +65,22 @@ def key_block():
         for x, y in dots:
             if (x, y + 1) not in dots: p[x, y + 1] = STONE[4]
         for x, y in dots: p[x, y] = BLACK[0]
-        im.save(A + f'textures/block/key_block_{side}.png')
+        im.save(A + f'textures/block/keystone_{side}.png')
         for state, g in glow.items():
             lit = new(); q = lit.load()
             for x, y in dots: q[x, y] = g['hot'] if 7 <= y <= 9 else g['rune']
-            lit.save(A + f'textures/block/key_block_{side}_{state}.png')
+            lit.save(A + f'textures/block/keystone_{side}_{state}.png')
     cube = lambda end: {s: dict(texture='#' + s + end, uv=[0, 0, 16, 16], **({} if end else dict(cullface=s))) for s in ('up', *SIDES)}
     faces = cube(''); faces['down'] = dict(texture='#down', uv=[0, 0, 16, 16], cullface='down')
-    base = dict(particle=B + 'smooth_black_stone', down=B + 'smooth_black_stone', up=B + 'key_block_top', **{s: B + f'key_block_{s}' for s in SIDES})
+    base = dict(particle=B + 'smooth_black_stone', down=B + 'smooth_black_stone', up=B + 'keystone_top', **{s: B + f'keystone_{s}' for s in SIDES})
     stone = {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': faces}
-    write(A + 'models/block/key_block_empty.json', dict(parent='minecraft:block/block', textures=base, elements=[stone]))
+    write(A + 'models/block/keystone_empty.json', dict(parent='minecraft:block/block', textures=base, elements=[stone]))
     for state in glow:
-        lit = {s + '_lit': B + f'key_block_{"top" if s == "up" else s}_{state}' for s in ('up', *SIDES)}
-        write(A + f'models/block/key_block_{state}.json', dict(parent='minecraft:block/block', textures={**base, 'up': B + 'key_block_top_across', **lit}, elements=[stone,
+        lit = {s + '_lit': B + f'keystone_{"top" if s == "up" else s}_{state}' for s in ('up', *SIDES)}
+        write(A + f'models/block/keystone_{state}.json', dict(parent='minecraft:block/block', textures={**base, 'up': B + 'keystone_top_across', **lit}, elements=[stone,
             {'from': [-.02] * 3, 'to': [16.02] * 3, 'shade': False, 'light_emission': 15, 'faces': cube('_lit')}]))
-    write(A + 'blockstates/key_block.json', dict(variants={f'facing={f},lock={s}': dict(model=B + 'key_block_' + s, **({'y': y} if y else {})) for s in ('empty', 'turned', 'open') for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}))
-    write(A + 'items/key_block.json', dict(model=dict(type='minecraft:model', model=B + 'key_block_empty')))
+    write(A + 'blockstates/keystone.json', dict(variants={f'facing={f},lock={s}': dict(model=B + 'keystone_' + s, **({'y': y} if y else {})) for s in ('empty', 'turned', 'open') for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}))
+    write(A + 'items/keystone.json', dict(model=dict(type='minecraft:model', model=B + 'keystone_empty')))
 
 NIGHT, HOT = ramp('#060307 #0E060C #180910 #260C12'), ramp('#FFD9A8 #FFF6E0')
 def mix(a, b, k): return tuple(round(u + (v - u) * max(0, min(1, k))) for u, v in zip(a[:3], b[:3])) + (255,)
@@ -224,23 +224,23 @@ def altar():
     write(A + 'blockstates/altar.json', dict(variants={f'facing={side}': dict(model=B + 'altar', **(dict(y=turn) if turn else {}))
         for side, turn in dict(south=0, west=90, north=180, east=270).items()}))
 
-def gate_key():
+def rune_key():
     """A heavy key of black iron, with the red of the runes in its bow."""
     rows = ['................', '..kkkk..........', '.kHHHHk.........', 'kHk**kHk........', 'kHk*+kMk........', 'kHk++kMk........', '.kMMMMk.........', '..kkkMMk........',
             '.....kHMk.......', '......kHMk......', '.......kHMkkk...', '........kHMMHk..', '.........kHMkk..', '........kMkHMkk.', '.........kkkMHk.', '............kk..']
-    paint(new(), rows, 0, 0, {'k': IRON[0], 'H': IRON[3], 'M': IRON[1], '*': RUNE[3], '+': RUNE[1]}).save(A + 'textures/item/gate_key.png')
-    write(A + 'models/item/gate_key.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/gate_key')))
-    write(A + 'items/gate_key.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/gate_key')))
+    paint(new(), rows, 0, 0, {'k': IRON[0], 'H': IRON[3], 'M': IRON[1], '*': RUNE[3], '+': RUNE[1]}).save(A + 'textures/item/rune_key.png')
+    write(A + 'models/item/rune_key.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/rune_key')))
+    write(A + 'items/rune_key.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/rune_key')))
     # Its lower half, broken off slantwise.
     broken = ['................', '................', '................', '................', '.....k..........', '....kHk.........', '....kMHk........', '.....kkHk.......',
               '.......kHMk.....', '........kHMkkk..', '.........kHMMHk.', '..........kHMkk.', '.........kMkHMk.', '..........kkkMk.', '.............k..', '................']
-    paint(new(), broken, 0, 0, {'k': IRON[0], 'H': IRON[3], 'M': IRON[1]}).save(A + 'textures/item/gate_key_fragment.png')
-    write(A + 'models/item/gate_key_fragment.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/gate_key_fragment')))
-    write(A + 'items/gate_key_fragment.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/gate_key_fragment')))
+    paint(new(), broken, 0, 0, {'k': IRON[0], 'H': IRON[3], 'M': IRON[1]}).save(A + 'textures/item/rune_key_fragment.png')
+    write(A + 'models/item/rune_key_fragment.json', dict(parent='minecraft:item/generated', textures=dict(layer0='spellbeasts:item/rune_key_fragment')))
+    write(A + 'items/rune_key_fragment.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/rune_key_fragment')))
     write(A + 'items/splash_dragon_breath.json', dict(model=dict(type='minecraft:model', model='minecraft:item/splash_potion', tints=[dict(type='minecraft:potion', default=-3912746)])))
 
 def rune_particles():
-    """The same runes as on the key blocks, for those that rise out of the portal. White, because PortalRuneParticle colours them."""
+    """The same runes as on the keystones, for those that rise out of the portal. White, because PortalRuneParticle colours them."""
     os.makedirs(A + 'textures/particle', exist_ok=True)
     for i, rune in enumerate(RUNES):
         im = Image.new('RGBA', (8, 8)); p = im.load()
@@ -250,4 +250,4 @@ def rune_particles():
         im.save(A + f'textures/particle/portal_rune_{i}.png')
     write(A + 'particles/portal_rune.json', dict(textures=[f'spellbeasts:portal_rune_{i}' for i in range(len(RUNES))]))
 
-key_block(); portal(); rune_particles(); altar(); gate_key()
+keystone(); portal(); rune_particles(); altar(); rune_key()

@@ -2,13 +2,21 @@ package dev.spellbeasts.gate;
 
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.colosseum.ColosseumModule;
-import dev.spellbeasts.gate.KeyBlock.Lock;
+import dev.spellbeasts.gate.KeystoneBlock.Lock;
+import dev.spellbeasts.rune.RuneItems;
+import dev.spellbeasts.rune.RuneStoneBlock;
+import dev.spellbeasts.rune.RuneStoneBlockEntity;
 import dev.spellbeasts.shapeshifter.Lands;
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.test.Fixtures;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.BrewingInput;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BedBlock;
@@ -73,16 +82,16 @@ public class GateTests {
         ring(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2, 0.5));
         List<BlockPos> locks = Direction.Plane.HORIZONTAL.stream().map(side -> MIDDLE.relative(side, 2)).toList();
-        locks.subList(0, 3).forEach(lock -> helper.setBlock(lock, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, Lock.TURNED)));
-        use(helper, player, GateModule.GATE_KEY, locks.get(3));
+        locks.subList(0, 3).forEach(lock -> helper.setBlock(lock, helper.getBlockState(lock).setValue(KeystoneBlock.LOCK, Lock.TURNED)));
+        use(helper, player, GateModule.RUNE_KEY, locks.get(3));
         helper.assertTrue(player.getMainHandItem().isEmpty(), "the key should be in the lock");
         helper.runAfterDelay(10, () -> {
             use(helper, player, Items.AIR, locks.get(3));
-            helper.assertBlockProperty(locks.get(3), KeyBlock.LOCK, Lock.EMPTY);
+            helper.assertBlockProperty(locks.get(3), KeystoneBlock.LOCK, Lock.EMPTY);
             helper.assertTrue(!isTold(player, "portal.keys_set"), "the hint came too early");
         });
         helper.runAfterDelay(25, () -> {
-            locks.forEach(lock -> helper.assertBlockProperty(lock, KeyBlock.LOCK, Lock.TURNED));
+            locks.forEach(lock -> helper.assertBlockProperty(lock, KeystoneBlock.LOCK, Lock.TURNED));
             helper.assertTrue(isTold(player, "portal.keys_set"), "no hint");
             helper.assertTrue(Gate.middleBeside(helper.getLevel(), helper.absolutePos(locks.getFirst())) != null, "should be ready");
             for (BlockPos stone : List.of(MIDDLE.offset(2, 0, -1), MIDDLE.offset(1, 0, 2))) {
@@ -102,10 +111,10 @@ public class GateTests {
         });
         helper.runAfterDelay(165, () -> {
             BlockPos.betweenClosed(MIDDLE.offset(-1, 0, -1), MIDDLE.offset(1, 0, 1)).forEach(pos -> helper.assertBlockPresent(GateModule.PORTAL, pos));
-            locks.forEach(lock -> helper.assertBlockProperty(lock, KeyBlock.LOCK, Lock.OPEN));
+            locks.forEach(lock -> helper.assertBlockProperty(lock, KeystoneBlock.LOCK, Lock.OPEN));
             helper.setBlock(locks.getFirst(), Blocks.AIR);
             helper.assertBlockNotPresent(GateModule.PORTAL, MIDDLE);
-            locks.subList(1, 4).forEach(lock -> helper.assertBlockProperty(lock, KeyBlock.LOCK, Lock.EMPTY));
+            locks.subList(1, 4).forEach(lock -> helper.assertBlockProperty(lock, KeystoneBlock.LOCK, Lock.EMPTY));
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -114,23 +123,23 @@ public class GateTests {
     /** In, round by hitting it, and out again. The lock stays turned. Whoever mines it gets the key and a locked block. */
     @GameTest(maxTicks = 100)
     public void theKeyComesOutAgain(GameTestHelper helper) {
-        helper.setBlock(MIDDLE, GateModule.KEY_BLOCK);
+        helper.setBlock(MIDDLE, GateModule.KEYSTONE);
         ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
         BlockPos at = helper.absolutePos(MIDDLE);
-        use(helper, player, GateModule.GATE_KEY, MIDDLE);
+        use(helper, player, GateModule.RUNE_KEY, MIDDLE);
         helper.runAfterDelay(10, () -> helper.getBlockState(MIDDLE).attack(helper.getLevel(), at, player));
         helper.runAfterDelay(35, () -> {
-            helper.assertBlockProperty(MIDDLE, KeyBlock.LOCK, Lock.TURNED);
+            helper.assertBlockProperty(MIDDLE, KeystoneBlock.LOCK, Lock.TURNED);
             use(helper, player, Items.AIR, MIDDLE);
-            helper.assertTrue(player.getInventory().contains(stack -> stack.is(GateModule.GATE_KEY)), "the key should be back");
-            helper.assertBlockProperty(MIDDLE, KeyBlock.LOCK, Lock.TURNED);
-            helper.setBlock(MIDDLE, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, Lock.EMPTY));
+            helper.assertTrue(player.getInventory().contains(stack -> stack.is(GateModule.RUNE_KEY)), "the key should be back");
+            helper.assertBlockProperty(MIDDLE, KeystoneBlock.LOCK, Lock.TURNED);
+            helper.setBlock(MIDDLE, GateModule.KEYSTONE.defaultBlockState().setValue(KeystoneBlock.LOCK, Lock.EMPTY));
         });
-        helper.runAfterDelay(50, () -> use(helper, player, GateModule.GATE_KEY, MIDDLE));
+        helper.runAfterDelay(50, () -> use(helper, player, GateModule.RUNE_KEY, MIDDLE));
         helper.runAfterDelay(60, () -> {
             helper.getLevel().destroyBlock(at, true);
-            helper.assertItemEntityPresent(GateModule.GATE_KEY, MIDDLE, 2);
-            helper.assertItemEntityPresent(GateModule.KEY_BLOCK_ITEM, MIDDLE, 2);
+            helper.assertItemEntityPresent(GateModule.RUNE_KEY, MIDDLE, 2);
+            helper.assertItemEntityPresent(GateModule.KEYSTONE_ITEM, MIDDLE, 2);
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -140,10 +149,10 @@ public class GateTests {
     @GameTest
     public void oneTurnsTheKeyOneLooksAt(GameTestHelper helper) {
         Fixtures.floor(helper);
-        helper.setBlock(MIDDLE, GateModule.KEY_BLOCK);
+        helper.setBlock(MIDDLE, GateModule.KEYSTONE);
         ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 1.5));
-        use(helper, player, GateModule.GATE_KEY, MIDDLE);
-        KeyBlockEntity lock = helper.getBlockEntity(MIDDLE, KeyBlockEntity.class);
+        use(helper, player, GateModule.RUNE_KEY, MIDDLE);
+        KeystoneBlockEntity lock = helper.getBlockEntity(MIDDLE, KeystoneBlockEntity.class);
         helper.runAfterDelay(10, () -> {
             BlockPos behind = MIDDLE.south(2);
             player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, helper.absoluteVec(new Vec3(6.5, 3.4, 4.5)));
@@ -164,14 +173,47 @@ public class GateTests {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos pos = MIDDLE.relative(side, 2);
             for (Direction facing : Direction.Plane.HORIZONTAL) {
-                helper.setBlock(pos, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.FACING, facing));
+                helper.setBlock(pos, GateModule.KEYSTONE.defaultBlockState().setValue(KeystoneBlock.FACING, facing));
                 helper.setBlock(pos.relative(side.getClockWise()), Blocks.AIR);
                 helper.setBlock(pos.relative(side.getClockWise()), Blocks.POLISHED_BLACKSTONE_BRICKS);
-                helper.assertTrue(helper.getBlockState(pos).getValue(KeyBlock.FACING).getAxis() != side.getAxis(), "the lock in the " + side + " lies wrong");
+                helper.assertTrue(helper.getBlockState(pos).getValue(KeystoneBlock.FACING).getAxis() != side.getAxis(), "the lock in the " + side + " lies wrong");
             }
         }
         Gate.build(helper.getLevel(), helper.absolutePos(MIDDLE));
-        Direction.Plane.HORIZONTAL.forEach(side -> helper.assertTrue(helper.getBlockState(MIDDLE.relative(side, 2)).getValue(KeyBlock.FACING).getAxis() != side.getAxis(), "a lock of a new portal lies wrong"));
+        Direction.Plane.HORIZONTAL.forEach(side -> helper.assertTrue(helper.getBlockState(MIDDLE.relative(side, 2)).getValue(KeystoneBlock.FACING).getAxis() != side.getAxis(), "a lock of a new portal lies wrong"));
+        helper.succeed();
+    }
+
+    /** Redstone in the corners, four turned locks that point inwards, and polished blackstone bricks between them. Nothing else will do. */
+    @GameTest
+    public void onlyTheWholeRingOpens(GameTestHelper helper) {
+        ring(helper);
+        BlockPos anyLock = MIDDLE.north(2);
+        BooleanSupplier isReady = () -> Gate.middleBeside(helper.getLevel(), helper.absolutePos(anyLock)) != null;
+        Direction.Plane.HORIZONTAL.forEach(side -> helper.setBlock(MIDDLE.relative(side, 2), helper.getBlockState(MIDDLE.relative(side, 2)).setValue(KeystoneBlock.LOCK, Lock.TURNED)));
+        helper.assertTrue(isReady.getAsBoolean(), "the whole ring should be ready");
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                if (Math.max(Math.abs(x), Math.abs(z)) < 2) {
+                    continue;
+                }
+                BlockPos pos = MIDDLE.offset(x, 0, z);
+                BlockState right = helper.getBlockState(pos);
+                List<BlockState> wrong = new ArrayList<>(Stream.of(Blocks.AIR, Blocks.STONE_BRICKS, Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS,
+                    Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.REDSTONE_BLOCK).filter(block -> !right.is(block)).map(Block::defaultBlockState).toList());
+                if (right.is(GateModule.KEYSTONE)) {
+                    wrong.add(right.setValue(KeystoneBlock.LOCK, Lock.EMPTY));
+                    wrong.add(right.setValue(KeystoneBlock.FACING, right.getValue(KeystoneBlock.FACING).getClockWise()));
+                }
+                for (BlockState state : wrong) {
+                    // Without shape updates, or the locks would turn themselves the right way again.
+                    helper.getLevel().setBlock(helper.absolutePos(pos), state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    helper.assertFalse(isReady.getAsBoolean(), "ready with " + state + " at " + x + ", " + z);
+                }
+                helper.getLevel().setBlock(helper.absolutePos(pos), right, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        helper.assertTrue(isReady.getAsBoolean(), "the whole ring should be ready again");
         helper.succeed();
     }
 
@@ -190,7 +232,7 @@ public class GateTests {
                 helper.assertTrue(!helper.getBlockState(pos).is(GateModule.PORTAL), "still open without the stone at " + stone);
             }
             BlockPos lock = MIDDLE.north(2);
-            helper.assertTrue(helper.getBlockState(lock).getValue(KeyBlock.LOCK) == Lock.EMPTY, "the locks stay open without the stone at " + stone);
+            helper.assertTrue(helper.getBlockState(lock).getValue(KeystoneBlock.LOCK) == Lock.EMPTY, "the locks stay open without the stone at " + stone);
         }
         Fixtures.leave(player);
         helper.succeed();
@@ -199,9 +241,9 @@ public class GateTests {
     @GameTest
     public void aBrokenLockDropsNoKey(GameTestHelper helper) {
         for (Lock lock : Lock.values()) {
-            helper.setBlock(MIDDLE, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, lock));
+            helper.setBlock(MIDDLE, GateModule.KEYSTONE.defaultBlockState().setValue(KeystoneBlock.LOCK, lock));
             List<ItemStack> drops = Block.getDrops(helper.getBlockState(MIDDLE), helper.getLevel(), helper.absolutePos(MIDDLE), null, null, new ItemStack(Items.IRON_PICKAXE));
-            helper.assertTrue(drops.stream().anyMatch(stack -> stack.is(GateModule.KEY_BLOCK_ITEM)), lock + " drops no key block");
+            helper.assertTrue(drops.stream().anyMatch(stack -> stack.is(GateModule.KEYSTONE_ITEM)), lock + " drops no keystone");
             helper.assertValueEqual(drops.size(), 1, "drops of " + lock);
         }
         helper.succeed();
@@ -439,5 +481,53 @@ public class GateTests {
         helper.assertTrue(ColosseumWay.prepare(colosseum, player), "the land never got ready");
         TeleportTransition out = ColosseumWay.travel(colosseum, player, BlockPos.ZERO);
         helper.assertTrue(out.newLevel() == wild && out.position().distanceTo(Vec3.atCenterOf(near)) < 8, message + " at " + near + ", not at " + out.position());
+    }
+
+    /** On the same stone as runes, but the pieces of the two don't mix. */
+    @GameTest(maxTicks = 100)
+    public void fourFragmentsMakeAKeyOnARuneStone(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        helper.setBlock(MIDDLE, RuneItems.STONE);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
+        use(helper, player, GateModule.KEY_FRAGMENT, MIDDLE);
+        use(helper, player, RuneItems.FRAGMENT, MIDDLE);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "rune fragments still in the hand");
+        helper.assertValueEqual(helper.getBlockEntity(MIDDLE, RuneStoneBlockEntity.class).fragments(), 1, "pieces on the stone");
+        use(helper, player, Items.AIR, MIDDLE);
+        helper.assertTrue(player.getInventory().contains(stack -> stack.is(GateModule.KEY_FRAGMENT)), "a key fragment should come back");
+        for (int i = 0; i < 4; i++) {
+            use(helper, player, GateModule.KEY_FRAGMENT, MIDDLE);
+        }
+        helper.runAfterDelay(RuneStoneBlock.TAKES + 2, () -> {
+            helper.assertItemEntityPresent(GateModule.RUNE_KEY, MIDDLE, 2);
+            use(helper, player, RuneItems.FRAGMENT, MIDDLE);
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "the stone should take rune fragments again");
+            helper.killAllEntitiesOfClass(ItemEntity.class);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** What lies in old worlds under its old name. */
+    @GameTest
+    public void oldNamesStillWork(GameTestHelper helper) {
+        helper.assertTrue(BuiltInRegistries.BLOCK.getValue(Spellbeasts.id("key_block")) == GateModule.KEYSTONE, "key_block");
+        helper.assertTrue(BuiltInRegistries.ITEM.getValue(Spellbeasts.id("key_block")) == GateModule.KEYSTONE_ITEM, "the item of key_block");
+        helper.assertTrue(BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Spellbeasts.id("key_block")) == BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Spellbeasts.id("keystone")), "the block entity of key_block");
+        helper.assertTrue(BuiltInRegistries.ITEM.getValue(Spellbeasts.id("gate_key")) == GateModule.RUNE_KEY, "gate_key");
+        helper.assertTrue(BuiltInRegistries.ITEM.getValue(Spellbeasts.id("gate_key_fragment")) == GateModule.KEY_FRAGMENT, "gate_key_fragment");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aKeystoneTakesARune(GameTestHelper helper) {
+        ItemStack stone = new ItemStack(Items.BLACKSTONE);
+        CraftingInput grid = CraftingInput.of(3, 3, List.of(stone, new ItemStack(Items.IRON_INGOT), stone, stone, new ItemStack(RuneItems.RUNE), stone, stone, new ItemStack(Items.REDSTONE), stone));
+        var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel());
+        helper.assertTrue(recipe.isPresent() && recipe.get().value().assemble(grid).is(GateModule.KEYSTONE_ITEM), "no keystone");
+        ItemStack fragment = new ItemStack(GateModule.KEY_FRAGMENT);
+        CraftingInput fragments = CraftingInput.of(2, 2, List.of(fragment, fragment, fragment, fragment));
+        helper.assertFalse(helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, fragments, helper.getLevel()).isPresent(), "a key should only be made on a rune stone");
+        helper.succeed();
     }
 }

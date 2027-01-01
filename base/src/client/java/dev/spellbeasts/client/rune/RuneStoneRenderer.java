@@ -3,7 +3,6 @@ package dev.spellbeasts.client.rune;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.rune.RuneItems;
 import dev.spellbeasts.rune.RuneStoneBlock;
 import dev.spellbeasts.rune.RuneStoneBlockEntity;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -61,7 +60,7 @@ public final class RuneStoneRenderer implements BlockEntityRenderer<RuneStoneBlo
         state.count = stone.fragments();
         state.progress = stone.progress(partialTicks);
         if (state.count > 0) {
-            items.updateForTopItem(state.fragment, new ItemStack(RuneItems.FRAGMENT), ItemDisplayContext.FIXED, stone.getLevel(), null, 0);
+            items.updateForTopItem(state.fragment, new ItemStack(stone.piece()), ItemDisplayContext.FIXED, stone.getLevel(), null, 0);
         }
     }
 

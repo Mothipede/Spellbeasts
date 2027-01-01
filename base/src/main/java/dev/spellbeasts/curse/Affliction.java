@@ -81,7 +81,7 @@ public final class Affliction {
     }
 
     /** The one that this beast leaves, or null if it has none of its own. */
-    static @Nullable Affliction of(Identifier beast) {
+    public static @Nullable Affliction of(Identifier beast) {
         return LEFT_BY.getOrDefault(beast.getPath(), ALL.get(beast.getPath()));
     }
 

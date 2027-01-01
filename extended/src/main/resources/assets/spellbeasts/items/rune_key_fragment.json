@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "spellbeasts:block/key_block_empty"
+    "model": "spellbeasts:item/rune_key_fragment"
   }
 }

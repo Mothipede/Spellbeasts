@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import scenes
+import wilds
 from hand import FADED, INK, PAPER, RED, Pose, blend, inked, moved, noise, open_book, rough
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +27,8 @@ LEATHER = ((38, 9, 10), (82, 20, 22), (118, 38, 36))
 DRAWING = (128, 98)
 SMALL = (34, 30)
 PERSON = (128, 150)
-IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'quiet_one', 'squid'}
+IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'lure_angler', 'quiet_one', 'squid'}
+IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'clinger', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder', 'shapeshifter'}
 ARCHIVISTS = {'catcher', 'guard', 'scribe', 'keymaster'}
 
 
@@ -43,7 +45,7 @@ def place(sheet, image, x, y, size):
 
 # Beasts
 
-def beast(name, seed):
+def beast(name, seed, to=None):
     """One picture with four places: the rough one, the finished one, the rare one and the small one."""
     pose, on_ground = Pose(f'{POSES}/{name}'), name not in IN_THE_AIR
     sheet = Image.new('RGBA', (256, 200))
@@ -54,7 +56,7 @@ def beast(name, seed):
         rare = Pose(f'{POSES}/{name}_rare')
         place(sheet, inked(rare, rare.size_within(*DRAWING), seed, on_ground), 0, 100, DRAWING)
     place(sheet, inked(pose, pose.size_within(*SMALL), seed, False, step=.2), 128, 100, SMALL)
-    save(sheet, f'gui/bestiary/beast/{name}.png')
+    (to or save)(sheet, f'gui/bestiary/beast/{name}.png')
     return sheet
 
 
@@ -78,16 +80,50 @@ def lore():
 
 # The chapter that Extended adds: its drawing, and its ribbon beside that
 
+EXTENDED = os.path.join(ROOT, 'extended/src/main/resources/assets/spellbeasts/textures/gui/bestiary')
+
+
+def save_extended(image, name):
+    path = f'{EXTENDED}/{name}.png'
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    image.save(path, optimize=True)
+
+
 def portal():
     scenes.old_portal(f'{POSES}/old_portal')
     pose = Pose(f'{POSES}/old_portal')
     sheet = Image.new('RGBA', (144, PERSON[1]))
-    place(sheet, inked(pose, pose.size_within(126, 130), 9, False, .2), 0, 8, (128, 130))
+    place(sheet, inked(pose, pose.size_within(126, 130), 9, False, .2, clear=True), 0, 8, (128, 130))
     ribbon_strips(sheet, PERSON[0], ['.#####.', '#.....#', '#.#.#.#', '#..#..#', '#.#.#.#', '#.....#', '.#####.'], (112, 52, 84))
-    folder = os.path.join(ROOT, 'extended/src/main/resources/assets/spellbeasts/textures/gui/bestiary')
-    os.makedirs(folder, exist_ok=True)
-    sheet.save(f'{folder}/portal.png', optimize=True)
+    save_extended(sheet, 'portal')
     return sheet
+
+
+def save_extended_beast(image, path):
+    save_extended(image, path.removeprefix('gui/bestiary/').removesuffix('.png'))
+
+
+def wild_place(draw):
+    """The same four places as on the sheet of a beast, without a rare one."""
+    name = draw.__name__
+    draw(f'{POSES}/{name}')
+    pose = Pose(f'{POSES}/{name}')
+    sheet = Image.new('RGBA', (256, 200))
+    size = pose.size_within(*DRAWING)
+    place(sheet, rough(pose, size, 3, False), 0, 0, DRAWING)
+    place(sheet, inked(pose, size, 3, False, step=.5), 128, 0, DRAWING)
+    place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=2), 128, 100, SMALL)
+    save_extended(sheet, f'wilds/{name}')
+    return sheet
+
+
+def wilds_and_curses():
+    """The ribbons of both chapters lie in one picture, 16 apart."""
+    ribbon = Image.new('RGBA', (32, 96))
+    ribbon_strips(ribbon, 0, ['..#....', '.##..#.', '.##.##.', '###.##.', '######.', '#######', '#######'], (142, 78, 38))
+    ribbon_strips(ribbon, 16, ['.#####.', '#######', '#..#..#', '#######', '.##.##.', '.#####.', '.#.#.#.'], (52, 66, 54))
+    save_extended(ribbon, 'ribbons_extended')
+    return [wild_place(draw) for draw in wilds.LANDS + wilds.SITES]
 
 
 # The book
@@ -199,7 +235,7 @@ WATER = (118, 164, 178)
 # colour of the land, of its water, how much of it is water, the sign on the land
 LANDS = [((218, 202, 150), WATER, .50, 'grass'), ((172, 184, 112), WATER, .34, 'grass'), ((134, 160, 96), WATER, .32, 'tree'), ((146, 150, 98), (112, 138, 120), .44, 'reed'),
          ((226, 230, 228), (150, 186, 204), .36, 'pine'), ((170, 166, 156), WATER, .28, 'peak'), ((224, 190, 126), (196, 132, 84), .34, 'dune'), ((96, 146, 80), WATER, .34, 'palm'),
-         ((156, 150, 142), (92, 88, 90), .40, 'stone'), ((118, 110, 138), (58, 52, 74), .42, 'crystal'), ((150, 64, 58), (224, 122, 46), .40, 'flame')]
+         ((208, 196, 172), WATER, 0, 'stone'), ((164, 154, 190), (62, 84, 112), 0, 'crystal'), ((150, 64, 58), (224, 122, 46), .40, 'flame')]
 
 
 def sign(draw, kind, x, y):
@@ -259,10 +295,89 @@ def land_map(number, w=126, h=92):
     return image
 
 
+# What lies under the ground: colour of the rock
+ROCK = {8: (112, 102, 94), 9: (64, 57, 82)}
+# The halls and the tunnels between them: x, y and how wide a hall is, then which halls a tunnel joins
+HALLS = {8: ([(-4, 80, 3), (26, 70, 7), (22, 44, 5), (54, 52, 7), (90, 22, 10), (78, 74, 9), (112, 58, 6), (54, 24, 6), (16, 16, 6), (130, 40, 3), (48, 82, 4), (106, 82, 4)],
+             [(0, 1), (1, 2), (1, 3), (3, 4), (3, 5), (5, 6), (6, 4), (2, 7), (7, 4), (2, 8), (7, 8), (6, 9), (1, 10), (10, 5), (5, 11), (3, 7)]),
+         9: ([(-4, 66, 3), (30, 60, 8), (64, 50, 6), (92, 22, 12), (100, 70, 11), (48, 20, 9), (14, 26, 6), (58, 80, 7), (130, 50, 3), (20, 84, 4), (66, 4, 3)],
+             [(0, 1), (1, 2), (2, 3), (2, 4), (1, 6), (5, 3), (6, 5), (1, 7), (7, 4), (4, 8), (2, 5), (9, 1), (9, 7), (10, 5), (4, 3)])}
+# The way on the map, from hall to hall
+WAY = {8: [0, 1, 3, 4], 9: [0, 1, 2, 3]}
+POOL = {8: 5, 9: 4}
+
+
+def cave_map(number, w=126, h=92):
+    """Seen from above like the others, but everything is rock except the tunnels."""
+    land, water, _, kind = LANDS[number]
+    halls, tunnels = HALLS[number]
+    py, px = np.mgrid[0:h, 0:w]
+    rough = noise(w, h, 9, number) * 5 - 2.5
+    bend = noise(w, h, 24, number + 50) * 20 - 10
+    bx, by = px + bend, py + noise(w, h, 24, number + 60) * 20 - 10
+    way_in = np.full((h, w), 1e9)
+    for a, b in tunnels:
+        (ax, ay, _), (cx, cy, _) = halls[a], halls[b]
+        along = (((bx - ax) * (cx - ax) + (by - ay) * (cy - ay)) / ((cx - ax) ** 2 + (cy - ay) ** 2)).clip(0, 1)
+        way_in = np.minimum(way_in, np.hypot(bx - ax - along * (cx - ax), by - ay - along * (cy - ay)) - 2.7)
+    for x, y, size in halls:
+        way_in = np.minimum(way_in, np.hypot((bx - x) * .8, by - y) - size)
+    is_open = way_in + rough * .45 < 0
+    strength = noise(w, h, 9, 7)[..., None] * .25 + .68
+    a = np.zeros((h, w, 4), 'u1')
+    a[..., 3] = 255
+    a[..., :3] = (np.where(is_open[..., None], np.array(land, float), np.array(ROCK[number], float)) * strength + PAPER * (1 - strength)).clip(0, 255)
+    # Short strokes of the pen make the rock, thick along the walls and few further in.
+    deep_in = way_in + rough * .45
+    stroke = ((px + py) % 5 == 0) & (((px - py) // 7 + number) % 3 > 0) & ~is_open & (deep_in < 7 + rough * 2)
+    a[stroke, :3] = blend(ROCK[number], (10, 8, 12), .5)
+    wall = ~is_open & (moved(is_open, 1, 0, False) | moved(is_open, 0, 1, False) | moved(is_open, -1, 0, False) | moved(is_open, 0, -1, False))
+    # The tunnels lie lower than the rock, so their upper walls throw a shadow.
+    shade = is_open & ~wall & (moved(~is_open, 0, 1, False) | moved(~is_open, 0, 2, False))
+    a[shade, :3] = a[shade, :3] * .72
+    x, y, size = halls[POOL[number]]
+    pool = is_open & (np.hypot((bx - x - 1) * .8, (by - y - 1) * 1.3) < size - 3.5)
+    a[pool, :3] = a[pool, :3] * .2 + np.array(water) * .8
+    shore = pool & ~(moved(pool, 1, 0, True) & moved(pool, 0, 1, True) & moved(pool, -1, 0, True) & moved(pool, 0, -1, True))
+    a[wall | shore] = (*INK, 255)
+    image = Image.fromarray(a)
+    draw = ImageDraw.Draw(image)
+    def spot(x, y):
+        """Where this point of the plan ended up, now that the tunnels are crooked."""
+        at = np.hypot(bx - x, by - y).argmin()
+        return int(at % w), int(at // w)
+
+    route = WAY[number]
+    way = []
+    for a, b in zip(route, route[1:]):
+        (ax, ay, _), (cx, cy, _) = halls[a], halls[b]
+        steps = max(2, int(np.hypot(cx - ax, cy - ay) / 7.5))
+        way += [spot(ax + (cx - ax) * i / steps, ay + (cy - ay) * i / steps) for i in range(steps)]
+    goal = spot(*halls[route[-1]][:2])
+    way = [p for p in way if np.hypot(p[0] - goal[0], p[1] - goal[1]) > 8]
+    floor = is_open & ~pool & ~wall
+    signs = [goal, *way]
+    rng = np.random.default_rng(number + 3)
+    for _ in range(3000):
+        x, y = int(rng.integers(8, w - 10)), int(rng.integers(11, h - 7))
+        if floor[y - 8:y + 3, x - 3:x + 6].all() and all(abs(x - p) > 7 or abs(y - q) > 8 for p, q in signs):
+            sign(draw, kind, x, y)
+            signs.append((x, y))
+    for x, y in way:
+        draw.line((x - 1, y + 1, x + 1, y), fill=RED)
+    x, y = goal
+    for k in (0, 1):
+        draw.line((x - 4 + k, y - 4, x + 4 + k, y + 4), fill=RED)
+        draw.line((x + 4 + k, y - 4, x - 4 + k, y + 4), fill=RED)
+    draw.rectangle((0, 0, w - 1, h - 1), outline=INK)
+    draw.rectangle((2, 2, w - 3, h - 3), outline=(150, 122, 86))
+    return image
+
+
 def maps():
     sheet = Image.new('RGBA', (512, 288))
     for number in range(len(LANDS)):
-        sheet.alpha_composite(land_map(number), (number % 4 * 128, number // 4 * 96))
+        sheet.alpha_composite((cave_map if number in ROCK else land_map)(number), (number % 4 * 128, number // 4 * 96))
     scenes.enchanting_table(f'{POSES}/enchanting_table')
     table = Pose(f'{POSES}/enchanting_table')
     place(sheet, inked(table, table.size_within(104, 78), 4, False, .08), 384, 192, (128, 96))
@@ -330,9 +445,11 @@ def main():
     handwriting()
     sheets = [maps(), *lore()]
     portal()
+    places = wilds_and_curses()
     if 'quick' not in sys.argv:
-        sheets += [beast(name, seed) for seed, name in enumerate(names) if name not in ARCHIVISTS]
-    look = Image.new('RGBA', (6 * 260, 1700), (228, 210, 172, 255))
+        sheets += [beast(name, seed, save_extended_beast if name in IN_EXTENDED else None) for seed, name in enumerate(names) if name not in ARCHIVISTS]
+    sheets += places
+    look = Image.new('RGBA', (6 * 260, 300 + (len(sheets) // 6 + 1) * 204), (228, 210, 172, 255))
     look.alpha_composite(sheets[0], (0, 0))
     for i, sheet in enumerate(sheets[1:]):
         look.alpha_composite(sheet, (520 + i * 260, 0) if i < 4 else ((i - 4) % 6 * 260, 300 + (i - 4) // 6 * 204))

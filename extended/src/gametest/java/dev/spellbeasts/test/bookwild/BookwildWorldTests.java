@@ -11,12 +11,15 @@ import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.CaveFeature;
+import dev.spellbeasts.bookwild.SpikeBlock;
 import dev.spellbeasts.lair.LairTests;
 import dev.spellbeasts.test.Fixtures;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -176,6 +179,88 @@ public class BookwildWorldTests {
             }
         }
         helper.succeed();
+    }
+
+    /** No plant, litter or spike without something that holds it, no leaves without a tree, no spike that runs into a block, and no reeds but on the beach. */
+    @GameTest(maxTicks = 2400)
+    public void nothingFloats(GameTestHelper helper) {
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        Map<String, Integer> wrong = new TreeMap<>();
+        Map<String, String> where = new TreeMap<>();
+        int reeds = look(wild, new ChunkPos(-12, -12), 24, wrong, where);
+        // And where the caves open, because there the ground is dug away after the next chunk may have grown its trees.
+        CaveFeature.Land land = CaveFeature.Land.of(wild);
+        int mouths = 0;
+        for (int i = 0; i < 24; i++) {
+            CaveFeature.Cave cave = CaveFeature.at(wild.getSeed(), land, (4 + i % 6) * CaveFeature.CELL, (4 + i / 6) * CaveFeature.CELL);
+            if (cave != null) {
+                ChunkPos mouth = ChunkPos.containing(cave.mouth(land));
+                look(wild, new ChunkPos(mouth.x() - 2, mouth.z() - 2), 5, wrong, where);
+                mouths++;
+            }
+        }
+        // A tree of the next chunk may still grow a branch over a spike of ice.
+        wrong.computeIfPresent("spellbeasts:white_ice_spike runs into a block", (what, times) -> times < 3 ? null : times);
+        System.out.println("BOOKWILD floating, also at " + mouths + " caves: " + wrong + "\nBOOKWILD floating for example at " + where);
+        System.out.println("BOOKWILD reeds on the beaches: " + reeds);
+        helper.assertTrue(reeds > 20, "hardly any reeds: " + reeds);
+        helper.assertTrue(wrong.isEmpty(), "floating or cut off: " + wrong + ", for example at " + where);
+        helper.succeed();
+    }
+
+    /** Looks at all but the outermost of so many chunks. Returns the number of reeds. */
+    private static int look(ServerLevel wild, ChunkPos from, int chunks, Map<String, Integer> wrong, Map<String, String> where) {
+        BookwildSurvey.generate(wild, from.x(), from.z(), chunks);
+        BlockPos low = new BlockPos(from.getMinBlockX() + 16, 1, from.getMinBlockZ() + 16), high = new BlockPos(from.getMinBlockX() + chunks * 16 - 17, 130, from.getMinBlockZ() + chunks * 16 - 17);
+        int reeds = 0;
+        Set<BlockPos> leaves = new HashSet<>();
+        ArrayDeque<BlockPos> held = new ArrayDeque<>();
+        for (BlockPos pos : BlockPos.betweenClosed(low, high)) {
+            BlockState state = wild.getBlockState(pos);
+            if (state.isAir()) {
+                continue;
+            }
+            String what = null;
+            if (!state.canSurvive(wild, pos)) {
+                what = state.typeHolder().getRegisteredName() + " floats";
+            } else if (state.is(BookwildBlocks.QUILL_REED) && !wild.getBlockState(pos.below()).is(BookwildBlocks.QUILL_REED)) {
+                reeds++;
+                if (!wild.getBlockState(pos.below()).is(Blocks.MUD)) {
+                    what = "a reed stands off the beach";
+                }
+            } else if (state.getBlock() instanceof SpikeBlock) {
+                BlockState next = wild.getBlockState(pos.relative(state.getValue(SpikeBlock.HANGING) ? Direction.DOWN : Direction.UP));
+                if (next.is(state.getBlock()) ? next.getValue(SpikeBlock.HANGING) != state.getValue(SpikeBlock.HANGING) : state.getValue(SpikeBlock.THICK) > 0 || next.canOcclude()) {
+                    what = state.typeHolder().getRegisteredName() + " runs into a block";
+                }
+            } else if (state.is(BlockTags.LEAVES)) {
+                leaves.add(pos.immutable());
+            } else if (state.is(BlockTags.LOGS)) {
+                held.add(pos.immutable());
+            }
+            if (what != null) {
+                wrong.merge(what, 1, Integer::sum);
+                where.putIfAbsent(what, pos.toShortString() + " on " + wild.getBlockState(pos.below()).typeHolder().getRegisteredName());
+            }
+        }
+        // Leaves that no tree holds, also not over other leaves. At the border the tree may be outside.
+        while (!held.isEmpty()) {
+            for (BlockPos beside : around(held.poll())) {
+                if (leaves.remove(beside)) {
+                    held.add(beside.immutable());
+                }
+            }
+        }
+        leaves.removeIf(pos -> pos.getX() < low.getX() + 12 || pos.getZ() < low.getZ() + 12 || pos.getX() > high.getX() - 12 || pos.getZ() > high.getZ() - 12);
+        for (BlockPos pos : leaves) {
+            wrong.merge("leaves without a tree", 1, Integer::sum);
+            where.putIfAbsent("leaves without a tree", pos.toShortString());
+        }
+        return reeds;
+    }
+
+    private static Iterable<BlockPos> around(BlockPos pos) {
+        return BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1));
     }
 
     /** Down in the caves come those of the caves, and they come in the caves. */

@@ -40,6 +40,7 @@ public final class RuneItems {
             DataComponentType.<Integer>builder().persistent((Codec<Integer>) ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
     public static void register() {
+        RuneStoneBlock.addRecipe(FRAGMENT, RUNE);
         // Of all that takes a rune only books can't wear out, and on them it lasts a single win.
         ItemComponentTooltipProviderRegistry.addFirst(USES, uses -> (context, lines, flag, item) ->
                 lines.accept(Component.translatable("spellbeasts.rune.uses", uses, item.get(DataComponents.MAX_DAMAGE) == null ? uses : Runes.USES)

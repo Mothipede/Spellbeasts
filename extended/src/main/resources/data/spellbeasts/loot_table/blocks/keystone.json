@@ -8,11 +8,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spellbeasts:key_block"
+          "name": "spellbeasts:keystone"
         }
       ],
       "rolls": 1
     }
   ],
-  "random_sequence": "spellbeasts:blocks/key_block"
+  "random_sequence": "spellbeasts:blocks/keystone"
 }

@@ -112,6 +112,13 @@ bushes = []
 for i, (seed, high, dx, dz) in enumerate(((17, 23, -1.5, 1.5), (21, 23, 2, 1), (2, 17, 3, -2), (20, 17, -1.5, -3))):
     k = 'bramble' + (f'_{i + 1}' if i else ''); sticks(seed, high).save(A + f'textures/block/{k}.png'); cross(k, dx, dz)
     bushes += [{'model': B + k, **({'y': y} if y else {})} for y in (0, 90, 180, 270)]
+def bend(path):
+    """The tall right branch of the first bush was too straight, and the end of the low one too thick, so these are drawn by hand."""
+    im = Image.open(path).convert('RGBA'); p = im.load(); ink = {'.': (0, 0, 0, 0), 'a': p[19, 12], 'b': p[18, 13], 'c': p[19, 15], 'd': p[19, 14]}
+    for y, row in enumerate(('.....a', '....b.', '..cd..', '.ac...', 'a.c..a', '.bcdb.', '...c..', '...cda', '.a..c.', '..b.cb', '.a.cd.', '..bd..'), 12):
+        for x, k in enumerate(row, 16): p[x, y] = ink[k]
+    p[19, 29] = ink['b']; im.save(path)
+bend(A + 'textures/block/bramble.png')
 sticks(5, 15, 16, 16).save(A + 'textures/item/bramble.png')
 write(A + 'models/item/bramble', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'spellbeasts:item/bramble'}})
 write(A + 'blockstates/bramble', {'variants': {'facing=up,on_wood=false': bushes, 'facing=up,on_wood=true': {'model': B + 'thorns'}, 'facing=down': {'model': B + 'thorns', 'x': 180}, 'facing=north': {'model': B + 'thorns', 'x': 90},
@@ -209,7 +216,12 @@ groups('brambles', 'bramble', 14, 5, rarity=2); groups('few_brambles', 'bramble'
 def thin(name, places, tries):
     def f(o): a = [q for q in o['placement'] if q['type'] == 'minecraft:count']; a[0]['count'], a[1]['count'] = places, tries
     change(W + 'placed_feature/' + name, f)
-thin('quill_reeds', 4, 6); thin('red_lily_pads', 1, 7)
+thin('quill_reeds', 9, 8); thin('red_lily_pads', 1, 7)
+write(W + 'feature/boulder', {'type': 'spellbeasts:landmark', 'kind': 'boulder'})
+# Reeds stand on the beach of the oil and nowhere else.
+def on_mud(o):
+    all_of = o['placement'][-1]['predicate']['predicates']; all_of[:] = [p for p in all_of if p.get('blocks') != 'minecraft:mud'] + [{'type': 'minecraft:matching_blocks', 'offset': [0, -1, 0], 'blocks': 'minecraft:mud'}]
+change(W + 'placed_feature/quill_reeds', on_mud)
 def rarer(o):
     for v in o['variants']['']: v['weight'] = 1 if v['model'].endswith('blossom') else 7
 change(A + 'blockstates/red_lily_pad', rarer)
@@ -230,7 +242,7 @@ mushroom['cap_provider'] = {'id': 'minecraft:red_mushroom_block', 'properties': 
 write(W + 'feature/giant_mushroom', mushroom)
 placed('giant_mushrooms', 'spellbeasts:giant_mushroom', rarity=5, more=[{'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:matching_blocks', 'offset': [0, -1, 0], 'blocks': ['minecraft:mud', 'spellbeasts:paper_turf']}}])
 # Ground first, trees next, and snow last.
-for biome, ground, first, last in (('golden_plains', ['cracked_earth', 'ribs'], ['thorn_trees'], []), ('paper_forest', [], ['giant_trees'], []), ('blank_page', ['frozen_pools'], ['ice_clumps'], ['snow_patches']),
+for biome, ground, first, last in (('golden_plains', ['cracked_earth', 'ribs'], ['thorn_trees'], []), ('paper_forest', [], ['giant_trees'], []), ('blank_page', ['frozen_pools'], [], ['ice_clumps', 'snow_patches']),
         ('black_spires', ['lava_pools', 'lava_cracks', 'magma_cracks'], [], []), ('ink_fen', [], ['dead_lake_trees', 'giant_mushrooms'], [])):
     def put(o):
         s = lambda l: ['spellbeasts:' + n for n in l]; f = o['features']; old = lambda l: [n for n in l if n not in s(ground + first + last)]

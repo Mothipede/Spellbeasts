@@ -1,7 +1,7 @@
 package dev.spellbeasts.gate;
 
 import dev.spellbeasts.config.ExtendedConfig;
-import dev.spellbeasts.gate.KeyBlock.Lock;
+import dev.spellbeasts.gate.KeystoneBlock.Lock;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The portal to the Bookwild: a ring around an empty middle of three by three blocks, like the one of the End portal. A
- * {@link KeyBlock} stands in the middle of each side, between two polished blackstone bricks, and the corners are redstone. Once a key has
+ * {@link KeystoneBlock} stands in the middle of each side, between two polished blackstone bricks, and the corners are redstone. Once a key has
  * turned in each, a splash of Dragon's Breath in the middle opens it, if the Ender Dragon has been beaten. Where it leads is in {@link GateTravel}.
  */
 public final class Gate {
@@ -37,17 +37,22 @@ public final class Gate {
     // Finding it
 
     private static boolean isLock(BlockState state, Lock lock) {
-        return state.is(GateModule.KEY_BLOCK) && state.getValue(KeyBlock.LOCK) == lock;
+        return state.is(GateModule.KEYSTONE) && state.getValue(KeystoneBlock.LOCK) == lock;
     }
 
     private static boolean areUnlocked(BlockGetter level, BlockPos middle) {
         return Direction.Plane.HORIZONTAL.stream().allMatch(side -> isLock(level.getBlockState(middle.relative(side, RING)), Lock.TURNED));
     }
 
-    /** What belongs there in the ring: redstone in the corners, and on each side a key block between two bricks. */
+    /** What belongs there in the ring: redstone in the corners, and on each side a keystone between two bricks. */
     static Block ringStone(BlockPos fromMiddle) {
         int x = Math.abs(fromMiddle.getX()), z = Math.abs(fromMiddle.getZ());
-        return x == z ? Blocks.REDSTONE_BLOCK : x == 0 || z == 0 ? GateModule.KEY_BLOCK : Blocks.POLISHED_BLACKSTONE_BRICKS;
+        return x == z ? Blocks.REDSTONE_BLOCK : x == 0 || z == 0 ? GateModule.KEYSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS;
+    }
+
+    /** Whether the slot of a turned lock points at the middle. It lies across its facing then. */
+    private static boolean pointsInwards(BlockState lock, BlockPos fromMiddle) {
+        return lock.getValue(KeystoneBlock.FACING).getAxis() == (fromMiddle.getX() == 0 ? Direction.Axis.X : Direction.Axis.Z);
     }
 
     private static boolean isInside(BlockPos fromMiddle) {
@@ -58,35 +63,35 @@ public final class Gate {
         return Math.max(Math.abs(fromMiddle.getX()), Math.abs(fromMiddle.getZ())) == RING;
     }
 
-    /** The middle between this key block and three others that are unlocked too, or null. */
-    private static @Nullable BlockPos unlockedBeside(BlockGetter level, BlockPos keyBlock) {
-        return Direction.Plane.HORIZONTAL.stream().map(side -> keyBlock.relative(side, RING)).filter(middle -> areUnlocked(level, middle)).findFirst().orElse(null);
+    /** The middle between this keystone and three others that are unlocked too, or null. */
+    private static @Nullable BlockPos unlockedBeside(BlockGetter level, BlockPos keystone) {
+        return Direction.Plane.HORIZONTAL.stream().map(side -> keystone.relative(side, RING)).filter(middle -> areUnlocked(level, middle)).findFirst().orElse(null);
     }
 
     /** The same, but only if nothing else is missing. */
-    static @Nullable BlockPos middleBeside(BlockGetter level, BlockPos keyBlock) {
-        return Direction.Plane.HORIZONTAL.stream().map(side -> keyBlock.relative(side, RING)).filter(middle -> isReady(level, middle)).findFirst().orElse(null);
+    static @Nullable BlockPos middleBeside(BlockGetter level, BlockPos keystone) {
+        return Direction.Plane.HORIZONTAL.stream().map(side -> keystone.relative(side, RING)).filter(middle -> isReady(level, middle)).findFirst().orElse(null);
     }
 
     private static boolean isReady(BlockGetter level, BlockPos middle) {
         return areUnlocked(level, middle) && BlockPos.betweenClosedStream(middle.offset(-RING, 0, -RING), middle.offset(RING, 0, RING)).allMatch(pos -> {
             BlockState state = level.getBlockState(pos);
             BlockPos from = pos.subtract(middle);
-            return isInside(from) ? state.canBeReplaced() : state.is(ringStone(from));
+            return isInside(from) ? state.canBeReplaced() : state.is(ringStone(from)) && (!state.is(GateModule.KEYSTONE) || pointsInwards(state, from));
         });
     }
 
-    /** How many key blocks near this one are unlocked, itself included. */
-    static int turnedAround(BlockGetter level, BlockPos keyBlock) {
-        return Math.min(4, (int) BlockPos.betweenClosedStream(keyBlock.offset(-2 * RING, 0, -2 * RING), keyBlock.offset(2 * RING, 0, 2 * RING))
+    /** How many keystones near this one are unlocked, itself included. */
+    static int turnedAround(BlockGetter level, BlockPos keystone) {
+        return Math.min(4, (int) BlockPos.betweenClosedStream(keystone.offset(-2 * RING, 0, -2 * RING), keystone.offset(2 * RING, 0, 2 * RING))
             .filter(pos -> isLock(level.getBlockState(pos), Lock.TURNED)).count());
     }
 
     // Opening it
 
     /** With the fourth lock the ground trembles, and a line in the chat hints at what is missing. */
-    static void onKeyTurned(ServerLevel level, BlockPos keyBlock) {
-        BlockPos middle = unlockedBeside(level, keyBlock);
+    static void onKeyTurned(ServerLevel level, BlockPos keystone) {
+        BlockPos middle = unlockedBeside(level, keystone);
         if (middle == null) {
             return;
         }
@@ -118,10 +123,10 @@ public final class Gate {
             tell(level, middle, "message.spellbeasts.portal.dragon_lives");
         } else {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, middle.getX() + 0.5, middle.getY() + 0.6, middle.getZ() + 0.5, 60, 0.3, 0.4, 0.3, 0.02);
-            // By a key block that belongs to this portal alone, or it might open the one on its other side.
+            // By a keystone that belongs to this portal alone, or it might open the one on its other side.
             BlockPos opener = Direction.Plane.HORIZONTAL.stream().map(side -> middle.relative(side, RING)).filter(block -> middle.equals(middleBeside(level, block)))
                 .findFirst().orElse(middle.north(RING));
-            level.scheduleTick(opener, GateModule.KEY_BLOCK, SILENCE);
+            level.scheduleTick(opener, GateModule.KEYSTONE, SILENCE);
             GateTravel.prepare(level, middle);
         }
     }
@@ -148,9 +153,9 @@ public final class Gate {
         Direction.Plane.HORIZONTAL.forEach(side -> {
             BlockPos pos = middle.relative(side, RING);
             BlockState there = level.getBlockState(pos);
-            boolean isFitting = there.is(GateModule.KEY_BLOCK) && there.getValue(KeyBlock.FACING).getAxis() != side.getAxis();
-            BlockState lock = isFitting ? there : GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.FACING, side.getClockWise());
-            level.setBlock(pos, lock.setValue(KeyBlock.LOCK, Lock.OPEN), flags);
+            boolean isFitting = there.is(GateModule.KEYSTONE) && there.getValue(KeystoneBlock.FACING).getAxis() != side.getAxis();
+            BlockState lock = isFitting ? there : GateModule.KEYSTONE.defaultBlockState().setValue(KeystoneBlock.FACING, side.getClockWise());
+            level.setBlock(pos, lock.setValue(KeystoneBlock.LOCK, Lock.OPEN), flags);
         });
         PortalBlock.fill(middle, false, (pos, state) -> level.setBlock(pos, state, flags));
     }

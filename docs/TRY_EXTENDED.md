@@ -6,7 +6,7 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 
 ## Steps
 
-1. **The portal.** `/spellbeasts portal` gives you all you need. Build a ring around a hole of three by three blocks, like the one of the End portal: a block of redstone in each corner, and on each side a key block between two polished blackstone bricks. Click a key block with the key to put it in, click again to turn it, and once more to take it out. Do that with all four, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
+1. **The portal.** `/spellbeasts portal` gives you all you need. Build a ring around a hole of three by three blocks, like the one of the End portal: a block of redstone in each corner, and on each side a keystone between two polished blackstone bricks. Click a keystone with the key to put it in, click again to turn it, and once more to take it out. Do that with all four, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
 2. **The Rune Wilds.** `/spellbeasts rune_wilds red_forest` takes you there. The other places are `white_grove`, `black_spires`, `black_lakes`, `golden_plains` and `caves`.
 3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
 4. **A ruin.** `/spellbeasts rune_wilds ruin`. There are four kinds, each with a dungeon below. Its chests hold runesilver upgrades, which turn diamond gear into runesilver.
@@ -14,7 +14,8 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you to the foot of the nearest temple. Climb the stair and use each piece on the altar. With the last one the tablets come together, and a few seconds later you are in the colosseum. The tablets are used up once you beat The Founder. Until then a touch on the altar brings you back to him.
 7. **The Founder.** You are in the colosseum now. Walk through the gate and over the inner ring. `/spellbeasts colosseum` takes you straight there, and to fight again, leave and come back.
 8. **Max potential.** Wear runesilver when you win. Everything with a rune gets three levels, and runesilver goes two past the normal maximum. Hold H over an item to see what its enchantments do. `/spellbeasts last_level` gives the same without the fight.
-9. **Home.** Drop into the hole in the middle of the arena, then `/spellbeasts rune_wilds`. Stuck in the colosseum? `/spellbeasts way_back`.
+9. **The bestiary.** Look at the last three bookmarks: the old portal, the Rune Wilds and the curses. Whatever you have been to or fought by now is drawn in colour.
+10. **Home.** Drop into the hole in the middle of the arena, then `/spellbeasts rune_wilds`. Stuck in the colosseum? `/spellbeasts way_back`.
 
 ## What was picked for you
 
@@ -22,7 +23,7 @@ Tell Claude what to change.
 
 **The portal**
 - One block in the Rune Wilds is 128 blocks at home, so 16 in the Nether. Its world border is that much smaller too, but never under 4,000 blocks wide.
-- Every Keymaster of a hold drops a key fragment, and four fragments make the gate key. One key turns all locks of every portal and is never used up. A turned lock stays turned without the key, and is locked again when you mine it.
+- Every Keymaster of a hold drops a key fragment, and four fragments on a Rune Stone make the Rune Key, the same way rune fragments make a rune. One key turns all locks of every portal and is never used up. A turned lock stays turned without the key, and is locked again when you mine it.
 - Portals within 1,024 blocks of each other at home share one exit there.
 - The dragon leaves four bottles of her breath.
 

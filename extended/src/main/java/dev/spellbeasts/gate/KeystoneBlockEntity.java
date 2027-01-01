@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/** The key that stands in a {@link KeyBlock}, if there is one. It never ticks: the client draws the key from the time of the last step. */
-public final class KeyBlockEntity extends BlockEntity {
+/** The key that stands in a {@link KeystoneBlock}, if there is one. It never ticks: the client draws the key from the time of the last step. */
+public final class KeystoneBlockEntity extends BlockEntity {
     /** How long the key takes to sink in and to turn, in ticks. */
     public static final int SINKS = 5, TURNS = 10;
     /** So that whoever holds the button down doesn't do everything at once. */
@@ -26,8 +26,8 @@ public final class KeyBlockEntity extends BlockEntity {
     /** When the key was put in or began to turn, in game time. */
     private long since = -REST;
 
-    KeyBlockEntity(BlockPos pos, BlockState state) {
-        super(GateModule.KEY_BLOCK_ENTITY, pos, state);
+    KeystoneBlockEntity(BlockPos pos, BlockState state) {
+        super(GateModule.KEYSTONE_ENTITY, pos, state);
     }
 
     public ItemStack key() {

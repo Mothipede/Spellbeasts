@@ -121,8 +121,12 @@ public final class CaveSpores {
     }
 
     private static boolean isInSpores(ServerLevel level, BlockPos head) {
-        return head.getY() <= HIGHEST && head.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, head.getX(), head.getZ()) - UNDER_THE_LAND
-            && !isKeptOut(level, head);
+        return isInCaves(level, head) && !isKeptOut(level, head);
+    }
+
+    /** So deep under the land of the Rune Wilds that it counts as the caves. */
+    public static boolean isInCaves(ServerLevel level, BlockPos head) {
+        return head.getY() <= HIGHEST && head.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, head.getX(), head.getZ()) - UNDER_THE_LAND;
     }
 
     /** The Archivists keep the spores out of their dungeons, and the old runes keep them out of the arenas. A cave right beside one is as bad as any other. */

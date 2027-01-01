@@ -136,6 +136,11 @@ public final class Founder extends Shapeshifter {
         FounderFight.prepare(level);
     }
 
+    /** What it turns into stays a surprise, so the bestiary isn't told. */
+    @Override
+    protected void onNewShape(BeastType<?> shape, List<ServerPlayer> fighters) {
+    }
+
     @Override
     protected void onWin(ServerLevel level, List<ServerPlayer> winners) {
         winners.forEach(LastLevel::give);
