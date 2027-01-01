@@ -204,14 +204,15 @@ public final class WildPages {
         drawing(pen, nameOf(type), BestiaryPages.pictureOf(type), isMet, words);
         int y = pen.heading(text("fights"), RIGHT, FIRST_LINE);
         y = pen.text(text(words + (isMet ? ".fights" : ".rumour")), RIGHT, y, WIDTH, isMet ? INK : HEARD);
-        y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 5, 110));
+        y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 3, 108));
         boolean isFelt = book.known.knows(WildFinds.cursedBy(type));
         Affliction affliction = Affliction.of(type.id());
         y = boxes(pen, List.of(new Entry(isFelt ? affliction.effect().value().getDisplayName() : null, null)), y);
         if (isFelt) {
             pen.text(text(words + ".curse"), RIGHT + 15, y - 1, WIDTH - 15, INK);
         }
-        y = pen.heading(text("lives"), RIGHT, 163);
+        // So high up because one of them has four homes.
+        y = pen.heading(text("lives"), RIGHT, 151);
         boxes(pen, homesOf(type).entrySet().stream().map(home -> book.known.knows(home.getValue()) ? home.getKey() : new Entry(null, home.getKey().open())).toList(), y);
     }
 }

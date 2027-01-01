@@ -114,7 +114,8 @@ public final class WildFinds {
         Bestiary.note(player, news);
     }
 
-    private static void lookAround(ServerLevel level, ServerPlayer player) {
+    /** Once a second in the Rune Wilds. */
+    public static void lookAround(ServerLevel level, ServerPlayer player) {
         if (!player.isAlive() || player.isSpectator()) {
             return;
         }

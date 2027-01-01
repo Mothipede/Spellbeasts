@@ -467,12 +467,12 @@ final class BestiaryPages {
 
     private void help(Pen pen) {
         pen.title(Chapter.ALL.get(Chapter.HELP).title(), Chapter.HELP);
-        steps(pen, HowItWorks.LEFT, LEFT, BELOW_TITLE + 4);
+        steps(pen, HowItWorks.LEFT, LEFT, HowItWorks.LEFT.size() > 3 ? BELOW_TITLE : BELOW_TITLE + 4);
         steps(pen, HowItWorks.RIGHT, RIGHT, 46);
     }
 
     private void steps(Pen pen, List<HowItWorks.Step> steps, int x, int top) {
-        int gap = steps.size() > 3 ? 4 : 6;
+        int gap = steps.size() > 3 ? 3 : 6;
         int y = top;
         for (HowItWorks.Step step : steps) {
             pen.item(new ItemStack(step.item()), x, y);

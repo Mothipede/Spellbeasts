@@ -58,6 +58,7 @@ public final class WildPagePictures implements FabricClientGameTest {
             world.getServer().runOnServer(server -> Bestiary.note(server.getPlayerList().getPlayers().getFirst(), everything()));
             world.getConnection().waitForChunksRender();
             // The first click leads to the news, and the second one to the beginning.
+            context.waitTicks(10);
             context.clickScreenButton(TEXT + "chapter.curses");
             context.clickScreenButton(TEXT + "chapter.wilds");
             Sheet wilds = new Sheet(context, "bestiary_wilds", 1280, 960);

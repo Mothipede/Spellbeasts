@@ -2,10 +2,13 @@ package dev.spellbeasts.binder;
 
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bestiary.Bestiary;
+import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.CaveSpores;
 import dev.spellbeasts.lair.LairTests;
 import dev.spellbeasts.places.PlaceTests;
+import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
 import java.util.Map;
@@ -240,11 +243,17 @@ public final class WildSiteTests {
             CaveSpores.second(wild, player);
         }
         int inside = CaveSpores.breathed(player);
+        WildFinds.lookAround(wild, player);
+        Set<String> foundInside = Bestiary.of(player).finds();
         player.snapTo(room.getX(), 12, room.getZ() + 70);
         wild.getChunk(player.blockPosition());
         CaveSpores.second(wild, player);
         int outside = CaveSpores.breathed(player);
+        WildFinds.lookAround(wild, player);
+        Set<String> foundOutside = Bestiary.of(player).finds();
         Fixtures.leave(player);
+        helper.assertValueEqual(foundInside, Set.of(WildFinds.RUIN), "what the bestiary learns in a dungeon");
+        helper.assertValueEqual(foundOutside, Set.of(WildFinds.RUIN, WildFinds.been(Lands.CAVES)), "and then beside it");
         helper.assertValueEqual(inside, 0, "seconds of spores in the dungeon");
         helper.assertValueEqual(outside, 1, "seconds of spores in the rock beside it");
         helper.succeed();
