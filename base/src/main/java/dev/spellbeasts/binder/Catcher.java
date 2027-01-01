@@ -4,6 +4,8 @@ import dev.spellbeasts.beast.Attack;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -12,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Snatches what a player holds with every chain that hits, and throws it behind him, for them to come and get. */
+/** Snatches what a player holds with every chain that hits, and throws it behind him, for them to come and get, slowly. */
 public class Catcher extends Binder {
     public static final Attack SLAP = new Attack("slap", 14, 4, 16, 2.5F, 4);
     public static final Attack CHAIN_THROW = new Attack("chain_throw", 20, 10, 20, 16, 2.5F);
@@ -28,7 +30,10 @@ public class Catcher extends Binder {
     /** Less than the chain is long, so that someone who runs away is still within its length when it gets there. */
     private static final double THROW_WITHIN = 12;
     private static final int THROW_PAUSE = 100;
-    /** Counts from the hit. Getting the item back takes about 3 seconds. */
+    /** Long enough to be slow on the whole way to the item. */
+    private static final int SLOWNESS = 100;
+    private static final int WEAKNESS = 100;
+    /** Counts from the hit, and is longer than the slowness, so that the next chain can be dodged. */
     private static final int SNATCH_PAUSE = 160;
     /** Pulls about 5 blocks far. */
     private static final double PULL = 0.75;
@@ -99,9 +104,14 @@ public class Catcher extends Binder {
             // Never past him.
             double speed = Math.min(PULL, (distanceTo(victim) - 1) / 7);
             toss(victim, position().subtract(victim.position()), speed);
-            if (victim instanceof ServerPlayer player && !player.getMainHandItem().isEmpty()) {
-                snatch(player);
+            if (victim instanceof ServerPlayer player) {
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS, 1), this);
+                if (!player.getMainHandItem().isEmpty()) {
+                    snatch(player);
+                }
             }
+        } else if (victim instanceof ServerPlayer player) {
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS), this);
         }
     }
 

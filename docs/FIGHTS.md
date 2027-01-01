@@ -712,10 +712,10 @@ Whoever shoots at them from far away has them coming. In Peaceful they stay wher
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Book slap (from up to 3.5 away) | 14/4/16 | 2.5, and comes 2.5 along with it | 4 | Book swings back, open | Back off at once, or block |
+| Book slap (from up to 3.5 away) | 14/4/16 | 2.5, and comes 2.5 along with it | 4, and weak for 5 s | Book swings back, open | Back off at once, or block |
 | Chain throw (6 to 12 away) | 20/10/20 | 16 in a line, 1.8 b/t, up to pillars too | 2.5, pulls you 5 and snatches what you hold | Chain whirls overhead | Sidestep, against the way you were running, or block |
 
-**After a snatch.** What you held lies about 5 blocks behind him. Only you can pick it up, and it never burns or vanishes. He and every Catcher near him wait 8 s before the next chain, or 5.5 s if you eat or draw a bow. You don't get slow or weak.
+**After a snatch.** What you held lies about 5 blocks behind him. Only you can pick it up, and it never burns or vanishes. He and every Catcher near him wait 8 s before the next chain, or 5.5 s if you eat or draw a bow. You are slow for 5 s, so you walk to it slowly, but the slowness is over before the next chain.
 
 ### Guard (`binder_warden`)
 **A closed door with a mace. Get round it.** ("Binder Guard" in the game text, so nobody thinks of the Warden.) Broad, with a tall shield made from a book cover.
