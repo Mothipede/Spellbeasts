@@ -9,7 +9,7 @@ package dev.spellbeasts.rune;
 public record Prize(int levels, int items) {
     public static final Prize ORDINARY = new Prize(1, 4);
     /** For a rare one of any kind: deeper, but on fewer items. */
-    public static final Prize RARE = new Prize(2, 2);
+    public static final Prize RARE = new Prize(2, 3);
     /** For a spell boss, also for a rare one. */
     public static final Prize BOSS = new Prize(2, 4);
 }

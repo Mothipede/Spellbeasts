@@ -189,7 +189,7 @@ public final class RuneTests {
     }
 
     @GameTest
-    public void aRareBeastGivesTwoLevelsToTheTwoItemsInHandAndABossToFour(GameTestHelper helper) {
+    public void aRareBeastGivesTwoLevelsToThreeItemsAndABossToFour(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack held = runed(Items.DIAMOND_PICKAXE);
         ItemStack other = runed(Items.SHIELD);
@@ -202,11 +202,11 @@ public final class RuneTests {
         Rewards.win(player, AnvilbackModule.TYPE, Prize.RARE);
         ItemStack[] all = {held, other, hotbar, packed};
         for (int i = 0; i < all.length; i++) {
-            helper.assertValueEqual(level(helper, all[i], Enchantments.UNBREAKING), i < 2 ? 2 : 0, "after the rare one: " + all[i].getItem());
+            helper.assertValueEqual(level(helper, all[i], Enchantments.UNBREAKING), i < 3 ? 2 : 0, "after the rare one: " + all[i].getItem());
         }
         Rewards.win(player, AnvilbackModule.TYPE, new Prize(2, 4));
         for (int i = 0; i < all.length; i++) {
-            helper.assertValueEqual(level(helper, all[i], Enchantments.UNBREAKING), i < 2 ? 3 : 2, "after the boss: " + all[i].getItem());
+            helper.assertValueEqual(level(helper, all[i], Enchantments.UNBREAKING), i < 3 ? 3 : 2, "after the boss: " + all[i].getItem());
         }
         Fixtures.leave(player);
         helper.succeed();

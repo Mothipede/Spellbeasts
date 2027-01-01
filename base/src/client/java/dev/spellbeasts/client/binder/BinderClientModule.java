@@ -60,7 +60,6 @@ public final class BinderClientModule {
                 context -> new ShotRenderer<>(context, FLYING_KEY, FlyingKeyAnimations.IDLE));
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, BinderModule.CHAIN_HOOK, ChainHookRenderer::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, BinderModule.KEY_TRAP, KeyTrapRenderer::new);
-        ChainsHud.register();
     }
 
     private BinderClientModule() {

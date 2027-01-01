@@ -5,6 +5,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.lair.LairKeeper;
 import java.util.Arrays;
 import java.util.List;
@@ -15,6 +16,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.resources.ResourceKey;
@@ -23,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.jspecify.annotations.Nullable;
@@ -42,6 +45,7 @@ public record Bestiary(Set<String> finds) {
 
     public static void register() {
         LorePageItem.register();
+        ArchivistDrawing.register();
         ReadPages.register();
         // A blow that kills is not among the first ones. A win is noted with its reward.
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> blow(victim, source.getEntity()));
@@ -53,6 +57,10 @@ public record Bestiary(Set<String> finds) {
             meet(player, beast);
         } else if (attacker instanceof ServerPlayer player && victim instanceof BeastEntity beast) {
             meet(player, beast);
+        } else if (victim instanceof ServerPlayer player && attacker instanceof Binder archivist) {
+            note(player, Set.of(metArchivist(archivist.getType())));
+        } else if (attacker instanceof ServerPlayer player && victim instanceof Binder archivist) {
+            note(player, Set.of(metArchivist(archivist.getType())));
         }
     }
 
@@ -73,6 +81,11 @@ public record Bestiary(Set<String> finds) {
     /** That there is a rare one of its kind, by having fought it. */
     public static String metRare(BeastType<?> type) {
         return "rare/" + type.id();
+    }
+
+    /** One of the Archivists, who get their colours in the book like the beasts. */
+    public static String metArchivist(EntityType<?> type) {
+        return "met/" + BuiltInRegistries.ENTITY_TYPE.getKey(type);
     }
 
     /** @param page one of {@link LorePageItem#all} */

@@ -7,12 +7,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -24,8 +22,6 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>They swim deep under the black oil, where nobody sees them, and leave everybody on land alone. Whoever gets into the oil has the whole
  * group around them, and sees each one only when it is right before their face.
- *
- * <p><b>Its trick is that eye.</b> A blow or a shot while it stares puts it out, and the angler drifts about blind.
  */
 public final class LureAngler extends BeastEntity {
     static final Attack BITE = new Attack("bite", 12, 4, 16, 1.7F, 6);
@@ -61,7 +57,6 @@ public final class LureAngler extends BeastEntity {
     private static final int PULLS_EVERY = 4;
     /** The cosine of how far from the middle of their view the eye still catches somebody: 30 degrees. */
     private static final double LOOKS_AT = 0.87;
-    private static final int BLINDED = 70;
     /** So many of a group attack somebody at the same time. The others wait their turn. */
     private static final int AT_ONCE = 2;
     private static final double GROUP_WITHIN = 14;
@@ -199,18 +194,6 @@ public final class LureAngler extends BeastEntity {
     /** Where the eye on its rod is. */
     private Vec3 lure() {
         return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.6 * getScale())).add(0, 1.5 * getScale(), 0);
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        boolean stared = currentAttack() == STARE;
-        boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && stared && isAlive() && source.getEntity() instanceof Player) {
-            if (open(BLINDED)) {
-                playSound(LureAnglerModule.BLINDED, 1.3F, 1);
-            }
-        }
-        return hurt;
     }
 
     @Override

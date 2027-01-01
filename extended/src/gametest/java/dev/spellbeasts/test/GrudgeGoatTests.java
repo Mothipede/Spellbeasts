@@ -39,7 +39,7 @@ public final class GrudgeGoatTests {
                 helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_SPEED) - attackSpeed * 0.8) < 0.001, "slower blows, also after milk");
                 helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED) - 0.8) < 0.001, "slower digging, also after milk");
                 Fixtures.kill(player, goat);
-                helper.assertFalse(player.hasEffect(GrudgeGoatModule.CURSE.effect()), "Beating it should lift the curse");
+                helper.assertTrue(player.hasEffect(GrudgeGoatModule.CURSE.effect()), "Beating it should not lift the curse");
                 Fixtures.leave(player);
                 helper.succeed();
             });
@@ -61,19 +61,9 @@ public final class GrudgeGoatTests {
         });
     }
 
-    /** Whoever sprints at it while it rises frightens it. */
+    /** Nothing but the jump over its shock helps against it, and nobody frightens it. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void faintsWhenSomebodyRunsAtIt(GameTestHelper helper) {
-        runAt(helper, true);
-    }
-
-    /** Walking up to it isn't enough, and gets the horns. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void standsUpToWhoWalks(GameTestHelper helper) {
-        runAt(helper, false);
-    }
-
-    private static void runAt(GameTestHelper helper, boolean sprints) {
+    public void standsUpToWhoRunsAtIt(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         GrudgeGoat goat = Arena.hunter(helper, GrudgeGoatModule.TYPE, player, CENTRE.add(0, 0, -4.4));
         Poses.attack(goat, REAR);
@@ -82,14 +72,12 @@ public final class GrudgeGoatTests {
             helper.runAfterDelay(8 + i, () -> {
                 Arena.stand(helper, player, CENTRE.add(0, 0, -nearer));
                 player.setOnGround(true);
-                player.setSprinting(sprints);
+                player.setSprinting(true);
             });
         }
         helper.runAfterDelay(REAR.windUp() + REAR.active() + 4, () -> {
-            helper.assertValueEqual(goat.isOpen(), sprints, "whether it has fainted");
-            helper.assertValueEqual(Fixtures.trickWorked(goat), sprints, "whether that was the trick");
-            Fixtures.assertTook(helper, player, GrudgeGoatModule.TYPE, sprints ? 0 : 10, "health");
-            helper.assertValueEqual(player.hasEffect(GrudgeGoatModule.CURSE.effect()), !sprints, "whether the blow has cursed");
+            helper.assertFalse(goat.isOpen(), "It should not fall over");
+            Fixtures.assertTook(helper, player, GrudgeGoatModule.TYPE, 10, "health");
             Fixtures.leave(player);
             helper.succeed();
         });

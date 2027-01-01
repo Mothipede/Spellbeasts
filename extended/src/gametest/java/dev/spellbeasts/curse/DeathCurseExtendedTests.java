@@ -1,8 +1,8 @@
 package dev.spellbeasts.curse;
 
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
-import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
@@ -11,9 +11,9 @@ import dev.spellbeasts.beast.hornsnail.HornSnailModule;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
+import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -22,23 +22,25 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** What Extended adds to {@link DeathCurseTests}. */
 public final class DeathCurseExtendedTests {
-    /** Each hunter leaves its own, with its numbers, and a win over any of them will do. */
+    /** Each hunter leaves its own, with its numbers. It runs out by itself, and no win ends it sooner. */
     @GameTest
     public void theNightHuntersLeaveTheirOwn(GameTestHelper helper) {
         double speed = 0;
-        for (BeastType<?> hunter : List.of(ClingerModule.TYPE, GoneCatModule.TYPE, GluttonHoundModule.TYPE, BloatLeechModule.TYPE, HornSnailModule.TYPE)) {
+        for (BeastType<?> hunter : List.of(GoneCatModule.TYPE, GluttonHoundModule.TYPE, BloatLeechModule.TYPE, HornSnailModule.TYPE)) {
             ServerPlayer player = DeathCurseTests.victim(helper);
             speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
             player = DeathCurseTests.dieBy(helper, hunter, player);
             Affliction affliction = DeathCurse.of(player).getFirst().affliction().orElseThrow();
             helper.assertValueEqual(affliction, Affliction.of(hunter.id()), "what " + hunter.id() + " leaves");
-            helper.assertTrue(DeathCurse.isByKin(player), "The next hunter should come sooner");
+            assertLeft(helper, player, affliction, 12000);
+            helper.assertFalse(DeathCurse.isByKin(player), "It passes by itself, so no hunter should come sooner");
             boolean isSlow = affliction == Affliction.CLINGER;
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * (isSlow ? 0.85 : 1)) < 0.001, "speed");
             helper.assertValueEqual(player.getMaxHealth(), affliction == Affliction.GONE_CAT ? 16F : 20F, "most health");
             helper.assertValueEqual(DeathCurse.exhaustion(player, 1), affliction == Affliction.GLUTTON_HOUND ? 2F : 1F, "hunger");
             Fixtures.kill(player, Fixtures.beast(helper, GoneCatModule.TYPE, 1, Fixtures.MIDDLE));
-            helper.assertTrue(DeathCurse.of(player).isEmpty(), "Any hunter should lift it");
+            assertLeft(helper, player, affliction, 12000);
+            Fixtures.run(player, "spellbeasts uncurse");
             helper.assertValueEqual(player.getMaxHealth(), 20F, "most health afterwards");
             DeathCurseTests.clear(helper);
             Fixtures.leave(player);
@@ -46,24 +48,25 @@ public final class DeathCurseExtendedTests {
         helper.succeed();
     }
 
-    /** Every blow adds a minute, a death keeps what is left, and a death by that beast makes it stay. A win ends both. */
+    /** Every blow adds two and a half minutes, a death keeps what is left, and a death by that beast adds ten. A win changes nothing. */
     @GameTest(maxTicks = 100)
-    public void blowsAddTimeAndDeathMakesItStay(GameTestHelper helper) {
+    public void blowsAndDeathAddTime(GameTestHelper helper) {
         ServerPlayer player = DeathCurseTests.victim(helper);
         blow(helper, GrudgeGoatModule.TYPE, player, 1);
         blow(helper, GrudgeGoatModule.TYPE, player, 2);
-        blow(helper, ClingerModule.TYPE, player, 3);
-        assertLeft(helper, player, GrudgeGoatModule.CURSE, 2400);
-        assertLeft(helper, player, Affliction.CLINGER, 1200);
+        blow(helper, HornSnailModule.TYPE, player, 3);
+        assertLeft(helper, player, GrudgeGoatModule.CURSE, 6000);
+        assertLeft(helper, player, Affliction.CLINGER, 3000);
         helper.assertFalse(DeathCurse.isByKin(player), "It passes by itself, so no hunter should come sooner");
         ServerPlayer again = DeathCurseTests.dieBy(helper, EmberwolfModule.TYPE, player);
-        assertLeft(helper, again, GrudgeGoatModule.CURSE, 2400);
+        assertLeft(helper, again, GrudgeGoatModule.CURSE, 6000);
         ServerPlayer last = DeathCurseTests.dieBy(helper, GrudgeGoatModule.TYPE, again);
-        helper.assertTrue(last.getEffect(GrudgeGoatModule.CURSE.effect()).isInfiniteDuration(), "It should stay after a death");
+        assertLeft(helper, last, GrudgeGoatModule.CURSE, 18000);
         blow(helper, GrudgeGoatModule.TYPE, last, 1);
-        helper.assertTrue(last.getEffect(GrudgeGoatModule.CURSE.effect()).isInfiniteDuration(), "Another blow should not change that");
         Fixtures.kill(last, Fixtures.beast(helper, PaleAdderModule.TYPE, 1, Fixtures.MIDDLE));
-        helper.assertFalse(last.hasEffect(GrudgeGoatModule.CURSE.effect()) || last.hasEffect(Affliction.CLINGER.effect()), "A win should lift both");
+        assertLeft(helper, last, GrudgeGoatModule.CURSE, 21000);
+        assertLeft(helper, last, Affliction.CLINGER, 3000);
+        Fixtures.run(last, "spellbeasts uncurse");
         DeathCurse.prolong(last, GrudgeGoatModule.TYPE, 40);
         helper.runAfterDelay(65, () -> {
             helper.assertTrue(DeathCurse.of(last).stream().noneMatch(curse -> !curse.stays()) && !last.hasEffect(GrudgeGoatModule.CURSE.effect()),
@@ -86,16 +89,38 @@ public final class DeathCurseExtendedTests {
                 affliction.name() + " should last " + ticks + " ticks, not " + effect);
     }
 
-    /** The Clinger and the Horn Snail share Heavy Limbs, so what a blow of one left becomes the curse of the other. */
+    /** With the setting for it, the curse of one that kills somebody stays until they beat any of them, and that lifts all. */
     @GameTest
-    public void aSharedAfflictionIsNotGivenTwice(GameTestHelper helper) {
+    public void aWinCanBeSetToLiftThem(GameTestHelper helper) {
+        ExtendedConfig.get().winLiftsCurses = true;
+        try {
+            ServerPlayer player = DeathCurseTests.victim(helper);
+            blow(helper, PaleAdderModule.TYPE, player, 1);
+            player = DeathCurseTests.dieBy(helper, GrudgeGoatModule.TYPE, player);
+            helper.assertTrue(player.getEffect(GrudgeGoatModule.CURSE.effect()).isInfiniteDuration() && DeathCurse.isByKin(player), "It should stay");
+            Fixtures.kill(player, Fixtures.beast(helper, GoneCatModule.TYPE, 1, Fixtures.MIDDLE));
+            helper.assertTrue(DeathCurse.of(player).isEmpty() && player.getActiveEffects().isEmpty(), "A win should lift both");
+            DeathCurseTests.done(helper, player);
+        } finally {
+            ExtendedConfig.get().winLiftsCurses = false;
+        }
+    }
+
+    /** One that stayed until a win, from a world where it was like that, runs out from now on. */
+    @GameTest(maxTicks = 60)
+    public void anOldOneRunsOutToo(GameTestHelper helper) {
         ServerPlayer player = DeathCurseTests.victim(helper);
-        blow(helper, ClingerModule.TYPE, player, 1);
-        player = DeathCurseTests.dieBy(helper, HornSnailModule.TYPE, player);
-        helper.assertValueEqual(DeathCurse.of(player).stream().map(DeathCurse.Curse::affliction).toList(),
-                List.of(Optional.of(Affliction.CLINGER)), "afflictions");
-        helper.assertTrue(DeathCurse.of(player).getFirst().stays(), "It should stay after a death");
-        DeathCurseTests.done(helper, player);
+        ExtendedConfig.get().winLiftsCurses = true;
+        try {
+            player = DeathCurseTests.dieBy(helper, GrudgeGoatModule.TYPE, player);
+        } finally {
+            ExtendedConfig.get().winLiftsCurses = false;
+        }
+        ServerPlayer cursed = player;
+        helper.runAfterDelay(25, () -> {
+            assertLeft(helper, cursed, GrudgeGoatModule.CURSE, 12000);
+            DeathCurseTests.done(helper, cursed);
+        });
     }
 
     /** Once for each kind, and no more than there are afflictions. */
@@ -103,7 +128,7 @@ public final class DeathCurseExtendedTests {
     public void cursesDontPileUp(GameTestHelper helper) {
         ServerPlayer player = DeathCurseTests.victim(helper);
         int[] sizes = new int[5];
-        List<BeastType<?>> killers = List.of(RazorbackModule.TYPE, RazorbackModule.TYPE, RiptailModule.TYPE, ClingerModule.TYPE, EmberwolfModule.TYPE);
+        List<BeastType<?>> killers = List.of(RazorbackModule.TYPE, RazorbackModule.TYPE, RiptailModule.TYPE, AnvilbackModule.TYPE, EmberwolfModule.TYPE);
         for (int i = 0; i < sizes.length; i++) {
             player = DeathCurseTests.dieBy(helper, killers.get(i), player);
             sizes[i] = DeathCurse.of(player).size();

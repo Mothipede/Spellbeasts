@@ -4,17 +4,13 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.gluttonhound.GluttonHound;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
-import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -28,30 +24,31 @@ public final class GluttonHoundTests {
     private static final Attack BELLY_FLOP = Arena.attack(GluttonHoundModule.TYPE, "belly_flop");
     private static final Attack INHALE = Arena.attack(GluttonHoundModule.TYPE, "inhale");
     private static final Attack WHIRL = Arena.attack(GluttonHoundModule.TYPE, "whirl");
-    private static final Attack EAT = Arena.attack(GluttonHoundModule.TYPE, "eat");
 
     // The fight
 
-    /** Bites after the wind-up, takes one piece of the first food, gives back the bowl, and leaves what it must not touch. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void gulpEatsOneFoodFromTheHotbar(GameTestHelper helper) {
+    /** It hits and it breathes in, and that is all: no food matters to it, neither in a hotbar nor on the ground. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 160)
+    public void doesNotCareAboutFood(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
-        putPrecious(player);
-        player.getInventory().setItem(5, new ItemStack(Items.MUSHROOM_STEW));
-        player.getInventory().setItem(6, new ItemStack(Items.BREAD, 10));
-        player.getInventory().setItem(20, new ItemStack(Items.BREAD, 10));
+        player.getInventory().setItem(0, new ItemStack(Items.BREAD, 10));
         GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -2.5));
         hound.setHealth(40);
+        ItemEntity beef = drop(helper, new ItemStack(Items.COOKED_BEEF, 3), CENTRE.add(1, 0, -1.5));
+        Vec3 beefAt = beef.position();
         Poses.attack(hound, GULP);
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= GULP.windUp(), "It hit too soon"));
         helper.runAfterDelay(GULP.length() - 1, () -> {
             Fixtures.assertTook(helper, player, GluttonHoundModule.TYPE, 10, "health after the gulp");
-            helper.assertValueEqual(player.getInventory().countItem(Items.MUSHROOM_STEW), 0, "stews");
-            helper.assertValueEqual(player.getInventory().countItem(Items.BOWL), 1, "bowls");
-            helper.assertValueEqual(player.getInventory().countItem(Items.BREAD), 20, "bread");
-            assertPreciousIsThere(helper, player);
-            helper.assertValueEqual(hound.getHealth(), 40 + hound.getMaxHealth() * 0.06F, "its health after the meal");
+            Poses.attack(hound, INHALE);
+            // It would breathe them to death, and then the bread would lie on the ground.
+            helper.onEachTick(() -> player.setHealth(20));
+        });
+        helper.runAfterDelay(GULP.length() + INHALE.length(), () -> {
+            helper.assertValueEqual(player.getInventory().countItem(Items.BREAD), 10, "bread in the hotbar");
+            helper.assertTrue(beef.isAlive() && beef.getItem().getCount() == 3 && beef.position().distanceTo(beefAt) < 0.3, "The beef should lie where it was");
+            helper.assertValueEqual(hound.getHealth(), 40F, "its health");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -99,110 +96,6 @@ public final class GluttonHoundTests {
         hound.setYBodyRot(0);
     }
 
-    /** Golden food, named food, a fish in a bucket and things that aren't food, in the hotbar and on the ground. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 220)
-    public void neverTakesWhatItMustNot(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        putPrecious(player);
-        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -2.5));
-        for (int slot = 0; slot < 5; slot++) {
-            drop(helper, player.getInventory().getItem(slot).copy(), CENTRE.add(1, 0, -3.5));
-        }
-        Poses.attack(hound, INHALE);
-        helper.runAfterDelay(INHALE.length() + 5, () -> Poses.attack(hound, GULP));
-        helper.onEachTick(() -> {
-            player.setHealth(20);
-            helper.assertTrue(hound.currentAttack() != EAT, "There is nothing to eat");
-        });
-        helper.runAfterDelay(200, () -> {
-            assertPreciousIsThere(helper, player);
-            for (int slot = 0; slot < 5; slot++) {
-                Item item = player.getInventory().getItem(slot).getItem();
-                helper.assertValueEqual(Fixtures.count(helper, item), 1, item + " on the ground");
-            }
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** Food on the ground comes before the player who stands next to it, but only one piece of it. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 200)
-    public void runsForFoodFirst(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -6));
-        hound.setHealth(40);
-        drop(helper, new ItemStack(Items.COOKED_BEEF, 3), CENTRE.add(-7, 0, -6));
-        helper.onEachTick(() -> {
-            helper.assertValueEqual(player.getHealth(), 20F, "health while it eats");
-            if (Fixtures.count(helper, Items.COOKED_BEEF) < 3) {
-                helper.assertTrue(helper.getTick() > 20 && helper.getTick() < 80, "Eaten after " + helper.getTick() + " ticks");
-                helper.assertValueEqual(Fixtures.count(helper, Items.COOKED_BEEF), 2, "beef that is left");
-                helper.assertValueEqual(hound.getHealth(), 40 + hound.getMaxHealth() * 0.06F, "its health after one meal");
-                helper.assertFalse(hound.isOpen() || hound.isSick(), "Beef does it no harm");
-                Fixtures.leave(player);
-                helper.succeed();
-            }
-        });
-    }
-
-    /** Such as one that has just killed its owner, whose things lie around it. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
-    public void leavesTheFoodOfTheDead(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        player.getInventory().setItem(0, new ItemStack(Items.COOKED_BEEF, 10));
-        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -2));
-        hound.setPersistenceRequired();
-        player.kill(helper.getLevel());
-        helper.runAfterDelay(100, () -> {
-            helper.assertValueEqual(Fixtures.count(helper, Items.COOKED_BEEF), 10, "beef");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** The second one has to wait until it feels better, and then makes it sick again. It fights in the meantime. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 700)
-    public void spoiledFoodMakesItSick(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -6));
-        Vec3 meal = CENTRE.add(-3, 0, -6);
-        drop(helper, new ItemStack(Items.ROTTEN_FLESH), meal);
-        int[] open = {0};
-        int[] sick = {0};
-        helper.onEachTick(() -> {
-            player.setHealth(20);
-            open[0] += hound.isOpen() ? 1 : 0;
-            sick[0] += hound.isSick() ? 1 : 0;
-            if (sick[0] == 110 && Fixtures.count(helper, Items.SPIDER_EYE) == 0) {
-                drop(helper, new ItemStack(Items.SPIDER_EYE), meal);
-            }
-            if (sick[0] > 110 && sick[0] < 299) {
-                helper.assertValueEqual(Fixtures.count(helper, Items.SPIDER_EYE), 1, "spider eyes while it is still sick");
-                helper.assertTrue(open[0] >= 99 && open[0] <= 101, "It was open for " + open[0] + " ticks");
-            } else if (sick[0] > 310) {
-                helper.assertValueEqual(Fixtures.count(helper, Items.SPIDER_EYE), 0, "spider eyes once it is sick again");
-                Fixtures.leave(player);
-                helper.succeed();
-            }
-        });
-    }
-
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
-    public void aBiteOfRottenFleshOpensIt(GameTestHelper helper) {
-        ServerPlayer player = Arena.enter(helper);
-        player.getInventory().setItem(0, new ItemStack(Items.ROTTEN_FLESH, 2));
-        player.getInventory().setItem(1, new ItemStack(Items.BREAD, 2));
-        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -2.5));
-        Poses.attack(hound, GULP);
-        helper.runAfterDelay(GULP.windUp() + 4, () -> {
-            helper.assertTrue(hound.isOpen() && hound.isSick(), "It should be open and sick");
-            helper.assertValueEqual(player.getInventory().countItem(Items.ROTTEN_FLESH), 1, "rotten flesh");
-            helper.assertValueEqual(player.getInventory().countItem(Items.BREAD), 2, "bread");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
     /** It lands five blocks on, and hits those around that spot: not the one it jumped over. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
     public void bellyFlopHitsWhereItLands(GameTestHelper helper) {
@@ -223,28 +116,23 @@ public final class GluttonHoundTests {
         });
     }
 
-    /** Pulls items and creatures in front of it, but not through a wall and not from behind, and hurts at the mouth. */
+    /** Pulls creatures in front of it, but not through a wall and not from behind. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 100)
     public void inhalePullsFromTheFront(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -6));
-        ItemEntity bread = drop(helper, new ItemStack(Items.BREAD), CENTRE.add(1, 0, -1));
-        ItemEntity diamond = drop(helper, new ItemStack(Items.DIAMOND), CENTRE.add(-1, 0, -1));
-        ItemEntity behind = drop(helper, new ItemStack(Items.EMERALD), CENTRE.add(0, 0, -10));
-        ItemEntity covered = drop(helper, new ItemStack(Items.IRON_INGOT), CENTRE.add(2.5, 0, -1.5));
         BlockPos.betweenClosed(13, 2, 9, 15, 4, 9).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        // Some that would stroll could walk away as fast as they are pulled.
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, CENTRE.add(-0.5, 0, 0));
+        LivingEntity behind = helper.spawnWithNoFreeWill(EntityTypes.PIG, CENTRE.add(0, 0, -10));
+        LivingEntity covered = helper.spawnWithNoFreeWill(EntityTypes.PIG, CENTRE.add(2.5, 0, -1.5));
+        pig.setHealth(10);
         Vec3 behindAt = behind.position();
         Vec3 coveredAt = covered.position();
-        // One that would stroll could walk away as fast as it is pulled.
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, CENTRE.add(-0.5, 0, 0));
-        pig.setHealth(10);
         Poses.attack(hound, INHALE);
         double pigAt = pig.distanceTo(hound);
-        helper.runAfterDelay(INHALE.windUp() - 1, () -> helper.assertTrue(bread.isAlive(), "It breathes in after the wind-up"));
         helper.runAfterDelay(INHALE.windUp() + INHALE.active(), () -> {
             helper.assertTrue(pig.isDeadOrDying() || pig.distanceTo(hound) < pigAt - 1.5, "The pig should have been pulled in");
-            helper.assertFalse(bread.isAlive(), "The bread should be eaten");
-            helper.assertTrue(diamond.isAlive() && diamond.distanceTo(hound) < 3, "The diamond should lie in front of it");
             helper.assertTrue(behind.position().distanceTo(behindAt) < 0.3, "Behind it nothing should move");
             helper.assertTrue(covered.position().distanceTo(coveredAt) < 0.3, "Behind a wall nothing should move");
             Fixtures.leave(player);
@@ -274,23 +162,6 @@ public final class GluttonHoundTests {
     }
 
     // Helpers
-
-    /** Puts what nothing of this beast may ever touch into the first five slots. */
-    private static void putPrecious(ServerPlayer player) {
-        ItemStack named = new ItemStack(Items.COOKED_BEEF);
-        named.set(DataComponents.CUSTOM_NAME, Component.literal("Lunch"));
-        List<ItemStack> precious = List.of(new ItemStack(Items.GOLDEN_APPLE), new ItemStack(Items.GOLDEN_CARROT), named,
-                new ItemStack(Items.COD_BUCKET), new ItemStack(Items.DIAMOND));
-        for (int slot = 0; slot < precious.size(); slot++) {
-            player.getInventory().setItem(slot, precious.get(slot));
-        }
-    }
-
-    private static void assertPreciousIsThere(GameTestHelper helper, ServerPlayer player) {
-        for (int slot = 0; slot < 5; slot++) {
-            helper.assertValueEqual(player.getInventory().getItem(slot).getCount(), 1, "items in slot " + slot);
-        }
-    }
 
     private static ItemEntity drop(GameTestHelper helper, ItemStack stack, Vec3 at) {
         Vec3 pos = helper.absoluteVec(at);

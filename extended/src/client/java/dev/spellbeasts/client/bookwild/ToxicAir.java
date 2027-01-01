@@ -22,8 +22,8 @@ final class ToxicAir {
     private static final Identifier METER = Spellbeasts.id("toxic_air"), TINT = Spellbeasts.id("toxic_tint");
     private static final Identifier FULL = Spellbeasts.id("hud/toxic"), HALF = Spellbeasts.id("hud/toxic_half"), EMPTY = Spellbeasts.id("hud/toxic_empty");
     private static final int SYMBOLS = 10, SIZE = 9, SPACING = 8, ROW = 10;
-    /** Mould that grows in from the edges, a bit further for each symbol that is gone. */
-    private static final List<Identifier> EDGES = IntStream.rangeClosed(1, SYMBOLS).mapToObj(step -> Spellbeasts.id("textures/gui/toxic_edge_" + step + ".png")).toList();
+    /** Mould that grows in from the edges, one picture for each second, so that it creeps. */
+    private static final List<Identifier> EDGES = IntStream.rangeClosed(1, CaveSpores.HARMLESS).mapToObj(step -> Spellbeasts.id("textures/gui/toxic_edge/" + step + ".png")).toList();
     /** How dark the whole view is with an empty meter, out of 255. */
     private static final int DARKEST = 90;
     /** The server tells a new number each second. The tint goes there in small steps. */
@@ -54,12 +54,12 @@ final class ToxicAir {
 
     private static void drawTint(GuiGraphicsExtractor graphics) {
         float strength = Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), lastTint, tint);
-        int step = Mth.ceil(strength * SYMBOLS);
+        int step = Mth.ceil(strength * EDGES.size());
         if (step > 0) {
             int width = graphics.guiWidth(), height = graphics.guiHeight();
             // Hardly anything at first, and like fainting at the end.
             graphics.fill(0, 0, width, height, ARGB.color((int) (DARKEST * strength * strength), 0, 0, 0));
-            graphics.blit(GuiPipeline.TEXTURED, EDGES.get(Math.min(step, SYMBOLS) - 1), 0, 0, 0, 0, width, height, width, height);
+            graphics.blit(GuiPipeline.TEXTURED, EDGES.get(Math.min(step, EDGES.size()) - 1), 0, 0, 0, 0, width, height, width, height);
         }
     }
 

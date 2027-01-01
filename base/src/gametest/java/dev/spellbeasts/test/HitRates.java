@@ -72,6 +72,8 @@ final class HitRates {
     private static final Set<String> MARKED = Set.of("bones", "fangs");
     /** Throws three things in a row across one's view, so to stop is no answer. */
     private static final String THROWN_ACROSS = "three";
+    /** Three runs at its target, so nearly everybody who never looks gets caught by one of them. */
+    private static final String RUNS_THREE_TIMES = "gnaw";
 
     /** Short blows that come along with their target, or sweep wide or all round: nobody gets past those, but they end soon. */
     static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep", "sweep", "whirl", "burn");
@@ -224,7 +226,8 @@ final class HitRates {
         }
         // Much wider than the 30 to 60 % we want, because a few dozen tries still vary. Too many hits on somebody who never
         // looks are no harm, as long as somebody who does gets away. Only an attack that can't miss would be dull.
-        helper.assertTrue(careless.isAtLeast(0.2) && careless.isAtMost(0.9),
+        double most = List.of(attacks).contains(RUNS_THREE_TIMES) ? 0.98 : 0.9;
+        helper.assertTrue(careless.isAtLeast(0.2) && careless.isAtMost(most),
                 String.join(", ", attacks) + " hit someone careless " + careless);
     }
 

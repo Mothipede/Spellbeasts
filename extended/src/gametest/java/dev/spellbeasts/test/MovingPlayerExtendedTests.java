@@ -3,7 +3,6 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
 import dev.spellbeasts.beast.bonevulture.BoneVulture;
 import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
-import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.graverat.GraveRatModule;
@@ -17,20 +16,6 @@ import net.minecraft.world.entity.Entity;
 
 /** The curse beasts against a player who walks past. */
 public final class MovingPlayerExtendedTests {
-    // The curses
-
-    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
-    public void clinger(GameTestHelper helper) {
-        HitRates rates = new HitRates(helper, ClingerModule.TYPE);
-        rates.measure(() -> rates.assertFair("leap", "arm_lash"));
-    }
-
-    /** It drops from treetops too, but it depends on the trees how often. The log has the numbers. */
-    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
-    public void clingerInTheTrees(GameTestHelper helper) {
-        new HitRates(helper, ClingerModule.TYPE).withTrees().measure(() -> { });
-    }
-
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void goneCat(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, GoneCatModule.TYPE);

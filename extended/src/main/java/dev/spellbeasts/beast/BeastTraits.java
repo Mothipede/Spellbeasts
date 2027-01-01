@@ -36,7 +36,6 @@ public record BeastTraits(int noticeRange, @Nullable SpawnRule spawns, boolean u
         traits.accept(builder);
         ALL.put(type, builder.build());
         if (builder.curse) {
-            // Beating one of the curse beasts lifts what another did.
             DeathCurse.KIN.add(type.id());
         }
     }

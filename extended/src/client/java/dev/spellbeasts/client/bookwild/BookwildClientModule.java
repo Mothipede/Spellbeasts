@@ -29,6 +29,7 @@ public final class BookwildClientModule {
 
     public static void register() {
         ToxicAir.register();
+        ToxicFog.register();
         // The ordinary fluid renderer, so shader packs treat ink like any other fluid.
         FluidRenderingRegistry.register(BookwildBlocks.INK_FLUID, new FluidModel.Unbaked(
             new Material(Spellbeasts.id("block/ink_still")), new Material(Spellbeasts.id("block/ink_flow")), null, null));

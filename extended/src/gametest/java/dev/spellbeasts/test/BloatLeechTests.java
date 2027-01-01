@@ -19,11 +19,12 @@ public final class BloatLeechTests {
     private static final Attack BURST = Arena.attack(BloatLeechModule.TYPE, "burst");
     private static final Attack SLAM = Arena.attack(BloatLeechModule.TYPE, "slam");
 
-    /** It lands on the back, and what it drinks there heals it. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 220)
-    public void latchesOnAndDrinks(GameTestHelper helper) {
+    /** It holds on to a turned back, drinks four times whatever its host does, and lets go. What it drinks heals it. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 240)
+    public void latchesOntoATurnedBackAndDrinks(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         BloatLeech leech = Arena.hunter(helper, BloatLeechModule.TYPE, player, CENTRE.add(0, 0, -6));
+        turn(player, 0);
         leech.setHealth(leech.getMaxHealth() / 2);
         float before = leech.getHealth();
         Poses.attack(leech, LATCH);
@@ -39,8 +40,15 @@ public final class BloatLeechTests {
             }
         });
         helper.runAfterDelay(LATCH.windUp() + LATCH.active() + 2, () -> helper.assertTrue(leech.host() == player, "It should be on the back"));
+        helper.runAfterDelay(LATCH.windUp() + LATCH.active() + 12, () -> {
+            // As if they jumped against a wall.
+            player.horizontalCollision = true;
+            player.setOnGround(false);
+        });
+        helper.runAfterDelay(LATCH.windUp() + LATCH.active() + 16, () -> helper.assertTrue(leech.host() == player, "Nothing should shake it off"));
         helper.runAfterDelay(LATCH.length() + DRINK.length() + 10, () -> {
-            helper.assertValueEqual(gulps[0], 7, "hits: the leap and six gulps");
+            helper.assertValueEqual(gulps[0], 5, "hits: the leap and four gulps");
+            helper.assertTrue(leech.host() == null && !leech.isOpen(), "It should have let go by itself");
             helper.assertTrue(leech.getHealth() > before + 20, "Drinking should heal it, but it has " + leech.getHealth() + " after " + before);
             helper.assertTrue(player.hasEffect(Affliction.GONE_CAT.effect()), "It should leave its curse");
             helper.assertValueEqual(player.getMaxHealth(), 16F, "most health with thin blood");
@@ -49,27 +57,26 @@ public final class BloatLeechTests {
         });
     }
 
-    /** Whoever jumps against a wall squeezes it. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
-    public void isCrushedAgainstAWall(GameTestHelper helper) {
+    /** Whoever looks at it when it comes is only bumped into. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 80)
+    public void bouncesOffWhoFacesIt(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
+        turn(player, 180);
         BloatLeech leech = Arena.hunter(helper, BloatLeechModule.TYPE, player, CENTRE.add(0, 0, -6));
         Poses.attack(leech, LATCH);
-        int held = LATCH.windUp() + LATCH.active() + 12;
-        helper.runAfterDelay(held, () -> {
-            helper.assertTrue(leech.host() == player, "It should be on the back");
-            player.horizontalCollision = true;
-            player.setOnGround(true);
-        });
-        helper.runAfterDelay(held + 3, () -> {
-            helper.assertTrue(leech.host() == player, "Leaning against a wall is not enough");
-            player.setOnGround(false);
-        });
-        helper.runAfterDelay(held + 6, () -> {
-            helper.assertTrue(leech.host() == null && leech.isOpen() && Fixtures.trickWorked(leech), "It should be crushed");
+        helper.onEachTick(() -> helper.assertTrue(leech.host() == null, "It should not get hold of them"));
+        helper.runAfterDelay(LATCH.windUp() + LATCH.active() + 5, () -> {
+            Fixtures.assertTook(helper, player, BloatLeechModule.TYPE, 4, "health after the bump");
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    /** 0 is away from a leech in the north, and 180 towards it. */
+    private static void turn(ServerPlayer player, float yaw) {
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setYBodyRot(yaw);
     }
 
     /** Drops of blood fly to all sides, and there is room between two of them. */

@@ -101,12 +101,12 @@ def rough(pose, size, seed=1, on_ground=True):
     return Image.fromarray(out)
 
 
-def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False):
+def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False, shake=1.0):
     """
-    A finished drawing: ink lines, hatching in the dark places, and a wash of its own colours that runs over the lines a little.
-    With clear, what glows gets no lines inside, so that signs on it can be read.
+    A finished drawing: ink lines, hatching on the sides that the sun doesn't reach, whatever their colour, and a wash of its own colours that runs over the lines a little.
+    With clear, what glows gets no lines inside, so that signs on it can be read. What is small and straight, like a table, needs a hand that doesn't shake.
     """
-    q = pose.sample(size, 1.0, seed)
+    q = pose.sample(size, shake, seed)
     shape, colour, h, w = q['shape'], q['colour'], q['h'], q['w']
     out = np.zeros((h, w, 4), 'u1')
     grey = (colour @ [.3, .59, .11]) / 255
@@ -122,9 +122,7 @@ def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False):
         side &= ~q['glow']
     ys, xs = np.mgrid[0:h, 0:w]
     press = noise(w, h, 5, seed + 7)
-    hatching = (tone < .22) & ((xs + ys) % 4 == 0) | (tone < .08) & ((xs + ys) % 4 < 2)
-    # A light line along every fold keeps the hatching off it.
-    hatching &= ~((moved(fold, 0, -1, False) | moved(fold, -1, 0, False)) & ~fold & (tone > .13))
+    hatching = (q['light'] < .42) & ((xs + ys) % 4 == 0) | (q['light'] < .24) & ((xs + ys) % 4 < 2)
     lines = (edge | fold | side & (press > .35)) & ~((press > .86) & ~edge) | hatching & shape & ~q['glow']
 
     bright = (colour + (colour - colour.mean(-1, keepdims=True)) * .25).clip(0, 255)

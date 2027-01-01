@@ -6,7 +6,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
-import dev.spellbeasts.beast.clinger.ClingerModule;
+import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.bestiary.LorePageItem;
@@ -46,12 +46,12 @@ public final class WildFindsTests {
     }
 
     @GameTest
-    public void theClingerComesAtNight(GameTestHelper helper) {
+    public void someComeAtNight(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BeastEntity clinger = Fixtures.beast(helper, ClingerModule.TYPE, 3, MIDDLE.add(1, 0, 0));
-        clinger.hurtServer(helper.getLevel(), clinger.damageSources().playerAttack(player), 2);
-        helper.assertTrue(Bestiary.of(player).knows(WildFinds.comesAtNight(ClingerModule.TYPE)), "It comes outside of the Rune Wilds");
-        clinger.discard();
+        BeastEntity cat = Fixtures.beast(helper, GoneCatModule.TYPE, 3, MIDDLE.add(1, 0, 0));
+        cat.hurtServer(helper.getLevel(), cat.damageSources().playerAttack(player), 2);
+        helper.assertTrue(Bestiary.of(player).knows(WildFinds.comesAtNight(GoneCatModule.TYPE)), "It comes outside of the Rune Wilds");
+        cat.discard();
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -60,13 +60,13 @@ public final class WildFindsTests {
     @GameTest
     public void everyLandHasItsCurseBeasts(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
-        helper.assertValueEqual(cursing().size(), 10, "curse beasts");
+        helper.assertValueEqual(cursing().size(), 9, "curse beasts");
         for (Lands lands : Lands.values()) {
             helper.assertTrue(cursing().stream().anyMatch(type -> lands.isHomeOf(type, registries)), "Nobody roams in " + lands);
         }
         for (BeastType<?> type : cursing()) {
             long homes = List.of(Lands.values()).stream().filter(lands -> lands.isHomeOf(type, registries)).count();
-            helper.assertTrue(type == ClingerModule.TYPE ? homes == 0 : homes > 0 && homes <= 3, type.id() + " has " + homes + " lands");
+            helper.assertTrue(homes > 0 && homes <= 3, type.id() + " has " + homes + " lands");
         }
         helper.succeed();
     }

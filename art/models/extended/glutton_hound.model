@@ -139,7 +139,7 @@ anim run 10 loop
   foot front_l step stride=11 lift=3.5 phase=0.52 duty=0.36
   foot front_r step stride=11 lift=3.5 phase=0.42 duty=0.36
 
-# Being sick, twice in the 100 ticks it is open: the belly churns, it swallows it down, and then it doesn't.
+# Helpless, which nothing in the game does to it: the belly churns, it swallows it down, and then it doesn't.
 anim open 50 loop
   whole pos 0:0,-1.4,0 12:0.6,-1.2,0 22:-0.5,-0.8,1.4 27:0,-0.6,2 30:0,-1.6,-1.8 38:0,-1.4,-1.4 50:0,-1.4,0
   whole rot 0:0,0,3 12:0,0,-3 22:-3,0,2 27:-6,0,0 30:6,0,0 38:5,0,0 50:0,0,3
@@ -235,19 +235,6 @@ anim inhale 80 marks=20,40,20
   foot front_l path 0:0,0,0 2:0.5,0,0 4:1.4,2,-0.8 6:2,0,-1.4/l 68:2,0,-1.4 71:1,1.5,-0.7 74:0,0,0/l 80:0,0,0
   foot front_r path 0:0,0,0 4:0,0,0 6:-1.4,2,-0.8 8:-2,0,-1.4/l 71:-2,0,-1.4 74:-1,1.5,-0.7 77:0,0,0/l 80:0,0,0
   foot back_l,back_r stay
-
-# Snatches something off the ground, throws its head back, and you can watch it go down.
-anim eat 24
-  whole pos 0:0,0,0 5:0,-1.6,-2 9:0,0,0.6 24:0,0,0
-  whole rot 0:0,0,0 5:7,0,0 9:-4,0,0 24:0,0,0
-  neck rot 0:0,0,0 5:24,0,0 9:-20,0,0 14:-24,0,0 24:0,0,0
-  head rot 0:0,0,0 5:4,0,0 9:-12,0,0 14:-12,0,0 18:4,0,0 24:0,0,0
-  jaw rot 0:0,0,0 4:34,0,0 6:-2,0,0/l 8:16,0,0 11:-3,0,0 13:12,0,0 15:-3,0,0 24:0,0,0
-  tongue_tip rot 0:0,0,0 4:20,0,0 6:0,0,0 17:0,0,0 20:-30,30,0 24:0,0,0
-  belly scale 0:1,1,1 14:1,1,1 18:1.18,1.14,1.05 21:0.97,0.98,1 24:1,1,1
-  ear_l,ear_r rot 0:0,0,0 9:-30,0,0 24:0,0,0
-  tail wave rot 0,24,0 times=4
-  foot front_l,front_r,back_l,back_r stay
 
 # Somebody is behind it. It looks back, the broken chain runs out behind it, and it throws itself round once with the chain flying.
 anim whirl 44 marks=14,8,22 look=whirl

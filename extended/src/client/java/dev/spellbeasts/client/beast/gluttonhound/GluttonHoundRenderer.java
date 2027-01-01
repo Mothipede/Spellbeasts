@@ -10,8 +10,8 @@ import dev.spellbeasts.client.beast.BeastRenderer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Draws the Glutton Hound, which turns green after a bad meal. */
-final class GluttonHoundRenderer extends BeastRenderer<GluttonHound, GluttonHoundRenderer.State> {
+/** Draws the Glutton Hound. */
+final class GluttonHoundRenderer extends BeastRenderer<GluttonHound, BeastRenderState> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(GluttonHoundAnimations.ALL,
             new Gait(GluttonHoundAnimations.WALK, 10, 0.6F),
             new Gait(GluttonHoundAnimations.RUN, 11, 0.36F));
@@ -22,34 +22,19 @@ final class GluttonHoundRenderer extends BeastRenderer<GluttonHound, GluttonHoun
     }
 
     @Override
-    public State createRenderState() {
-        return new State();
-    }
-
-    @Override
-    public void extractRenderState(GluttonHound hound, State state, float partialTicks) {
-        super.extractRenderState(hound, state, partialTicks);
-        state.sick = hound.isSick();
-    }
-
-    @Override
-    protected String skin(State state) {
-        return state.sick ? "glutton_hound_sick" : super.skin(state);
+    public BeastRenderState createRenderState() {
+        return new BeastRenderState();
     }
 
     /** Its hunger lights up the whole mouth when that opens wide. */
     @Override
-    protected String glow(State state) {
-        boolean isHungry = !state.sick && ("gulp".equals(state.attack) || "inhale".equals(state.attack));
+    protected String glow(BeastRenderState state) {
+        boolean isHungry = "gulp".equals(state.attack) || "inhale".equals(state.attack);
         return isHungry ? (state.isSecond ? "glutton_hound_b" : "glutton_hound") + "_hungry_glow" : skin(state) + "_glow";
     }
 
-    static final class State extends BeastRenderState {
-        private boolean sick;
-    }
-
     /** Shows all of the chain while it whirls, and otherwise only the short end that hangs down. */
-    private static final class Model extends BeastModel<State> {
+    private static final class Model extends BeastModel<BeastRenderState> {
         private final ModelPart shortEnd;
         private final ModelPart allOfIt;
 
@@ -60,7 +45,7 @@ final class GluttonHoundRenderer extends BeastRenderer<GluttonHound, GluttonHoun
         }
 
         @Override
-        public void setupAnim(State state) {
+        public void setupAnim(BeastRenderState state) {
             super.setupAnim(state);
             allOfIt.visible = "whirl".equals(state.attack) && state.deathTime == 0;
             shortEnd.visible = !allOfIt.visible;

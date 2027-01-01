@@ -32,7 +32,6 @@ import org.jspecify.annotations.Nullable;
 public final class LorePageItem extends Item {
     /** The pages of this mod, which the Archivists wrote. Their drawings are {@code textures/gui/bestiary/lore/<name>.png}. */
     public static final List<String> PAGES = List.of("1", "2", "3", "4");
-    private static final List<String> ARCHIVISTS = new ArrayList<>(PAGES);
     private static final List<String> ALL = new ArrayList<>(PAGES);
 
     /** Which page it is. */
@@ -51,13 +50,7 @@ public final class LorePageItem extends Item {
 
     // For mods that add to this one
 
-    /** One more page in the chapter of the Archivists, which needs a drawing too. */
-    public static void addToArchivists(String page) {
-        ARCHIVISTS.add(page);
-        ALL.add(page);
-    }
-
-    /** A page that belongs somewhere else in the book. */
+    /** One more page, which that mod has to show in its own chapter. */
     public static void add(String page) {
         ALL.add(page);
     }
@@ -66,11 +59,6 @@ public final class LorePageItem extends Item {
 
     public static List<String> all() {
         return Collections.unmodifiableList(ALL);
-    }
-
-    /** Those in the chapter of the Archivists. */
-    public static List<String> archivists() {
-        return Collections.unmodifiableList(ARCHIVISTS);
     }
 
     public static Component title(String page) {

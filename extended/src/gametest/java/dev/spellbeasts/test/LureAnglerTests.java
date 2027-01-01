@@ -92,15 +92,15 @@ public final class LureAnglerTests {
         return player.getDeltaMovement().dot(angler.position().subtract(player.position()).multiply(1, 0, 1)) > 0.01;
     }
 
-    /** A blow while it stares puts the eye out. */
+    /** A blow while it stares hurts it, and it goes on. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 80)
-    public void hitWhileItStaresBlindsIt(GameTestHelper helper) {
+    public void staresOnWhenHit(GameTestHelper helper) {
         ServerPlayer player = enterPool(helper);
         LureAngler angler = Arena.hunter(helper, LureAnglerModule.TYPE, player, CENTRE.add(0, 0, -3));
         Poses.attack(angler, STARE);
         helper.runAfterDelay(STARE.windUp(), () -> {
             angler.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-            helper.assertTrue(angler.isOpen() && Fixtures.trickWorked(angler), "It should be blinded");
+            helper.assertTrue(!angler.isOpen() && angler.currentAttack() == STARE, "It should go on staring");
             Fixtures.leave(player);
             helper.succeed();
         });

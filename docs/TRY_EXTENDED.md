@@ -25,11 +25,12 @@ Tell Claude what to change.
 - One block in the Rune Wilds is 128 blocks at home, so 16 in the Nether. Its world border is that much smaller too, but never under 4,000 blocks wide.
 - Every Keymaster of a hold drops a key fragment, and four fragments on a Rune Stone make the Rune Key, the same way rune fragments make a rune. One key turns all locks of every portal and is never used up. A turned lock stays turned without the key, and is locked again when you mine it.
 - Portals within 1,024 blocks of each other at home share one exit there.
-- The dragon leaves four bottles of her breath.
+- The dragon leaves four bottles of her breath. A lingering bottle opens the portal too: brew a splash bottle of it with dragon's breath.
+- The portal fades in over three seconds, and only then lets you through.
 
 **The Rune Wilds**
-- The air in the caves is toxic. In survival, a meter of ten skulls runs out in 1.5 minutes while you get slower and dark mould grows over your view from the edges, and then it hurts. Beside a lit candle, a torch or a fire it fills up again in half a minute.
-- Only curse beasts roam. Their curse stays until you beat any curse beast.
+- The air in the caves is toxic, and dark green fog shows it. In survival, a meter of ten skulls runs out in 1.5 minutes while you get slower and dark mould grows over your view from the edges, and then it hurts. Beside a lit candle, a torch or a fire it fills up again in half a minute.
+- Only curse beasts roam. Every hit of one adds two and a half minutes of its curse, and nothing ends that sooner.
 
 **Runesilver gear**
 - Runesilver upgrades lie in about every second chest of the dungeons below the ruins.

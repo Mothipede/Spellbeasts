@@ -5,7 +5,7 @@
 ## The quick look (15 minutes)
 1. Type `/spellbeasts kit`. You get diamond gear with runes on it, an enchanting table with all its bookshelves, empty maps, lapis, and the item for every kind of land.
 2. Type `/spellbeasts summon emberwolf` and fight it. Win, and an enchantment on up to four of your runed items goes up by one. The chat says which.
-3. Type `/spellbeasts rare emberwolf`. Rare ones are about one in twenty: more to them, more attacks that use it, and two levels on two items for a win.
+3. Type `/spellbeasts rare emberwolf`. Rare ones are about one in twenty: more to them, more attacks that use it, and two levels on up to three items for a win.
 4. Put the enchanting table down. It makes maps now: an empty map, three lapis, and two of something natural that stands for the land you want (bones for the dry lands, for example). Bookshelves around it take it from Weak to Medium, Strong and Max. Better maps find lairs farther away, and at Max a map takes only one lapis and one item. Take the finished map from the slot on the right. It is a normal map of the land around you, but enchanted. Hold it and follow the glowing runes to a lair. Close to it they begin to tremble.
 5. Beat what lives there. While it is alive you can't dig through the walls. The chest stays locked until then too, and the win has to be yours: if mostly lava, TNT or a pet killed the beast, you get nothing and a new one comes.
 
@@ -33,7 +33,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 
 ## Also worth finding
 - **Rune stone:** craft one from three polished blackstone bricks, three slabs of them and a redstone dust (bricks, redstone, bricks in the top row, one brick below the redstone, the slabs at the bottom), and hold right click on it with four fragments.
-- **Archivists:** walk into a camp. They leave you alone and their barrel is locked, until you hit one. Let a Catcher put three chains on you with a sword in your hand. Half of the camps have a lore page in the barrel, which goes into your bestiary by itself, and some barrels a map to the Keymaster.
+- **Archivists:** walk into a camp. They leave you alone and their barrel is locked, until you hit one. Let a Catcher hit you with his chain while you hold a sword, and go and get it back. Half of the camps have a lore page in the barrel, which goes into your bestiary by itself, and some barrels a map to the Keymaster.
 - **The Keymaster** in his hold: `/locate structure spellbeasts:keymaster_hold`. Camps: `/locate structure spellbeasts:binder_camp`.
 - **Dying to a beast** curses you: you are slower, have two hearts fewer or get hungry twice as fast. Beating one of its kind lifts it.
 - **Dying to an Archivist or the Keymaster** curses something you wear or have in your hotbar: Binding on armor, Vanishing on anything else. Beating any Archivist lifts it.

@@ -27,7 +27,7 @@ public final class GoneCatModule {
             Spellbeasts.id("gone_cat_print"), FabricParticleTypes.simple(true));
 
     public static final BeastType<GoneCat> TYPE = BeastType.builder("gone_cat", GoneCat::new)
-            .size(0.65F, 0.85F).health(170).rareHealth(2.2F).strength(1.9F).speed(3.2F)
+            .size(0.65F, 0.85F).health(145).rareHealth(1.8F).strength(1.9F).speed(3.2F)
             .sounds(null, HURT, DEATH)
             .color(BLACK)
             .attacks(GoneCat.POUNCE, GoneCat.RAKE, GoneCat.HISS)

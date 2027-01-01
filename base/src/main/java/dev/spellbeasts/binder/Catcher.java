@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.FighterSounds;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -16,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Puts chains on a player. At the third he snatches what the player holds and throws it behind him, for them to come and get. */
+/** Snatches what a player holds with every chain that hits, and throws it behind him, for them to come and get, slowly. */
 public class Catcher extends Binder {
     public static final Attack SLAP = new Attack("slap", 14, 4, 16, 2.5F, 4);
     public static final Attack CHAIN_THROW = new Attack("chain_throw", 20, 10, 20, 16, 2.5F);
@@ -32,12 +31,15 @@ public class Catcher extends Binder {
     /** Less than the chain is long, so that someone who runs away is still within its length when it gets there. */
     private static final double THROW_WITHIN = 12;
     private static final int THROW_PAUSE = 100;
+    /** Long enough to be slow on the whole way to the item. */
+    private static final int SLOWNESS = 100;
+    private static final int WEAKNESS = 100;
+    /** Counts from the hit, and is longer than the slowness, so that the next chain can be dodged. */
+    private static final int SNATCH_PAUSE = 160;
     /** Pulls about 5 blocks far. */
     private static final double PULL = 0.75;
     /** How long he keeps away after an attack before he darts in again. */
     private static final int DART_OUT = 25;
-    private static final int WEAKNESS = 200;
-    private static final int SLOWNESS = 100;
     /** Throws what he has snatched about 5 blocks far. */
     private static final double SNATCH_THROW = 0.4;
     private int untilThrow;
@@ -103,25 +105,21 @@ public class Catcher extends Binder {
             // Never past him.
             double speed = Math.min(PULL, (distanceTo(victim) - 1) / 7);
             toss(victim, position().subtract(victim.position()), speed);
-        } else if (victim instanceof ServerPlayer player) {
-            int chains = Chains.on(player) + 1;
-            playSound(BinderSounds.CHAIN_ON, 1, 0.8F + chains * 0.15F);
-            Chains.set(player, chains < Chains.FULL ? chains : 0);
-            if (chains >= Chains.FULL) {
-                rob(player);
+            if (victim instanceof ServerPlayer player) {
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS, 1), this);
+                if (!player.getMainHandItem().isEmpty()) {
+                    snatch(player);
+                }
             }
+        } else if (victim instanceof ServerPlayer player) {
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS), this);
         }
     }
 
-    /** The third chain is on. */
-    protected void rob(ServerPlayer player) {
-        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS), this);
-        player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS, 1), this);
-        ItemStack held = player.getMainHandItem();
-        if (held.isEmpty()) {
-            return;
-        }
-        ItemEntity snatched = new ItemEntity(level(), getX(), getEyeY(), getZ(), held.copyAndClear());
+    /** Throws what the player holds behind him, and gives them the time to get it back. */
+    private void snatch(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem().copyAndClear();
+        ItemEntity snatched = new ItemEntity(level(), getX(), getEyeY(), getZ(), held);
         snatched.setDeltaMovement(position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(SNATCH_THROW).add(0, 0.3, 0));
         snatched.setPickUpDelay(20);
         // Nobody should lose their sword for good, to fire, time or somebody else.
@@ -129,19 +127,11 @@ public class Catcher extends Binder {
         snatched.setUnlimitedLifetime();
         snatched.setPermanentlyInvulnerable(true);
         level().addFreshEntity(snatched);
-        playSound(BinderSounds.THROW, 1, 0.8F);
-    }
-
-    /** Each hit that a player lands on him takes a chain off. */
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && source.getEntity() instanceof ServerPlayer player && Chains.on(player) > 0) {
-            Chains.set(player, Chains.on(player) - 1);
-            playSound(BinderSounds.CHAIN_OFF, 1, 1.2F);
-            trickWorked();
+        playSound(BinderSounds.SNATCH, 1, 1);
+        // Camps have more than one Catcher, so the others hold back as well.
+        for (Catcher catcher : level().getEntitiesOfClass(Catcher.class, getBoundingBox().inflate(CHAIN_THROW.reach()))) {
+            catcher.untilThrow = SNATCH_PAUSE;
         }
-        return hurt;
     }
 
     // Moving
