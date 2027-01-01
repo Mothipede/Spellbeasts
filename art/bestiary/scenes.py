@@ -122,7 +122,7 @@ def old_portal(file):
             paint = red if x in (0, 4) and z in (0, 4) else lock if 2 in (x, z) else brick
             boxes.append(((x, 0, z), (x + 1, 1, z + 1), paint))
             if paint is lock:
-# The slot runs along the ring, but points at the portal where the key is in.
+                # The slot runs along the ring, but points at the portal where the key is in.
                 wide, long = (.36, .1) if z == 4 else (.1, .36)
                 boxes += [((x + .5 - wide, 1, z + .5 - long), (x + .5 + wide, 1.03, z + .5 + long), hole)]
     glowing.append(len(boxes))
