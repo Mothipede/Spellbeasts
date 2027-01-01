@@ -77,7 +77,7 @@ def lore():
             size = pose.size_within(width, height)
             heard = Pose(f'{POSES}/{name}_heard') if name == 'old_door' else pose
             place(sheet, rough(heard, size, seed, name != 'mask'), x, y, (width, height))
-            place(sheet, inked(pose, size, seed, name != 'mask', step={'old_door': .25, 'mask': .12}.get(name, .07)), PERSON[0] + x, y, (width, height))
+            place(sheet, inked(pose, size, seed, name != 'mask', step={'old_door': .25, 'mask': .12}.get(name, .07), shake=.5 if name == 'mask' else 1.0), PERSON[0] + x, y, (width, height))
         save(sheet, f'gui/bestiary/lore/{page}.png')
         yield sheet
 
@@ -431,7 +431,7 @@ def maps():
         sheet.alpha_composite((cave_map if number in ROCK else land_map)(number), (number % 4 * 128, number // 4 * 96))
     scenes.enchanting_table(f'{POSES}/enchanting_table')
     table = Pose(f'{POSES}/enchanting_table')
-    place(sheet, inked(table, table.size_within(104, 80), 4, False, .08), 384, 192, (128, 96))
+    place(sheet, inked(table, table.size_within(104, 80), 4, False, .08, shake=0), 384, 192, (128, 96))
     save(sheet, 'gui/bestiary/maps.png')
     return sheet
 

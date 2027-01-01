@@ -184,13 +184,15 @@ def enchanting_table(file):
 
     def written(u, v):
         """Short lines of writing across both pages, with a margin."""
-        out, row, across = paper(u, v), ((v - .32) * 12).astype(int), abs(u - .5)
-        ink = ((v - .32) * 12 % 1 < .4) & (row >= 0) & (row < 4) & (across > .05) & (across < .24 - .05 * (row % 3 == 2))
-        return np.where(ink[..., None], (186, 160, 126), out)
-    boxes += [((.13, .75, .20), (.87, .79, .80), leather)]
-    boxes += [((.215, .79, .28), (.49, .87, .72), written), ((.51, .79, .28), (.785, .87, .72), written),
-              ((.49, .79, .28), (.51, .865, .72), speckled((96, 66, 46), 10, 6))]
-    draw(boxes, 42, 34, file)
+        out, row, across = paper(u, v), ((v - .32) * 10).astype(int), abs(u - .5)
+        ink = ((v - .32) * 10 % 1 < .45) & (v > .32) & (row < 4) & (across > .05) & (across < .24 - .05 * (row % 3 == 2))
+        return np.where(ink[..., None], (182, 154, 120), out)
+    table = len(boxes)
+    boxes += [((.14, .75, .21), (.86, .775, .79), leather)]
+    boxes += [((.20, .775, .27), (.49, .82, .73), written), ((.51, .775, .27), (.80, .82, .73), written),
+              ((.484, .775, .27), (.516, .821, .73), speckled((70, 46, 32), 10, 4))]
+    # The sides of the book are so thin that hatching would only make them a dark band, so it gets none.
+    draw(boxes, 45, 34, file, glowing=range(table, len(boxes)))
 
 
 def mask(file):
@@ -217,18 +219,21 @@ def mask(file):
         colour[where] = paint[where]
         in_shadow[where], glows[where] = shadow, glow
 
-    # The hood: pointed at the top, and wide where it falls on the shoulders.
-    top, foot = 1.02, -1.3
-    half = .30 + .72 * np.sqrt(((top - y) / .95).clip(0, 1)) + .16 * ((-.55 - y) / .7).clip(0, 1) ** 1.5
+    # The hood: as square as the heads in the game, with its corners cut off a little, and wide where it falls on the shoulders.
+    top, foot = .98, -1.3
+    half = .74 + .24 * ((top - y) / .24).clip(0, 1) + .16 * ((-.55 - y) / .7).clip(0, 1) ** 1.5
     off = x - .05
     ragged = .035 * np.sin(x * 23) + .02 * np.sin(x * 51)
-    hood = (abs(off) < half) & (y < top - .10 * abs(off)) & (y > foot + ragged)
+    hood = (abs(off) < half) & (y < top) & (y > foot + ragged)
     fold = .025 * np.sin(off * 19 + y * 2.5) * (y < .1)
     put(hood, -.42 * (off / half) ** 2 + fold, cloth)
-    opening = ((x + .06) / .80) ** 2 + ((y + .02) / .88) ** 2
-    hem = hood & (opening < 1.3) & (y > foot + .1)
+    across, along = abs(x + .03), abs(y + .06)
+
+    def square(wide, high, cut):
+        return (across < wide) & (along < high) & (across + along < wide + high - cut)
+    hem = hood & square(.84, .88, .10)
     put(hem, .06 + 0 * x, red)
-    inside = hem & (opening < 1)
+    inside = square(.72, .76, .06)
     put(inside, -.5 + 0 * x, dark, shadow=True)
 
     # The plate, which narrows to the chin.

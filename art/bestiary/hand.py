@@ -101,12 +101,12 @@ def rough(pose, size, seed=1, on_ground=True):
     return Image.fromarray(out)
 
 
-def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False):
+def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False, shake=1.0):
     """
     A finished drawing: ink lines, hatching on the sides that the sun doesn't reach, whatever their colour, and a wash of its own colours that runs over the lines a little.
-    With clear, what glows gets no lines inside, so that signs on it can be read.
+    With clear, what glows gets no lines inside, so that signs on it can be read. What is small and straight, like a table, needs a hand that doesn't shake.
     """
-    q = pose.sample(size, 1.0, seed)
+    q = pose.sample(size, shake, seed)
     shape, colour, h, w = q['shape'], q['colour'], q['h'], q['w']
     out = np.zeros((h, w, 4), 'u1')
     grey = (colour @ [.3, .59, .11]) / 255
