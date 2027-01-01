@@ -68,6 +68,7 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             case LAVA_POOL -> land.pool(1.7 + 1.5 * random.nextDouble(), Blocks.LAVA.defaultBlockState(), BookwildBlocks.PRESSED_PAPER.defaultBlockState());
             case LAVA_CRACK -> land.lavaCrack();
             case MAGMA_CRACK -> land.magmaCrack();
+            case BOULDER -> land.boulder();
         };
     }
 
@@ -92,7 +93,7 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
     /** What to build. The names are used in {@code worldgen/feature}. */
     public enum Kind implements StringRepresentable {
         CRACKED_EARTH("cracked_earth"), RIBS("ribs"), THORN_TREE("thorn_tree"), DEAD_TREE("dead_tree"), FROZEN_POOL("frozen_pool"),
-        ICE_CLUMP("ice_clump"), SNOW("snow"), LAVA_POOL("lava_pool"), LAVA_CRACK("lava_crack"), MAGMA_CRACK("magma_crack");
+        ICE_CLUMP("ice_clump"), SNOW("snow"), LAVA_POOL("lava_pool"), LAVA_CRACK("lava_crack"), MAGMA_CRACK("magma_crack"), BOULDER("boulder");
 
         static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String name;
@@ -124,6 +125,15 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
 
         private void set(BlockPos pos, BlockState state) {
             level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+            // What grew on the old ground goes with it.
+            for (int up = 1; up <= 2; up++) {
+                BlockPos above = pos.above(up);
+                BlockState plant = level.getBlockState(above);
+                if (plant.isAir() || plant.canSurvive(level, above)) {
+                    break;
+                }
+                level.setBlock(above, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
         }
 
         /** Nothing here may cut into buildings, other landmarks or a lake. */
@@ -445,6 +455,25 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return true;
         }
 
+        /** Three round lumps of rock that lean on each other, like the mossy ones in the game's old taigas. */
+        boolean boulder() {
+            BlockPos middle = at(0, ground(0, 0), 0);
+            if (!isLand(middle)) {
+                return false;
+            }
+            for (int i = 0; i < 3; i++) {
+                int wide = random.nextInt(2), high = random.nextInt(2), deep = random.nextInt(2);
+                float size = (wide + high + deep) * 0.333F + 0.5F;
+                for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-wide, -high, -deep), middle.offset(wide, high, deep))) {
+                    if (pos.distSqr(middle) <= size * size) {
+                        set(pos.immutable(), BookwildBlocks.PRESSED_PAPER.defaultBlockState());
+                    }
+                }
+                middle = middle.offset(-1 + random.nextInt(2), -random.nextInt(2), -1 + random.nextInt(2));
+            }
+            return true;
+        }
+
         /** A few small points of ice around one or two lumps. */
         boolean iceClump() {
             if (random.nextInt(3) == 0) {
@@ -483,7 +512,13 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return true;
         }
 
+        /** Shorter under a branch, so that its point stays free. */
         private void spike(BlockPos foot, int height) {
+            int free = 0;
+            while (free <= height && level.isEmptyBlock(foot.above(free))) {
+                free++;
+            }
+            height = Math.min(height, free - 1);
             for (int up = 0; up < height; up++) {
                 set(foot.above(up), BookwildBlocks.WHITE_ICE_SPIKE.defaultBlockState().setValue(SpikeBlock.HANGING, false).setValue(SpikeBlock.THICK, Math.min(height - 1 - up, 2)));
             }

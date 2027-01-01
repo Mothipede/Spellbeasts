@@ -6,6 +6,7 @@ import dev.spellbeasts.binder.WildSites;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.rune.RuneStoneBlock;
 import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.util.ModBlocks;
 import java.util.List;
@@ -21,10 +22,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -63,11 +64,11 @@ import org.jspecify.annotations.Nullable;
  * colosseum ({@link ColosseumWay}). {@code art/bookwild/gate.py} makes the pictures and models that belong to it.
  */
 public final class GateModule {
-    public static final Block KEY_BLOCK = ModBlocks.register("key_block", KeyBlock::new, BlockBehaviour.Properties.of()
+    public static final Block KEYSTONE = ModBlocks.register("keystone", KeystoneBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_BLACK).requiresCorrectToolForDrops().strength(10, 1200).sound(BlockSoundSets.DEEPSLATE_BRICKS)
-        .lightLevel(state -> state.getValue(KeyBlock.LOCK) == KeyBlock.Lock.EMPTY ? 0 : 10));
-    public static final BlockEntityType<KeyBlockEntity> KEY_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Spellbeasts.id("key_block"),
-        new BlockEntityType<>(KeyBlockEntity::new, Set.of(KEY_BLOCK)));
+        .lightLevel(state -> state.getValue(KeystoneBlock.LOCK) == KeystoneBlock.Lock.EMPTY ? 0 : 10));
+    public static final BlockEntityType<KeystoneBlockEntity> KEYSTONE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Spellbeasts.id("keystone"),
+        new BlockEntityType<>(KeystoneBlockEntity::new, Set.of(KEYSTONE)));
     public static final Block PORTAL = ModBlocks.register("bookwild_portal", PortalBlock::new, unbreakable()
         .mapColor(MapColor.COLOR_RED).noCollision().lightLevel(state -> 14));
 
@@ -77,17 +78,17 @@ public final class GateModule {
     public static final BlockEntityType<AltarBlockEntity> ALTAR_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Spellbeasts.id("altar"),
         new BlockEntityType<>(AltarBlockEntity::new, Set.of(ALTAR)));
 
-    /** Every Keymaster of a hold leaves one. Four make a {@link #GATE_KEY}. */
-    public static final Item KEY_FRAGMENT = ModItems.register("gate_key_fragment", Item::new, new Item.Properties().stacksTo(16).fireResistant());
+    /** Every Keymaster of a hold leaves one. Four make a {@link #RUNE_KEY} on a {@link RuneStoneBlock}. */
+    public static final Item KEY_FRAGMENT = ModItems.register("rune_key_fragment", Item::new, new Item.Properties().stacksTo(16).fireResistant());
     /** One is enough for all portals, because it is never used up. */
-    public static final Item GATE_KEY = ModItems.register("gate_key", Item::new, new Item.Properties().stacksTo(1).fireResistant());
-    public static final Item KEY_BLOCK_ITEM = ModItems.register("key_block", p -> new BlockItem(KEY_BLOCK, p), new Item.Properties().useBlockDescriptionPrefix());
+    public static final Item RUNE_KEY = ModItems.register("rune_key", Item::new, new Item.Properties().stacksTo(1).fireResistant());
+    public static final Item KEYSTONE_ITEM = ModItems.register("keystone", p -> new BlockItem(KEYSTONE, p), new Item.Properties().useBlockDescriptionPrefix());
     static final Item SPLASH_DRAGON_BREATH = ModItems.register("splash_dragon_breath", DragonBreathItem::new, new Item.Properties().stacksTo(1)
         .component(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(0xC44BD6),
             List.of(new MobEffectInstance(MobEffects.INSTANT_DAMAGE)), Optional.empty())));
 
-    static final SoundEvent KEY_TURNS = sound("key_block.turn");
-    static final SoundEvent KEY_BLOCK_HUMS = sound("key_block.hum");
+    static final SoundEvent KEY_TURNS = sound("keystone.turn");
+    static final SoundEvent KEYSTONE_HUMS = sound("keystone.hum");
     static final SoundEvent GROUND_TREMBLES = sound("bookwild_portal.tremble");
     static final SoundEvent PORTAL_OPENS = sound("bookwild_portal.open");
     static final SoundEvent TABLET_LAID = sound("altar.lay");
@@ -108,16 +109,23 @@ public final class GateModule {
     public static final SimpleParticleType PORTAL_RUNE = FabricParticleTypes.simple();
 
     public static void register() {
+        RuneStoneBlock.addRecipe(KEY_FRAGMENT, RUNE_KEY);
+        // Their names up to version 37.
+        for (Registry<?> registry : List.of(BuiltInRegistries.BLOCK, BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK_ENTITY_TYPE)) {
+            registry.addAlias(Spellbeasts.id("key_block"), Spellbeasts.id("keystone"));
+        }
+        BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("gate_key"), Spellbeasts.id("rune_key"));
+        BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("gate_key_fragment"), Spellbeasts.id("rune_key_fragment"));
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("portal_rune"), PORTAL_RUNE);
-        KeyBlock.register();
+        KeystoneBlock.register();
         Gate.register();
         Arrivals.register();
         WildBorder.register();
         ColosseumWay.register();
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
-            output.accept(KEY_BLOCK_ITEM);
+            output.accept(KEYSTONE_ITEM);
             output.accept(KEY_FRAGMENT);
-            output.accept(GATE_KEY);
+            output.accept(RUNE_KEY);
             output.accept(SPLASH_DRAGON_BREATH);
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
@@ -182,7 +190,7 @@ public final class GateModule {
 
     /** {@code /spellbeasts portal}: everything one portal takes. */
     private static int givePortal(CommandSourceStack source) throws CommandSyntaxException {
-        give(source, new ItemStack(KEY_BLOCK_ITEM, 4), new ItemStack(Items.POLISHED_BLACKSTONE_BRICKS, 8), new ItemStack(Items.REDSTONE_BLOCK, 4), new ItemStack(GATE_KEY), new ItemStack(SPLASH_DRAGON_BREATH));
+        give(source, new ItemStack(KEYSTONE_ITEM, 4), new ItemStack(Items.POLISHED_BLACKSTONE_BRICKS, 8), new ItemStack(Items.REDSTONE_BLOCK, 4), new ItemStack(RUNE_KEY), new ItemStack(SPLASH_DRAGON_BREATH));
         return 1;
     }
 

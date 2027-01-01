@@ -1,48 +1,48 @@
 {
   "variants": {
     "facing=north,lock=empty": {
-      "model": "spellbeasts:block/key_block_empty"
+      "model": "spellbeasts:block/keystone_empty"
     },
     "facing=east,lock=empty": {
-      "model": "spellbeasts:block/key_block_empty",
+      "model": "spellbeasts:block/keystone_empty",
       "y": 90
     },
     "facing=south,lock=empty": {
-      "model": "spellbeasts:block/key_block_empty",
+      "model": "spellbeasts:block/keystone_empty",
       "y": 180
     },
     "facing=west,lock=empty": {
-      "model": "spellbeasts:block/key_block_empty",
+      "model": "spellbeasts:block/keystone_empty",
       "y": 270
     },
     "facing=north,lock=turned": {
-      "model": "spellbeasts:block/key_block_turned"
+      "model": "spellbeasts:block/keystone_turned"
     },
     "facing=east,lock=turned": {
-      "model": "spellbeasts:block/key_block_turned",
+      "model": "spellbeasts:block/keystone_turned",
       "y": 90
     },
     "facing=south,lock=turned": {
-      "model": "spellbeasts:block/key_block_turned",
+      "model": "spellbeasts:block/keystone_turned",
       "y": 180
     },
     "facing=west,lock=turned": {
-      "model": "spellbeasts:block/key_block_turned",
+      "model": "spellbeasts:block/keystone_turned",
       "y": 270
     },
     "facing=north,lock=open": {
-      "model": "spellbeasts:block/key_block_open"
+      "model": "spellbeasts:block/keystone_open"
     },
     "facing=east,lock=open": {
-      "model": "spellbeasts:block/key_block_open",
+      "model": "spellbeasts:block/keystone_open",
       "y": 90
     },
     "facing=south,lock=open": {
-      "model": "spellbeasts:block/key_block_open",
+      "model": "spellbeasts:block/keystone_open",
       "y": 180
     },
     "facing=west,lock=open": {
-      "model": "spellbeasts:block/key_block_open",
+      "model": "spellbeasts:block/keystone_open",
       "y": 270
     }
   }

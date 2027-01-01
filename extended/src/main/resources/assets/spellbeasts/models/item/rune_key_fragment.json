@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "spellbeasts:item/gate_key_fragment"
+    "layer0": "spellbeasts:item/rune_key_fragment"
   }
 }

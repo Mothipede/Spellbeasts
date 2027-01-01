@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "spellbeasts:item/gate_key"
+    "model": "spellbeasts:block/keystone_empty"
   }
 }
