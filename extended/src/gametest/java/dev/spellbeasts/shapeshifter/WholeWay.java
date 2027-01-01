@@ -116,7 +116,7 @@ public final class WholeWay implements FabricClientGameTest {
         goTo(new Vec3(0.5, 80.5, 6.5));
         beatShapes("The Founder beaten");
         waitFor("runesilver's max potential unlocked", LastLevel::has);
-        waitFor("the way back open", player -> player.level().getBlockState(BlockPos.containing(0.5, 80, 0.5)).is(GateModule.COLOSSEUM_WAY) || player.level().getBlockState(BlockPos.containing(0.5, 79, 0.5)).is(GateModule.COLOSSEUM_WAY));
+        waitFor("the way back open", player -> player.level().getBlockState(BlockPos.containing(0.5, 80, 0.5)).is(GateModule.PORTAL) || player.level().getBlockState(BlockPos.containing(0.5, 79, 0.5)).is(GateModule.PORTAL));
         picture("5_way_back");
     }
 

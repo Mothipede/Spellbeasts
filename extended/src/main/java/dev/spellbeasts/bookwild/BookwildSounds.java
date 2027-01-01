@@ -8,9 +8,7 @@ import net.minecraft.sounds.SoundEvent;
 
 /** The Bookwild's sound events. What they play is in {@code src/main/sounds/bookwild.json}. */
 public final class BookwildSounds {
-    public static final SoundEvent DOORWAY_OPEN = register("block.doorway.open");
-    public static final SoundEvent DOORWAY_CLOSE = register("block.doorway.close");
-    public static final SoundEvent DOORWAY_TRAVEL = register("block.doorway.travel");
+    public static final SoundEvent PORTAL_TRAVEL = register("block.bookwild_portal.travel");
 
     private BookwildSounds() {
     }

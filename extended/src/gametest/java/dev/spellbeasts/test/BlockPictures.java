@@ -249,21 +249,19 @@ public final class BlockPictures implements FabricClientGameTest {
         }
         Tile flow = tile("ink", "flowing").put(0, 0, 0, GROUND.defaultBlockState()).put(0, 1, 0, state("ink", "")).bigger(1.5);
         flow.wait = 25;
-        tile("doorway", "between two bookshelves").prop(-1, 0, 0, Blocks.BOOKSHELF.defaultBlockState()).prop(1, 0, 0, Blocks.BOOKSHELF.defaultBlockState())
-            .put(0, 0, 0, state("doorway", "axis=x,half=lower")).put(0, 1, 0, state("doorway", "axis=x,half=upper")).bigger(1.2);
         tile("key_block", "empty").put(0, 0, 0, state("key_block", "lock=empty"));
         tile("key_block", "key turned").put(0, 0, 0, state("key_block", "lock=turned"));
         tile("key_block", "portal open").put(0, 0, 0, state("key_block", "lock=open"));
-        tile("bookwild_portal", "one").put(0, -1, 0, state("bookwild_portal", ""));
+        tile("bookwild_portal", "one").put(0, -1, 0, state("bookwild_portal", "part=0"));
         Tile portal = tile("bookwild_portal", "with its four key blocks");
         int[][] around = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
-        portal.put(0, -1, 0, state("bookwild_portal", ""));
+        portal.put(0, -1, 0, state("bookwild_portal", "part=0"));
         for (int[] side : around) {
             portal.put(side[0], -1, side[1], state("key_block", "lock=open"));
         }
-        Tile way = tile("colosseum_way", "three by three");
+        Tile way = tile("bookwild_portal", "the large one in the colosseum");
         for (int i = 0; i < 9; i++) {
-            way.put(i % 3, -1, i / 3, state("colosseum_way", ""));
+            way.put(i % 3, -1, i / 3, state("bookwild_portal", "part=" + (i + 1)));
         }
         altar("without tablets", 0);
         altar("three tablets", 7);

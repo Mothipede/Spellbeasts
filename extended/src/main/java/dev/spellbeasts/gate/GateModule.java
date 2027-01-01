@@ -64,14 +64,14 @@ public final class GateModule {
     public static final Block KEY_BLOCK = ModBlocks.register("key_block", KeyBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_BLACK).requiresCorrectToolForDrops().strength(10, 1200).sound(BlockSoundSets.DEEPSLATE_BRICKS)
         .lightLevel(state -> state.getValue(KeyBlock.LOCK) == KeyBlock.Lock.EMPTY ? 0 : 10));
-    public static final Block PORTAL = ModBlocks.register("bookwild_portal", PortalBlock::new, hole(MapColor.COLOR_RED, 13));
+    public static final Block PORTAL = ModBlocks.register("bookwild_portal", PortalBlock::new, unbreakable()
+        .mapColor(MapColor.COLOR_RED).noCollision().lightLevel(state -> 14));
 
     /** Can't be broken, or its tablets could be lost. */
     public static final Block ALTAR = ModBlocks.register("altar", AltarBlock::new, unbreakable()
         .mapColor(MapColor.TERRACOTTA_WHITE).noOcclusion().lightLevel(state -> state.getValue(AltarBlock.LIT) ? 15 : 0));
     public static final BlockEntityType<AltarBlockEntity> ALTAR_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Spellbeasts.id("altar"),
         new BlockEntityType<>(AltarBlockEntity::new, Set.of(ALTAR)));
-    public static final Block COLOSSEUM_WAY = ModBlocks.register("colosseum_way", ColosseumWayBlock::new, hole(MapColor.COLOR_BLACK, 11));
 
     /** Every Keymaster of a hold leaves one. Four make a {@link #GATE_KEY}. */
     public static final Item KEY_FRAGMENT = ModItems.register("gate_key_fragment", Item::new, new Item.Properties().stacksTo(16).fireResistant());
@@ -220,10 +220,6 @@ public final class GateModule {
         for (ItemStack stack : stacks) {
             source.getPlayerOrException().getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
         }
-    }
-
-    private static BlockBehaviour.Properties hole(MapColor color, int light) {
-        return unbreakable().mapColor(color).noCollision().lightLevel(state -> light);
     }
 
     private static BlockBehaviour.Properties unbreakable() {

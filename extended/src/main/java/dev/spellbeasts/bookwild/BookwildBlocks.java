@@ -123,11 +123,6 @@ public final class BookwildBlocks {
     public static final Block RUNESILVER_BLOCK = ModBlocks.register("runesilver_block", Block::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).requiresCorrectToolForDrops().strength(10.0F, 600.0F).sound(BlockSoundSets.METAL));
 
-    /** The upright page you step through. It has no item: it only appears between two bookshelves, or in the wild. */
-    public static final Block DOORWAY = ModBlocks.register("doorway", DoorwayBlock::new, BlockBehaviour.Properties.of()
-        .mapColor(MapColor.SNOW).noCollision().strength(-1.0F, 3600000.0F).noLootTable().sound(BlockSoundSets.CHERRY_LEAVES)
-        .lightLevel(state -> 9).pushReaction(PushReaction.IMMOVEABLE));
-
     /** Blocks that have an item, in the order of the creative tab. */
     static final List<Block> WITH_ITEMS = List.of(
         SHELF_PLANKS, SHELF_STAIRS, PAGE_BLOCK, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,

@@ -8,11 +8,7 @@ import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.lureangler.LureAnglerModule;
-import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
-import dev.spellbeasts.bookwild.DoorwayBlock;
-import dev.spellbeasts.bookwild.Doorways;
-import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.test.Fixtures;
 import java.io.IOException;
 import java.io.Reader;
@@ -20,275 +16,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import dev.spellbeasts.config.ExtendedConfig;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.portal.TeleportTransition;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Tests that need the real Bookwild: the trip there and back, and the land itself. */
 public class BookwildWorldTests {
-    private static final BlockPos GAP = new BlockPos(3, 2, 4);
     /** Radius in chunks that covers every place where a hunt can begin, 80 blocks away, and the two rows around it that must be loaded too. */
     private static final int AWAKE = 8;
-
-    /** Two bookshelves on a floor, with a page opened by a player using a beast book, the way it's meant to be done. */
-    private static BlockPos openPage(GameTestHelper helper, ServerPlayer player) {
-        Fixtures.floor(helper);
-        helper.setBlock(GAP.west(), Blocks.CHISELED_BOOKSHELF);
-        helper.setBlock(GAP.east(), Blocks.CHISELED_BOOKSHELF);
-        useOnShelf(helper, player, ExtendedItems.BEAST_BOOK);
-        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP);
-        helper.assertTrue(player.getMainHandItem().is(ExtendedItems.BEAST_BOOK), "the book should not be used up");
-        return helper.absolutePos(GAP);
-    }
-
-    private static void useOnShelf(GameTestHelper helper, ServerPlayer player, Item item) {
-        // The old way in, off unless somebody turns it on.
-        ExtendedConfig.get().bookshelfDoorways = true;
-        ItemStack book = Fixtures.hold(player, item);
-        BlockPos shelf = helper.absolutePos(GAP.east());
-        player.gameMode.useItemOn(player, helper.getLevel(), book, InteractionHand.MAIN_HAND,
-            new BlockHitResult(Vec3.atCenterOf(shelf), Direction.SOUTH, shelf, false));
-    }
-
-    /** A second way in high above the first, close enough to share its page there. Only its place and the ground around it matter. */
-    private static BlockPos secondDoorway(GameTestHelper helper, BlockPos firstGap) {
-        BlockPos gap = firstGap.above(40);
-        BlockPos.betweenClosed(gap.offset(-1, -1, -2), gap.offset(1, -1, 2))
-            .forEach(pos -> helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
-        return gap;
-    }
-
-    private static TeleportTransition through(ServerLevel level, Entity traveller, BlockPos page) {
-        return ((DoorwayBlock) BookwildBlocks.DOORWAY).getPortalDestination(level, traveller, page);
-    }
-
-    @GameTest(maxTicks = 400)
-    public void tripThereAndBack(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        BlockPos gap = openPage(helper, player);
-        Vec3 door = Vec3.atBottomCenterOf(gap);
-        ServerLevel home = helper.getLevel();
-
-        // Opening the page has started to load the land, but the test goes through at once, so this is the longest anybody waits.
-        long start = System.nanoTime();
-        TeleportTransition there = through(home, player, gap.above());
-        System.out.println("BOOKWILD first trip prepared in ms: " + (System.nanoTime() - start) / 1000000);
-        ServerLevel wild = there.newLevel();
-        helper.assertTrue(wild.dimension() == BookwildModule.DIMENSION, "should lead to the Bookwild");
-        helper.assertTrue(there.position().y >= 40, "should arrive on the ground, not at " + there.position());
-        assertRoomToStand(helper, wild, there.position());
-        BlockPos page = findPage(helper, wild, there.position());
-        helper.assertTrue(wild.getBlockState(page).getValue(DoorwayBlock.PERMANENT), "the page there should never close");
-        helper.assertValueEqual(through(home, player, gap).position(), there.position(), "place of the second arrival");
-
-        helper.assertTrue(Fixtures.has(player, "between_the_lines"), "Advancement");
-        player.teleport(there);
-        TeleportTransition back = through(wild, player, page);
-        helper.assertTrue(back.newLevel() == home, "should lead home");
-        helper.assertTrue(back.position().distanceTo(door) < 4, "should come out beside the bookshelves");
-        assertRoomToStand(helper, home, back.position());
-
-        // Walled in: the player's spawn point takes over.
-        fill(home, gap, Blocks.STONE.defaultBlockState());
-        TeleportTransition spawn = through(wild, player, page);
-        helper.assertTrue(spawn != null && spawn.position().distanceTo(door) > 4, "a blocked exit should lead to the spawn point");
-        fill(home, gap, Blocks.AIR.defaultBlockState());
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    /** The page finds and makes its land in the background and lets nobody through before. Then the trip must not stop the server. */
-    @GameTest(maxTicks = 3000)
-    public void landIsReadyWhenThePageOpens(GameTestHelper helper) {
-        ServerLevel home = helper.getLevel();
-        // Far from the other tests, so nothing there is made yet.
-        BlockPos gap = helper.absolutePos(GAP).offset(3000, 100, 3000);
-        home.setBlockAndUpdate(gap.west(), Blocks.CHISELED_BOOKSHELF.defaultBlockState());
-        home.setBlockAndUpdate(gap.east(), Blocks.CHISELED_BOOKSHELF.defaultBlockState());
-        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        long opened = System.nanoTime();
-        helper.assertTrue(Doorways.open(home, gap.west()), "no page opened");
-        long searched = System.nanoTime();
-        helper.assertFalse(Doorways.isReady(home, gap), "nobody has been there, so the land can't be ready");
-        long[] trip = {-1};
-        helper.succeedWhen(() -> {
-            Fixtures.assertInTime(helper, Doorways.isReady(home, gap), "the land never got ready");
-            // Only the first trip counts, also when this runs again because it took too long.
-            if (trip[0] < 0) {
-                long start = System.nanoTime();
-                through(home, player, gap);
-                trip[0] = (System.nanoTime() - start) / 1_000_000;
-                System.out.println("BOOKWILD opening took " + (searched - opened) / 1_000_000 + " ms, the land " + (start - searched) / 1_000_000
-                    + " ms in the background, the first trip " + trip[0] + " ms");
-                Fixtures.leave(player);
-            }
-            helper.assertTrue(trip[0] < 1000, "the first trip stops the server for " + trip[0] + " ms");
-        });
-    }
-
-    private static void fill(ServerLevel level, BlockPos middle, BlockState state) {
-        BlockPos.betweenClosed(middle.offset(-4, -1, -4), middle.offset(4, 5, 4)).forEach(pos -> level.setBlockAndUpdate(pos, state));
-    }
-
-    /** Two players, two doorways side by side: they share a page there, and both come out where they went in. */
-    @GameTest(maxTicks = 400)
-    public void doorwaysShareAPageButNotTheWayHome(GameTestHelper helper) {
-        ServerPlayer first = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        ServerPlayer second = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        ServerLevel home = helper.getLevel();
-        BlockPos firstGap = openPage(helper, first);
-        BlockPos secondGap = secondDoorway(helper, firstGap);
-        TeleportTransition a = through(home, first, firstGap);
-        TeleportTransition b = through(home, second, secondGap);
-        ServerLevel wild = a.newLevel();
-        BlockPos firstPage = findPage(helper, wild, a.position());
-        BlockPos secondPage = findPage(helper, wild, b.position());
-        helper.assertValueEqual(secondPage, firstPage, "the page of a doorway close by");
-        first.teleport(a);
-        second.teleport(b);
-        helper.assertTrue(through(wild, first, secondPage).position().distanceTo(Vec3.atBottomCenterOf(firstGap)) < 4,
-            "the first player should go back to the first doorway");
-        helper.assertTrue(through(wild, second, firstPage).position().distanceTo(Vec3.atBottomCenterOf(secondGap)) < 4,
-            "the second player should go back to the second doorway");
-        Fixtures.leave(first);
-        Fixtures.leave(second);
-        helper.succeed();
-    }
-
-    /** Whoever rides through goes home the same way, not to where they once walked in. */
-    @GameTest(maxTicks = 400)
-    public void ridersGoBackToWhereTheyCameIn(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        ServerLevel home = helper.getLevel();
-        BlockPos walkedIn = openPage(helper, player);
-        BlockPos rodeIn = secondDoorway(helper, walkedIn);
-        through(home, player, walkedIn);
-        Entity pig = helper.spawn(EntityTypes.PIG, 3, 2, 6);
-        player.startRiding(pig, true, false);
-        TeleportTransition there = through(home, pig, rodeIn);
-        BlockPos page = findPage(helper, there.newLevel(), there.position());
-        assertLeadsTo(helper, there.newLevel(), pig, page, rodeIn);
-        player.stopRiding();
-        assertLeadsTo(helper, there.newLevel(), player, page, rodeIn);
-        pig.discard();
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    private static void assertLeadsTo(GameTestHelper helper, ServerLevel wild, Entity traveller, BlockPos page, BlockPos gap) {
-        Vec3 home = through(wild, traveller, page).position();
-        helper.assertTrue(home.distanceTo(Vec3.atBottomCenterOf(gap)) < 4, traveller.getType() + " came home at " + home + " instead of near " + gap);
-    }
-
-    /** Pets and thrown things follow their owner's last trip. An empty boat goes back to where it came in itself. */
-    @GameTest(maxTicks = 400)
-    public void petsAndThingsGoToTheRightHome(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        ServerLevel home = helper.getLevel();
-        // The shared page belongs to the first doorway, and everybody here uses the second.
-        BlockPos first = openPage(helper, player);
-        BlockPos second = secondDoorway(helper, first);
-        TeleportTransition there = through(home, player, first);
-        BlockPos page = findPage(helper, there.newLevel(), there.position());
-        Entity boat = helper.spawn(EntityTypes.OAK_BOAT, 3, 2, 6);
-        through(home, boat, second);
-        assertLeadsTo(helper, there.newLevel(), boat, page, second);
-
-        Wolf dog = helper.spawn(EntityTypes.WOLF, 3, 2, 6);
-        dog.tame(player);
-        ItemEntity thrown = helper.spawnItem(Items.CAKE, new Vec3(3, 2, 6));
-        thrown.setThrower(player);
-        through(home, dog, first);
-        through(home, player, second);
-        assertLeadsTo(helper, there.newLevel(), dog, page, second);
-        assertLeadsTo(helper, there.newLevel(), thrown, page, second);
-        List.of(boat, dog, thrown).forEach(Entity::discard);
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    /** After a death there, an empty chained book opens one page. Without that it is no use on a shelf. */
-    @GameTest(maxTicks = 400)
-    public void chainedBookOpensOnePageAfterADeath(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        BlockPos gap = openPage(helper, player);
-        player.teleport(through(helper.getLevel(), player, gap));
-        helper.setBlock(GAP, Blocks.AIR);
-        useOnShelf(helper, player, ExtendedItems.CHAINED_BOOK);
-        helper.assertBlockNotPresent(BookwildBlocks.DOORWAY, GAP);
-        player.die(player.damageSources().generic());
-        // Through the respawn, because that makes a new player.
-        ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
-        useOnShelf(helper, again, ExtendedItems.CHAINED_BOOK);
-        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP);
-        helper.setBlock(GAP, Blocks.AIR);
-        useOnShelf(helper, again, ExtendedItems.CHAINED_BOOK);
-        helper.assertBlockNotPresent(BookwildBlocks.DOORWAY, GAP);
-        Fixtures.leave(again);
-        helper.succeed();
-    }
-
-    /** The whole way as the game does it: something falls into the page and lies on the ground over there. */
-    @GameTest(maxTicks = 3000)
-    public void thingsFallThroughThePage(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        BlockPos gap = openPage(helper, player);
-        Fixtures.leave(player);
-        ItemEntity thrown = helper.spawnItem(Items.CAKE, Vec3.atBottomCenterOf(GAP));
-        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
-        helper.succeedWhen(() -> {
-            Fixtures.assertInTime(helper, Doorways.isReady(helper.getLevel(), gap), "the land never got ready");
-            helper.assertTrue(thrown.isRemoved(), "the cake is still here");
-            helper.assertFalse(wild.getEntities(EntityTypes.ITEM, item -> item.getItem().is(Items.CAKE)).isEmpty(), "no cake in the Bookwild");
-        });
-    }
-
-    /** With a small world border in the Bookwild, the page still stands inside it. All in one tick, because other tests are there too. */
-    @GameTest(maxTicks = 400)
-    public void arrivalStaysInsideTheBorder(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
-        BlockPos gap = openPage(helper, player);
-        WorldBorder border = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION).getWorldBorder();
-        double size = border.getSize(), x = border.getCenterX(), z = border.getCenterZ();
-        border.setCenter(-4000, -4000);
-        border.setSize(200);
-        try {
-            Vec3 arrival = through(helper.getLevel(), player, gap.above(80)).position();
-            helper.assertTrue(border.isWithinBounds(arrival), "arrived outside the border, at " + arrival);
-        } finally {
-            border.setCenter(x, z);
-            border.setSize(size);
-        }
-        Fixtures.leave(player);
-        helper.succeed();
-    }
 
     /**
      * In each biome beasts really come by the way they come in play, through {@link Hunts}: strong ones. Each biome is
@@ -428,15 +177,6 @@ public class BookwildWorldTests {
         helper.assertTrue(level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
             && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
             && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty(), "no room to stand at " + feet);
-    }
-
-    private static BlockPos findPage(GameTestHelper helper, ServerLevel level, Vec3 near) {
-        for (BlockPos pos : BlockPos.withinManhattan(BlockPos.containing(near), 4)) {
-            if (level.getBlockState(pos).is(BookwildBlocks.DOORWAY) && !level.getBlockState(pos.below()).is(BookwildBlocks.DOORWAY)) {
-                return pos.immutable();
-            }
-        }
-        throw helper.assertionException(Component.literal("no page near " + near));
     }
 
     /** Every biome with everything that belongs in it, in the shapes that other features and the texts in the game promise. */
