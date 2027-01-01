@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
@@ -151,6 +152,19 @@ public final class PaleAdderTests {
             helper.assertTrue(player.getHealth() > 6, "They should get off lightly");
             Fixtures.leave(player);
         });
+    }
+
+    @GameTest
+    public void wallsDoNotChokeWhoIsInItsMouth(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
+        PaleAdder adder = helper.spawnWithNoFreeWill(PaleAdderModule.TYPE.entity(), new Vec3(4, 2, 4));
+        DamageSource wall = helper.getLevel().damageSources().inWall();
+        player.startRiding(adder, true, false);
+        helper.assertFalse(player.hurtServer(helper.getLevel(), wall, 1), "Its head goes through walls, and they can't help it");
+        player.stopRiding();
+        helper.assertTrue(player.hurtServer(helper.getLevel(), wall, 1), "Everybody else chokes as always");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     /** To sneak is enough. */

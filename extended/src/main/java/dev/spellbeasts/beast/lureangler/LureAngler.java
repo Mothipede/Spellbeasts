@@ -206,8 +206,9 @@ public final class LureAngler extends BeastEntity {
         boolean stared = currentAttack() == STARE;
         boolean hurt = super.hurtServer(level, source, damage);
         if (hurt && stared && isAlive() && source.getEntity() instanceof Player) {
-            playSound(LureAnglerModule.BLINDED, 1.3F, 1);
-            open(BLINDED);
+            if (open(BLINDED)) {
+                playSound(LureAnglerModule.BLINDED, 1.3F, 1);
+            }
         }
         return hurt;
     }
@@ -257,9 +258,9 @@ public final class LureAngler extends BeastEntity {
         super.customServerAiStep(level);
         if (!isAfloat()) {
             flop();
-        } else if (getTarget() == null && currentAttack() == null && !isOpen()) {
+        } else if (getTarget() == null && currentAttack() == null) {
             drift();
-        } else if (isOpen() || currentAttack() != null && currentAttack() != RUSH) {
+        } else if (currentAttack() != null && currentAttack() != RUSH) {
             setDeltaMovement(getDeltaMovement().scale(0.8));
         }
     }
@@ -281,7 +282,7 @@ public final class LureAngler extends BeastEntity {
         Vec3 flat = way.multiply(1, 0, 1);
         if (flat.lengthSqr() > 0.01) {
             // Adding 0 turns -0 into 0, which the game can't turn to.
-            setYRot(Mth.approachDegrees(getYRot() + 0F, (float) Math.toDegrees(Mth.atan2(-flat.x, flat.z)), 12));
+            setYRot(Mth.approachDegrees(getYRot() + 0F, yawOf(flat), 12));
             yBodyRot = getYRot();
         }
         Vec3 step = flat.length() < near || isBankAhead(flat.normalize()) ? Vec3.ZERO : flat.normalize().scale(speed);

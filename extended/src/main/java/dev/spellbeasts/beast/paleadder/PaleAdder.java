@@ -126,8 +126,9 @@ public final class PaleAdder extends BeastEntity {
         if (STRIKE.isActive(tick)) {
             strikeInFront(STRIKE, 50);
         } else if (tick >= STRIKE.windUp() + STRIKE.active() && !hasBitten && isHeadJumpedOn(level)) {
-            playSound(PaleAdderModule.PINNED, 1.3F, 1);
-            open(PINNED);
+            if (open(PINNED)) {
+                playSound(PaleAdderModule.PINNED, 1.3F, 1);
+            }
         }
     }
 
@@ -225,7 +226,7 @@ public final class PaleAdder extends BeastEntity {
         }
     }
 
-    /** Whatever ends the attack, it lets go. A blow of a friend that opens it does so, too. */
+    /** Whatever ends the attack, it lets go. */
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);

@@ -1,31 +1,21 @@
 package dev.spellbeasts.boss.hundredhide;
 
-import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.util.Fleeting;
+import dev.spellbeasts.boss.ArenaThing;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
-/**
- * A strip of the floor that fills with ink, from here straight ahead, and then snaps shut. An entity, so that every client
- * draws it smoothly at the right place. It does nothing by itself: Hundredhide does the damage. When the attack that it
- * belongs to ends, for whatever reason, it goes away.
- */
-public final class InkMark extends Fleeting {
+/** A strip of the floor that fills with ink, from here straight ahead, and then snaps shut. */
+public final class InkMark extends ArenaThing {
     private static final EntityDataAccessor<Float> DATA_LENGTH = SynchedEntityData.defineId(InkMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_HALF_WIDTH = SynchedEntityData.defineId(InkMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(InkMark.class, EntityDataSerializers.INT);
 
-    private @Nullable Hundredhide owner;
-    private @Nullable Attack attack;
-
     InkMark(EntityType<? extends InkMark> type, Level level) {
         super(type, level);
-        noPhysics = true;
     }
 
     /**
@@ -36,12 +26,10 @@ public final class InkMark extends Fleeting {
      */
     static InkMark draw(Hundredhide owner, Vec3 from, Vec3 way, double length, double halfWidth, int life) {
         InkMark mark = new InkMark(HundredhideModule.MARK, owner.level());
-        mark.owner = owner;
-        mark.attack = owner.currentAttack();
         mark.entityData.set(DATA_HALF_WIDTH, (float) halfWidth);
         mark.entityData.set(DATA_LIFE, life);
         mark.place(from, way, length);
-        owner.level().addFreshEntity(mark);
+        mark.appear(owner);
         return mark;
     }
 
@@ -73,20 +61,6 @@ public final class InkMark extends Fleeting {
     /** How full it is, from 0 to 1. */
     public float filled(float age) {
         return Math.min(1, age / entityData.get(DATA_LIFE));
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (!level().isClientSide() && (owner == null || !owner.isAlive() || owner.isRemoved() || owner.currentAttack() != attack)) {
-            discard();
-        }
-    }
-
-    /** The game would go by the tiny hitbox and hide it from a few blocks away. */
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distance) {
-        return isSeenAcrossArena(distance);
     }
 
     @Override

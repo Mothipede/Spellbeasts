@@ -44,6 +44,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -110,7 +111,7 @@ public final class GateModule {
             output.accept(SPLASH_DRAGON_BREATH);
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
-            if (entity instanceof EnderDragon dragon && dragon.getRemovalReason() == Entity.RemovalReason.KILLED) {
+            if (level.dimension() == Level.END && entity instanceof EnderDragon dragon && dragon.getRemovalReason() == Entity.RemovalReason.KILLED) {
                 BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BREATHS_AT);
                 ItemEntity breaths = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, new ItemStack(Items.DRAGON_BREATH, BREATHS), 0, 0.2, 0);
                 breaths.setUnlimitedLifetime();

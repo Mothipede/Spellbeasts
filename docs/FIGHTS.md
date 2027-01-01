@@ -482,7 +482,7 @@ A stone lost in lava or the void is back after 60 t. It is part of the otter, no
 ---
 
 ## 3. The curses
-**Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd, or 50 % and any night for a player whom a night hunter has cursed. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
+**Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd, or 50 % and any night for a player whom a night hunter has cursed. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### The death curse
 **By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). A curse beast leaves its own, the others any that is free. Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks; for a curse beast's, any curse beast will do. One curse for each kind, three at most.
@@ -558,7 +558,7 @@ Only curse beasts roam the Rune Wilds: the Gone Cat and the Glutton Hound from a
 | Black Lakes | only Lure Anglers, deep in the oil |
 | The caves under all of them | Bloat Leech, Grave Rat, Horn Snail |
 
-To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inRune WildsCaves()` in its module puts it in the caves.
+To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
 
 **Every blow adds one minute** of the beast's own curse to you, and the icon shows how much is left. The Clinger does this too. Milk and dying to something else don't stop the clock. The setting is `curseMinutesPerBlow`. **Dying to one** costs the same as dying to any other beast: a use of every rune, and its curse stays until you beat any curse beast. A win ends the minutes of all of them as well.
 

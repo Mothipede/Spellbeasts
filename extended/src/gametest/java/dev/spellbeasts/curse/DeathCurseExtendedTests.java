@@ -13,6 +13,7 @@ import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -83,6 +84,18 @@ public final class DeathCurseExtendedTests {
         var effect = player.getEffect(affliction.effect());
         helper.assertTrue(effect != null && effect.getDuration() <= ticks && effect.getDuration() > ticks - 45,
                 affliction.name() + " should last " + ticks + " ticks, not " + effect);
+    }
+
+    /** The Clinger and the Horn Snail share Heavy Limbs, so what a blow of one left becomes the curse of the other. */
+    @GameTest
+    public void aSharedAfflictionIsNotGivenTwice(GameTestHelper helper) {
+        ServerPlayer player = DeathCurseTests.victim(helper);
+        blow(helper, ClingerModule.TYPE, player, 1);
+        player = DeathCurseTests.dieBy(helper, HornSnailModule.TYPE, player);
+        helper.assertValueEqual(DeathCurse.of(player).stream().map(DeathCurse.Curse::affliction).toList(),
+                List.of(Optional.of(Affliction.CLINGER)), "afflictions");
+        helper.assertTrue(DeathCurse.of(player).getFirst().stays(), "It should stay after a death");
+        DeathCurseTests.done(helper, player);
     }
 
     /** Once for each kind, and no more than there are afflictions. */

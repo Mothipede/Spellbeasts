@@ -161,6 +161,7 @@ public final class GoneCat extends BeastEntity {
             return false;
         }
         frenzy = 0;
+        // That long after it has got up again, because nothing of it runs while it lies there.
         appear(ticks + VANISHING);
         return true;
     }
@@ -178,10 +179,10 @@ public final class GoneCat extends BeastEntity {
         super.customServerAiStep(level);
         if (seenTicks > 0) {
             seenTicks--;
-            if (seenTicks < SMOKES && !isOpen()) {
+            if (seenTicks < SMOKES) {
                 smoke(level);
             }
-        } else if (!isUnseen() && currentAttack() == null && !isOpen()) {
+        } else if (!isUnseen() && currentAttack() == null) {
             vanish();
         }
     }

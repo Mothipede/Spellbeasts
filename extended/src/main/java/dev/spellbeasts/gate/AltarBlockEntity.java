@@ -94,15 +94,21 @@ public final class AltarBlockEntity extends BlockEntity {
         } else if (time < SHINE) {
             wait(level, SHINE - time);
         } else if (time < END) {
-            level.setBlockAndUpdate(worldPosition, getBlockState().setValue(AltarBlock.LIT, true));
+            turnGold(level);
             play(level, GateModule.ALTAR_SHINES);
             wait(level, END - time);
         } else if (ColosseumWay.enter(level, worldPosition) || time > END + PATIENCE) {
+            // Shining is skipped if nobody was near in those moments.
+            turnGold(level);
             begun = NEVER;
             changed();
         } else {
             wait(level, ASK_AGAIN);
         }
+    }
+
+    private void turnGold(ServerLevel level) {
+        level.setBlockAndUpdate(worldPosition, getBlockState().setValue(AltarBlock.LIT, true));
     }
 
     private void wait(ServerLevel level, long ticks) {

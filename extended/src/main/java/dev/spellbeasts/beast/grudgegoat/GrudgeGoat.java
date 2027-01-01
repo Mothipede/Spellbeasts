@@ -139,9 +139,8 @@ public final class GrudgeGoat extends BeastEntity {
         if (tick == 0) {
             playSound(GrudgeGoatModule.BLEAT, 1.5F, 0.8F);
         } else if (tick >= FRIGHTENED_FROM && tick < REAR.windUp() && target instanceof Player player && player.isSprinting()
-                && distance < FRIGHTENED_WITHIN && lastDistance - distance > RUSH) {
+                && distance < FRIGHTENED_WITHIN && lastDistance - distance > RUSH && open(STIFF)) {
             playSound(GrudgeGoatModule.FAINT, 1.5F, 1);
-            open(STIFF);
             return;
         }
         lastDistance = distance;

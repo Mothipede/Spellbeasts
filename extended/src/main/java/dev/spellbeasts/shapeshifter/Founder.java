@@ -39,6 +39,8 @@ public final class Founder extends Shapeshifter {
     /** How hard everything hits, his own attacks too. */
     private static final float DAMAGE = 2.3F;
 
+    /** How far from the middle of the arena he and his shapes may go, in blocks. */
+    static final int STAYS_WITHIN = 36;
     private static final int CUT_FLIES = 14;
     private static final int STONE_EVERY = 8;
     private static final int STONE_FALLS = 22;
@@ -88,7 +90,7 @@ public final class Founder extends Shapeshifter {
 
     @Override
     protected double shapesStayWithin() {
-        return 36;
+        return STAYS_WITHIN;
     }
 
     /** The shapes have a bar of their own. */
@@ -97,7 +99,7 @@ public final class Founder extends Shapeshifter {
         return false;
     }
 
-    /** While he waits he has no lands. In the fight they are those of his shape, which gives him their colour. */
+    /** In the fight his lands are those of his shape, which gives him their colour. While he waits, those of the first one. */
     @Override
     protected void lookAround(ServerLevel level) {
         setLands(Lands.values()[0]);
@@ -110,7 +112,7 @@ public final class Founder extends Shapeshifter {
     @Override
     protected void onShapeHealth(ServerLevel level, BeastEntity shape, float left) {
         // A beaten shape has been counted already.
-        Lands island = left > 0 ? island() : Lands.values()[beaten() - 1];
+        Lands island = left > 0 ? island() : Lands.values()[Math.max(0, beaten() - 1)];
         FounderFight.setIsland(level, island, left);
     }
 

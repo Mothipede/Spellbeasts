@@ -64,21 +64,17 @@ final class ForestIsland {
 
     private static void plants(IslandShape island) {
         List<Block> flowers = List.of(Blocks.POPPY, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY);
-        for (int x = -24; x <= 24; x++) {
-            for (int z = -24; z <= 24; z++) {
-                int top = island.top(x, z, HILLS);
-                BlockState ground = island.at(x, top - 1, z);
-                if (island.inland(x, z) < 0 || ground == null || !(ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.MOSS_BLOCK) || ground.is(Blocks.PODZOL))) {
-                    continue;
-                }
-                double chance = island.chance(x, 0, z, 8), meadow = island.noise(x, 0, z, 4, 9);
-                if (chance < 0.3 + 0.35 * meadow) {
-                    island.setIfFree(x, top, z, (ground.is(Blocks.PODZOL) ? Blocks.FERN : Blocks.SHORT_GRASS).defaultBlockState());
-                } else if (meadow > 0.35 && chance > 0.9) {
-                    island.setIfFree(x, top, z, flowers.get(Math.min(2, (int) ((chance - 0.9) * 30))).defaultBlockState());
-                }
+        island.eachGround(HILLS, (x, top, z, ground) -> {
+            if (!(ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.MOSS_BLOCK) || ground.is(Blocks.PODZOL))) {
+                return;
             }
-        }
+            double chance = island.chance(x, 0, z, 8), meadow = island.noise(x, 0, z, 4, 9);
+            if (chance < 0.3 + 0.35 * meadow) {
+                island.setIfFree(x, top, z, (ground.is(Blocks.PODZOL) ? Blocks.FERN : Blocks.SHORT_GRASS).defaultBlockState());
+            } else if (meadow > 0.35 && chance > 0.9) {
+                island.setIfFree(x, top, z, flowers.get(Math.min(2, (int) ((chance - 0.9) * 30))).defaultBlockState());
+            }
+        });
     }
 
     /** Down from the edge of the ground and from the lowest leaves. */

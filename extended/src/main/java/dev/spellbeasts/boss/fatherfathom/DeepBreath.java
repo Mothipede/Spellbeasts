@@ -9,7 +9,7 @@ import net.minecraft.world.effect.MobEffects;
 /** Father Fathom's own power as a bound Elder: under water its owner has what a conduit gives, without the conduit. */
 final class DeepBreath {
     private static final int EVERY = 20;
-    /** A little longer than the pause, so that it never flickers. */
+    /** Longer than the pause, so that it never flickers. */
     private static final int LASTS = 3 * EVERY;
 
     static void register() {

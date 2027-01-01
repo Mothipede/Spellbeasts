@@ -2,12 +2,14 @@ package dev.spellbeasts.boss.fatherfathom;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.test.ExtendedFixtures;
 import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.test.Legs;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -46,6 +48,34 @@ public final class FatherFathomTests {
                     helper.assertValueEqual(before - scene.boss.getHealth(), 15F, "damage while it is open");
                     scene.end();
                 })
+                .thenSucceed();
+    }
+
+    /** A Rattlequill in the armour hurts him back, and that can be the end of him in the middle of his own rain. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1200)
+    public void diesOfWhatItsOwnRainHits(GameTestHelper helper) {
+        Scene scene = new Scene(helper);
+        scene.player.setItemSlot(EquipmentSlot.CHEST, ExtendedFixtures.with(Items.DIAMOND_CHESTPLATE, RattlequillModule.TYPE, 5));
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    scene.player.setHealth(scene.player.getMaxHealth());
+                    if (scene.boss.phase() < 3) {
+                        scene.boss.damageCooldownTime = 0;
+                        BossTests.hit(scene.boss, scene.player, 10000);
+                    }
+                    helper.assertValueEqual(scene.boss.phase(), 3, "phase");
+                })
+                .thenExecute(() -> {
+                    Poses.idle(scene.boss);
+                    scene.boss.setTarget(scene.player);
+                    scene.boss.setHealth(0.5F);
+                    Poses.attack(scene.boss, FatherFathom.INK_RAIN);
+                })
+                .thenWaitUntil(() -> {
+                    scene.player.setHealth(scene.player.getMaxHealth());
+                    helper.assertTrue(scene.boss.isDeadOrDying(), "Nothing has pricked him yet");
+                })
+                .thenExecuteAfter(5, scene::end)
                 .thenSucceed();
     }
 

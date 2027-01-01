@@ -182,14 +182,16 @@ public final class DeathCurse {
      * or all the afflictions that it could leave. What its blows have left becomes this one.
      */
     static void curse(ServerPlayer player, BeastType<?> type) {
-        List<Curse> curses = of(player).stream().filter(curse -> curse.stays() || !curse.beast().equals(type.id())).toList();
+        Affliction own = Affliction.of(type.id());
+        // Two kinds can leave the same affliction.
+        List<Curse> curses = of(player).stream().filter(curse -> curse.stays()
+                || !curse.beast().equals(type.id()) && !curse.affliction().equals(Optional.ofNullable(own))).toList();
         if (!SpellbeastsConfig.get().deathCurse || curses.stream().anyMatch(curse -> curse.stays() && isSameKind(curse.beast(), type.id()))) {
             return;
         }
         Predicate<Affliction> isFree = affliction -> curses.stream().noneMatch(curse -> curse.affliction().equals(Optional.of(affliction)));
         List<Affliction> free = Affliction.LEFT_BY_ANY.stream().filter(isFree).toList();
         // One that has an affliction of its own leaves that, the others any.
-        Affliction own = Affliction.of(type.id());
         Affliction affliction = own != null && isFree.test(own) ? own : free.isEmpty() ? null : Util.getRandom(free, player.getRandom());
         if (affliction == null) {
             return;

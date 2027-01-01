@@ -277,7 +277,7 @@ public final class Doorways {
         return new TeleportTransition(level, spot, Vec3.ZERO, yaw, 0.0F, TeleportTransition.PLACE_PORTAL_TICKET.then(Doorways::playTravelSound));
     }
 
-    private static void playTravelSound(Entity entity) {
+    public static void playTravelSound(Entity entity) {
         entity.level().playSound(null, entity.blockPosition(), BookwildSounds.DOORWAY_TRAVEL, SoundSource.PLAYERS, 0.8F, 1.0F);
     }
 
@@ -357,7 +357,7 @@ public final class Doorways {
     }
 
     /** The block above the ground here. Asks the chunk, because the level answers with the bottom of the world while no player is near. */
-    private static BlockPos surface(ServerLevel wild, Heightmap.Types type, BlockPos column) {
+    public static BlockPos surface(ServerLevel wild, Heightmap.Types type, BlockPos column) {
         return column.atY(wild.getChunk(column).getHeight(type, column.getX(), column.getZ()) + 1);
     }
 

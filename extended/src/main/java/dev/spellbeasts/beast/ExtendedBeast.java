@@ -386,7 +386,7 @@ public final class ExtendedBeast extends BeastExtra {
     }
 
     private void tickHelper(ServerLevel level) {
-        if (--helperTicks <= 0 || !owner.isAlive() || owner.isRemoved() || owner.level() != level) {
+        if (--helperTicks <= 0 || !owner.isAlive() || owner.level() != level) {
             stopHelping(false);
             return;
         }

@@ -176,7 +176,7 @@ final class HamletRuin extends ArchivistRuin {
         if (end <= house.deep + 1) {
             roof(level, chunk, house, across, along, left, x, z);
         }
-        if (house.left < 4 && side < house.wide + 2 && end < house.deep) {
+        if (house.left < 4 && end < house.deep) {
             rubble(level, chunk, x, z, (across - house.hurtAcross) * 1.3, (along - house.hurtAlong) * 1.3);
         }
         if (side <= 1 && along <= -house.deep) {
