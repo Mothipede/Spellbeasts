@@ -76,6 +76,7 @@ public class CaveTests {
         Vec3 deep = player.position();
         player.setPos(deep.x, 120, deep.z);
         breathe(player, 1);
+        helper.assertTrue(CaveSpores.air(player) == CaveSpores.Air.CLEAN, "no fog outside the caves");
         helper.assertTrue(CaveSpores.toxicity(player) > 0.9, "one breath filled the meter to " + CaveSpores.toxicity(player));
         breathe(player, 29);
         helper.assertTrue(CaveSpores.breathed(player) == 0 && player.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed, "should be well again after half a minute");
@@ -92,12 +93,14 @@ public class CaveTests {
             CaveSpores.setBreathed(player, 60);
             player.level().setBlock(spot, flame, Block.UPDATE_CLIENTS);
             breathe(player, 10);
+            helper.assertTrue(CaveSpores.air(player) == CaveSpores.Air.BESIDE_FLAME, "the fog should clear beside " + flame);
             helper.assertTrue(CaveSpores.breathed(player) == 30, flame + " left " + CaveSpores.breathed(player) + " after 10 seconds");
         }
         for (BlockState dark : List.of(candle, Blocks.REDSTONE_TORCH.defaultBlockState(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false))) {
             CaveSpores.setBreathed(player, 60);
             player.level().setBlock(spot, dark, Block.UPDATE_CLIENTS);
             breathe(player, 10);
+            helper.assertTrue(CaveSpores.air(player) == CaveSpores.Air.TOXIC, "the fog should stay beside " + dark);
             helper.assertTrue(CaveSpores.breathed(player) == 70, dark + " shouldn't clean the air");
         }
         Fixtures.leave(player);
