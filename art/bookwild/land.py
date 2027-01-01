@@ -136,7 +136,7 @@ def texture(n): return Image.open(A + f'textures/block/{n}.png').convert('RGBA')
 for i in range(4):
     tint(texture(nth('black_log_side', i)), BLACK, SUN).save(A + f'textures/block/{nth("bleached_log_side", i)}.png')
     write(A + 'models/block/' + nth('bleached_log', i), {'parent': 'minecraft:block/cube_column', 'textures': {'side': B + nth('bleached_log_side', i), 'end': B + 'bleached_log_top'}})
-tint(texture('black_log_top'), [BLACK[1], *ramp('#6B3A2E #7F4838 #925743')], [SUN[1], *ramp('#9C774E #BD9664 #D8B280')]).save(A + 'textures/block/bleached_log_top.png')
+tint(texture('black_log_top'), [BLACK[1], *ramp('#38302E #4A403D #61534F')], [SUN[1], *ramp('#9C774E #BD9664 #D8B280')]).save(A + 'textures/block/bleached_log_top.png')
 def like_black_log(name):
     """Everything a log needs besides its models. What can be made of it is in woods.py."""
     swap = lambda o: json.loads(json.dumps(o).replace('black_log', name)); load = lambda path: json.load(open(path + '.json'))
@@ -176,8 +176,7 @@ for i in range(4):
     side = B + nth('bleached_log_side', i); end = B + 'bleached_log_top'
     cube = {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {f: {'texture': '#end' if f in ('up', 'down') else '#side', 'cullface': f} for f in ('down', 'up', 'north', 'south', 'west', 'east')}}
     write(A + 'models/block/' + nth('thorny_bleached_log', i), {'parent': 'minecraft:block/block', 'textures': {'particle': side, 'side': side, 'end': end, 'spikes': B + 'log_spikes'}, 'elements': [cube] + thorny(30 + i)})
-like_black_log('thorny_bleached_log'); craft('thorny_bleached_log', ['spellbeasts:bleached_log', 'spellbeasts:bramble'], 'thorny_bleached_log', 1)
-learn('thorny_bleached_log', ['thorny_bleached_log', 'bramble'], ['thorny_bleached_log'])
+like_black_log('thorny_bleached_log')
 
 # Leaves one can look through, nearly as much as through the game's own oak: the drawing stays, but its gaps grow into the shade around them.
 def airy(im, gaps=72):
