@@ -53,8 +53,8 @@ public final class MovingPlayerExtendedTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void paleAdder(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, PaleAdderModule.TYPE).withRings(beast -> beast.level()
-                .getEntitiesOfClass(GroundFangs.class, beast.getBoundingBox().inflate(16), fangs -> fangs.tickCount < GroundFangs.SNAPS_AT)
-                .stream().map(Entity::position).toList(), 1.2);
+                .getEntitiesOfClass(GroundFangs.class, beast.getBoundingBox().inflate(16), fangs -> fangs.tickCount < GroundFangs.STABS_AT)
+                .stream().map(Entity::position).toList(), 0.7);
         rates.measure(() -> rates.assertFair("strike", "spit", "fangs", "dart"));
     }
 

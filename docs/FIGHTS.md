@@ -570,7 +570,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 | Strike | 16/5/30 | 2.8, 50 degrees | 10 | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
 | Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 9 | Presses itself flat, coils gathered | Sidestep |
 | Spit (2.8 to 10 away, every 5 s) | 16/4/18 | Five drops in a fan, 20 degrees apart, 0.8 b/t | 9 | Rises high and swells its throat | Stand between two drops |
-| Own: fangs (2.5 to 8 away, every 7 s) | 20/18/30 | Two fangs 1.5 to your left and right shut 14 t after the blow, 0.6 to the front and back | 13 | Rises high with its teeth bared and rams them into the ground. Two lines of dust run to your sides, and the tips look out | Step forward or back. Then jump on its head: its teeth stick until 36 t after the blow |
+| Own: fangs (3.5 to 8 away, every 7 s) | 20/18/30 | Two straight fangs come up 1.1 to the side and in front of you and stab at your stomach, 14 t after the blow. 0.65 round that place, and along each fang | 13 | Rises high with its teeth bared and rams them into the ground. Two lines of dust run to the left and right in front of you, and the points look out | Step aside or back. Then jump on its head: its teeth stick until 36 t after the blow |
 
 **Trick: jump on its head.** After a strike that hit nobody its head lies flat on the ground for 30 t. While its teeth stick in the ground it can't lift it either. Land on it: **open 80 t**. **Extras:** spider eyes.
 

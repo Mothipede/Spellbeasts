@@ -18,13 +18,13 @@ public final class GroundFangs implements Creature {
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        t.fill("root_l,middle_l,tip_l,point_l", p -> IVORY.at(0.25 + p.y / 46.0 + 0.4 * (p.tone() - 0.5) - (isGroove(p) ? 0.18 : 0) + 0.1 * Pattern.patches(p.x, p.y, p.z, 2, 7)));
+        t.fill("root_l,middle_l,upper_l,tip_l,point_l", p -> IVORY.at(0.25 + p.y / 38.0 + 0.4 * (p.tone() - 0.5) - (isGroove(p) ? 0.18 : 0) + 0.1 * Pattern.patches(p.x, p.y, p.z, 2, 7)));
         // A ragged edge, as if the ground had gums.
         t.fill("gum_l", p -> p.side() && p.down < (int) (3 * Pattern.hash(p.fx, 3, 5)) ? 0 : GUM.at(p.tone() + 0.15 * Pattern.patches(p.x, p.y, p.z, 2, 3)));
     }
 
     /** One line runs down the middle of every side. */
     private static boolean isGroove(Tex.Px p) {
-        return p.side() && p.fw > 2 && p.fx == p.fw / 2 && p.y < 24;
+        return p.side() && p.fw > 2 && p.fx == p.fw / 2 && p.y < 20;
     }
 }

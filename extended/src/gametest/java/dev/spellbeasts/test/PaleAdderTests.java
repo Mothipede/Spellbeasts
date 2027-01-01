@@ -110,26 +110,30 @@ public final class PaleAdderTests {
         });
     }
 
-    /** Its teeth come out to both sides of somebody and shut. One step back is enough, one to the side isn't. */
+    /** Its teeth come out in front of somebody and stab. One step is enough, to the side or back, but not half a one. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
-    public void fangsShutFromBothSides(GameTestHelper helper) {
+    public void fangsStabFromTheFront(GameTestHelper helper) {
         ServerPlayer stands = Arena.enter(helper);
         ServerPlayer toTheSide = Arena.enter(helper);
         ServerPlayer back = Arena.enter(helper);
+        ServerPlayer barely = Arena.enter(helper);
         PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, stands, CENTRE.add(0, 0, -5));
         Poses.attack(adder, FANGS);
         helper.runAfterDelay(FANGS.windUp() + 4, () -> {
             helper.assertValueEqual(stands.getHealth(), 20F, "health while the dust still runs");
-            move(helper, toTheSide, CENTRE.add(1, 0, 0));
+            move(helper, toTheSide, CENTRE.add(1.3, 0, 0.3));
+            move(helper, barely, CENTRE.add(0.5, 0, 0));
             move(helper, back, CENTRE.add(0, 0, 1.2));
         });
         helper.runAfterDelay(FANGS.windUp() + FANGS.active(), () -> {
             helper.assertValueEqual(stands.getHealth(), 7F, "health of who stays");
-            helper.assertValueEqual(toTheSide.getHealth(), 7F, "health of who steps aside");
+            helper.assertValueEqual(toTheSide.getHealth(), 20F, "health of who steps aside");
+            helper.assertValueEqual(barely.getHealth(), 7F, "health of who barely moves");
             helper.assertValueEqual(back.getHealth(), 20F, "health of who steps back");
             Fixtures.leave(stands);
             Fixtures.leave(toTheSide);
             Fixtures.leave(back);
+            Fixtures.leave(barely);
             helper.succeed();
         });
     }

@@ -338,7 +338,7 @@ No test can judge these.
 - [ ] Father Fathom: do you find out by yourself why he chokes? Can you see the gaps in the flood in time, and are the attacks that aim ahead of you fair?
 - [ ] The bosses aim at where you run to: does that feel fair, and do you see in time that you have to stop or turn? Do you get between the lanes of Long Thunder's gale while it pushes you?
 - [ ] Go for a swim in a black lake. Are the Lure Anglers a nasty surprise, and can you still get out?
-- [ ] When the Pale Adder bites into the ground, do you see quickly enough that the fangs come from your left and right?
+- [ ] When the Pale Adder bites into the ground, do you see quickly enough that the fangs come up in front of you, left and right?
 - [ ] Does each curse beast's own attack feel like something only that animal would do? Can you dodge all of them?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?

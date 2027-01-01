@@ -12,22 +12,25 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Two fangs as tall as a player that a Pale Adder sends up to the left and right of somebody. First dust shows both places, then
- * the tips, and then they shut over whoever is still between them. They only close sideways, so one step forward or back is enough.
+ * Two straight fangs, as long as a player is tall, that a Pale Adder sends up diagonally in front of somebody. First dust shows both
+ * places, then the points, and then they stab at the stomach of whoever still stands where they are aimed.
  */
 public final class GroundFangs extends Fleeting {
-    /** Ticks until they shut. */
-    public static final int SNAPS_AT = 14;
+    /** Ticks until they stab. */
+    public static final int STABS_AT = 14;
     private static final int STAYS_FOR = 34;
-    /** From the middle to where each of them comes out, in blocks. */
-    private static final double TO_SIDE = 1.5;
-    /** From the middle to the front and back of what they catch. */
-    private static final double HALF_DEPTH = 0.6;
-    private static final double HEIGHT = 1.9;
+    /** From the middle to where each of them comes out, to the side and as far towards the adder, in blocks. */
+    private static final double TO_SIDE = 1.125;
+    /** How high their points are in the end. */
+    private static final double STOMACH = 0.95;
+    /** How near the middle of somebody's feet has to be to where the two meet, not counting half their width. */
+    private static final double NEAR = 0.65;
+    private static final double THICK = 0.15;
     private static final double FINDS_GROUND_WITHIN = 4;
 
     /** Null on the client. */
@@ -38,7 +41,7 @@ public final class GroundFangs extends Fleeting {
         noPhysics = true;
     }
 
-    /** Puts them where they will come up, across the way from the adder. */
+    /** Puts them where they will come up, on the side of the adder. */
     static GroundFangs place(ServerLevel level, PaleAdder owner, Vec3 middle) {
         GroundFangs fangs = new GroundFangs(PaleAdderModule.GROUND_FANGS, level);
         fangs.owner = owner;
@@ -50,8 +53,11 @@ public final class GroundFangs extends Fleeting {
         return fangs;
     }
 
-    private Vec3 along() {
-        return Vec3.directionFromRotation(0, getYRot());
+    /** Where they come out of the ground. */
+    private List<Vec3> roots() {
+        Vec3 along = Vec3.directionFromRotation(0, getYRot());
+        Vec3 side = along.yRot(Mth.HALF_PI);
+        return List.of(position().add(side.subtract(along).scale(TO_SIDE)), position().subtract(side.add(along).scale(TO_SIDE)));
     }
 
     /**
@@ -64,22 +70,21 @@ public final class GroundFangs extends Fleeting {
         if (ground.isAir()) {
             return;
         }
-        Vec3 side = along().yRot(Mth.HALF_PI).scale(TO_SIDE);
-        for (Vec3 place : List.of(position().add(side), position().subtract(side))) {
+        for (Vec3 place : roots()) {
             Vec3 at = teeth.lerp(place, far);
             WarningParticles.send(level, new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, place.y + 0.15, at.z, far < 1 ? 10 : 5, 0.2, 0.1, 0.2, 0.1);
         }
     }
 
-    /** Everybody between them. */
-    List<LivingEntity> caught(ServerLevel level) {
-        Vec3 along = along();
-        Vec3 side = along.yRot(Mth.HALF_PI);
+    /** Everybody where their points meet, or in the way of one of them. */
+    List<LivingEntity> pierced(ServerLevel level) {
+        Vec3 points = position().add(0, STOMACH, 0);
         return level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(TO_SIDE, 0, TO_SIDE), victim -> {
-            Vec3 from = victim.position().subtract(position());
-            double half = victim.getBbWidth() / 2;
-            return victim != owner && victim.isAlive() && from.y < HEIGHT && from.y > -victim.getBbHeight()
-                    && Math.abs(from.dot(along)) < HALF_DEPTH + half && Math.abs(from.dot(side)) < TO_SIDE + half;
+            AABB body = victim.getBoundingBox();
+            boolean isAtPoints = points.y > body.minY && points.y < body.maxY
+                    && victim.position().subtract(points).horizontalDistance() < NEAR + victim.getBbWidth() / 2;
+            return victim != owner && victim.isAlive()
+                    && (isAtPoints || roots().stream().anyMatch(root -> body.inflate(THICK).clip(root, points).isPresent()));
         });
     }
 

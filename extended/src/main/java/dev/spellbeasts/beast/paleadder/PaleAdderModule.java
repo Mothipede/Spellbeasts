@@ -18,7 +18,7 @@ public final class PaleAdderModule {
     static final SoundEvent BITE = ModSounds.register("beast.pale_adder.bite");
     static final SoundEvent SPIT = ModSounds.register("beast.pale_adder.spit");
     static final SoundEvent TEETH_IN = ModSounds.register("beast.pale_adder.teeth_in");
-    /** What came out of the ground shuts. */
+    /** What came out of the ground stabs. */
     static final SoundEvent FANGS = ModSounds.register("beast.pale_adder.fangs");
     static final SoundEvent SLITHER = ModSounds.register("beast.pale_adder.slither");
     /** Somebody has landed on its head. */

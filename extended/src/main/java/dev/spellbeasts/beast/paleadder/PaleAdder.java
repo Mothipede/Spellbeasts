@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A fat viper with a head too big for it. It strikes farther than one thinks, and whoever it bites heals badly from then on. Its own
- * attack goes through the ground: it rams its teeth in, and they come out to the left and right of somebody, far bigger, and shut.
+ * attack goes through the ground: it rams its teeth in, and they come out in front of somebody, far bigger, and stab.
  *
  * <p><b>Its trick is its own reach.</b> A strike that finds nobody leaves it stretched out with its head flat on the ground, and
  * its teeth stick in the ground for a while. Whoever jumps on the head then pins it down.
@@ -24,7 +24,7 @@ public final class PaleAdder extends BeastEntity {
     static final Attack STRIKE = new Attack("strike", 16, 5, 30, 2.8F, 10);
     /** A fan of venom. */
     static final Attack SPIT = new Attack("spit", 16, 4, 18, 12, 9);
-    /** Bites into the ground, and {@link GroundFangs} snap shut on its target. The reach is how far away that may be. */
+    /** Bites into the ground, and {@link GroundFangs} stab its target. The reach is how far away that may be. */
     static final Attack FANGS = new Attack("fangs", 20, 18, 30, 8, 13);
     /** Shoots along the ground at whoever keeps away. */
     static final Attack DART = new Attack("dart", 18, 14, 22, 0.4F, 9);
@@ -43,7 +43,7 @@ public final class PaleAdder extends BeastEntity {
 
     private static final double SPITS_FROM = 2.8;
 
-    private static final double FANGS_FROM = 2.5;
+    private static final double FANGS_FROM = 3.5;
     /** Ticks until the dust has run from its teeth to its target. */
     private static final int DUST_RUNS_FOR = 5;
     /** Ticks from the blow into the ground until it has its teeth out again. */
@@ -56,7 +56,7 @@ public final class PaleAdder extends BeastEntity {
     private static final int PINNED = 80;
 
     /** What its teeth have become on the other side, while it bites into the ground. */
-    private @Nullable GroundFangs snare;
+    private @Nullable GroundFangs sentFangs;
     /** Whether its last strike has found somebody. */
     private boolean hasBitten;
 
@@ -84,7 +84,7 @@ public final class PaleAdder extends BeastEntity {
     @Override
     protected double aimsAhead(Attack attack, double distance) {
         return attack == STRIKE ? AIM_LOCK + 1 : attack == SPIT ? AIM_LOCK + distance / SPIT_SPEED : attack == DART ? AIM_LOCK + distance / DART_SPEED
-                : attack == FANGS ? AIM_LOCK + GroundFangs.SNAPS_AT : 0;
+                : attack == FANGS ? AIM_LOCK + GroundFangs.STABS_AT : 0;
     }
 
     @Override
@@ -137,30 +137,30 @@ public final class PaleAdder extends BeastEntity {
     }
 
     /**
-     * Rams its teeth into the ground. Two lines of dust run from there to both sides of its target, where the same teeth come
-     * out again, as tall as a player, and snap together. Until it gets its teeth out again its head can be jumped on.
+     * Rams its teeth into the ground. Two lines of dust run from there to the left and right in front of its target, where the
+     * same teeth come out again, far bigger, and stab at its stomach. Until it gets its teeth out again its head can be jumped on.
      */
     private void tickFangs(ServerLevel level, int tick) {
         int ticks = tick - FANGS.windUp();
         if (tick == 0) {
-            snare = null;
+            sentFangs = null;
             playSound(PaleAdderModule.HISS, 1.3F, 0.6F);
         } else if (ticks == 0) {
             playSound(PaleAdderModule.TEETH_IN, 1.3F, 1);
             LivingEntity target = getTarget();
-            Vec3 place = target == null ? position().add(aim().scale(FANGS_FROM)) : aheadRoundIt(target, GroundFangs.SNAPS_AT);
-            snare = GroundFangs.place(level, this, place);
+            Vec3 place = target == null ? position().add(aim().scale(FANGS_FROM)) : aheadRoundIt(target, GroundFangs.STABS_AT);
+            sentFangs = GroundFangs.place(level, this, place);
         }
-        if (snare == null || ticks < 0) {
+        if (sentFangs == null || ticks < 0) {
             return;
         }
         if (ticks <= DUST_RUNS_FOR) {
-            snare.showDust(level, teeth(), ticks / (double) DUST_RUNS_FOR);
-        } else if (ticks < GroundFangs.SNAPS_AT) {
-            snare.showDust(level, teeth(), 1);
-        } else if (ticks == GroundFangs.SNAPS_AT) {
-            snare.playSound(PaleAdderModule.FANGS, 1.3F, 1);
-            snare.caught(level).forEach(victim -> strike(victim, FANGS));
+            sentFangs.showDust(level, teeth(), ticks / (double) DUST_RUNS_FOR);
+        } else if (ticks < GroundFangs.STABS_AT) {
+            sentFangs.showDust(level, teeth(), 1);
+        } else if (ticks == GroundFangs.STABS_AT) {
+            sentFangs.playSound(PaleAdderModule.FANGS, 1.3F, 1);
+            sentFangs.pierced(level).forEach(victim -> strike(victim, FANGS));
         } else if (ticks < TEETH_STUCK_FOR && isHeadJumpedOn(level)) {
             pinHead();
         }
@@ -175,7 +175,10 @@ public final class PaleAdder extends BeastEntity {
         if (Math.abs(away) > flat.subtract(now).length() * 0.7) {
             return position().add(then);
         }
-        return position().add(flat.normalize().scale(now.length())).add(0, then.y, 0);
+        // As far along the circle as they would get straight on.
+        Vec3 way = flat.subtract(now);
+        double angle = way.length() / now.length() * Math.signum(now.z * way.x - now.x * way.z);
+        return position().add(now.yRot((float) angle)).add(0, then.y, 0);
     }
 
     private Vec3 teeth() {
