@@ -60,7 +60,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
                     Bestiary.metRare(RazorbackModule.TYPE), Bestiary.met(RiptailModule.TYPE),
                     Bestiary.met(GravemareModule.TYPE), Bestiary.gives(GravemareModule.TYPE, Enchantments.SMITE), Bestiary.livesIn(GravemareModule.TYPE, BeastGroup.NETHER),
                     Bestiary.met(StormheronModule.TYPE), Bestiary.livesIn(StormheronModule.TYPE, BeastGroup.WATER), Bestiary.gives(StormheronModule.TYPE, Enchantments.FORTUNE),
-                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage(1)));
+                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage("1")));
             context.clickScreenButton(TEXT + "chapter.help");
             Sheet some = new Sheet(context, "bestiary_some_found", 1280, 960);
             for (int i = 0; i < 4; i++) {
@@ -119,7 +119,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
                 Stream.concat(type.gives().stream(), type.givesInNether().stream()).forEach(gift -> all.add(Bestiary.gives(type, gift)));
             }
         }
-        for (int page = 1; page <= LorePageItem.PAGES; page++) {
+        for (String page : LorePageItem.PAGES) {
             all.add(Bestiary.lorePage(page));
         }
         return all;

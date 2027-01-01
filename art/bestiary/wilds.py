@@ -296,5 +296,33 @@ def temple(file):
     place.draw(file, 36, 22)
 
 
+def prayer(file):
+    """The altar on the temple, with the six tablets in it, in the colours of their lands."""
+    place = Place(10)
+    place.box(0, 0, 0, 15, 1, 14, BLACK, 8)
+    place.box(1, 1, 1, 13, 1, 12, PALE, 9)
+    place.box(3, 2, 3, 9, 2.6, 8, PALE, 9)
+    for x in (2, 11.4):
+        place.box(x, 2, 2.4, 1.6, 2.6, 9, BLACK, 8)
+    # Boxes can't lean, so the top climbs in thin steps.
+    for k in range(20):
+        place.box(.2, 4.4 + k * .13, 1 + k * .6, 14.6, .55, .62, BLACK, 6)
+        place.box(.6, 4.9 + k * .13, 1 + k * .6, 13.8, .5, .62, PALE, 9)
+    colours = [(214, 40, 40), (232, 180, 40), (63, 150, 214), (138, 107, 234), (150, 156, 190), (240, 110, 26)]
+    runes = [(0, 0, 1, 4), (1, 0, 2, 1), (2, 1, 3, 2), (1, 2, 2, 3), (2, 3, 3, 4)], [(1, 0, 2, 4), (0, 1, 1, 2), (2, 2, 3, 3)], [(0, 0, 3, 1), (1, 1, 2, 3), (0, 3, 3, 4)]
+    for i, colour in enumerate(colours):
+        left, near = 10.1 - i % 3 * 4.5, 7.3 - i // 3 * 5.4
+        mark = runes[(i * 2 + i // 3) % 3]
+        for k in range(8):
+            z = near + k * .6
+            y = 5.3 + (z - 1) / .6 * .13
+            # A corner has broken off each of them.
+            place.box(left, y, z, 3.7 - (.7 if k < 2 else 0), .75, .62, (236, 230, 218), 5)
+            for a, top, b, low in mark:
+                if top <= 5 - k < low:
+                    place.box(left + .5 + (3 - b) * .85, y + .1, z, (b - a) * .85, .72, .62, colour, 6, glows=True)
+    place.draw(file, 24, 46)
+
+
 LANDS = [red_forest, golden_plains, black_lakes, caves, white_grove, black_spires]
-SITES = [ruins, arena, temple]
+SITES = [ruins, arena, temple, prayer]

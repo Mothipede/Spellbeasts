@@ -90,10 +90,9 @@ final class BestiaryPages {
         add(Chapter.LEGENDS, "legends", Set.of(), this::legendList);
         legends.forEach(type -> addBeast(Chapter.LEGENDS, type));
         addEnchantments();
-        for (int page = 1; page <= LorePageItem.all(); page++) {
-            int number = page;
+        for (String page : LorePageItem.archivists()) {
             String find = Bestiary.lorePage(page);
-            spreads.add(new Spread(Chapter.LORE, () -> known.knows(find) ? find : find + "/torn", Set.of(find), pen -> lorePage(pen, number)));
+            spreads.add(new Spread(Chapter.LORE, () -> known.knows(find) ? find : find + "/torn", Set.of(find), pen -> lorePage(pen, page)));
         }
         add(Chapter.MAPS, "maps", Set.of(), this::mapList);
         BeastGroup[] lands = BeastGroup.values();
@@ -256,7 +255,7 @@ final class BestiaryPages {
 
         int y = pen.heading(text("fights"), RIGHT, FIRST_LINE);
         y = pen.text(text(words + (isMet ? ".fights" : ".rumour")), RIGHT, y, WIDTH, color);
-        y = pen.heading(text("lives"), RIGHT, Math.max(y + 6, 116));
+        y = pen.heading(text("lives"), RIGHT, Math.max(y + 6, giftsOf(type).size() > 3 ? 104 : 116));
         List<Entry> lands = new ArrayList<>();
         for (BeastGroup land : BeastGroup.values()) {
             boolean isKnown = known.knows(Bestiary.livesIn(type, land));
@@ -303,6 +302,13 @@ final class BestiaryPages {
             // The second one begins in the middle, if it can.
             x = Math.max(x + width + 4, x < RIGHT + WIDTH / 2 ? RIGHT + 2 + WIDTH / 2 : x + WIDTH / 2);
         }
+        return y + BOX_LINE;
+    }
+
+    /** A line of its own for something that isn't a secret. The box says whether the player has it. */
+    static int tickBox(Pen pen, Component name, boolean isTicked, int y, Runnable open) {
+        pen.box(isTicked, RIGHT + 2, y + 4);
+        pen.link(Hand.BODY, name, RIGHT + TICK_BOX, y - 1, INK, open);
         return y + BOX_LINE;
     }
 
@@ -391,26 +397,31 @@ final class BestiaryPages {
 
     // The Archivists
 
-    private void lorePage(Pen pen, int page) {
+    private void lorePage(Pen pen, String page) {
         boolean isFound = known.knows(Bestiary.lorePage(page));
-        pen.title(Component.translatable("spellbeasts.lore." + page + ".title"), Chapter.LORE);
+        pen.title(LorePageItem.title(page), Chapter.LORE);
         pen.picture(Spellbeasts.id("textures/gui/bestiary/lore/" + page + ".png"), LEFT + 3, BELOW_TITLE - 2, isFound ? DRAWING_WIDTH : 0, 0, DRAWING_WIDTH, PERSON_HEIGHT, 256, PERSON_HEIGHT);
         if (isFound) {
             Component words = Component.translatable("spellbeasts.lore." + page);
             // The pages of this mod have room enough. Others may be longer.
-            if (page > LorePageItem.PAGES) {
+            if (!LorePageItem.PAGES.contains(page)) {
                 pen.longText(words, RIGHT, 42, WIDTH, INK);
             } else {
                 pen.text(words, RIGHT, 42, WIDTH, INK);
             }
         } else {
-            pen.line(Hand.BODY, text("torn"), RIGHT + 42, 112, HEARD);
+            tornOut(pen);
         }
+    }
+
+    /** All that is left of a right page that somebody hasn't found. */
+    static void tornOut(Pen pen) {
+        pen.line(Hand.BODY, text("torn"), RIGHT + 42, 112, HEARD);
     }
 
     /** Whether the right page of this spread is missing. */
     boolean isTorn(Spread spread) {
-        return spread.chapter() == Chapter.LORE && spread.tells().stream().noneMatch(known::knows);
+        return LorePageItem.all().stream().map(Bestiary::lorePage).anyMatch(page -> spread.tells().contains(page) && !known.knows(page));
     }
 
     // Maps

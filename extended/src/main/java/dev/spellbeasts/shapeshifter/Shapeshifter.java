@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.ExtendedBeast;
 import dev.spellbeasts.beast.SpellBoss;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.boss.Burst;
 import dev.spellbeasts.util.ExtendedSounds;
@@ -230,6 +231,7 @@ public class Shapeshifter extends SpellBoss {
             piece.setGlowingTag(true);
             piece.setUnlimitedLifetime();
         }
+        spawnAtLocation(level, LorePageItem.of(LorePageItem.oneFor(winners, List.of(WildFinds.ARENAS_PAGE, WildFinds.THOSE_IN_WHITE), getRandom())));
     }
 
     // The fight

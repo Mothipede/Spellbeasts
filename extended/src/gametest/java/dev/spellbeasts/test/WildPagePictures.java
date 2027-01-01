@@ -64,12 +64,12 @@ public final class WildPagePictures implements FabricClientGameTest {
             context.clickScreenButton(TEXT + "chapter.curses");
             context.clickScreenButton(TEXT + "chapter.wilds");
             Sheet wilds = new Sheet(context, "bestiary_wilds", 1280, 960);
-            leaf(context, wilds, "wilds", 11);
+            leaf(context, wilds, "wilds", 12);
             wilds.save();
             Sheet curses = new Sheet(context, "bestiary_curses", 1280, 960);
             leaf(context, curses, "curses", 11);
             curses.save();
-            Sheet lore = new Sheet(context, "bestiary_ruin_lore_page", 1280, 960);
+            Sheet lore = new Sheet(context, "bestiary_lore", 1280, 960);
             leaf(context, lore, "lore", 5);
             lore.save();
             context.setScreen(() -> null);
@@ -98,7 +98,8 @@ public final class WildPagePictures implements FabricClientGameTest {
     }
 
     private static Set<String> everything() {
-        Set<String> all = new HashSet<>(Set.of(WildFinds.RUIN, WildFinds.ARENA, WildFinds.TEMPLE, WildFinds.SHAPESHIFTER, Bestiary.lorePage(LorePageItem.all())));
+        Set<String> all = new HashSet<>(Set.of(WildFinds.RUIN, WildFinds.ARENA, WildFinds.TEMPLE, WildFinds.SHAPESHIFTER));
+        LorePageItem.all().forEach(page -> all.add(Bestiary.lorePage(page)));
         List<BeastType<?>> cursing = BeastTypes.all().stream().<BeastType<?>>map(type -> type).filter(WildFinds::isCurseBeast).toList();
         for (Lands lands : Lands.values()) {
             all.add(WildFinds.been(lands));

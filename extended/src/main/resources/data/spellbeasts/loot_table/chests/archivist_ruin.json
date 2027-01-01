@@ -31,8 +31,7 @@
     {
       "rolls": 1,
       "entries": [
-        {"type": "minecraft:item", "name": "spellbeasts:ruin_lore_page"},
-        {"type": "minecraft:empty", "weight": 2}
+        {"type": "minecraft:item", "name": "spellbeasts:lore_page", "modifier": [{"type": "spellbeasts:lore_page", "pages": ["ruins", "prayer"]}]}
       ]
     }
   ]

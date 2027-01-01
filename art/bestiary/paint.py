@@ -67,17 +67,17 @@ def lore():
     scenes.old_door(f'{POSES}/old_door')
     pages = {1: [('scribe', 128, 146, 0, 2)], 2: [('catcher', 62, 76, 2, 0), ('guard', 70, 92, 58, 30), ('scribe', 58, 72, 4, 78)],
              3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)],
-             5: [('shapeshifter_lakes', 58, 92, 0, 8), ('shapeshifter_caves', 58, 92, 68, 0), ('shapeshifter', 72, 116, 22, 20), ('scribe', 36, 52, 90, 97)]}
-    for page, people in pages.items():
+             # As tall beside each other as in the game, where the two behind stand a little further away.
+             'those_in_white': [('shapeshifter_lakes', 56, 92, 0, 6), ('shapeshifter_caves', 56, 92, 70, 0), ('shapeshifter', 68, 106, 18, 34), ('scribe', 46, 63, 82, 84)]}
+    for seed, (page, people) in enumerate(pages.items(), 4):
         sheet = Image.new('RGBA', (2 * PERSON[0], PERSON[1]))
         for name, width, height, x, y in people:
             pose = Pose(f'{POSES}/{name}')
             size = pose.size_within(width, height)
             heard = Pose(f'{POSES}/{name}_heard') if name == 'old_door' else pose
-            place(sheet, rough(heard, size, page + 3), x, y, (width, height))
-            place(sheet, inked(pose, size, page + 3, step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
-        # The fifth lies in the ruins of Extended.
-        if page == 5:
+            place(sheet, rough(heard, size, seed), x, y, (width, height))
+            place(sheet, inked(pose, size, seed, step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
+        if page == 'those_in_white':
             save_extended(sheet, f'lore/{page}')
         else:
             save(sheet, f'gui/bestiary/lore/{page}.png')

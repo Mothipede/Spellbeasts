@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * What a player has found out about the beasts. It belongs to the player and not to the book, so losing that costs nothing. Only
  * the player's own client gets a copy.
  *
- * @param finds one short text for each thing that is known, made by the methods below. So sharing is only putting two sets together
+ * @param finds one short text for each thing that is known, made by the methods below
  */
 public record Bestiary(Set<String> finds) {
     private static final Bestiary EMPTY = new Bestiary(Set.of());
@@ -78,8 +78,8 @@ public record Bestiary(Set<String> finds) {
         return "rare/" + type.id();
     }
 
-    /** @param page from 1 to {@link LorePageItem#all} */
-    public static String lorePage(int page) {
+    /** @param page one of {@link LorePageItem#all} */
+    public static String lorePage(String page) {
         return "lore/" + page;
     }
 
@@ -121,7 +121,7 @@ public record Bestiary(Set<String> finds) {
         player.setAttached(TYPE, new Bestiary(Set.copyOf(all)));
         player.connection.send(new ClientboundSoundEntityPacket(SoundEvents.BOOK_PAGE_TURN,
                 SoundSource.PLAYERS, player, 1, 1, player.getRandom().nextLong()));
-        for (int page = 1; page <= LorePageItem.PAGES; page++) {
+        for (String page : LorePageItem.PAGES) {
             if (all.contains(lorePage(page))) {
                 award(player, "lore_page", page);
                 award(player, "all_lore_pages", page);
@@ -136,19 +136,10 @@ public record Bestiary(Set<String> finds) {
         return all.size() - old.size();
     }
 
-    private static void award(ServerPlayer player, String advancement, int page) {
+    private static void award(ServerPlayer player, String advancement, String page) {
         AdvancementHolder holder = player.level().getServer().getAdvancements().get(Spellbeasts.id(advancement));
         if (holder != null) {
             player.getAdvancements().award(holder, "page_" + page);
-        }
-    }
-
-    /** The other player learns what they didn't know yet. Nobody loses anything. */
-    static void share(ServerPlayer from, ServerPlayer to) {
-        int news = note(to, of(from).finds);
-        from.sendSystemMessage(Component.translatable(news > 0 ? "spellbeasts.bestiary.shared" : "spellbeasts.bestiary.shared.nothing", to.getDisplayName(), news));
-        if (news > 0) {
-            to.sendSystemMessage(Component.translatable("spellbeasts.bestiary.received", from.getDisplayName(), news));
         }
     }
 

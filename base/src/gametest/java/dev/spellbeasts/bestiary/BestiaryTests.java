@@ -2,6 +2,7 @@ package dev.spellbeasts.bestiary;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
@@ -16,16 +17,20 @@ import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /** What a player's bestiary knows, and what it doesn't. */
 public final class BestiaryTests {
@@ -67,24 +72,6 @@ public final class BestiaryTests {
     }
 
     @GameTest
-    public void sharingOnlyAdds(GameTestHelper helper) {
-        ServerPlayer from = Fixtures.player(helper, MIDDLE);
-        ServerPlayer to = Fixtures.player(helper, MIDDLE.add(1, 0, 0));
-        String own = Bestiary.lorePage(2);
-        Bestiary.note(from, Set.of(MET, SMITE));
-        Bestiary.note(to, Set.of(MET, own));
-        ItemStack book = new ItemStack(BestiaryItem.ITEM);
-        from.setItemInHand(InteractionHand.MAIN_HAND, book);
-        book.interactLivingEntity(from, to, InteractionHand.MAIN_HAND);
-        helper.assertValueEqual(Bestiary.of(to).finds(), Set.of(MET, SMITE, own), "with the other");
-        helper.assertValueEqual(Bestiary.of(from).finds(), Set.of(MET, SMITE), "with the one who shared");
-        helper.assertValueEqual(Bestiary.note(to, Bestiary.of(from).finds()), 0, "new the second time");
-        Fixtures.leave(from);
-        Fixtures.leave(to);
-        helper.succeed();
-    }
-
-    @GameTest
     public void theNetherIsAHomeToo(GameTestHelper helper) {
         helper.assertValueEqual(Bestiary.landsOf(GravemareModule.TYPE), List.of(BeastGroup.SWAMP, BeastGroup.NETHER), "lands of the Gravemare");
         helper.assertValueEqual(Bestiary.landsOf(NineBladesModule.TYPE), List.of(BeastGroup.PLAINS, BeastGroup.SNOW), "lands of a spell boss");
@@ -95,15 +82,35 @@ public final class BestiaryTests {
     @GameTest
     public void aLorePageInThePocketGoesIntoTheBook(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        ItemStack pages = new ItemStack(LorePageItem.ITEM, LorePageItem.PAGES + 2);
-        for (int found = 1; found <= LorePageItem.PAGES + 1; found++) {
-            pages.inventoryTick(helper.getLevel(), player, null);
-            long inBook = IntStream.rangeClosed(1, LorePageItem.PAGES).filter(page -> Bestiary.of(player).knows(Bestiary.lorePage(page))).count();
-            helper.assertValueEqual((int) inBook, Math.min(found, LorePageItem.PAGES), "pages in the book");
+        for (int found = 1; found <= LorePageItem.PAGES.size(); found++) {
+            String page = LorePageItem.PAGES.get(found - 1);
+            ItemStack two = LorePageItem.of(page).copyWithCount(2);
+            for (int tick = 0; tick < 3; tick++) {
+                two.inventoryTick(helper.getLevel(), player, null);
+            }
+            helper.assertTrue(Bestiary.of(player).knows(Bestiary.lorePage(page)), "It is in the book");
+            helper.assertValueEqual(two.getCount(), 1, "pages left for a friend");
             helper.assertTrue(Fixtures.has(player, "lore_page"), "the advancement for the first");
-            helper.assertValueEqual(Fixtures.has(player, "all_lore_pages"), found >= LorePageItem.PAGES, "the advancement for all");
+            helper.assertValueEqual(Fixtures.has(player, "all_lore_pages"), found == LorePageItem.PAGES.size(), "the advancement for all");
         }
-        helper.assertValueEqual(pages.getCount(), 2, "pages left for somebody else");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Chests give a page that is new to whoever opens them, as long as there is one. */
+    @GameTest
+    public void chestsGiveNewLorePagesFirst(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        LootTable table = helper.getLevel().getServer().reloadableRegistries()
+                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/keymaster_hold")));
+        LootParams opened = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, player.position())
+                .withParameter(LootContextParams.THIS_ENTITY, player).create(LootContextParamSets.CHEST);
+        for (int found = 0; found <= LorePageItem.PAGES.size(); found++) {
+            ItemStack page = table.getRandomItems(opened).stream().filter(stack -> stack.is(LorePageItem.ITEM)).findAny().orElseThrow();
+            boolean isNew = !Bestiary.of(player).knows(Bestiary.lorePage(page.get(LorePageItem.PAGE)));
+            helper.assertValueEqual(isNew, found < LorePageItem.PAGES.size(), "new, after " + found + " pages");
+            page.inventoryTick(helper.getLevel(), player, null);
+        }
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -136,7 +143,7 @@ public final class BestiaryTests {
     @GameTest
     public void everyPageHasItsText(GameTestHelper helper) {
         List<String> keys = new ArrayList<>();
-        for (int page = 1; page <= LorePageItem.PAGES; page++) {
+        for (String page : LorePageItem.PAGES) {
             keys.add("spellbeasts.lore." + page);
             keys.add("spellbeasts.lore." + page + ".title");
         }

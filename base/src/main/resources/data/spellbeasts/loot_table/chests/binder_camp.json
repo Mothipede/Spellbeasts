@@ -20,7 +20,7 @@
     },
     {
       "rolls": 1,
-      "entries": [{"type": "minecraft:item", "name": "spellbeasts:lore_page"}, {"type": "minecraft:empty"}]
+      "entries": [{"type": "minecraft:item", "name": "spellbeasts:lore_page", "modifier": [{"type": "spellbeasts:lore_page", "pages": ["1", "2", "3", "4"]}]}, {"type": "minecraft:empty"}]
     },
     {
       "rolls": 1,

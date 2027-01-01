@@ -17,12 +17,12 @@ import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.bestiary.Bestiary;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.client.bestiary.BestiaryPages.Entry;
 import dev.spellbeasts.curse.Affliction;
 import dev.spellbeasts.shapeshifter.Lands;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +32,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Two more chapters of the bestiary: the Rune Wilds with their lands, and what was built there, and the curse beasts that roam in
@@ -47,21 +48,27 @@ public final class WildPages {
     private static final int LIST_LINE = 13;
     private static final int BELOW_DRAWING = 159;
 
-    /** Something that was built in the Rune Wilds, or waits there. */
-    private record Site(String name, String find, Identifier picture) {
-        private Site(String name, String find) {
-            this(name, find, Spellbeasts.id("textures/gui/bestiary/wilds/" + name + ".png"));
+    /**
+     * Something that was built in the Rune Wilds, or waits there.
+     *
+     * @param find what one has to know for the drawing
+     * @param page the lore page that is torn out on the right, or null if nothing is missing there
+     */
+    private record Site(String name, String find, Identifier picture, @Nullable String page) {
+        private Site(String name, String find, String page) {
+            this(name, find, Spellbeasts.id("textures/gui/bestiary/wilds/" + name + ".png"), page);
         }
 
         private Component title() {
-            return text("wilds." + name);
+            return page == null ? text("wilds." + name) : LorePageItem.title(page);
         }
     }
 
-    private static final Site RUINS = new Site("ruins", WildFinds.RUIN);
-    private static final Site ARENAS = new Site("arena", WildFinds.ARENA);
-    private static final Site SHAPESHIFTERS = new Site("shapeshifter", WildFinds.SHAPESHIFTER, Spellbeasts.id("textures/gui/bestiary/beast/shapeshifter.png"));
-    private static final Site TEMPLE = new Site("temple", WildFinds.TEMPLE);
+    private static final Site RUINS = new Site("ruins", WildFinds.RUIN, WildFinds.RUINS_PAGE);
+    private static final Site ARENAS = new Site("arena", WildFinds.ARENA, WildFinds.ARENAS_PAGE);
+    private static final Site SHAPESHIFTERS = new Site("shapeshifter", WildFinds.SHAPESHIFTER, Spellbeasts.id("textures/gui/bestiary/beast/shapeshifter.png"), null);
+    private static final Site TEMPLE = new Site("temple", WildFinds.TEMPLE, WildFinds.TEMPLE_PAGE);
+    private static final Site PRAYER = new Site("prayer", Bestiary.lorePage(WildFinds.PRAYER_PAGE), WildFinds.PRAYER_PAGE);
 
     private final BestiaryPages book;
     private final int chapter;
@@ -122,7 +129,7 @@ public final class WildPages {
         for (Lands lands : Lands.values()) {
             all.add(new Listed(lands.displayName(), pictureOf(lands), WildFinds.been(lands), first + all.size()));
         }
-        List<Site> sites = List.of(RUINS, ARENAS, SHAPESHIFTERS, TEMPLE);
+        List<Site> sites = List.of(RUINS, ARENAS, SHAPESHIFTERS, TEMPLE, PRAYER);
         for (Site site : sites) {
             all.add(new Listed(site.title(), site.picture, site.find, first + all.size()));
         }
@@ -135,10 +142,10 @@ public final class WildPages {
         }
         for (Site site : sites) {
             Set<String> tells = new HashSet<>(Set.of(site.find));
-            if (site == TEMPLE) {
-                Arrays.stream(Lands.values()).forEach(lands -> tells.add(WildFinds.piece(lands)));
+            if (site.page != null) {
+                tells.add(Bestiary.lorePage(site.page));
             }
-            book.add(chapter, () -> "wilds/" + site.name + (book.known.knows(site.find) ? "/been" : ""), tells, pen -> site(pen, site));
+            book.add(chapter, () -> "wilds/" + site.name + (book.known.knows(site.find) ? "/been" : "") + (isFound(site) ? "/found" : ""), tells, pen -> site(pen, site));
         }
     }
 
@@ -154,20 +161,28 @@ public final class WildPages {
         return new Entry(book.known.knows(find) ? nameOf(type) : null, () -> book.open(type));
     }
 
+    private boolean isFound(Site site) {
+        return site.page != null && book.known.knows(Bestiary.lorePage(site.page));
+    }
+
     private void site(Pen pen, Site site) {
         boolean isKnown = book.known.knows(site.find);
         String words = "wilds." + site.name;
         drawing(pen, site.title(), site.picture, isKnown, words);
-        // The right page only goes on with the story, but how to fight something stands under its usual heading.
-        int y = site == SHAPESHIFTERS ? pen.heading(text("fights"), RIGHT, FIRST_LINE) : FIRST_LINE;
-        Component story = text(words + (isKnown ? ".known" : ".rumour"));
-        if (site != TEMPLE) {
-            pen.text(story, RIGHT, y, WIDTH, isKnown ? INK : HEARD);
+        if (site.page == null) {
+            int y = pen.heading(text("fights"), RIGHT, FIRST_LINE);
+            pen.text(text(words + (isKnown ? ".known" : ".rumour")), RIGHT, y, WIDTH, isKnown ? INK : HEARD);
+        } else if (!isFound(site)) {
+            BestiaryPages.tornOut(pen);
+        } else if (site != PRAYER) {
+            pen.text(Component.translatable("spellbeasts.lore." + site.page), RIGHT, FIRST_LINE, WIDTH, INK);
         } else {
-            // Its tablets have to fit below.
-            y = pen.longText(story, RIGHT, y, WIDTH, isKnown ? INK : HEARD);
-            y = pen.heading(text("wilds.temple.pieces"), RIGHT, y + 6);
-            boxes(pen, Arrays.stream(Lands.values()).map(lands -> new Entry(book.known.knows(WildFinds.piece(lands)) ? lands.displayName() : null, () -> book.reader.open(spreadOf(lands)))).toList(), y);
+            int y = pen.longText(Component.translatable("spellbeasts.lore." + site.page), RIGHT, FIRST_LINE, WIDTH, INK);
+            y = pen.heading(text("wilds.prayer.places"), RIGHT, y + 6);
+            // Whoever has won some of the tablets before finding this page sees them ticked at once.
+            for (Lands lands : Lands.values()) {
+                y = BestiaryPages.tickBox(pen, lands.displayName(), book.known.knows(WildFinds.piece(lands)), y, () -> book.reader.open(spreadOf(lands)));
+            }
         }
     }
 
