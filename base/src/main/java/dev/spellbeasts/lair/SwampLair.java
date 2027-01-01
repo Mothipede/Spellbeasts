@@ -176,7 +176,10 @@ final class SwampLair extends LairDesign {
                         if (out < 9.5 || noise(x, z, 4, 78) > 0.55) {
                             put(level, chunk, look.moss, x, y - 1, z);
                         }
-                        plant(level, chunk, x, y, z);
+                        // Mushrooms stand out more than grass does, so half as many are enough.
+                        if (look.leaves != null || chance(x, 22, z, 2) == 0) {
+                            plant(level, chunk, x, y, z);
+                        }
                     }
                 }
             }
