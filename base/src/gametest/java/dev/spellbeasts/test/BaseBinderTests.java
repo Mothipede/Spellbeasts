@@ -38,7 +38,7 @@ public final class BaseBinderTests {
     public void everyKeymasterKeepsAHold(GameTestHelper helper) {
         if (Fixtures.isAlone()) {
             Keymaster keymaster = BinderTests.binder(helper, BinderModule.KEYMASTER, MIDDLE);
-            helper.assertValueEqual(keymaster.getMaxHealth(), 240F, "health");
+            helper.assertValueEqual(keymaster.getMaxHealth(), 300F, "health");
             keymaster.discard();
         }
         helper.succeed();

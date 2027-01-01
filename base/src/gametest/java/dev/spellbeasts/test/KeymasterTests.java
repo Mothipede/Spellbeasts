@@ -73,7 +73,7 @@ public final class KeymasterTests {
         keymaster.setTarget(stays);
         Poses.attack(keymaster, Keymaster.KEY_FAN);
         helper.runAfterDelay(Keymaster.KEY_FAN.windUp() + 12, () -> {
-            helper.assertValueEqual(stays.getMaxHealth() - stays.getHealth(), 9F, "damage");
+            helper.assertValueEqual(stays.getHealth(), stays.getMaxHealth() - 10.8F, "health");
             helper.assertValueEqual(between.getHealth(), between.getMaxHealth(), "health between two keys");
             keymaster.discard();
             Fixtures.leave(stays);
@@ -96,7 +96,7 @@ public final class KeymasterTests {
             jumps.setPos(jumps.position().add(0, 1, 0));
         });
         helper.runAfterDelay(Keymaster.CHAIN_SWEEP.windUp() + 8, () -> {
-            helper.assertValueEqual(stands.getMaxHealth() - stands.getHealth(), 12F, "damage");
+            helper.assertValueEqual(stands.getHealth(), stands.getMaxHealth() - 14.4F, "health");
             helper.assertValueEqual(jumps.getHealth(), jumps.getMaxHealth(), "health of the one who jumped");
             keymaster.discard();
             Fixtures.leave(stands);

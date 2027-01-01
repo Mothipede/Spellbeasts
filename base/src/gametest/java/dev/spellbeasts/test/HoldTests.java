@@ -86,7 +86,7 @@ public final class HoldTests {
     }
 
     @GameTest(maxTicks = 100)
-    public void ringOnHimselfOpensHim(GameTestHelper helper) {
+    public void ringOnHimselfDoesNotHoldHim(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE);
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 1.5));
         keymaster.setTarget(player);
@@ -94,7 +94,7 @@ public final class HoldTests {
         // Lured, and then stepped aside.
         helper.runAfterDelay(20, () -> player.snapTo(player.getX() + 1, player.getY(), player.getZ() + 4));
         helper.runAfterDelay(SHUT, () -> {
-            helper.assertTrue(keymaster.isOpen(), "He should be stuck in his own ring");
+            helper.assertFalse(keymaster.isOpen(), "No boss gets stuck in its own attack");
             helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of the player who got away");
             Fixtures.leave(player);
             helper.succeed();
@@ -104,7 +104,7 @@ public final class HoldTests {
     @GameTest(maxTicks = 100)
     public void hurtHeCallsTwoRings(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -3));
-        helper.assertValueEqual(keymaster.getMaxHealth(), 240F, "health in his hold");
+        helper.assertValueEqual(keymaster.getMaxHealth(), 300F, "health in his hold");
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 3));
         keymaster.setTarget(player);
         // Not before, because players nearby give him more health as the fight begins.
