@@ -99,24 +99,39 @@ for i, (seed, dx, dz) in enumerate(((0, -2.5, 1.5), (4, 2, 3), (8, 3, -2), (10, 
 write(A + 'blockstates/bramble', {'variants': {'facing=up': bushes, 'facing=down': {'model': B + 'thorns', 'x': 180}, 'facing=north': {'model': B + 'thorns', 'x': 90},
     'facing=east': {'model': B + 'thorns', 'x': 90, 'y': 90}, 'facing=south': {'model': B + 'thorns', 'x': 90, 'y': 180}, 'facing=west': {'model': B + 'thorns', 'x': 90, 'y': 270}}})
 
-# The bark of the thorn trees: small thorns as part of the texture, light on their upper left and with a shadow under them.
-def thorny(side, seed):
-    R = random.Random(seed); im = side.copy(); p = im.load(); tip, mid, low = hx('#85735F'), hx('#5C4D42'), BLACK[0]; taken = []
-    SHAPES = [('.t.', 'tmm', 'mms', '.ss'), ('tm', 'ms', '.s'), ('tm', 'ms', '.s'), ('t', 's'), ('t', 's')]
-    for shape in SHAPES + SHAPES[R.randrange(1, 3):]:
-        for _ in range(60):
-            x, y = R.randrange(0, 17 - len(shape[0])), R.randrange(16)
-            if all(abs(x - a) > 3 or min(abs(y - b), 16 - abs(y - b)) > 4 for a, b in taken): break
-        else: continue
-        taken.append((x, y))
-        for j, row in enumerate(shape):
-            for i, c in enumerate(row):
-                if c != '.': p[x + i, (y + j) % 16] = {'t': tip, 'm': mid, 's': low}[c]
+# The logs of the thorn trees: the bark of a black log, with small spikes that stand out of all four sides. Each is two flat pieces crossed at a slant, like grass.
+def spikes():
+    im = new(); p = im.load(); C = {'k': hx('#544639'), 'm': hx('#65564A'), 'b': hx('#7D6B59'), 'l': hx('#A08C70'), 't': hx('#D8C3A0')}
+    for y0, rows in ((0, ('kk...', 'mmblt', 'kk...')), (4, ('k...', 'mblt', 'k...')), (8, ('mlt',))):
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != '.': p[x, y0 + y] = C[c]
     return im
+spikes().save(A + 'textures/block/log_spikes.png')
+SPIKES = ((5, 3, 0), (4, 3, 4), (3, 1, 8))  # How long and wide, and where in the texture.
+def spike(side, across, up, size):
+    """One spike on this side of the log: two elements."""
+    long, wide, v = SPIKES[size]; far = side in ('east', 'south'); a, b = (16, 16 + long) if far else (-long, 0); alongX = side in ('east', 'west')
+    at = lambda out, y: [out, y, across] if alongX else [across, y, out]
+    out, back = [0, v, long, v + wide], [long, v, 0, v + wide]
+    faces = {'south': out if far else back, 'north': back if far else out} if alongX else {'west': out if far else back, 'east': back if far else out}
+    return [{'from': at(a, up - wide / 2), 'to': at(b, up + wide / 2), 'rotation': {'origin': at(a, up), 'axis': 'x' if alongX else 'z', 'angle': angle}, 'shade': False,
+        'faces': {f: {'uv': uv, 'texture': '#spikes'} for f, uv in faces.items()}} for angle in (45, -45)]
+def thorny(seed):
+    R = random.Random(seed); all = []
+    for side in ('north', 'east', 'south', 'west'):
+        taken = []
+        for size in (0, 0, 1, 1, 1, 2, 2, 2):
+            for _ in range(80):
+                x, y = R.randrange(2, 15), R.randrange(1, 16)
+                if all_far(taken, x, y): taken.append((x, y)); all += spike(side, x, y, size); break
+    return all
+def all_far(taken, x, y): return all(abs(x - a) + abs(y - b) > 4 and abs(x - a) != 0 and abs(y - b) != 0 for a, b in taken)
 def nth(n, i): return n + (f'_{i + 1}' if i else '')
 for i in range(4):
-    thorny(Image.open(A + f'textures/block/{nth("black_log_side", i)}.png').convert('RGBA'), 30 + i).save(A + f'textures/block/{nth("thorny_black_log_side", i)}.png')
-    write(A + 'models/block/' + nth('thorny_black_log', i), {'parent': 'minecraft:block/cube_column', 'textures': {'side': B + nth('thorny_black_log_side', i), 'end': B + 'black_log_top'}})
+    side = B + nth('black_log_side', i); end = B + 'black_log_top'
+    cube = {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {f: {'texture': '#end' if f in ('up', 'down') else '#side', 'cullface': f} for f in ('down', 'up', 'north', 'south', 'west', 'east')}}
+    write(A + 'models/block/' + nth('thorny_black_log', i), {'parent': 'minecraft:block/block', 'textures': {'particle': side, 'side': side, 'end': end, 'spikes': B + 'log_spikes'}, 'elements': [cube] + thorny(30 + i)})
 logs = json.load(open(A + 'blockstates/black_log.json')); write(A + 'blockstates/thorny_black_log', json.loads(json.dumps(logs).replace('block/black_log', 'block/thorny_black_log')))
 write(A + 'items/thorny_black_log', {'model': {'type': 'minecraft:model', 'model': B + 'thorny_black_log'}})
 loot = json.load(open(D + 'spellbeasts/loot_table/blocks/black_log.json')); write(D + 'spellbeasts/loot_table/blocks/thorny_black_log', json.loads(json.dumps(loot).replace('black_log', 'thorny_black_log')))

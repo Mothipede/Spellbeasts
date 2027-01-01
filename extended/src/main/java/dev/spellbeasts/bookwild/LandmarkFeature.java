@@ -134,55 +134,72 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return Math.hypot(x, z) / (size * (1 + 0.2 * Math.sin(2 * angle + turn) + 0.12 * Math.sin(3 * angle - 2 * turn)));
         }
 
-        /** A level field of dry red earth, torn open by a crooked ravine with side cracks. It gets wider below the surface. No soil or grass shows in it. */
+        /**
+         * A tiny ravine in dry earth, built like the game's own: an upright oval is moved along a line that bends slowly, widest and deepest
+         * halfway, and every height has its own width, which makes ledges. Plain terracotta around it, red inside and brown at the bottom.
+         */
         boolean crackedEarth() {
             int reach = 14, wide = 2 * reach + 1, y = ground(0, 0);
-            double size = 9.5 + random.nextDouble() * 2, turn = random.nextDouble() * Mth.TWO_PI;
-            boolean[][] field = new boolean[wide][wide];
+            double turn = random.nextDouble() * Mth.TWO_PI, half = 9.5 + random.nextDouble() * 2, thick = 2.2 + random.nextDouble() * 0.7;
+            List<double[]> line = new ArrayList<>();
+            for (int arm = -1; arm <= 1; arm += 2) {
+                double x = 0, z = 0, angle = turn, bend = (random.nextDouble() - 0.5) * 0.12;
+                for (double along = 0; along < half; along += 0.5) {
+                    double size = Math.cos(along / half * Math.PI / 2);
+                    line.add(new double[] {x, z, 0.5 + thick * Math.pow(size, 0.8), 1.2 + (DEEPEST - 0.7) * Math.pow(size, 0.7)});
+                    x += arm * Math.cos(angle) * 0.5;
+                    z += arm * Math.sin(angle) * 0.5;
+                    angle += bend;
+                    bend = bend * 0.9 + (random.nextDouble() - random.nextDouble()) * 0.07;
+                }
+            }
+            // Narrower at the mouth than below it. A ledge keeps its width for a few blocks.
+            double[] width = new double[DEEPEST + 1];
+            double ledge = 0;
+            for (int down = 0; down <= DEEPEST; down++) {
+                if (down == 0 || random.nextInt(3) == 0) {
+                    ledge = random.nextDouble() * 0.16;
+                }
+                width[down] = 0.72 + 0.4 * Math.sin(Math.PI * Math.min(1, (down + 0.6) / DEEPEST)) + ledge;
+            }
+            boolean[][][] hollow = new boolean[wide][wide][DEEPEST + 1];
+            double[][] beside = new double[wide][wide];
             int wanted = 0, found = 0;
             for (int x = 1 - reach; x < reach; x++) {
                 for (int z = 1 - reach; z < reach; z++) {
-                    if (far(x, z, size, turn) + random.nextDouble() * 0.08 <= 1) {
+                    double nearest = 99;
+                    for (double[] point : line) {
+                        double distance = Math.hypot(x - point[0], z - point[1]);
+                        nearest = Math.min(nearest, distance - point[2] * width[0]);
+                        for (int down = 0; down <= DEEPEST; down++) {
+                            hollow[x + reach][z + reach][down] |= Mth.square(distance / (point[2] * width[down])) + Math.pow(down / point[3], 4) < 1;
+                        }
+                    }
+                    beside[x + reach][z + reach] = nearest;
+                    if (nearest < 1.6) {
                         wanted++;
                         if (level.getBlockState(at(x, y + 1, z)).is(BookwildBlocks.PRESSED_PAPER)) {
                             // No boulders in the middle of it.
                             return false;
                         }
-                        if (isLevelTurf(x, y, z)) {
-                            field[x + reach][z + reach] = true;
-                            found++;
-                        }
+                        found += isLevelTurf(x, y, z) ? 1 : 0;
                     }
                 }
             }
-            if (found < wanted * 0.8) {
+            if (found < wanted * 0.97) {
                 return false;
-            }
-            boolean[][][] hollow = new boolean[wide][wide][DEEPEST + 1];
-            double heading = random.nextDouble() * Mth.TWO_PI;
-            // Starts off the middle, so that both arms are of different lengths.
-            double startX = random.nextDouble() * 4 - 2, startZ = random.nextDouble() * 4 - 2;
-            ravine(field, hollow, startX, startZ, heading, 1.9, DEEPEST, true);
-            ravine(field, hollow, startX, startZ, heading + Math.PI + random.nextDouble() - 0.5, 1.8, DEEPEST, true);
-            // No single blocks left standing between two cracks.
-            for (int i = 1; i < wide - 1; i++) {
-                for (int j = 1; j < wide - 1; j++) {
-                    for (int down = 0; down <= DEEPEST; down++) {
-                        int open = (hollow[i - 1][j][down] ? 1 : 0) + (hollow[i + 1][j][down] ? 1 : 0) + (hollow[i][j - 1][down] ? 1 : 0) + (hollow[i][j + 1][down] ? 1 : 0);
-                        hollow[i][j][down] |= open >= 3 && isInside(field, i, j);
-                    }
-                }
             }
             for (int x = 1 - reach; x < reach; x++) {
                 for (int z = 1 - reach; z < reach; z++) {
-                    if (!field[x + reach][z + reach]) {
-                        continue;
-                    }
-                    BlockPos top = at(x, y, z);
-                    clear(top, 2);
-                    set(top, earth(x, 0, z, turn));
-                    if (random.nextInt(50) == 0 && !hollow[x + reach][z + reach][0]) {
-                        set(top.above(), Blocks.DEAD_BUSH.defaultBlockState());
+                    // An even band along the crack, a little wider here and there.
+                    double edge = beside[x + reach][z + reach], band = 2.9 + 0.6 * Math.sin(x * 0.45 + turn) + 0.6 * Math.sin(z * 0.4 - turn);
+                    if (edge < band && isLevelTurf(x, y, z)) {
+                        BlockPos top = at(x, y, z);
+                        clear(top, 2);
+                        set(top, edge < 1 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState() : Blocks.TERRACOTTA.defaultBlockState());
+                        if (edge > 1 && random.nextInt(50) == 0) {
+                            set(top.above(), Blocks.DEAD_BUSH.defaultBlockState());
+                        }
                     }
                 }
             }
@@ -191,10 +208,10 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                 for (int x = 1 - reach; x < reach; x++) {
                     for (int z = 1 - reach; z < reach; z++) {
                         for (int down = 0; down <= DEEPEST; down++) {
+                            BlockPos pos = at(x, y - down, z);
                             if (!hollow[x + reach][z + reach][down]) {
                                 continue;
                             }
-                            BlockPos pos = at(x, y - down, z);
                             if (pass == 1) {
                                 set(pos, Blocks.AIR.defaultBlockState());
                                 continue;
@@ -202,7 +219,8 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                             for (Direction side : Direction.values()) {
                                 BlockPos wall = pos.relative(side);
                                 if (wall.getY() < y && level.getBlockState(wall).canOcclude()) {
-                                    set(wall, earth(x + side.getStepX(), y - wall.getY(), z + side.getStepZ(), turn));
+                                    boolean isLow = y - wall.getY() > DEEPEST - 2.5 + 0.8 * Math.sin(wall.getX() * 0.4 + wall.getZ() * 0.3);
+                                    set(wall, Blocks.DYED_TERRACOTTA.pick(isLow ? DyeColor.BROWN : DyeColor.RED).defaultBlockState());
                                 }
                             }
                         }
@@ -210,53 +228,6 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                 }
             }
             return true;
-        }
-
-        /** Walks a crooked line from here and hollows the ground out along it, until it leaves the field. Side cracks branch off. */
-        private void ravine(boolean[][] field, boolean[][][] hollow, double x, double z, double heading, double width, double depth, boolean isMain) {
-            int reach = field.length / 2, length = isMain ? 13 + random.nextInt(4) : 6 + random.nextInt(5);
-            double angle = heading, swell = random.nextDouble() * Mth.TWO_PI;
-            for (int step = 0; step < length; step++) {
-                // Shallower towards the end, in steps one can climb, and now wider, now narrower.
-                double left = 1 - (double) step / length, here = Math.max(0.7, width * (0.45 + 0.55 * left) * (0.8 + 0.45 * Math.sin(step * 0.9 + swell)));
-                int deep = (int) Math.round(Math.min(depth, 1 + left * length * 0.55) - random.nextDouble() * 0.8);
-                for (int down = 0; down <= deep; down++) {
-                    double low = deep < 3 ? 0 : (double) down / deep;
-                    // A narrow mouth, a wide belly and a rounded floor.
-                    double radius = here * (0.75 + 1.1 * Math.sin(Math.min(1, low) * 2.4)) * (down == deep ? 0.8 : 1);
-                    for (int i = Mth.floor(x - radius); i <= Mth.floor(x + radius); i++) {
-                        for (int j = Mth.floor(z - radius); j <= Mth.floor(z + radius); j++) {
-                            boolean isHere = i == Mth.floor(x) && j == Mth.floor(z) || Math.hypot(i + 0.5 - x, j + 0.5 - z) < radius - random.nextDouble() * 0.15;
-                            if (isHere && isInside(field, i + reach, j + reach) && isLand(at(i, ground(0, 0) - down - 1, j))) {
-                                hollow[i + reach][j + reach][down] = true;
-                            }
-                        }
-                    }
-                }
-                if (isMain && step % 4 == 3) {
-                    ravine(field, hollow, x, z, angle + (random.nextBoolean() ? 1 : -1) * (0.9 + random.nextDouble() * 0.7), 0.8, Math.max(1, deep - 1), false);
-                }
-                angle += (random.nextDouble() - 0.5) * 1.7 + (heading - angle) * 0.2;
-                x += Math.cos(angle) * 0.9;
-                z += Math.sin(angle) * 0.9;
-                if (!isInside(field, Mth.floor(x) + reach, Mth.floor(z) + reach)) {
-                    return;
-                }
-            }
-        }
-
-        private static boolean isInside(boolean[][] field, int i, int j) {
-            return i > 0 && j > 0 && i < field.length - 1 && j < field.length - 1 && field[i][j] && field[i - 1][j] && field[i + 1][j] && field[i][j - 1] && field[i][j + 1];
-        }
-
-        /** Mottled on top, and in layers below, like in the dry hills of the Overworld. */
-        private BlockState earth(int x, int down, int z, double turn) {
-            if (down == 0) {
-                double tone = Math.sin(x * 0.7 + turn) + Math.sin(z * 0.6 - turn) + random.nextDouble();
-                return tone > 0.3 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState() : Blocks.TERRACOTTA.defaultBlockState();
-            }
-            int layer = down + (int) Math.round(0.6 * Math.sin(x * 0.35 + turn) + 0.6 * Math.sin(z * 0.3));
-            return layer <= 2 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState() : layer == 3 ? Blocks.TERRACOTTA.defaultBlockState() : Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState();
         }
 
         /** Grass at this height with nothing solid on it, and no step beside it whose soil would show. */

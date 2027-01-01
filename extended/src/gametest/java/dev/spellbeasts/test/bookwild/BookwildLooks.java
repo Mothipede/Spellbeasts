@@ -125,10 +125,11 @@ public class BookwildLooks implements FabricClientGameTest {
             int back = name.endsWith("giant") ? 24 : name.equals("magma_crack") ? 14 : name.equals("lava_crack") || name.equals("cracked_earth") ? 7 : 11;
             int up = name.equals("magma_crack") ? 8 : name.endsWith("giant") || name.equals("lava_crack") || name.equals("cracked_earth") ? 5 : 4;
             int down = name.equals("magma_crack") ? -8 : name.endsWith("giant") ? 0 : name.equals("lava_crack") ? 38 : name.equals("cracked_earth") ? 30 : 20;
-            BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + up, spot.getZ() - back, 0, down);
+            // Plants and trees around it may hide the ravine, so look down on it from higher up.
+            BookwildPictures.look(world, spot.getX() + 0.5, name.equals("cracked_earth") ? 62 : spot.getY() + up, spot.getZ() - back, 0, name.equals("cracked_earth") ? 48 : down);
             BookwildPictures.shoot(context, world, "landmark_" + name);
             if (name.equals("cracked_earth")) {
-                BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + 12, spot.getZ() - 4, 0, 70);
+                BookwildPictures.look(world, spot.getX() + 0.5, 68, spot.getZ(), 0, 90);
                 BookwildPictures.shoot(context, world, "landmark_cracked_earth_above");
                 BlockPos bottom = world.getServer().computeOnServer(server -> deepest(server.getLevel(BookwildModule.DIMENSION), spot).orElse(spot));
                 for (int turn = 0; turn < 360; turn += 90) {
@@ -137,6 +138,10 @@ public class BookwildLooks implements FabricClientGameTest {
                 }
             }
             if (name.equals("ribs") || name.endsWith("tree")) {
+                if (name.equals("thorn_tree")) {
+                    BookwildPictures.look(world, spot.getX() - 1.9, spot.getY() + 0.2, spot.getZ() - 1.4, -45, 0);
+                    BookwildPictures.shoot(context, world, "landmark_thorn_tree_bark");
+                }
                 BookwildPictures.look(world, spot.getX() - (name.equals("thorn_tree") ? 4.5 : 8.5), spot.getY() + 2, spot.getZ() - (name.equals("thorn_tree") ? 4 : 8), -45, 0);
                 BookwildPictures.shoot(context, world, "landmark_" + name + "_near");
             }
