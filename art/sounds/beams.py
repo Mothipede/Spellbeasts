@@ -40,9 +40,9 @@ def beam(rnd, weight, tear, ring, notes, rings_for, deep=(190, 48), seconds=.75,
     s = np.tanh(drive * (weight * one(blast) + tear * one(torn))) + ring * one(rings)
     return finish(hall(one(s), rnd, .5, .22, .002), loudness)
 
-def god_beam(rnd, holds, notes=(2350, 3730, 5290, 6870), loudness=-9):
+def god_beam(rnd, holds, notes=(3140, 4630, 6410, 7900), loudness=-9):
     """
-    A pillar of sunlight that burns: it hits with the blast of a heavy beam, roars and crackles for as long as it holds, and snaps off.
+    A pillar of sunlight that burns: it hits with the blast of the heavy beam and the clap and ring of the searing one, roars and crackles for as long as it holds, and snaps off.
 
     :param holds: for how long, in seconds
     """
@@ -62,8 +62,11 @@ def god_beam(rnd, holds, notes=(2350, 3730, 5290, 6870), loudness=-9):
     fall = 40 + 130 * np.exp(-t / .05)
     blast = np.tanh(3 * (np.sin(2 * np.pi * np.cumsum(fall) / RATE) * fades(n, .16) + .7 * one(band(rnd.normal(0, 1, n), 80, 2500) * fades(n, .04, .0008))))
     off = rnd.uniform(.985, 1.015)
-    rings = sum(a * np.sin(2 * np.pi * f * off * t + 2.5 * one(band(rnd.normal(0, 1, n), 20, 90))) for f, a in zip(notes, (1, .6, .4, .25))) * shape
-    return finish(hall(one(band(held, 40, 9000) + .35 * band(held, 700, 9000) * 2 + .85 * blast + .2 * one(rings)), rnd, .9, .2, .002), loudness)
+    rings = sum(a * np.sin(2 * np.pi * f * off * t + 2.5 * one(band(rnd.normal(0, 1, n), 20, 90))) for f, a in zip(notes, (1, .7, .5, .35)))
+    # Loudest as it lands, and a little of it stays for as long as the beam holds.
+    rings *= np.minimum(1, t / .004) * np.exp(-t / .13) + .25 * shape
+    clap = one(band(rnd.normal(0, 1, n), 2200, 9000) * fades(n, .035, .0006))
+    return finish(hall(one(band(held, 40, 9000) + .35 * band(held, 700, 9000) * 2 + .85 * blast + .55 * one(rings) + .6 * clap), rnd, .9, .2, .002), loudness)
 
 KINDS = {
     "god": dict(holds=.33),
