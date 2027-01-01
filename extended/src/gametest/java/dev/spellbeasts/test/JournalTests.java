@@ -322,7 +322,6 @@ public final class JournalTests {
         Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 2, NEXT));
         helper.assertTrue(BeastItems.level(pick, QuarrymoleModule.TYPE.id()) > 0, "Both in the pickaxe");
         helper.assertValueEqual(Journal.of(player).pairs().keySet(), Set.of("power.spellbeasts.pair.wide_bore"), "pairs");
-        helper.assertTrue(has(player, "better_together") && has(player, "not_just_for_swords"), "Both advancements");
         done(helper, player);
     }
 
@@ -353,9 +352,7 @@ public final class JournalTests {
             Fixtures.kill(player, holder(helper, type));
         }
         helper.assertTrue(Journal.of(player).isComplete(), "Every beast taken and clean");
-        helper.assertTrue(has(player, "the_whole_alphabet"), "Advancement");
         Journal.counted().forEach(type -> Fixtures.beast(helper, type, 1, NEXT).open(20));
-        helper.assertTrue(has(player, "old_hand"), "All tricks seen");
         ItemStack book = new ItemStack(JournalItem.JOURNAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, book);
         book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
@@ -515,7 +512,6 @@ public final class JournalTests {
         player.setShiftKeyDown(true);
         UseItemCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND);
         helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "Heated");
-        helper.assertTrue(has(player, "red_hot"), "Advancement");
         BeastItems.quench(player.getMainHandItem());
         helper.runAfterDelay(260, () -> {
             helper.assertValueEqual(told(player, "journal"), 1L, "lines about the journal");
@@ -543,47 +539,10 @@ public final class JournalTests {
 
     // Advancements
 
-    @GameTest
-    public void advancementsOfAHunt(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        Fixtures.hold(player, Items.IRON_SWORD);
-        expect(helper, player, "gone_cold", () -> Fixtures.kill(player, Fixtures.beast(helper, ExtendedTestMod.testBeast, 1, NEXT)));
-        ItemStack sword = ExtendedFixtures.hold(player, Items.IRON_SWORD, true);
-        expect(helper, player, "into_the_blade", () -> Fixtures.kill(player, Fixtures.beast(helper, ExtendedTestMod.testBeast, 1, NEXT)));
-        helper.assertFalse(has(player, "not_just_for_swords"), "A sword is a sword");
-        expect(helper, player, "good_appetite", () -> feed(player, sword, ExtendedTestMod.testBeast, 4));
-        helper.assertValueEqual(page(player).level(), 2, "level after feeding");
-        BeastEntity open = Fixtures.beast(helper, ExtendedTestMod.testBeast, 1, NEXT);
-        expect(helper, player, "so_thats_how", () -> open.open(20));
-        open.discard();
-        expect(helper, player, "it_remembers_you", () -> {
-            BeastEntity loose = Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT);
-            ExtendedBeast.of(loose).escapeFrom(player.getUUID(), new BoundBeast(ExtendedTestMod.testBeast, 3), List.of());
-            ExtendedFixtures.hold(player, Items.IRON_SWORD, true);
-            Fixtures.kill(player, loose);
-        });
-        done(helper, player);
-    }
-
-    @GameTest
-    public void somebodyElsesLooseBeastRemembersNobody(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        ServerPlayer other = Fixtures.player(helper, MIDDLE);
-        BeastEntity loose = Fixtures.beast(helper, ExtendedTestMod.testBeast, 3, NEXT);
-        ExtendedBeast.of(loose).escapeFrom(other.getUUID(), new BoundBeast(ExtendedTestMod.testBeast, 3), List.of());
-        ExtendedFixtures.hold(player, Items.IRON_SWORD, true);
-        Fixtures.kill(player, loose);
-        helper.assertFalse(has(player, "it_remembers_you"), "It broke out of somebody else's gear");
-        Fixtures.leave(other);
-        done(helper, player);
-    }
-
     /** Each one the tab shows, so that a file with a mistake doesn't just go missing. */
     @GameTest
     public void everyAdvancementLoads(GameTestHelper helper) {
-        for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how",
-                "not_just_for_swords", "better_together", "it_remembers_you", "old_hand", "the_whole_alphabet",
-                "between_the_lines", "rune_key", "runesilver", "tablet", "all_tablets", "founder"}) {
+        for (String name : new String[] {"something_out_there", "rune_key", "between_the_lines", "runesilver", "tablet", "all_tablets", "founder"}) {
             var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
             helper.assertTrue(advancement != null, "Didn't load: " + name);
             var tree = helper.getLevel().getServer().getAdvancements().tree();

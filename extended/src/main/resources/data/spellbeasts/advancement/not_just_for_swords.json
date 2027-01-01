@@ -1,9 +1,0 @@
-{
-  "parent": "spellbeasts:into_the_blade",
-  "display": {
-    "icon": {"id": "minecraft:iron_pickaxe"},
-    "title": {"translate": "advancements.spellbeasts.not_just_for_swords.title"},
-    "description": {"translate": "advancements.spellbeasts.not_just_for_swords.description"}
-  },
-  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "bound_in_gear"}}}
-}

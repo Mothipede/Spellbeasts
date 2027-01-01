@@ -1,5 +1,5 @@
 {
-  "parent": "spellbeasts:root",
+  "parent": "spellbeasts:beast",
   "display": {
     "icon": {
       "id": "minecraft:compass"
