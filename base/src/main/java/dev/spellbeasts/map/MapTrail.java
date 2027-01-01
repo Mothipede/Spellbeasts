@@ -25,15 +25,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The trail that a held map shows: glowing runes in the colour of its place that lead straight towards the lair. Where each of them
- * is, {@link TrailCourse} knows. When a map is held for the first time it looks for the closest lair that isn't beaten, and stays
+ * The trail that a held map shows: {@link Pawprints} in the colour of its place that lead straight towards the lair. Where each of
+ * them is, {@link TrailCourse} knows. When a map is held for the first time it looks for the closest lair that isn't beaten, and stays
  * with that one. It loses its magic when its owner gets there, in the hand or not.
  */
 final class MapTrail {
-    /** So close to the lair the trail grows uneasy: the runes tremble, the ground smokes and something can be heard. */
+    /** So close to the lair the trail grows uneasy: the runes over the prints tremble, the ground smokes and something can be heard. */
     private static final double DREAD = 100;
-    /** So far from the straight line it is laid anew from where the player is now. */
-    private static final double ASTRAY = 8;
     /** The time in each tick that one player's search may take. A tick has 50 million. */
     private static final long SEARCH_NANOS = 3_000_000;
 
@@ -129,7 +127,7 @@ final class MapTrail {
         });
     }
 
-    /** Shows the runes near the player. */
+    /** Shows the prints near the player. */
     private static void lead(ServerLevel level, ServerPlayer player, BeastGroup group, LairTarget target, Trail trail) {
         Vec3 way = Vec3.atBottomCenterOf(target.at()).subtract(player.position());
         double distance = way.horizontalDistance();
@@ -138,12 +136,7 @@ final class MapTrail {
             trail.isNew = false;
         }
 
-        // The runes keep their places while the player walks along them, so they are counted from a fixed start.
-        Vec3 end = Vec3.atBottomCenterOf(target.at());
-        if (trail.from == null || distanceFromLine(trail.from, end, player.position()) > ASTRAY) {
-            trail.from = player.position();
-        }
-        Vec3 ahead = end.subtract(trail.from).multiply(1, 0, 1).normalize();
+        trail.from = TrailCourse.beginning(trail.from, Vec3.atBottomCenterOf(target.at()), player.position());
         long second = level.getGameTime() / 20;
         double danger = Math.clamp(1 - distance / DREAD, 0, 1);
         if (danger > 0 && second % 4 == 0) {
@@ -152,16 +145,8 @@ final class MapTrail {
                     player.getX(), player.getY(), player.getZ(), (float) (0.3 + 0.7 * danger), (float) (1 - 0.4 * danger), level.getRandom().nextLong()));
         }
         for (TrailCourse.Place place : TrailCourse.of(level, player, target.at(), trail.from)) {
-            TrailRunes.show(level, place.at(), ahead, danger, place.number(), second, group.color());
+            Pawprints.show(level, place, danger, second, group.color());
         }
-    }
-
-    /** From the straight line between the two, seen from above. Far away if the player has passed the end or gone back behind the start. */
-    private static double distanceFromLine(Vec3 from, Vec3 to, Vec3 player) {
-        Vec3 line = to.subtract(from).multiply(1, 0, 1);
-        Vec3 way = player.subtract(from).multiply(1, 0, 1);
-        double along = Math.clamp(way.dot(line.normalize()), 0, line.length());
-        return way.subtract(line.normalize().scale(along)).length();
     }
 
     /** Looks through everything the player carries, so that nobody saves its magic by putting it away in front of the lair. */

@@ -13,38 +13,53 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where the runes of a map's trail are:
+ * Where the marks of a map's trail are, be it {@link Pawprints} or {@link TrailRunes}:
  * <ul>
- * <li>over the ground and on top of water, and up and down the face of a cliff,
+ * <li>over the ground and on top of water, up the face of a cliff, and down one like steps in the air,
  * <li>in a cave in the air, straight towards the lair until there is rock in the way, and a few of them on that rock,
- * <li>in a ring on the ground above a lair that lies deep below.
+ * <li>in a ring on the ground above a lair that lies deep below, as if something walked round and round there.
  * </ul>
  * In the Nether, where everything has rock above it, there is only the first of these.
  */
 final class TrailCourse {
-    /** From one rune to the next. */
+    /** From one mark to the next. */
     private static final double STEP = 1.2;
-    /** The first rune on the ground is this far from the player. */
+    /** The first mark on the ground is this far from the player. */
     private static final double BEGINS_AT = 3;
     private static final int SEEN_WITHIN = (int) Pawprints.SEEN_WITHIN;
-    /** A rise or a drop of more than this has runes on its face. */
+    /** A rise or a drop of more than this has marks in between. */
     private static final double CLIFF = 2;
     /** With so many blocks of rock over the head one is in a cave, and not just in a house. */
     private static final int ROCK_OVER_A_CAVE = 4;
     /** With so many blocks of rock or water over it, a lair can't be seen from the surface. */
     private static final int COVER_OVER_A_DEEP_LAIR = 6;
-    private static final int RUNES_IN_THE_AIR = 8;
+    private static final int MARKS_IN_THE_AIR = 8;
     private static final double AIR_BEGINS_AT = 1.5;
     private static final double AIR_STEP = 0.9;
-    /** Above the feet. Lower than the eyes, which would see all runes behind each other. */
+    /** Above the feet. Lower than the eyes, which would see all marks behind each other. */
     private static final double AIR_HEIGHT = 0.7;
-    private static final int RUNES_AT_A_WALL = 3;
+    private static final int MARKS_AT_A_WALL = 3;
     private static final double WALL_STEP = 0.6;
-    private static final int RUNES_IN_A_RING = 10;
+    private static final int MARKS_IN_A_RING = 10;
     private static final double RING = 2;
 
-    /** One rune: the ground below it, and its number along the trail. */
-    record Place(Vec3 at, int number) {
+    /** So far from the straight line it is laid anew from where the player is now. */
+    private static final double ASTRAY = 8;
+    private static final double UPRIGHT = Math.PI / 2;
+
+    /**
+     * One mark.
+     *
+     * @param at     on the ground or on the rock, or in the air
+     * @param ahead  where the trail leads, along the ground and with a length of 1
+     * @param slope  how steeply it leads up, as an angle: 0 on the ground, half of pi straight up a cliff
+     * @param number counted along the trail
+     */
+    record Place(Vec3 at, Vec3 ahead, double slope, int number) {
+        /** Out of the ground or the rock that the mark is on, with a length of 1. */
+        Vec3 awayFromTheGround() {
+            return ahead.scale(-Math.sin(slope)).add(0, Math.cos(slope), 0);
+        }
     }
 
     private final ServerLevel level;
@@ -60,10 +75,23 @@ final class TrailCourse {
         isOnWater = !player.isUnderWater();
     }
 
+    /** Where the straight line to this end begins: where it did before, unless the player has left it or there was none. */
+    static Vec3 beginning(@Nullable Vec3 before, Vec3 end, Vec3 player) {
+        return before == null || distanceFromLine(before, end, player) > ASTRAY ? player : before;
+    }
+
+    /** From the straight line between the two, seen from above. Far away if the player has passed the end or gone back behind the start. */
+    private static double distanceFromLine(Vec3 from, Vec3 to, Vec3 player) {
+        Vec3 line = to.subtract(from).multiply(1, 0, 1);
+        Vec3 way = player.subtract(from).multiply(1, 0, 1);
+        double along = Math.clamp(way.dot(line.normalize()), 0, line.length());
+        return way.subtract(line.normalize().scale(along)).length();
+    }
+
     /**
-     * The runes near the player.
+     * The marks near the player.
      *
-     * @param from where the straight line to the lair begins, so that the runes on the ground keep their places while the player walks
+     * @param from the {@link #beginning} of the line, so that the marks on the ground keep their places while the player walks
      */
     static List<Place> of(ServerLevel level, ServerPlayer player, BlockPos lair, Vec3 from) {
         TrailCourse course = new TrailCourse(level, player, lair);
@@ -94,16 +122,14 @@ final class TrailCourse {
             if (ground == null) {
                 continue;
             }
-            // The face of a cliff belongs to its lower side, where there is air in front of it.
-            Vec3 foot = ground.y > before.y ? before : ground;
-            double rise = Math.abs(ground.y - before.y);
-            int onTheFace = rise > CLIFF ? (int) (Math.min(rise, SEEN_WITHIN) / STEP) : 0;
-            for (int up = 1; up <= onTheFace; up++) {
-                // Counted in the direction of the trail, which may lead down.
-                boolean isUp = ground.y > before.y;
-                places.add(new Place(foot.with(Direction.Axis.Y, before.y + (isUp ? up : -up) * STEP), i + up));
+            double rise = ground.y - before.y;
+            int between = Math.abs(rise) > CLIFF ? (int) (Math.min(Math.abs(rise), SEEN_WITHIN) / STEP) : 0;
+            for (int up = 1; up <= between; up++) {
+                double y = before.y + Math.signum(rise) * up * STEP;
+                // Those that lead down lie in the air like steps, because from the edge nobody sees the rock below.
+                places.add(rise > 0 ? new Place(face(before, ahead, y), ahead, UPRIGHT, i + up) : new Place(ground.with(Direction.Axis.Y, y), ahead, 0, i + up));
             }
-            places.add(new Place(ground, i + onTheFace));
+            places.add(new Place(ground, ahead, 0, i + between));
             before = ground;
         }
     }
@@ -114,38 +140,58 @@ final class TrailCourse {
         // Right above or below the lair they begin where the player looks, or they couldn't be seen.
         Vec3 front = way.horizontalDistance() < AIR_BEGINS_AT ? Vec3.directionFromRotation(0, player.getYRot()) : way.multiply(1, 0, 1).normalize();
         Vec3 first = start.add(front.scale(AIR_BEGINS_AT));
+        // Not through a wall that is closer than the first mark.
+        for (double far = 0.25; far < AIR_BEGINS_AT; far += 0.25) {
+            BlockPos at = BlockPos.containing(start.add(front.scale(far)));
+            if (isRock(at) && isRock(at.above())) {
+                upTheWall(start, front, 0);
+                return;
+            }
+        }
         Vec3 last = start;
         // How far they had to go up to get over steps in the floor.
         int lifted = 0;
-        for (int i = 0; i < RUNES_IN_THE_AIR; i++) {
+        for (int i = 0; i < MARKS_IN_THE_AIR; i++) {
             Vec3 straight = first.add(way.normalize().scale(i * AIR_STEP));
             int lift = lifted;
             while (lift <= lifted + 1 && isRock(BlockPos.containing(straight.add(0, lift, 0)))) {
                 lift++;
             }
             if (lift > lifted + 1) {
-                gatherAtTheWall(last, i);
+                upTheWall(last, front, i);
                 return;
             }
             lifted = lift;
             last = straight.add(0, lifted, 0);
-            places.add(new Place(last.subtract(0, TrailRunes.HEIGHT, 0), i));
+            places.add(new Place(last, front, Math.asin(way.normalize().y), i));
         }
     }
 
-    /** Rock is in the way of the lair, and that is where the last runes stand, one over the other. */
-    private void gatherAtTheWall(Vec3 wall, int number) {
-        for (int i = 1; i <= RUNES_AT_A_WALL && !isRock(BlockPos.containing(wall.add(0, i * WALL_STEP, 0))); i++) {
-            places.add(new Place(wall.add(0, i * WALL_STEP - TrailRunes.HEIGHT, 0), number + i));
+    /** Rock is in the way of the lair. The last marks are on it, one over the other. */
+    private void upTheWall(Vec3 last, Vec3 ahead, int number) {
+        for (int i = 0; i < MARKS_AT_A_WALL && !isRock(BlockPos.containing(last.add(0, i * WALL_STEP, 0))); i++) {
+            places.add(new Place(face(last, ahead, last.y + i * WALL_STEP), ahead, UPRIGHT, number + i));
         }
+    }
+
+    /** Where there is rock in this direction at this height, or right here if it is farther away than the next mark. */
+    private Vec3 face(Vec3 from, Vec3 towards, double y) {
+        Vec3 here = from.with(Direction.Axis.Y, y);
+        for (double far = 0; far <= STEP; far += 0.05) {
+            if (isRock(BlockPos.containing(here.add(towards.scale(far))))) {
+                return here.add(towards.scale(Math.max(far - 0.05, 0)));
+            }
+        }
+        return here;
     }
 
     private void ringAboveTheLair() {
         Vec3 middle = Vec3.atBottomCenterOf(lair);
-        for (int i = 0; i < RUNES_IN_A_RING; i++) {
-            Vec3 at = middle.add(new Vec3(RING, 0, 0).yRot((float) (2 * Math.PI * i / RUNES_IN_A_RING)));
+        for (int i = 0; i < MARKS_IN_A_RING; i++) {
+            Vec3 out = new Vec3(1, 0, 0).yRot((float) (2 * Math.PI * i / MARKS_IN_A_RING));
+            Vec3 at = middle.add(out.scale(RING));
             if (isLoaded(at.x, at.z)) {
-                places.add(new Place(surface(at.x, at.z), i));
+                places.add(new Place(surface(at.x, at.z), out.yRot((float) UPRIGHT), 0, i));
             }
         }
     }

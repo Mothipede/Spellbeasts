@@ -16,7 +16,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,11 +30,15 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Films the trail of a map where the land is difficult, in a normal world and through the eyes of whoever holds the map:
- * {@code -Pbeast=trail_cliff_up,trail_cliff_down,trail_cave,trail_above_cave_lair}. It takes single pictures, ten for each second, in
+ * {@code -Pbeast=trail_cliff_up,trail_cliff_down,trail_cave,trail_above_cave_lair,trail_hold}. It takes single pictures, ten for each second, in
  * {@code base/build/run/clientGameTest/screenshots}.
  */
 public final class TrailFilms implements FabricClientGameTest {
@@ -51,6 +57,8 @@ public final class TrailFilms implements FabricClientGameTest {
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
+    /** The one to the hold, once it is found. */
+    private @Nullable ItemStack map;
 
     /** Where a walk begins, which way it goes and for how many blocks. */
     private record Walk(BlockPos from, Direction ahead, int length) {
@@ -80,6 +88,7 @@ public final class TrailFilms implements FabricClientGameTest {
                     case "trail_cliff_up", "trail_cliff_down" -> cliff(film, film.endsWith("up"));
                     case "trail_cave" -> cave(film);
                     case "trail_above_cave_lair" -> aboveCaveLair(film);
+                    case "trail_hold" -> hold(film);
                     default -> throw new IllegalArgumentException(film);
                 }
             }
@@ -89,7 +98,7 @@ public final class TrailFilms implements FabricClientGameTest {
     /** Towards a cliff from below, or to its edge from above. */
     private void cliff(String film, boolean isUp) {
         Walk walk = world.getServer().computeOnServer(server -> findCliff(server.overworld(), isUp));
-        follow(film, walk, isUp ? -25 : 30, walk.from.relative(walk.ahead, FAR_AWAY), true);
+        follow(film, walk, isUp ? -25 : 65, walk.from.relative(walk.ahead, FAR_AWAY), true);
     }
 
     /** In the cave in front of a lair, with a map that leads to another one far away on the surface. */
@@ -115,6 +124,20 @@ public final class TrailFilms implements FabricClientGameTest {
     private void aboveCaveLair(String film) {
         BlockPos lair = caveLair(FLAT_LAND, 1);
         follow(film, new Walk(lair.west(26), Direction.EAST, 21), 25, null, true);
+    }
+
+    /** With the map to the Keymaster's hold, as it lies in the chests of the camps, in the last blocks before the hold. */
+    private void hold(String film) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            LootTable chest = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/binder_camp")));
+            for (int i = 0; i < 40 && map == null; i++) {
+                map = chest.getRandomItems(new LootParams.Builder(player.level()).withParameter(LootContextParams.ORIGIN, player.position())
+                        .create(LootContextParamSets.CHEST)).stream().filter(stack -> stack.has(MapsModule.LEADS_TO_PLACE)).findFirst().orElse(null);
+            }
+        });
+        var cross = Objects.requireNonNull(map, "No chest had a map").get(DataComponents.MAP_DECORATIONS).decorations().values().iterator().next();
+        follow(film, new Walk(BlockPos.containing(cross.x() - 60, 64, cross.z()), Direction.EAST, 19), 30, BlockPos.ZERO, true);
     }
 
     /** The closest one with land right above it that isn't steeper than this, in blocks. */
@@ -159,6 +182,11 @@ public final class TrailFilms implements FabricClientGameTest {
         int ticks = (int) ((heights.size() - 1) / PACE);
         place(walk, heights, 0, 15);
         world.getServer().runOnServer(server -> {
+            if (map != null) {
+                player(server).getInventory().clearContent();
+                player(server).setItemInHand(InteractionHand.OFF_HAND, map);
+                return;
+            }
             ItemStack map = LairMapItem.of(end == null ? BeastGroup.CAVES : BeastGroup.DESERT);
             if (end != null) {
                 map.set(MapsModule.TARGET, new LairTarget(server.overworld().dimension(), MapTests.LAIR, ChunkPos.containing(end), end));
@@ -168,10 +196,9 @@ public final class TrailFilms implements FabricClientGameTest {
         });
         context.waitTicks(40);
         world.getConnection().waitForChunksRender();
-        for (int i = 0; i < 600 && world.getServer().computeOnServer(server -> !player(server).getOffhandItem().has(MapsModule.TARGET)); i++) {
+        for (int i = 0; map == null && i < 600 && world.getServer().computeOnServer(server -> !player(server).getOffhandItem().has(MapsModule.TARGET)); i++) {
             context.waitTicks(10);
         }
-        Spellbeasts.LOGGER.info("TRAIL {} leads to {}", film, world.getServer().<BlockPos, RuntimeException>computeOnServer(server -> player(server).getOffhandItem().get(MapsModule.TARGET).at()));
         for (int tick = -40; tick < ticks + STANDS; tick++) {
             float turned = Math.clamp((tick - ticks) / 20F, 0, 1);
             place(walk, heights, Math.clamp(tick, 0, ticks) * PACE, Mth.lerp(turned, 15, pitch));

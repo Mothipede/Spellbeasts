@@ -81,12 +81,12 @@ public final class Fixtures {
         return player;
     }
 
-    /** The pawprints shown to the player since the last call, from the player to the beast. */
+    /** The pawprints shown to the player since the last call, from the player to the beast or its lair. */
     public static List<ClientboundLevelParticlesPacket> prints(ServerPlayer player) {
         return particles(player, Pawprints.PAWPRINT);
     }
 
-    /** The runes of a map shown to the player since the last call, from the player to the lair. */
+    /** The red runes of a map to a building shown to the player since the last call. */
     public static List<ClientboundLevelParticlesPacket> runes(ServerPlayer player) {
         return particles(player, TrailRunes.RUNE);
     }

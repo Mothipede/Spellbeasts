@@ -9,20 +9,24 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.util.LightCoordsUtil;
 import org.joml.Quaternionf;
 
-/** A print that lies flat on the ground and fades. The server renews it every second. */
-final class PawprintParticle extends SingleQuadParticle {
+/** A pawprint or a rune that lies flat on the ground, or on the face of a cliff, and fades. The server renews it every second. */
+final class TrailMarkParticle extends SingleQuadParticle {
     private static final int LIFETIME = 40;
     private final Quaternionf lying;
 
-    /** {@code aheadX} and {@code aheadZ} say which way the print points, along the ground. */
-    PawprintParticle(ClientLevel level, double x, double y, double z, double aheadX, double aheadZ,
+    /**
+     * @param size   half of its width, in blocks
+     * @param aheadX with {@code aheadZ} which way it points, along the ground
+     * @param slope  how steeply it points up, as an angle: 0 on the ground, half of pi on the face of a cliff
+     */
+    TrailMarkParticle(ClientLevel level, double x, double y, double z, double aheadX, double slope, double aheadZ, float size,
                      ColorParticleOption color, TextureAtlasSprite sprite) {
         super(level, x, y, z, sprite);
         setColor(color.getRed(), color.getGreen(), color.getBlue());
-        quadSize = 0.38F;
+        quadSize = size;
         lifetime = LIFETIME;
-        // Turned to where it points, then laid on its back.
-        lying = new Quaternionf().rotationY((float) Math.atan2(-aheadX, -aheadZ)).rotateX((float) -Math.PI / 2);
+        // Turned to where it points, then laid on its back as far as the slope asks.
+        lying = new Quaternionf().rotationY((float) Math.atan2(-aheadX, -aheadZ)).rotateX((float) (slope - Math.PI / 2));
     }
 
     @Override
@@ -35,7 +39,7 @@ final class PawprintParticle extends SingleQuadParticle {
 
     @Override
     public void extract(QuadParticleRenderState state, Camera camera, float partialTick) {
-        // Fades in and out, so that the renewed print on top of the old one doesn't flicker.
+        // Fades in and out, so that the renewed one on top of the old one doesn't flicker.
         setAlpha((float) Math.sin(Math.PI * Math.min((age + partialTick) / lifetime, 1)));
         extractRotatedQuad(state, camera, lying, partialTick);
     }

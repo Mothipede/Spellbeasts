@@ -30,6 +30,7 @@
           "modifier": [
             {"type": "minecraft:exploration_map", "destination": "spellbeasts:keymaster_hold", "decoration": "minecraft:red_x", "zoom": 2, "search_radius": 12},
             {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}},
+            {"type": "minecraft:set_components", "components": {"spellbeasts:leads_to_place": {}}},
             {"type": "minecraft:set_name", "target": "item_name", "name": {"translate": "item.spellbeasts.hold_map"}}
           ]
         },

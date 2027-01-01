@@ -28,6 +28,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -48,6 +49,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
@@ -282,7 +284,7 @@ public final class MapTests {
             helper.assertValueEqual(target.chunk(), chunk, "the lair");
             MapItemSavedData land = MapItem.getSavedData(player.getMainHandItem(), level);
             helper.assertTrue(land != null && land.scale == 3, "It shows no land, or too little: " + land);
-        }).thenWaitUntil(() -> helper.assertFalse(Fixtures.runes(player).isEmpty(), "No runes")).thenExecute(() -> {
+        }).thenWaitUntil(() -> helper.assertFalse(Fixtures.prints(player).isEmpty(), "No prints")).thenExecute(() -> {
             Fixtures.leave(player);
         }).thenSucceed();
     }
@@ -304,26 +306,28 @@ public final class MapTests {
 
     /** Where the trails lead, in blocks. Beyond all other tests, because some of them wipe the lairs out of their own land. */
     private static final int FAR = 400;
+    /** A print lies so far over the ground. */
+    private static final double ON_THE_GROUND = 0.02;
 
     @GameTest(maxTicks = 200)
-    public void runesLeadToTheLair(GameTestHelper helper) {
+    public void printsLeadToTheLair(GameTestHelper helper) {
         Fixtures.floor(helper);
-        // A step up on the way, which the runes climb.
+        // A step up on the way, which the prints climb.
         helper.setBlock(4, 2, 7, Blocks.STONE);
         ServerPlayer player = holdMapTo(helper, new Vec3(4.5, 2, 1.5), new BlockPos(4, 2, FAR));
         helper.startSequence().thenWaitUntil(() -> {
-            List<ClientboundLevelParticlesPacket> runes = runesOnTheWay(helper, player);
-            helper.assertFalse(runes.isEmpty(), "No runes");
+            List<ClientboundLevelParticlesPacket> prints = printsOnTheWay(helper, player);
+            helper.assertFalse(prints.isEmpty(), "No prints");
             boolean isOnTheStep = false;
-            for (ClientboundLevelParticlesPacket rune : runes) {
-                Vec3 at = helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z()));
-                ColorParticleOption look = (ColorParticleOption) rune.particle();
+            for (ClientboundLevelParticlesPacket print : prints) {
+                Vec3 at = helper.relativeVec(new Vec3(print.x(), print.y(), print.z()));
+                ColorParticleOption look = (ColorParticleOption) print.particle();
                 helper.assertValueEqual(ARGB.colorFromFloat(1, look.getRed(), look.getGreen(), look.getBlue()), ARGB.opaque(BeastGroup.SNOW.color()), "colour");
-                helper.assertTrue(at.z > 4, "A rune too close, at " + at);
+                helper.assertTrue(at.z > 4, "A print too close, at " + at);
                 if (at.z > 7 && at.z < 8) {
                     // Behind the step is the wall around the test, which they climb as well.
-                    helper.assertTrue(at.y > 3 + TrailRunes.HEIGHT - 0.01, "It should stand on the step, not at " + at.y);
-                    isOnTheStep |= at.y < 3 + TrailRunes.HEIGHT + 0.01;
+                    helper.assertTrue(at.y > 3 + ON_THE_GROUND - 0.01, "It should stand on the step, not at " + at.y);
+                    isOnTheStep |= at.y < 3 + ON_THE_GROUND + 0.01;
                 }
             }
             helper.assertTrue(isOnTheStep, "None on the step");
@@ -331,40 +335,40 @@ public final class MapTests {
             ItemStack map = player.getMainHandItem();
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.getInventory().setItem(20, map);
-        }).thenExecuteAfter(25, () -> Fixtures.runes(player)).thenExecuteAfter(45, () -> {
-            helper.assertTrue(runesOnTheWay(helper, player).isEmpty(), "The trail stays although the map is put away");
+        }).thenExecuteAfter(25, () -> Fixtures.prints(player)).thenExecuteAfter(45, () -> {
+            helper.assertTrue(printsOnTheWay(helper, player).isEmpty(), "The trail stays although the map is put away");
             Fixtures.leave(player);
         }).thenSucceed();
     }
 
-    /** Too high to find the ground again from rune to rune, so they climb its face. */
+    /** Too high to find the ground again from print to print, so they climb its face. */
     @GameTest(maxTicks = 200)
-    public void runesClimbATallCliff(GameTestHelper helper) {
+    public void printsClimbATallCliff(GameTestHelper helper) {
         Fixtures.floor(helper);
         int top = 16;
         // Wider than the trail.
         fillRock(helper, new BlockPos(3, 2, 6), new BlockPos(5, top - 1, 7));
         ServerPlayer player = holdMapTo(helper, new Vec3(4.5, 2, 1.5), new BlockPos(4, 2, FAR));
         helper.startSequence().thenWaitUntil(() -> {
-            List<Vec3> runes = runesOnTheWay(helper, player).stream().map(rune -> helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z()))).toList();
-            helper.assertTrue(runes.stream().filter(at -> at.z < 6 && at.y > 4 && at.y < top + 1).count() >= 5, "None on its face: " + runes);
-            helper.assertTrue(runes.stream().anyMatch(at -> at.z > 6 && at.z < 8 && at.y > top), "None on its top: " + runes);
+            List<Vec3> prints = printsOnTheWay(helper, player).stream().map(print -> helper.relativeVec(new Vec3(print.x(), print.y(), print.z()))).toList();
+            helper.assertTrue(prints.stream().filter(at -> at.z < 6 && at.y > 4 && at.y < top + 1).count() >= 5, "None on its face: " + prints);
+            helper.assertTrue(prints.stream().anyMatch(at -> at.z > 6 && at.z < 8 && at.y > top), "None on its top: " + prints);
         }).thenExecute(() -> {
             fillAir(helper, new BlockPos(3, 2, 6), new BlockPos(5, top - 1, 7));
             Fixtures.leave(player);
         }).thenSucceed();
     }
 
-    /** In a cave there is no trail on the floor. The runes float towards the lair, here up through the roof, and stop at the rock. */
+    /** In a cave there is no trail on the floor. The prints float towards the lair, here up through the roof, and stop at the rock. */
     @GameTest(maxTicks = 200)
-    public void runesFloatInACave(GameTestHelper helper) {
+    public void printsFloatInACave(GameTestHelper helper) {
         Fixtures.floor(helper);
         fillRock(helper, new BlockPos(2, 8, 0), new BlockPos(6, 14, 7));
         ServerPlayer player = holdMapTo(helper, new Vec3(4.5, 2, 1.5), new BlockPos(4, FAR + 1, FAR));
         helper.startSequence().thenWaitUntil(() -> {
-            List<Vec3> runes = runesOnTheWay(helper, player).stream().map(rune -> helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z()))).toList();
-            helper.assertTrue(runes.size() >= 5, "Too few runes: " + runes);
-            for (Vec3 at : runes) {
+            List<Vec3> prints = printsOnTheWay(helper, player).stream().map(print -> helper.relativeVec(new Vec3(print.x(), print.y(), print.z()))).toList();
+            helper.assertTrue(prints.size() >= 5, "Too few prints: " + prints);
+            for (Vec3 at : prints) {
                 // The lair is as far up as it is ahead.
                 helper.assertTrue(Math.abs(at.y - 2.7 - (at.z - 3) * 0.99) < 0.6 && at.y < 8, "Not on the straight way to the lair: " + at);
             }
@@ -379,19 +383,39 @@ public final class MapTests {
      * because a test next door may write another lair down in the same chunk.
      */
     @GameTest
-    public void runesMarkTheLairBelow(GameTestHelper helper) {
+    public void printsGoRoundTheLairBelow(GameTestHelper helper) {
         int top = 12;
         fillRock(helper, new BlockPos(0, 4, 0), new BlockPos(7, top, 7));
         ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, top + 1, 4.5));
-        List<Vec3> runes = TrailCourse.of(helper.getLevel(), player, helper.absolutePos(new BlockPos(4, 1, 4)), player.position()).stream()
+        List<Vec3> prints = TrailCourse.of(helper.getLevel(), player, helper.absolutePos(new BlockPos(4, 1, 4)), player.position()).stream()
                 .map(place -> helper.relativeVec(place.at())).toList();
-        helper.assertValueEqual(runes.size(), 10, "how many runes there are");
-        for (Vec3 at : runes) {
+        helper.assertValueEqual(prints.size(), 10, "how many prints there are");
+        for (Vec3 at : prints) {
             helper.assertTrue(Math.abs(at.subtract(4.5, 0, 4.5).horizontalDistance() - 2) < 0.01 && Math.abs(at.y - top - 1) < 0.01, "Not in the ring: " + at);
         }
         fillAir(helper, new BlockPos(0, 4, 0), new BlockPos(7, top, 7));
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** One of the game's maps with a red cross and our mark shows red runes instead of prints, and a map without the mark shows nothing. */
+    @GameTest(maxTicks = 200)
+    public void redRunesLeadToAPlace(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 1.5));
+        BlockPos place = helper.absolutePos(new BlockPos(4, 2, FAR));
+        ItemStack map = MapItem.create(level, place.getX(), place.getZ(), (byte) 2, true, true);
+        MapItemSavedData.addTargetDecoration(map, place, "+", MapDecorationTypes.RED_X);
+        player.setItemInHand(InteractionHand.MAIN_HAND, map);
+        helper.startSequence().thenExecuteAfter(45, () -> {
+            helper.assertTrue(redRunesOnTheWay(helper, player).isEmpty(), "Runes for a map without the mark");
+            map.set(MapsModule.LEADS_TO_PLACE, Unit.INSTANCE);
+        }).thenWaitUntil(() -> helper.assertFalse(redRunesOnTheWay(helper, player).isEmpty(), "No runes")).thenExecute(() -> Fixtures.leave(player)).thenSucceed();
+    }
+
+    private static List<ClientboundLevelParticlesPacket> redRunesOnTheWay(GameTestHelper helper, ServerPlayer player) {
+        return Fixtures.runes(player).stream().filter(rune -> rune.zDist() > 0.99 && Math.abs(helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z())).x - 4.5) < 0.1).toList();
     }
 
     /** A player with a map to this place, where a lair is written down. */
@@ -414,10 +438,10 @@ public final class MapTests {
         BlockPos.betweenClosed(from, to).forEach(pos -> helper.setBlock(pos, Blocks.AIR));
     }
 
-    /** Those that lead straight ahead from the player. In the tests next to this one others may be on their way, and everybody sees their runes. */
-    private static List<ClientboundLevelParticlesPacket> runesOnTheWay(GameTestHelper helper, ServerPlayer player) {
-        return Fixtures.runes(player).stream().filter(rune -> rune.zDist() > 0.99
-                && Math.abs(helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z())).x - 4.5) < 0.5).toList();
+    /** Those that lead straight ahead from the player. In the tests next to this one others may be on their way, and everybody sees their prints. */
+    private static List<ClientboundLevelParticlesPacket> printsOnTheWay(GameTestHelper helper, ServerPlayer player) {
+        return Fixtures.prints(player).stream().filter(print -> print.zDist() > 0.99
+                && Math.abs(helper.relativeVec(new Vec3(print.x(), print.y(), print.z())).x - 4.5) < 0.5).toList();
     }
 
     /** On arrival, even in the backpack, only a normal map of the land is left. A map to another place stays. */

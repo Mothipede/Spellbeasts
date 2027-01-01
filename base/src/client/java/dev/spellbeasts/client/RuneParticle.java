@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** A letter of a map's trail, or a small one over a pawprint. It glows, rises slowly and fades, and the server sends the next one before it is gone. */
+/** A small letter of the enchanting table over a pawprint. It glows, rises slowly and fades, and the server sends the next one before it is gone. */
 final class RuneParticle extends SingleQuadParticle {
     private static final int LIFETIME = 36;
     private static final double RISE = 0.012;

@@ -5,20 +5,21 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
 
-/** The trail of a map: letters of the enchanting table that rise from the ground. They are only particles, so nothing is left behind. */
+/**
+ * The trail to a building of the Archivists: red letters of the enchanting table on the ground, with redstone dust coming off them.
+ * Beasts have {@link Pawprints} instead. They are only particles, so nothing is left behind.
+ */
 public final class TrailRunes {
-    /** Its velocity isn't a movement: along the ground it is the direction in which the trail leads, and upwards the danger from 0 to 1. */
+    /** Its velocity isn't a movement: along the ground it is the direction in which the trail leads, and upwards its slope. */
     public static final ParticleType<ColorParticleOption> RUNE = Pawprints.coloredParticle();
-
-    /** Above the ground, so that grass doesn't hide them. */
-    static final double HEIGHT = 0.55;
+    private static final ColorParticleOption RED_RUNE = ColorParticleOption.create(RUNE, ARGB.opaque(0xE01414));
+    private static final DustParticleOptions REDSTONE = DustParticleOptions.REDSTONE;
 
     static void register() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("trail_rune"), RUNE);
@@ -27,33 +28,20 @@ public final class TrailRunes {
     /**
      * Shows one rune to everyone near it.
      *
-     * @param ahead  where the trail leads, along the ground and with a length of 1
-     * @param danger how close the lair is, from 0 for far away to 1 for right here
-     * @param number of the rune, counted along the trail
      * @param second counts up by one whenever the trail is shown again
-     * @param color  as {@code 0xRRGGBB}
      */
-    static void show(ServerLevel level, Vec3 at, Vec3 ahead, double danger, int number, long second, int color) {
-        ColorParticleOption rune = ColorParticleOption.create(RUNE, ARGB.opaque(color));
-        DustParticleOptions dust = new DustParticleOptions(color, 1.2F);
-        // A puff of redstone dust runs from rune to rune and shows which way they lead.
-        boolean isPuff = Math.floorMod(number - second, 5) == 0;
-        // Close to the lair the ground smokes, more and more.
-        boolean isSmoking = level.getRandom().nextDouble() < danger * 0.6;
-        // Not in one line, because seen from behind they would hide each other.
-        double side = (level.getRandom().nextDouble() - 0.5) * 0.8;
-        Vec3 place = at.add(-ahead.z * side, HEIGHT, ahead.x * side);
+    static void show(ServerLevel level, TrailCourse.Place place, long second) {
+        // More dust runs from rune to rune and shows which way they lead.
+        boolean isPuff = Math.floorMod(place.number() - second, 5) == 0;
+        Vec3 away = place.awayFromTheGround();
+        Vec3 rune = place.at().add(away.scale(0.03));
+        Vec3 above = place.at().add(away.scale(0.25));
         for (ServerPlayer player : level.players()) {
-            if (at.closerThan(player.position(), Pawprints.SEEN_WITHIN)) {
+            if (place.at().closerThan(player.position(), Pawprints.SEEN_WITHIN)) {
                 // A count of 0 sends one particle with exactly this velocity. "true" shows it whatever the player's
-                // Particles setting is, because without the trail the map is of no use.
-                level.sendParticles(player, rune, true, false, place.x, place.y, place.z, 0, ahead.x, danger, ahead.z, 1);
-                if (isPuff) {
-                    level.sendParticles(player, dust, true, false, place.x, place.y, place.z, 6, 0.1, 0.15, 0.1, 0);
-                }
-                if (isSmoking) {
-                    level.sendParticles(player, ParticleTypes.LARGE_SMOKE, true, false, at.x, at.y + 0.1, at.z, 1, 0.2, 0.05, 0.2, 0.01);
-                }
+                // Particles setting is, because without the trail the way can't be found.
+                level.sendParticles(player, RED_RUNE, true, false, rune.x, rune.y, rune.z, 0, place.ahead().x, place.slope(), place.ahead().z, 1);
+                level.sendParticles(player, REDSTONE, true, false, above.x, above.y, above.z, isPuff ? 6 : 2, 0.15, 0.1, 0.15, 0);
             }
         }
     }
