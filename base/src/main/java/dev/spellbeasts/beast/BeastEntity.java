@@ -290,7 +290,7 @@ public abstract class BeastEntity extends Fighter {
 
     /** Whether its name and its health stand over the fight. Only one of a pack has them. */
     protected boolean hasBar() {
-        return rank() != null && holdsPower() && !isHelper() && !isBorrowed();
+        return rank() != null && holdsPower() && !isBorrowed();
     }
 
     protected BossEvent.BossBarColor barColor() {

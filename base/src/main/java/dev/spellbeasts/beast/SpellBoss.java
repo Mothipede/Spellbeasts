@@ -101,10 +101,9 @@ public abstract class SpellBoss extends BeastEntity {
     /** Also if somebody has turned into it. */
     @Override
     protected boolean hasBar() {
-        return !isHelper();
+        return true;
     }
 
-<<<<<<< HEAD
     /** A borrowed one keeps the name in its own colour. */
     @Override
     protected Component barName() {
@@ -114,11 +113,6 @@ public abstract class SpellBoss extends BeastEntity {
     @Override
     protected boolean showsBarToAll() {
         return isBorrowed();
-=======
-    /** Whether its name doesn't stand over the fight, although it fights. */
-    protected boolean hidesBar() {
-        return false;
->>>>>>> origin/beast-difficulty
     }
 
     /** @param since ticks since the blow began */

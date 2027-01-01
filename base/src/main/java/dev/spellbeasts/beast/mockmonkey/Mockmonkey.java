@@ -308,7 +308,7 @@ public final class Mockmonkey extends BeastEntity {
     /** All three are equal, so the one that would be worth something in the end stands for them from the beginning. */
     @Override
     protected boolean hasBar() {
-        return carriesPower && rank() != null && !isHelper() && !isBorrowed();
+        return carriesPower && rank() != null && !isBorrowed();
     }
 
     @Override
