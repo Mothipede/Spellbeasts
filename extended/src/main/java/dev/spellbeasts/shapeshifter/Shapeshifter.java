@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -52,7 +53,6 @@ public class Shapeshifter extends SpellBoss {
     private static final double WAKES_WITHIN = 20;
     /** Whoever still stands on the steps above the arena only looks. */
     private static final double SAME_FLOOR = 2.5;
-    private static final double NOTICES_WITHIN = 48;
 
     /** Ticks between two shapes, while the old one is gone and the new one isn't there yet. */
     private static final int CHANGES_FOR = 30;
@@ -99,7 +99,7 @@ public class Shapeshifter extends SpellBoss {
         builder.define(DATA_STATE, State.WAITING.ordinal());
     }
 
-    /** Its lands, or null as long as nobody has come near it. Works on both sides. */
+    /** Its lands, or null before it has looked around for the first time. Works on both sides. */
     public final @Nullable Lands lands() {
         int number = entityData.get(DATA_LANDS);
         return number == NO_LANDS ? null : Lands.values()[number];
@@ -171,11 +171,10 @@ public class Shapeshifter extends SpellBoss {
 
     /** While it waits, about twice a second. */
     protected void lookAround(ServerLevel level) {
-        if (level.getNearestPlayer(this, NOTICES_WITHIN) instanceof ServerPlayer player && (lands() == null || WonLands.of(player).contains(lands()))) {
-            Lands next = WonLands.nextFor(player, random);
-            if (next != lands()) {
-                setLands(next);
-            }
+        if (lands() == null) {
+            Lands here = Lands.of(level.getBiome(blockPosition()));
+            // Only a command puts one anywhere else.
+            setLands(here == null ? Util.getRandom(Lands.values(), random) : here);
         }
     }
 
@@ -201,7 +200,6 @@ public class Shapeshifter extends SpellBoss {
             piece.setGlowingTag(true);
             piece.setUnlimitedLifetime();
         }
-        winners.forEach(player -> WonLands.add(player, lands()));
     }
 
     // The fight

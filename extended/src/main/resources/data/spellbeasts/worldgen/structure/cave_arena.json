@@ -1,0 +1,7 @@
+{
+  "type": "spellbeasts:wild_site",
+  "site": "cave_arena",
+  "biomes": "#spellbeasts:has_structure/cave_arena",
+  "spawn_overrides": {},
+  "step": "underground_decoration"
+}

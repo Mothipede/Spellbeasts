@@ -9,8 +9,8 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 1. **The portal.** `/spellbeasts portal` gives you four key blocks, the gate key and the splash bottle. Place the key blocks on the four sides of an empty block, so that they make a plus with a hole in it. Turn the key in each, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
 2. **The Bookwild.** `/spellbeasts bookwild red_forest` takes you there. The other places are `white_grove`, `black_spires`, `black_lakes`, `golden_plains` and `caves`.
 3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
-4. **A ruin.** `/spellbeasts bookwild ruin`. There are three kinds, each with a dungeon below.
-5. **A shapeshifter.** `/spellbeasts bookwild arena`, then walk to the middle, in survival. Beat a shape, and hit the shapeshifter while it kneels. It leaves a piece for the altar. `/spellbeasts shapeshifter green` brings a chosen one, also `dry`, `water`, `caves`, `highlands` or `nether`.
+4. **A ruin.** `/spellbeasts bookwild ruin`. There are four kinds, each with a dungeon below.
+5. **A shapeshifter.** `/spellbeasts bookwild arena` (or `arena_in_lakes_or_spires`, or `cave_arena`), then walk to the middle, in survival. Beat a shape, and hit the shapeshifter while it kneels. It leaves a piece for the altar. `/spellbeasts shapeshifter red_forest` brings a chosen one, also `golden_plains`, `black_lakes`, `caves`, `white_grove` or `black_spires`.
 6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you there. Put a piece on each stand and drop into the hole.
 7. **The Founder.** You are in the colosseum now. Walk through the gate and over the inner ring. `/spellbeasts colosseum` takes you straight there, and to fight again, leave and come back.
 8. **Max potential.** Wear runesilver when you win. Everything with a rune gets three levels, and runesilver goes two past the normal maximum. Hold H over an item to see what its enchantments do. `/spellbeasts last_level` gives the same without the fight.
@@ -35,7 +35,7 @@ Tell Claude what to change.
 **Shapeshifters**
 - Their beasts are level IV with 60 % of the health, and rare from the third on.
 - A beaten shape costs the shapeshifter a fifth of its health and leaves it open for 5 seconds.
-- An arena gives you a land you haven't won yet.
+- Every arena has the shapeshifter of the place it stands in, so you need one in each of the six places.
 
 **The Founder and the colosseum**
 - His name, his black and gold clothes, and four attacks of his own.

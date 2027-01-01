@@ -863,7 +863,7 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 One waits in the middle of every open arena of the Bookwild. The groups of lands, their pieces and their islands are in
 `Lands.java`, the numbers at the top of `Shapeshifter.java`.
 
-* Wakes when a player comes within 20 blocks on the arena floor. An arena takes lands that this player hasn't won yet.
+* Wakes when a player comes within 20 blocks on the arena floor. Its lands are those of the place that the arena stands in.
 * Turns into real beasts of its lands, one after another: 20% more health, 60% more damage, rare from the third on.
 * A beaten shape costs it a fifth of its health and leaves it open for five seconds. Hits count double then, so three or four shapes are usually enough.
 * Leaves the piece of its lands for the altar and nothing else. Five seconds after the last player died or left, it waits again, unhurt.

@@ -3,6 +3,7 @@ package dev.spellbeasts.shapeshifter;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.runesilver.LastLevel;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
@@ -77,15 +78,14 @@ public final class ShapeshifterTests {
     public void leavesItsPiece(GameTestHelper helper) {
         ServerPlayer player = enter(helper);
         Shapeshifter one = place(helper, ShapeshifterModule.SHAPESHIFTER);
-        one.setLands(Lands.GREEN);
+        one.setLands(Lands.RED_FOREST);
         List<BeastType<?>> met = new ArrayList<>();
         fight(helper, player, one, met, new HashSet<>(), 60);
         helper.succeedWhen(() -> {
             helper.assertFalse(one.isAlive(), "It is still alive after " + met);
-            helper.assertTrue(met.size() >= 2 && Lands.GREEN.beasts().containsAll(met), "It turned into " + met);
+            helper.assertTrue(met.size() >= 2 && Lands.RED_FOREST.beasts().containsAll(met), "It turned into " + met);
             List<ItemEntity> pieces = helper.getLevel().getEntitiesOfClass(ItemEntity.class, one.getBoundingBox().inflate(16), item -> item.getItem().is(Lands.PIECES));
-            helper.assertTrue(pieces.size() == 1 && pieces.getFirst().getItem().is(Lands.GREEN.piece()), "It left " + pieces);
-            helper.assertTrue(WonLands.of(player).contains(Lands.GREEN), "The next arena should have other lands");
+            helper.assertTrue(pieces.size() == 1 && pieces.getFirst().getItem().is(Lands.RED_FOREST.piece()), "It left " + pieces);
             pieces.forEach(ItemEntity::discard);
             Fixtures.leave(player);
         });
@@ -106,12 +106,28 @@ public final class ShapeshifterTests {
         });
     }
 
+    /** Every part of the Bookwild has lands of its own, all of about the same size, and their beasts exist. */
+    @GameTest
+    public void everyPlaceHasItsBeasts(GameTestHelper helper) {
+        var bookwild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        Set<Lands> found = new HashSet<>();
+        for (var biome : bookwild.getChunkSource().getGenerator().getBiomeSource().possibleBiomes()) {
+            helper.assertTrue(Lands.of(biome) != null, "No lands for " + biome);
+            found.add(Lands.of(biome));
+        }
+        helper.assertValueEqual(found.size(), Lands.values().length - 1, "places above the caves");
+        for (Lands lands : Lands.values()) {
+            helper.assertTrue(!lands.beasts().contains(null) && lands.beasts().size() >= 4 && lands.beasts().size() <= 5, lands + " has " + lands.beasts());
+        }
+        helper.succeed();
+    }
+
     /** Whoever leaves or dies finds it waiting again, unhurt and with nothing left of the fight. */
     @GameTest(structure = ARENA, environment = "spellbeasts_test:alone", maxTicks = 400)
     public void waitsAgainWhenNobodyIsLeft(GameTestHelper helper) {
         ServerPlayer player = enter(helper);
         Shapeshifter one = place(helper, ShapeshifterModule.SHAPESHIFTER);
-        one.setLands(Lands.DRY);
+        one.setLands(Lands.GOLDEN_PLAINS);
         BeastEntity[] shape = {null};
         helper.startSequence().thenWaitUntil(() -> {
             shape[0] = one.shape();
