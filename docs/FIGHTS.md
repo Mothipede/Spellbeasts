@@ -76,7 +76,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Kitefox | 105 | whirl, updraft | gust and dive; rare: razor |
 | Lava lizard | 90 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it, quake; rare: lash | high hop, tongue |
-| Stag | 140 | vault, stamp, whirl | tilt; rare: a circle of thorns, roar |
+| Bramblehorn | 140 | vault, stamp, whirl | tilt; rare: a circle of thorns, roar |
 | Mockmonkey | 44 | frenzy | stones, swing; rare: barrage, slam |
 | Newt | 125 | arch, sweep, breath of poison; rare: flail | slide; rare: cast |
 | Owl | 125 | hides under its wings, and whoever hits it gets the claws; shout, and then it takes off | swoop, or three of them; rare: stare, snatch |
@@ -89,12 +89,12 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Rock beetle | 170 | bite; rare: shatter | rush, spew, rockfall, a heap of stone that it shoves; rare: rampage |
 | Scorpion | 100 | burrow, whirl; rare: two stings | burrow, venom; rare: stings along your tracks |
 | Squid | 110 | whirl; rare: grasp | jet, dart; rare: ink rain |
-| Stormheron (spell boss) | 300 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
+| Storm Heron (spell boss) | 300 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
 | Nine Swords (spell boss) | 290, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
-| Thousandshard (spell boss) | 360 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
+| Crystal Jaw (spell boss) | 360 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
 | Old Cinder (spell boss) | 240 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
-| The Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
-| Grandmother Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
+| Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
+| Grand Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
 | Switchtail | 90 | a ring under your feet, lash | rings and trades; rare: cage, juggle |
 | Web spider | 140 | rare: flurry | snare, web, pounce, a ring of webs; its pounce comes next once you are in a web; rare: brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
@@ -120,11 +120,11 @@ Every beast has one food it can't resist. Throw it on the ground and step back. 
 - **Beasts of that kind within 64 blocks** that aren't fighting come and eat for 100 t, head down. The whole pack comes. One item for each of them, and then they want no more for 5 minutes.
 - **If there is none,** but place, time and weather fit, one appears 40 to 60 blocks away (20 to 40 in a cave) and comes. Tracks lead to it as usual. Once every 5 minutes for each player, and not in Peaceful or without monsters.
 
-| Emberwolf | Razorback | Goldwing | Stormheron | Anvilback | Quarrymole |
+| Emberwolf | Razorback | Goldwing | Storm Heron | Anvilback | Quarrymole |
 |---|---|---|---|---|---|
 | raw mutton | apple | gold nugget | raw cod | cactus | potato, also without mining first |
 
-| Hushmoth | Stag | Leadtoad | Mockmonkey | Rimehare | Riptail | Gravemare | Kitefox |
+| Hushmoth | Bramblehorn | Leadtoad | Mockmonkey | Rimehare | Riptail | Gravemare | Kitefox |
 |---|---|---|---|---|---|---|---|
 | sugar | sweet berries | magma cream | melon slice | carrot | raw salmon | wheat | raw rabbit |
 
@@ -172,12 +172,12 @@ Every beast has two skins, A and B, with the same shape and movements. Which one
 | Emberwolf | charred black | rust brown | blue fire, on black or on ash | x1.2 |
 | Razorback | brown | grey | black or dark red, red eyes, three razors | x1.15 |
 | Goldwing | black and white | black and grey | black or dark brown, long gold blades in wings and tail | x1.5 |
-| Stormheron | the tall shape of Long Thunder, storm blue with long sparking quills | black as night | white, with black and gold flight feathers | x1.15 |
+| Storm Heron | the tall shape of Long Thunder, storm blue with long sparking quills | black as night | white, with black and gold flight feathers | x1.15 |
 | Nine Swords | dark brown | red brown | white, with golden swords and black horns | x1.15 |
 | Anvilback | iron | bronze | charred and glowing inside, a helmet, spikes, a hammer in its crown | x1.15 |
 | Quarrymole | dark brown | clay brown | black or slate blue, a miner's cap with a light, shovels in its back | x1.25 |
 | Hushmoth | ash grey | bark brown | black or ash, the hems of its wings on fire | x1.35 |
-| Stag | red brown | dark brown | black or dark green, antlers overgrown with thorns | x1.3 |
+| Bramblehorn | red brown | dark brown | black or dark green, antlers overgrown with thorns | x1.3 |
 | Leadtoad | light lead | dark lead | black or violet, full of glowing cracks, a spiked ball | x1.25 |
 | Rimehare | white | grey | black or dark blue, antlers of ice | x1.45 |
 | Riptail | dark brown | chestnut | black or dark teal, a snapped trident in its back | x1.4 |
@@ -189,14 +189,14 @@ Every beast has two skins, A and B, with the same shape and movements. Which one
 | Dartfrog | yellow | yellow and black | black or brown, its own bones on its back | x1.4 |
 | Switchtail | violet | grey violet | black or deep violet, a sting and barbs | x1.4 |
 | Shriekwing | rust brown | slate | black or dark brown, edges of its wings glow | x1.3 |
-| Shroudspinner | black | brown | black or dark green, blades on its legs, its eggs under it | x1.2 |
-| Dunesting | sand | orange | black or dark red, three stings | x1.25 |
+| Spindlespider | black | brown | black or dark green, blades on its legs, its eggs under it | x1.2 |
+| Sandsting | sand | orange | black or dark red, three stings | x1.25 |
 | Slagmaw | basalt | bluish basalt | burst open, a sail of slag | x1.35 |
-| Gritbeetle | grey | mossy | black or dark blue, crystals that blaze | x1.3 |
+| Gravelgut | grey | mossy | black or dark blue, crystals that blaze | x1.3 |
 | Icemaul | white | cream | black or dark blue, armour of ice | x1.3 |
 | Spearbill | black | slate blue | darker, a crest, blades and a lance of ice | x1.2 |
 | Stitchnewt | dark green | sand | black or deep green, bright seams, a sail | x1.25 |
-| Dreadowl | bark brown | grey | nearly black, ear tufts and claws that glow, eyes painted on its wings | x1.35 |
+| Hooktalon | bark brown | grey | nearly black, ear tufts and claws that glow, eyes painted on its wings | x1.35 |
 
 The usual Shriekwing is also a third bigger than its model.
 
@@ -279,7 +279,7 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies o
 **Trick: the fishing rod.** Hook it in the air or on a perch and reel in: it drops what it holds and is grounded, **open 100 t**. One arrow for 8 HP or more grounds it for 30 t.
 **Low health:** a wing breaks and it can't fly any more. **Extras:** feathers, gold nuggets.
 
-### Stormheron
+### Storm Heron
 **Artillery. Keep moving, or turn its own bolt on it.**
 
 **Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, a comb of quills down its head, neck and back, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
@@ -370,7 +370,7 @@ With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
 **The rare one** has flown into too many flames: black with soot, the hems of its wings and the two burnt tails of its lower wings still smoulder. What falls from it is embers, so its cloud burns for 2 s, and the images of its mirage hurt for a third.
 
-### Stag
+### Bramblehorn
 **A duel. It rides at you three times, and a raised shield catches its antlers.**
 
 **Look:** a red deer stag in the rut, 1.2 x 2.0, dark as peat, with a shaggy neck, a scowl and pale old scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with dry rags of velvet that fall as it loses health. Its antlers and hooves tear up the ground. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
@@ -514,7 +514,7 @@ For an operator: `/spellbeasts uncurse`. The code is in `curse/`.
 **Trick: shake it off.** While it clings it does 5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Before each squeeze the seams of the coat light up and it closes round your sides. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
-### Gone Cat
+### Omen Cat
 **You can't see it. Read the ground.**
 
 **Look:** a small black cat, 0.65 x 0.85, whose head is mostly two huge amber eyes and a grin of crooked square teeth. One ear is bent, and no two whiskers are alike.
@@ -554,16 +554,16 @@ Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes befor
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
 
 ## The curse beasts of the Rune Wilds
-Only curse beasts roam the Rune Wilds: the Gone Cat and the Glutton Hound from above, and the seven below, which live nowhere else. The Clinger comes on cursed nights only.
+Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from above, and the seven below, which live nowhere else. The Clinger comes on cursed nights only.
 
 | Where | Who |
 |---|---|
-| Black Spires | Grudge Goat, Gone Cat, Bone Vulture |
+| Black Spires | Grudge Goat, Omen Cat, Bone Vulture |
 | Red Forest | Glutton Hound, Pale Adder, Grudge Goat |
-| White Grove | Gone Cat, Glutton Hound, Grudge Goat |
+| White Grove | Omen Cat, Glutton Hound, Grudge Goat |
 | Golden Plains | Bone Vulture, Pale Adder, Glutton Hound |
 | Black Lakes | only Lure Anglers, deep in the oil |
-| The caves under all of them | Bloat Leech, Grave Rat, Horn Snail |
+| The caves under all of them | Coffin Leech, Grave Rat, Horn Snail |
 
 To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
 
@@ -575,8 +575,8 @@ To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBoo
 | Pale Adder | Open Wounds | Everything heals you half as much |
 | Bone Vulture | Brittle Bones | Falls hurt you twice as much |
 | Glutton Hound | Hollow Gut | You get hungry twice as fast |
-| Gone Cat | Bad Luck | A quarter of what you mine or kill drops nothing. What somebody owned is never lost: neither what is in a chest, nor what a mob wore |
-| Bloat Leech | Thin Blood | You have two hearts fewer |
+| Omen Cat | Ill Luck | A quarter of what you mine or kill drops nothing. What somebody owned is never lost: neither what is in a chest, nor what a mob wore |
+| Coffin Leech | Thin Blood | You have two hearts fewer |
 | Horn Snail, Clinger | Heavy Limbs | You move 15 % slower |
 | Grave Rat | Rat Stink | Monsters notice you from twice as far |
 | Lure Angler | Short Breath | Air runs out twice as fast |
@@ -631,7 +631,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 **Trick: take the bone.** The great one lies there for 160 t. Walk over it, and the vulture comes straight down for it: **open 90 t**.
 **Low health:** it can't get higher than a sword reaches. **Extras:** bones.
 
-### Bloat Leech
+### Coffin Leech
 **It wants your back. Give it a wall.**
 
 **Look:** a fat leech as long as a dog, 0.9 x 0.6, that is all mouth in front: thick lips round a ring of teeth, and darker teeth further in.

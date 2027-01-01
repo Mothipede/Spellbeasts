@@ -10,7 +10,7 @@ import dev.spellbeasts.client.beast.BeastRenderer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Puts the Shroudspinner's shape, animations and textures together, lights up its mark and hatches its eggs. */
+/** Puts the Spindlespider's shape, animations and textures together, lights up its mark and hatches its eggs. */
 final class WebSpiderRenderer extends BeastRenderer<WebSpider, WebSpiderRenderer.State> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(WebSpiderAnimations.ALL, new Gait(WebSpiderAnimations.WALK, 14, 0.55F));
 

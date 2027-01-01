@@ -1,4 +1,4 @@
-# Silk of the Shroudspinner: a piece of thread, the knot at its end, and a web that lies on the ground. The game draws one of them at a time.
+# Silk of the Spindlespider: a piece of thread, the knot at its end, and a web that lies on the ground. The game draws one of them at a time.
 model spider_silk
 class SpiderSilk dev.spellbeasts.client.beast.webspider
 texture 192 64

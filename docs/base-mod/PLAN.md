@@ -37,7 +37,7 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 
 ## Runes and levels
 - An ordinary beast gives **1 level on up to 4** runed items, a rare one **2 levels on up to 2** (moth, 31 December 2026). In this order: in the hands, worn, hotbar, rest of the inventory. Only items that can take the enchantment count.
-- Every beast can set its own (`BeastType.Builder.prize`). The spell bosses give **2 levels on up to 4** (moth said so for Stormheron).
+- Every beast can set its own (`BeastType.Builder.prize`). The spell bosses give **2 levels on up to 4** (moth said so for Storm Heron).
 - A rune lasts **3 wins**, then needs replacing. No rune, no enchantment.
 - Vanilla maximum levels and vanilla clashes apply. Sharpness and Smite can't share a sword; the item keeps what it has.
 - **Books** (moth, 30 December 2026) take a rune too, one book at a time, and it lasts **1 win**. A plain book becomes an enchanted book with one enchantment of that beast. An enchanted book can take another rune until its enchantment is at the maximum, and only a beast that gives this very enchantment raises it. A book counts as one of the 4 items, and a rare beast gives it 2 levels as well (my picks).
@@ -64,7 +64,7 @@ The map items are natural things that you find without going to that land first:
 |---|---|---|
 | Water: oceans, rivers, beaches | kelp | Riptail: Impaling, Aqua Affinity, Depth Strider, Luck of the Sea. Squid: Riptide, Loyalty, Respiration, Channeling. Penguin, from the Cold Lands: Lure |
 | Grasslands: plains and savanna | wheat seeds | Rattlequill: Thorns, Sweeping Edge. Razorback: Sharpness, Lunge |
-| Forests: all kinds, cherry, pale garden | leaf litter | **New owl**: Protection. Stag (was Mending Stag): Power, Punch, Infinity |
+| Forests: all kinds, cherry, pale garden | leaf litter | **New owl**: Protection. Bramblehorn (was Mending Stag): Power, Punch, Infinity |
 | Wetlands: swamps, mangroves, mushroom islands | brown mushroom | Gravemare: Smite. **New newt**, which grows its tail back: Mending |
 | Cold Lands: snow and taiga | snowball | Rimehare: Frost Walker. **Ice bear** (design of the boss Slow Winter): Knockback. **New penguin**: either of the two |
 | Highlands: mountains and meadows | feather | Goldwing: Fortune, Looting. Kitefox: Feather Falling, Wind Burst |
@@ -81,19 +81,19 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 
 | Boss | Its lands | Gives | State |
 |---|---|---|---|
-| Stormheron | water, wetlands, mountains | Fortune, Looting, Feather Falling | in the mod |
+| Storm Heron | water, wetlands, mountains | Fortune, Looting, Feather Falling | in the mod |
 | Nine Swords (`nine_blades`) | grasslands, meadows, cold lands | Sharpness, Sweeping Edge, Thorns | in the mod |
-| Grandmother Shell (`mother_shell`) | dry lands, jungles, forests | Protection, Unbreaking, Power | in the mod |
-| The Quiet One (`quiet_one`) | upper caves | Efficiency, Swift Sneak, Silk Touch | in the mod |
-| Thousandshard (`thousandshard`, a crystal centipede) | deep caves | Efficiency, Density, Bane of Arthropods | in the mod |
+| Grand Shell (`mother_shell`) | dry lands, jungles, forests | Protection, Unbreaking, Power | in the mod |
+| Quiet One (`quiet_one`) | upper caves | Efficiency, Swift Sneak, Silk Touch | in the mod |
+| Crystal Jaw (`thousandshard`, a crystal centipede) | deep caves | Efficiency, Density, Bane of Arthropods | in the mod |
 | Old Cinder (`cinder`) | Nether | Fire Protection, Fire Aspect, Soul Speed | in the mod |
 
 - **How often:** each beaten lair makes one likelier in every lair that nobody has been to. On average there are 27 lairs from one boss to the next, never more than 40 (`spellBossAfterAtMost` in the config). My numbers.
 - **Super rare version:** 1 boss in 20. White, gold and black, the same attacks, only stronger.
 - **Halo (moth):** a super rare one has a flat halo that spins behind its head. It is only gold and glowing white gold, and its shape alone tells which boss it is: bolts, swords, crystals, flames, moth antennae, shell plates. The few sparks around it are only filler, never black, and shrink from a gold star to a single pale dot.
 - **Trophy:** the first win over each super rare one gives a living one on a great plinth (`boss_trophy`), and only these golden trophies are in both mods; the small trophies of the beasts are only in the add-on (moth): its halo turns, it looks at you, and it attacks when touched. The plaque says who won it and on which day.
-- **Their tricks:** Thousandshard bites into its own crystal if one stands between you. Old Cinder is pulled down by its chain while it crouches. The Quiet One falls if you turn round and look at it when you hear your heart. Grandmother Shell's tusks get stuck when her charge misses: then jump and strike down into the crack on her back.
-- **They fill the room (moth: "things can get crazy"):** Stormheron is the measure for how big their attacks are, then Thousandshard. The floor's own blocks rise in waves, stones shoot up, fire stands in walls, eyes open in the dark. All of it is drawn from the game's own blocks and never changes the world. What rolls along the floor can be jumped, everything else shows first where it lands.
+- **Their tricks:** Crystal Jaw bites into its own crystal if one stands between you. Old Cinder is pulled down by its chain while it crouches. Quiet One falls if you turn round and look at it when you hear your heart. Grand Shell's tusks get stuck when her charge misses: then jump and strike down into the crack on her back.
+- **They fill the room (moth: "things can get crazy"):** Storm Heron is the measure for how big their attacks are, then Crystal Jaw. The floor's own blocks rise in waves, stones shoot up, fire stands in walls, eyes open in the dark. All of it is drawn from the game's own blocks and never changes the world. What rolls along the floor can be jumped, everything else shows first where it lands.
 - The Stormheron of before is gone as an ordinary beast. What was its rare version is the boss.
 
 ## Fights
@@ -107,9 +107,9 @@ About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback 
 
 ## Looks
 Dangerous, not cute. moth's favourite is the boss Nine Swords.
-- **Redesign:** Riptail, Rimehare (a killer rabbit), Kitefox, Mockmonkey, Stag.
+- **Redesign:** Riptail, Rimehare (a killer rabbit), Kitefox, Mockmonkey, Bramblehorn.
 - **A bit meaner:** Hushmoth.
-- **Keep:** Stormheron, Emberwolf, Rattlequill, Razorback, Gravemare, Leadtoad, Goldwing, Quarrymole, Anvilback, Switchtail, Archivist, Keymaster, and for the add-on Clinger, Gone Cat and Glutton Hound.
+- **Keep:** Storm Heron, Emberwolf, Rattlequill, Razorback, Gravemare, Leadtoad, Goldwing, Quarrymole, Anvilback, Switchtail, Archivist, Keymaster, and for the add-on Clinger, Omen Cat and Glutton Hound.
 - **Two skins:** every beast, every Archivist and the Keymaster in his hold have two, and chance picks one for each.
 - The penguin must be dangerous too: nothing that waddles around harmlessly.
 
@@ -143,7 +143,7 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 
 **Dying to an Archivist or the Keymaster** (moth, 30 December 2026): every rune you carry loses one use here too, and one item you wore or had in your hotbar gets a normal curse of the game: Binding on armor, Vanishing on anything else. Vanishing only counts from the next death on (my pick). Beating any Archivist lifts it (my pick).
 
-**Night hunters:** the Clinger, the Gone Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them.
+**Night hunters:** the Clinger, the Omen Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them.
 
 ## The big vanilla bosses
 - **Ender Dragon:** a bit stronger, a few new attacks. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
@@ -153,7 +153,7 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConfig`.
 
 ## Saved for the add-on, "Spellbeasts Extended"
-**Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Clinger, Gone Cat, Glutton Hound), the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
+**Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Clinger, Omen Cat, Glutton Hound), the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
 
 **Taken out** (moth, 1 January 2027): the eight old big bosses with their arenas, fortresses, keys and hammers, the Elder beasts and the Keymaster's fortress fight. The shapeshifters, the spell bosses in their lairs and The Founder took their place. How they looked is saved in `versions/old-big-bosses/`, with the commit that still has them.
 

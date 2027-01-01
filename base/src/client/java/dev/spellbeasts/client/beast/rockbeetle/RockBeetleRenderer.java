@@ -12,7 +12,7 @@ import java.util.stream.IntStream;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Puts the Gritbeetle's shape, animations and textures together, lights up its belly while its mouth is full, and leaves out the
+/** Puts the Gravelgut's shape, animations and textures together, lights up its belly while its mouth is full, and leaves out the
  * crystals that it has burst. */
 final class RockBeetleRenderer extends BeastRenderer<RockBeetle, RockBeetleRenderer.State> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(RockBeetleAnimations.ALL, new Gait(RockBeetleAnimations.WALK, 9, 0.6F));

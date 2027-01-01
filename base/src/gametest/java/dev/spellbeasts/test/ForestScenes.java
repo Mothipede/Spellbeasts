@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * The Stag and the Dreadowl at work on a husk, which is as tall as a player: whether what strikes is what one sees. Then both
+ * The Bramblehorn and the Hooktalon at work on a husk, which is as tall as a player: whether what strikes is what one sees. Then both
  * skins of each, ordinary and rare. Written to {@code build/pictures/<id>_scenes.png} and {@code <id>_choose.png}.
  */
 public final class ForestScenes implements FabricClientGameTest {

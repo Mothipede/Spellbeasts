@@ -4,7 +4,7 @@ import dev.spellbeasts.beast.rockbeetle.BeetleStone;
 import dev.spellbeasts.client.BlockThingRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Draws a stone of the Gritbeetle as a small block that tumbles, or a big one that shakes and falls. */
+/** Draws a stone of the Gravelgut as a small block that tumbles, or a big one that shakes and falls. */
 final class BeetleStoneRenderer extends BlockThingRenderer<BeetleStone> {
     private static final float SMALL = 0.45F;
     private static final float BIG = 0.9F;

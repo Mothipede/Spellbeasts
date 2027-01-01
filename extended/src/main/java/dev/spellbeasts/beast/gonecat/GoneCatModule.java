@@ -11,7 +11,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 
-/** The Gone Cat: a curse that can't be seen, only tracked. Whoever a black cat has scratched has bad luck. */
+/** The Omen Cat: a curse that can't be seen, only tracked. Whoever a black cat has scratched has bad luck. */
 public final class GoneCatModule {
     private static final int BLACK = 0x2A2730;
 

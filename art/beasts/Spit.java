@@ -6,7 +6,7 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** What curse beasts spit: the venom of the Pale Adder, and the blood that the Bloat Leech has drunk. */
+/** What curse beasts spit: the venom of the Pale Adder, and the blood that the Coffin Leech has drunk. */
 public final class Spit implements Creature {
     private static final Ramp VENOM = Ramp.of("#3E5208", "#6F8A10", "#A9C41C", "#DDEB5A", "#FBFFC8");
     private static final Ramp BLOOD = Ramp.of("#2A0306", "#5A0A10", "#981219", "#D0332F", "#FF9A86");

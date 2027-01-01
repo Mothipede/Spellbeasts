@@ -24,7 +24,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.AABB;
 
-/** Draws the Dreadowl on foot and in flight. */
+/** Draws the Hooktalon on foot and in flight. */
 final class OwlRenderer extends BeastRenderer<Owl, OwlRenderer.State> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(OwlAnimations.ALL, new Gait(OwlAnimations.WALK, 11, 0.6F));
 

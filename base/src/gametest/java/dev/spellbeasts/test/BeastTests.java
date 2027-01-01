@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
 import java.util.HashSet;
 import java.util.Set;
@@ -75,6 +76,18 @@ public final class BeastTests {
         assertNear(helper, beast.getScale(), usual * RazorbackModule.TYPE.rareScale());
         beast.setRare(false);
         assertNear(helper, beast.getScale(), usual);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aRareOneSaysSoInItsName(GameTestHelper helper) {
+        BeastEntity beast = Fixtures.beast(helper, RazorbackModule.TYPE, 3, MIDDLE);
+        helper.assertValueEqual(beast.getName(), RazorbackModule.TYPE.entity().getDescription(), "usual name");
+        beast.setRare(true);
+        helper.assertValueEqual(beast.getName(), RazorbackModule.TYPE.rareName(), "rare name");
+        BeastEntity boss = Fixtures.beast(helper, StormheronModule.TYPE, 3, MIDDLE);
+        boss.setRare(true);
+        helper.assertValueEqual(boss.getName(), StormheronModule.TYPE.entity().getDescription(), "name of a super rare boss");
         helper.succeed();
     }
 

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Watches one player who carries a Gone Cat: makes them invisible when they have stood still for long enough, and visible
+ * Watches one player who carries an Omen Cat: makes them invisible when they have stood still for long enough, and visible
  * again when they move, attack or are hurt. Not saved, and gone as soon as they put the item away.
  */
 final class Hiding {

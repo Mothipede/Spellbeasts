@@ -234,7 +234,7 @@ final class BestiaryPages {
         boolean isMet = isMet(type);
         int color = isMet ? INK : HEARD;
         String words = type.id().getPath();
-        pen.title(nameOf(type), type.isBoss() ? Chapter.LEGENDS : Chapter.BEASTS);
+        pen.title(rare == type && !type.isBoss() ? type.rareName() : nameOf(type), type.isBoss() ? Chapter.LEGENDS : Chapter.BEASTS);
         int x = LEFT + (WIDTH - DRAWING_WIDTH) / 2;
         boolean isRare = rare == type;
         pen.picture(pictureOf(type), x, BELOW_TITLE - 2, isMet && !isRare ? 128 : 0, isRare ? 100 : 0, DRAWING_WIDTH, DRAWING_HEIGHT, 256, 200);

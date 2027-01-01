@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Shroudspinner: a spider of the deep caves that hauls you in on a thread. Cut the thread and it falls on its back. */
+/** The Spindlespider: a spider of the deep caves that hauls you in on a thread. Cut the thread and it falls on its back. */
 public final class WebSpiderModule {
     static final SoundEvent AMBIENT = sound("ambient");
     static final SoundEvent HURT = sound("hurt");

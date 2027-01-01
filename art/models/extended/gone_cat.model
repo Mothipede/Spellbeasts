@@ -1,4 +1,4 @@
-# Gone Cat: a starved black stray, a bit bigger than a cat should be, with eyes and a grin too wide for its face. The eyes are parts of
+# Omen Cat: a starved black stray, a bit bigger than a cat should be, with eyes and a grin too wide for its face. The eyes are parts of
 # their own, because they open while the rest can't be seen. The claws lie inside the front paws and only come out to strike.
 model gone_cat
 class GoneCat dev.spellbeasts.client.beast.gonecat
