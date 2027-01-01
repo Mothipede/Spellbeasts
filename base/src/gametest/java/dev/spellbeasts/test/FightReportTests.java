@@ -320,7 +320,7 @@ public final class FightReportTests {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 3, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         List<Fight> over = new ArrayList<>();
         int[] ticks = {0};
-        helper.onEachTick(() -> {
+        Fixtures.onEachTick(helper, AT_MOST, () -> {
             if (fights.isEmpty()) {
                 return;
             }

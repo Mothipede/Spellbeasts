@@ -174,6 +174,14 @@ public final class Fixtures {
         return TestMod.TRICKED.contains(fighter);
     }
 
+    /**
+     * For tests that may take many thousands of ticks. {@link GameTestHelper#onEachTick} would put every one of those ticks on a
+     * list at the start and read all of it in each tick, which took most of the time of a fight report.
+     */
+    public static void onEachTick(GameTestHelper helper, int atMost, Runnable what) {
+        helper.startSequence().thenExecuteFor(atMost, what);
+    }
+
     /** Whether no other mod adds to Spellbeasts. Some tests describe what only the base mod by itself does. */
     public static boolean isAlone() {
         return FabricLoader.getInstance().getEntrypointContainers("spellbeasts", ModInitializer.class).isEmpty();

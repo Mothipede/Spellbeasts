@@ -197,7 +197,7 @@ final class HitRates {
     /** Measures all ways of moving one after the other, writes the numbers into the log and then calls this. */
     void measure(Runnable afterwards) {
         begin();
-        helper.onEachTick(() -> {
+        Fixtures.onEachTick(helper, AT_MOST, () -> {
             if (way > HEEDS) {
                 return;
             }
