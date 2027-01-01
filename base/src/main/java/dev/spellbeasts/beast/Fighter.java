@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -632,6 +633,14 @@ public abstract class Fighter extends Monster {
             hit |= isExposed(victim, from) && strike(victim, attack, strikeSource());
         }
         return hit;
+    }
+
+    /** What the ground is made of under its feet flies up at this place, this far to all sides. */
+    protected final void throwUpGround(Vec3 at, int amount, double wide) {
+        BlockState ground = getBlockStateOn();
+        if (!ground.isAir() && level() instanceof ServerLevel level) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, amount, wide, 0.1, wide, 0.1);
+        }
     }
 
     /** Everyone it may hurt whose hitbox is within this distance along the ground, and 3 blocks up or down. */

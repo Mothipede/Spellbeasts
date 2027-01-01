@@ -21,8 +21,8 @@ The beast, its level, the 1 in 20 rare ones, the walls that hold, and rememberin
 - Useful: `mix` (old masonry in patches), `cavern` or `shell` + `hollow` (rock rooms that keep out water and caves), `path`, `foot`, `loot`, `ledge`, `arch`, `stair`.
 - On dry land, extend `LandPiece` instead: it has land that is moved to fit (`top`, `shape`), winding ways (`Way`), roots and fallen pillars (`limb`), leaves and vines.
 - A carved face or front is a `Relief`: draw its right half as text, once with the stones and once with how far each stands out. The helper does the other half and rounds the edges with stairs.
-- No walls (the block), fences or panes next to something solid: their shape would depend on which chunk is made first (unless you set every side yourself, as `WildPiece.pane` and `fence` do). Never replace one of the stairs in a ring or beside a corner either: the others change their shape.
-- `WildPiece` adds more: `noise` for hills, `ball` and `beam` for arches and branches, `pane` for windows, lanterns, candles and skulls. A pane or bar must be told what it touches, or the halves differ at chunk borders.
+- No walls (the block), fences or panes next to something solid: their shape would depend on which chunk is made first (unless you set every side yourself). Never replace one of the stairs in a ring or beside a corner either: the others change their shape.
+- `WildPiece` adds more: `noise` for hills, `ball` and `beam` for arches and branches.
 - A mistake while the land is made (a property that a block doesn't have, for example) stops the chunk for ever, and the game seems to hang. So every look of a lair is built in the tests: one for each biome in which the saved piece differs.
 - Hard walls or a rock skin around every room underground: caves, water and lava can be right behind it.
 - Chest: `Lairs.LOOT`, or a table of your own.

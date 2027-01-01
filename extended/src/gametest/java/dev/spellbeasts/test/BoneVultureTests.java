@@ -30,7 +30,7 @@ public final class BoneVultureTests {
         double[] fastest = new double[1];
         helper.onEachTick(() -> fastest[0] = Math.max(fastest[0], player.getDeltaMovement().y));
         helper.runAfterDelay(SWOOP.windUp() + SWOOP.active() + 21, () -> {
-            helper.assertValueEqual(player.getHealth(), 13F, "health after the swoop");
+            Fixtures.assertTook(helper, player, BoneVultureModule.TYPE, 7, "health after the swoop");
             helper.assertTrue(fastest[0] > 0.75, "It should throw high: " + fastest[0]);
             helper.assertTrue(player.hasEffect(BoneVultureModule.CURSE.effect()), "It should leave its curse");
             helper.assertValueEqual(player.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER), 2.0, "falls");
@@ -83,7 +83,7 @@ public final class BoneVultureTests {
         BoneVulture vulture = Arena.hunter(helper, BoneVultureModule.TYPE, player, CENTRE.add(0, 5, -2));
         Poses.attack(vulture, DROP);
         helper.runAfterDelay(DROP.windUp() + 20, () -> {
-            helper.assertValueEqual(player.getHealth(), 7F, "health of the one who stayed");
+            Fixtures.assertTook(helper, player, BoneVultureModule.TYPE, 13, "health of the one who stayed");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -98,7 +98,7 @@ public final class BoneVultureTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= BONES.windUp() - 2, "It hit too soon"));
         helper.runAfterDelay(BONES.windUp() + BONES.active() + 4, () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health of the one who stayed");
+            Fixtures.assertTook(helper, player, BoneVultureModule.TYPE, 10, "health of the one who stayed");
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(GreatBone.class, helper.getBounds()).isEmpty(), "Small bones break");
             Fixtures.leave(player);
             helper.succeed();
@@ -111,7 +111,7 @@ public final class BoneVultureTests {
         BoneVulture vulture = Arena.hunter(helper, BoneVultureModule.TYPE, player, CENTRE.add(0, 0, -2));
         Poses.attack(vulture, PECK);
         helper.runAfterDelay(PECK.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 11F, "health after the peck");
+            Fixtures.assertTook(helper, player, BoneVultureModule.TYPE, 9, "health after the peck");
             Fixtures.leave(player);
             helper.succeed();
         });

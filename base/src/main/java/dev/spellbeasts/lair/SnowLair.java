@@ -64,7 +64,6 @@ final class SnowLair extends LairDesign {
         private static final LairPiece.Mix OLD_ICE = LairPiece.Mix.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE);
         private static final LairPiece.Mix ROCK = LairPiece.Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF);
         private static final LairPiece.Mix MOSSY_ROCK = LairPiece.Mix.of(Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.ANDESITE, Blocks.COBBLESTONE);
-        private static final LairPiece.Mix SNOWY = LairPiece.Mix.of(Blocks.SNOW_BLOCK, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE);
         private static final LairPiece.Mix DRIFT = LairPiece.Mix.of(Blocks.SNOW_BLOCK);
         private static final LairPiece.Mix EARTH = LairPiece.Mix.of(Blocks.DIRT, Blocks.STONE, Blocks.COARSE_DIRT);
         private static final LairPiece.Mix TRODDEN = LairPiece.Mix.of(Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE);

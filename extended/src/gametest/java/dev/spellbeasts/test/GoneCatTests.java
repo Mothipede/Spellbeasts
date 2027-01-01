@@ -114,7 +114,7 @@ public final class GoneCatTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= RAKE.windUp(), "It hit too soon"));
         helper.runAfterDelay(RAKE.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 11F, "health after the rake");
+            Fixtures.assertTook(helper, player, GoneCatModule.TYPE, 9, "health after the rake");
             Fixtures.leave(player);
             helper.succeed();
         });

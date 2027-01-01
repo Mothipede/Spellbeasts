@@ -146,7 +146,6 @@ public final class Goldwing extends BeastEntity {
     private Vec3 aimedAt = Vec3.ZERO;
     private Vec3 dive = Vec3.ZERO;
 
-
     /** Client: how much it is flying, 0 to 1, now and a tick ago, so that wings open and fold smoothly. */
     private float flight;
     private float flightBefore;

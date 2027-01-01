@@ -193,12 +193,8 @@ public final class Thousandshard extends SpellBoss {
                 .add(isSeen && distance < SLAM.reach(), SLAM, 3)
                 .add(isSeen && !isBare(), VOLLEY, shards().isEmpty() ? 6 : 2)
                 .add(shards().size() >= 2 && hasRested(SING, SONG_PAUSE), SING, 5)
-                .add(canDive() && (distance > DIVES_FROM || !isSeen || hasRested(BURROW, SONG_PAUSE)), BURROW, isKeptAway() ? 9 : 3)
+                .add(onGround() && (distance > DIVES_FROM || !isSeen || hasRested(BURROW, SONG_PAUSE)), BURROW, isKeptAway() ? 9 : 3)
                 .pick();
-    }
-
-    private boolean canDive() {
-        return onGround();
     }
 
     @Override
@@ -276,7 +272,7 @@ public final class Thousandshard extends SpellBoss {
             }
         } else if (tick == SLAM.windUp() + 2) {
             playSound(ThousandshardModule.SLAM_SOUND, 2, 1);
-            kickUpDust(level, position(), 30);
+            throwUpGround(position(), 30, 0.8);
             for (FloorLine line : lines) {
                 Vec3 along = Vec3.directionFromRotation(0, line.getYRot());
                 for (double at = 1; at < line.length(); at += SPROUTS_EVERY) {
@@ -319,7 +315,7 @@ public final class Thousandshard extends SpellBoss {
         } else if (tick == BURROW.windUp()) {
             playSound(ThousandshardModule.ERUPT, 2, 1);
             playSound(ThousandshardModule.SNAP, 2, 1);
-            throwUpGround(level);
+            throwUpRing(level);
             strikeAround(position(), ERUPTION, BURROW);
             // The floor bursts open round it, and what is left rolls away. Only the mark hurts.
             for (int i = 0; i < 9; i++) {
@@ -337,12 +333,12 @@ public final class Thousandshard extends SpellBoss {
                 playSound(ThousandshardModule.DIG, 1, 1.2F);
             }
             // The ground breaks up along its whole back, not only at its head.
-            kickUpDust(level, position(), 10);
+            throwUpGround(position(), 10, 0.8);
             for (int i = 0; i < PIECES && tick > UNDER_AT + 3 * i; i++) {
-                kickUpDust(level, trail.end(i).with(Direction.Axis.Y, getY()), 3);
+                throwUpGround(trail.end(i).with(Direction.Axis.Y, getY()), 3, 0.8);
             }
         } else if (tick > 6 && tick < BURROW.windUp()) {
-            kickUpDust(level, position(), 12);
+            throwUpGround(position(), 12, 0.8);
         }
     }
 
@@ -364,8 +360,8 @@ public final class Thousandshard extends SpellBoss {
     }
 
     /** The ground it breaks through flies up in a ring round it. */
-    private void throwUpGround(ServerLevel level) {
-        kickUpDust(level, position(), 60);
+    private void throwUpRing(ServerLevel level) {
+        throwUpGround(position(), 60, 0.8);
         BlockState ground = getBlockStateOn();
         if (!ground.isAir()) {
             for (int i = 0; i < 40; i++) {
@@ -442,13 +438,6 @@ public final class Thousandshard extends SpellBoss {
             toss(victim, new Vec3(0, 1, 0), 0.9);
         } else if (attack == COIL) {
             toss(victim, victim.position().subtract(position()), 0.9);
-        }
-    }
-
-    private void kickUpDust(ServerLevel level, Vec3 at, int amount) {
-        BlockState ground = getBlockStateOn();
-        if (!ground.isAir()) {
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, amount, 0.8, 0.1, 0.8, 0.1);
         }
     }
 }

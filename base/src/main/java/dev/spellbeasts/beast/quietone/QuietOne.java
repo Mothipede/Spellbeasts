@@ -125,7 +125,7 @@ public final class QuietOne extends SpellBoss {
                 .add(distance < CLOSE + 1, BEAT, isCrowded() ? 9 : 4)
                 .add(isSeen && distance < GALE.reach() - 2, GALE, 2)
                 .add(isSeen && distance > 2.5 && distance < SWOOP.reach(), SWOOP, 6)
-                .add(isSeen && distance < STARE_REACH - 4, STARE, hasRested(STARE, KISS_PAUSE) ? 4 : 0)
+                .add(isSeen && distance < STARE_REACH - 4 && hasRested(STARE, KISS_PAUSE), STARE, 4)
                 .add(isSeen && distance < 10 && hasRested(KISS, KISS_PAUSE), KISS, 4)
                 .add(getHealth() < getMaxHealth() * MENDS_BELOW && hasRested(MEND, MEND_PAUSE), MEND, distance > CLOSE ? 12 : 5)
                 .add(hasRested(SCATTER, KISS_PAUSE), SCATTER, isKeptAway() || isCrowded() || !isSeen ? 9 : 1)

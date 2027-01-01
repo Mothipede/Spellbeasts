@@ -411,7 +411,7 @@ public final class MendingStagTests {
             before[0] = stag.getHealth();
         });
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(most[0] >= 30, "It should get a fifth of 170 from her at once"))
+                .thenWaitUntil(() -> helper.assertTrue(most[0] >= Fixtures.healthOf(MendingStagModule.TYPE) * 0.18F, "It should get a fifth of its health from her at once"))
                 .thenExecute(() -> {
                     stag.setHealth(10);
                     before[0] = 10;

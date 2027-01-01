@@ -62,7 +62,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Dartfrog | 80 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
 | Emberwolf | 58 | shakes embers off all round; rare: encircle | three leaps |
 | Goldwing | 145 | rare: whirl | feathers, three fans, three dives; rare: two rows of falling blades |
-| Gravemare | 130 | hind kick | pass, grave fire, also under runners; rare: with two ghost horses |
+| Gravemare | 110 | hind kick | pass, grave fire, also under runners; rare: with two ghost horses |
 | Hushmoth | 100 | needle, mirage, gale | scale cloud, falling scales; rare: brood |
 | Ice bear | 110 | slam, breath | ice wall in front of you, which hides the next attack: slide, slam or breath, right through it; rare: the wall bursts at you |
 | Kitefox | 105 | whirl, updraft | gust and dive; rare: razor |
@@ -74,9 +74,9 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Owl | 125 | hides under its wings, and whoever hits it gets the claws; shout, and then it takes off | swoop, or three of them; rare: stare, snatch |
 | Penguin | 115 | slap, and it slides after you; twirls on its belly; rare: bray | slide, plunge, rift; rare: a crack that hunts you, rebound |
 | Quarrymole | 115 | pounds the ground, digs in sooner, fissure | mound run; rare: upheaval |
-| Rattlequill | 95 | rush; rare: burst | volley, rain; rare: lances |
+| Rattlequill | 85 | rush; rare: burst | volley, rain; rare: lances |
 | Razorback | 115 | throws itself on its side, quake; rare: spins after you like a top | charge, three in a row |
-| Rimehare | 110 | thorns | the track, three leaps; rare: kicks plates of ice |
+| Rimehare | 125 | thorns | the track, three leaps; rare: kicks plates of ice |
 | Riptail | 170 | slap, two rings of water; rare: whirlpool | stone, spin, wave, three rolls |
 | Rock beetle | 170 | bite; rare: shatter | rush, spew, rockfall, a heap of stone that it shoves; rare: rampage |
 | Scorpion | 100 | burrow, whirl; rare: two stings | burrow, venom; rare: stings along your tracks |
@@ -88,7 +88,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | The Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
 | Grandmother Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
 | Switchtail | 90 | a ring under your feet, lash | rings and trades; rare: cage, juggle |
-| Web spider | 160 | rare: flurry | snare, web, pounce, a ring of webs, a leap onto whoever is stuck in a web (marked, 2.6 round); rare: brood |
+| Web spider | 140 | rare: flurry | snare, web, pounce, a ring of webs, a leap onto whoever is stuck in a web (marked, 2.6 round); rare: brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
 | Guard | 66 | shove, and the smash once there is room | smash |
 | Scribe | 36 | burn | ink shot; blot under whoever settles down |

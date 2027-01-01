@@ -114,7 +114,6 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     /** Off its brambles. */
     private static final BlockParticleOption LEAVES = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SWEET_BERRY_BUSH.defaultBlockState());
 
-
     private static final EntityDataAccessor<Boolean> DATA_GRAZING =
             SynchedEntityData.defineId(MendingStag.class, EntityDataSerializers.BOOLEAN);
 

@@ -5,17 +5,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.PipeBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
-/** Shapes without straight lines, and the small things that lie about. The lairs of the water, the swamp and the snow share it. */
+/** Shapes without straight lines. The lairs of the water and the snow share it. */
 abstract class WildPiece extends LairPiece {
     protected WildPiece(StructurePieceType type, Layout layout, BlockPos door, Direction ahead) {
         super(type, layout, door, ahead);
@@ -30,19 +24,6 @@ abstract class WildPiece extends LairPiece {
     /** Hills from 0 to 1, about this many blocks from one to the next. The same place always gives the same, like {@link #chance}. */
     protected final double noise(int x, int z, int scale, int salt) {
         return noise(x, z, scale, scale, salt);
-    }
-
-    /** What lies between the given points: {@code {at, value}}, rising by at. Beyond them it stays level. */
-    protected static double curve(double[][] points, double at) {
-        if (at <= points[0][0]) {
-            return points[0][1];
-        }
-        for (int i = 1; i < points.length; i++) {
-            if (at <= points[i][0]) {
-                return Mth.lerp((at - points[i - 1][0]) / (points[i][0] - points[i - 1][0]), points[i - 1][1], points[i][1]);
-            }
-        }
-        return points[points.length - 1][1];
     }
 
     /** How far this place is from the nearest point of a line through these places. */
@@ -81,40 +62,5 @@ abstract class WildPiece extends LairPiece {
             double part = steps == 0 ? 0 : i / (double) steps;
             put(level, chunk, state, (int) Math.round(Mth.lerp(part, x0, x1)), (int) Math.round(Mth.lerp(part, y0, y1)), (int) Math.round(Mth.lerp(part, z0, z1)));
         }
-    }
-
-    protected static BlockState log(Block log, Direction.Axis axis) {
-        return log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
-    }
-
-    /** Glass or bars that fill a window in a wall which runs that way. Something has to stand on both sides of it. */
-    protected static BlockState pane(Block pane, boolean isAcross) {
-        return pane(pane, isAcross, true, true);
-    }
-
-    /**
-     * It has to be told what it touches, because the game only looks at what is built after it, and that differs from chunk to chunk.
-     *
-     * @param before whether something stands beside it on the side of the lower x or z
-     */
-    protected static BlockState pane(Block pane, boolean isAcross, boolean before, boolean after) {
-        BlockState state = pane.defaultBlockState();
-        return isAcross ? state.setValue(IronBarsBlock.WEST, before).setValue(IronBarsBlock.EAST, after)
-                : state.setValue(IronBarsBlock.SOUTH, before).setValue(IronBarsBlock.NORTH, after);
-    }
-
-    /** A fence that touches something on these sides, seen from the door. Like a {@link #pane}, it has to be told. */
-    protected static BlockState fence(Block fence, Direction... sides) {
-        BlockState state = fence.defaultBlockState();
-        for (Direction side : sides) {
-            state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true);
-        }
-        return state;
-    }
-
-    // Small things
-
-    protected final void candles(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int count) {
-        put(level, chunk, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, Math.clamp(count, 1, 4)).setValue(CandleBlock.LIT, true), x, y, z);
     }
 }

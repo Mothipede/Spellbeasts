@@ -19,7 +19,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -680,7 +679,10 @@ public final class Quarrymole extends BeastEntity {
 
     // What it does to the ground
 
-    /** It drives both paws into the ground, a rare one two of the shovels from its back, and three lines of cracks run out from there. Each piece of them bursts soon after. */
+    /**
+     * It drives both paws into the ground, a rare one two of the shovels from its back, and three lines of cracks run out from
+     * there. Each piece of them bursts soon after.
+     */
     private void tickFissure(ServerLevel level, int tick) {
         int run = tick - FISSURE.windUp();
         if (tick == 0) {

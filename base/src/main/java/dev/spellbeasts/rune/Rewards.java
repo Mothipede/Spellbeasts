@@ -44,9 +44,8 @@ public final class Rewards {
     }
 
     /**
-     * One of the enchantments of this beast, by chance, goes up on as many items with a rune as the prize
-     * allows, those in use first. Only enchantments
-     * come into question that at least one of them can take.
+     * One of the enchantments of this beast, by chance, goes up on as many items with a rune as the prize allows, those in use
+     * first. Only enchantments come into question that at least one of them can take.
      *
      * @return whether anything was improved
      */
