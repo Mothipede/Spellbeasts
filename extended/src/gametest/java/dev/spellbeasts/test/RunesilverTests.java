@@ -287,12 +287,12 @@ public final class RunesilverTests {
     }
 
     @GameTest
-    public void aRunicUpgradeTurnsDiamondIntoRunesilver(GameTestHelper helper) {
+    public void aRunesilverUpgradeTurnsDiamondIntoRunesilver(GameTestHelper helper) {
         Item ingot = BookwildItems.RUNESILVER_INGOT;
         FROM_DIAMOND.forEach((diamond, runesilver) -> {
             ItemStack worn = with(helper, diamond, Enchantments.UNBREAKING, 3);
             worn.setDamageValue(50);
-            ItemStack upgraded = smith(helper, BookwildItems.RUNIC_UPGRADE, worn, ingot);
+            ItemStack upgraded = smith(helper, BookwildItems.RUNESILVER_UPGRADE, worn, ingot);
             helper.assertTrue(upgraded.is(runesilver), runesilver + " from " + diamond + ", not " + upgraded);
             helper.assertValueEqual(level(helper, upgraded, Enchantments.UNBREAKING), 3, "enchantment kept on " + runesilver);
             helper.assertValueEqual(upgraded.getDamageValue(), 50, "wear of " + runesilver);
@@ -300,23 +300,25 @@ public final class RunesilverTests {
         });
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         helper.assertTrue(smith(helper, Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, sword, ingot).isEmpty(), "The netherite upgrade is only for netherite");
-        helper.assertTrue(smith(helper, BookwildItems.RUNIC_UPGRADE, sword, Items.NETHERITE_INGOT).isEmpty(), "and the runic one only for runesilver");
+        helper.assertTrue(smith(helper, BookwildItems.RUNESILVER_UPGRADE, sword, Items.NETHERITE_INGOT).isEmpty(), "and the runesilver one only for runesilver");
         for (Item other : List.of(Items.IRON_SWORD, Items.NETHERITE_SWORD)) {
-            helper.assertTrue(smith(helper, BookwildItems.RUNIC_UPGRADE, new ItemStack(other), ingot).isEmpty(), "Only diamond, not " + other);
+            helper.assertTrue(smith(helper, BookwildItems.RUNESILVER_UPGRADE, new ItemStack(other), ingot).isEmpty(), "Only diamond, not " + other);
         }
+        helper.assertValueEqual(new ItemStack(BookwildItems.RUNESILVER_UPGRADE).getHoverName().getString(), "Runesilver Upgrade", "name");
+        helper.assertValueEqual(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE).getHoverName().getString(), "Netherite Upgrade", "the game's own name");
         helper.succeed();
     }
 
     @GameTest
-    public void dungeonsOfTheBookwildHoldRunicUpgrades(GameTestHelper helper) {
+    public void dungeonsOfTheBookwildHoldRunesilverUpgrades(GameTestHelper helper) {
         LootParams params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
         LootTable chest = helper.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/archivist_ruin")));
         int found = 0;
         for (int i = 1; i <= 100; i++) {
             List<ItemStack> loot = chest.getRandomItems(params, i);
-            helper.assertTrue(loot.stream().anyMatch(stack -> !stack.is(BookwildItems.RUNIC_UPGRADE)), "The chest holds its usual things too");
-            found += loot.stream().filter(stack -> stack.is(BookwildItems.RUNIC_UPGRADE)).mapToInt(ItemStack::getCount).sum();
+            helper.assertTrue(loot.stream().anyMatch(stack -> !stack.is(BookwildItems.RUNESILVER_UPGRADE)), "The chest holds its usual things too");
+            found += loot.stream().filter(stack -> stack.is(BookwildItems.RUNESILVER_UPGRADE)).mapToInt(ItemStack::getCount).sum();
         }
         helper.assertTrue(found > 30 && found < 70, "About every second chest holds one, not " + found + " of 100");
         helper.succeed();
