@@ -176,7 +176,12 @@ public final class WildPages {
         } else if (!isFound(site)) {
             BestiaryPages.tornOut(pen);
         } else if (site != PRAYER) {
-            pen.text(Component.translatable("spellbeasts.lore." + site.page), RIGHT, FIRST_LINE, WIDTH, INK);
+            Component lore = Component.translatable("spellbeasts.lore." + site.page);
+            if (site == THOSE_IN_WHITE) {
+                pen.longText(lore, RIGHT, FIRST_LINE, WIDTH, INK);
+            } else {
+                pen.text(lore, RIGHT, FIRST_LINE, WIDTH, INK);
+            }
         } else {
             int y = pen.longText(Component.translatable("spellbeasts.lore." + site.page), RIGHT, FIRST_LINE, WIDTH, INK);
             y = pen.heading(text("wilds.prayer.places"), RIGHT, y + 6);
