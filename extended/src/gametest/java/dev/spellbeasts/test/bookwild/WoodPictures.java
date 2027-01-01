@@ -34,7 +34,7 @@ public final class WoodPictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         String wanted = System.getProperty("spellbeasts.beast", "");
-        if (!wanted.equals("wood") && !wanted.equals("duskwood")) {
+        if (!List.of("wood", "duskwood", "stone").contains(wanted)) {
             return;
         }
         context.runOnClient(client -> {
@@ -46,6 +46,10 @@ public final class WoodPictures implements FabricClientGameTest {
             for (String command : List.of("gamerule spawn_mobs false", "gamerule advance_time false", "gamerule random_tick_speed 0", "gamerule send_command_feedback false",
                 "weather clear", "time set 4000", "gamemode spectator @a")) {
                 world.getServer().runCommand(command);
+            }
+            if (wanted.equals("stone")) {
+                stones(context, world);
+                return;
             }
             if (wanted.equals("duskwood")) {
                 beside(context, world, "spellbeasts:duskwood", "minecraft:dark_oak", "duskwood_and_dark_oak");
@@ -113,6 +117,26 @@ public final class WoodPictures implements FabricClientGameTest {
 
     private static String stripped(String wood) {
         return wood.replace(":", ":stripped_");
+    }
+
+    /** Every stone from the left to the right, and from the back to the front the block with a button on it, stairs, slab, wall and pressure plate. */
+    private static void stones(ClientGameTestContext context, TestSingleplayerContext world) {
+        go(context, world, 5, 8, 13.5, 43);
+        List<String> stones = List.of("wild_rock", "black_brick", "smooth_black_stone", "pale_stone", "pale_stone_brick", "smooth_pale_stone");
+        for (int i = 0; i < stones.size(); i++) {
+            String stone = "spellbeasts:" + stones.get(i);
+            int x = i * 2;
+            boolean isBrick = stone.endsWith("brick");
+            set(world, x, 0, 0, stone.endsWith("wild_rock") ? "spellbeasts:pressed_paper" : isBrick ? stone + "s" : stone);
+            set(world, x, 0, 3, stone + "_stairs[facing=north]");
+            set(world, x, 0, 5, stone + "_slab");
+            set(world, x, 0, 7, stone + "_wall");
+            if (!isBrick) {
+                set(world, x, 0, 9, stone + "_pressure_plate");
+                set(world, x, 0, 1, stone + "_button[face=wall,facing=south]");
+            }
+        }
+        shoot(context, world, "stones");
     }
 
     /** Log, planks, a pair of doors and four trapdoors. */

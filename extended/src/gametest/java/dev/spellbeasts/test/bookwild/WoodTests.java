@@ -7,12 +7,15 @@ import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -21,7 +24,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeafLitterBlock;
@@ -70,6 +77,89 @@ public class WoodTests {
         }
         makes(helper, 1, List.of(BookwildBlocks.THORNY_BLEACHED_LOG.asItem()), WoodSet.BLEACHED.planks.asItem(), 4);
         helper.succeed();
+    }
+
+    /** What the game calls a thing of oak, and what it is called here. */
+    private static Item ours(WoodSet wood, String kind) {
+        return switch (kind) {
+            case "planks" -> wood.planks.asItem();
+            case "log" -> wood.log.asItem();
+            case "stairs" -> wood == WoodSet.DUSKWOOD ? BookwildBlocks.SHELF_STAIRS.asItem() : item(wood.name + "_stairs");
+            default -> item(kind.startsWith("stripped_") ? "stripped_" + wood.name + kind.substring("stripped".length()) : wood.name + "_" + kind);
+        };
+    }
+
+    private static Item vanilla(String name) {
+        return BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).orElseThrow(() -> new AssertionError("no item " + name));
+    }
+
+    private static Item vanilla(String wood, String kind) {
+        return vanilla(kind.startsWith("stripped_") ? "stripped_" + wood + kind.substring("stripped".length()) : wood + "_" + kind);
+    }
+
+    /** Chests, barrels, tools, beds, smokers, charcoal and so on: whatever takes any of the game's own woods takes ours. The recipe book shows the same list. */
+    @GameTest
+    public void recipesForAnyWoodTakeOurs(GameTestHelper helper) {
+        Set<String> checked = new TreeSet<>();
+        for (RecipeHolder<?> recipe : helper.getLevel().getServer().getRecipeManager().getRecipes()) {
+            for (Ingredient part : recipe.value().placementInfo().ingredients()) {
+                for (String kind : List.of("planks", "log", "wood", "stripped_log", "stripped_wood", "stairs", "slab", "fence", "fence_gate", "door", "trapdoor", "button",
+                    "pressure_plate", "sign", "hanging_sign", "shelf", "boat", "chest_boat")) {
+                    if (!part.test(new ItemStack(vanilla("oak", kind))) || !part.test(new ItemStack(vanilla("pale_oak", kind)))) {
+                        continue;
+                    }
+                    checked.add(recipe.id().identifier().getPath());
+                    for (WoodSet wood : WoodSet.ALL) {
+                        helper.assertTrue(part.test(new ItemStack(ours(wood, kind))), recipe.id().identifier() + " doesn't take the " + kind + " of " + wood.name);
+                    }
+                }
+            }
+        }
+        helper.assertTrue(checked.containsAll(List.of("chest", "barrel", "crafting_table", "stick", "bookshelf", "wooden_pickaxe", "shield", "smoker", "charcoal")), "only looked at " + checked);
+        for (WoodSet wood : WoodSet.ALL) {
+            for (String kind : List.of("planks", "log", "stairs", "slab", "fence", "door", "button", "sign", "boat")) {
+                helper.assertTrue(new ItemStack(ours(wood, kind)).has(DataComponents.COOKING_FUEL), kind + " of " + wood.name + " should burn in a furnace");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** The rock of the Rune Wilds does what cobblestone does. */
+    @GameTest
+    public void furnacesAndToolsAreMadeOfWildRock(GameTestHelper helper) {
+        Item rock = BookwildBlocks.PRESSED_PAPER.asItem(), stick = Items.STICK, none = Items.AIR;
+        makes(helper, 3, List.of(rock, rock, rock, rock, none, rock, rock, rock, rock), Items.FURNACE, 1);
+        makes(helper, 3, List.of(rock, rock, rock, none, stick, none, none, stick, none), Items.STONE_PICKAXE, 1);
+        helper.succeed();
+    }
+
+    /** Every shape of every stone, in the crafting table and in the stonecutter. */
+    @GameTest
+    public void stoneIsCraftedAndCut(GameTestHelper helper) {
+        for (String stone : List.of("wild_rock", "black_brick", "smooth_black_stone", "pale_stone", "pale_stone_brick", "smooth_pale_stone")) {
+            boolean isBrick = stone.endsWith("brick");
+            Item block = item(stone.equals("wild_rock") ? "pressed_paper" : isBrick ? stone + "s" : stone), none = Items.AIR;
+            makes(helper, 3, List.of(block, none, none, block, block, none, block, block, block), item(stone + "_stairs"), 4);
+            makes(helper, 3, List.of(block, block, block), item(stone + "_slab"), 6);
+            makes(helper, 3, Collections.nCopies(6, block), item(stone + "_wall"), 6);
+            cuts(helper, block, item(stone + "_stairs"), 1);
+            cuts(helper, block, item(stone + "_slab"), 2);
+            cuts(helper, block, item(stone + "_wall"), 1);
+            if (!isBrick) {
+                makes(helper, 1, List.of(block), item(stone + "_button"), 1);
+                makes(helper, 2, List.of(block, block), item(stone + "_pressure_plate"), 1);
+                cuts(helper, block, item(stone + "_button"), 1);
+                cuts(helper, block, item(stone + "_pressure_plate"), 1);
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void cuts(GameTestHelper helper, Item block, Item result, int count) {
+        SingleRecipeInput input = new SingleRecipeInput(new ItemStack(block));
+        boolean found = helper.getLevel().getServer().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value() instanceof StonecutterRecipe cut
+            && cut.matches(input, helper.getLevel()) && cut.assemble(input).is(result) && cut.assemble(input).getCount() == count);
+        helper.assertTrue(found, "the stonecutter should make " + count + " " + result + " out of " + block);
     }
 
     private static ItemStack peel(GameTestHelper helper, ServerPlayer player, BlockPos at) {

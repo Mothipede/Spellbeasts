@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "spellbeasts:pressed_paper",
+  "result": {
+    "id": "spellbeasts:wild_rock_stairs",
+    "count": 1
+  }
+}

@@ -15,5 +15,19 @@
   "block.spellbeasts.smooth_pale_stone_stairs": "Smooth Pale Stone Stairs",
   "block.spellbeasts.smooth_pale_stone_slab": "Smooth Pale Stone Slab",
   "block.spellbeasts.old_rune": "Old Rune Sand",
-  "block.spellbeasts.brass": "Brass"
+  "block.spellbeasts.brass": "Brass",
+  "block.spellbeasts.wild_rock_stairs": "Wild Rock Stairs",
+  "block.spellbeasts.wild_rock_slab": "Wild Rock Slab",
+  "block.spellbeasts.wild_rock_wall": "Wild Rock Wall",
+  "block.spellbeasts.wild_rock_button": "Wild Rock Button",
+  "block.spellbeasts.wild_rock_pressure_plate": "Wild Rock Pressure Plate",
+  "block.spellbeasts.smooth_black_stone_stairs": "Smooth Black Stone Stairs",
+  "block.spellbeasts.smooth_black_stone_slab": "Smooth Black Stone Slab",
+  "block.spellbeasts.smooth_black_stone_wall": "Smooth Black Stone Wall",
+  "block.spellbeasts.smooth_black_stone_button": "Smooth Black Stone Button",
+  "block.spellbeasts.smooth_black_stone_pressure_plate": "Smooth Black Stone Pressure Plate",
+  "block.spellbeasts.pale_stone_button": "Pale Stone Button",
+  "block.spellbeasts.pale_stone_pressure_plate": "Pale Stone Pressure Plate",
+  "block.spellbeasts.smooth_pale_stone_button": "Smooth Pale Stone Button",
+  "block.spellbeasts.smooth_pale_stone_pressure_plate": "Smooth Pale Stone Pressure Plate"
 }

@@ -185,13 +185,13 @@ public final class BlockPictures implements FabricClientGameTest {
             "stripped_duskwood_wood", "stripped_whitewood_wood", "stripped_bleached_wood", "thorny_bleached_log", "petrified_bone")) {
             pillar(name);
         }
-        for (String name : List.of("shelf_stairs", "whitewood_stairs", "bleached_stairs", "black_brick_stairs", "pale_stone_stairs", "pale_stone_brick_stairs", "smooth_pale_stone_stairs")) {
+        for (String name : List.of("shelf_stairs", "whitewood_stairs", "bleached_stairs", "wild_rock_stairs", "black_brick_stairs", "smooth_black_stone_stairs", "pale_stone_stairs", "pale_stone_brick_stairs", "smooth_pale_stone_stairs")) {
             tile(name, "straight").put(0, 0, 0, state(name, "facing=north"));
             tile(name, "outer corner").put(0, 0, 0, state(name, "facing=north,shape=outer_left"));
             tile(name, "inner corner").put(0, 0, 0, state(name, "facing=north,shape=inner_left"));
             tile(name, "upside down").put(0, 0, 0, state(name, "facing=north,half=top"));
         }
-        for (String name : List.of("duskwood_slab", "whitewood_slab", "bleached_slab", "black_brick_slab", "pale_stone_slab", "pale_stone_brick_slab", "smooth_pale_stone_slab")) {
+        for (String name : List.of("duskwood_slab", "whitewood_slab", "bleached_slab", "wild_rock_slab", "black_brick_slab", "smooth_black_stone_slab", "pale_stone_slab", "pale_stone_brick_slab", "smooth_pale_stone_slab")) {
             tile(name, "lower half").put(0, 0, 0, state(name, "type=bottom"));
             tile(name, "upper half").put(0, 0, 0, state(name, "type=top"));
             tile(name, "both halves").put(0, 0, 0, state(name, "type=double"));
@@ -230,7 +230,10 @@ public final class BlockPictures implements FabricClientGameTest {
         for (String wood : List.of("duskwood", "whitewood", "bleached")) {
             wood(wood + "_");
         }
-        for (String name : List.of("black_brick_wall", "pale_stone_wall", "pale_stone_brick_wall", "smooth_pale_stone_wall")) {
+        for (String stone : List.of("wild_rock", "smooth_black_stone", "pale_stone", "smooth_pale_stone")) {
+            buttonAndPlate(stone + "_");
+        }
+        for (String name : List.of("wild_rock_wall", "black_brick_wall", "smooth_black_stone_wall", "pale_stone_wall", "pale_stone_brick_wall", "smooth_pale_stone_wall")) {
             tile(name, "a post").put(0, 0, 0, state(name, ""));
             tile(name, "a piece of wall").put(0, 0, 0, state(name, "up=true,east=low")).put(1, 0, 0, state(name, "up=false,east=low,west=low")).put(2, 0, 0, state(name, "up=true,west=low"));
             tile(name, "two high").put(0, 0, 0, state(name, "up=true,east=tall")).put(1, 0, 0, state(name, "up=false,east=tall,west=tall")).put(2, 0, 0, state(name, "up=true,west=tall"))
@@ -313,6 +316,14 @@ public final class BlockPictures implements FabricClientGameTest {
         }
     }
 
+    private void buttonAndPlate(String of) {
+        for (String down : new String[] {"", "pressed"}) {
+            String is = "powered=" + !down.isEmpty();
+            tile(of + "button", down.isEmpty() ? "on the ground" : down).put(0, 0, 0, state(of + "button", "face=floor," + is));
+            tile(of + "pressure_plate", down.isEmpty() ? "plain" : down).put(0, 0, 0, state(of + "pressure_plate", is));
+        }
+    }
+
     /** All that is made of a wood and isn't a cube, a pillar, stairs or a slab. */
     private void wood(String wood) {
         String fence = wood + "fence", gate = wood + "fence_gate", door = wood + "door", trapdoor = wood + "trapdoor", shelf = wood + "shelf";
@@ -331,11 +342,7 @@ public final class BlockPictures implements FabricClientGameTest {
         tile(trapdoor, "at the bottom").put(0, 0, 0, state(trapdoor, "facing=north,half=bottom"));
         tile(trapdoor, "at the top").put(0, 0, 0, state(trapdoor, "facing=north,half=top"));
         tile(trapdoor, "open").put(0, 0, 0, state(trapdoor, "facing=south,open=true"));
-        for (String down : new String[] {"", "pressed"}) {
-            String is = "powered=" + !down.isEmpty();
-            tile(wood + "button", down.isEmpty() ? "on the ground" : down).put(0, 0, 0, state(wood + "button", "face=floor," + is));
-            tile(wood + "pressure_plate", down.isEmpty() ? "plain" : down).put(0, 0, 0, state(wood + "pressure_plate", is));
-        }
+        buttonAndPlate(wood);
         String words = "{front_text:{messages:[\"\",\"Spellbeasts\",\"\",\"\"]}}", dark = words.replace("messages", "color:\"" + (wood.startsWith("duskwood") ? "white" : "black") + "\",messages");
         BlockState back = GROUND.defaultBlockState();
         for (int turn = 0; turn < 4; turn++) {
