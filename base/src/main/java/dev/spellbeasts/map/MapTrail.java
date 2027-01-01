@@ -12,10 +12,10 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Inventory;
@@ -85,7 +85,7 @@ final class MapTrail {
         if (target == null) {
             search(level, player, map, trail);
         } else if (target.dimension() != level.dimension()) {
-            trail.sayOnce(player, Component.translatable("map.spellbeasts.elsewhere"));
+            trail.leadsNowhere(player);
         } else {
             lead(level, player, group, target, trail);
         }
@@ -119,8 +119,7 @@ final class MapTrail {
         StructureStart found = trail.search.nearest();
         if (found == null) {
             // The finished search stays, so that it isn't done again until the player is somewhere else.
-            trail.sayOnce(player, trail.hasLairs ? Component.translatable("map.spellbeasts.none", trail.group.displayName(), trail.range)
-                    : Component.translatable("map.spellbeasts.wrong_dimension", trail.group.displayName()));
+            trail.leadsNowhere(player);
             return;
         }
         trail.search = null;
@@ -260,7 +259,7 @@ final class MapTrail {
         private boolean hasLairs;
         /** Where the straight line to the lair begins. */
         private @Nullable Vec3 from;
-        /** Whether it still has to sound, or to say that it leads nowhere. */
+        /** Whether it still has to sound, or to click because it leads nowhere. */
         private boolean isNew = true;
 
         private Trail(ServerLevel level, BeastGroup group, int range) {
@@ -269,10 +268,10 @@ final class MapTrail {
             this.range = range;
         }
 
-        /** In the chat, because the line above the hotbar may belong to another mod. */
-        private void sayOnce(ServerPlayer player, Component message) {
+        /** It clicks once, like a locked chest. */
+        private void leadsNowhere(ServerPlayer player) {
             if (isNew) {
-                player.sendSystemMessage(message);
+                level.playSound(null, player.blockPosition(), SoundEvents.CHEST_LOCKED, SoundSource.PLAYERS, 0.7F, 1.3F);
                 isNew = false;
             }
         }

@@ -18,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -75,11 +74,6 @@ public class GateTests {
         helper.getLevel().addFreshEntity(thrown);
     }
 
-    /** Whether this line has come in the chat since the last time somebody asked. */
-    private static boolean isTold(ServerPlayer player, String key) {
-        return Fixtures.take(player, ClientboundSystemChatPacket.class).stream().anyMatch(packet -> packet.toString().contains(key));
-    }
-
     @GameTest(maxTicks = 250)
     public void keysAndBreathOpenThePortal(GameTestHelper helper) {
         ring(helper);
@@ -91,11 +85,9 @@ public class GateTests {
         helper.runAfterDelay(10, () -> {
             use(helper, player, Items.AIR, locks.get(3));
             helper.assertBlockProperty(locks.get(3), KeystoneBlock.LOCK, Lock.EMPTY);
-            helper.assertTrue(!isTold(player, "portal.keys_set"), "the hint came too early");
         });
         helper.runAfterDelay(25, () -> {
             locks.forEach(lock -> helper.assertBlockProperty(lock, KeystoneBlock.LOCK, Lock.TURNED));
-            helper.assertTrue(isTold(player, "portal.keys_set"), "no hint");
             helper.assertTrue(Gate.middleBeside(helper.getLevel(), helper.absolutePos(locks.getFirst())) != null, "should be ready");
             for (BlockPos stone : List.of(MIDDLE.offset(2, 0, -1), MIDDLE.offset(1, 0, 2))) {
                 Block was = helper.getBlockState(stone).getBlock();
@@ -108,7 +100,6 @@ public class GateTests {
         // The dragon of the test world is alive.
         helper.runAfterDelay(95, () -> {
             helper.assertBlockNotPresent(GateModule.PORTAL, MIDDLE);
-            helper.assertTrue(isTold(player, "portal.dragon_lives"), "nobody says that the dragon lives");
             player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             splash(helper, player);
         });

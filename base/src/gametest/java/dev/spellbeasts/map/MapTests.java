@@ -21,7 +21,6 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -287,16 +286,17 @@ public final class MapTests {
         }).thenSucceed();
     }
 
-    /** There are no lairs of the Nether in the Overworld. The map says so and is kept. */
+    /** There are no lairs of the Nether in the Overworld. The map is kept, and shows no trail. */
     @GameTest(maxTicks = 200)
     public void theWrongDimension(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         player.setItemInHand(InteractionHand.OFF_HAND, LairMapItem.of(BeastGroup.NETHER));
-        helper.succeedWhen(() -> {
-            helper.assertTrue(said(player, "map.spellbeasts.wrong_dimension"), "Not a word");
+        helper.runAfterDelay(100, () -> {
             helper.assertTrue(LairMapItem.groupOf(player.getOffhandItem()) == BeastGroup.NETHER, "The map is gone");
+            helper.assertTrue(Fixtures.messages(player).isEmpty(), "Nothing may be written in the chat");
             Fixtures.leave(player);
+            helper.succeed();
         });
     }
 
@@ -459,9 +459,5 @@ public final class MapTests {
         StructureStart start = TestLair.start(lair.value(), pos, corner);
         chunk.setStartForStructure(lair.value(), start);
         level.onStructureStartsAvailable(chunk);
-    }
-
-    private static boolean said(ServerPlayer player, String key) {
-        return Fixtures.messages(player).stream().anyMatch(message -> message.getContents() instanceof TranslatableContents text && text.getKey().equals(key));
     }
 }

@@ -15,10 +15,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +67,7 @@ public final class Rewards {
                 .map(stack -> Runes.asEnchantable(player, stack)).toList();
         raised.forEach(stack -> raise(player, stack, chosen, prize.levels()));
         chosen.unwrapKey().ifPresent(key -> Bestiary.note(player, Set.of(Bestiary.gives(type, key))));
-        celebrate(player, raised, Component.translatable("spellbeasts.reward.raised", chosen.value().description(), names(raised)));
+        celebrate(player, raised);
         raised.forEach(Runes::wear);
         return true;
     }
@@ -95,7 +94,7 @@ public final class Rewards {
         if (raised.isEmpty()) {
             return false;
         }
-        celebrate(player, raised, Component.translatable("spellbeasts.reward.raised_all", names(raised)));
+        celebrate(player, raised);
         raised.forEach(Runes::wear);
         return true;
     }
@@ -113,26 +112,13 @@ public final class Rewards {
                 now.set(enchantment, Math.min(now.getLevel(enchantment) + levels, EnchantmentRules.get().limit(player, stack, enchantment))));
     }
 
-    /** The names of the items, one after the other. */
-    private static Component names(Iterable<ItemStack> stacks) {
-        MutableComponent names = Component.empty();
-        for (ItemStack stack : stacks) {
-            if (!names.getSiblings().isEmpty()) {
-                names.append(", ");
-            }
-            names.append(stack.getHoverName());
-        }
-        return names;
-    }
-
-    /** In the chat, because it is worth reading twice, and seen and heard by everyone near. */
-    private static void celebrate(ServerPlayer player, Iterable<ItemStack> raised, Component message) {
-        player.sendSystemMessage(message);
+    /** Seen and heard by everyone near. A rune that is used up breaks with the sound of a tool. */
+    private static void celebrate(ServerPlayer player, Iterable<ItemStack> raised) {
         for (ItemStack stack : raised) {
             // The advancement for the first enchanted item.
             CriteriaTriggers.ENCHANTED_ITEM.trigger(player, stack, 0);
             if (Runes.uses(stack) == 1) {
-                player.sendSystemMessage(Component.translatable("spellbeasts.reward.rune_gone", stack.getHoverName()));
+                player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1, 0.8F);
             }
         }
         player.level().playSound(null, player.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
