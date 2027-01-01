@@ -1,6 +1,6 @@
 """A film of every sound of our own, one after the other, in the game and with its name on it.
 
-  python3 art/sounds/gallery.py plan new '^(founder|shapeshifter)[.]'      what to play, into extended/build/pictures/heard_new.plan
+  python3 art/sounds/gallery.py plan new '^shapeshifter[.]' '^founder[.]'   what to play, into extended/build/pictures/heard_new.plan
   sh gradlew :extended:runClientGameTest -Pbeast=heard_new                 plays it in the game and films that (SoundGallery)
   python3 art/sounds/gallery.py film new out.mp4                          puts pictures, sounds and names together
 
@@ -13,9 +13,9 @@ import listen
 ROOT = listen.ROOT
 # Whose sounds these are, if that isn't in their name. Everything else is a block or a thing that is shown instead.
 SHOWN = [(r"^beast\.(bind|open|step)$", "entity:razorback"), (r"^beast\.(\w+)\.", r"entity:\1"), (r"^boss\.", "entity:nine_blades"),
-         (r"^keymaster\.", "entity:keymaster"), (r"^binder\.(ink|blot|light|burn)", "entity:binder_scribe"), (r"^binder\.(throw|chain)", "entity:binder_catcher"),
+         (r"^keymaster\.", "entity:keymaster"), (r"^binder\.(ink|blot|light|burn)", "entity:binder_scribe"), (r"^binder\.(throw|chain|slap|whirl)", "entity:binder_catcher"),
          (r"^binder\.", "entity:binder_warden"), (r"^(shapeshifter|founder)\.", r"entity:\1"), (r"^power\.kitefox", "entity:kitefox"),
-         (r"^power\.wing", "entity:stormheron"), (r"^block\.wax\.", "blocks:red_wax"), (r"^rune_stone\.", "blocks:rune_stone"),
+         (r"^power\.stormheron", "entity:stormheron"), (r"^block\.wax\.", "blocks:red_wax"), (r"^rune_stone\.", "blocks:rune_stone"),
          (r"^block\.(keystone|bookwild_portal)\.", "portal"), (r"^block\.(altar|colosseum_way)\.", "blocks:altar"), (r"^map\.", "blocks:minecraft:cartography_table"),
          (r"^lightning\.", "blocks:minecraft:lightning_rod"), (r"^death_curse\.", "blocks:minecraft:wither_rose"), (r"^cursed_night\.", "blocks:minecraft:bell"),
          (r"^island\.(\w+)", r"island:\1")]
@@ -41,10 +41,11 @@ def scene(event):
         if found: return found.expand(shown)
     return "blocks:minecraft:jukebox"
 
-def plan(name, pattern):
-    events = [e for e in listen.ours() if re.search(pattern, e)]
-    order = {s: i for i, s in reversed(list(enumerate(map(scene, events))))}
-    events.sort(key=lambda e: order[scene(e)])
+def plan(name, *patterns):
+    """In the order of the patterns, and then by the names of those who make them."""
+    lang, place = texts(), lambda e: next((i for i, p in enumerate(patterns) if re.search(p, e)), None)
+    events = [e for e in listen.ours() if place(e) is not None]
+    events.sort(key=lambda e: (place(e), title(scene(e), e, lang), scene(e)))
     with concurrent.futures.ProcessPoolExecutor() as pool: long = list(pool.map(ticks, events, chunksize=4))
     os.makedirs(ROOT + "/extended/build/pictures", exist_ok=True)
     with open(f"{ROOT}/extended/build/pictures/heard_{name}.plan", "w") as f:

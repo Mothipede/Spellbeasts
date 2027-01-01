@@ -23,6 +23,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -33,7 +35,10 @@ public final class SoundGallery implements FabricClientGameTest {
     private static final String NAME = "heard_";
     private static final BlockPos MIDDLE = new BlockPos(0, -60, 0);
     private static final List<String> SWIMMERS = List.of("squid", "riptail", "lure_angler");
-    private static final double ISLAND_FROM = 46;
+    /** They reach far out of the box that one hits. */
+    private static final List<String> WIDER_THAN_THEY_ARE = List.of("squid", "thousandshard", "mother_shell", "scorpion", "nine_blades", "lure_angler", "grudge_goat", "mending_stag");
+    private static final double ISLAND_FROM = 50;
+    private static final double EYES = 1.62;
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -69,6 +74,7 @@ public final class SoundGallery implements FabricClientGameTest {
             SoundLog log = new SoundLog(context);
             String scene = "";
             int tick = 0;
+            long began = 0;
             for (Sound sound : sounds) {
                 // What is heard while the next scene is put up doesn't belong in the film.
                 log.tick(-1);
@@ -76,17 +82,18 @@ public final class SoundGallery implements FabricClientGameTest {
                     scene = sound.scene;
                     show(scene);
                 }
-                for (int i = 0; i < sound.ticks; i++, tick++) {
+                began = context.computeOnClient(client -> client.level.getGameTime());
+                for (int i = 0; i < sound.ticks; i += 2, tick += 2) {
                     log.tick(tick);
                     if (i == 2) {
                         play(sound);
                     }
-                    context.waitTick();
-                    if (tick % 2 == 0) {
-                        context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "%s_%03d", asked, tick / 2)).withSize(960, 540).disableCounterPrefix());
-                    }
+                    // Each picture takes two ticks.
+                    context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "%s_%03d", asked, tick / 2)).withSize(960, 540).disableCounterPrefix());
                 }
             }
+            long took = context.computeOnClient(client -> client.level.getGameTime()) - began;
+            System.out.println("SOUNDS the last one took " + took + " ticks instead of " + sounds.getLast().ticks);
             log.save(context, asked);
         }
     }
@@ -126,16 +133,24 @@ public final class SoundGallery implements FabricClientGameTest {
         }
         boolean isPool = SWIMMERS.contains(what);
         run("execute in minecraft:overworld run tp @a 0 -55 8");
-        run("execute in minecraft:overworld run kill @e[type=!player]");
-        run("execute in minecraft:overworld run fill -12 -60 -12 12 -48 12 " + (isPool ? "glass" : "air"));
-        run("execute in minecraft:overworld run fill -12 -61 -12 12 -61 12 grass_block");
+        context.waitTicks(20);
+        // Killed, they would still make their last sounds.
+        world.getServer().runOnServer(server -> server.overworld().getEntities((Entity) null, AABB.ofSize(Vec3.ZERO, 60, 400, 60), one -> !(one instanceof Player)).forEach(Entity::discard));
+        run("fill -12 -60 -12 12 -48 12 " + (isPool ? "glass" : "air"));
+        run("fill -12 -61 -12 12 -61 12 grass_block");
         if (isPool) {
-            run("execute in minecraft:overworld run fill -11 -60 -11 11 -49 11 water");
+            run("fill -11 -60 -11 11 -49 11 water");
             run("effect give @a conduit_power infinite 0 true");
         }
         if (scene.startsWith("entity:")) {
-            double size = world.getServer().computeOnServer(server -> put(server.overworld(), what));
-            look(new Vec3(1.2 + size * 0.55, -60 + size * 0.45 + 0.8, 1.6 + size * 1.15), new Vec3(0.5, -60 + size * 0.28, 0.5));
+            world.getServer().runOnServer(server -> put(server.overworld(), what));
+            // Those in the water rise or sink a little first.
+            context.waitTicks(20);
+            AABB box = world.getServer().computeOnServer(server -> server.overworld().getEntities((Entity) null, AABB.ofSize(new Vec3(0.5, -56, 0.5), 8, 16, 8),
+                one -> BuiltInRegistries.ENTITY_TYPE.getKey(one.getType()).getPath().equals(what)).getFirst().getBoundingBox());
+            double size = Math.max(box.getXsize(), box.getYsize()) * (WIDER_THAN_THEY_ARE.contains(what) ? 1.6 : 1);
+            Vec3 middle = box.getCenter();
+            look(middle.add(0.5 + size * 0.5, size * 0.25 + 0.5, 0.8 + size * 1.05), middle.add(0, -0.1 * size, 0));
         } else if (scene.equals("portal")) {
             world.getServer().runOnServer(server -> {
                 Gate.build(server.overworld(), MIDDLE);
@@ -148,15 +163,14 @@ public final class SoundGallery implements FabricClientGameTest {
                 run("fill -2 -60 -3 2 -59 -1 spellbeasts:red_wax");
                 run("fill -1 -58 -3 1 -58 -2 spellbeasts:red_wax");
             }
-            look(new Vec3(2.1, -58.2, 3), new Vec3(0.5, -59.5, 0.5));
+            look(new Vec3(1.8, -58.3, 2.6), new Vec3(0.5, -59.4, 0.5));
         }
         context.waitTicks(25);
     }
 
-    /** @return its height or its width, whichever is more */
-    private static double put(ServerLevel level, String what) {
+    private static void put(ServerLevel level, String what) {
         Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(Spellbeasts.id(what)).create(level, EntitySpawnReason.COMMAND);
-        entity.snapTo(0.5, SWIMMERS.contains(what) ? -59 : -60, 0.5, 0, 0);
+        entity.snapTo(0.5, SWIMMERS.contains(what) ? -56 : -60, 0.5, 0, 0);
         if (entity instanceof Fighter fighter) {
             fighter.setBeastLevel(3);
             fighter.setNoAi(true);
@@ -169,12 +183,12 @@ public final class SoundGallery implements FabricClientGameTest {
         entity.setSilent(true);
         entity.setNoGravity(true);
         level.addFreshEntity(entity);
-        return Math.max(entity.getBbHeight(), entity.getBbWidth());
     }
 
     private void look(Vec3 from, Vec3 to) {
         eye = from;
-        run(String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f facing %.3f %.3f %.3f", from.x, from.y - 1.62, from.z, to.x, to.y, to.z));
+        // The command turns the player as if the eyes were at the feet.
+        run(String.format(Locale.ROOT, "execute at @p run tp @a %.3f %.3f %.3f facing %.3f %.3f %.3f", from.x, from.y - EYES, from.z, to.x, to.y - EYES, to.z));
         context.waitTicks(5);
         world.getConnection().waitForChunksRender(false, 20 * 30);
     }
