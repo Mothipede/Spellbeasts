@@ -56,13 +56,12 @@ public final class ArchivistPictures implements FabricClientGameTest {
                 ServerLevel level = running.overworld();
                 ServerPlayer player = running.getPlayerList().getPlayers().getFirst();
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
-                Chains.set(player, Chains.FULL - 1);
                 Catcher catcher = BinderModule.CATCHER.create(level, EntitySpawnReason.COMMAND);
                 catcher.setBeastLevel(2);
-                catcher.snapTo(0.5, -60, 0.5, 0, 0);
+                catcher.snapTo(0.5, -60, -5.5, 0, 0);
                 level.addFreshEntity(catcher);
                 catcher.setTarget(player);
-                Poses.attack(catcher, Catcher.SLAP);
+                Poses.attack(catcher, Catcher.CHAIN_THROW);
             });
             // A picture takes longer than a tick.
             server.runCommand("tick freeze");

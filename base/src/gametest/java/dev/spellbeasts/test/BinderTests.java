@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.binder.ChainHook;
-import dev.spellbeasts.binder.Chains;
 import dev.spellbeasts.binder.Guard;
 import dev.spellbeasts.binder.InkShot;
 import dev.spellbeasts.binder.Scribe;
@@ -59,36 +58,17 @@ public final class BinderTests {
     }
 
     @GameTest(maxTicks = 100)
-    public void hittingTheCatcherTakesAChainOff(GameTestHelper helper) {
+    public void everyChainSnatchesWhatThePlayerHolds(GameTestHelper helper) {
         Fixtures.floor(helper);
-        Catcher catcher = binder(helper, BinderModule.CATCHER, MIDDLE.add(0, 0, -1));
-        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 1));
-        catcher.setTarget(player);
-        Poses.attack(catcher, Catcher.SLAP);
-        helper.runAfterDelay(20, () -> {
-            helper.assertValueEqual(player.getMaxHealth() - player.getHealth(), 4F, "damage");
-            helper.assertValueEqual(Chains.on(player), 1, "chains after a slap");
-            hit(player, catcher);
-            helper.assertValueEqual(Chains.on(player), 0, "chains after hitting back");
-            helper.assertTrue(Fixtures.trickWorked(catcher), "That is the trick");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 100)
-    public void thirdChainThrowsAwayWhatThePlayerHolds(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        Catcher catcher = binder(helper, BinderModule.CATCHER, MIDDLE.add(0, 0, -1));
-        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 1));
+        Catcher catcher = binder(helper, BinderModule.CATCHER, MIDDLE.add(0, 0, -3));
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 3));
         Fixtures.hold(player, Items.DIAMOND_SWORD);
-        Chains.set(player, Chains.FULL - 1);
         catcher.setTarget(player);
-        Poses.attack(catcher, Catcher.SLAP);
-        helper.runAfterDelay(20, () -> {
+        Poses.attack(catcher, Catcher.CHAIN_THROW);
+        helper.runAfterDelay(Catcher.CHAIN_THROW.windUp() + 8, () -> {
             helper.assertTrue(player.getMainHandItem().isEmpty(), "The sword should be gone");
-            helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS) && player.hasEffect(MobEffects.WEAKNESS), "The player should be slow and weak");
             helper.assertValueEqual(Fixtures.count(helper, Items.DIAMOND_SWORD), 1, "swords on the floor");
+            helper.assertTrue(player.getActiveEffects().isEmpty(), "Losing the sword is enough");
             Fixtures.leave(player);
             helper.succeed();
         });

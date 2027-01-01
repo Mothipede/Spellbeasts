@@ -58,7 +58,7 @@ Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 ## 5. What else is in the jar
 
-- **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he snatches what you hold and throws it behind him. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
+- **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** throws a chain. Each time it hits, he snatches what you hold and throws it behind him, and you have to go and get it. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
 - **Advancements** show the way, up to The Founder.
 
 ### Bait, sleep and old foes
@@ -163,7 +163,7 @@ No test can judge these.
 - [ ] The Rattlequill: do you find out that its quills can be pulled out, and can you see them in tall grass? Can you get half of them while it shoots? Do you slip through the gaps of a volley, and stop in time for the rain?
 - [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
 - [ ] Binders and curses do the same. Run from a Guard: do you see the dust where he will land, and can you still turn round? Is the Scribe's ink still slow enough, now that he throws two drops at runners? Can you get between them?
-- [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? He must not be able to snatch your sword without giving you a chance.
+- [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? And can you sidestep his chain, and get your sword back before the next one?
 - [ ] On a cursed night, just run. The Clinger is a little faster than a sprint, the Glutton Hound keeps up, and the Omen Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too. And do its columns of wind throw you up so that the fall hurts, but not so much that it feels unfair?
