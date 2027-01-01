@@ -1,6 +1,7 @@
 package dev.spellbeasts.client.colosseum;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -12,21 +13,27 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.spellbeasts.Spellbeasts;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.function.Consumer;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.util.ARGB;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The sky of the colosseum: a black hole above its gate, stars everywhere that circle it, the closer ones faster, and a Milky
- * Way that stands still. All are flat pictures on the sky. The hole is painted by black_hole.fsh, and circling_stars.vsh moves the stars.
+ * The sky of the colosseum: a black hole above its gate, stars everywhere that circle it, the closer ones faster, and a
+ * galaxy on the other side. All are flat pictures on the sky. The hole is painted by black_hole.fsh, and circling_stars.vsh moves the stars.
  */
 public final class ColosseumSky {
     /** @param size half as wide as the smallest */
@@ -50,32 +57,48 @@ public final class ColosseumSky {
     /** How far the picture reaches, in radii of the hole. */
     private static final float PICTURE = 4.6F;
 
-    private static @Nullable GpuBuffer stars, picture, milkyWay;
-    private static int milkyWayCount;
+    private static @Nullable GpuBuffer stars, picture, galaxy, black;
+    private static int galaxySquares;
 
-    /** The Milky Way, in squares of half a degree. */
-    private static final float MILKY_WAY_PIXEL = 0.5F;
-    /** How many squares it is long and wide. */
-    private static final int MILKY_WAY_LONG = 380, MILKY_WAY_WIDE = 64;
-    /** In degrees: how far it tilts, and where its brightest part is, counted from the north towards the east. */
-    private static final float MILKY_WAY_TILT = 34, MILKY_WAY_MIDDLE = -35;
-
+    /** Draws it before the world, like the game does with its own sky. */
     public static void render(RenderPass pass) {
-        if (stars == null || picture == null || milkyWay == null) {
-            stars = build("Colosseum stars", DefaultVertexFormat.POSITION_TEX_COLOR, starCount(), ColosseumSky::addStars);
-            picture = build("Black hole", DefaultVertexFormat.POSITION_TEX, 1, ColosseumSky::addPicture);
-            milkyWay = build("Milky Way", DefaultVertexFormat.POSITION_TEX_COLOR, MILKY_WAY_LONG * MILKY_WAY_WIDE, ColosseumSky::addMilkyWay);
+        render(pass, RenderSystem.getModelViewMatrixCopy());
+    }
+
+    /**
+     * Draws it into a finished picture, wherever no block or creature is. Shader packs paint a sky with a sun and clouds over ours,
+     * so with one this comes after it. The light and the shadows of the pack stay.
+     */
+    public static void renderOver(RenderTarget target, Matrix4fc view) {
+        buildAll();
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Colosseum sky", RenderPassLayouts.COLOR_DEPTH,
+            target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+            draw(pass, STARS, writeTransform(view), black, 6);
+            render(pass, new Matrix4f(view));
         }
-        draw(pass, STARS, writeTransform(RenderSystem.getModelViewMatrixCopy()), milkyWay, milkyWayCount);
+    }
+
+    private static void render(RenderPass pass, Matrix4f view) {
+        buildAll();
+        draw(pass, STARS, writeTransform(view), galaxy, galaxySquares);
         // The hole is straight ahead at -z.
-        Matrix4f place = RenderSystem.getModelViewMatrixCopy().rotateY(LEFT * Mth.DEG_TO_RAD).rotateX(UP * Mth.DEG_TO_RAD);
-        var transform = writeTransform(place);
+        var transform = writeTransform(view.rotateY(LEFT * Mth.DEG_TO_RAD).rotateX(UP * Mth.DEG_TO_RAD));
         draw(pass, STARS, transform, stars, starCount());
         draw(pass, HOLE, transform, picture, 1);
     }
 
-    private static GpuBufferSlice writeTransform(Matrix4f place) {
-        return RenderSystem.getDynamicUniforms().writeTransform(place, new Vector4f(1, 1, 1, 1));
+    private static void buildAll() {
+        if (stars == null) {
+            stars = build("Colosseum stars", DefaultVertexFormat.POSITION_TEX_COLOR, starCount(), ColosseumSky::addStars);
+            picture = build("Black hole", DefaultVertexFormat.POSITION_TEX, 1, ColosseumSky::addPicture);
+            galaxy = build("Galaxy", DefaultVertexFormat.POSITION_TEX_COLOR, Galaxy.SQUARES, builder -> galaxySquares = Galaxy.add(builder, FAR));
+            black = build("Black behind the stars", DefaultVertexFormat.POSITION_TEX_COLOR, 6, ColosseumSky::addBlack);
+        }
+    }
+
+    private static GpuBufferSlice writeTransform(Matrix4fc place) {
+        // The game keeps the matrix it gets, so it must not be one that is turned further afterwards.
+        return RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(place), new Vector4f(1, 1, 1, 1));
     }
 
     private static void draw(RenderPass pass, RenderPipeline pipeline, GpuBufferSlice transform, GpuBuffer buffer, int quads) {
@@ -97,6 +120,8 @@ public final class ColosseumSky {
             .withBindGroupLayout(BindGroupLayouts.PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            // The shaders put it as far away as anything can be, so it only shows where nothing else is.
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .withVertexBinding(0, format)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build();
@@ -141,56 +166,16 @@ public final class ColosseumSky {
         builder.addVertex(corner.x, corner.y, corner.z).setUv(turns, 0).setColor(color);
     }
 
-    /** The soft band of light that one sees from a dark place on Earth, in clouds and with dark dust in its middle. */
-    private static void addMilkyWay(BufferBuilder builder) {
-        // Along the band x goes from south over west to north. It tilts up in the west and dips below the horizon in the east.
-        Matrix4f place = new Matrix4f().rotateZ(-MILKY_WAY_TILT * Mth.DEG_TO_RAD);
-        RandomSource random = RandomSource.create(3);
-        milkyWayCount = 0;
-        for (int x = 0; x < MILKY_WAY_LONG; x++) {
-            for (int y = 0; y < MILKY_WAY_WIDE; y++) {
-                float along = (x + 0.5F) * MILKY_WAY_PIXEL, across = (y + 0.5F - MILKY_WAY_WIDE / 2F) * MILKY_WAY_PIXEL;
-                float cloud = 0.5F * noise(along / 13, across / 7, 1) + 0.3F * noise(along / 5, across / 3, 2) + 0.2F * noise(along / 1.8F, across / 1.3F, 3);
-                // It wanders a little, and is thicker in some places than in others.
-                float off = across + 5 * (noise(along / 24, 0, 4) - 0.5F);
-                float wide = 4.5F + 5 * noise(along / 18, 0, 5);
-                float light = (float) Math.exp(-off * off / (wide * wide)) * (0.25F + 1.25F * cloud);
-                float dust = (float) Math.exp(-Mth.square((off - 1.5F + 4 * (noise(along / 9, 0, 6) - 0.5F)) / 1.7F));
-                light *= 1 - 0.85F * dust * Math.clamp(noise(along / 8, across / 4, 7) * 2.2F - 0.5F, 0.0F, 1.0F);
-                // Nothing is left of it at both ends, nor at the edges of the band.
-                light *= Mth.sin(along / (MILKY_WAY_LONG * MILKY_WAY_PIXEL) * Mth.PI);
-                int shade = Math.round(light * 9 + random.nextFloat() * 0.8F - 0.4F);
-                if (shade <= 0) {
-                    continue;
-                }
-                int tint = noise(along / 15, across / 8, 8) < 0.5F ? 0xFF5E5A96 : 0xFF4A7C90;
-                int color = ARGB.color(Math.min(shade * 17, 150), ARGB.srgbLerp(Math.min(shade / 9F, 1), tint, 0xFFF0E6EE));
-                milkyWayCount++;
-                addMilkyWayCorner(builder, place, x, y, color);
-                addMilkyWayCorner(builder, place, x + 1, y, color);
-                addMilkyWayCorner(builder, place, x + 1, y + 1, color);
-                addMilkyWayCorner(builder, place, x, y + 1, color);
-            }
+    /** Black all around, as a box that is seen from inside. */
+    private static void addBlack(BufferBuilder builder) {
+        for (Direction side : Direction.values()) {
+            Vector3f out = side.step(), right = side.getAxis().isVertical() ? new Vector3f(1, 0, 0) : new Vector3f(out).cross(0, 1, 0);
+            Vector3f up = new Vector3f(right).cross(out);
+            addStar(builder, new Vector3f(out).sub(right).sub(up).mul(FAR), 0, 0xFF000000);
+            addStar(builder, new Vector3f(out).add(right).sub(up).mul(FAR), 0, 0xFF000000);
+            addStar(builder, new Vector3f(out).add(right).add(up).mul(FAR), 0, 0xFF000000);
+            addStar(builder, new Vector3f(out).sub(right).add(up).mul(FAR), 0, 0xFF000000);
         }
-    }
-
-    private static void addMilkyWayCorner(BufferBuilder builder, Matrix4f place, int x, int y, int color) {
-        float along = (x - MILKY_WAY_LONG / 2F) * MILKY_WAY_PIXEL * Mth.DEG_TO_RAD;
-        float up = (y - MILKY_WAY_WIDE / 2F) * MILKY_WAY_PIXEL * Mth.DEG_TO_RAD;
-        float middle = MILKY_WAY_MIDDLE * Mth.DEG_TO_RAD;
-        Vector3f at = place.transformPosition(new Vector3f(Mth.sin(along + middle) * Mth.cos(up), Mth.sin(up), -Mth.cos(along + middle) * Mth.cos(up)).mul(FAR));
-        addStar(builder, at, 0, color);
-    }
-
-    /** Soft clouds, from 0 to 1. */
-    private static float noise(float x, float y, int seed) {
-        int left = Mth.floor(x), low = Mth.floor(y);
-        float dx = (float) Mth.smoothstep(x - left), dy = (float) Mth.smoothstep(y - low);
-        return Mth.lerp(dy, Mth.lerp(dx, dice(left, low, seed), dice(left + 1, low, seed)), Mth.lerp(dx, dice(left, low + 1, seed), dice(left + 1, low + 1, seed)));
-    }
-
-    private static float dice(int x, int y, int seed) {
-        return RandomSource.create(Mth.getSeed(x, seed, y)).nextFloat();
     }
 
     private static void addPicture(BufferBuilder builder) {

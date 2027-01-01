@@ -16,5 +16,6 @@ void main() {
     float s = sin(turn), c = cos(turn);
     vec3 at = vec3(c * Position.x - s * Position.y, s * Position.x + c * Position.y, Position.z);
     gl_Position = ProjMat * ModelViewMat * vec4(at, 1.0);
+    gl_Position.z = 0.0; // as far away as anything can be
     starColor = Color;
 }

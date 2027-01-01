@@ -11,5 +11,6 @@ layout(location = 0) out vec2 place;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+    gl_Position.z = 0.0; // as far away as anything can be
     place = UV0;
 }

@@ -98,6 +98,8 @@ public final class ColosseumPictures implements FabricClientGameTest {
         look("sky_arriving", 0, 1.6, 75, -2, 18, 40);
         look("sky_straight_ahead", 0, 1.6, 75, 0, 1.6, 40);
         look("sky_arena", 0, 1.6, 20, -4, 24, -10);
+        look("sky_behind_arriving", 0, 1.6, 75, 0, 18, 105);
+        look("sky_behind_arena", 0, 1.6, -14, 0, 18, 20);
         look("sky_west", 14, 1.6, 8, -30, 22, -14);
         look("sky_from_outside", 90, 34, 100, 0, 6, 0);
     }
