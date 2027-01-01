@@ -36,9 +36,9 @@ public final class Founder extends Shapeshifter {
 
     // How hard the fight is: 5 on the ladder of docs/FIGHTS.md for somebody in the best gear, and far too much in diamond.
     /** The health of the spell bosses it turns into, compared with wild ones. */
-    private static final float SHAPE_HEALTH = 0.9F;
+    private static final float SHAPE_HEALTH = 1;
     /** How hard everything hits, its own attacks too. */
-    private static final float DAMAGE = 2.3F;
+    private static final float DAMAGE = 2.6F;
 
     /** How far from the middle of the arena it and its shapes may go, in blocks. */
     static final int STAYS_WITHIN = 36;
