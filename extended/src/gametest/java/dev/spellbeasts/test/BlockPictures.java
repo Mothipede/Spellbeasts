@@ -179,7 +179,7 @@ public final class BlockPictures implements FabricClientGameTest {
             "page_leaves", "crimson_leaves", "golden_leaves")) {
             cube(name);
         }
-        for (String name : List.of("paper_log", "black_log", "thorny_black_log", "petrified_bone")) {
+        for (String name : List.of("paper_log", "black_log", "thorny_bleached_log", "petrified_bone")) {
             pillar(name);
         }
         for (String name : List.of("shelf_stairs", "black_brick_stairs", "pale_stone_stairs", "pale_stone_brick_stairs", "smooth_pale_stone_stairs")) {

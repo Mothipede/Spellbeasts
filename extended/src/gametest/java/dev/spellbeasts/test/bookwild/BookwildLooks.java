@@ -202,7 +202,7 @@ public class BookwildLooks implements FabricClientGameTest {
             }
             return best;
         });
-        BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + 1.8, spot.getZ() - 5, 0, 28);
+        BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + 0.9, spot.getZ() - 4.5, 0, 20);
         BookwildPictures.shoot(context, world, "landmark_brambles");
     }
 

@@ -1,6 +1,6 @@
 {
   "variants": {
-    "facing=up": [
+    "facing=up,on_wood=false": [
       {
         "model": "spellbeasts:block/bramble"
       },
@@ -62,6 +62,9 @@
         "y": 270
       }
     ],
+    "facing=up,on_wood=true": {
+      "model": "spellbeasts:block/thorns"
+    },
     "facing=down": {
       "model": "spellbeasts:block/thorns",
       "x": 180

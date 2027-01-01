@@ -292,13 +292,13 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return isLand(under) && BlockPos.betweenClosedStream(under.offset(-1, 1, -1), under.offset(1, 8, 1)).noneMatch(pos -> level.getBlockState(pos).canOcclude());
         }
 
-        /** A black tree with thorny bark, long thorns only out of the cut ends of its limbs, a thin golden crown and brambles at its foot. */
+        /** A golden tree with thorny bark, long thorns only out of the cut ends of its limbs, a thin golden crown and brambles at its foot. */
         boolean thornTree() {
             if (!isTreeGround()) {
                 return false;
             }
             int height = 5 + random.nextInt(3);
-            BlockPos end = trunk(BookwildBlocks.THORNY_BLACK_LOG, height);
+            BlockPos end = trunk(BookwildBlocks.THORNY_BLEACHED_LOG, height);
             List<BlockPos> wood = new ArrayList<>();
             for (int down = 0; down < height - 1; down++) {
                 wood.add(end.below(down));
@@ -307,18 +307,10 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             crown(end, 2);
             for (int i = 0; i < 4; i++, side = side.getClockWise()) {
                 if (i < 2 || random.nextInt(3) != 0) {
-                    crown(limb(BookwildBlocks.THORNY_BLACK_LOG, end.below(1 + i % 3), side, 2 + random.nextInt(2), 1, wood), 1);
+                    crown(limb(BookwildBlocks.THORNY_BLEACHED_LOG, end.below(1 + i % 3), side, 2 + random.nextInt(2), 1, wood), 1);
                 }
             }
-            for (BlockPos log : wood) {
-                Direction.Axis grain = level.getBlockState(log).getValue(RotatedPillarBlock.AXIS);
-                for (Direction out : Direction.values()) {
-                    BlockPos pos = log.relative(out);
-                    if (out != Direction.UP && out.getAxis() == grain && random.nextInt(4) != 0 && level.isEmptyBlock(pos)) {
-                        set(pos, BookwildBlocks.BRAMBLE.defaultBlockState().setValue(BrambleBlock.FACING, out));
-                    }
-                }
-            }
+            ThornyEndsDecorator.grow(level, wood, this::set);
             for (int i = 0; i < 6; i++) {
                 int x = random.nextInt(9) - 4, z = random.nextInt(9) - 4;
                 BlockPos foot = at(x, ground(x, z) + 1, z);
@@ -441,6 +433,9 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
 
         /** A few small points of ice around one or two lumps. */
         boolean iceClump() {
+            if (random.nextInt(3) == 0) {
+                return iceSpikes();
+            }
             BlockState ice = BookwildBlocks.WHITE_ICE.defaultBlockState();
             int lumps = 1 + random.nextInt(3);
             for (int i = 0; i < lumps + 6; i++) {
@@ -454,12 +449,30 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                     set(pos, ice);
                     pos = pos.above();
                 }
-                int points = random.nextInt(i < lumps ? 3 : 2) + (i < lumps ? 0 : 1);
-                for (int up = 0; up < points; up++) {
-                    set(pos.above(up), BookwildBlocks.WHITE_ICE_SPIKE.defaultBlockState().setValue(SpikeBlock.HANGING, false).setValue(SpikeBlock.THICK, points - 1 - up));
+                spike(pos, random.nextInt(i < lumps ? 3 : 2) + (i < lumps ? 0 : 1));
+            }
+            return true;
+        }
+
+        /** A thicket of bare spikes, the tallest in the middle. */
+        private boolean iceSpikes() {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    double far = Math.sqrt(x * x + z * z);
+                    BlockPos under = at(x, ground(x, z), z);
+                    if (far > 3.2 || random.nextDouble() < 0.25 + far * 0.15 || !isLand(under) || !level.isEmptyBlock(under.above())) {
+                        continue;
+                    }
+                    spike(under.above(), Math.max(1, (int) Math.round(4.3 - 1.3 * far + random.nextDouble())));
                 }
             }
             return true;
+        }
+
+        private void spike(BlockPos foot, int height) {
+            for (int up = 0; up < height; up++) {
+                set(foot.above(up), BookwildBlocks.WHITE_ICE_SPIKE.defaultBlockState().setValue(SpikeBlock.HANGING, false).setValue(SpikeBlock.THICK, Math.min(height - 1 - up, 2)));
+            }
         }
 
         /** Thin snow that thins out towards its edges. Comes last, so it lies around the plants. */
