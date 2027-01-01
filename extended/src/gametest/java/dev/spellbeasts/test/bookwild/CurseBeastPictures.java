@@ -52,10 +52,10 @@ public class CurseBeastPictures implements FabricClientGameTest {
             state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }).create()) {
             world.getServer().runCommand("gamerule send_command_feedback false");
-            shoot(context, world, "black_spires", List.of(GrudgeGoatModule.TYPE, GoneCatModule.TYPE));
-            shoot(context, world, "golden_plains", List.of(BoneVultureModule.TYPE, PaleAdderModule.TYPE));
-            shoot(context, world, "red_forest", List.of(GluttonHoundModule.TYPE, PaleAdderModule.TYPE));
-            shoot(context, world, "white_grove", List.of(GoneCatModule.TYPE, GluttonHoundModule.TYPE));
+            shoot(context, world, "black_spires", List.of(GrudgeGoatModule.TYPE, GoneCatModule.TYPE, BoneVultureModule.TYPE));
+            shoot(context, world, "golden_plains", List.of(BoneVultureModule.TYPE, PaleAdderModule.TYPE, GluttonHoundModule.TYPE));
+            shoot(context, world, "red_forest", List.of(GluttonHoundModule.TYPE, PaleAdderModule.TYPE, GrudgeGoatModule.TYPE));
+            shoot(context, world, "white_grove", List.of(GoneCatModule.TYPE, GluttonHoundModule.TYPE, GrudgeGoatModule.TYPE));
             shootAttacks(context, world);
             shootLake(context, world);
             // Or nothing could be seen but eyes.
