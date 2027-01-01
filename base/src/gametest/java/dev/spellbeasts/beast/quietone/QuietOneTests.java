@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,27 +50,25 @@ public final class QuietOneTests {
         });
     }
 
-    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 290, skyAccess = true)
     public void itsEyesHitWhoStandsStill(GameTestHelper helper) {
         shotAt(helper, false);
     }
 
-    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 290, skyAccess = true)
     public void whoKeepsWalkingIsSafeFromItsEyes(GameTestHelper helper) {
         shotAt(helper, true);
     }
 
-    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
-    public void aBlowStopsItFromHealing(GameTestHelper helper) {
+    @GameTest(structure = GROUND, maxTicks = 290, skyAccess = true)
+    public void itHealsWhileItsEyesShoot(GameTestHelper helper) {
         QuietOne beast = onAField(helper);
         ServerPlayer player = player(helper, beast, true);
         beast.setHealth(50);
-        Poses.attack(beast, QuietOne.MEND);
-        helper.runAtTickTime(50, () -> {
-            float healed = beast.getHealth();
-            helper.assertTrue(healed > 60, "It should have healed, but has " + healed);
-            beast.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 6);
-            helper.assertTrue(beast.currentAttack() == null && beast.getHealth() < healed, "It should have stopped");
+        Poses.attack(beast, QuietOne.STARE);
+        helper.runAtTickTime(QuietOne.STARE.length(), () -> {
+            float share = (beast.getHealth() - 50) / beast.getMaxHealth();
+            helper.assertTrue(share > 0.03F && share < 0.05F, "It should have got a twenty-fifth of its health back, but got " + share);
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -82,8 +81,8 @@ public final class QuietOneTests {
         Vec3 from = player.position();
         helper.onEachTick(() -> {
             if (keepsWalking) {
-                // No faster than a player walks.
-                player.snapTo(from.add(Vec3.directionFromRotation(0, 90).scale(0.21 * (helper.getTick() - 60))));
+                // In a wide circle, no faster than a player walks.
+                player.snapTo(from.add(Vec3.directionFromRotation(0, 0.21F / 6 * Mth.RAD_TO_DEG * helper.getTick()).scale(6)));
             }
         });
         helper.runAtTickTime(70, () -> helper.assertValueEqual(player.isOnFire(), !keepsWalking, "whether they burn"));

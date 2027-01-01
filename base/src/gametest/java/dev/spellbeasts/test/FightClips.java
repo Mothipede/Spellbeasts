@@ -164,9 +164,11 @@ public final class FightClips implements FabricClientGameTest {
             // Along with them, and further off the further they are from each other.
             world.getServer().runCommand(String.format(Locale.ROOT, "tp @p[gamemode=spectator] %.3f %.3f %.3f facing %.3f %.3f %.3f",
                     camera().x, camera().y, camera().z, seen.x, seen.y, seen.z));
-            context.waitTick();
-            for (; picture * 2 <= fought; picture++) {
-                context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, CLIP + "%s_%03d", name, picture)).withSize(480, 270).disableCounterPrefix());
+            // Time goes on while it takes a picture, so never two without looking at the clock.
+            if (picture * 2 <= fought) {
+                context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, CLIP + "%s_%03d", name, picture++)).withSize(480, 270).disableCounterPrefix());
+            } else {
+                context.waitTick();
             }
         }
         sounds.save(context, CLIP + name);

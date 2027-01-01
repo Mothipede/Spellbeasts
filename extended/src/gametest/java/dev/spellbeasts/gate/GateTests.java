@@ -3,6 +3,8 @@ package dev.spellbeasts.gate;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.gate.KeystoneBlock.Lock;
+import dev.spellbeasts.map.PlaceTrail;
+import dev.spellbeasts.map.TrailRunes;
 import dev.spellbeasts.rune.RuneItems;
 import dev.spellbeasts.rune.RuneStoneBlock;
 import dev.spellbeasts.rune.RuneStoneBlockEntity;
@@ -11,6 +13,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -18,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -35,6 +39,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -395,6 +400,32 @@ public class GateTests {
             Fixtures.assertInTime(helper, thrown.isRemoved(), "the pie is still here");
             helper.assertFalse(wild.getEntities(net.minecraft.world.entity.EntityTypes.ITEM, item -> item.getItem().is(Items.PUMPKIN_PIE)).isEmpty(), "no pie in the Bookwild");
         });
+    }
+
+    /** Nobody left runes in the Overworld. */
+    @GameTest(maxTicks = 1200)
+    public void redRunesLeadOnlyThroughTheRuneWilds(GameTestHelper helper) {
+        ServerLevel home = helper.getLevel(), wild = home.getServer().getLevel(BookwildModule.DIMENSION);
+        Fixtures.floor(helper);
+        ServerPlayer here = Fixtures.player(helper, new Vec3(4, 2, 4));
+        BlockPos land = new BlockPos(-3000, 0, 3000);
+        wild.getChunk(land);
+        BlockPos ground = wild.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, land);
+        ServerPlayer there = Fixtures.player(helper, new Vec3(4, 2, 4));
+        // Everybody joins in the Overworld.
+        there.teleportTo(wild, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, Set.of(), 0, 0, true);
+        helper.succeedWhen(() -> {
+            PlaceTrail.show(here, here.blockPosition().east(100), 2);
+            PlaceTrail.show(there, ground.east(100), 2);
+            helper.assertFalse(isShownRunes(here), "red runes in the Overworld");
+            Fixtures.assertInTime(helper, isShownRunes(there), "no red runes in the Rune Wilds");
+            Fixtures.leave(here);
+            Fixtures.leave(there);
+        });
+    }
+
+    private static boolean isShownRunes(ServerPlayer player) {
+        return Fixtures.take(player, ClientboundLevelParticlesPacket.class).stream().anyMatch(packet -> packet.particle().getType() == TrailRunes.RUNE);
     }
 
     /** They go in on any side of the altar, and with the last one everyone beside it is taken along. Later a touch is enough. */

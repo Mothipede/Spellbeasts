@@ -6,6 +6,8 @@ import dev.spellbeasts.binder.WildSites;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.map.PlaceTrail;
+import dev.spellbeasts.map.TrailRunes;
 import dev.spellbeasts.rune.RuneStoneBlock;
 import dev.spellbeasts.shapeshifter.Lands;
 import dev.spellbeasts.util.ModBlocks;
@@ -24,7 +26,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -56,7 +57,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -107,6 +107,8 @@ public final class GateModule {
     /** In the game's own steps of chunks, as for {@code /locate}. */
     private static final int ALTAR_SEARCH = 100;
     private static final int PULL_AGAIN = 40;
+    /** In seconds. */
+    private static final int SHOWS_THE_WAY_FOR = 10;
 
     /** One of the old runes, which rises out of the portal. */
     public static final SimpleParticleType PORTAL_RUNE = FabricParticleTypes.simple();
@@ -128,6 +130,8 @@ public final class GateModule {
         KeystoneBlock.register();
         Gate.register();
         Arrivals.register();
+        TrailRunes.register();
+        PlaceTrail.register();
         WildBorder.register();
         ColosseumWay.register();
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
@@ -158,18 +162,13 @@ public final class GateModule {
         registerCommands();
     }
 
-    /** A piece in the hand shows the way to the nearest altar with a line of sparks. */
+    /** A piece shows the way to the nearest altar for a while, in red runes on the ground. */
     private static void pull(ServerPlayer player) {
         BlockPos altar = nearestAltar(player);
         if (altar == null) {
             return;
         }
-        Vec3 from = player.getEyePosition().add(0, -0.4, 0);
-        Vec3 way = Vec3.atCenterOf(altar).subtract(from).multiply(1, 0, 1).normalize();
-        for (double far = 1; far <= 10; far += 0.4) {
-            Vec3 at = from.add(way.scale(far));
-            player.level().sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0);
-        }
+        PlaceTrail.show(player, altar, SHOWS_THE_WAY_FOR);
         player.level().playSound(null, player.blockPosition(), TABLET_LAID, SoundSource.PLAYERS, 0.4F, 1.4F);
     }
 

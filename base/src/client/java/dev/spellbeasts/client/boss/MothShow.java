@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /** The eyes and small moths of Quiet One, and the blades of steel that Nine Swords sends out. Its picture is drawn by {@code art/kit/Shows.java}. */
@@ -25,6 +26,7 @@ final class MothShow {
     private static final float PICTURE_HEIGHT = 128;
     private static final int FRAMES = 5;
     private static final int EYE_CLOSES = 6;
+    private static final float BEAM_FADES = 3;
     private static final float WING = 0.34F;
 
     /** One flat piece of the picture: its middle, the way from there to its right and to its upper edge, and where in the picture it is. */
@@ -54,9 +56,12 @@ final class MothShow {
     private static void eye(Show show, float age, int skin, List<Quad> quads) {
         float open = Math.min(age / show.wide(), (show.life() - age) / EYE_CLOSES);
         int frame = Math.clamp((int) (open * FRAMES), 0, FRAMES - 1);
-        Vec3 right = Vec3.directionFromRotation(0, show.getYRot() + 90).scale(show.size() / 2);
-        double drifts = 0.1 * Mth.sin(age * 0.15F + show.getId());
-        quads.add(new Quad(new Vec3(0, drifts, 0), right, new Vec3(0, show.size() / 3, 0), frame * 48, skin * 32, 48, 32));
+        Vec3 at = new Vec3(0, 0.1 * Mth.sin(age * 0.15F + show.getId()), 0);
+        Entity seen = show.looksAt();
+        Vec3 way = seen == null ? show.way() : seen.getEyePosition(age - show.tickCount).subtract(show.position().add(at)).normalize();
+        float yaw = way.horizontalDistanceSqr() < 1.0E-4 ? show.getYRot() : (float) Math.toDegrees(Mth.atan2(-way.x, way.z));
+        Vec3 right = Vec3.directionFromRotation(0, yaw + 90);
+        quads.add(new Quad(at, right.scale(show.size() / 2), right.cross(way).scale(show.size() / 3), frame * 48, skin * 32, 48, 32));
     }
 
     private static void slash(Show show, float age, int left, List<Quad> quads) {
@@ -68,19 +73,19 @@ final class MothShow {
         quads.add(new Quad(middle.add(0, 0.25, 0), new Vec3(0, show.wide() * 0.75, 0), way.scale(show.wide() * 0.5), left, 112, 48, 16));
     }
 
-    /** From the eye to the ground, in pieces of one block. It gets thinner until it is gone. */
+    /** From the eye to the ground, in pieces of one block. It gets thinner at the end until it is gone. */
     private static void beam(Show show, float age, int skin, List<Quad> quads) {
         Vec3 from = new Vec3(show.from());
         Vec3 way = from.normalize();
-        double thick = show.wide() / 2 * Math.clamp((show.life() - age) / show.life(), 0, 1) * (1 + 0.15 * Mth.sin(age * 5));
+        double thick = show.wide() / 2 * Math.clamp((show.life() - age) / BEAM_FADES, 0, 1) * (1 + 0.15 * Mth.sin(age * 5));
         Vec3 right = way.cross(new Vec3(0, 1, 0)).normalize().scale(thick);
         Vec3 up = right.cross(way);
         int pieces = Mth.ceil(from.length() / 2);
         Vec3 half = from.scale(0.5 / pieces);
         for (int i = 0; i < pieces; i++) {
             Vec3 at = half.scale(2 * i + 1);
-            quads.add(new Quad(at, right, half, 176 + skin * 8, 96, 8, 16));
-            quads.add(new Quad(at, up, half, 176 + skin * 8, 96, 8, 16));
+            quads.add(new Quad(at, right, half, 176 + skin * 16, 96, 16, 16));
+            quads.add(new Quad(at, up, half, 176 + skin * 16, 96, 16, 16));
         }
     }
 

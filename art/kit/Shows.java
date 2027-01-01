@@ -5,15 +5,15 @@ import java.awt.image.BufferedImage;
 /**
  * What fills the room in the fights of Quiet One and Nine Swords, in one picture of 256 x 128 pixels: an eye that opens in five
  * pictures of 48 x 32, one row for each look of Quiet One. Below them for each look a wing of 8 x 8 for the small moths and one
- * block of a beam, 8 x 16. In the last row three crescents of 48 x 16, of steel, of gold and of wind.
+ * block of a beam, 16 x 16. In the last row three crescents of 48 x 16, of steel, of gold and of wind.
  */
 final class Shows {
     private static final int EYE_WIDTH = 48, EYE_HEIGHT = 32, FRAMES = 5;
 
     /** From dark to light: the lid, the ring of the eye, what is round it, and the white. */
     private static final int[][] LOOKS = {
-        {Ramp.hex("#1E1730"), Ramp.hex("#E03C5C"), Ramp.hex("#FF9A9C"), Ramp.hex("#FFF0E2")},
-        {Ramp.hex("#1C120C"), Ramp.hex("#2F9A72"), Ramp.hex("#5FE0A6"), Ramp.hex("#F2FFF6")},
+        {Ramp.hex("#1E1730"), Ramp.hex("#7A34CC"), Ramp.hex("#C08AFA"), Ramp.hex("#FAF3FF")},
+        {Ramp.hex("#1C120C"), Ramp.hex("#E03C5C"), Ramp.hex("#FF9A9C"), Ramp.hex("#FFF0E2")},
         {Ramp.hex("#16121A"), Ramp.hex("#F0AE2C"), Ramp.hex("#FFE28A"), Ramp.hex("#FFFDF2")}};
 
     private Shows() { }
@@ -25,7 +25,7 @@ final class Shows {
                 for (int x = 0; x < EYE_WIDTH; x++) for (int y = 0; y < EYE_HEIGHT; y++) set(img, frame * EYE_WIDTH + x, look * EYE_HEIGHT + y, eye(LOOKS[look], frame, x + 0.5 - EYE_WIDTH / 2.0, y + 0.5 - EYE_HEIGHT / 2.0));
             }
             for (int x = 0; x < 8; x++) for (int y = 0; y < 8; y++) set(img, 144 + look * 8 + x, 96 + y, wing(LOOKS[look], x, y));
-            for (int x = 0; x < 8; x++) for (int y = 0; y < 16; y++) set(img, 176 + look * 8 + x, 96 + y, beam(LOOKS[look], x, y));
+            for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) set(img, 176 + look * 16 + x, 96 + y, beam(LOOKS[look], x, y));
         }
         int[] steel = {Ramp.hex("#2A201C"), Ramp.hex("#B4552E"), Ramp.hex("#A9B0B4"), Ramp.hex("#F4F6F4")};
         int[] wind = {Ramp.hex("#8FA3B0"), Ramp.hex("#C3D2DA"), Ramp.hex("#E4EDF1"), Ramp.hex("#FFFFFF")};
@@ -66,7 +66,9 @@ final class Shows {
 
     /** White in the middle, with an edge that crackles. */
     private static int beam(int[] c, int x, int y) {
-        int out = x < 4 ? 3 - x : x - 4;
-        return out == 0 ? c[3] : out == 1 ? Pattern.hash(x, y / 2, 3) > 0.7 ? c[3] : c[2] : out == 2 ? c[1] : Pattern.hash(x, y / 2, 6) > 0.6 ? c[1] : 0;
+        int out = x < 8 ? 7 - x : x - 8;
+        if (out < 3) return c[3];
+        if (out < 5) return Pattern.hash(x, y / 2, 3) > 0.7 ? c[3] : c[2];
+        return out < 7 || Pattern.hash(x, y / 2, 6) > 0.6 ? c[1] : 0;
     }
 }

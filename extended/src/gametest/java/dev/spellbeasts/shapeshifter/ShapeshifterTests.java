@@ -131,6 +131,8 @@ public final class ShapeshifterTests {
     @GameTest(structure = ARENA, maxTicks = 8000)
     public void founderGoesBackAndForth(GameTestHelper helper) {
         ServerPlayer player = enter(helper);
+        // Two of them, because a boss has more health for each player.
+        ServerPlayer friend = enter(helper);
         Founder founder = place(helper, ShapeshifterModule.FOUNDER);
         Map<BeastType<?>, Float> left = new HashMap<>();
         BeastEntity[] now = {null};
@@ -138,15 +140,19 @@ public final class ShapeshifterTests {
         Attack[] move = {null};
         helper.onEachTick(() -> {
             player.setHealth(player.getMaxHealth());
+            friend.setHealth(friend.getMaxHealth());
             BeastEntity shape = founder.shape();
-            if (shape != null && shape != now[0]) {
+            if (shape != null && shape == now[0]) {
+                // The Quiet One mends itself in between, and keeps that.
+                left.put(shape.beastType(), shape.getHealth() / shape.getMaxHealth());
+            } else if (shape != null) {
                 Float before = left.get(shape.beastType());
                 if (before != null) {
-                    // A share, because the players in other tests give it more health.
                     float share = shape.getHealth() / shape.getMaxHealth();
                     helper.assertTrue(Math.abs(share - before) < 0.01F, "It came back with " + share + " of its health instead of " + before);
                     founder.discard();
                     Fixtures.leave(player);
+                    Fixtures.leave(friend);
                     helper.succeed();
                     return;
                 }
