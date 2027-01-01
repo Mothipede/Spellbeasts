@@ -38,11 +38,9 @@
       "translate": "advancements.spellbeasts.rare_spell_boss.description"
     },
     "icon": {
-      "id": "spellbeasts:boss_trophy",
+      "id": "minecraft:golden_sword",
       "components": {
-        "spellbeasts:trophy": {
-          "beast": "spellbeasts:nine_blades"
-        }
+        "minecraft:enchantment_glint_override": true
       }
     },
     "frame": "challenge",

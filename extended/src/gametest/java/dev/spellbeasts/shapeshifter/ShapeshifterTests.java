@@ -119,6 +119,7 @@ public final class ShapeshifterTests {
             helper.assertFalse(founder.isAlive(), "It is still alive after " + met);
             helper.assertValueEqual(met, java.util.Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList(), "its shapes");
             helper.assertTrue(LastLevel.has(player), "The first win gives the last level");
+            helper.assertTrue(Fixtures.has(player, "founder"), "and the advancement");
             Fixtures.leave(player);
         });
     }
