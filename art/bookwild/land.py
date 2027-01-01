@@ -47,20 +47,35 @@ craft('white_ice', ['spellbeasts:white_ice_spike'] * 4, 'white_ice', 1); craft('
 write(D + 'spellbeasts/advancement/recipes/white_ice', {'parent': 'minecraft:recipes/root', 'criteria': {'has_ice': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': ['spellbeasts:white_ice', 'spellbeasts:white_ice_spike']}]}}},
     'rewards': {'recipes': ['spellbeasts:white_ice', 'spellbeasts:white_ice_spike']}})
 
+# Brambles also grow out of the thorn trees: long points with pale tips, thick at the wood.
+def thorns():
+    im = new(); p = im.load(); tip = [hx('#8C7355'), hx('#D8C3A0')]
+    for x0, lean, long in ((8, 0, 14), (4, -.22, 10), (12, .24, 11), (10, .1, 6)):
+        for i in range(long):
+            x = x0 + lean * i; wide = 3 if i < 2 else 2 if i < long * .55 else 1
+            for k in range(wide):
+                c = tip[1] if i >= long - 2 else tip[0] if i >= long - 4 else BLACK[4 if k == 0 else 2]
+                p[max(0, min(15, int(x) - wide // 2 + k)), 15 - i] = c
+    return im
+thorns().save(A + 'textures/block/thorns.png')
+write(A + 'models/block/thorns', {'parent': 'minecraft:block/cross', 'textures': {'cross': B + 'thorns'}})
+write(A + 'blockstates/bramble', {'variants': {'facing=up': {'model': B + 'bramble'}, 'facing=down': {'model': B + 'thorns', 'x': 180}, 'facing=north': {'model': B + 'thorns', 'x': 90},
+    'facing=east': {'model': B + 'thorns', 'x': 90, 'y': 90}, 'facing=south': {'model': B + 'thorns', 'x': 90, 'y': 180}, 'facing=west': {'model': B + 'thorns', 'x': 90, 'y': 270}}})
+
 W = D + 'spellbeasts/worldgen/'
 def placed(name, feature, rarity=0, count=0, more=(), heightmap='WORLD_SURFACE_WG'):
     write(W + 'placed_feature/' + name, {'feature': feature, 'placement': [*([{'type': 'minecraft:rarity_filter', 'chance': rarity}] if rarity else []), *([{'type': 'minecraft:count', 'count': count}] if count else []),
         {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': heightmap}, {'type': 'minecraft:biome'}, *more]})
-def landmark(kind, name, **where): write(W + 'feature/' + kind, {'type': 'spellbeasts:landmark', 'kind': kind}); placed(name, 'spellbeasts:' + kind, **where)
-landmark('cracked_earth', 'cracked_earth', rarity=7)
+def landmark(kind, name, spacing=0, **where): write(W + 'feature/' + kind, {'type': 'spellbeasts:landmark', 'kind': kind, **({'spacing': spacing} if spacing else {})}); placed(name, 'spellbeasts:' + kind, **where)
+landmark('cracked_earth', 'cracked_earth', spacing=8)
 landmark('ribs', 'ribs', rarity=60)
 landmark('thorn_tree', 'thorn_trees', rarity=6)
 landmark('frozen_pool', 'frozen_pools', rarity=2)
 landmark('ice_clump', 'ice_clumps', rarity=2)
 landmark('snow', 'snow_patches', rarity=2)
 landmark('lava_pool', 'lava_pools', rarity=3)
-landmark('lava_crack', 'lava_cracks', rarity=7)
-landmark('magma_crack', 'magma_cracks', rarity=8)
+landmark('lava_crack', 'lava_cracks', rarity=4)
+landmark('magma_crack', 'magma_cracks', rarity=2)
 landmark('dead_tree', 'dead_lake_trees', rarity=4)
 # The giant trees: two blocks thick, like in a jungle.
 tree = json.load(open(W + 'feature/crimson_tree_grand.json'))

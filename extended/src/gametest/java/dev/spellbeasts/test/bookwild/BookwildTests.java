@@ -7,6 +7,7 @@ import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
+import dev.spellbeasts.bookwild.BrambleBlock;
 import dev.spellbeasts.bookwild.DoorwayBlock;
 import dev.spellbeasts.bookwild.Doorways;
 import dev.spellbeasts.item.BeastItems;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -284,6 +286,21 @@ public class BookwildTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    /** The thorns of the thorn trees. */
+    @GameTest
+    public void bramblesGrowOutOfLogs(GameTestHelper helper) {
+        BlockPos log = new BlockPos(3, 3, 3);
+        helper.setBlock(log, BookwildBlocks.BLACK_LOG);
+        for (Direction side : Direction.values()) {
+            BlockState thorns = BookwildBlocks.BRAMBLE.defaultBlockState().setValue(BrambleBlock.FACING, side);
+            helper.assertTrue(thorns.canSurvive(helper.getLevel(), helper.absolutePos(log.relative(side))), "should hold on to the log towards " + side);
+        }
+        helper.setBlock(log.east(), BookwildBlocks.BRAMBLE.defaultBlockState().setValue(BrambleBlock.FACING, Direction.EAST));
+        helper.setBlock(log, Blocks.AIR);
+        helper.assertBlockPresent(Blocks.AIR, log.east());
+        helper.succeed();
     }
 
     @GameTest
