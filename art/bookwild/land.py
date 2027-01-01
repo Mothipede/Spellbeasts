@@ -136,7 +136,7 @@ def texture(n): return Image.open(A + f'textures/block/{n}.png').convert('RGBA')
 for i in range(4):
     tint(texture(nth('black_log_side', i)), BLACK, SUN).save(A + f'textures/block/{nth("bleached_log_side", i)}.png')
     write(A + 'models/block/' + nth('bleached_log', i), {'parent': 'minecraft:block/cube_column', 'textures': {'side': B + nth('bleached_log_side', i), 'end': B + 'bleached_log_top'}})
-tint(texture('black_log_top'), [BLACK[1], *ramp('#3E3545 #4F4557 #64596C')], [SUN[1], *ramp('#9C774E #BD9664 #D8B280')]).save(A + 'textures/block/bleached_log_top.png')
+tint(texture('black_log_top'), [BLACK[1], *ramp('#38302E #4A403D #61534F')], [SUN[1], *ramp('#9C774E #BD9664 #D8B280')]).save(A + 'textures/block/bleached_log_top.png')
 def like_black_log(name):
     """Everything a log needs besides its models. What can be made of it is in woods.py."""
     swap = lambda o: json.loads(json.dumps(o).replace('black_log', name)); load = lambda path: json.load(open(path + '.json'))

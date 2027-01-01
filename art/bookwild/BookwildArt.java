@@ -18,7 +18,7 @@ public final class BookwildArt {
     private static final Path TEXTURES = Path.of("extended/src/main/resources/assets/spellbeasts/textures");
 
     private static final Ramp PAPER = Ramp.of("#A89D86", "#C6BCA6", "#DCD4C1", "#EAE4D5", "#F4F0E5", "#FBF9F2");
-    private static final Ramp WOOD = Ramp.of("#1B1720", "#241E29", "#2D2632", "#3E3545", "#4F4557", "#64596C");
+    private static final Ramp WOOD = Ramp.of("#171312", "#1F1A19", "#272120", "#38302E", "#4A403D", "#61534F");
     private static final Ramp GOLD = Ramp.of("#7A5524", "#B0853A", "#D9B95C", "#F3DE93");
     private static final int INK = Ramp.hex("#14131A");
     private static final int INK_SOFT = Ramp.hex("#3B3844");

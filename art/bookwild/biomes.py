@@ -18,7 +18,7 @@ def rings(edge, r, core):
         for x in range(16):
             d = max(abs(x - 7.5), abs(y - 7.5)); p[x, y] = edge if d > 7 else core if d < 1 else r[1 if int(d) % 2 else 2]
     return im
-WOOD = ramp('#3E3545 #4F4557 #64596C'); save(rings(BLACK[1], WOOD, WOOD[0]), 'black_log_top'); save(rings(WHITE[1], WHITE[1:], WHITE[0]), 'paper_log_top')
+WOOD = ramp('#38302E #4A403D #61534F'); save(rings(BLACK[1], WOOD, WOOD[0]), 'black_log_top'); save(rings(WHITE[1], WHITE[1:], WHITE[0]), 'paper_log_top')
 def blades(r, seed, n, low, high, h=16):
     """Grass in tufts: each blade is one pixel wide, dark at the foot and light at the tip."""
     R = random.Random(seed); im = new(16, h); p = im.load()

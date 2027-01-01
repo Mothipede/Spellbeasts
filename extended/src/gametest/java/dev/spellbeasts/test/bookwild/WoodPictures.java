@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.SaplingBlock;
 
 /**
  * Everything made of each of the three woods, whitewood beside the game's pale oak, golden trees grown from saplings, and the rune stone in a
- * crafting table. Only with "-Pbeast=wood", or "-Pbeast=duskwood" for duskwood beside the game's dark oak.
+ * crafting table. Only with "-Pbeast=wood", or "-Pbeast=duskwood" for duskwood beside the game's dark oak and under red trees.
  */
 public final class WoodPictures implements FabricClientGameTest {
     /** The first layer of air of a flat world. */
@@ -49,6 +49,10 @@ public final class WoodPictures implements FabricClientGameTest {
             }
             if (wanted.equals("duskwood")) {
                 beside(context, world, "spellbeasts:duskwood", "minecraft:dark_oak", "duskwood_and_dark_oak");
+                go(context, world, 7, 3.5, 173, 0);
+                doors(world, "spellbeasts:duskwood", 4, 160);
+                redTrees(world);
+                shoot(context, world, "duskwood_under_red_trees");
                 return;
             }
             List<String> woods = List.of("spellbeasts:duskwood", "spellbeasts:whitewood", "spellbeasts:bleached", "minecraft:pale_oak");
@@ -139,6 +143,19 @@ public final class WoodPictures implements FabricClientGameTest {
             set(world, x, y, z, wood + "_door[" + half + ",hinge=left]");
             set(world, x + 1, y, z, wood + "_door[" + half + ",hinge=right]");
         }
+    }
+
+    private static void redTrees(TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            for (int x : new int[] {-4, 18}) {
+                BlockPos foot = new BlockPos(x, FLOOR, 158);
+                level.setBlockAndUpdate(foot, BookwildBlocks.CRIMSON_SAPLING.defaultBlockState());
+                for (int i = 0; i < 20 && level.getBlockState(foot).is(BookwildBlocks.CRIMSON_SAPLING); i++) {
+                    ((SaplingBlock) BookwildBlocks.CRIMSON_SAPLING).advanceTree(level, foot, level.getBlockState(foot), level.getRandom());
+                }
+            }
+        });
     }
 
     private static void saplings(ClientGameTestContext context, TestSingleplayerContext world) {
