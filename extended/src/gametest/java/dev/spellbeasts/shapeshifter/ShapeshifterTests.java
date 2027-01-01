@@ -142,7 +142,9 @@ public final class ShapeshifterTests {
             if (shape != null && shape != now[0]) {
                 Float before = left.get(shape.beastType());
                 if (before != null) {
-                    helper.assertTrue(Math.abs(shape.getHealth() - before) < 1, "It came back with " + shape.getHealth() + " health instead of " + before);
+                    // A share, because the players in other tests give it more health.
+                    float share = shape.getHealth() / shape.getMaxHealth();
+                    helper.assertTrue(Math.abs(share - before) < 0.01F, "It came back with " + share + " of its health instead of " + before);
                     founder.discard();
                     Fixtures.leave(player);
                     helper.succeed();
@@ -150,7 +152,7 @@ public final class ShapeshifterTests {
                 }
                 helper.assertTrue(now[0] == null || moves[0] >= 1 && moves[0] <= 2, "It made " + moves[0] + " moves in between");
                 shape.setHealth(shape.getMaxHealth() * 0.5F);
-                left.put(shape.beastType(), shape.getHealth());
+                left.put(shape.beastType(), shape.getHealth() / shape.getMaxHealth());
                 now[0] = shape;
                 moves[0] = 0;
             } else if (founder.isItself()) {
