@@ -8,6 +8,7 @@ import dev.spellbeasts.bookwild.CaveBlocks;
 import dev.spellbeasts.bookwild.CaveSpores;
 import dev.spellbeasts.bookwild.SpikeBlock;
 import dev.spellbeasts.test.Fixtures;
+import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -15,10 +16,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AbstractCandleBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -49,49 +53,70 @@ public class CaveTests {
         breathe(player, CaveSpores.HARMLESS);
         helper.assertTrue(player.getHealth() == player.getMaxHealth(), "harmless for the first " + CaveSpores.HARMLESS + " seconds");
         breathe(player, 3);
-        helper.assertTrue(player.getHealth() == player.getMaxHealth() - 1, "should lose half a heart through armor, has " + player.getHealth());
+        helper.assertTrue(player.getHealth() == player.getMaxHealth() - 2, "should lose a heart through armor, has " + player.getHealth());
         int seconds = 3;
         while (player.isAlive() && seconds < 200) {
             breathe(player, 1);
             seconds++;
         }
-        helper.assertTrue(seconds > 25 && seconds < 60, "killed after " + seconds + " seconds of choking");
+        helper.assertTrue(seconds > 25 && seconds < 40, "killed after " + seconds + " seconds of choking");
         Fixtures.leave(player);
         helper.succeed();
     }
 
     @GameTest
-    public void freshAirClearsTheLungs(GameTestHelper helper) {
+    public void freshAirFillsTheMeterSlowly(GameTestHelper helper) {
         ServerPlayer player = playerAt(helper, 4108, true);
-        breathe(player, 60);
-        helper.assertTrue(CaveSpores.breathed(player) == 60, "breathed " + CaveSpores.breathed(player));
+        double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        breathe(player, 45);
+        double half = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        breathe(player, 45);
+        double empty = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        helper.assertTrue(speed > half && half > empty && empty > speed / 2, "should get slower and slower: " + speed + ", " + half + ", " + empty);
         Vec3 deep = player.position();
         player.setPos(deep.x, 120, deep.z);
-        breathe(player, 15);
-        helper.assertTrue(CaveSpores.breathed(player) == 0, "still " + CaveSpores.breathed(player) + " after 15 seconds outside");
+        breathe(player, 1);
+        helper.assertTrue(CaveSpores.toxicity(player) > 0.9, "one breath filled the meter to " + CaveSpores.toxicity(player));
+        breathe(player, 29);
+        helper.assertTrue(CaveSpores.breathed(player) == 0 && player.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed, "should be well again after half a minute");
         Fixtures.leave(player);
         helper.succeed();
     }
 
     @GameTest
-    public void candlesHelpUntilTheyGoOut(GameTestHelper helper) {
+    public void flamesCleanTheAir(GameTestHelper helper) {
         ServerPlayer player = playerAt(helper, 4208, true);
-        BlockPos candle = player.blockPosition().east(2);
-        BlockState lit = Blocks.CANDLE.defaultBlockState().setValue(AbstractCandleBlock.LIT, true);
-        breathe(player, 40);
-        player.level().setBlockAndUpdate(candle, lit);
-        breathe(player, 1);
-        helper.assertTrue(CaveSpores.breathed(player) < 40, "a candle should clear the air");
-        int seconds = 0;
-        while (AbstractCandleBlock.isLit(player.level().getBlockState(candle)) && seconds < 1000) {
-            breathe(player, 1);
-            seconds++;
+        BlockPos spot = player.blockPosition().east(2);
+        BlockState candle = Blocks.CANDLE.defaultBlockState();
+        for (BlockState flame : List.of(candle.setValue(AbstractCandleBlock.LIT, true), Blocks.TORCH.defaultBlockState(), Blocks.FIRE.defaultBlockState(), Blocks.CAMPFIRE.defaultBlockState())) {
+            CaveSpores.setBreathed(player, 60);
+            player.level().setBlock(spot, flame, Block.UPDATE_CLIENTS);
+            breathe(player, 10);
+            helper.assertTrue(CaveSpores.breathed(player) == 30, flame + " left " + CaveSpores.breathed(player) + " after 10 seconds");
         }
-        helper.assertTrue(seconds < 1000, "the candle never went out");
-        breathe(player, 5);
-        helper.assertTrue(CaveSpores.breathed(player) > 0, "the spores should be back");
+        for (BlockState dark : List.of(candle, Blocks.REDSTONE_TORCH.defaultBlockState(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false))) {
+            CaveSpores.setBreathed(player, 60);
+            player.level().setBlock(spot, dark, Block.UPDATE_CLIENTS);
+            breathe(player, 10);
+            helper.assertTrue(CaveSpores.breathed(player) == 70, dark + " shouldn't clean the air");
+        }
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** Under a strong light, where the game's own ice is gone at its first random tick. */
+    @GameTest
+    public void whiteIceNeverMelts(GameTestHelper helper) {
+        BlockState ice = BookwildBlocks.WHITE_ICE.defaultBlockState();
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ice);
+        helper.setBlock(pos.above(), Blocks.GLOWSTONE);
+        helper.assertFalse(ice.isRandomlyTicking(), "it has nothing to melt with");
+        helper.assertTrue(ice.getBlock().getFriction() == Blocks.BLUE_ICE.getFriction(), "should be as slippery as blue ice");
+        helper.runAfterDelay(20, () -> {
+            helper.assertBlockPresent(BookwildBlocks.WHITE_ICE, pos);
+            helper.succeed();
+        });
     }
 
     @GameTest
