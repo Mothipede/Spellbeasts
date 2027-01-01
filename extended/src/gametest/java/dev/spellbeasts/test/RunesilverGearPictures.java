@@ -56,6 +56,7 @@ public final class RunesilverGearPictures implements FabricClientGameTest {
                 world.getServer().runCommand("give @p spellbeasts:runesilver_" + item);
             }
             world.getServer().runCommand("give @p spellbeasts:raw_runesilver");
+            world.getServer().runCommand("give @p spellbeasts:runic_upgrade");
             context.waitTicks(10);
             context.getInput().pressKey(options -> options.keyInventory);
             context.waitForScreen(InventoryScreen.class);
