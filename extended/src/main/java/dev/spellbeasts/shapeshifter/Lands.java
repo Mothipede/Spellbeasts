@@ -40,7 +40,7 @@ public enum Lands implements StringRepresentable {
     BLACK_SPIRES("black_spires", BookwildModule.BLACK_SPIRES, 0xFF7A1C, Island.NETHER, "goldwing", "kitefox", "emberwolf", "gravemare", "lava_lizard");
 
     /** How strong the shapes of the golden plains are. With the health and damage of the others it was by far the hardest fight. */
-    private static final float GOLDEN_STRENGTH = 0.85F;
+    private static final float GOLDEN_STRENGTH = 0.9F;
 
     public static final Codec<Lands> CODEC = StringRepresentable.fromEnum(Lands::values);
     /** All the pieces: {@code data/spellbeasts/tags/item/altar_pieces.json}. */
