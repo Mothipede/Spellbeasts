@@ -79,7 +79,8 @@ public final class ShaderPackPictures implements FabricClientGameTest {
     }
 
     private void look(String pack) {
-        for (String place : List.of("arriving", "behind")) {
+        // Not arriving first, or the far side of the arena isn't there yet.
+        for (String place : List.of("behind", "arriving")) {
             world.getServer().runCommand("execute in spellbeasts:colosseum run tp @p " + switch (place) {
                 case "arriving" -> "0.5 80 75.5 facing -1.5 98 40.5";
                 default -> "0.5 80 -13.5 facing 0.5 98 20.5";
