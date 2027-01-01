@@ -10,14 +10,12 @@ The colosseum always keeps its own sky with the black hole. In the Rune Wilds th
 1. **Solas** 3.10: the best looking by far.
 2. **Miniature** 2.19: very close to how the game looks without shaders.
 3. **BSL** 10.1.10, with its setting Color > Atmosphere Color > Vanilla Sky turned on. Without it the Rune Wilds get a blue sky.
-4. **Complementary Unbound** 5.10.1: a little foggy far away in the colosseum.
-5. **Rethinking Voxels** beta 9: the far side of the arena is pale when seen from the gate, but fine from inside.
-
-Moth still has to look at these, which also color the sky of the Rune Wilds like the biome:
-
-- **RenderPearl** 2.8.0 beta 4 and **Clarity** 1.1.4: closest to the game without shaders.
-- **Vanilla Plus** 3.3: soft shadows and blocky clouds.
-- **Visual Vibrance** 0.3.5a: warm Rune Wilds, but a rather dark colosseum.
+4. **RenderPearl** 2.8.0 beta 4: close to the game without shaders.
+5. **Vanilla Plus** 3.3: soft shadows and blocky clouds.
+6. **Visual Vibrance** 0.3.5a: warm Rune Wilds, but a rather dark colosseum.
+7. **Clarity** 1.1.4: close to the game without shaders.
+8. **Complementary Unbound** 5.10.1: a little foggy far away in the colosseum.
+9. **Rethinking Voxels** beta 9: the far side of the arena is pale when seen from the gate, but fine from inside.
 
 ## Work, but not recommended
 
