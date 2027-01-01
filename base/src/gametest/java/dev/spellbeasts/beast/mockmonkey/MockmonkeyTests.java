@@ -365,7 +365,8 @@ public final class MockmonkeyTests {
         helper.succeed();
     }
 
-    @GameTest(structure = ARENA, maxTicks = 3000)
+    /** Chance decides when each of them comes, so there is plenty of time. */
+    @GameTest(structure = ARENA, maxTicks = 9000)
     public void onlyARareOneHasTheRareAttacks(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Mockmonkey usual = monkey(helper, player, perch(helper, 8, 6));

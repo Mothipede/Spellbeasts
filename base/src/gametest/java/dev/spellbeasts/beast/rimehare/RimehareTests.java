@@ -1,6 +1,5 @@
 package dev.spellbeasts.beast.rimehare;
 
-import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.test.Fixtures;
