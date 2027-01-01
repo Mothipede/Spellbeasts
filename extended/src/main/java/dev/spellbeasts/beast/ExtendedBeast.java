@@ -9,6 +9,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -190,6 +191,15 @@ public final class ExtendedBeast extends BeastExtra {
     @Override
     protected float maxHealthAt(int beastLevel, float usual) {
         return shapeOf != null ? usual * shapeOf.shapeHealth() : usual;
+    }
+
+    /** Whoever hits a shape is in the fight with the shapeshifter. */
+    @Override
+    protected float damageBy(DamageSource source, float damage) {
+        if (shapeOf != null && source.getEntity() instanceof ServerPlayer player) {
+            shapeOf.bar().hitBy(player);
+        }
+        return super.damageBy(source, damage);
     }
 
     @Override

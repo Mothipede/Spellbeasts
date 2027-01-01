@@ -434,12 +434,12 @@ public final class EmberwolfTests {
                 return;
             }
             howled[0] = true;
-            helper.runAfterDelay(15, () -> {
+            helper.startSequence().thenExecuteAfter(15, () -> {
                 leader.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
                 helper.assertTrue(leader.currentAttack() == null, "It should have stopped");
             });
             // One tick after the answer would begin, and one before the next wolf may take its turn.
-            helper.runAfterDelay(HOWL.windUp() + HOWL.active() + 1, () -> {
+            helper.startSequence().thenExecuteAfter(HOWL.windUp() + HOWL.active() + 1, () -> {
                 helper.assertTrue(pack.stream().allMatch(wolf -> wolf.currentAttack() == null), "The pack should have lost its turn");
                 Fixtures.leave(player);
                 helper.succeed();

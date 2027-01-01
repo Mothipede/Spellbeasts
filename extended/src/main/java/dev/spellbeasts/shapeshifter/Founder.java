@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.GroundMark;
+import dev.spellbeasts.beast.Rank;
 import dev.spellbeasts.boss.Burst;
 import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.colosseum.ColosseumModule;
@@ -14,6 +15,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -259,8 +261,25 @@ public final class Founder extends Shapeshifter {
 
     /** The bosses have bars of their own. */
     @Override
-    protected boolean hidesBar() {
-        return super.hidesBar() || state() == State.SHAPED;
+    protected boolean hasBar() {
+        return super.hasBar() && state() != State.SHAPED;
+    }
+
+    /** There is only one of it, so its bar and its name have colours of their own. */
+    @Override
+    protected @Nullable Rank rank() {
+        return null;
+    }
+
+    @Override
+    protected Component barName() {
+        return beastType().displayName();
+    }
+
+    /** Everyone in the colosseum is part of this fight. */
+    @Override
+    protected boolean showsBarToAll() {
+        return true;
     }
 
     /** White as long as its bosses protect it. */

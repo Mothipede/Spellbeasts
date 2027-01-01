@@ -33,7 +33,6 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     private static final int INVENTORY_TOP = 72;
 
     private static final int LABEL = 0xFF404040;
-    private static final int COST = 0xFF6F6F6F;
     /** The right end and the top of the name of the land, left of the empty map. */
     private static final int NAME_RIGHT = 72;
     private static final int NAME_TOP = 55;
@@ -100,7 +99,7 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         Slot slot = menu.getSlot(index);
         if (cost > 1 && !slot.hasItem()) {
             String number = Integer.toString(cost);
-            graphics.text(font, number, slot.x + 17 - font.width(number), slot.y + 9, COST, false);
+            graphics.text(font, number, slot.x + 17 - font.width(number), slot.y + 9, LABEL, false);
         }
     }
 

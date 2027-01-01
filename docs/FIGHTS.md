@@ -493,7 +493,7 @@ A stone lost in lava or the void is back after 60 t. It is part of the otter, no
 ---
 
 ## 3. The curses
-**Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black and a bell rings three times. One curse of level III appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
+**Cursed night** (only with the add-on, and only in the Rune Wilds): every fifth night, by the clock of the Overworld, from dusk to dawn. It is for everybody there, whatever they have beaten. Three bells toll, the sun goes down, the stars come out and the sky turns green-black. About 20 seconds later a [Clinger](#clinger) comes for each player, 24 to 40 blocks away, and another every one and a half to two and a half minutes, in every land and in the caves. They come besides the beasts that roam there anyway. In the morning those that the night brought go up in smoke and the sun comes back. The Overworld has no cursed nights. `cursedNightEvery` in `config/spellbeasts_extended.json` sets how often, and 0 turns them off.
 
 ### The death curse
 **By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks. One curse for each kind, three at most. Curse beasts do it differently, see [their curses](#the-curse-beasts-of-the-rune-wilds).
@@ -539,7 +539,7 @@ A blow shows where it is for 40 t, and it goes on fighting.
 **Extras:** bones.
 
 ## The curse beasts of the Rune Wilds
-Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from above, and the seven below, which live nowhere else.
+Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from above, and the eight below. None of them lives anywhere else.
 
 | Where | Who |
 |---|---|
@@ -547,8 +547,9 @@ Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from a
 | Red Forest | Glutton Hound, Pale Adder, Grudge Goat |
 | White Grove | Omen Cat, Glutton Hound, Grudge Goat |
 | Golden Plains | Bone Vulture, Pale Adder, Glutton Hound |
-| Black Lakes | only Lure Anglers, deep in the oil |
+| Black Lakes | Lure Anglers, deep in the oil |
 | The caves under all of them | Coffin Leech, Grave Rat, Horn Snail |
+| Everywhere, the caves too | Clinger |
 
 To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
 
@@ -568,9 +569,21 @@ To go back to how it was, set `winLiftsCurses` to true: then the curse of one th
 | Grave Rat | Rat Stink | Monsters notice you from twice as far |
 | Lure Angler | Short Breath | Air runs out twice as fast |
 
-**Every curse beast fights with three kinds of attack:** plain hits with a part of its body, one of the eight basic attacks, and one attack of its own that no other beast has. At level III a plain hit does 6 to 10, a basic attack 9 to 12 in all, and its own 10 to 14. The basic ones are the cat's hiss (breath), the hound's inhale (haul), the goat's rear (shock ring), the adder's spit (fan), the vulture's bones (rain), the leech's burst (burst), the rat's gnaw (three in a row), the snail's whirl (spin) and the angler's rush (three in a row). The hound keeps its chain as well.
+**Every curse beast fights with three kinds of attack:** plain hits with a part of its body, one of the eight basic attacks, and one attack of its own that no other beast has. At level III a plain hit does 6 to 10, a basic attack 9 to 12 in all, and its own 10 to 14. The Clinger has no basic one yet. The basic ones are the cat's hiss (breath), the hound's inhale (haul), the goat's rear (shock ring), the adder's spit (fan), the vulture's bones (rain), the leech's burst (burst), the rat's gnaw (three in a row), the snail's whirl (spin) and the angler's rush (three in a row). The hound keeps its chain as well.
 
-The seven below stay out of the cursed nights.
+### Clinger
+**Never turn your back on it.**
+
+**Look:** an empty coat of hide, 0.9 x 1.7, with long sleeves and nobody in it. It crawls on the ground, up walls and along ceilings.
+
+**Where:** everywhere in the Rune Wilds, in all five lands and in the caves, and about twice as often as any other beast there. On a cursed night more of them come.
+
+**Health 110.** It leaves Heavy Limbs, like the Horn Snail.
+
+**Arm lash** (up close): an empty sleeve sweeps in front of it. 10 damage.
+**Leap:** it creaks for 18 ticks and jumps up to 9 blocks, 5 damage. Whoever looks at it is only bumped into, and it bounces off. If your back is turned, it holds on.
+**Drop:** under a ceiling or under trees it jumps up, hangs there and lets go over your head. Dust falls where it hangs, so step aside. From above it always gets hold.
+**Holding on:** four squeezes, one every one and a half seconds, and then it lets go whatever you did. Nothing gets it off sooner, and everyone else can hit it meanwhile.
 
 ### Grudge Goat
 **It rises to scare you, and it means it.**

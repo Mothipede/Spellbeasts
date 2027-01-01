@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.binder.BinderModule;
@@ -24,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The night hunters and the Binders fighting for real, from the side, against somebody who stands where the attack should reach: does
+ * Three of the curse beasts and the Binders fighting for real, from the side, against somebody who stands where the attack should reach: does
  * the part that seems to hit really get there? {@code -Pbeast=hunter_scenes} writes a sheet for each, {@code hunter_scenes_<id>.png}
  * with a row for every attack. {@code -Pbeast=choose} takes both skins of each side by side, {@code choose_<id>.png}.
  */
@@ -63,7 +64,6 @@ public final class NightHunterScenes implements FabricClientGameTest {
             command("gamemode spectator @a");
             command("time set " + NOON);
             if (fights) {
-                night();
                 fights();
             }
             if (skins) {
@@ -72,25 +72,10 @@ public final class NightHunterScenes implements FabricClientGameTest {
         }
     }
 
-    /** What the sky looks like to a player who is hunted. */
-    private void night() {
-        command("gamemode survival @a");
-        command("time set 14000");
-        command("tp @p 0.5 -60 0.5 90 -5");
-        command("execute as @p run spellbeasts cursednight");
-        // Until the sky has its full colour, but before the hunter gets here.
-        context.waitTicks(110);
-        Sheet sheet = new Sheet(context, "hunter_scenes_night", 854, 480);
-        sheet.shoot("a night on which they are hunted");
-        sheet.save();
-        clear();
-        command("gamemode spectator @a");
-        command("time set " + NOON);
-    }
-
     // The fights
 
     private void fights() {
+        fight("clinger", ClingerModule.TYPE.entity(), new Scene("leap", 6), new Scene("arm_lash", 2));
         fight("gone_cat", GoneCatModule.TYPE.entity(), new Scene("pounce", 6), new Scene("rake", 2));
         fight("glutton_hound", GluttonHoundModule.TYPE.entity(), new Scene("gulp", 3.4), new Scene("whirl", -2.4),
                 new Scene("belly_flop", 5), new Scene("inhale", 3.5));
@@ -161,6 +146,7 @@ public final class NightHunterScenes implements FabricClientGameTest {
     private void skins() {
         // A narrow view, which shows both from the same side.
         context.runOnClient(client -> client.options.fov().set(FIELD_OF_VIEW));
+        choose("clinger", List.of(ClingerModule.TYPE.entity()), "leap");
         choose("gone_cat", List.of(GoneCatModule.TYPE.entity()), "rake");
         choose("glutton_hound", List.of(GluttonHoundModule.TYPE.entity()), "gulp");
         choose("binder", List.of(BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE), null);

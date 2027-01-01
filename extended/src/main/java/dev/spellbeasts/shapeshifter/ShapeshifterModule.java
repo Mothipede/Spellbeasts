@@ -69,8 +69,8 @@ public final class ShapeshifterModule {
         RENAMED_PIECES.forEach((before, now) -> BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("altar_piece_" + before), Spellbeasts.id("altar_piece_" + now)));
         FounderFight.register();
         // They belong to the Bookwild like its curse beasts: no hunt brings them.
-        BeastTraits.add(SHAPESHIFTER, traits -> traits.curse().onlyInBookwild());
-        BeastTraits.add(FOUNDER, traits -> traits.curse().onlyInBookwild());
+        BeastTraits.add(SHAPESHIFTER, traits -> traits.curse());
+        BeastTraits.add(FOUNDER, traits -> traits.curse());
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
             for (Lands lands : Lands.values()) {
                 output.accept(lands.piece());

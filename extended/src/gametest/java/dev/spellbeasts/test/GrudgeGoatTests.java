@@ -30,12 +30,12 @@ public final class GrudgeGoatTests {
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= RAM.windUp(), "It hit too soon"));
         helper.runAfterDelay(RAM.length() + 3, () -> {
             Fixtures.assertTook(helper, player, GrudgeGoatModule.TYPE, 10, "health after the ram");
-            helper.runAfterDelay(21, () -> {
+            helper.startSequence().thenExecuteAfter(21, () -> {
                 // What a bucket of milk does.
                 player.removeAllEffects();
                 helper.assertTrue(player.hasEffect(GrudgeGoatModule.CURSE.effect()), "It should last");
             });
-            helper.runAfterDelay(43, () -> {
+            helper.startSequence().thenExecuteAfter(43, () -> {
                 helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_SPEED) - attackSpeed * 0.8) < 0.001, "slower blows, also after milk");
                 helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED) - 0.8) < 0.001, "slower digging, also after milk");
                 Fixtures.kill(player, goat);

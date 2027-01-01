@@ -18,6 +18,14 @@ moth: "No text messages, no pop-ups, nothing ever for anything, okay?" This goes
 - What stays is text that one goes and looks at: the bestiary, the names of things, creatures and effects, the names over health bars, and on gear the uses of its rune and its max potential, in the words that moth chose. A command that somebody typed may answer.
 - `NoMessageTests` fails as soon as a text comes back. Don't add exceptions to it without asking moth.
 
+## Health bars and names (moth, 1 January 2027, 21:13 and 21:15)
+The bar over a fight and the name on it say how rare something is: **ordinary green, rare blue, spell boss purple, super rare boss gold, Shifter white**. The bar of a super rare boss is the game's yellow one, and its name is gold.
+- **Nobody sees the bar before the fight.** It shows only to a player whom the beast is after, or who has hit it. Until then one has to look at the beast, or dare to hit it. Nothing else may say how rare it is either, such as a name over its head.
+- **The Founder's fight** keeps its own colours, and so do the bosses in it.
+- **Archivists** have no bar. The Keymaster has one in red, like his name (red is a pick, moth said black or red).
+- **A pack has one bar** for all of it, such as the three Mockmonkeys (my pick). So has a Shifter: the beast that it has turned into gets none (my pick).
+- **Curse beasts** have no bar (moth, 1 January 2027, 22:26): one meets too many of them, like zombies. Should they ever get one, it is black, which the game's own bars don't have.
+
 ## Rule for how every beast looks (moth, 23:16; wins over anything older)
 **Everything on a beast has a job in its fight.** Scarier means "this could beat me up", like a boar, a bull or a big scorpion. It doesn't mean horror: no long teeth, red eyes, blood, crystals or horns that are only there to look scary.
 - The models to follow: **Nine Swords** (the blades in its back shake, it lands on them and drives them deeper, and that gives it power) and **Long Thunder** (the spikes on its head shoot out and call the lightning). The Gravemare is right too: soul fire, because that is what fire is where it lives.
@@ -156,7 +164,7 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 
 **Dying to an Archivist or the Keymaster** (moth, 30 December 2026): every rune you carry loses one use here too, and one item you wore or had in your hotbar gets a normal curse of the game: Binding on armor, Vanishing on anything else. Vanishing only counts from the next death on (my pick). Beating any Archivist lifts it (my pick).
 
-**Night hunters:** the Omen Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them.
+**Night hunters:** the Omen Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them. They roam the Rune Wilds and no longer come in the Overworld.
 
 ## The big vanilla bosses
 - **Ender Dragon:** a bit stronger, a few new attacks. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
@@ -186,7 +194,9 @@ Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConf
 
 **White Ice** never melts, not beside light or lava, and is as slippery as blue ice (moth, 1 January 2027).
 
-**The Clinger is gone** (moth, 1 January 2027: "the clinger isn't even in the game anymore"). It still came on cursed nights until then. All of it is saved in `versions/clinger/`, and the last commit that has it is `c40cb7c2`.
+**Cursed nights are only in the Rune Wilds** (moth, 1 January 2027: "Cursed nights are only once every 5 nights in the Rune Wilds", and not "in the overworld"). Every fifth night, by the clock of the Overworld, because the Rune Wilds have no days of their own. A bell tolls three times, the sun goes down and the sky turns green-black, for everybody who is there. My picks: more Clingers come until the morning, one every one and a half to two and a half minutes for each player, and go up in smoke at dawn.
+
+**The Clinger is back** (moth, 1 January 2027: it "spawns alongside the mobs, but it spawns a little more frequently maybe, and it's everywhere. It's in every biome"). It roams all lands and caves of the Rune Wilds at any time, about twice as often as any other beast there. It has no counter: it gets hold only of a turned back or from above, squeezes four times and lets go.
 
 **Curse beasts are plain sword fights** (moth, 1 January 2027): none of them has a counter, such as rotten food or a wall, and nothing opens them. The Glutton Hound doesn't care about food at all: it takes none and heals from none. You try not to get hit. The Coffin Leech can only hold on to somebody whose back is turned to it, and then it bites four times before it lets go, whatever they do. Every hit adds two and a half minutes of the curse, and nothing ends it early: beating a curse beast no longer lifts it. moth wasn't quite sure about that last part, so the setting `winLiftsCurses` in `config/spellbeasts_extended.json` brings the old way back. My pick: dying to a curse beast adds ten minutes, because a curse that only a win ended would stay forever.
 

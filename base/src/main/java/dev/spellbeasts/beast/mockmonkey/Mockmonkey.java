@@ -305,6 +305,19 @@ public final class Mockmonkey extends BeastEntity {
         }
     }
 
+    /** All three are equal, so the one that would be worth something in the end stands for them from the beginning. */
+    @Override
+    protected boolean hasBar() {
+        return carriesPower && rank() != null && !isBorrowed();
+    }
+
+    @Override
+    protected List<Mockmonkey> wholePack() {
+        List<Mockmonkey> all = new ArrayList<>(mates());
+        all.addFirst(this);
+        return all;
+    }
+
     @Override
     public boolean holdsPower() {
         return carriesPower && mates().isEmpty();

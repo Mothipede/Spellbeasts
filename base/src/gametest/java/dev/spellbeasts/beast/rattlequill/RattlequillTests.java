@@ -269,7 +269,7 @@ public final class RattlequillTests {
                 left[0] = true;
                 Fixtures.leave(player);
                 beast.setTarget(null);
-                helper.runAfterDelay(3, () -> {
+                helper.startSequence().thenExecuteAfter(3, () -> {
                     helper.assertTrue(quills(helper).isEmpty(), "Nothing should be left");
                     helper.assertValueEqual(beast.rows(), Rattlequill.ROWS, "rows of quills");
                     helper.succeed();

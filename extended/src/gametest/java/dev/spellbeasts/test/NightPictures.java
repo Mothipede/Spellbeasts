@@ -1,9 +1,8 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
-import dev.spellbeasts.beast.gonecat.GoneCatModule;
+import dev.spellbeasts.beast.clinger.ClingerModule;
+import dev.spellbeasts.bookwild.BookwildModule;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -15,40 +14,40 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The same place on an ordinary night and on a cursed one. "-Pbeast=nights" takes pictures at nightfall and at midnight.
- * "-Pbeast=night_film" films nightfall on both, and then how the Glutton Hound and the Omen Cat come, ten pictures a second and with
- * a list of the sounds for {@code art/sounds/listen.py film}.
+ * The Rune Wilds on an ordinary evening and on a cursed night. "-Pbeast=nights" takes pictures of each land. "-Pbeast=night_film"
+ * films how such a night begins, and then how a Clinger comes, ten pictures a second and with a list of the sounds for
+ * {@code art/sounds/listen.py film}.
  */
 public final class NightPictures implements FabricClientGameTest {
-    private static final int NIGHTFALL = 13100;
-    private static final int MIDNIGHT = 18000;
+    private static final List<String> LANDS = List.of("black_spires", "red_forest", "white_grove", "golden_plains");
     /** Longer than the sky takes to change its colour. */
-    private static final int UNTIL_THE_SKY_HAS_CHANGED = 130;
+    private static final int UNTIL_THE_SKY_HAS_CHANGED = 180;
 
-    /** When a cursed night begins. */
-    private static final int BEGINS = 12000;
+    /** When the first cursed night begins. */
+    private static final int BEGINS = 4 * 24000 + 12000;
     /** So many ticks are filmed before it. */
     private static final int BEFORE = 30;
-    private static final int FILM_OF_NIGHTFALL = 180;
+    private static final int FILM_OF_NIGHTFALL = 240;
     private static final int FILM_OF_A_HUNT = 300;
     /** So far round the start it looks for open land. */
-    private static final int FAR = 160;
+    private static final int FAR = 96;
     private static final int TICKS_A_FRAME = 2;
-    private static final String CURSE = "execute as @a run spellbeasts cursednight";
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
     /** In the game's own ticks. */
     private long startedAt;
     private int frames;
+    /** Where both takes begin. */
+    private BlockPos open;
 
     @Override
     public void runTest(ClientGameTestContext testContext) {
@@ -69,13 +68,12 @@ public final class NightPictures implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             if (isFilm) {
                 film();
-                return;
+            } else {
+                run("time set 6000");
+                LANDS.forEach(land -> shoot(land, "before"));
+                run("time set " + (BEGINS + 2000));
+                LANDS.forEach(land -> shoot(land, "cursed"));
             }
-            // Westwards, where the sun has gone down.
-            run("execute as @a at @s run tp @s ~ ~8 ~ 90 2");
-            shootBothHours("ordinary");
-            run(CURSE);
-            shootBothHours("cursed");
         }
     }
 
@@ -83,69 +81,64 @@ public final class NightPictures implements FabricClientGameTest {
         world.getServer().runCommand(command);
     }
 
-    // Pictures
-
-    private void shootBothHours(String night) {
-        shoot(NIGHTFALL, night + "_nightfall");
-        shoot(MIDNIGHT, night + "_midnight");
+    private void shoot(String land, String name) {
+        goTo(land);
+        // Towards the sun, over the treetops.
+        run("execute as @a at @s run tp @s ~ ~14 ~ 90 6");
+        context.waitTicks(UNTIL_THE_SKY_HAS_CHANGED);
+        context.takeScreenshot(TestScreenshotOptions.of(land + "_" + name).disableCounterPrefix());
     }
 
-    private void shoot(int time, String name) {
-        run("time set " + time);
-        context.waitTicks(UNTIL_THE_SKY_HAS_CHANGED);
-        context.takeScreenshot(name);
+    private void goTo(String land) {
+        run("execute as @a run spellbeasts rune_wilds " + land);
+        context.waitFor(client -> client.level != null && client.level.dimension() == BookwildModule.DIMENSION, 20 * 90);
+        context.waitTicks(40);
+        world.getConnection().waitForChunksRender(false, 20 * 60);
     }
 
     // The film
 
     private void film() {
         context.getInput().resizeWindow(1280, 720);
+        goTo("golden_plains");
         run("gamemode survival @a");
-        // Where every take begins.
-        BlockPos open = world.getServer().computeOnServer(server -> openLand(server.overworld(), server.getPlayerList().getPlayers().getFirst().blockPosition()));
-        run(String.format(Locale.ROOT, "tp @a %d.5 %d %d.5", open.getX(), open.getY(), open.getZ()));
+        open = world.getServer().computeOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            return openLand(player.level(), player.blockPosition());
+        });
+        lookWest();
         context.waitTicks(20);
-        world.getConnection().waitForChunksRender(true, 1200);
-        run("execute as @a at @s run summon marker ~ ~ ~");
-        filmNightfall("ordinary", false);
-        filmNightfall("cursed", true);
+        world.getConnection().waitForChunksRender(false, 1200);
+        filmNightfall();
+        filmHunt();
+    }
+
+    private void filmNightfall() {
+        run("time set " + (BEGINS - BEFORE));
+        lookWest();
+        run("gamerule advance_time true");
+        SoundLog sounds = new SoundLog(context);
+        startFilm();
+        while (filmed() < FILM_OF_NIGHTFALL) {
+            sounds.tick(filmed());
+            takeFrame("begins");
+        }
+        sounds.save(context, "night_begins");
+    }
+
+    private void filmHunt() {
         showHud(true);
         for (String item : List.of("armor.head with diamond_helmet", "armor.chest with diamond_chestplate", "armor.legs with diamond_leggings",
                 "armor.feet with diamond_boots", "weapon.mainhand with diamond_sword")) {
             run("item replace entity @a " + item);
         }
-        filmHunt("hound", GluttonHoundModule.TYPE);
-        filmHunt("cat", GoneCatModule.TYPE);
-    }
-
-    private void filmNightfall(String name, boolean isCursed) {
-        run("time set " + (BEGINS - BEFORE));
-        run("gamerule advance_time true");
-        lookWest();
-        SoundLog sounds = new SoundLog(context);
-        boolean isWaiting = isCursed;
-        startFilm();
-        while (filmed() < FILM_OF_NIGHTFALL) {
-            sounds.tick(filmed());
-            if (isWaiting && filmed() > BEFORE) {
-                isWaiting = false;
-                run(CURSE);
-            }
-            takeFrame(name);
+        run("gamerule spawn_mobs true");
+        for (int i = 0; i < 300 && !world.getServer().computeOnServer(server -> hunter(server.getPlayerList().getPlayers().getFirst()) != null); i++) {
+            context.waitTicks(5);
         }
-        sounds.save(context, "night_" + name);
-        run("gamerule advance_time false");
-        endTheNight();
-    }
-
-    /** In the dark. Which of the two comes is up to chance, so it tries until it is the right one. */
-    private void filmHunt(String name, BeastType<?> wanted) {
-        run("time set " + MIDNIGHT);
-        do {
-            endTheNight();
-            lookWest();
-            run(CURSE);
-        } while (!hasCome(wanted));
+        // Nobody else, so that one sees it well.
+        run("gamerule spawn_mobs false");
+        lookWest();
         SoundLog sounds = new SoundLog(context);
         startFilm();
         int nextBlow = 0;
@@ -154,50 +147,39 @@ public final class NightPictures implements FabricClientGameTest {
             Vec3 at = world.getServer().computeOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 player.setHealth(Math.max(player.getHealth(), 8));
-                BeastEntity hunter = hunter(player, wanted);
+                BeastEntity hunter = hunter(player);
                 return hunter == null ? null : hunter.getBoundingBox().getCenter();
             });
-            if (at != null && filmed() > 30 && context.computeOnClient(client -> turnTo(client.player, at)) < 3.5 && filmed() >= nextBlow) {
+            // Late, so that it gets onto their back once.
+            if (at != null && filmed() > 130 && context.computeOnClient(client -> turnTo(client.player, at)) < 3.5 && filmed() >= nextBlow) {
                 nextBlow = filmed() + 14;
                 context.getInput().pressKey(options -> options.keyAttack);
             }
-            takeFrame(name);
+            takeFrame("clinger");
         }
-        sounds.save(context, "night_" + name);
+        sounds.save(context, "night_clinger");
     }
 
-    /** It looks for a place once a second, and doesn't always find one. */
-    private boolean hasCome(BeastType<?> wanted) {
-        for (int i = 0; i < 20; i++) {
-            context.waitTicks(5);
-            if (world.getServer().computeOnServer(server -> hunter(server.getPlayerList().getPlayers().getFirst(), wanted) != null)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** The place near there with the most grass round it that is about as high. */
+    /** The place near there with the most flat ground round it. */
     private static BlockPos openLand(ServerLevel level, BlockPos near) {
         BlockPos best = near;
         int most = -1;
         for (int x = -FAR; x <= FAR; x += 16) {
             for (int z = -FAR; z <= FAR; z += 16) {
-                BlockPos here = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, near.offset(x, 0, z));
-                int grass = 0;
+                BlockPos here = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, near.offset(x, 0, z));
+                int flat = 0;
                 for (int i = 0; i < 169; i++) {
                     BlockPos there = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, here.offset((i % 13 - 6) * 5, 0, (i / 13 - 6) * 5));
-                    if (Math.abs(there.getY() - here.getY()) < 3 && level.getBlockState(there.below()).is(Blocks.GRASS_BLOCK)) {
-                        grass++;
+                    if (Math.abs(there.getY() - here.getY()) < 3) {
+                        flat++;
                     }
                 }
-                if (grass > most && level.getBlockState(here.below()).is(Blocks.GRASS_BLOCK)) {
-                    most = grass;
+                if (flat > most && level.getBlockState(here.below()).is(BlockTags.DIRT)) {
+                    most = flat;
                     best = here;
                 }
             }
         }
-        System.out.println("NIGHTS " + most + " of 169 round " + best);
         return best;
     }
 
@@ -209,8 +191,8 @@ public final class NightPictures implements FabricClientGameTest {
         });
     }
 
-    private static @Nullable BeastEntity hunter(ServerPlayer player, BeastType<?> type) {
-        return player.level().getEntities(EntityTypeTest.forClass(BeastEntity.class), beast -> beast.beastType() == type).stream().findFirst().orElse(null);
+    private static @Nullable BeastEntity hunter(ServerPlayer player) {
+        return player.level().getEntities(EntityTypeTest.forClass(BeastEntity.class), beast -> beast.beastType() == ClingerModule.TYPE).stream().findFirst().orElse(null);
     }
 
     /** Turns the view a little towards there, and returns how far away it is. */
@@ -224,17 +206,8 @@ public final class NightPictures implements FabricClientGameTest {
     }
 
     private void lookWest() {
-        run("tp @a @e[type=marker,limit=1]");
-        run("execute as @a at @s run tp @s ~ ~ ~ 90 -4");
+        run(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @a %d.5 %d %d.5 90 -4", open.getX(), open.getY(), open.getZ()));
         context.waitTicks(10);
-    }
-
-    private void endTheNight() {
-        run("kill @e[type=!player,type=!marker]");
-        run("effect clear @a");
-        run("effect give @a instant_health 1 9");
-        // Until the last bell has faded, and the sky is as it was.
-        context.waitTicks(UNTIL_THE_SKY_HAS_CHANGED);
     }
 
     private void startFilm() {
