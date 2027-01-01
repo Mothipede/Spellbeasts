@@ -16,7 +16,7 @@ public final class LavaLizardModule {
     static final SoundEvent HURT = beastSound("hurt");
     static final SoundEvent DEATH = beastSound("death");
     /** The warning before a bite, a blow with the tail and a leap. */
-    static final SoundEvent HISS = beastSound("hiss");
+    static final SoundEvent CHARGE = beastSound("charge");
     static final SoundEvent SNAP = beastSound("snap");
     static final SoundEvent LASH = beastSound("lash");
     /** Molten rock comes up its throat. */

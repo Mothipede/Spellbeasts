@@ -96,6 +96,6 @@ Style: 16 pixels to a block. Four or five tones to a colour, light from above, o
 - A beast whose light changes in the fight has a second glow file with another ending, like `_silk` or `_hot`. Its renderer names the ending in `glowEnding(state)`; every look of that beast needs the file.
 - `death` lies down by itself, so turn off the vanilla flip (`getFlipDegrees` 0). Leave the glow out while `deathTime > 0`: the eyes go dark.
 - `sleep` goes with the textures `<id>_asleep` and `<id>_asleep_glow` (eyes shut, light turned down). Without such a glow file, draw no glow. The Anvilback has neither: its head is inside the shell.
-- `eat` is the 40-tick loop for bait. The Bramblehorn and its hinds use `graze`.
+- `eat` is the 40-tick loop for bait. The Bramblehorn uses `graze`.
 - Turn `neck` or `head` for looking, on top of the animation.
 - `spawn_egg` is grey and takes the beast's colour from `CustomModelData` colour 0.

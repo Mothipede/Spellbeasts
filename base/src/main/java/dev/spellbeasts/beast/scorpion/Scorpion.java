@@ -170,9 +170,9 @@ public final class Scorpion extends BeastEntity {
         return isRare() && getRandom().nextBoolean() ? TWIN_STING : STING;
     }
 
-    /** It needs dry ground to dig in. From a book it stays where its owner can see it. */
+    /** It needs dry ground to dig in. */
     private boolean canBurrow() {
-        return !isHelper() && onGround() && !isInWater();
+        return onGround() && !isInWater();
     }
 
     /** Cuts off the way of whoever runs past. The venom flies one block a tick. */

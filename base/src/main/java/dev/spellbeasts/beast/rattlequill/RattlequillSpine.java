@@ -235,11 +235,6 @@ public final class RattlequillSpine extends Projectile {
     protected void onHitBlock(BlockHitResult hit) {
         super.onHitBlock(hit);
         playSound(RattlequillModule.STICK, 0.6F, 0.9F + getRandom().nextFloat() * 0.2F);
-        if (getOwner() instanceof Rattlequill beast && beast.isHelper()) {
-            // Nobody calls these back, and nobody has to pull them out.
-            discard();
-            return;
-        }
         // Not inside the block, where it would be dark.
         setPos(hit.getLocation().subtract(getDeltaMovement().normalize().scale(0.05)));
         setDeltaMovement(Vec3.ZERO);
