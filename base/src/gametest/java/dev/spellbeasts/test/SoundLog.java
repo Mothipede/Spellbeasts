@@ -19,14 +19,14 @@ import net.minecraft.util.RandomSource;
  * Writes down every sound the game plays while a clip is filmed, because the machine that films has no sound card. {@code
  * art/sounds/listen.py film} then puts the same files at the same moments under the pictures.
  */
-final class SoundLog {
+public final class SoundLog {
     private final List<String> lines = new ArrayList<>();
     private final SoundEventListener listener;
     private final RandomSource random = RandomSource.create();
     /** The tick of the clip. */
     private volatile int now;
 
-    SoundLog(ClientGameTestContext context) {
+    public SoundLog(ClientGameTestContext context) {
         listener = context.computeOnClient(client -> {
             SoundEventListener writes = (sound, event, range, isLoaded) -> write(client.player, sound, range);
             client.getSoundManager().addListener(writes);
@@ -34,7 +34,7 @@ final class SoundLog {
         });
     }
 
-    void tick(int now) {
+    public void tick(int now) {
         this.now = now;
     }
 
@@ -49,7 +49,7 @@ final class SoundLog {
     }
 
     /** Stops and leaves the list next to the pictures. */
-    void save(ClientGameTestContext context, String name) {
+    public void save(ClientGameTestContext context, String name) {
         context.runOnClient(client -> client.getSoundManager().removeListener(listener));
         try {
             Path folder = Path.of(System.getProperty("spellbeasts.pictures", "."));

@@ -174,18 +174,13 @@ public final class KeystoneBlock extends Block implements EntityBlock {
         level.scheduleTick(pos, this, KeystoneBlockEntity.TURNS);
     }
 
-    /** Either the key has come round, or the breath has had its moment of silence. Only {@link Gate#breathe} asks for that. */
+    /** The key has come round. */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBlockEntity(pos) instanceof KeystoneBlockEntity lock && lock.isTurning()) {
             lock.turned();
             level.setBlockAndUpdate(pos, state.setValue(LOCK, Lock.TURNED));
             Gate.onKeyTurned(level, pos);
-            return;
-        }
-        BlockPos middle = Gate.middleBeside(level, pos);
-        if (middle != null) {
-            Gate.open(level, middle);
         }
     }
 
