@@ -35,7 +35,7 @@ public class Anvilback extends BeastEntity {
     /** Rare: into the shell, and three times across the ground at whoever is there. */
     static final Attack SPIN = new Attack("spin", 24, 66, 26, 10, 15);
     /** Rare: rears up as for a stamp, and pounds the ground three times. */
-    static final Attack QUAKE = new Attack("quake", 34, 11, 53, 7, 14);
+    static final Attack QUAKE = new Attack("quake", 34, 11, 53, 7, 8);
     /** Three stones side by side. */
     static final Attack ROCKSLIDE = new Attack("rockslide", 26, 32, 20, 16, 13);
 

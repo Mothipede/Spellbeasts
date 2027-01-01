@@ -38,7 +38,7 @@ public final class Gravemare extends BeastEntity {
     // Under a rider. They have no reach: only the rider is thrown.
     static final Attack BUCK_LEFT = new Attack("buck_left", 18, 5, 17, 0, 9);
     static final Attack BUCK_RIGHT = new Attack("buck_right", 18, 5, 17, 0, 9);
-    static final Attack GRAVE_FIRE = new Attack("grave_fire", 20, 50, 14, 16, 10);
+    static final Attack GRAVE_FIRE = new Attack("grave_fire", 20, 50, 14, 16, 6);
     // Only a rare one has these.
     static final Attack TRIPLE = new Attack("triple_stamp", 26, 44, 30, 9, 7);
     /** A pass, and two horses of soul fire that come from both sides after it. */

@@ -29,7 +29,7 @@ public final class SquidModule {
     static final SoundEvent ANCHOR = sound("anchor");
 
     public static final BeastType<Squid> TYPE = BeastType.builder("squid", Squid::new)
-            .size(1.3F, 1.5F).health(140).speed(4.4F)
+            .size(1.3F, 1.5F).health(110).speed(4.4F)
             .sounds(AMBIENT, HURT, DEATH)
             // Water up to its knees doesn't slow it down.
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1))

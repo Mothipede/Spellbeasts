@@ -89,7 +89,7 @@ public final class FightReportTests {
     /** How the player fights. */
     private enum Style { HUGS, SHOOTS, HEEDS }
 
-    private static final int AT_MOST = 200000;
+    static final int AT_MOST = 200000;
     /** For each way of fighting it, usual and rare. */
     private static final int TICKS = Integer.getInteger("spellbeasts.fights", 0);
     /** Only these creatures, with commas between them, or null for all. */
@@ -299,7 +299,7 @@ public final class FightReportTests {
         report(helper, List.of(BinderModule.CATCHER, BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE), false);
     }
 
-    private static void report(GameTestHelper helper, BeastType<?> type) {
+    static void report(GameTestHelper helper, BeastType<?> type) {
         report(helper, List.of(type.entity()), true);
     }
 
@@ -308,6 +308,8 @@ public final class FightReportTests {
             helper.succeed();
             return;
         }
+        // As fast as the computer can.
+        helper.getLevel().getServer().tickRateManager().requestGameToSprint(AT_MOST);
         List<Fight> fights = new ArrayList<>();
         for (Style style : Style.values()) {
             fights.add(new Fight(helper, kinds, style, false));
