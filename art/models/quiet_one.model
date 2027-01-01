@@ -17,8 +17,8 @@ part whole 0 11 0
       mirror ruff_side_l
     part head 0 11 -12 14 0 0
       box head -4.5 7 -19.4 9 8 7
-      box eye_l 1.2 10.3 -21.4 3 3 3
-      box eye_r -4.2 10.3 -21.4 3 3 3 like=eye_l flip
+      box eye_l 1.2 10.3 -20.4 3 3 3
+      box eye_r -4.2 10.3 -20.4 3 3 3 like=eye_l flip
       box palp_l 0.4 5.4 -20.8 2 3 4
       box palp_r -2.4 5.4 -20.8 2 3 4 like=palp_l flip
       box jaw_l 1.2 3.6 -19.2 2 4 3

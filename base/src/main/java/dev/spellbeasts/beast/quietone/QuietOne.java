@@ -62,12 +62,17 @@ public final class QuietOne extends SpellBoss {
     private static final int EYE_COUNT = 9;
     private static final double GREAT_EYE = 7;
     private static final double STARE_REACH = 18;
-    /** One eye after another shoots. Each shows this long before where. */
-    private static final int SHOOTS_EVERY = 6;
-    private static final int AIMS_FOR = 15;
-    private static final int BEAM_FOR = 7;
-    private static final float BEAM_RADIUS = 1.3F;
-    private static final float GREAT_BEAM_RADIUS = 2.4F;
+    /** So many shots in all. One eye after another shoots, again and again, and the great one comes last. */
+    private static final int SHOTS = 20;
+    private static final int SHOOTS_EVERY = 3;
+    /** Each shot goes to where its target stood so long before. Whoever keeps moving is no longer there. */
+    private static final int AIMS_FOR = 10;
+    private static final int BEAM_FOR = 4;
+    private static final float BEAM_RADIUS = 1;
+    private static final float GREAT_BEAM_RADIUS = 1.8F;
+    /** How thick a beam is, as a part of what it hits. */
+    private static final double BEAM_WIDTH = 0.5;
+    private static final float BEAM_BURNS = 2.5F;
     private static final int DAZED = 60;
 
     // Kiss
@@ -229,7 +234,7 @@ public final class QuietOne extends SpellBoss {
         }
     }
 
-    /** It wraps itself up, then all its eyes are open, and those in the dark shoot one after another. */
+    /** It wraps itself up, then all its eyes are open, and those in the dark shoot in rapid fire. */
     private void tickStare(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(QuietOneModule.UNFOLD, 2, 1);
@@ -240,14 +245,16 @@ public final class QuietOne extends SpellBoss {
             playSound(QuietOneModule.EYES, 3, 1);
         }
         int next = tick - STARE.windUp() + AIMS_FOR;
-        if (next >= 0 && next % SHOOTS_EVERY == 0 && next / SHOOTS_EVERY < eyes.size() && getTarget() != null) {
-            shoot(level, eyes.get(next / SHOOTS_EVERY), next / SHOOTS_EVERY == eyes.size() - 1 ? GREAT_BEAM_RADIUS : BEAM_RADIUS);
+        int shot = next / SHOOTS_EVERY;
+        if (next >= 0 && next % SHOOTS_EVERY == 0 && shot < SHOTS && getTarget() != null) {
+            boolean isGreat = shot == SHOTS - 1;
+            shoot(level, eyes.get(isGreat ? EYE_COUNT : shot % EYE_COUNT), isGreat ? GREAT_BEAM_RADIUS : BEAM_RADIUS);
         }
     }
 
-    /** One eye picks a spot, and its beam comes down there a little later. */
+    /** One eye picks the spot where its target is now, and its beam comes down there a little later. */
     private void shoot(ServerLevel level, Vec3 eye, float radius) {
-        Vec3 at = floor(aimedPlace(STARE, getTarget()));
+        Vec3 at = floor(getTarget().position());
         GroundMark.place(this, STARE, GroundMark.Style.DUST, at, radius, AIMS_FOR);
         later(AIMS_FOR, () -> {
             // Nothing shoots any more once it has been stopped.
@@ -255,11 +262,10 @@ public final class QuietOne extends SpellBoss {
                 return;
             }
             level.playSound(null, BlockPos.containing(at), QuietOneModule.BEAM, getSoundSource(), 2, radius > BEAM_RADIUS ? 0.8F : 1);
-            Show.of(this, Show.Kind.BEAM, at, 0, BEAM_FOR).size(1).wide(radius * 0.8).from(eye.subtract(at)).appear();
-            level.sendParticles(dust(), at.x, at.y + 0.2, at.z, 24, radius / 2, 0.2, radius / 2, 0.1);
+            Show.of(this, Show.Kind.BEAM, at, 0, BEAM_FOR).size(1).wide(radius * BEAM_WIDTH).from(eye.subtract(at)).appear();
+            level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y + 0.1, at.z, 8, radius / 3, 0.05, radius / 3, 0.03);
             nextStrike();
             strikeAround(at, radius, STARE);
-            wave(at, 0, 180, radius + 1, 5, STARE).hits(null).appear();
         });
     }
 
@@ -278,7 +284,7 @@ public final class QuietOne extends SpellBoss {
     /** Opens until the blow and shuts again when it has shot. */
     private void eye(Vec3 at, double size, int from) {
         Vec3 there = floor(at).add(above(floor(at), new Vec3(0, at.y - floor(at).y, 0)));
-        int shuts = STARE.windUp() + eyes.size() * SHOOTS_EVERY + BEAM_FOR + 3;
+        int shuts = STARE.windUp() + SHOTS * SHOOTS_EVERY + BEAM_FOR + 3;
         eyes.add(there);
         later(from, () -> Show.of(this, Show.Kind.EYE, there, yawOf(aim()), shuts - from).size(size).wide(STARE.windUp() - AIMS_FOR - from).appear());
     }
@@ -388,6 +394,8 @@ public final class QuietOne extends SpellBoss {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == GALE) {
             victim.addEffect(new MobEffectInstance(MobEffects.LEVITATION, LIFTED, 5), this);
+        } else if (attack == STARE) {
+            victim.igniteForSeconds(BEAM_BURNS);
         } else if (attack == KISS) {
             victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DAZED), this);
             victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DAZED, 1), this);
