@@ -4,28 +4,36 @@ import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.level.block.AbstractCandleBlock;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import org.jspecify.annotations.Nullable;
 
 /**
- * The spores in the caves of the Bookwild, which are why nobody stays there for long. A player breathes them for a while without
- * harm, and then they choke, faster and faster. Armor doesn't help. Fresh air does, and so does a burning candle close by, but
- * the spores put candles out one after another.
+ * The toxic air in the caves of the Rune Wilds, which is why nobody stays there for long. It works like being under water and
+ * like freezing at once: a meter of ten symbols runs out, the player gets slower and slower, and once it is empty it hurts. Armor
+ * doesn't help. Out of the caves the meter fills up again, and so it does beside anything that burns with an open flame.
  */
 public final class CaveSpores {
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("cave_spores"));
@@ -33,22 +41,32 @@ public final class CaveSpores {
     private static final ResourceKey<Structure> ARCHIVIST_RUIN = ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("archivist_ruin"));
     private static final ResourceKey<Structure> CAVE_ARENA = ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("cave_arena"));
 
-    /** Seconds in the spores until the first damage. */
+    /** Seconds until the meter is empty. */
     public static final int HARMLESS = 90;
-    /** Seconds after which there is a warning. */
+    /** With an empty meter it hurts once in so many seconds, by so many half hearts. */
+    private static final int HURTS_EVERY = 3;
+    private static final float HARM = 2;
+    /** The part of their speed that someone with an empty meter has lost. */
+    private static final double SLOWEST = 0.45;
+    private static final Identifier SLOWED = Spellbeasts.id("toxic_air");
+    /** Seconds after which the player gasps. */
     static final int WARNING = 60;
-    /** Blocks around a burning candle that are free of spores. */
-    static final int CANDLE_REACH = 5;
-    /** So many seconds of spores are gone after each second of clean air. */
-    private static final int RECOVERY = 4;
-    /** A candle that someone breathes at lasts about this many seconds. */
-    private static final int CANDLE_LASTS = 25;
+    /** What burns the toxins out of the air around it. If it can be lit, it has to be. */
+    private static final TagKey<Block> CLEANS_AIR = TagKey.create(Registries.BLOCK, Spellbeasts.id("cleans_cave_air"));
+    /** Blocks around a flame in which the air is clean. */
+    static final int FLAME_REACH = 5;
+    /** A second of clean air makes up for so many in the caves, so an empty meter takes half a minute to fill. */
+    static final int RECOVERY = 3;
     /** The caves reach no higher, see {@link CaveFeature}. A tunnel that a player digs so deep is no better. */
     private static final int HIGHEST = 34;
     private static final int UNDER_THE_LAND = 6;
 
-    /** Seconds of spores in the lungs. Saved, so that leaving the game doesn't clear them, but gone after a death. */
-    private static final AttachmentType<Integer> BREATHED = AttachmentRegistry.createPersistent(Spellbeasts.id("cave_spores"), Codec.INT);
+    /**
+     * Seconds of toxic air that the player has breathed. Saved, so that leaving the game doesn't clear them, but gone after a
+     * death. The player's own client draws the meter, so it is told.
+     */
+    private static final AttachmentType<Integer> BREATHED = AttachmentRegistry.create(Spellbeasts.id("cave_spores"),
+        builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
     private CaveSpores() {
     }
@@ -66,56 +84,57 @@ public final class CaveSpores {
         });
     }
 
-    public static int breathed(ServerPlayer player) {
+    public static int breathed(Player player) {
         return player.getAttachedOrElse(BREATHED, 0);
+    }
+
+    /** How empty the meter is: 0 for clean lungs, 1 for an empty one. Works on both sides. */
+    public static float toxicity(Player player) {
+        return Math.min(1, breathed(player) / (float) HARMLESS);
     }
 
     /** One second in the Bookwild. */
     public static void second(ServerLevel level, ServerPlayer player) {
         if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
-            player.removeAttached(BREATHED);
+            setBreathed(player, 0);
             return;
         }
         BlockPos head = BlockPos.containing(player.getEyePosition());
-        if (!isInSpores(level, head)) {
+        if (!isInSpores(level, head) || isBesideFlame(level, head)) {
             breathe(player, -RECOVERY);
-            return;
-        }
-        BlockPos candle = burningCandle(level, head);
-        if (candle != null) {
-            breathe(player, -RECOVERY);
-            if (level.getRandom().nextInt(CANDLE_LASTS) == 0) {
-                AbstractCandleBlock.extinguish(null, level.getBlockState(candle), level, candle);
-            }
             return;
         }
         int breathed = breathe(player, 1);
         // They were always there, but the more someone has breathed, the thicker they look.
         level.sendParticles(player, ParticleTypes.CRIMSON_SPORE, false, false, head.getX() + 0.5, head.getY() + 0.5, head.getZ() + 0.5,
-            Math.min(12 + breathed, 130), 5, 2.5, 5, 0);
+            12 + breathed, 5, 2.5, 5, 0);
         if (breathed == WARNING) {
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.7F);
         }
-        if (breathed > HARMLESS && breathed % 3 == 0) {
-            player.hurtServer(level, level.damageSources().source(DAMAGE), harm(breathed));
+        if (breathed >= HARMLESS + HURTS_EVERY) {
+            setBreathed(player, HARMLESS);
+            player.hurtServer(level, level.damageSources().source(DAMAGE), HARM);
         }
-    }
-
-    /** Half hearts every three seconds: 1 at first, and one more for every 15 seconds. */
-    public static float harm(int breathed) {
-        return 1 + (breathed - HARMLESS) / 15;
     }
 
     private static int breathe(ServerPlayer player, int seconds) {
-        int before = breathed(player), now = Math.max(0, before + seconds);
-        if (now == 0) {
-            if (before > 0) {
-                player.removeAttached(BREATHED);
-            }
-        } else {
-            player.setAttached(BREATHED, now);
-        }
+        // In clean air an empty meter starts to fill at once.
+        int before = seconds < 0 ? Math.min(breathed(player), HARMLESS) : breathed(player);
+        int now = Math.max(0, before + seconds);
+        setBreathed(player, now);
         return now;
+    }
+
+    /** Sets the seconds of toxic air breathed, and with them how slow the player is. */
+    public static void setBreathed(ServerPlayer player, int seconds) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (seconds > 0) {
+            player.setAttached(BREATHED, seconds);
+            speed.addOrUpdateTransientModifier(new AttributeModifier(SLOWED, -SLOWEST * toxicity(player), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        } else if (player.hasAttached(BREATHED)) {
+            player.removeAttached(BREATHED);
+            speed.removeModifier(SLOWED);
+        }
     }
 
     private static boolean isInSpores(ServerLevel level, BlockPos head) {
@@ -133,13 +152,13 @@ public final class CaveSpores {
             && level.structureManager().getStructureWithPieceAt(head, structure -> structure.is(ARCHIVIST_RUIN) || structure.is(CAVE_ARENA)) != null;
     }
 
-    private static @Nullable BlockPos burningCandle(ServerLevel level, BlockPos head) {
-        for (BlockPos pos : BlockPos.withinManhattan(head, CANDLE_REACH)) {
+    private static boolean isBesideFlame(ServerLevel level, BlockPos head) {
+        for (BlockPos pos : BlockPos.withinManhattan(head, FLAME_REACH)) {
             BlockState state = level.getBlockState(pos);
-            if (AbstractCandleBlock.isLit(state)) {
-                return pos.immutable();
+            if (state.is(CLEANS_AIR) && state.getValueOrElse(BlockStateProperties.LIT, true)) {
+                return true;
             }
         }
-        return null;
+        return false;
     }
 }
