@@ -28,7 +28,7 @@ public final class SwitchtailModule {
             .sounds(AMBIENT, HURT, DEATH)
             .color(0xA65FD6)
             .attacks(Switchtail.SNARE, Switchtail.SWAP, Switchtail.SCRATCH, Switchtail.CAGE, Switchtail.LASH, Switchtail.JUGGLE)
-            .rareAttacks(Switchtail.CAGE, Switchtail.LASH, Switchtail.JUGGLE).rareScale(1.4F)
+            .rareAttacks(Switchtail.CAGE, Switchtail.JUGGLE).rareScale(1.4F)
             .gives(BeastGroup.JUNGLE, Enchantments.QUICK_CHARGE, Enchantments.PROJECTILE_PROTECTION)
             .register();
 

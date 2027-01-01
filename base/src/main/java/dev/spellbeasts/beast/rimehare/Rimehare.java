@@ -47,7 +47,7 @@ public final class Rimehare extends BeastEntity {
     /** The reach is that of one thorn. */
     static final Attack THORNS = new Attack("thorns", 26, 8, 16, 1, 13);
     /** Only a rare one has this: it kicks three plates of its ice at whoever it fights. */
-    static final Attack VOLLEY = new Attack("volley", 16, 26, 16, 14, 10);
+    static final Attack VOLLEY = new Attack("volley", 16, 26, 16, 14, 6);
 
     // The track. Speeds are blocks a tick, angles degrees.
 

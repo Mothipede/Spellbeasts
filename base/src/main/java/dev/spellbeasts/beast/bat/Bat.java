@@ -42,7 +42,7 @@ public final class Bat extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 20, 16, 20, 14, 13);
     static final Attack CLAP = new Attack("clap", 12, 5, 15, 2.6F, 9);
     /** Three screams, each {@link #BREATH} ticks after the last. */
-    static final Attack ECHO = new Attack("echo", 30, 30, 24, 16, 11);
+    static final Attack ECHO = new Attack("echo", 30, 30, 24, 16, 7);
     /** A scream so wide that it is a cloud, for as long as its breath lasts. */
     static final Attack WAIL = new Attack("wail", 22, 26, 20, 6.5F, 8);
     /** Only a rare one has this. */

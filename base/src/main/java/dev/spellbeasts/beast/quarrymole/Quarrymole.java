@@ -61,7 +61,7 @@ public final class Quarrymole extends BeastEntity {
     /** Both paws on the ground, and a ring runs out from them. */
     static final Attack POUND = new Attack("pound", 18, 14, 18, 7, 10);
     /** Rare: it dives under its target and throws up all the ground there. The reach is the radius of that. */
-    static final Attack UPHEAVAL = new Attack("upheaval", 16, 40, 22, 2.2F, 16);
+    static final Attack UPHEAVAL = new Attack("upheaval", 16, 40, 22, 2.2F, 12);
 
     /** At one time, by one mole: the three spots of a burst, and three for each tick of a fissure. */
     private static final int MOST_CRACKS = 3 + 3 * FISSURE.active();
@@ -97,7 +97,9 @@ public final class Quarrymole extends BeastEntity {
     /** How far one leap goes, and how near its body has to come to hit. */
     static final double LEAP = LEAP_SPEED * BURST.active();
     static final double TOUCH = 0.3;
-    private static final double MOUND_SPEED = 0.4;
+    private static final double MOUND_SPEED = 0.6;
+    /** How far the mound bends after its target, in degrees a tick. */
+    private static final float MOUND_TURNS = 3;
     private static final int POUND_PAUSE = 7 * 20;
     private static final double POUND_WITHIN = 4.5;
     // Fissure
@@ -554,8 +556,8 @@ public final class Quarrymole extends BeastEntity {
                 .add(distance < RAKE.reach(), RAKE, 3)
                 // Whoever won't leave it alone loses sight of it a little sooner.
                 .add(canDig && isCrowded() && tickCount >= digsAt - STAYS_OUT / 3, DIG_IN, 6)
-                .add(canDig && distance <= FISSURE_WITHIN && hasRested(FISSURE, FISSURE_PAUSE), FISSURE, 5)
-                .add(onGround() && distance <= POUND_WITHIN && hasRested(POUND, POUND_PAUSE), POUND, isCrowded() ? 6 : 3)
+                .add(canDig && distance <= FISSURE_WITHIN && hasRested(FISSURE, FISSURE_PAUSE), FISSURE, 4)
+                .add(onGround() && distance <= POUND_WITHIN && hasRested(POUND, POUND_PAUSE), POUND, isCrowded() ? 6 : 2)
                 .add(distance > 4 && distance <= MOUND_RUN.reach() && hasEarthUpTo(target), MOUND_RUN, 3)
                 .pick();
     }
@@ -657,6 +659,7 @@ public final class Quarrymole extends BeastEntity {
         if (tick < MOUND_RUN.windUp()) {
             digEarth(level, tick);
         } else if (MOUND_RUN.isActive(tick) && BurstSpot.groundNear(level, position().add(aim().scale(0.9))) != null) {
+            bendAfterTarget(MOUND_TURNS);
             dash(MOUND_SPEED);
             digEarth(level, tick);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.2))) {

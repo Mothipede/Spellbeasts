@@ -191,7 +191,7 @@ public final class NewtTests {
         attack(helper, newt, FLAIL, () -> {
             float lost = 100 - player.getHealth();
             // 15 % more than usual, twice.
-            helper.assertTrue(Math.abs(lost - 2 * 9 * 1.15F) < 0.1, "It lost " + lost);
+            helper.assertTrue(Math.abs(lost - 2 * 7 * 1.15F) < 0.1, "It lost " + lost);
             done(helper, player);
         });
     }

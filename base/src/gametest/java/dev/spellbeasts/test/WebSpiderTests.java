@@ -160,7 +160,7 @@ public final class WebSpiderTests {
     }
 
     @GameTest(maxTicks = 100)
-    public void aRareOneThrowsARingOfWebs(GameTestHelper helper) {
+    public void itThrowsARingOfWebs(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4.5));
         WebSpider spider = spider(helper, player);
         Poses.attack(spider, NET);
@@ -243,13 +243,13 @@ public final class WebSpiderTests {
     // Numbers
 
     @GameTest
-    public void aRareOneIsTougherAndOnlyItHasThreeMore(GameTestHelper helper) {
+    public void aRareOneIsTougherAndOnlyItHasTwoMore(GameTestHelper helper) {
         WebSpider spider = helper.spawn(WebSpiderModule.TYPE.entity(), START);
         spider.setBeastLevel(3);
         helper.assertValueEqual(spider.getMaxHealth(), 160F, "health at level III");
         spider.setRare(true);
         helper.assertValueEqual(spider.getMaxHealth(), 240F, "health of a rare one");
-        helper.assertValueEqual(WebSpiderModule.TYPE.rareAttacks(), List.of(FLURRY, NET, BROOD), "rare attacks");
+        helper.assertValueEqual(WebSpiderModule.TYPE.rareAttacks(), List.of(FLURRY, BROOD), "rare attacks");
         spider.discard();
         helper.succeed();
     }
@@ -275,8 +275,8 @@ public final class WebSpiderTests {
             if (now[0].currentAttack() != null) {
                 seen.add(now[0].currentAttack());
             }
-            helper.assertTrue(isSecond[0] || Set.of(BITE, POUNCE, SNARE, WEB).containsAll(seen), "Only a rare one uses all of " + seen);
-            if (!isSecond[0] && helper.getTick() >= 1000 && seen.size() == 4) {
+            helper.assertTrue(isSecond[0] || Set.of(BITE, POUNCE, SNARE, WEB, NET).containsAll(seen), "Only a rare one uses all of " + seen);
+            if (!isSecond[0] && helper.getTick() >= 1000 && seen.size() == 5) {
                 now[0].discard();
                 now[0] = fighting(helper, player, new Vec3(30, 4, 22), true);
                 isSecond[0] = true;

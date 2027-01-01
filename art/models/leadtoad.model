@@ -220,7 +220,7 @@ anim heavy 80 marks=24,40,16
 
 # Rare. Leaps on the spot with its plates wide open, throws itself over backwards and comes down on its back, with the mace
 # first: that is what makes the ground run away from it. It teeters there, belly up, and rolls back onto its feet.
-anim quake 64 marks=26,22,16 look=rare
+anim quake 64 marks=26,22,16
   whole pos 0:0,0,0 9:0,0,0 12:0,1,0/l 18:0,7,-5 24:0,19,0 26:0,9.5,0/l 31:0,13,0 40:0,12.8,0 46:0,12,4 51:0,5,5 55:0,0,0/l 64:0,0,0
   whole rot 0:0,0,0 9:3,0,0 12:-20,0,0/l 18:-100,0,0 24:-180,0,0 26:-184,0,0/l 30:-176,0,0 34:-184,0,0 40:-178,0,0 46:-230,0,0 51:-310,0,0 55:-360,0,0/l 64:-360,0,0
   whole wave rot 0,0,3 from=27 to=43 times=4

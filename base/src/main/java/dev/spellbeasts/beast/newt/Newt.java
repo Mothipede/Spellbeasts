@@ -35,7 +35,7 @@ public class Newt extends BeastEntity {
     /** A cloud of poison bubbles, for as long as its breath lasts. */
     static final Attack BREATH = new Attack("breath", 20, 26, 18, 6, 8);
     // Only a rare one has these.
-    static final Attack FLAIL = new Attack("flail", 16, 24, 16, 3.4F, 9);
+    static final Attack FLAIL = new Attack("flail", 16, 24, 16, 3.4F, 7);
     static final Attack CAST = new Attack("cast", 18, 6, 16, 14, 8);
 
     /** A little less than usual, so that it stays on whoever it fights. */
@@ -54,7 +54,9 @@ public class Newt extends BeastEntity {
     private static final float HEALS = 0.01F;
 
     // Slide
-    private static final double SLIDE_SPEED = 0.8;
+    private static final double SLIDE_SPEED = 0.95;
+    /** How far it bends after its target, in degrees a tick. */
+    private static final float SLIDE_TURNS = 3;
     /** Nearer than this it bites instead. */
     private static final double SLIDE_FROM = 3.5;
     /** How often it slides without a rest when it is weak. */
@@ -210,6 +212,7 @@ public class Newt extends BeastEntity {
                 endEarly();
                 return;
             }
+            bendAfterTarget(SLIDE_TURNS);
             dash(SLIDE_SPEED);
             level.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.1, getZ(), 6, 0.5, 0.05, 0.5, 0.1);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4), this::mayStrike)) {

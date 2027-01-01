@@ -32,8 +32,8 @@ public final class LeadtoadTests {
     private static final Attack HIGH_HOP = LeadtoadModule.TYPE.attacks().get(1);
     private static final Attack TONGUE = LeadtoadModule.TYPE.attacks().get(2);
     private static final Attack HEAVY = LeadtoadModule.TYPE.attacks().get(3);
-    private static final Attack QUAKE = LeadtoadModule.TYPE.rareAttacks().get(0);
-    private static final Attack LASH = LeadtoadModule.TYPE.rareAttacks().get(1);
+    private static final Attack QUAKE = attack("quake");
+    private static final Attack LASH = attack("lash");
 
     /** Leaves room ahead of it. */
     private static final Vec3 START = new Vec3(4, 2, 1);
@@ -41,6 +41,10 @@ public final class LeadtoadTests {
     private static final int BATTED_OPEN = 94;
 
     // Heavy on the ground, light in the air
+
+    private static Attack attack(String name) {
+        return LeadtoadModule.TYPE.attacks().stream().filter(attack -> attack.name().equals(name)).findFirst().orElseThrow();
+    }
 
     @GameTest
     public void onTheGroundItTakesLessThanHalfAndStaysPut(GameTestHelper helper) {
@@ -485,8 +489,8 @@ public final class LeadtoadTests {
         Set<Attack> seen = new HashSet<>();
         ServerPlayer player = watch(helper, 3, seen);
         helper.succeedWhen(() -> {
-            helper.assertTrue(seen.size() == 4, "It only used " + seen);
-            helper.assertFalse(seen.contains(QUAKE) || seen.contains(LASH), "Only a rare one does that");
+            helper.assertTrue(seen.size() == 5, "It only used " + seen);
+            helper.assertFalse(seen.contains(LASH), "Only a rare one does that");
             Fixtures.leave(player);
         });
     }

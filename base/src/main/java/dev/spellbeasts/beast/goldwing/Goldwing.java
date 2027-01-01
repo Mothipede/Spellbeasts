@@ -65,7 +65,7 @@ public final class Goldwing extends BeastEntity {
     /** Three dives without a rest. */
     static final Attack REAP = new Attack("reap", 20, 64, 26, 1, 12);
     /** Three fans, the second through the gaps of the others. */
-    static final Attack STORM = new Attack("storm", 18, 26, 22, 16, 9);
+    static final Attack STORM = new Attack("storm", 18, 26, 22, 16, 7);
     /** Rare: round on the spot, with a blade on each wing. */
     static final Attack WHIRL = new Attack("whirl", 14, 10, 18, 2.6F, 13);
     /** Rare: it flies over its target and lets a row of blades fall, turns round and lays a second row across the first. */

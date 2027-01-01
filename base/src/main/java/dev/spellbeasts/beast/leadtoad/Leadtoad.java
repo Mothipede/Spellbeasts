@@ -38,7 +38,7 @@ public class Leadtoad extends BeastEntity {
     static final Attack TONGUE = new Attack("tongue", 14, 6, 14, 7, 7);
     static final Attack HEAVY = new Attack("heavy", 24, 40, 16, 6, 13);
     /**
-     * Rare: it jumps on the spot, turns over and smites the ground with the spiked ball on its back. A shock runs along the ground from
+     * It jumps on the spot, turns over and smites the ground with the spiked ball on its back. A shock runs along the ground from
      * there; jump over it. Then it lies belly up for a moment, where no lead covers it.
      */
     static final Attack QUAKE = new Attack("quake", 26, 22, 16, 9, 14);
@@ -83,13 +83,13 @@ public class Leadtoad extends BeastEntity {
     // Heavy
     private static final int HEAVY_PAUSE = 12 * 20;
     /** From one lash or one quake to the next. */
-    private static final int RARE_PAUSE = 9 * 20;
+    private static final int GREAT_PAUSE = 9 * 20;
     private static final double HEAVY_WITHIN = 5;
     /** In blocks a tick, half of what a walking player does. Someone who stands still ends up next to it. */
     private static final double DRAG = 0.1;
     private static final double STAMP_RADIUS = 2.5;
 
-    // What only a rare one does
+    // Quake and lash
     /** From this tick of the quake on it is in the air, and comes down just before the shock sets off. */
     static final int QUAKE_JUMPS = 11;
     private static final double QUAKE_RISE = 0.5;
@@ -175,7 +175,7 @@ public class Leadtoad extends BeastEntity {
 
     /**
      * A hop is when it can be hurt, so whoever sticks to it and waits for the next one gets what keeps it on the ground: it
-     * draws them in and stamps, and a rare one swings its ball. Those farther away it catches with its tongue or comes down
+     * draws them in and stamps, or smites the ground with its back, and a rare one swings its ball. Those farther away it catches with its tongue or comes down
      * on. Near its target, the big attacks only come after a small one, so they never follow each other.
      */
     private @Nullable Attack pickWild(LivingEntity target, double distance) {
@@ -183,14 +183,14 @@ public class Leadtoad extends BeastEntity {
         boolean isAfterSmallOne = lastAttack() == HOP || lastAttack() == TONGUE || isCrowded();
         boolean canGoUp = (beastLevel() >= HIGH_HOP_FROM_LEVEL || extra().knowsEverything()) && mayHop && hasRested(HIGH_HOP, HIGH_HOP_PAUSE)
                 && distance <= HIGH_HOP.reach() && (isAfterSmallOne || isFar(distance)) && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING;
-        boolean canDoMore = isRare() && isAfterSmallOne && distance <= LASH.reach();
+        boolean canDoMore = isAfterSmallOne && distance <= LASH.reach();
         return choose()
                 .add(distance <= HOP.reach() && mayHop, HOP, isCrowded() ? 1 : 3)
                 .add(distance >= TONGUE_FROM && distance <= TONGUE.reach() && isLevelWith(target), TONGUE, 4)
                 .add(isAfterSmallOne && distance <= HEAVY_WITHIN && hasRested(HEAVY, isCrowded() ? HEAVY_PAUSE / 2 : HEAVY_PAUSE), HEAVY, isCrowded() ? 8 : 4)
                 .add(canGoUp, HIGH_HOP, isKeptAway() ? 9 : 4)
-                .add(canDoMore && hasRested(LASH, RARE_PAUSE), LASH, isCrowded() ? 6 : 3)
-                .add(canDoMore && hasRested(QUAKE, RARE_PAUSE), QUAKE, isCrowded() ? 4 : 3)
+                .add(canDoMore && isRare() && hasRested(LASH, GREAT_PAUSE), LASH, isCrowded() ? 6 : 3)
+                .add(canDoMore && hasRested(QUAKE, GREAT_PAUSE), QUAKE, isCrowded() ? 4 : 3)
                 .pick();
     }
 

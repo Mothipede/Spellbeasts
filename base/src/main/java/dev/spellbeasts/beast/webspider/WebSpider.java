@@ -40,10 +40,10 @@ public final class WebSpider extends BeastEntity {
     /** The damage is that of the bite at the end. Nearly all of the active part is hauling. */
     static final Attack SNARE = new Attack("snare", 18, 70, 16, 15, 18);
     static final Attack WEB = new Attack("web", 14, 2, 14, 14, 0);
-    /** Only a rare one has these three: stabs with the hooks on its front legs, a ring of webs out of five spinnerets, and
-     * the young out of its eggs. */
-    static final Attack FLURRY = new Attack("flurry", 16, 30, 18, 2.7F, 9);
+    /** A ring of webs that come down all round its target. */
     static final Attack NET = new Attack("net", 20, 4, 16, 14, 0);
+    /** Only a rare one has these two: stabs with the hooks on its front legs, and the young out of its eggs. */
+    static final Attack FLURRY = new Attack("flurry", 16, 30, 18, 2.7F, 9);
     static final Attack BROOD = new Attack("brood", 26, 4, 20, 16, 0);
 
     private static final int REST = 24;
@@ -144,7 +144,7 @@ public final class WebSpider extends BeastEntity {
                 .add(sees && distance > SNARE_FROM && distance < SNARE.reach() - 1 && hasRested(SNARE, SNARE_INTERVAL), SNARE, isKeptAway() ? 8 : 5)
                 .add(sees && !isHelper() && distance > 4 && distance < WEB.reach() && hasRested(WEB, WEB_INTERVAL), WEB, 3)
                 .add(canDoMore && distance < FLURRY_RANGE && hasRested(FLURRY, FLURRY_INTERVAL), FLURRY, isCrowded() ? 9 : 4)
-                .add(canDoMore && distance > 4 && distance < NET.reach() && hasRested(NET, NET_INTERVAL), NET, 4)
+                .add(sees && !isHelper() && distance > 4 && distance < NET.reach() && hasRested(NET, NET_INTERVAL), NET, 4)
                 .add(canDoMore && distance < 14 && hasEggs() && level().getGameTime() >= broodAgainAt && young.stream().noneMatch(Entity::isAlive),
                         BROOD, isKeptAway() ? 6 : 3)
                 .pick();
@@ -384,7 +384,7 @@ public final class WebSpider extends BeastEntity {
         return position().add(0, getBbHeight() * 1.7, 0);
     }
 
-    // What only a rare one does
+    // Stabs, nets and young
 
     private void tickFlurry(int tick) {
         if (tick == 0) {

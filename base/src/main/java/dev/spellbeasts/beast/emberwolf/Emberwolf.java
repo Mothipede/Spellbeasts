@@ -60,7 +60,7 @@ public final class Emberwolf extends BeastEntity {
      */
     static final Attack ENCIRCLE = new Attack("encircle", 20, 44, 18, 8, 6);
     /** Three leaps through its prey, each from where the last one ended. Then it stands and pants for a while. */
-    static final Attack HARRY = new Attack("harry", 16, 50, 30, 7, 12);
+    static final Attack HARRY = new Attack("harry", 16, 50, 30, 7, 7);
     /** It shakes itself, and embers fly out of its coat to all sides. */
     static final Attack SHAKE = new Attack("shake", 20, 16, 16, 4.5F, 8);
 
@@ -339,7 +339,8 @@ public final class Emberwolf extends BeastEntity {
             // Also from close by, because its fire is what it is there for.
             return LUNGE;
         }
-        if (isLeader() && !isHelper() && !isSoaked() && now >= nextGreatAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)) {
+        if (isLeader() && !isHelper() && !isSoaked() && now >= nextGreatAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)
+                && Math.abs(target.getY() - getY()) < 2) {
             Attack great = choose()
                     .add(true, HARRY, isKeptAway() ? 6 : 3)
                     .add(distance < SHAKE.reach() - 1, SHAKE, isCrowded() ? 8 : 4)

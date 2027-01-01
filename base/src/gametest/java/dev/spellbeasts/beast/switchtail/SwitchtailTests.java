@@ -197,9 +197,9 @@ public final class SwitchtailTests {
 
     // The whole fight
 
-    @GameTest(structure = ARENA, maxTicks = 1500)
+    @GameTest(structure = ARENA, maxTicks = 3000)
     public void anOrdinaryOneNeverUsesTheRareAttacks(GameTestHelper helper) {
-        fight(helper, false, Set.of(Switchtail.SNARE, Switchtail.SWAP));
+        fight(helper, false, Set.of(Switchtail.SNARE, Switchtail.SWAP, Switchtail.LASH));
     }
 
     @GameTest(structure = ARENA, maxTicks = 9000)

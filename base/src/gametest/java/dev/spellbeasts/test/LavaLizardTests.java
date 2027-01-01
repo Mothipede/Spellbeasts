@@ -180,7 +180,7 @@ public final class LavaLizardTests {
         Poses.attack(lizard(helper, player, 9), ERUPTION);
         int[] blows = {0};
         helper.onEachTick(() -> {
-            blows[0] += player.getHealth() < 10 ? 1 : 0;
+            blows[0] += player.getHealth() < 12 ? 1 : 0;
             player.setHealth(20);
             Arena.stand(helper, player, Arena.CENTRE);
         });

@@ -30,7 +30,7 @@ public final class LeadtoadModule {
             .color(0x7C7F92)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.DENSITY)
             .attacks(Leadtoad.HOP, Leadtoad.HIGH_HOP, Leadtoad.TONGUE, Leadtoad.HEAVY, Leadtoad.QUAKE, Leadtoad.LASH)
-            .rareAttacks(Leadtoad.QUAKE, Leadtoad.LASH).rareScale(1.25F)
+            .rareAttacks(Leadtoad.LASH).rareScale(1.25F)
             .register();
 
     /** Loads this class, which registers everything above. */

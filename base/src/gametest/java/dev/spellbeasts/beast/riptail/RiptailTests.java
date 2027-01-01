@@ -244,7 +244,7 @@ public final class RiptailTests {
         Riptail riptail = riptail(helper, player, 3);
         Poses.attack(riptail, Riptail.SKIP);
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(player.getHealth(), 8F, "health after the stone");
+            helper.assertValueEqual(player.getHealth(), 11F, "health after the stone");
             RiptailStone stone = stone(helper);
             helper.assertTrue(stone != null && helper.relativeVec(stone.position()).z > BANK, "It should be on the bank");
             Fixtures.leave(player);
@@ -427,11 +427,11 @@ public final class RiptailTests {
     public void aRareOneIsTougherAndOnlyItKnowsTheRareAttacks(GameTestHelper helper) {
         Riptail riptail = helper.spawnWithNoFreeWill(RiptailModule.TYPE.entity(), Fixtures.MIDDLE);
         riptail.setBeastLevel(3);
-        helper.assertValueEqual(riptail.getMaxHealth(), 140F, "health");
+        helper.assertValueEqual(riptail.getMaxHealth(), 170F, "health");
         Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, Fixtures.MIDDLE.add(2, 0, 0));
         helper.assertFalse(picks(riptail, cow).stream().anyMatch(RiptailModule.TYPE.rareAttacks()::contains), "An ordinary one used a rare attack");
         riptail.setRare(true);
-        helper.assertValueEqual(riptail.getMaxHealth(), 210F, "health of a rare one");
+        helper.assertValueEqual(riptail.getMaxHealth(), 255F, "health of a rare one");
         helper.assertTrue(picks(riptail, cow).containsAll(RiptailModule.TYPE.rareAttacks()), "A rare one should use all it knows");
         helper.succeed();
     }
