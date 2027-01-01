@@ -104,7 +104,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count, nor those in the caves for a player on the surface. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. Everyone near them sees them. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
 - **First nights.** Until a player has taken a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
-- **Without a day cycle** (Nether, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Bookwild the roll is 70 %.
+- **Without a day cycle** (Nether, Rune Wilds) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Rune Wilds the roll is 70 %.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
 
 ### Bait
@@ -545,8 +545,8 @@ Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes befor
 **Trick: spoiled food.** Rotten flesh, spider eyes, poisonous potatoes, pufferfish or raw chicken make it sick, whether you throw it, it inhales it, or it bites it from your hotbar: **open 100 t**. For 200 t afterwards it won't pick spoiled food off the ground.
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
 
-## The curse beasts of the Bookwild
-Only curse beasts roam the Bookwild: the three night hunters above and the three below, which live nowhere else. They stay out of the cursed nights. Nobody can catch them, because all they have to give is a curse. **They leave it with a blow, not only with a death:** the attack marked "curse" does it. It is the same curse as in "The death curse" above, so it lasts until you beat any curse beast.
+## The curse beasts of the Rune Wilds
+Only curse beasts roam the Rune Wilds: the three night hunters above and the three below, which live nowhere else. They stay out of the cursed nights. Nobody can catch them, because all they have to give is a curse. **They leave it with a blow, not only with a death:** the attack marked "curse" does it. It is the same curse as in "The death curse" above, so it lasts until you beat any curse beast.
 
 ### Grudge Goat
 **It rises to scare you. Scare it first.**
@@ -596,7 +596,7 @@ Only curse beasts roam the Bookwild: the three night hunters above and the three
 ## 4. The Binders
 
 People in iron masks who want every beast in a book. Player-sized, long coat, chain belt, a flat mask with one slit. Coat `#2E2A33` `#433D4A`, trim `#8A2F2F`, mask `#6C7074` `#9BA1A5`, slit glow `#F2D27A`. One model, three sets of gear. **Sound:** `entity.vindicator.ambient` (0.6), `block.chain.step`.
-They fight wild beasts too. They come from camps, fortresses and the Bookwild, always level III.
+They fight wild beasts too. They come from camps, fortresses and the Rune Wilds, always level III.
 
 **Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first. Camps are part of new terrain only, on dry and nearly level ground, and keep away from villages and ravines.
 Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage, even with the door open.
@@ -657,7 +657,7 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
 No beast in your hand: he sends a grey wolf with 30 health that anything can hurt and nobody can tame.
 **Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. With a full inventory it waits until you have a free slot. An Elder too, but its book can only be set free. In Peaceful there is no Turnkey, and a duel that has begun ends with the beast back in its item.
-**Drops:** a chained book, the key for each player who fought if the Elder of this hall is in the game, and with the Bookwild 2 to 4 runesilver ingots.
+**Drops:** a chained book, the key for each player who fought if the Elder of this hall is in the game, and with the Rune Wilds 2 to 4 runesilver ingots.
 
 ---
 
@@ -860,7 +860,7 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 
 ### Shapeshifters (`shapeshifter`)
 
-One waits in the middle of every open arena of the Bookwild. The groups of lands, their pieces and their islands are in
+One waits in the middle of every open arena of the Rune Wilds. The groups of lands, their pieces and their islands are in
 `Lands.java`, the numbers at the top of `Shapeshifter.java`.
 
 * Wakes when a player comes within 20 blocks on the arena floor. Its lands are those of the place that the arena stands in.

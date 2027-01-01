@@ -50,16 +50,16 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `gone_cat` | Blade makes you invisible while you stand still; you take more damage while moving | Invisible until it pounces; leaves pawprints and moves grass particles |
 | `glutton_hound` | Hits feed you; you get hungry twice as fast | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
 
-**The curse beasts of the Bookwild:** `grudge_goat`, `pale_adder` and `bone_vulture` roam there together with the three above, and nothing else does. They can't be caught and give no power. Their main attack leaves a lasting effect on the player, see `docs/FIGHTS.md`.
+**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder` and `bone_vulture` roam there together with the three above, and nothing else does. They can't be caught and give no power. Their main attack leaves a lasting effect on the player, see `docs/FIGHTS.md`.
 
 ## Powers
 Each beast defines one `BeastPower` with one effect for each item family. Every effect listed in `docs/POWERS.md` must do something you can see and feel. Pairs in one item can combine: `emberwolf+stormheron` heavy hits explode (no block damage); `quarrymole+goldwing` mines the whole ore vein (cap 32); `hushmoth+razorback` triples a blow from behind. Two more are in `docs/POWERS.md`.
 **Beast book:** use a captured book anywhere and the beast fights beside you for 20 to 40 s, then goes back into the book and rests. One at a time. Each beast helps in its own way: Emberwolf burns your target, Goldwing brings you the drops, Mending Stag heals you. Curses refuse. Sneak and use the book to set the beast free instead, wild, so you can finish it with a hot item.
 
 ## Capture
-**Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, sneak and use it to set the beast free, or use it on a chiseled bookshelf to open the Bookwild.
+**Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, sneak and use it to set the beast free, or use it on a chiseled bookshelf to open the Rune Wilds.
 
-## The Bookwild (dimension)
+## The Rune Wilds (dimension)
 Generated from code and data, never by hand. Five biomes: Red Forest (`paper_forest`), White Grove (`blank_page`), Black Spires (`black_spires`), Golden Plains (`golden_plains`) and Black Lakes (`ink_fen`), with round caves of red wax below. The lakes are thick oil that nobody should swim in. **Runesilver ore** grows only in the caves. There is no weather. `LandmarkFeature` builds the sights of each biome, mostly from the game's own blocks. Every beast that lives here keeps to the biomes that fit it, at levels III to V.
 
 **Runesilver gear** has the raw strength of diamond. Its enchantments go one level past their maximum. The first win over the boss of the bosses (`LastLevel`; he isn't built yet) gives three levels on every enchantment of gear with a rune. From then on beasts can raise all of that player's gear one level further, so runesilver to +2 and everything else to +1. Books stay at the maximum. Tooltips show each level out of the highest that this player can reach and, while H is held, what each enchantment does (`EnchantmentStats`). The levels count on as the game does, except these two on runesilver:
@@ -71,7 +71,7 @@ Generated from code and data, never by hand. Five biomes: Red Forest (`paper_for
 
 Curses and the enchantments that a higher level would do nothing for stay at their maximum: Channeling, Depth Strider, Flame, Infinity, Mending and Silk Touch (tag `stays_at_maximum`). On runesilver all enchantments go together. With both Fortune and Silk Touch, a player gets Silk Touch while sneaking and Fortune otherwise. An anvil keeps levels past the maximum, but only an improved one makes them, as before.
 
-**Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up. After a death in the Bookwild an empty chained book does it too, once.
+**Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up. After a death in the Rune Wilds an empty chained book does it too, once.
 **Way back:** any beast book works on the same shape there, and a permanent return page stands at the arrival spot, so nobody can be stranded.
 
 **Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull the strongest beast out of the item in your hand; kill him to get it back in a book), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
@@ -106,7 +106,7 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 - **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
 - **Config.** `config/spellbeasts.json`, read once at start, with safe defaults. Extended has its own, `config/spellbeasts_extended.json`.
-- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Bookwild also `bookwild`. This is the quick way to try things.
+- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Rune Wilds also `bookwild`. This is the quick way to try things.
 
 ## Done means
 1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.
@@ -121,6 +121,6 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 2. The eight beasts, their art and all their powers. **First playable jar.**
 3. Tracks, nests, chained books, beasts that help from a book, breakout, enchanting change.
 4. Curses and cursed nights, Binders and camps.
-5. The Bookwild, runesilver, fortresses, Keymaster.
+5. The Rune Wilds, runesilver, fortresses, Keymaster.
 6. Four Elders, Hundredhide, hammers.
 7. Balance, full audit, final jar. A playable jar is kept after every stage.

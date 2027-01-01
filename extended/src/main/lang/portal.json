@@ -1,6 +1,6 @@
 {
   "block.spellbeasts.key_block": "Key Block",
-  "block.spellbeasts.bookwild_portal": "Portal to the Bookwild",
+  "block.spellbeasts.bookwild_portal": "Portal to the Rune Wilds",
   "block.spellbeasts.altar_stand": "Altar Stand",
   "block.spellbeasts.altar_seal": "Altar Seal",
   "block.spellbeasts.colosseum_way": "Hole Full of Stars",
@@ -16,7 +16,7 @@
   "message.spellbeasts.altar.open": "The altar is whole. Below the seal there is no ground, only stars.",
   "message.spellbeasts.altar.pulls": "The piece pulls you along",
   "message.spellbeasts.altar.none": "The piece lies still. Nothing near here calls it",
-  "commands.spellbeasts.altar.none": "There is no altar near here. They only stand in the black lakes of the Bookwild",
+  "commands.spellbeasts.altar.none": "There is no altar near here. They only stand in the black lakes of the Rune Wilds",
   "subtitles.spellbeasts.key_block.turn": "Key turns",
   "subtitles.spellbeasts.key_block.hum": "Key block hums",
   "subtitles.spellbeasts.bookwild_portal.tremble": "Ground trembles",

@@ -3,7 +3,7 @@
 Two Fabric mods for Minecraft 26.4.1, made from one project:
 
 - **Spellbeasts** (`base/`): beasts replace enchanting. Make a map, follow it to a lair, beat what lives there, and your gear gets a normal enchantment.
-- **Spellbeasts Extended** (`extended/`): needs the first one and adds much more to it. Catch the beasts in your weapons, hunt them by night, and find the Bookwild and its bosses.
+- **Spellbeasts Extended** (`extended/`): needs the first one and adds much more to it. Catch the beasts in your weapons, hunt them by night, and find the Rune Wilds and its bosses.
 
 **Early version.** Automatic tests check the rules, but hardly anyone has played it. Expect rough balance, and back up your world.
 
@@ -30,7 +30,7 @@ Heat your sword at a campfire, track a burning wolf through the night, and land 
 - **Beast books**: catch a weak beast in a chained book and let it fight beside you
 - **Cursed nights**: three curses with a gift and a catch
 - **Archivists**, who camp in the wild and steal beasts from your weapon
-- **The Bookwild**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal
+- **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal
 - **Five bosses** in fortresses there. Their hammers improve anvils, smithing tables, enchanting tables and grindstones for the whole world
 - **Bait**, and beasts that remember whom they have beaten
 - **A journal** that writes itself as you learn
