@@ -29,9 +29,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Thousandshard, the spell boss of the deep caves: a centipede out of whose back crystals grow. They armour it until it shoots
- * them off. Then they stand in the ground, and whoever keeps one of them between the two of them makes it bite into the crystal
- * and get stuck.
+ * Crystal Jaw, the spell boss of the deep caves: a centipede out of whose back crystals grow. It shoots them off,
+ * and then they stand in the ground until it makes them ring and burst.
  */
 public final class Thousandshard extends SpellBoss {
     static final Attack BITE = new Attack("bite", 16, 4, 16, 2, 9);
@@ -52,9 +51,7 @@ public final class Thousandshard extends SpellBoss {
 
     // Bite
     private static final double LUNGE = 0.95;
-    private static final double FANGS = 1.2;
     private static final int POISON = 80;
-    static final int STUCK_FOR = 80;
 
     // Slam
     private static final int LINES = 5;
@@ -175,12 +172,6 @@ public final class Thousandshard extends SpellBoss {
         return !isUnderground() && super.hurtServer(level, source, damage);
     }
 
-    /** The crystals of its back take most of a blow. */
-    @Override
-    protected float damageTaken(DamageSource source, float amount) {
-        return super.damageTaken(source, amount) * (isOpen() || isBare() ? 1 : 0.65F);
-    }
-
     // Choosing
 
     /** Up close it bites, and whips round once it is crowded. Its crystals come first, because the rest of the fight is about them. */
@@ -218,7 +209,7 @@ public final class Thousandshard extends SpellBoss {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == BITE) {
-            tickBite(level, tick);
+            tickBite(tick);
         } else if (attack == SLAM) {
             tickSlam(level, tick);
         } else if (attack == COIL) {
@@ -232,25 +223,13 @@ public final class Thousandshard extends SpellBoss {
         }
     }
 
-    private void tickBite(ServerLevel level, int tick) {
+    private void tickBite(int tick) {
         if (tick == 0) {
             playSound(ThousandshardModule.HISS, 1.5F, 1);
         } else if (tick == BITE.windUp()) {
             playSound(ThousandshardModule.SNAP, 2, 1);
         }
         if (BITE.isActive(tick)) {
-            AABB fangs = getBoundingBox().inflate(0.1, 0, 0.1).expandTowards(aim().scale(FANGS + LUNGE));
-            double prey = getTarget() == null ? Double.MAX_VALUE : distanceTo(getTarget());
-            for (StandingShard shard : shards()) {
-                // Only one that is in its way. Who stands in front of a crystal gets bitten.
-                if (distanceTo(shard) < prey && shard.getBoundingBox().intersects(fangs)) {
-                    // Its own crystal is the one thing it can't bite through.
-                    dash(0);
-                    shard.shatter(level);
-                    open(STUCK_FOR);
-                    return;
-                }
-            }
             strikeInFront(BITE, 100);
             dash(isEdgeAhead(LUNGE, 1, 3) ? 0 : LUNGE);
         } else if (tick == BITE.windUp() + BITE.active()) {

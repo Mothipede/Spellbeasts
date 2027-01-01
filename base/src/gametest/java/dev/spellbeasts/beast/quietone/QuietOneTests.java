@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** The Quiet One out of its arena. What it does there is tested with Extended. */
+/** Quiet One out of its arena. What it does there is tested with Extended. */
 public final class QuietOneTests {
     private static final String GROUND = "spellbeasts_test:running_ground";
     private static final Vec3 PLACE = new Vec3(22, 2, 16);
@@ -38,30 +38,12 @@ public final class QuietOneTests {
     }
 
     @GameTest(structure = GROUND, maxTicks = 80, skyAccess = true)
-    public void whoTurnsRoundInTimeCatchesIt(GameTestHelper helper) {
-        QuietOne beast = onAField(helper);
-        ServerPlayer player = player(helper, beast, true);
-        Poses.attack(beast, QuietOne.KISS);
-        helper.runAtTickTime(18, () -> {
-            Vec3 away = player.position().subtract(beast.position());
-            helper.assertTrue(away.dot(Vec3.directionFromRotation(0, player.getYHeadRot())) > 0, "It should hang behind them");
-            helper.assertFalse(beast.isOpen(), "Nobody has looked yet");
-            turn(player, beast, true);
-        });
-        helper.runAtTickTime(22, () -> {
-            helper.assertTrue(beast.isOpen(), "It should have fallen");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(structure = GROUND, maxTicks = 80, skyAccess = true)
-    public void whoDoesNotGetsKissed(GameTestHelper helper) {
+    public void whoeverStaysGetsKissed(GameTestHelper helper) {
         QuietOne beast = onAField(helper);
         ServerPlayer player = player(helper, beast, true);
         Poses.attack(beast, QuietOne.KISS);
         helper.runAtTickTime(32, () -> {
-            helper.assertTrue(player.getHealth() < player.getMaxHealth() && !beast.isOpen(), "It should have hit them");
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "It should have hit them");
             Fixtures.leave(player);
             helper.succeed();
         });

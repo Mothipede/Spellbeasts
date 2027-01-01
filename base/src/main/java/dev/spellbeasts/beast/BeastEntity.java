@@ -254,6 +254,11 @@ public abstract class BeastEntity extends Fighter {
         return isHelper() && other == owner() || super.considersEntityAsAlly(other);
     }
 
+    @Override
+    public boolean isBoss() {
+        return extra.isBoss();
+    }
+
     /** At a quarter of its health it limps and fights differently. */
     public final boolean isWeak() {
         return isAlive() && getHealth() <= getMaxHealth() / 4;

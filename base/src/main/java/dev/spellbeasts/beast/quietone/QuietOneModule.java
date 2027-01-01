@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Quiet One: a spell boss, a moth with scythes and with eyes on its wings. */
+/** Quiet One: a spell boss, a moth with eyes on its wings. */
 public final class QuietOneModule {
     public static final SoundEvent AMBIENT = ModSounds.register("beast.quiet_one.ambient");
     public static final SoundEvent HURT = ModSounds.register("beast.quiet_one.hurt");
@@ -24,12 +24,11 @@ public final class QuietOneModule {
     public static final SoundEvent EYES = ModSounds.register("beast.quiet_one.eyes");
     public static final SoundEvent HEARTBEAT = ModSounds.register("beast.quiet_one.heartbeat");
     public static final SoundEvent KISS_SOUND = ModSounds.register("beast.quiet_one.kiss_sound");
-    public static final SoundEvent FALL = ModSounds.register("beast.quiet_one.fall");
     public static final SoundEvent FLUTTER = ModSounds.register("beast.quiet_one.flutter");
     public static final SoundEvent BURST = ModSounds.register("beast.quiet_one.burst");
 
     public static final BeastType<QuietOne> TYPE = BeastType.builder("quiet_one", QuietOne::new)
-            .size(1.8F, 2.6F).health(420).strength(1.9F).speed(5)
+            .size(1.8F, 2.6F).health(380).strength(1.3F).speed(5)
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0x75688E)

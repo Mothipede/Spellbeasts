@@ -59,7 +59,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 - **Kept away:** you have been more than 8 away for 3 s. Now it reaches for you.
 - **Eating, drinking or drawing a bow** within 10 blocks of it cuts its rest short too. Heal behind something, or right after an opening.
 - **Behind it:** the attacks that reach there weigh more.
-- Wind-ups never get shorter, and a trick always opens it. Bosses keep their phases and don't get impatient.
+- Wind-ups never get shorter, and a trick always opens it. Bosses have no trick.
 
 **Every beast's set:** one plain hit or charge, two of the common types (breath, fan of shots, shock ring, spin, burst, rain, three in a row, haul) and one attack that is its own. A rare one has a second one of its own. Attacks of the same kind are about as hard on every beast.
 
@@ -89,21 +89,26 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Rock beetle | 170 | bite; rare: shatter | rush, spew, rockfall, a heap of stone that it shoves; rare: rampage |
 | Scorpion | 100 | burrow, whirl; rare: two stings | burrow, venom; rare: stings along your tracks |
 | Squid | 110 | whirl; rare: grasp | jet, dart; rare: ink rain |
-| Storm Heron (spell boss) | 300 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
-| Nine Swords (spell boss) | 290, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
-| Crystal Jaw (spell boss) | 360 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
+| Storm Heron (spell boss) | 400 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
+| Nine Swords (spell boss) | 480 | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades, which the jolts of its fight shake out of its hide and which lie on the ground |
+| Crystal Jaw (spell boss) | 480 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
 | Old Cinder (spell boss) | 240 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
-| Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
-| Grand Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
+| Quiet One (spell boss) | 380, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
+| Grand Shell (spell boss) | 450 | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
 | Switchtail | 90 | a ring under your feet, lash | rings and trades; rare: cage, juggle |
 | Web spider | 140 | rare: flurry | snare, web, pounce, a ring of webs; its pounce comes next once you are in a web; rare: brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
 | Guard | 66 | shove, and the smash once there is room | smash |
 | Scribe | 36 | burn | ink shot; blot under whoever settles down |
-| Keymaster | 140 | chain sweep, or a ring of keys round you | key fan, ring of keys |
+| Keymaster | 300 | chain sweep, or a ring of keys round you | key fan, ring of keys |
 
 ### Open
-Solving a trick makes the creature **open**: it can't act and takes **double damage** (bosses x1.5). The sign is the same for all: `crit` over its head and `entity.ravager.stunned`. It can't be opened again for 60 t afterwards.
+Solving a trick makes the creature **open**: it can't act and takes **double damage**. The sign is the same for all: `crit` over its head and `entity.ravager.stunned`. It can't be opened again for 60 t afterwards.
+
+### Bosses
+No boss has a trick (moth, 1 January 2027: "thug it out, kill it, don't die"). Nothing but fighting beats the spell bosses, the Keymaster, the shapeshifters with their shapes, and The Founder. They have much health, hit hard and are hard to dodge, and there is nothing to wait for.
+
+The one thing on top is the **stagger**. Take a fifth of a boss's health within a short time, and it can't act for 2.5 s. Hits do no more damage than usual then, they are just free. Only the blows and shots of players count. How long that time is depends on its health: 7 HP a second on average, so 7 s for Old Cinder and 11 s for Grand Shell. It can't stagger again for 60 t, and what it lost while it staggered doesn't count for the next time. The numbers are at the top of `Fighter.java`.
 
 ### Weak
 At a quarter of its health a beast limps and sheds scraps of paper. A chained book works now.
@@ -280,7 +285,7 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies o
 **Low health:** a wing breaks and it can't fly any more. **Extras:** feathers, gold nuggets.
 
 ### Storm Heron
-**Artillery. Keep moving, or turn its own bolt on it.**
+**Artillery. Keep moving, and get to it.**
 
 **Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, a comb of quills down its head, neck and back, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
 Sparks climb its quills before each bolt, and leave them for the sky when it falls.
@@ -298,7 +303,6 @@ Sparks climb its quills before each bolt, and leave them for the sky when it fal
 | Rare: march | 30/29/16 | Eight rings in a row from the bird through you, 3 apart, one every 4 t | 14 | Neck straight out, nods with every bolt | Step out of the row |
 | Rare: dive (from 5 to 16 away) | 22/14/26 | Comes down where you will be, 2 wide | 16 | Crouches, wings straight up | Turn round, then hit it while its beak is stuck |
 
-**Trick: a lightning rod** (`#minecraft:lightning_rods`). One within 6 blocks of the ring catches the bolt. If the heron is within 12 of the rod, the charge jumps back: **open 80 t**. The rod needs 10 s before it works again.
 Bolts need open sky. Under a roof it comes in with the spear, also as a helper. On a ladder or the edge of a pillar you are out of its reach.
 **Low health:** it stops backing away and calls every 45 t. **Extras:** feathers, raw copper.
 
@@ -748,7 +752,7 @@ One waits in the middle of every open arena of the Rune Wilds. The groups of lan
 
 * Wakes when a player comes within 20 blocks on the arena floor. Its lands are those of the place that the arena stands in.
 * Turns into real beasts of its lands, one after another: 20% more health, 60% more damage, rare from the third on.
-* A beaten shape costs it a fifth of its health and leaves it open for five seconds. Hits count double then, so three or four shapes are usually enough.
+* A beaten shape costs it a fifth of its health and leaves it helpless for five seconds: hit it then, and the fight is over sooner. Its shapes have no tricks either, and stagger like every boss.
 * Leaves the piece of its lands for the altar and nothing else. Five seconds after the last player died or left, it waits again, unhurt.
 
 ### The Founder (`founder`)
@@ -766,7 +770,7 @@ The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `Fou
 ## 6. Game tests
 
 1. No wind-up under 12 t, read from the attack data.
-2. Each trick opens its beast for the listed time, and only under the listed condition.
+2. Each trick opens its beast for the listed time, and only under the listed condition. Nothing opens a boss: it staggers once it has lost a fifth of its health in a short time, and not if that took longer.
 3. Emberwolf: a cold-killed leader passes on the power. A hot-killed one sends the rest running.
 4. Goldwing: the stolen item is on the ground after `/kill` and after the chunk was unloaded.
 5. Quarrymole: no block has changed after a fight.

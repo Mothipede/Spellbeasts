@@ -4,7 +4,6 @@ import dev.spellbeasts.util.Fleeting;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -32,11 +31,6 @@ public final class KeyTrap extends Fleeting {
         trap.owner = owner;
         trap.snapTo(middle);
         owner.level().addFreshEntity(trap);
-    }
-
-    /** Whether this one stands in the ring, seen from above. */
-    boolean holds(Entity entity) {
-        return entity.position().subtract(position()).horizontalDistance() < RADIUS + entity.getBbWidth() / 2;
     }
 
     @Override

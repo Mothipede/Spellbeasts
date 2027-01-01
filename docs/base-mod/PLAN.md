@@ -96,14 +96,14 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 - **Super rare version:** 1 boss in 20. White, gold and black, the same attacks, only stronger.
 - **Halo (moth):** a super rare one has a flat halo that spins behind its head. It is only gold and glowing white gold, and its shape alone tells which boss it is: bolts, swords, crystals, flames, moth antennae, shell plates. The few sparks around it are only filler, never black, and shrink from a gold star to a single pale dot.
 - **Trophy:** the first win over each super rare one gives a living one on a great plinth (`boss_trophy`), and only these golden trophies are in both mods; the small trophies of the beasts are only in the add-on (moth): its halo turns, it looks at you, and it attacks when touched. The plaque says who won it and on which day.
-- **Their tricks:** Crystal Jaw bites into its own crystal if one stands between you. Old Cinder is pulled down by its chain while it crouches. Quiet One falls if you turn round and look at it when you hear your heart. Grand Shell's tusks get stuck when her charge misses: then jump and strike down into the crack on her back.
+- **No tricks (moth, 1 January 2027):** "thug it out, kill it, don't die". No boss has a weak spot or a moment to wait for, only a lot of health, hard blows and attacks that are hard to dodge. Take a fifth of its health in a short time and it **staggers**: about 2.5 seconds of free hits, and then it goes on. The same goes for the Keymaster, the shapeshifters and The Founder.
 - **They fill the room (moth: "things can get crazy"):** Storm Heron is the measure for how big their attacks are, then Crystal Jaw. The floor's own blocks rise in waves, stones shoot up, fire stands in walls, eyes open in the dark. All of it is drawn from the game's own blocks and never changes the world. What rolls along the floor can be jumped, everything else shows first where it lands.
 - The Stormheron of before is gone as an ordinary beast. What was its rare version is the boss.
 
 ## Fights
 - Always hostile, and they attack on sight. They are not pets and not Pokémon.
 - Balanced for **diamond** gear. A very good player can manage in iron. If in doubt, too strong rather than too weak.
-- One simple trick for each beast makes the fight easier, but is never required. A trick must make sense without reading anything.
+- One simple trick for each ordinary beast makes the fight easier, but is never required. A trick must make sense without reading anything.
 - Beasts live only in lairs and Archivist cages. They no longer roam at night.
 
 ## Rare versions

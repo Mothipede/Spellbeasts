@@ -5,6 +5,7 @@ import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.WarningParticles;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -97,6 +98,11 @@ public abstract class Fighter extends Monster {
     /** How much deeper than its usual cry of pain it groans when it loses its footing. */
     private static final float GROAN = 0.8F;
     private static final int OPEN_IMMUNITY = 60;
+    /** A boss staggers when players take this part of its health within a short time. */
+    private static final float STAGGERS_AT = 0.2F;
+    /** That time depends on how much health it has: they have to take this much of it a second, on average. */
+    private static final float STAGGER_PACE = 7;
+    private static final int STAGGERED_FOR = 50;
     private static final int HEAVY_STEP_EVERY = 4;
 
     // What it notices about its target
@@ -152,6 +158,8 @@ public abstract class Fighter extends Monster {
     private final Map<Attack, Integer> lastUsed = new HashMap<>();
     /** The blows of its target since its last attack began. */
     private int blows;
+    /** What players took from a boss lately. */
+    private final List<Blow> lately = new ArrayList<>();
     /** For how many ticks its target has been at its side, and far away. */
     private int besideFor;
     private int awayFor;
@@ -339,6 +347,11 @@ public abstract class Fighter extends Monster {
     /** Whether this creature is behind it, or beside its hind legs. */
     protected final boolean isAtItsBack(LivingEntity target) {
         return target.position().subtract(position()).dot(Vec3.directionFromRotation(0, yBodyRot)) < 0;
+    }
+
+    /** Whether its last attack is long enough ago for the next one. */
+    protected final boolean hasRested() {
+        return rest <= 0;
     }
 
     /** Whether it cuts its rest short when somebody hits it again and again, or eats in front of it. Those with phases of their own don't. */
@@ -732,8 +745,27 @@ public abstract class Fighter extends Monster {
         }
         if (wasFought) {
             foughtDamage += lost;
+            if (isBoss()) {
+                staggerAfter(lost);
+            }
         } else {
             otherDamage += lost;
+        }
+    }
+
+    private record Blow(int at, float lost) {
+    }
+
+    /** One more blow to a boss. Enough of them in a short time make it stagger. */
+    private void staggerAfter(float lost) {
+        if (isOpen()) {
+            return;
+        }
+        float enough = STAGGERS_AT * getMaxHealth();
+        lately.add(new Blow(tickCount, lost));
+        lately.removeIf(blow -> tickCount - blow.at > enough / STAGGER_PACE * 20);
+        if (lately.stream().mapToDouble(Blow::lost).sum() >= enough && loseFooting(STAGGERED_FOR)) {
+            lately.clear();
         }
     }
 
@@ -757,10 +789,19 @@ public abstract class Fighter extends Monster {
     // Open
 
     /**
-     * Whether its trick has been solved: it can't act and takes more damage. Works on both sides.
+     * Whether its trick has been solved, or a boss staggers: it can't act, and all but bosses take more damage. Works on both
+     * sides.
      */
     public final boolean isOpen() {
         return entityData.get(DATA_ANIMATION) % ANIMATION_CODES == CODE_OPEN;
+    }
+
+    /**
+     * Whether it is a boss. None of them has a trick, so nothing opens it. It is beaten by fighting, and staggers under many hard
+     * blows in a short time.
+     */
+    public boolean isBoss() {
+        return false;
     }
 
     /**
@@ -771,14 +812,9 @@ public abstract class Fighter extends Monster {
      * @return whether it opened
      */
     public boolean open(int ticks) {
-        if (isOpen() || openImmunity > 0 || !isAlive() || !(level() instanceof ServerLevel)) {
+        if (isBoss() || !loseFooting(ticks)) {
             return false;
         }
-        stopAttack();
-        getNavigation().stop();
-        openTicks = ticks;
-        play(CODE_OPEN);
-        stagger();
         if (!byChance) {
             trickWorked();
         }
@@ -786,10 +822,28 @@ public abstract class Fighter extends Monster {
     }
 
     /**
+     * Ends its attack and leaves it helpless for this many ticks, whether by a trick or because it staggers. Override it to end
+     * what else it was doing.
+     *
+     * @return whether it did
+     */
+    protected boolean loseFooting(int ticks) {
+        if (isOpen() || openImmunity > 0 || !isAlive() || !(level() instanceof ServerLevel)) {
+            return false;
+        }
+        stopAttack();
+        getNavigation().stop();
+        openTicks = ticks;
+        play(CODE_OPEN);
+        groan();
+        return true;
+    }
+
+    /**
      * What it sounds like when it loses its footing: its weight comes down on the ground, its feet stumble, and it groans in
      * its own voice. The bigger it is, the deeper all of that.
      */
-    protected final void stagger() {
+    protected final void groan() {
         float size = bulk();
         float pitch = Math.clamp(1.35F - 0.27F * size, 0.8F, 1.25F);
         playSound(ModSounds.BEAST_OPEN, 1.3F, pitch);
@@ -858,10 +912,11 @@ public abstract class Fighter extends Monster {
     }
 
     /**
-     * How much of a hit gets through, before armour: double while open. One with a shell overrides this and calls super.
+     * How much of a hit gets through, before armour: double while open, unless it is a boss. One with a shell overrides this
+     * and calls super.
      */
     protected float damageTaken(DamageSource source, float amount) {
-        return isOpen() ? amount * 2 : amount;
+        return isOpen() && !isBoss() ? amount * 2 : amount;
     }
 
     // Animation

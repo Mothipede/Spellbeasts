@@ -1,6 +1,7 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.lair.LairPictures;
 import org.jspecify.annotations.Nullable;
 import com.mojang.authlib.GameProfile;
@@ -146,7 +147,7 @@ public final class FightClips implements FabricClientGameTest {
             world.getServer().runOnServer(server -> {
                 fight(now);
                 if (opens && now == OPENS_AT) {
-                    foe.open(OPEN_FOR);
+                    Poses.open(foe, OPEN_FOR);
                 }
             });
             // Along with them, and further off the further they are from each other.

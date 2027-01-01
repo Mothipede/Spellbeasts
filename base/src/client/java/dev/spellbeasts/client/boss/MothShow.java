@@ -16,7 +16,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** The eyes and small moths of The Quiet One, and the blades of steel that Nine Swords sends out. Its picture is drawn by {@code art/kit/Shows.java}. */
+/** The eyes and small moths of Quiet One, and the blades of steel that Nine Swords sends out. Its picture is drawn by {@code art/kit/Shows.java}. */
 final class MothShow {
     private static final Identifier PICTURE = Spellbeasts.id("textures/entity/show.png");
     private static final RenderType SOLID = RenderTypes.entityCutoutCull(PICTURE);

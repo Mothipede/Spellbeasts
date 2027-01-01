@@ -38,6 +38,7 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -409,7 +410,8 @@ public final class JournalTests {
     @GameTest
     public void everyBeastHasItsTexts(GameTestHelper helper) {
         for (BeastType<?> type : BeastTypes.all()) {
-            for (String part : new String[] {"signs", "hint", "trick"}) {
+            boolean isBoss = type.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND).isBoss();
+            for (String part : isBoss ? List.of("signs") : List.of("signs", "hint", "trick")) {
                 String key = "journal." + type.id().toLanguageKey() + "." + part;
                 helper.assertTrue(type.id().getPath().startsWith("test_") || Language.getInstance().has(key), "No text for " + key);
             }

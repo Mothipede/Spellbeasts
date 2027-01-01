@@ -18,7 +18,7 @@ import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Pictures of the Stormheron's rings where they are hardest to see, as a player who stands behind the target sees them.
+ * Pictures of the Storm Heron's rings where they are hardest to see, as a player who stands behind the target sees them.
  * A cow is the target. Written to {@code build/pictures/stormheron_scenes.png}.
  */
 public final class StormheronScenes implements FabricClientGameTest {

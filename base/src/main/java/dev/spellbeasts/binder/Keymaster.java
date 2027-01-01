@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps the keys of the Binders. In his own hold he guards a caged beast. He stabs his great key into the floor, and a ring of
- * keys rises round his enemy and snaps shut. Run at him as he lifts it, and it rises round himself too.
+ * keys rises round his enemy and snaps shut.
  */
 public class Keymaster extends Binder {
     private static final FighterSounds SOUNDS = new FighterSounds(BinderSounds.KEYMASTER_AMBIENT, BinderSounds.KEYMASTER_HURT, BinderSounds.KEYMASTER_DEATH);
@@ -50,12 +50,12 @@ public class Keymaster extends Binder {
 
     static final int LEVEL = 3;
     /** Of his level he only has the size. There is nobody else to beat in his hold, so he is stronger than other Binders. */
-    private static final float HEALTH = 240;
-    private static final float DAMAGE = 1.5F;
+    private static final float HEALTH = 300;
+    private static final float DAMAGE = 1.8F;
     private static final int STAB = 10;
     /** Between two rings, once he is hurt enough to call two. */
     private static final int SECOND_RING = 14;
-    /** Someone nearer than this gets the chain, or it would be too easy to stand beside him and let him trap himself. */
+    /** Someone nearer than this gets the chain. */
     private static final double SHUT_FROM = 4.5;
     private static final int SHUT_PAUSE = 130;
     private static final int SHUT_SLOWS = 50;
@@ -70,7 +70,6 @@ public class Keymaster extends Binder {
     /** The chain passes below feet that are higher than this. */
     private static final double ANKLE = 0.4;
 
-    private static final int OPEN = 100;
     private static final int FORGET = 100;
     /** Reaches the corners of his hall. */
     private static final int HOME = 12;
@@ -219,19 +218,16 @@ public class Keymaster extends Binder {
         }
     }
 
-    /** Right where his target stands, on the floor below someone who jumps: they have to move. Whoever stands close to him has him in it too. */
+    /** Right where his target stands, on the floor below someone who jumps: they have to move. */
     private Vec3 placeForRing(LivingEntity target) {
         Vec3 feet = target.position().add(0, 0.5, 0);
         return level().clip(new ClipContext(feet, feet.add(0, -4.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
     }
 
-    /** A ring shuts. It holds everyone in it for a moment, and if he is one of them, he is stuck in his own lock. */
+    /** A ring shuts, and holds everyone in it for a moment. */
     void shut(KeyTrap trap) {
         nextStrike();
         strikeAround(trap.position(), KeyTrap.RADIUS, SHUT);
-        if (trap.holds(this)) {
-            open(OPEN);
-        }
     }
 
     @Override
@@ -286,10 +282,9 @@ public class Keymaster extends Binder {
 
     // Being beaten
 
-    /** Like a boss: half as much again while he is open, not double. */
     @Override
-    protected float damageTaken(DamageSource source, float amount) {
-        return isOpen() ? amount * 1.5F : amount;
+    public boolean isBoss() {
+        return true;
     }
 
     @Override

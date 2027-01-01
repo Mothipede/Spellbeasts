@@ -156,8 +156,8 @@ public final class GoneCat extends BeastEntity {
     }
 
     @Override
-    public boolean open(int ticks) {
-        if (!super.open(ticks)) {
+    protected boolean loseFooting(int ticks) {
+        if (!super.loseFooting(ticks)) {
             return false;
         }
         frenzy = 0;

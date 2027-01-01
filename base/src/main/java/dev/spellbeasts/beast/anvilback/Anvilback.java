@@ -312,8 +312,8 @@ public class Anvilback extends BeastEntity {
         if (isOpen() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return Part.BELLY;
         }
-        // Its head is inside while it spins.
-        if (shownAttack() == SPIN || !comesFromTheFront(source)) {
+        // Its head is inside while it spins. Nobody has to find the right side of a boss.
+        if (!isBoss() && (shownAttack() == SPIN || !comesFromTheFront(source))) {
             return Part.SHELL;
         }
         return isRearing() ? Part.BELLY : Part.HEAD;
@@ -395,8 +395,8 @@ public class Anvilback extends BeastEntity {
     }
 
     @Override
-    public boolean open(int ticks) {
-        boolean opened = super.open(ticks);
+    protected boolean loseFooting(int ticks) {
+        boolean opened = super.loseFooting(ticks);
         if (opened) {
             secondStamp = false;
             playSound(AnvilbackModule.SLAM);

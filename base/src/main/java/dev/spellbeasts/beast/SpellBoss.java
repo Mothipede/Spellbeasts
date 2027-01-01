@@ -57,6 +57,11 @@ public abstract class SpellBoss extends BeastEntity {
         super(type, level);
     }
 
+    @Override
+    public boolean isBoss() {
+        return true;
+    }
+
     /** Whether this is a super rare one. Its attacks are the same, but all of them are made of white, gold and black. */
     public static boolean isGodly(Fighter fighter) {
         return fighter instanceof SpellBoss boss && boss.isRare();

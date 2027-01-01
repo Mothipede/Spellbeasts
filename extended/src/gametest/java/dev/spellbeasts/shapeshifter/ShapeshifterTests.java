@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.runesilver.LastLevel;
@@ -214,6 +215,26 @@ public final class ShapeshifterTests {
     }
 
     /** No shape just stands there: each of them attacks on dry, flat ground, without its pack and its lair. */
+    /** A shape is a boss as well. The Goldwing also has to come down when it staggers. */
+    @GameTest
+    public void noTrickOpensAShapeButItStaggers(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Vec3 place = new Vec3(4, 3, 4);
+        ServerPlayer player = Fixtures.player(helper, place.add(0, 0, 2));
+        BeastEntity shape = Fixtures.beast(helper, GoldwingModule.TYPE, 3, place);
+        helper.assertTrue(shape.open(20), "A trick opens an ordinary one");
+        shape.discard();
+        shape = helper.spawn(GoldwingModule.TYPE.entity(), place);
+        ExtendedFixtures.borrow(shape);
+        shape.setNoGravity(true);
+        helper.assertFalse(shape.open(20), "A shape has no trick");
+        shape.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), shape.getMaxHealth() / 4);
+        helper.assertTrue(shape.isOpen() && !shape.isNoGravity(), "It should stagger and fall");
+        shape.discard();
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
     @GameTest(structure = ARENA, maxTicks = 6000)
     public void everyShapeAttacks(GameTestHelper helper) {
         ServerPlayer player = enter(helper);

@@ -14,7 +14,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.BinderTests.binder;
-import static dev.spellbeasts.test.BinderTests.hit;
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** The Keymaster, and above all that a beast he has pulled out always comes back, and only once. */
@@ -52,20 +51,16 @@ public final class KeymasterTests {
 
     // The fight itself
 
-    /** Of a boss, that is: no throws, and half as much damage again while he is open. */
+    /** Of a boss, that is: no throws, and nothing opens him. */
     @GameTest
     public void hasTheRulesOfABoss(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
         keymaster.setNoAi(true);
-        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
         Targets.toss(keymaster, new Vec3(0, 0, -1), 1);
         helper.assertValueEqual(keymaster.getDeltaMovement(), Vec3.ZERO, "movement after a throw");
         helper.assertFalse(Targets.canControl(keymaster), "No power should hold him");
-        keymaster.open(100);
-        hit(player, keymaster);
-        helper.assertValueEqual(keymaster.getMaxHealth() - keymaster.getHealth(), 7.5F, "damage of a blow of 5 while he is open");
+        helper.assertFalse(keymaster.open(100), "He has no trick");
         keymaster.discard();
-        Fixtures.leave(player);
         helper.succeed();
     }
 
