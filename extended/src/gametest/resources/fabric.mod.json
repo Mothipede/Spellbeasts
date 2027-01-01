@@ -10,6 +10,7 @@
     "fabric-client-gametest": [
       "dev.spellbeasts.colosseum.ColosseumPictures",
       "dev.spellbeasts.gate.GatePictures",
+      "dev.spellbeasts.gate.SoundGallery",
       "dev.spellbeasts.shapeshifter.ShapeshifterPictures",
       "dev.spellbeasts.test.BlockPictures",
       "dev.spellbeasts.test.BeastTrophyPictures",

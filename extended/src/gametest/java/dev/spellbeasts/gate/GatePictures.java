@@ -27,7 +27,7 @@ public final class GatePictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         String beast = System.getProperty("spellbeasts.beast", "");
-        if (!beast.equals("portal") && !beast.equals("altar") && !beast.equals("rune_key") && !beast.equals("portal_fade")) {
+        if (!beast.equals("portal") && !beast.equals("altar") && !beast.equals("rune_key") && !beast.equals("altar_joins") && !beast.equals("portal_fade")) {
             return;
         }
         context.runOnClient(client -> {
@@ -45,6 +45,8 @@ public final class GatePictures implements FabricClientGameTest {
                 portal(context, world);
             } else if (beast.equals("rune_key")) {
                 runeKey(context, world);
+            } else if (beast.equals("altar_joins")) {
+                altarJoins(context, world);
             } else {
                 world.getServer().runCommand("gamemode spectator @a");
                 world.getServer().runCommand("execute in spellbeasts:bookwild run tp @p 0 60 0");
@@ -66,7 +68,9 @@ public final class GatePictures implements FabricClientGameTest {
         });
         look(world, stone, 0.3, 0.45, -1.3);
         context.waitTicks(20);
-        for (int frame = 0; frame < 50; frame++) {
+        SoundLog sounds = new SoundLog(context);
+        for (int frame = 0; frame < 70; frame++) {
+            sounds.tick(frame * 2);
             if (frame == 3 || frame == 8 || frame == 13 || frame == 18) {
                 world.getServer().runOnServer(server -> {
                     ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -76,6 +80,30 @@ public final class GatePictures implements FabricClientGameTest {
             }
             film(context, "rune_key", frame);
         }
+        sounds.save(context, "rune_key_film");
+    }
+
+    /** All six tablets go onto an altar, one after the other, and become one. Only the altar, on grass, for its sounds. */
+    private static void altarJoins(ClientGameTestContext context, TestSingleplayerContext world) {
+        BlockPos altar = world.getServer().computeOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            BlockPos pos = player.blockPosition().above(40);
+            BlockPos.betweenClosed(pos.offset(-8, -1, -8), pos.offset(8, -1, 8)).forEach(ground -> player.level().setBlockAndUpdate(ground, Blocks.GRASS_BLOCK.defaultBlockState()));
+            player.level().setBlockAndUpdate(pos, GateModule.ALTAR.defaultBlockState());
+            return pos;
+        });
+        look(world, altar, 0.8, 1.3, -2.2);
+        context.waitTicks(20);
+        SoundLog sounds = new SoundLog(context);
+        int begins = 5 + Lands.values().length * 7;
+        for (int frame = 0; frame < begins + AltarBlockEntity.END / 2 + 10; frame++) {
+            sounds.tick(frame * 2);
+            if (frame >= 5 && frame < begins && (frame - 5) % 7 == 0) {
+                lay(world, altar, Lands.values()[(frame - 5) / 7]);
+            }
+            film(context, "altar_joins", frame);
+        }
+        sounds.save(context, "altar_joins_film");
     }
 
     private static void portal(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -287,7 +315,7 @@ public final class GatePictures implements FabricClientGameTest {
     }
 
     private static void film(ClientGameTestContext context, String name, int frame) {
-        context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "%s_film_%03d", name, frame)).withSize(640, 360).disableCounterPrefix());
+        context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "%s_film_%03d", name, frame)).withSize(960, 540).disableCounterPrefix());
     }
 
     private static void lookAt(TestSingleplayerContext world, BlockPos middle) {

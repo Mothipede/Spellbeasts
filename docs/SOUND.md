@@ -11,6 +11,10 @@ moth is an audiophile. A sound must say what really happens there, with its weig
 6. **A voice is the nearest real animal**, moved to the size of the body: down to 0.5 for a boss. Mix in a second one so that you don't hear "a cow".
 7. A player hears a step, a shot or a hit hundreds of times: at least two takes, or an event that has several.
 
+8. **Shapeshifters speak runic**, a language that nobody knows. Short syllables from several throats, three to a phrase, with a gap between them, and never a word one understands. **The Founder has no words**, only breath and grunts, each in two or three voices.
+9. **No ambient sounds and no rustling pages** in the Rune Wilds. The lands are quiet, as the game's own are.
+10. Our stone blocks use the game's sounds for stone, our woods those for wood. Only wax has its own, between stone and slime (`data/spellbeasts/block_sound_set/wax.json`). The game plays a block's sounds lower than they are written: breaking and placing at 0.8, hitting at 0.5, falling at 0.75.
+
 ## Write it down
 `<mod>/src/main/sounds/<id>.json`, one event for each moment. Every event needs a subtitle in `lang`.
 ```json
@@ -38,3 +42,6 @@ python3 art/sounds/listen.py film base/build/run/clientGameTest/screenshots clip
 Add `now` to the last one to hear the same fight with the sounds as they are now, without filming again. The next run overwrites the pictures and `base/build/pictures/<clip>.sounds`: copy both into one folder to keep them.
 
 A loud blow measures about -8 to -13 dB with a peak below 1, a voice -15 to -22, something small -25. Numbers find what is too quiet, too long or clipping. They don't tell whether it is good, so let moth listen.
+
+## Hear all of them
+`art/sounds/gallery.py` films every sound of our own, one after the other, in front of whoever makes it and with its name on it. How to use it is at its top. After you change a sound, film only that one.

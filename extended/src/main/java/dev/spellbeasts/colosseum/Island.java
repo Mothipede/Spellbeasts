@@ -1,9 +1,12 @@
 package dev.spellbeasts.colosseum;
 
+import dev.spellbeasts.util.ModSounds;
 import java.lang.ref.SoftReference;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +35,8 @@ public enum Island {
 
     /** The id of the spell boss it belongs to. */
     public final String boss;
+    /** When it blows up. It sounds like what it is made of. */
+    public final SoundEvent breaks = ModSounds.register("island." + name().toLowerCase(Locale.ROOT));
     /** The middle of its ground, in the world. */
     private final BlockPos middle;
     public final int radius;

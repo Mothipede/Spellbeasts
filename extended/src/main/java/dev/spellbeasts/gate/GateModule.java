@@ -86,11 +86,14 @@ public final class GateModule {
     static final Item SPLASH_DRAGON_BREATH = ModItems.register("splash_dragon_breath", DragonBreathItem::new, breath());
     static final Item LINGERING_DRAGON_BREATH = ModItems.register("lingering_dragon_breath", LingeringDragonBreathItem::new, breath());
 
+    static final SoundEvent KEY_IN = sound("keystone.insert");
+    static final SoundEvent KEY_OUT = sound("keystone.take");
     static final SoundEvent KEY_TURNS = sound("keystone.turn");
     static final SoundEvent KEYSTONE_HUMS = sound("keystone.hum");
     static final SoundEvent GROUND_TREMBLES = sound("bookwild_portal.tremble");
     static final SoundEvent PORTAL_FADES = sound("bookwild_portal.fade");
     static final SoundEvent PORTAL_OPENS = sound("bookwild_portal.open");
+    static final SoundEvent PORTAL_HUMS = sound("bookwild_portal.hum");
     static final SoundEvent TABLET_LAID = sound("altar.lay");
     static final SoundEvent TABLETS_SHAKE = sound("altar.shake");
     static final SoundEvent TABLETS_JOIN = sound("altar.join");

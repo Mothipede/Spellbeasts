@@ -68,10 +68,10 @@ public final class BookwildBlocks {
     public static final Block SHELF_STAIRS = ModBlocks.register("shelf_stairs", p -> new StairBlock(SHELF_PLANKS.defaultBlockState(), p), wood());
 
     public static final Block PRESSED_PAPER = ModBlocks.register("pressed_paper", Block::new, RuinBlocks.rock());
-    public static final Block PAPER_SOIL = ModBlocks.register("paper_soil", Block::new, paper().strength(0.5F));
-    public static final Block PAPER_TURF = ModBlocks.register("paper_turf", WildTurfBlock::new, paper().strength(0.5F).randomTicks());
+    public static final Block PAPER_SOIL = ModBlocks.register("paper_soil", Block::new, paper().strength(0.5F).sound(BlockSoundSets.GRAVEL));
+    public static final Block PAPER_TURF = ModBlocks.register("paper_turf", WildTurfBlock::new, paper().strength(0.5F).sound(BlockSoundSets.GRASS).randomTicks());
 
-    public static final Block PAPER_LOG = ModBlocks.register("paper_log", RotatedPillarBlock::new, paper().strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block PAPER_LOG = ModBlocks.register("paper_log", RotatedPillarBlock::new, paper().strength(1.5F).sound(BlockSoundSets.WOOD));
     public static final Block PAGE_LEAVES = ModBlocks.register("page_leaves",
         p -> new UntintedParticleLeavesBlock(0.03F, BookwildModule.PAGE_SCRAP, Optional.empty(), p),
         paper().strength(0.2F).randomTicks().sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion()
@@ -86,14 +86,14 @@ public final class BookwildBlocks {
     public static final Block QUILL_REED = ModBlocks.register("quill_reed", DoublePlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
 
     // The land's own trees and plants. They have nothing to do with books.
-    public static final Block BLACK_LOG = ModBlocks.register("black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block BLACK_LOG = ModBlocks.register("black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.WOOD));
     /** The wood of the golden trees, bleached by the sun. */
-    public static final Block BLEACHED_LOG = ModBlocks.register("bleached_log", RotatedPillarBlock::new, paper().mapColor(MapColor.WOOD).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block BLEACHED_LOG = ModBlocks.register("bleached_log", RotatedPillarBlock::new, paper().mapColor(MapColor.WOOD).strength(1.5F).sound(BlockSoundSets.WOOD));
     /** From the thorn trees: small thorns all over its bark. */
-    public static final Block THORNY_BLEACHED_LOG = ModBlocks.register("thorny_bleached_log", RotatedPillarBlock::new, paper().mapColor(MapColor.WOOD).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block THORNY_BLEACHED_LOG = ModBlocks.register("thorny_bleached_log", RotatedPillarBlock::new, paper().mapColor(MapColor.WOOD).strength(1.5F).sound(BlockSoundSets.WOOD));
     public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED, 0xFFB5302B);
     public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD, 0xFFD0A044);
-    public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", WildTurfBlock::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F).randomTicks());
+    public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", WildTurfBlock::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F).sound(BlockSoundSets.MOSS).randomTicks());
     public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_FERN = ModBlocks.register("crimson_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
@@ -161,7 +161,7 @@ public final class BookwildBlocks {
     }
 
     private static BlockBehaviour.Properties paper() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).sound(BlockSoundSets.WOOL).ignitedByLava();
+        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).ignitedByLava();
     }
 
     private static BlockBehaviour.Properties plant() {

@@ -21,6 +21,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
@@ -189,6 +190,34 @@ public class Shapeshifter extends SpellBoss {
         return 6;
     }
 
+    /** What it says when somebody has come. */
+    protected SoundEvent wakingVoice() {
+        return ShapeshifterModule.WAKES;
+    }
+
+    /** What it says while it turns into the next shape. */
+    protected SoundEvent changingVoice() {
+        return ShapeshifterModule.INCANTS;
+    }
+
+    /** Only while it stands there and waits. In the fight it speaks at certain moments. */
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return isWaiting() ? super.getAmbientSound() : null;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 160;
+    }
+
+    /** Each of the lands has a voice that is a little higher than the one before. */
+    @Override
+    public float getVoicePitch() {
+        int number = lands() == null ? 0 : lands().ordinal();
+        return 0.9F + 0.04F * number + (random.nextFloat() - 0.5F) * 0.06F;
+    }
+
     protected double wakesWithin() {
         return WAKES_WITHIN;
     }
@@ -233,6 +262,7 @@ public class Shapeshifter extends SpellBoss {
         setHealth(Math.max(1, getHealth() - getMaxHealth() / PARTS));
         enter(State.DAZED);
         loseFooting(DAZED_FOR);
+        playSound(ShapeshifterModule.GASPS, 2, getVoicePitch());
     }
 
     /** It fights as this beast from now on. */
@@ -317,7 +347,7 @@ public class Shapeshifter extends SpellBoss {
         onReset(level);
         beaten = 0;
         aloneFor = 0;
-        playSound(ShapeshifterModule.WAKES, 3, 0.6F);
+        playSound(wakingVoice(), 3, getVoicePitch());
         onWake(level);
     }
 
@@ -333,6 +363,7 @@ public class Shapeshifter extends SpellBoss {
         }
         glitter(level, 80);
         playSound(ExtendedSounds.RETURN, 2, 0.7F);
+        playSound(changingVoice(), 2, getVoicePitch());
     }
 
     private void takeShape(ServerLevel level, List<ServerPlayer> fighters) {

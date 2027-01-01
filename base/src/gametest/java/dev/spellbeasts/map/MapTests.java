@@ -263,7 +263,7 @@ public final class MapTests {
     }
 
     /** The whole way: a new map is held, finds a lair, and shows a trail. */
-    @GameTest(maxTicks = 40000)
+    @GameTest(maxTicks = 6000)
     public void aHeldMapLooksForALair(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerLevel level = helper.getLevel();
@@ -278,7 +278,7 @@ public final class MapTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, LairMapItem.of(BeastGroup.SNOW, MapStrength.STRONG));
         helper.startSequence().thenWaitUntil(() -> {
             LairTarget target = player.getMainHandItem().get(MapsModule.TARGET);
-            Fixtures.assertInTime(helper, target != null, "Still looking");
+            Fixtures.assertInTime(helper, target != null, "Still looking, from " + player.position() + (player.isRemoved() ? ", but the player is gone" : ""));
             helper.assertValueEqual(target.chunk(), chunk, "the lair");
             MapItemSavedData land = MapItem.getSavedData(player.getMainHandItem(), level);
             helper.assertTrue(land != null && land.scale == 3, "It shows no land, or too little: " + land);
