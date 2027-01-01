@@ -122,7 +122,7 @@ public final class SoundGallery implements FabricClientGameTest {
             Vec3 heart = Island.valueOf(what.equals("trembles") ? "FOREST" : what.toUpperCase(Locale.ROOT)).heart();
             Vec3 out = heart.subtract(ColosseumModule.MIDDLE).multiply(1, 0, 1).normalize();
             run("execute as @a at @s run spellbeasts colosseum");
-            look(heart.subtract(out.scale(ISLAND_FROM)).add(0, 8, 0), heart.add(0, 2, 0));
+            look(heart.subtract(out.scale(ISLAND_FROM)).add(0, 20, 0), heart.add(0, 2, 0));
             if (what.equals("trembles")) {
                 run("spellbeasts colosseum island forest 4");
             } else {

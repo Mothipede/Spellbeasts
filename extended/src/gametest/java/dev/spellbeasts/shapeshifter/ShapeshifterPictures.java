@@ -1,6 +1,7 @@
 package dev.spellbeasts.shapeshifter;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.test.SoundLog;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -131,10 +132,13 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
             player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, middle.add(1.6, 2.6, 0));
         });
         context.waitTicks(6);
+        SoundLog sounds = new SoundLog(context);
         each(this::beat);
         for (int i = 0; i < (Founder.BURSTS_AT + Founder.GOES_OUT_FOR) / 2 + 20; i++) {
+            sounds.tick(i * 2);
             frame("ends", i, 0);
         }
+        sounds.save(context, asked + "_ends");
     }
 
     /** The arenas are in a real world only. */
