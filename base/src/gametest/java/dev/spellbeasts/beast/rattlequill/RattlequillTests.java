@@ -218,7 +218,8 @@ public final class RattlequillTests {
         boolean[] ran = {false};
         boolean[] burst = {false};
         helper.onEachTick(() -> {
-            if (beast.currentAttack() == null && !burst[0]) {
+            // Nor may it shoot its quills in between, as it does when it sees the player far away.
+            if (beast.currentAttack() != Rattlequill.LANCES && beast.currentAttack() != Rattlequill.BURST && !burst[0]) {
                 Poses.attack(beast, ran[0] ? Rattlequill.BURST : Rattlequill.LANCES);
             }
             Attack attack = beast.currentAttack();
