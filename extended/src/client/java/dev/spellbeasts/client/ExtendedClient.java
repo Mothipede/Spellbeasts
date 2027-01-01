@@ -2,6 +2,7 @@ package dev.spellbeasts.client;
 
 import dev.spellbeasts.client.beast.bloatleech.BloatLeechClientModule;
 import dev.spellbeasts.client.beast.bonevulture.BoneVultureClientModule;
+import dev.spellbeasts.client.beast.clinger.ClingerClientModule;
 import dev.spellbeasts.client.beast.gluttonhound.GluttonHoundClientModule;
 import dev.spellbeasts.client.beast.gonecat.GoneCatClientModule;
 import dev.spellbeasts.client.beast.graverat.GraveRatClientModule;
@@ -29,6 +30,7 @@ public final class ExtendedClient implements ClientModInitializer {
     public void onInitializeClient() {
         EnchantmentTooltips.register();
         GoneCatClientModule.register();
+        ClingerClientModule.register();
         GluttonHoundClientModule.register();
         SpitClientModule.register();
         GrudgeGoatClientModule.register();

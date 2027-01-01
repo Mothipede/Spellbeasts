@@ -38,13 +38,14 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `mockmonkey` | jungles; three in the trees | Copies you. Jump just after one has landed, and it misses its branch. |
 | `rimehare` | snowy land, ice caves | Lays ice round you and under you, and shatters it. Break a piece first and it falls. |
 
-**The curses** (the mid-game Banemoor idea: random fights, a fright you didn't ask for). After a player has beaten 3 beasts, a night can be cursed, at most every third. A curse then comes for that player, besides whatever else is about. The sky warns when it begins.
+**The curses** (the mid-game Banemoor idea: random fights, a fright you didn't ask for). They roam the Rune Wilds. Every fifth night is cursed there: a bell tolls, the sky turns green-black, and more Clingers come until the morning. The Overworld has none of this.
 | Id | Fight |
 |---|---|
 | `gone_cat` | Invisible until it pounces; leaves pawprints and moves grass particles |
 | `glutton_hound` | Gallops after you, breathes you in and drops its belly on you |
+| `clinger` | Leaps onto turned backs or drops from above, and squeezes four times |
 
-**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat` and `glutton_hound`, and nothing else does. Every blow of a curse beast adds two and a half minutes of its effect on the player, and dying to one adds ten. Nothing ends it sooner, and no curse beast has a trick, see `docs/FIGHTS.md`.
+**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat`, `glutton_hound` and `clinger`, and nothing else does. Every blow of a curse beast adds two and a half minutes of its effect on the player, and dying to one adds ten. Nothing ends it sooner, and no curse beast has a trick, see `docs/FIGHTS.md`.
 
 ## The Rune Wilds (dimension)
 Generated from code and data, never by hand. Five biomes: Red Forest (`paper_forest`), White Grove (`blank_page`), Black Spires (`black_spires`), Golden Plains (`golden_plains`) and Black Lakes (`ink_fen`), with round caves of dusk rock below. The lakes are thick oil that nobody should swim in. **Runesilver ore** grows only in the caves. There is no weather. `LandmarkFeature` builds the sights of each biome, mostly from the game's own blocks. Only curse beasts roam here, at level III, each in the biomes that fit it.

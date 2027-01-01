@@ -39,7 +39,7 @@ public final class GraveRatModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().onlyInBookwild().inBookwildCaves().spawns((level, pos, hunter) -> true));
+        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().spawns((level, pos, hunter) -> true));
     }
 
     private GraveRatModule() {
