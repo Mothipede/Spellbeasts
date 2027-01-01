@@ -87,10 +87,13 @@ public final class GateModule {
         .component(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(0xC44BD6),
             List.of(new MobEffectInstance(MobEffects.INSTANT_DAMAGE)), Optional.empty())));
 
+    static final SoundEvent KEY_IN = sound("keystone.insert");
+    static final SoundEvent KEY_OUT = sound("keystone.take");
     static final SoundEvent KEY_TURNS = sound("keystone.turn");
     static final SoundEvent KEYSTONE_HUMS = sound("keystone.hum");
     static final SoundEvent GROUND_TREMBLES = sound("bookwild_portal.tremble");
     static final SoundEvent PORTAL_OPENS = sound("bookwild_portal.open");
+    static final SoundEvent PORTAL_HUMS = sound("bookwild_portal.hum");
     static final SoundEvent TABLET_LAID = sound("altar.lay");
     static final SoundEvent TABLETS_SHAKE = sound("altar.shake");
     static final SoundEvent TABLETS_JOIN = sound("altar.join");

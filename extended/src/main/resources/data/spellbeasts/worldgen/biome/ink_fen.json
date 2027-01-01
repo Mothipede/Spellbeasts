@@ -11,19 +11,6 @@
     "minecraft:visual/sky_color": "#8a7461",
     "minecraft:visual/fog_color": "#b59a78",
     "minecraft:visual/fog_end_distance": 230.0,
-    "minecraft:audio/ambient_sounds": {
-      "loop": "spellbeasts:ambient.bookwild.fen",
-      "additions": {
-        "sound": "spellbeasts:ambient.bookwild.fen_additions",
-        "tick_chance": 0.006
-      },
-      "mood": {
-        "block_search_extent": 8,
-        "offset": 2.0,
-        "sound": "minecraft:ambient.cave",
-        "tick_delay": 6000
-      }
-    },
     "minecraft:audio/background_music": {
       "default": {
         "sound": "minecraft:music.overworld.swamp",

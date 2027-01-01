@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -74,7 +73,7 @@ public final class IslandEffects {
                 heart.x + Math.cos(angle) * far, heart.y - 4 + random.nextDouble() * 5, heart.z + Math.sin(angle) * far, 0, -0.15, 0);
         }
         if (level.getGameTime() % 30 == 0) {
-            level.playLocalSound(heart.x, heart.y, heart.z, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 8, 0.5F + broken * 0.3F, false);
+            level.playLocalSound(heart.x, heart.y, heart.z, Islands.TREMBLES, SoundSource.HOSTILE, 8, 0.9F + broken * 0.3F, false);
         }
     }
 

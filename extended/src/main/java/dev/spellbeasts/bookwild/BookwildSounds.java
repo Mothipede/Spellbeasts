@@ -1,29 +1,16 @@
 package dev.spellbeasts.bookwild;
 
-import dev.spellbeasts.Spellbeasts;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 
-/** The Bookwild's sound events. What they play is in {@code src/main/sounds/bookwild.json}. */
+/** The sound of going through a portal. What it plays is in {@code src/main/sounds/portal.json}. */
 public final class BookwildSounds {
-    public static final SoundEvent PORTAL_TRAVEL = register("block.bookwild_portal.travel");
+    public static final SoundEvent PORTAL_TRAVEL = ModSounds.register("block.bookwild_portal.travel");
 
     private BookwildSounds() {
     }
 
-    /** The biomes name their ambient sounds in data, so those only have to exist here. */
+    /** Does nothing itself: calling it loads this class, and that registers the field above. */
     static void register() {
-        for (String biome : new String[] {"shelves", "forest", "fen"}) {
-            register("ambient.bookwild." + biome);
-            register("ambient.bookwild." + biome + "_additions");
-        }
-        register("ambient.bookwild.blank_additions");
-    }
-
-    private static SoundEvent register(String name) {
-        Identifier id = Spellbeasts.id(name);
-        return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
     }
 }

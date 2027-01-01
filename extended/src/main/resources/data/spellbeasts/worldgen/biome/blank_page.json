@@ -10,13 +10,7 @@
   "attributes": {
     "minecraft:visual/sky_color": "#a68d83",
     "minecraft:visual/fog_color": "#cfb3a4",
-    "minecraft:visual/fog_end_distance": 130.0,
-    "minecraft:audio/ambient_sounds": {
-      "additions": {
-        "sound": "spellbeasts:ambient.bookwild.blank_additions",
-        "tick_chance": 0.002
-      }
-    }
+    "minecraft:visual/fog_end_distance": 130.0
   },
   "features": [
     [],

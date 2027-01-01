@@ -3,6 +3,7 @@ package dev.spellbeasts.colosseum;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -13,6 +14,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -25,6 +27,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * @param health from 0 to 1, in the order of {@link Island}. At 0 the island is gone
  */
 public record Islands(List<Float> health) {
+    /** While one of them is about to break. */
+    public static final SoundEvent TREMBLES = ModSounds.register("island.trembles");
+
     /** From here on light breaks out of an island. */
     public static final float BREAKING = 0.1F;
 
@@ -39,6 +44,8 @@ public record Islands(List<Float> health) {
 
     /** Loads this class, which registers the attachment. */
     static void register() {
+        // Loads them, and that registers their sounds.
+        Island.values();
     }
 
     public static Islands of(Level level) {

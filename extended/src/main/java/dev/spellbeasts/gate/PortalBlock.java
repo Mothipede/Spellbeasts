@@ -1,7 +1,6 @@
 package dev.spellbeasts.gate;
 
 import dev.spellbeasts.beast.Fighter;
-import dev.spellbeasts.bookwild.BookwildSounds;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -144,7 +143,7 @@ public final class PortalBlock extends Block implements Portal {
             level.addParticle(SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.8 + random.nextDouble() * 1.5, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
         }
         if (random.nextInt(600) == 0) {
-            level.playLocalSound(pos, BookwildSounds.PORTAL_TRAVEL, SoundSource.BLOCKS, 0.25F, 0.8F, false);
+            level.playLocalSound(pos, GateModule.PORTAL_HUMS, SoundSource.BLOCKS, 0.6F, 1, false);
         }
     }
 }

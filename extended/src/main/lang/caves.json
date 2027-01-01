@@ -4,5 +4,10 @@
   "block.spellbeasts.black_spike": "Pointed Wild Rock",
   "block.spellbeasts.crimson_vine": "Dusk Vine",
   "death.attack.spellbeasts.cave_spores": "%1$s breathed in too many spores",
-  "death.attack.spellbeasts.cave_spores.player": "%1$s breathed in too many spores while fighting %2$s"
+  "death.attack.spellbeasts.cave_spores.player": "%1$s breathed in too many spores while fighting %2$s",
+  "subtitles.spellbeasts.wax.break": "Wax broken",
+  "subtitles.spellbeasts.wax.place": "Wax placed",
+  "subtitles.spellbeasts.wax.step": "Footsteps on wax",
+  "subtitles.spellbeasts.wax.hit": "Wax breaking",
+  "subtitles.spellbeasts.wax.fall": "Something falls on wax"
 }

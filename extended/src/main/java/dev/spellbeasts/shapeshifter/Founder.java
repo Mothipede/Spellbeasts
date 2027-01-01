@@ -16,7 +16,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
@@ -89,6 +89,8 @@ public final class Founder extends Shapeshifter {
     public static final int BURSTS_AT = 115;
     /** So long the light takes to go out after that. */
     public static final int GOES_OUT_FOR = 20;
+    /** While it fades, pieces fall off it so often. */
+    private static final int CRUMBLES_EVERY = 9;
 
     /** What breaks off it is white like its robe. */
     private static final int SCRAPS = 0xEAE4D9;
@@ -213,6 +215,33 @@ public final class Founder extends Shapeshifter {
     }
 
     @Override
+    protected SoundEvent wakingVoice() {
+        return ShapeshifterModule.FOUNDER_WAKES;
+    }
+
+    @Override
+    protected SoundEvent changingVoice() {
+        return ShapeshifterModule.FOUNDER_STRAINS;
+    }
+
+    /** One hears it breathe whenever it is there. */
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return isInvisible() ? null : ShapeshifterModule.FOUNDER_BREATHES;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 60;
+    }
+
+    /** The same for all lands. */
+    @Override
+    public float getVoicePitch() {
+        return 0.95F + random.nextFloat() * 0.1F;
+    }
+
+    @Override
     protected double wakesWithin() {
         return ColosseumModule.WAKING_DISTANCE;
     }
@@ -271,7 +300,7 @@ public final class Founder extends Shapeshifter {
             // For everyone to see: now it can be beaten.
             Burst.show(this, position(), 5);
             wave(position(), 0, 180, 14, 20, SLAM).hits(null).appear();
-            playSound(ShapeshifterModule.WAKES, 4, 0.8F);
+            playSound(ShapeshifterModule.FOUNDER_RISES, 4, 1);
         }
     }
 
@@ -309,8 +338,12 @@ public final class Founder extends Shapeshifter {
             }
             return;
         }
+        int fading = deathTime - FADES_FROM;
+        if (fading >= 0 && fading < FADES_FOR && fading % CRUMBLES_EVERY == 0) {
+            playSound(ShapeshifterModule.FOUNDER_CRUMBLES, 1.5F, getVoicePitch());
+        }
         if (deathTime == LIGHT_FROM) {
-            level.playSound(null, BlockPos.containing(heart()), SoundEvents.BEACON_ACTIVATE, getSoundSource(), 4, 0.5F);
+            level.playSound(null, BlockPos.containing(heart()), ShapeshifterModule.FOUNDER_LIGHT, getSoundSource(), 4, 1);
         } else if (since == 0) {
             burst(level);
         } else if (since >= GOES_OUT_FOR) {
@@ -327,7 +360,7 @@ public final class Founder extends Shapeshifter {
     /** Only looks and sounds like an explosion. */
     private void burst(ServerLevel level) {
         Vec3 heart = heart();
-        level.playSound(null, BlockPos.containing(heart), SoundEvents.GENERIC_EXPLODE.value(), getSoundSource(), 8, 0.6F);
+        level.playSound(null, BlockPos.containing(heart), ShapeshifterModule.FOUNDER_BURSTS, getSoundSource(), 8, 1);
         // Seen from everywhere in the arena.
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, heart.x, heart.y + 1.5, heart.z, 3, 1.5, 1, 1.5, 0);
         level.sendParticles(ParticleTypes.END_ROD, true, true, heart.x, heart.y + 1.5, heart.z, 160, 0.5, 0.5, 0.5, 0.6);
@@ -382,7 +415,7 @@ public final class Founder extends Shapeshifter {
         int since = tick - attack.windUp();
         if (tick == 0) {
             moves--;
-            playSound(ShapeshifterModule.VOICE, 2, attack == SLAM ? 0.7F : 1);
+            playSound(attack == SLAM || attack == RAIN ? ShapeshifterModule.FOUNDER_STRAINS : ShapeshifterModule.FOUNDER_GRUNTS, 2, getVoicePitch());
         }
         if (attack == CUTS && since == 0) {
             playSound(ShapeshifterModule.CUT, 2, 1);

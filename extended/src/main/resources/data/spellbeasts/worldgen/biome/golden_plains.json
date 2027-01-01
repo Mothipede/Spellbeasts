@@ -8,19 +8,6 @@
   },
   "carvers": [],
   "attributes": {
-    "minecraft:audio/ambient_sounds": {
-      "loop": "spellbeasts:ambient.bookwild.forest",
-      "additions": {
-        "sound": "spellbeasts:ambient.bookwild.forest_additions",
-        "tick_chance": 0.006
-      },
-      "mood": {
-        "block_search_extent": 8,
-        "offset": 2.0,
-        "sound": "minecraft:ambient.cave",
-        "tick_delay": 6000
-      }
-    },
     "minecraft:audio/background_music": {
       "default": {
         "sound": "minecraft:music.overworld.cherry_grove",

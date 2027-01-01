@@ -8,7 +8,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
@@ -149,11 +148,11 @@ public final class KeystoneBlock extends Block implements EntityBlock {
         }
         if (lock.key().isEmpty()) {
             lock.put(stack.split(1));
-            level.playSound(null, pos, SoundEvents.VAULT_INSERT_ITEM, SoundSource.BLOCKS, 1, 0.8F);
+            level.playSound(null, pos, GateModule.KEY_IN, SoundSource.BLOCKS, 1, 1);
         } else if (isLocked && !player.isSecondaryUseActive()) {
             turn(level, pos, lock);
         } else {
-            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 0.8F);
+            level.playSound(null, pos, GateModule.KEY_OUT, SoundSource.BLOCKS, 1, 1);
             player.getInventory().placeItemBackInInventory(lock.take(), Prediction.SERVER_ONLY);
         }
         return InteractionResult.SUCCESS;
