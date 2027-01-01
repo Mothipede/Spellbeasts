@@ -193,11 +193,11 @@ public final class Riptail extends BeastEntity {
         boolean returns = returnTicks > 0 && swimsTo != null && !isInWater();
         // Otherwise it has other things in mind than to keep its distance.
         boolean isFree = sees && !isFetching() && huntTicks <= 0 && !returns;
-        boolean canDoMore = isFree && !isHelper();
+        boolean canDoMore = isFree;
         boolean makesWave = canDoMore && !isNear && beastLevel() >= WAVE_LEVEL && distance < WAVE_RANGE;
         Attack next = choose()
                 .add(isNear || makesWave, SLAP, isCrowded() ? 6 : 3)
-                .add(isNear && !isHelper(), BITE, 3)
+                .add(isNear, BITE, 3)
                 .add(isFree && hasStone() && distance < SKIP.reach(), SKIP, isNear ? 1 : 4)
                 .add(canDoMore && distance < SPIN.reach(), SPIN, 3)
                 .add(canDoMore && lastAttack() != FRENZY && distance < FRENZY.reach(), FRENZY, isNear ? 1 : 2)
@@ -208,14 +208,14 @@ public final class Riptail extends BeastEntity {
     }
 
     private Attack begin(Attack attack) {
-        huntTicks = !isHelper() && getRandom().nextBoolean() ? HUNTS : 0;
-        returnTicks = isHelper() || huntTicks > 0 ? 0 : RETURNS;
+        huntTicks = getRandom().nextBoolean() ? HUNTS : 0;
+        returnTicks = huntTicks > 0 ? 0 : RETURNS;
         return attack;
     }
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? super.restAfter(attack) : thief != null ? RAGING_REST : REST;
+        return thief != null ? RAGING_REST : REST;
     }
 
     @Override
@@ -271,7 +271,7 @@ public final class Riptail extends BeastEntity {
 
     /** Hurts someone in the way of the stone. @return whether a shield has stopped it */
     boolean isStoppedBy(LivingEntity victim, RiptailStone stone) {
-        return mayStrike(victim) && !strike(victim, SKIP, isHelper() ? strikeSource() : damageSources().mobProjectile(stone, this))
+        return mayStrike(victim) && !strike(victim, SKIP, damageSources().mobProjectile(stone, this))
                 && victim.isBlocking();
     }
 
@@ -280,17 +280,13 @@ public final class Riptail extends BeastEntity {
         nextStrike();
     }
 
-    /** Somebody was faster. Now it is after them alone. @return false if it is a helper, whose stone nobody can take */
-    boolean stoneTaken(Player player) {
-        if (isHelper()) {
-            return false;
-        }
+    /** Somebody was faster. Now it is after them alone. */
+    void stoneTaken(Player player) {
         thief = player;
         rageTicks = RAGES;
         stopAttack();
         setTarget(player);
         playSound(RiptailModule.SNARL, 2, 1);
-        return true;
     }
 
     /** Whether it has waited long enough and goes for its stone. */
@@ -322,7 +318,7 @@ public final class Riptail extends BeastEntity {
             if (--rageTicks <= 0 || snatches) {
                 takeStoneBack();
             }
-        } else if (stone.restingFor() >= STONE_RETURNS || isHelper() && stone.restingFor() > 0
+        } else if (stone.restingFor() >= STONE_RETURNS
                 || isFetching() && distanceTo(stone) < 1.3) {
             takeStoneBack();
         }
@@ -400,7 +396,7 @@ public final class Riptail extends BeastEntity {
     /** The trick: a roll that has hit nobody and comes down on dry land leaves it lying there. */
     private void strandIfMissed(int tick, Attack attack) {
         boolean isOver = tick < attack.windUp() + attack.active() + COMES_DOWN;
-        if (isOver && !hasHit && !isHelper() && onGround() && !isInWater()) {
+        if (isOver && !hasHit && onGround() && !isInWater()) {
             open(STRANDED);
         }
     }
@@ -459,7 +455,7 @@ public final class Riptail extends BeastEntity {
                     strike(victim, SLAP);
                 }
             }
-        } else if (ticks == TAIL_TICKS && (beastLevel() < WAVE_LEVEL || isHelper())) {
+        } else if (ticks == TAIL_TICKS && beastLevel() < WAVE_LEVEL) {
             endEarly();
         } else if (ticks >= TAIL_TICKS && SLAP.isActive(tick)) {
             rollWave(level, 1 + WAVE_SPEED * (ticks - TAIL_TICKS));
@@ -588,8 +584,6 @@ public final class Riptail extends BeastEntity {
             hurryTo(thief.position());
         } else if (isFetching()) {
             hurryTo(stone.position());
-        } else if (isHelper()) {
-            super.moveInFight(target, distance);
         } else if (huntTicks > 0) {
             huntTicks--;
             hurryTo(target.position());

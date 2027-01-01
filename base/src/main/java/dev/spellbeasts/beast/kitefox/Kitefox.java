@@ -246,9 +246,6 @@ public final class Kitefox extends BeastEntity {
         if (distance > RANGE || !getSensing().hasLineOfSight(target)) {
             return null;
         }
-        if (isHelper()) {
-            return DIVE;
-        }
         if (isGustNext) {
             return GUST;
         }
@@ -304,7 +301,7 @@ public final class Kitefox extends BeastEntity {
     /** Only the wind throws, straight up: on a mountain, a push to the side could kill. */
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack != DIVE && attack != RAZOR || isHelper()) {
+        if (attack != DIVE && attack != RAZOR) {
             // Forgets the push that the game gives with every blow.
             victim.setDeltaMovement(victim.getKnownMovement());
             if (attack == UPDRAFT) {
@@ -586,7 +583,7 @@ public final class Kitefox extends BeastEntity {
     /** A blow by someone whose feet are higher than its middle knocks it out of the air, however they got up there. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        boolean isFromAbove = isGliding() && !isHelper() && source.isDirect() && source.getEntity() instanceof Player player
+        boolean isFromAbove = isGliding() && source.isDirect() && source.getEntity() instanceof Player player
                 && player.getY() > getY(0.5);
         boolean hurt = super.hurtServer(level, source, damage);
         if (hurt && isFromAbove) {

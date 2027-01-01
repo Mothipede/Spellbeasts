@@ -200,9 +200,7 @@ public final class IceBear extends BeastEntity {
         playSound(COAT_MELTS, 1.5F, 1);
         level.sendParticles(IceShards.ICE, getX(), getY(0.7), getZ(), 60, 0.8, 0.5, 0.8, 0.1);
         level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 30, 0.8, 0.5, 0.8, 0.05);
-        if (!isHelper()) {
-            open(OPEN);
-        }
+        open(OPEN);
     }
 
     private void tickCoat(ServerLevel level) {

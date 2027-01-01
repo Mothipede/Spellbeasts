@@ -1,6 +1,8 @@
 {
   "parent": "spellbeasts:tablet",
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "icon": {
       "id": "spellbeasts:altar_piece_golden_plains"
     },

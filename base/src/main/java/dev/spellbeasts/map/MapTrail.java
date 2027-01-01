@@ -139,10 +139,6 @@ final class MapTrail {
     private static void lead(ServerLevel level, ServerPlayer player, BeastGroup group, LairTarget target, Trail trail) {
         Vec3 way = Vec3.atBottomCenterOf(target.at()).subtract(player.position());
         double distance = way.horizontalDistance();
-        if (trail.isNew) {
-            level.playSound(null, player.blockPosition(), MapsModule.TRAIL_SOUND, SoundSource.PLAYERS, 1, 1);
-            trail.isNew = false;
-        }
 
         // The runes keep their places while the player walks along them, so they are counted from a fixed start.
         Vec3 end = Vec3.atBottomCenterOf(target.at());
@@ -245,7 +241,6 @@ final class MapTrail {
         Inventory inventory = player.getInventory();
         inventory.setItem(slot, LairMapItem.withoutMagic(inventory.getItem(slot)));
         level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(0.6), player.getZ(), 20, 0.3, 0.3, 0.3, 0.5);
-        level.playSound(null, player.blockPosition(), MapsModule.ARRIVE_SOUND, SoundSource.PLAYERS, 1, 1);
     }
 
     /** One player's trail. */

@@ -91,11 +91,6 @@ public class BeastExtra {
 
     // Fighting
 
-    /** The player it fights for, or null if it fights for itself. */
-    protected @Nullable ServerPlayer owner() {
-        return null;
-    }
-
     /** Whether it is only here for a while; see {@link BeastEntity#isBorrowed}. */
     protected boolean isBorrowed() {
         return false;

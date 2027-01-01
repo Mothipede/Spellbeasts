@@ -9,9 +9,12 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 - **Names (moth, 1 January 2027):** a beast has one word (Riptail), a rare one is "Rare" and that word (Rare Riptail), a boss has two words (Grand Shell). Curse beasts have two. Names must be easy to say and type, and must not sound like an AI made them up. Only what players see changed: ids, class names and file names are still the old ones.
 - **New names:** Storm Heron (Stormheron), Grand Shell (Grandmother Shell), Quiet One (The Quiet One), Crystal Jaw (Thousandshard), Spindlespider (Shroudspinner), Gravelgut (Gritbeetle), Bramblehorn (Stag), Sandsting (Dunesting), Hooktalon (Dreadowl), Omen Cat (Gone Cat), Coffin Leech (Bloat Leech), the curse Ill Luck (Bad Luck), and tablets such as Red Forest Tablet (altar pieces). Everything of ours that was called Crimson is now called Dusk, like its Duskwood (Dusk Leaves, Dusk Moss, Dusk Rock), because the Nether already has Crimson. Crystal Jaw, Hooktalon and Dusk are picks that moth hasn't confirmed.
 
-## No pop-up texts (moth, 1 January 2027, 20:16)
-Neither mod ever writes above the hotbar, because that wipes out what other mods write there. And nothing holds the player's hand: no hints, no explanations of what to do or why something didn't work. The bestiary is enough, and people will notice the rest. Sounds and what one sees say it instead, such as the click of a locked chest (my pick).
-- What stays in the chat is only what happened to you: what a win gave you, a rune that is used up, a trophy, a curse, an old foe, a map that leads nowhere, and the two lines at the old portal (my pick).
+## No text ever comes up by itself (moth, 1 January 2027, 23:50)
+moth: "No text messages, no pop-ups, nothing ever for anything, okay?" This goes for every branch of both mods and has no exceptions:
+- Nothing in the chat, nothing above the hotbar, no title, and no pop-up in the corner, not even for a recipe or an advancement. Advancements still count and are in their tab.
+- No hints, and no explanations of what to do, of what just happened or of why something didn't work. Sounds and what one sees say it, such as the click of a locked chest, and the bestiary has the rest.
+- Only a command that somebody typed may answer. The names over the health bars of bosses, the names of effects in the inventory, tooltips and the game's own death messages stay, because they aren't messages of ours (my pick).
+- `NoMessageTests` fails as soon as one comes back. Don't add exceptions to it without asking moth.
 
 ## Rule for how every beast looks (moth, 23:16; wins over anything older)
 **Everything on a beast has a job in its fight.** Scarier means "this could beat me up", like a boar, a bull or a big scorpion. It doesn't mean horror: no long teeth, red eyes, blood, crystals or horns that are only there to look scary.

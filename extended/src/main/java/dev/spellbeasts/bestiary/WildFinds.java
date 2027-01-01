@@ -85,7 +85,7 @@ public final class WildFinds {
     }
 
     private static boolean isWildCurseBeast(BeastEntity beast) {
-        return isCurseBeast(beast.beastType()) && !beast.isBorrowed() && !beast.isHelper();
+        return isCurseBeast(beast.beastType()) && !beast.isBorrowed();
     }
 
     private static void blow(Entity victim, @Nullable Entity attacker) {

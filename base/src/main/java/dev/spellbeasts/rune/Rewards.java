@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.trophy.Trophies;
-import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -121,7 +120,6 @@ public final class Rewards {
                 player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1, 0.8F);
             }
         }
-        player.level().playSound(null, player.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
         player.level().sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 80, 0.5, 0.8, 0.5, 1);
     }
 

@@ -1,6 +1,8 @@
 {
   "parent": "spellbeasts:keymaster",
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "icon": {
       "id": "spellbeasts:rune_key"
     },

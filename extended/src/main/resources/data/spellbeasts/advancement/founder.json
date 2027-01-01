@@ -1,6 +1,8 @@
 {
   "parent": "spellbeasts:all_tablets",
   "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
     "icon": {
       "id": "minecraft:nether_star"
     },

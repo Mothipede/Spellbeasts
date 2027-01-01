@@ -183,13 +183,13 @@ No test can judge these.
 
 ### Listening to the creatures
 
-Every sound is made of the game's own recordings, lower or higher and several at once (`docs/SOUND.md`). They were only measured: length, loudness, how deep they are. **Nobody has heard them all.** Turn on subtitles and play them one by one, several times each:
+Except for the voices of the Archivists and the shapeshifters, every sound is made of the game's own recordings, lower or higher and several at once (`docs/SOUND.md`). They were only measured: length, loudness, how deep they are. **Nobody has heard them all.** Turn on subtitles and play them one by one, several times each:
 
-`/playsound spellbeasts:binder.ambient hostile @s`
+`/playsound spellbeasts:binder.catcher.ambient hostile @s`
 
 | Creature | Names after `spellbeasts:` |
 |---|---|
-| Binders | `binder.` ambient, hurt, death, ink_shot, blot |
+| Binders | `binder.catcher.`, `binder.guard.`, `binder.scribe.` ambient, hurt, death; `binder.` ink_shot, blot |
 | Keymaster | `keymaster.` ambient, hurt, death |
 | Emberwolf | `beast.emberwolf.` ambient, hurt, death, yelp, snap, **growl**, **howl** |
 | Razorback | `beast.razorback.` ambient, hurt, death, attack, **charge** |
@@ -201,7 +201,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Hushmoth | `beast.hushmoth.` **heartbeat**, burst |
 | Goldwing | `beast.goldwing.` rattle, hurt, death, wings |
 | Leadtoad | `beast.leadtoad.` ambient, hurt, death, leap, tongue, **squat**, **swell**, **fall** |
-| Bramblehorn | `beast.mending_stag.` breathe, graze, hurt, death, leap, strike, **bellow**, **lower**; `beast.mending_hind.kneel` |
+| Bramblehorn | `beast.mending_stag.` breathe, graze, hurt, death, leap, strike, **bellow**, **lower** |
 | Mockmonkey | `beast.mockmonkey.` ambient, hurt, death, laugh, splat, **chatter** |
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |

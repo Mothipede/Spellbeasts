@@ -6,7 +6,9 @@ from pal import *
 R = sys.argv[1] + '/extended/src/main/resources/'; A = R + 'assets/spellbeasts/'; D = R + 'data/'; B = 'spellbeasts:block/'
 ICE = ramp('#A9C6E6 #C4DAF0 #DCEAF8 #EEF6FD #FFFFFF')
 SUN = ramp('#4A3321 #694A31 #8B6846 #A8845B #C39F72')  # The wood of the golden trees: the black bark, bleached by the sun.
-def write(path, o): open(path + '.json', 'w').write(json.dumps(o, indent=2, ensure_ascii=False) + '\n')
+def write(path, o):
+    if '/recipe/' in path: o = {'type': o['type'], 'show_notification': False, **o}  # No pop-up.
+    open(path + '.json', 'w').write(json.dumps(o, indent=2, ensure_ascii=False) + '\n')
 def change(path, f): o = json.load(open(path + '.json')); f(o); write(path, o)
 def add(values, *new): values += [n for n in new if n not in values]
 

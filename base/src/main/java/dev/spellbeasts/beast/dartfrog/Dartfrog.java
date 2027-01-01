@@ -204,7 +204,7 @@ public class Dartfrog extends BeastEntity {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        Attack next = isHelper() ? distance <= LASH.reach() ? LASH : distance <= DARTS.reach() ? DARTS : null : pickWild(target, distance);
+        Attack next = pickWild(target, distance);
         if (next != null) {
             othersSinceBarrage = next == BARRAGE ? 0 : othersSinceBarrage + 1;
         }
@@ -235,15 +235,13 @@ public class Dartfrog extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? super.restAfter(attack) : isWeak() ? WEAK_REST : REST;
+        return isWeak() ? WEAK_REST : REST;
     }
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
         if (distance > KEEPS_WITHIN || !getSensing().hasLineOfSight(target)) {
             super.moveInFight(target, distance);
-        } else if (isHelper()) {
-            getNavigation().stop();
         } else if (tickCount % 10 == 0 || getNavigation().isDone()) {
             // Never sits still: from one side of its target to the other, always at the distance that suits its tongue.
             Vec3 place = placeRound(target, side * ROUND, CIRCLE);
@@ -453,7 +451,7 @@ public class Dartfrog extends BeastEntity {
                         || victim.getBoundingBox().contains(from)))
                 .stream().min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(victim -> {
                     // A shield may end the attack here, see blockedByItem.
-                    if (strike(victim, TONGUE) && victim.isAlive() && !isHelper()) {
+                    if (strike(victim, TONGUE) && victim.isAlive()) {
                         caught = victim;
                     }
                     hasMissed = true;
@@ -563,7 +561,7 @@ public class Dartfrog extends BeastEntity {
         }
         if (LASH.isActive(tick)) {
             strikeInFront(LASH, LASH_ANGLE);
-        } else if (tick >= SPRING_FROM && tick < SPRING_UNTIL && !isHelper()) {
+        } else if (tick >= SPRING_FROM && tick < SPRING_UNTIL) {
             springBack(tick);
         }
     }
@@ -655,8 +653,7 @@ public class Dartfrog extends BeastEntity {
 
     /** One of its darts touches someone. */
     void dartHits(LivingEntity victim, Dart dart, Attack attack) {
-        // The same for everything it hits, so that a helper's player gets the credit.
-        strike(victim, attack, isHelper() ? strikeSource() : new DamageSource(
+        strike(victim, attack, new DamageSource(
                 registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DartfrogModule.DART_DAMAGE), dart, this));
     }
 
@@ -670,7 +667,7 @@ public class Dartfrog extends BeastEntity {
             return;
         }
         victim.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, beastLevel() >= STRONG_POISON_LEVEL ? 1 : 0), this);
-        if (attack == LASH && !isHelper()) {
+        if (attack == LASH) {
             toss(victim, aim(), 0.4);
         }
     }
@@ -684,7 +681,7 @@ public class Dartfrog extends BeastEntity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        boolean bursts = isSwollen() && !isHelper() && isFromTheFront(source);
+        boolean bursts = isSwollen() && isFromTheFront(source);
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && caught != null && source.getEntity() == caught && currentAttack() == TONGUE) {
             // A blow from whoever sticks to it: it has to let go. That takes good timing on the way in.
