@@ -111,7 +111,7 @@ def texture(name):
 def key_block(x, z):
     """A key block of Extended with its key turned. Its runes are the ones from the game, but larger, so that they can be read on a small drawing."""
     along = z in (0, 4)
-    stone, band, plate = speckled((74, 60, 56), 21, 8), np.array((128, 114, 106)), np.array((150, 138, 130))
+    stone, band, plate = speckled((46, 35, 33), 21, 5), np.array((128, 114, 106)), np.array((98, 88, 84))
     rune = texture('key_block_north_open' if along else 'key_block_west_open')[5:12, 5:10]
     red, cream, dark = np.array((232, 52, 32)), np.array((255, 228, 190)), np.array((44, 34, 33))
 
@@ -120,7 +120,7 @@ def key_block(x, z):
         column, row = ((u - .14) / .72 * 5), ((v - .2) / .74 * 7)
         inside = (column >= 0) & (column < 5) & (row >= 0) & (row < 7)
         mark = rune[row.astype(int).clip(0, 6), column.astype(int).clip(0, 4)]
-        return np.where((inside & (mark[..., 3] > 0))[..., None], mark[..., :3], np.where((v < .13)[..., None], band, stone(u, v)))
+        return np.where((inside & (mark[..., 3] > 0))[..., None], np.array((255, 92, 52)), np.where((v < .13)[..., None], band, stone(u, v)))
 
     def top(u, v):
         u, v = u % 1 - .5, v % 1 - .5
