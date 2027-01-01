@@ -181,13 +181,13 @@ No test can judge these.
 
 ### Listening to the creatures
 
-Every sound is made of the game's own recordings, lower or higher and several at once (`docs/SOUND.md`). They were only measured: length, loudness, how deep they are. **Nobody has heard them all.** Turn on subtitles and play them one by one, several times each:
+Except for the voices of the Archivists, every sound is made of the game's own recordings, lower or higher and several at once (`docs/SOUND.md`). They were only measured: length, loudness, how deep they are. **Nobody has heard them all.** Turn on subtitles and play them one by one, several times each:
 
-`/playsound spellbeasts:binder.ambient hostile @s`
+`/playsound spellbeasts:binder.catcher.ambient hostile @s`
 
 | Creature | Names after `spellbeasts:` |
 |---|---|
-| Binders | `binder.` ambient, hurt, death, ink_shot, blot |
+| Binders | `binder.catcher.`, `binder.guard.`, `binder.scribe.` ambient, hurt, death; `binder.` ink_shot, blot |
 | Keymaster | `keymaster.` ambient, hurt, death |
 | Emberwolf | `beast.emberwolf.` ambient, hurt, death, yelp, snap, **growl**, **howl** |
 | Razorback | `beast.razorback.` ambient, hurt, death, attack, **charge** |

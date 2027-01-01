@@ -147,6 +147,7 @@ public final class MapTableMenu extends AbstractContainerMenu {
             if (lastSound != level.getGameTime()) {
                 lastSound = level.getGameTime();
                 level.playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1, level.getRandom().nextFloat() * 0.1F + 0.9F);
+                level.playSound(null, pos, MapsModule.MADE_SOUND, SoundSource.BLOCKS, 1, 1);
             }
         });
     }

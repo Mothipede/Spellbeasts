@@ -1,8 +1,6 @@
 {
-  "map.trail": {"subtitle": "subtitles.spellbeasts.map.trail", "sounds": [{"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 0.816}, {"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 0.85}, {"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 0.884}],
-    "layers": [{"name": "minecraft:item.book.page_turn", "pitch": 0.7, "after": 2}, {"name": "minecraft:particle.soul_escape", "pitch": 0.8}]},
+  "map.made": {"subtitle": "subtitles.spellbeasts.map.made", "sounds": [{"name": "minecraft:particle.soul_escape", "type": "event", "pitch": 0.78, "volume": 1}, {"name": "minecraft:particle.soul_escape", "type": "event", "pitch": 0.8, "volume": 1}, {"name": "minecraft:particle.soul_escape", "type": "event", "pitch": 0.83, "volume": 1}],
+    "layers": [{"name": "minecraft:particle.soul_escape", "pitch": 0.6, "after": 4}, {"name": "minecraft:block.respawn_anchor.charge", "pitch": 0.6, "volume": 0.25}, {"name": "minecraft:item.book.page_turn", "pitch": 0.7, "volume": 0.3}]},
   "map.near": {"subtitle": "subtitles.spellbeasts.map.near", "sounds": [{"name": "minecraft:block.respawn_anchor.ambient", "type": "event", "pitch": 0.576, "volume": 0.8}, {"name": "minecraft:block.respawn_anchor.ambient", "type": "event", "pitch": 0.6, "volume": 0.8}, {"name": "minecraft:block.respawn_anchor.ambient", "type": "event", "pitch": 0.624, "volume": 0.8}],
-    "layers": [{"name": "minecraft:entity.ravager.step", "pitch": 0.5, "volume": 0.12, "after": 6}]},
-  "map.arrive": {"subtitle": "subtitles.spellbeasts.map.arrive", "sounds": [{"name": "minecraft:item.book.put", "type": "event", "pitch": 0.672}, {"name": "minecraft:item.book.put", "type": "event", "pitch": 0.7}, {"name": "minecraft:item.book.put", "type": "event", "pitch": 0.728}],
-    "layers": [{"name": "minecraft:block.candle.extinguish", "pitch": 0.7}, {"name": "minecraft:block.fire.extinguish", "pitch": 0.7, "volume": 0.35, "after": 1}]}
+    "layers": [{"name": "minecraft:entity.ravager.step", "pitch": 0.5, "volume": 0.12, "after": 6}]}
 }

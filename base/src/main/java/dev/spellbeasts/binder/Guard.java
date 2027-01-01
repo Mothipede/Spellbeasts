@@ -1,6 +1,7 @@
 package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.power.Swing;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.List;
@@ -248,5 +249,10 @@ public final class Guard extends Binder {
             setYHeadRot(facing);
             yBodyRot = facing;
         }
+    }
+
+    @Override
+    protected FighterSounds sounds() {
+        return BinderSounds.GUARD;
     }
 }

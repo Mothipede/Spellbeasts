@@ -13,11 +13,11 @@ import listen
 ROOT = listen.ROOT
 # Whose sounds these are, if that isn't in their name. Everything else is a block or a thing that is shown instead.
 SHOWN = [(r"^beast\.(open|step)$", "entity:razorback"), (r"^beast\.(\w+)\.", r"entity:\1"), (r"^boss\.", "entity:nine_blades"),
-         (r"^keymaster\.", "entity:keymaster"), (r"^binder\.(ink|blot|light|burn)", "entity:binder_scribe"), (r"^binder\.(throw|chain|slap|whirl)", "entity:binder_catcher"),
+         (r"^keymaster\.", "entity:keymaster"), (r"^binder\.(scribe|ink|blot|light|burn)", "entity:binder_scribe"), (r"^binder\.(catcher|throw|chain|slap|whirl)", "entity:binder_catcher"),
          (r"^binder\.", "entity:binder_warden"), (r"^(shapeshifter|founder)\.", r"entity:\1"), (r"^power\.kitefox", "entity:kitefox"),
          (r"^power\.stormheron", "entity:stormheron"), (r"^block\.wax\.", "blocks:red_wax"), (r"^rune_stone\.", "blocks:rune_stone"),
          (r"^block\.(keystone|bookwild_portal)\.", "portal"), (r"^block\.(altar|colosseum_way)\.", "blocks:altar"), (r"^map\.", "blocks:minecraft:cartography_table"),
-         (r"^lightning\.", "blocks:minecraft:lightning_rod"), (r"^death_curse\.", "blocks:minecraft:wither_rose"), (r"^cursed_night\.", "blocks:minecraft:bell"),
+         (r"^death_curse\.", "blocks:minecraft:wither_rose"), (r"^cursed_night\.", "blocks:minecraft:bell"),
          (r"^island\.(\w+)", r"island:\1")]
 # The game itself plays the sounds of a block at these pitches.
 PITCH = {"block.wax.break": .8, "block.wax.place": .8, "block.wax.hit": .5, "block.wax.fall": .75}
@@ -80,7 +80,7 @@ def title(shown, event, lang):
     if kind == "entity": return lang.get("entity.spellbeasts." + what, what)
     if kind == "island": return "The islands of the colosseum"
     return {"blocks:red_wax": "Wax", "blocks:rune_stone": "Rune Stone", "portal": "Locks" if "keystone" in event else "Portal", "blocks:altar": "Altar",
-            "blocks:minecraft:cartography_table": "Maps", "blocks:minecraft:lightning_rod": "Lightning", "blocks:minecraft:wither_rose": "Death curse",
+            "blocks:minecraft:cartography_table": "Maps", "blocks:minecraft:wither_rose": "Death curse",
             "blocks:minecraft:bell": "Cursed night"}.get(shown, event)
 
 if __name__ == "__main__": {"plan": plan, "film": film}[sys.argv[1]](*sys.argv[2:])

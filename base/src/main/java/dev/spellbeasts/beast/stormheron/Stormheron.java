@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -352,9 +353,9 @@ public final class Stormheron extends SpellBoss {
         return level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ()) > getY() + getBbHeight();
     }
 
-    /** A click when a ring stands still. */
+    /** A crackle when a ring stands still. */
     private static void warn(GroundMark ring) {
-        ring.playSound(LightningModule.RING_SOUND, 1, 1);
+        ring.playSound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1, 1);
     }
 
     // The bolt

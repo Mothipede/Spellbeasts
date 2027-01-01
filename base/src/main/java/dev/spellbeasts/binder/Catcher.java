@@ -1,6 +1,7 @@
 package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.FighterSounds;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -167,5 +168,10 @@ public class Catcher extends Binder {
         super.aiStep();
         untilThrow--;
         dartOut = currentAttack() == null ? dartOut - 1 : DART_OUT;
+    }
+
+    @Override
+    protected FighterSounds sounds() {
+        return BinderSounds.CATCHER;
     }
 }
