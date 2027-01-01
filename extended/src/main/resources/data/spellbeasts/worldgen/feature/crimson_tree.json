@@ -15,7 +15,7 @@
                 "segment_amount": "1"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -25,7 +25,7 @@
                 "segment_amount": "2"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -35,7 +35,7 @@
                 "segment_amount": "3"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -45,7 +45,7 @@
                 "segment_amount": "1"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -55,7 +55,7 @@
                 "segment_amount": "2"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -65,7 +65,7 @@
                 "segment_amount": "3"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -75,7 +75,7 @@
                 "segment_amount": "1"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -85,7 +85,7 @@
                 "segment_amount": "2"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -95,7 +95,7 @@
                 "segment_amount": "3"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -105,7 +105,7 @@
                 "segment_amount": "1"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
@@ -115,11 +115,131 @@
                 "segment_amount": "2"
               }
             },
-            "weight": 1
+            "weight": 2
           },
           {
             "data": {
               "id": "spellbeasts:crimson_litter",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 2
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "minecraft:leaf_litter",
               "properties": {
                 "facing": "west",
                 "segment_amount": "3"
