@@ -118,7 +118,7 @@ public final class EmberwolfPowerTests {
         done(helper, player);
     }
 
-    /** As with a Mending Stag in the same bow, which turns the hit on a golem into healing. */
+    /** As with a Bramblehorn in the same bow, which turns the hit on a golem into healing. */
     @GameTest
     public void aHitThatDoesNotLandBurnsNoGolem(GameTestHelper helper) {
         ServerPlayer player = holding(helper, Items.BOW, 3);

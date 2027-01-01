@@ -23,7 +23,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** The Shroudspinner's fight. It looks along positive z, and decides nothing by itself unless a test says so. */
+/** The Spindlespider's fight. It looks along positive z, and decides nothing by itself unless a test says so. */
 public final class WebSpiderTests {
     private static final Attack BITE = attack("bite");
     private static final Attack POUNCE = attack("pounce");

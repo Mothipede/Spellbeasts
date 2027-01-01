@@ -50,11 +50,11 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Emberwolf** | Plains, savanna, taiga, groves, snowy plains. Dry nights | A burning pack circles you | Water puts it out: slow, no leaps. Its leap bounces off a raised shield: open | Sets alight; the fire jumps on when the target dies |
 | **Razorback** | Forest, birch and dark forest, swamp, jungle, old growth taiga, mushroom fields. Night | A big boar scrapes the ground three times | Step aside so that it runs into a full, solid block, also one you just placed | More damage |
 | **Goldwing** | Windswept hills and forest, snowy slopes, peaks, savanna plateau, cherry grove. Night until noon | A big magpie rattles and steals a gem or ingot, if you carry one | Hook it with a fishing rod and reel it in, or hit it as it dives | Looting |
-| **Stormheron** | Rivers, beaches, swamps. Night, or any time in rain | A blue ring on the ground follows you, then fills | A lightning rod near the ring, under open sky, sends the bolt into the bird | Every fourth full hit is lightning and jumps to others |
+| **Storm Heron** | Rivers, beaches, swamps. Night, or any time in rain | A blue ring on the ground follows you, then fills | A lightning rod near the ring, under open sky, sends the bolt into the bird | Every fourth full hit is lightning and jumps to others |
 | **Anvilback** | Badlands, desert, stony shore, windswept savanna. Night | An iron tortoise with heavy steps; leaves you alone until you are close | When it rears up, hit its belly from the front until it topples. Hits on the shell do little and wear out your weapon | Ignores part of the armour, wears slowly and never breaks |
 | **Quarrymole** | Underground below y 45, after you mined 24 blocks of stone in 3 minutes | Scratching, cracks and dust for 5 seconds | Hold a lantern and look at it when it comes out. A torch is too dim | Faster attacks |
 | **Hushmoth** | Lush, dripstone and sulfur caves, deep dark. Any time | Cave sounds fade, then two heartbeats | Turn round and look at it: it freezes. In its mirage strike the one that dust falls from | More damage from behind or unnoticed |
-| **Stag** | Forests | A dark stag with huge antlers in torn velvet. Attacks on sight | Raise a shield when it charges: its antlers lock. Close by it tears the shield aside | Kills heal you, and the item repairs itself |
+| **Bramblehorn** | Forests | A dark stag with huge antlers in torn velvet. Attacks on sight | Raise a shield when it charges: its antlers lock. Close by it tears the shield aside | Kills heal you, and the item repairs itself |
 | **Leadtoad** | Nether: basalt deltas, nether wastes, crimson forest | A deep croak every few seconds, heard 40 blocks away. No pawprints | Hit it while it hops: it lands on its back. On the ground it takes only a quarter of the damage | Drags nearby enemies into a pile, every 5 seconds |
 | **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
 | **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A big white hare with boots of ice lays plates of ice round you and under you, hops off and thumps three times, and the ice shatters. If you get off in time, it leaps at you | Break a plate before the third thump: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
@@ -88,7 +88,7 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 | Aqua Affinity | Riptail | Helmet |
 | Blast Protection | Anvilback | Chestplate, elytra |
 | Breach | Anvilback | Weapon |
-| Channeling (partly) | Stormheron | Weapon, bow |
+| Channeling (partly) | Storm Heron | Weapon, bow |
 | Curse of Binding | Clinger | Armour |
 | Density | Leadtoad | Mace |
 | Depth Strider | Riptail | Boots |
@@ -105,7 +105,7 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 | Looting | Goldwing | Weapon, bow |
 | Loyalty (partly) | Mockmonkey | Weapon |
 | Lunge | Razorback | Spear |
-| Mending | Mending Stag | Anything |
+| Mending | Bramblehorn | Anything |
 | Multishot | Mockmonkey | Bow, crossbow |
 | Piercing | Gravemare | Bow, crossbow |
 | Power | Razorback | Bow |
@@ -118,7 +118,7 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 | Silk Touch | Hushmoth | Tool |
 | Smite | Gravemare | Weapon |
 | Soul Speed | Gravemare | Boots |
-| Sweeping Edge (partly) | Stormheron, Emberwolf | Weapon |
+| Sweeping Edge (partly) | Storm Heron, Emberwolf | Weapon |
 | Swift Sneak | Hushmoth | Leggings |
 | Thorns (partly) | Emberwolf | Armour |
 | Unbreaking | Anvilback | Anything |
@@ -126,7 +126,7 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 
 ## 5. What else is in the jar
 
-- **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest. *Flash Freeze* (Rimehare + Riptail, weapons and bows): whatever is wet freezes at the first hit.
+- **Pairs.** *Thunderhead* (Emberwolf + Storm Heron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest. *Flash Freeze* (Rimehare + Riptail, weapons and bows): whatever is wet freezes at the first hit.
 - **A red hot axe** with a Razorback: hit something, wait a second until it has burned once, and hit again. The boar grunts at every full blow.
 - **Bosses** take only half of what beasts add to a hit. Is it still worth it to bring the best sword?
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
@@ -139,9 +139,9 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 | Beast | Bait | Beast | Bait |
 |---|---|---|---|
 | Emberwolf | raw mutton | Hushmoth | sugar |
-| Razorback | apple | Mending Stag | sweet berries |
+| Razorback | apple | Bramblehorn | sweet berries |
 | Goldwing | gold nugget | Leadtoad | magma cream |
-| Stormheron | raw cod | Mockmonkey | melon slice |
+| Storm Heron | raw cod | Mockmonkey | melon slice |
 | Anvilback | cactus | Rimehare | carrot |
 | Quarrymole | potato, also without mining first | Riptail | raw salmon |
 | Gravemare | wheat | Kitefox | raw rabbit |
@@ -161,14 +161,14 @@ You can catch a curse like any beast. It has a gift and a catch.
 | Curse | How you notice it | Its trick | Gift | Catch |
 |---|---|---|---|---|
 | **Clinger** | It jumps onto your back and squeezes | Jump against a wall, or get into water | The item stays with you when you die | You can't throw the item away or take it off |
-| **Gone Cat** | Pawprints and moving grass, but no cat. When the prints stop, two eyes open and it pounces | Hit where the prints lead, before it pounces | Stand still and you turn invisible | While you move, you take 20 % more damage |
+| **Omen Cat** | Pawprints and moving grass, but no cat. When the prints stop, two eyes open and it pounces | Hit where the prints lead, before it pounces | Stand still and you turn invisible | While you move, you take 20 % more damage |
 | **Glutton Hound** | It eats food from your hotbar and heals | Give it rotten flesh or other spoiled food | Hits on hostile mobs feed you | Running, fighting and mining make you hungry twice as fast |
 
 **Get rid of one:** burn for 10 seconds in a row with the item worn or in your hand. The curse jumps off, wild. Curses don't fight for you from a book.
 
 To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound`.
 
-**Seven more roam the Rune Wilds,** and besides them only the Gone Cat and the Glutton Hound do. The seven can't be caught. Each land has its own, the black lakes have only Lure Anglers, and three live in the caves.
+**Seven more roam the Rune Wilds,** and besides them only the Omen Cat and the Glutton Hound do. The seven can't be caught. Each land has its own, the black lakes have only Lure Anglers, and three live in the caves.
 
 **Every blow of a curse beast adds one minute of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, its curse stays. Beat any curse beast to lift them all.
 
@@ -177,9 +177,9 @@ To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound
 | **Grudge Goat** | Numb Hands: you hit and mine slower | Sprint at it while it stands on its hind legs |
 | **Pale Adder** | Open Wounds: everything heals you half as much | Let it miss, then jump on its head |
 | **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Take the great bone it drops |
-| **Gone Cat** | Bad Luck: a quarter of what you mine or kill drops nothing | As above |
+| **Omen Cat** | Ill Luck: a quarter of what you mine or kill drops nothing | As above |
 | **Glutton Hound** | Hollow Gut: you get hungry twice as fast | As above |
-| **Bloat Leech** (caves) | Thin Blood: two hearts fewer | Jump against a wall while it is on your back |
+| **Coffin Leech** (caves) | Thin Blood: two hearts fewer | Jump against a wall while it is on your back |
 | **Grave Rat** (caves) | Rat Stink: monsters notice you from twice as far | Step aside in front of a wall when it runs at you |
 | **Horn Snail** (caves) | Heavy Limbs: you move slower | Hit it right after it comes out of its shell |
 | **Lure Angler** (black lakes) | Short Breath: air runs out twice as fast | Hit it while the eye on its rod stares at you, or look away. You see nothing of it until you are in the oil |
@@ -225,7 +225,7 @@ No test can judge these.
 - [ ] Go for a swim in a black lake. Are the Lure Anglers a nasty surprise, and can you still get out?
 - [ ] When the Pale Adder bites into the ground, do you see quickly enough that the fangs come up in front of you, left and right?
 - [ ] Does each curse beast's own attack feel like something only that animal would do? Can you dodge all of them?
-- [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
+- [ ] Is a cursed night frightening, or only annoying? Can you find the Omen Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] Is sneaking up on a sleeping or eating beast worth it? Does bait make hunting too easy?
 - [ ] Do Mockmonkeys find their way down from the trees to a melon slice?
@@ -234,14 +234,14 @@ No test can judge these.
 - [ ] Can you find the Leadtoad by its croak alone?
 - [ ] Can you see the Rimehare's plates on snow, and do you find out that you can break them?
 - [ ] Slide off the Rimehare's ice before the third thump: is there time enough? And do you see the leap after it coming?
-- [ ] Beasts now aim at where you are running to. Do you get hit when you just run on, and does it feel fair when you turn or stop in time? Try the Emberwolf, Razorback, Leadtoad and Mending Stag.
+- [ ] Beasts now aim at where you are running to. Do you get hit when you just run on, and does it feel fair when you turn or stop in time? Try the Emberwolf, Razorback, Leadtoad and Bramblehorn.
 - [ ] The Gravemare: can you see from the saddle to which side its head turns, and is there time to answer? Do you find out by yourself that you can get on? Is a pass fair when you run?
 - [ ] The Rattlequill: do you find out that its quills can be pulled out, and can you see them in tall grass? Can you get half of them while it shoots? Do you slip through the gaps of a volley, and stop in time for the rain?
 - [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
 - [ ] A spear with a Razorback: is the leap behind every stab fun, or does it carry you where you don't want to go? Is it too hungry?
 - [ ] Binders and curses do the same. Run from a Guard: do you see the dust where he will land, and can you still turn round? Is the Scribe's ink still slow enough, now that he throws two drops at runners? Can you get between them?
 - [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? He must not be able to rob you without giving you a chance.
-- [ ] On a cursed night, just run. The Clinger is a little faster than a sprint, the Glutton Hound keeps up, and the Gone Cat's prints get ahead of you. Is that frightening or only annoying?
+- [ ] On a cursed night, just run. The Clinger is a little faster than a sprint, the Glutton Hound keeps up, and the Omen Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too. And do its columns of wind throw you up so that the fall hurts, but not so much that it feels unfair?
 - [ ] The Kitefox's dive and whirl: can you tell where they go while you are running? Is it ever out of reach for so long that it gets boring?
@@ -273,13 +273,13 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Razorback | `beast.razorback.` ambient, hurt, death, attack, **charge** |
 | Rimehare | `beast.rimehare.` ambient, hurt, death, kick, box, snarl |
 | Rattlequill | `beast.rattlequill.` ambient, hurt, death, **rattle**, **call** |
-| Stormheron | `beast.stormheron.` ambient, hurt, death, **spear**; `power.stormheron.wing_beat` |
+| Storm Heron | `beast.stormheron.` ambient, hurt, death, **spear**; `power.stormheron.wing_beat` |
 | Anvilback | `beast.anvilback.` ambient, hurt, death, step, butt, **rear** |
 | Quarrymole | `beast.quarrymole.` sniff, hurt, death, **rumble** |
 | Hushmoth | `beast.hushmoth.` **heartbeat**, burst; `power.hushmoth` |
 | Goldwing | `beast.goldwing.` rattle, hurt, death, wings |
 | Leadtoad | `beast.leadtoad.` ambient, hurt, death, leap, tongue, **squat**, **swell**, **fall** |
-| Mending Stag | `beast.mending_stag.` breathe, graze, hurt, death, leap, strike, **bellow**, **lower**; `beast.mending_hind.kneel` |
+| Bramblehorn | `beast.mending_stag.` breathe, graze, hurt, death, leap, strike, **bellow**, **lower**; `beast.mending_hind.kneel` |
 | Mockmonkey | `beast.mockmonkey.` ambient, hurt, death, laugh, splat, **chatter** |
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor; `power.kitefox` |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
@@ -290,7 +290,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 
 Bold ones are warnings or tell you that something has changed. Please ask yourself: does it fit the body? Would you know who it is with your eyes shut? Do you hear the bold ones in the middle of a fight? Is anything so loud, shrill or frequent that it gets on your nerves? Start with the Binders, `beast.open` and the Emberwolf, which you will hear most.
 
-**With shaders.** Look at the ring of a Stormheron on snow at noon: it should be a bright line with a dark edge. Two things may look different, depending on the shader pack, and are no fault of a fight. The Rune Wilds and a cursed night may get the pack's own sky and fog. Ink may look clear from inside, but it still blinds you.
+**With shaders.** Look at the ring of a Storm Heron on snow at noon: it should be a bright line with a dark edge. Two things may look different, depending on the shader pack, and are no fault of a fight. The Rune Wilds and a cursed night may get the pack's own sky and fog. Ink may look clear from inside, but it still blinds you.
 
 ## 7. Known limits
 

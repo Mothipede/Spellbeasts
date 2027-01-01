@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Gritbeetle: eats rock, and chokes on it if somebody hits it in the face while its mouth is full. */
+/** The Gravelgut: eats rock, and chokes on it if somebody hits it in the face while its mouth is full. */
 public final class RockBeetleModule {
     static final SoundEvent AMBIENT = sound("ambient");
     static final SoundEvent HURT = sound("hurt");

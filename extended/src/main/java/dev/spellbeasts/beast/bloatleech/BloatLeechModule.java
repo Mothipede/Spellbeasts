@@ -6,7 +6,7 @@ import dev.spellbeasts.curse.Affliction;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 
-/** The Bloat Leech: a curse beast of the Bookwild's caves that leaves people with thin blood. */
+/** The Coffin Leech: a curse beast of the Bookwild's caves that leaves people with thin blood. */
 public final class BloatLeechModule {
     private static final int RED = 0xB23A2E;
 

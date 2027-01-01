@@ -10,6 +10,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -145,6 +146,12 @@ public abstract class BeastEntity extends Fighter {
     /** Whether it is one of the scarier few. Its fight may only use {@link BeastType#rareAttacks} if so. Works on both sides. */
     public final boolean isRare() {
         return entityData.get(DATA_RARE);
+    }
+
+    /** What it is called in a death message, for example. A super rare boss keeps its name. */
+    @Override
+    protected Component getTypeName() {
+        return isRare() && !beastType().isBoss() ? beastType().rareName() : super.getTypeName();
     }
 
     /** Whether a win over it counts as one over a rare beast. */

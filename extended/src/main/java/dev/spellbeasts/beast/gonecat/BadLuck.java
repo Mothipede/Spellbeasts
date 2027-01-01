@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The curse of the Gone Cat: some of what a player mines or kills leaves nothing but a puff of smoke. What somebody owned is never
+ * The curse of the Omen Cat: some of what a player mines or kills leaves nothing but a puff of smoke. What somebody owned is never
  * lost: neither the contents of a block, nor what a mob wore, nor what another player carried.
  */
 public final class BadLuck {

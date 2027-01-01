@@ -122,7 +122,7 @@ public final class EmberwolfPower extends BeastPower {
         UUID player = use.player().getUUID();
         float seconds = bonusFor(target, use.at(WEAPON)) + enchantedFire(use, hit);
         if (target instanceof Player || target instanceof AbstractGolem) {
-            // A shield may still stop the hit, or a Mending Stag in the same bow may turn it into healing.
+            // A shield may still stop the hit, or a Bramblehorn in the same bow may turn it into healing.
             hit.afterwards(() -> ignite(target, player, seconds));
         } else {
             // At once, so that an animal killed by this very blow drops cooked meat.

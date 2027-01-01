@@ -11,7 +11,7 @@ import dev.spellbeasts.client.beast.BeastRenderState;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Shows the Bloat Leech. */
+/** Shows the Coffin Leech. */
 public final class BloatLeechClientModule {
     private static final ModelLayerLocation LAYER = Shown.layer("bloat_leech", BloatLeechShape::createLayer);
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(BloatLeechAnimations.ALL,

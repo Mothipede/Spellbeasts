@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
 
-/** The Bloat Leech's fight and its curse, as {@code docs/FIGHTS.md} describes them. */
+/** The Coffin Leech's fight and its curse, as {@code docs/FIGHTS.md} describes them. */
 public final class BloatLeechTests {
     private static final Attack LATCH = Arena.attack(BloatLeechModule.TYPE, "latch");
     private static final Attack DRINK = Arena.attack(BloatLeechModule.TYPE, "drink");

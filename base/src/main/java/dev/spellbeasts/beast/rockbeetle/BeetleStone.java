@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A stone of the Gritbeetle: either it flies straight, or it hangs from the ceiling for a moment and falls. It looks like the
+ * A stone of the Gravelgut: either it flies straight, or it hangs from the ceiling for a moment and falls. It looks like the
  * block it came from, but takes and leaves none. Server and client move it the same way, from the direction it is sent with.
  */
 public final class BeetleStone extends Fleeting {

@@ -1,4 +1,4 @@
-# Bloat Leech: a leech as long as a dog, flat and ringed, with the round sucker mouth of a real one. Fed so full that its middle shines.
+# Coffin Leech: a leech as long as a dog, flat and ringed, with the round sucker mouth of a real one. Fed so full that its middle shines.
 model bloat_leech
 class BloatLeech dev.spellbeasts.client.beast.bloatleech
 texture 64 64

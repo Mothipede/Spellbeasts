@@ -22,7 +22,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
 
-/** The Gone Cat's fight and power, as {@code docs/FIGHTS.md} and {@code docs/POWERS.md} describe them. */
+/** The Omen Cat's fight and power, as {@code docs/FIGHTS.md} and {@code docs/POWERS.md} describe them. */
 public final class GoneCatTests {
     private static final Attack POUNCE = Arena.attack(GoneCatModule.TYPE, "pounce");
     private static final Attack RAKE = Arena.attack(GoneCatModule.TYPE, "rake");

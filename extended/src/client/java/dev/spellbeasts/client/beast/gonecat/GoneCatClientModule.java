@@ -5,7 +5,7 @@ import dev.spellbeasts.client.Shown;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
-/** Shows the Gone Cat, when it can be seen, and its prints. */
+/** Shows the Omen Cat, when it can be seen, and its prints. */
 public final class GoneCatClientModule {
     static final ModelLayerLocation LAYER = Shown.layer("gone_cat", GoneCatShape::createLayer);
 

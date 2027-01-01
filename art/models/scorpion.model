@@ -1,4 +1,4 @@
-# Dunesting: a scorpion as big as a horse. Pincers held out in front, and a tail that arches over its back to above a
+# Sandsting: a scorpion as big as a horse. Pincers held out in front, and a tail that arches over its back to above a
 # player's head. The legs hang on `whole` and everything else on `body`, so it can crouch and lunge while its feet stay.
 # The rare one's tail ends in three stings (rare_1 and rare_4 are the outer ones). The spines on its back (rare_3) stand up when it burrows, and cut through the sand like a fin.
 model scorpion

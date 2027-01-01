@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Dunesting: a scorpion as big as a horse that hunts under the sand. It lives only in lairs, so nothing here spawns it. */
+/** The Sandsting: a scorpion as big as a horse that hunts under the sand. It lives only in lairs, so nothing here spawns it. */
 public final class ScorpionModule {
     static final SoundEvent AMBIENT = sound("ambient");
     static final SoundEvent STEP = sound("step");
