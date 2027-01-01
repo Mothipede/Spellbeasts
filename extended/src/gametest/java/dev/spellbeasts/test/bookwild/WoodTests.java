@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.WoodSet;
 import dev.spellbeasts.test.Fixtures;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -12,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeafLitterBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -124,6 +127,43 @@ public class WoodTests {
                 helper.assertTrue(drops.size() == 1 && drops.getFirst().is(litter.asItem()) && drops.getFirst().getCount() == pieces, pieces + " of " + litter + " dropped " + drops);
             }
         }
+        helper.succeed();
+    }
+
+    /** A tree grown by a player gets its thorns like a wild one, and a log that somebody places gets none. */
+    @GameTest
+    public void goldenSaplingsGrowThorns(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // High enough to have the sky to itself.
+        BlockPos foot = helper.absolutePos(new BlockPos(3, 60, 3));
+        BlockPos around = new BlockPos(8, 14, 8);
+        Iterable<BlockPos> room = List.copyOf(BlockPos.betweenClosedStream(foot.offset(-8, -1, -8), foot.offset(around)).map(BlockPos::immutable).toList());
+        level.setBlockAndUpdate(foot.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+        level.setBlockAndUpdate(foot, BookwildBlocks.GOLDEN_SAPLING.defaultBlockState());
+        for (int i = 0; i < 20 && level.getBlockState(foot).is(BookwildBlocks.GOLDEN_SAPLING); i++) {
+            ((SaplingBlock) BookwildBlocks.GOLDEN_SAPLING).advanceTree(level, foot, level.getBlockState(foot), level.getRandom());
+        }
+        // The lowest end stands on the ground. Straight trees have all others under leaves, so the rule is checked and not a number of thorns.
+        List<BlockPos> bare = new ArrayList<>();
+        for (BlockPos pos : room) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(BlockTags.LOGS)) {
+                for (Direction.AxisDirection way : Direction.AxisDirection.values()) {
+                    BlockPos end = pos.relative(Direction.fromAxisAndDirection(state.getValue(RotatedPillarBlock.AXIS), way));
+                    if (level.isEmptyBlock(end)) {
+                        bare.add(end.subtract(foot));
+                    }
+                }
+            }
+        }
+        boolean grew = level.getBlockState(foot).is(BlockTags.LOGS);
+        room.forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        helper.assertTrue(grew, "the sapling should have grown");
+        helper.assertTrue(bare.isEmpty(), "cut ends without thorns at " + bare);
+
+        BlockPos placed = new BlockPos(3, 3, 3);
+        helper.setBlock(placed, BookwildBlocks.BLEACHED_LOG);
+        helper.assertBlockPresent(Blocks.AIR, placed.above());
         helper.succeed();
     }
 }
