@@ -1,6 +1,6 @@
 {
   "type": "minecraft:smithing_transform",
-  "template": "spellbeasts:runic_upgrade",
+  "template": "spellbeasts:runesilver_upgrade",
   "base": "minecraft:diamond_sword",
   "addition": "spellbeasts:runesilver_ingot",
   "result": {

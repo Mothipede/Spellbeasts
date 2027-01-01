@@ -3,7 +3,7 @@
   "key": {
     "#": "minecraft:diamond",
     "C": "spellbeasts:pressed_paper",
-    "S": "spellbeasts:runic_upgrade"
+    "S": "spellbeasts:runesilver_upgrade"
   },
   "pattern": [
     "#S#",
@@ -11,7 +11,7 @@
     "###"
   ],
   "result": {
-    "id": "spellbeasts:runic_upgrade",
+    "id": "spellbeasts:runesilver_upgrade",
     "count": 2
   }
 }

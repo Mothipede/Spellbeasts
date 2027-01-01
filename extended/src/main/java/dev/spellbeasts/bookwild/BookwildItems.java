@@ -91,7 +91,7 @@ public final class BookwildItems {
     public static final Item RUNESILVER_INGOT = register("runesilver_ingot", Item::new, new Item.Properties());
 
     /** Turns diamond gear into runesilver at a smithing table. Lies in the dungeons below the ruins of the Bookwild. */
-    public static final Item RUNIC_UPGRADE = register("runic_upgrade", BookwildItems::runicUpgrade, new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item RUNESILVER_UPGRADE = register("runesilver_upgrade", BookwildItems::runesilverUpgrade, new Item.Properties().rarity(Rarity.UNCOMMON));
 
     // Same attack numbers as the diamond tools; the material adds the rest.
     public static final Item RUNESILVER_SWORD = register("runesilver_sword", Item::new, new Item.Properties().sword(TOOLS, 3.0F, -2.4F));
@@ -118,7 +118,7 @@ public final class BookwildItems {
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> TAB.forEach(output::accept));
     }
 
-    private static Item runicUpgrade(Item.Properties properties) {
+    private static Item runesilverUpgrade(Item.Properties properties) {
         List<Identifier> gear = Stream.of("helmet", "sword", "chestplate", "pickaxe", "leggings", "axe", "boots", "hoe", "shovel", "spear")
             .map(BookwildItems::emptySlot).toList();
         return new SmithingTemplateItem(upgradeText("applies_to").withStyle(ChatFormatting.BLUE), upgradeText("ingredients").withStyle(ChatFormatting.BLUE),
@@ -126,7 +126,7 @@ public final class BookwildItems {
     }
 
     private static MutableComponent upgradeText(String what) {
-        return Component.translatable("item.spellbeasts.runic_upgrade." + what);
+        return Component.translatable("item.spellbeasts.runesilver_upgrade." + what);
     }
 
     /** The outline that the smithing table shows in an empty slot. */
