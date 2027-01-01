@@ -43,7 +43,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
             context.getInput().pressKey(options -> options.keyInventory);
             context.waitTicks(3);
             where.shoot("the book in the inventory");
-            context.getInput().setCursorPos(4 * (72 + 149 + 10), 4 * (37 + 61 + 9));
+            context.getInput().setCursorPos(4 * (72 + 134 + 10), 4 * (37 + 61 + 9));
             context.waitTicks(3);
             where.shoot("under the pointer");
             context.clickScreenButton("spellbeasts.bestiary");

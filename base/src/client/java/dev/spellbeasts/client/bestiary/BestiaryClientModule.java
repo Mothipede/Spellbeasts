@@ -26,8 +26,8 @@ public final class BestiaryClientModule {
         });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof InventoryScreen inventory) {
-                // At the right edge, in line with the button of the recipe book.
-                addButton(inventory, 149, 61);
+                // As far from the button of the recipe book as that is from the slot of the off hand.
+                addButton(inventory, 134, 61);
             } else if (screen instanceof CreativeModeInventoryScreen inventory) {
                 addButton(inventory, 171, 20);
             }
