@@ -570,8 +570,10 @@ public final class Hundredhide extends Boss {
         marks.clear();
     }
 
-    /** All strips that are there snap shut at once. Someone in two of them is hurt once. */
-    /** May end the attack, if whoever it strikes hurts it back. */
+    /**
+     * All strips that are there snap shut at once. Someone in two of them is hurt once.
+     * May end the attack, if whoever it strikes hurts it back.
+     */
     private void snap(ServerLevel level, Attack attack) {
         playSound(HundredhideModule.SNAP, 2, 1);
         nextStrike();
