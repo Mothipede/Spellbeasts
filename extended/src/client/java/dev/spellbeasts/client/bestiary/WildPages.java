@@ -55,7 +55,7 @@ public final class WildPages {
      * @param page the lore page that is torn out on the right, or null if nothing is missing there
      */
     private record Site(String name, String find, Identifier picture, @Nullable String page) {
-        private Site(String name, String find, String page) {
+        private Site(String name, String find, @Nullable String page) {
             this(name, find, Spellbeasts.id("textures/gui/bestiary/wilds/" + name + ".png"), page);
         }
 
@@ -66,7 +66,8 @@ public final class WildPages {
 
     private static final Site RUINS = new Site("ruins", WildFinds.RUIN, WildFinds.RUINS_PAGE);
     private static final Site ARENAS = new Site("arena", WildFinds.ARENA, WildFinds.ARENAS_PAGE);
-    private static final Site SHAPESHIFTERS = new Site("shapeshifter", WildFinds.SHAPESHIFTER, Spellbeasts.id("textures/gui/bestiary/beast/shapeshifter.png"), null);
+    private static final Site THOSE_IN_WHITE = new Site("those_in_white", WildFinds.SHAPESHIFTER, WildFinds.THOSE_IN_WHITE);
+    private static final Site SHAPESHIFTERS = new Site("shapeshifter", WildFinds.SHAPESHIFTER, null);
     private static final Site TEMPLE = new Site("temple", WildFinds.TEMPLE, WildFinds.TEMPLE_PAGE);
     private static final Site PRAYER = new Site("prayer", Bestiary.lorePage(WildFinds.PRAYER_PAGE), WildFinds.PRAYER_PAGE);
 
@@ -129,7 +130,7 @@ public final class WildPages {
         for (Lands lands : Lands.values()) {
             all.add(new Listed(lands.displayName(), pictureOf(lands), WildFinds.been(lands), first + all.size()));
         }
-        List<Site> sites = List.of(RUINS, ARENAS, SHAPESHIFTERS, TEMPLE, PRAYER);
+        List<Site> sites = List.of(RUINS, ARENAS, THOSE_IN_WHITE, SHAPESHIFTERS, TEMPLE, PRAYER);
         for (Site site : sites) {
             all.add(new Listed(site.title(), site.picture, site.find, first + all.size()));
         }

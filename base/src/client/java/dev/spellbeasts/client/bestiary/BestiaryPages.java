@@ -89,7 +89,7 @@ final class BestiaryPages {
         add(Chapter.LEGENDS, "legends", Set.of(), this::legendList);
         legends.forEach(type -> addBeast(Chapter.LEGENDS, type));
         addEnchantments();
-        for (String page : LorePageItem.archivists()) {
+        for (String page : LorePageItem.PAGES) {
             String find = Bestiary.lorePage(page);
             Set<String> tells = new HashSet<>(Set.of(find));
             ArchivistDrawing.of(page).forEach(part -> tells.addAll(part.finds()));
@@ -399,13 +399,7 @@ final class BestiaryPages {
                     part.width(), part.height(), 2 * ArchivistDrawing.WIDTH, ArchivistDrawing.HEIGHT);
         }
         if (isFound) {
-            Component words = Component.translatable("spellbeasts.lore." + page);
-            // The pages of this mod have room enough. Others may be longer.
-            if (!LorePageItem.PAGES.contains(page)) {
-                pen.longText(words, RIGHT, 42, WIDTH, INK);
-            } else {
-                pen.text(words, RIGHT, 42, WIDTH, INK);
-            }
+            pen.text(Component.translatable("spellbeasts.lore." + page), RIGHT, 42, WIDTH, INK);
         } else {
             tornOut(pen);
         }

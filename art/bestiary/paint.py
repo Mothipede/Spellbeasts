@@ -28,9 +28,9 @@ DRAWING = (128, 98)
 SMALL = (34, 30)
 PERSON = (128, 150)
 IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'lure_angler', 'quiet_one', 'squid'}
-IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder', 'shapeshifter'}
+IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder'}
 # Only for the lore pages.
-IN_LORE = {'mask', 'catcher', 'guard', 'scribe', 'keymaster', 'shapeshifter_lakes', 'shapeshifter_caves'}
+IN_LORE = {'mask', 'catcher', 'guard', 'scribe', 'keymaster', 'shapeshifter', 'shapeshifter_lakes', 'shapeshifter_caves'}
 
 
 def save(image, path):
@@ -68,9 +68,7 @@ def lore():
     pages = {1: [('mask', 112, 118, 8, 14)],
              # Each of the three has a part of the picture to himself, because they get their colours one by one: see ArchivistDrawing.
              2: [('catcher', 58, 76, 0, 0), ('guard', 68, 92, 60, 30), ('scribe', 58, 72, 0, 78)],
-             3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)],
-             # As tall beside each other as in the game, where the two behind stand a little further away.
-             'those_in_white': [('shapeshifter_lakes', 56, 92, 0, 6), ('shapeshifter_caves', 56, 92, 70, 0), ('shapeshifter', 68, 106, 18, 34), ('scribe', 46, 66, 82, 81)]}
+             3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)]}
     for seed, (page, people) in enumerate(pages.items(), 4):
         sheet = Image.new('RGBA', (2 * PERSON[0], PERSON[1]))
         for name, width, height, x, y in people:
@@ -79,10 +77,7 @@ def lore():
             heard = Pose(f'{POSES}/{name}_heard') if name == 'old_door' else pose
             place(sheet, rough(heard, size, seed, name != 'mask'), x, y, (width, height))
             place(sheet, inked(pose, size, seed, name != 'mask', step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
-        if page == 'those_in_white':
-            save_extended(sheet, f'lore/{page}')
-        else:
-            save(sheet, f'gui/bestiary/lore/{page}.png')
+        save(sheet, f'gui/bestiary/lore/{page}.png')
         yield sheet
 
 
@@ -127,13 +122,28 @@ def wild_place(draw):
     return sheet
 
 
+def shapeshifters():
+    """Three of them for their own page, with the same four places. Those in White shows one alone."""
+    sheet = Image.new('RGBA', (256, 200))
+    # The two behind stand a little further away.
+    for name, height, x, y in (('shapeshifter_lakes', 78, 2, 4), ('shapeshifter_caves', 78, 80, 2), ('shapeshifter', 88, 36, 10)):
+        pose = Pose(f'{POSES}/{name}')
+        size = pose.size_within(54, height)
+        place(sheet, rough(pose, size, 12), x, y, (48, height))
+        place(sheet, inked(pose, size, 12), 128 + x, y, (48, height))
+        place(sheet, inked(pose, pose.size_within(15, height // 3), 12, False, step=.2), 128 + x // 4, 100 + y // 4, (13, height // 3))
+    save_extended(sheet, 'wilds/shapeshifter')
+    alone = beast('shapeshifter', 12, lambda image, path: save_extended(image, 'wilds/those_in_white'))
+    return [sheet, alone]
+
+
 def wilds_and_curses():
     """The ribbons of both chapters lie in one picture, 16 apart."""
     ribbon = Image.new('RGBA', (32, 96))
     ribbon_strips(ribbon, 0, ['..#....', '.##..#.', '.##.##.', '###.##.', '######.', '#######', '#######'], (142, 78, 38))
     ribbon_strips(ribbon, 16, ['.#####.', '#######', '#..#..#', '#######', '.##.##.', '.#####.', '.#.#.#.'], (52, 66, 54))
     save_extended(ribbon, 'ribbons_extended')
-    return [wild_place(draw) for draw in wilds.LANDS + wilds.SITES]
+    return [wild_place(draw) for draw in wilds.LANDS + wilds.SITES] + shapeshifters()
 
 
 # The book

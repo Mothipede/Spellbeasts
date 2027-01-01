@@ -30,7 +30,7 @@ public record ArchivistDrawing(int x, int y, int width, int height, Set<String> 
     }
 
     /** The whole drawing gets its colours with one of these. */
-    public static void whole(String page, Set<String> finds) {
+    private static void whole(String page, Set<String> finds) {
         OF.put(page, List.of(new ArchivistDrawing(0, 0, WIDTH, HEIGHT, finds)));
     }
 
