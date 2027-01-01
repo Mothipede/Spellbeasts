@@ -25,6 +25,26 @@ def bricks(colour, seed):
     return paint
 
 
+def broad_bricks(colour, seed):
+    """Bricks that can still be seen on a small drawing: two rows to a block."""
+    stone = speckled(colour, seed)
+
+    def paint(u, v):
+        row = (v * 2).astype(int)
+        gap = (v * 2 % 1 > .76) | ((u + row % 2 * .5) % 1 > .88)
+        return np.where(gap[..., None], np.array(colour, float) * .3, stone(u, v))
+    return paint
+
+
+def stars(colour, star, seed):
+    """Lights in the dark, each two sixteenths of a block wide."""
+    deep, lights = speckled(colour, seed, 8), np.random.default_rng(seed + 1).random((64, 64)) < .07
+
+    def paint(u, v):
+        return np.where(lights[(v * 8).astype(int) % 64, (u * 8).astype(int) % 64][..., None], np.array(star, float), deep(u, v))
+    return paint
+
+
 def set_apart(paint):
     """With a dark line along the edges of every block."""
     def lined(u, v):
@@ -89,21 +109,24 @@ def old_door(file):
 
 
 def old_portal(file):
-    """The ring around the portal of Extended, sunk into the ground, with a keyhole in the middle of each side, something red beside it, and open corners."""
+    """The ring around the portal of Extended, sunk into the ground, with a keyhole in the middle of each side and something red in the corners."""
     stone, lock, red = (set_apart(speckled(*one)) for one in (((62, 58, 64), 11, 16), ((96, 88, 92), 12, 12), ((158, 34, 28), 13, 26, 2)))
+    brick = broad_bricks((78, 70, 76), 11)
     hole = speckled((18, 13, 16), 14, 3)
-    deep, shine, brass = speckled((44, 10, 14), 15, 22), speckled((255, 112, 70), 16, 20), speckled((206, 164, 76), 17, 12)
+    deep, shine, brass = stars((40, 8, 12), (255, 120, 96), 15), speckled((255, 112, 70), 16, 20), speckled((206, 164, 76), 17, 12)
     boxes, glowing = [], []
     for x in range(5):
         for z in range(5):
-            if (x in (0, 4)) == (z in (0, 4)):
+            if 0 < x < 4 and 0 < z < 4:
                 continue
-            paint = lock if 2 in (x, z) else red
+            paint = red if x in (0, 4) and z in (0, 4) else lock if 2 in (x, z) else brick
             boxes.append(((x, 0, z), (x + 1, 1, z + 1), paint))
             if paint is lock:
-                boxes += [((x + .36, 1, z + .22), (x + .64, 1.03, z + .5), hole), ((x + .44, 1, z + .5), (x + .56, 1.03, z + .8), hole)]
+                # The slot runs along the ring, but points at the portal where the key is in.
+                wide, long = (.36, .1) if z == 4 else (.1, .36)
+                boxes += [((x + .5 - wide, 1, z + .5 - long), (x + .5 + wide, 1.03, z + .5 + long), hole)]
     glowing.append(len(boxes))
-    boxes.append(((1, .5, 1), (4, .62, 4), deep))
+    boxes.append(((1, .5, 1), (4, .75, 4), deep))
     for low, high in (((1, .5, 1), (4, .95, 1.07)), ((1, .5, 3.93), (4, .95, 4)), ((1, .5, 1), (1.07, .95, 4)), ((3.93, .5, 1), (4, .95, 4))):
         glowing.append(len(boxes))
         boxes.append((low, high, shine))
