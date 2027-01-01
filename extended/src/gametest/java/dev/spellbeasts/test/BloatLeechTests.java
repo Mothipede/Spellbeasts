@@ -19,8 +19,8 @@ public final class BloatLeechTests {
     private static final Attack BURST = Arena.attack(BloatLeechModule.TYPE, "burst");
     private static final Attack SLAM = Arena.attack(BloatLeechModule.TYPE, "slam");
 
-    /** It holds on to a turned back, drinks three times whatever its host does, and lets go. What it drinks heals it. */
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 220)
+    /** It holds on to a turned back, drinks four times whatever its host does, and lets go. What it drinks heals it. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 240)
     public void latchesOntoATurnedBackAndDrinks(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         BloatLeech leech = Arena.hunter(helper, BloatLeechModule.TYPE, player, CENTRE.add(0, 0, -6));
@@ -47,7 +47,7 @@ public final class BloatLeechTests {
         });
         helper.runAfterDelay(LATCH.windUp() + LATCH.active() + 16, () -> helper.assertTrue(leech.host() == player, "Nothing should shake it off"));
         helper.runAfterDelay(LATCH.length() + DRINK.length() + 10, () -> {
-            helper.assertValueEqual(gulps[0], 4, "hits: the leap and three gulps");
+            helper.assertValueEqual(gulps[0], 5, "hits: the leap and four gulps");
             helper.assertTrue(leech.host() == null && !leech.isOpen(), "It should have let go by itself");
             helper.assertTrue(leech.getHealth() > before + 20, "Drinking should heal it, but it has " + leech.getHealth() + " after " + before);
             helper.assertTrue(player.hasEffect(Affliction.GONE_CAT.effect()), "It should leave its curse");

@@ -48,24 +48,24 @@ public final class DeathCurseExtendedTests {
         helper.succeed();
     }
 
-    /** Every blow adds a minute, a death keeps what is left, and a death by that beast adds ten. A win changes nothing. */
+    /** Every blow adds two and a half minutes, a death keeps what is left, and a death by that beast adds ten. A win changes nothing. */
     @GameTest(maxTicks = 100)
     public void blowsAndDeathAddTime(GameTestHelper helper) {
         ServerPlayer player = DeathCurseTests.victim(helper);
         blow(helper, GrudgeGoatModule.TYPE, player, 1);
         blow(helper, GrudgeGoatModule.TYPE, player, 2);
         blow(helper, HornSnailModule.TYPE, player, 3);
-        assertLeft(helper, player, GrudgeGoatModule.CURSE, 2400);
-        assertLeft(helper, player, Affliction.CLINGER, 1200);
+        assertLeft(helper, player, GrudgeGoatModule.CURSE, 6000);
+        assertLeft(helper, player, Affliction.CLINGER, 3000);
         helper.assertFalse(DeathCurse.isByKin(player), "It passes by itself, so no hunter should come sooner");
         ServerPlayer again = DeathCurseTests.dieBy(helper, EmberwolfModule.TYPE, player);
-        assertLeft(helper, again, GrudgeGoatModule.CURSE, 2400);
+        assertLeft(helper, again, GrudgeGoatModule.CURSE, 6000);
         ServerPlayer last = DeathCurseTests.dieBy(helper, GrudgeGoatModule.TYPE, again);
-        assertLeft(helper, last, GrudgeGoatModule.CURSE, 14400);
+        assertLeft(helper, last, GrudgeGoatModule.CURSE, 18000);
         blow(helper, GrudgeGoatModule.TYPE, last, 1);
         Fixtures.kill(last, Fixtures.beast(helper, PaleAdderModule.TYPE, 1, Fixtures.MIDDLE));
-        assertLeft(helper, last, GrudgeGoatModule.CURSE, 15600);
-        assertLeft(helper, last, Affliction.CLINGER, 1200);
+        assertLeft(helper, last, GrudgeGoatModule.CURSE, 21000);
+        assertLeft(helper, last, Affliction.CLINGER, 3000);
         Fixtures.run(last, "spellbeasts uncurse");
         DeathCurse.prolong(last, GrudgeGoatModule.TYPE, 40);
         helper.runAfterDelay(65, () -> {

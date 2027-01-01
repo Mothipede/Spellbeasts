@@ -17,15 +17,15 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A leech as long as a dog. It jumps at people. Whoever faces it is only bumped into, but it holds on to whoever has turned their back,
- * and nothing they do gets it off before it has drunk three times. What it drinks heals it. Now and then it swells up until blood bursts
+ * and nothing they do gets it off before it has drunk four times. What it drinks heals it. Now and then it swells up until blood bursts
  * out of it on all sides.
  */
 public final class BloatLeech extends BackRider {
     static final Attack LATCH = new Attack("latch", 16, 8, 20, 0.3F, 4);
     /** Drops its whole front on whoever is close. */
     static final Attack SLAM = new Attack("slam", 18, 4, 24, 2.4F, 10);
-    /** On somebody's back. This much with each of its three gulps. */
-    static final Attack DRINK = new Attack("drink", 20, 60, 0, 0, 6);
+    /** On somebody's back. This much with each of its four gulps. */
+    static final Attack DRINK = new Attack("drink", 20, 80, 0, 0, 6);
     static final Attack BURST = new Attack("burst", 24, 4, 20, 9, 10);
 
     private static final double LEAP_SPEED = 0.85;
@@ -40,7 +40,7 @@ public final class BloatLeech extends BackRider {
 
     private static final int GULP_EVERY = 20;
     /** What a gulp gives back to it, as a share of all its health. */
-    private static final float GULP_HEALS = 0.1F;
+    private static final float GULP_HEALS = 0.075F;
     /** The cosine of how far somebody may look to the side of the way it flies and still have their back to it: 70 degrees. */
     private static final double BACK_TURNED = 0.34;
     private static final int REST_AFTER_DRINK = 60;
