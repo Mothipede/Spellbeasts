@@ -16,6 +16,14 @@ public final class GoneCatModule {
     private static final int BLACK = 0x2A2730;
 
     static final SoundEvent HISS = ModSounds.register("beast.gone_cat.hiss");
+    static final SoundEvent LEAP = ModSounds.register("beast.gone_cat.leap");
+    static final SoundEvent LAND = ModSounds.register("beast.gone_cat.land");
+    /** One paw. */
+    static final SoundEvent RAKE = ModSounds.register("beast.gone_cat.rake");
+    static final SoundEvent SMOKE = ModSounds.register("beast.gone_cat.smoke");
+    static final SoundEvent VANISH = ModSounds.register("beast.gone_cat.vanish");
+    /** Its frenzy begins, and it gets dark. */
+    static final SoundEvent STALK = ModSounds.register("beast.gone_cat.stalk");
     static final SoundEvent HURT = ModSounds.register("beast.gone_cat.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.gone_cat.death");
 

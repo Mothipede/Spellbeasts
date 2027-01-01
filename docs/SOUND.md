@@ -4,16 +4,16 @@ moth is an audiophile. A sound must say what really happens there, with its weig
 
 ## Rules
 1. **What moves, what it is made of, what it hits.** Before you pick a sound, name these three. No chimes, dings, note blocks, amethyst, beacon, experience or enchanting sounds, unless a bell or glass is really there.
-2. **The game's own recordings**, lower or higher and several at once. No files of our own, except for the voices of the Archivists (rule 11). Never copy the game's files into the repository: they are Mojang's.
+2. **The game's own recordings**, lower or higher and several at once. No files of our own, except for the voices of the Archivists (rule 11) and the shapeshifters (rule 8). Never copy the game's files into the repository: they are Mojang's.
 3. **A heavy moment has three parts:** a low body (`entity.ravager.step`, `item.mace.smash_ground`), something in the middle that lets you hear it on small speakers too (`entity.goat.ram_impact`, the ground, stone, ice, chains), and what comes after, 2 to 15 ticks later (debris, a second foot, breath).
 4. **A small moment is one quiet sound.** Not everything needs layers.
 5. **The wind-up is quieter and lower than the blow**, so that there is room for it.
 6. **A voice is the nearest real animal**, moved to the size of the body: down to 0.5 for a boss. Mix in a second one so that you don't hear "a cow".
 7. A player hears a step, a shot or a hit hundreds of times: at least two takes, or an event that has several.
 
-8. **Shapeshifters speak runic**, a language that nobody knows. Short syllables from several throats, three to a phrase, with a gap between them, and never a word one understands. **The Founder has no words**, only breath and grunts, each in two or three voices.
+8. **Shapeshifters whisper in runic**, a language that nobody knows: almost only breath, with a thin note inside, out of several throats and out of an empty hall. Never a word one understands, and never a pillager, vindicator or evoker. The whispers are our own files, calculated by `art/sounds/voices.py`. **The Founder has no words**, only breath and grunts, each in two or three voices.
 9. **No ambient sounds and no rustling pages** in the Rune Wilds. The lands are quiet, as the game's own are.
-10. Our stone blocks use the game's sounds for stone, our woods those for wood. Only wax has its own, between stone and slime (`data/spellbeasts/block_sound_set/wax.json`). The game plays a block's sounds lower than they are written: breaking and placing at 0.8, hitting at 0.5, falling at 0.75.
+10. Our stone blocks use the game's sounds for stone, our woods those for wood. Only wax has its own: solid and dull, a candle and dry mud brick with a little resin, never slime or honey (`data/spellbeasts/block_sound_set/wax.json`). The game plays a block's sounds lower than they are written: breaking and placing at 0.8, hitting at 0.5, falling at 0.75.
 11. **The Archivists have their own voices**, because the game's sound like fighting a pillager. Never use `entity.vindicator` or `entity.pillager` for them. Their grunts are calculated by `art/sounds/voices.py`, like a throat in a metal mask. The Catcher is the plain one, the Guard is deeper and raspy, the Scribe higher and posh, and all three mutter with the game's evoker and illusioner. The Keymaster is nothing like them: he breathes heavily through his mask and speaks in notes that stand still. He is strong, never silly.
 
 ## Write it down

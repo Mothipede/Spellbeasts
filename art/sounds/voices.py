@@ -1,8 +1,8 @@
 """
-The voices of the Archivists that the game has nothing for: how they grunt, and how the Keymaster breathes and speaks. All of it is
-calculated here. None of it is taken from the game or from a recording.
+The voices that the game has nothing for: how the Archivists grunt, how the Keymaster breathes and speaks, and the whispers of the
+shapeshifters. All of it is calculated here. None of it is taken from the game or from a recording.
 
-    python3 art/sounds/voices.py            writes them into base/src/main/resources/assets/spellbeasts/sounds/archivist
+    python3 art/sounds/voices.py            writes them into the sounds of the two mods
     python3 art/sounds/voices.py folder     writes them as .wav into a folder, to try something out
 
 A voice is a buzz (the vocal cords) and a hiss (the breath), shaped by a mouth that moves from one vowel to the next. What makes it
@@ -12,7 +12,7 @@ import os, subprocess, sys
 import numpy as np
 
 RATE = 48000
-OUT = os.path.join(os.path.dirname(__file__), "../../base/src/main/resources/assets/spellbeasts/sounds/archivist")
+ROOT = os.path.join(os.path.dirname(__file__), "../..")
 FRAME, HOP = 1536, 384
 # The first three resonances of the mouth in Hz. There are no words, only the shapes between which a mouth mumbles.
 VOWELS = {"a": (700, 1150, 2500), "o": (480, 850, 2400), "u": (330, 780, 2250), "e": (480, 1650, 2500), "i": (300, 2050, 2800), "m": (250, 1050, 2150), "h": (600, 1300, 2600)}
@@ -103,7 +103,74 @@ def joined(parts, seconds):
         out[i:i + len(s)] += gain * (s / np.abs(s).max())[:len(out) - i]
     return out
 
-def all_voices():
+def hall(s, rnd, seconds=1.7, wet=.75, before=.35):
+    """An empty stone hall that isn't quite there: the echo fades slowly, and a little of it is heard before the sound itself."""
+    n, late = int(seconds * RATE), int(before * RATE)
+    fades = rnd.normal(0, 1, n) * np.exp(-5 * np.arange(n) / n)
+    swells = rnd.normal(0, 1, late) * np.exp(-5 * np.arange(late)[::-1] / late) * .5
+    room = np.concatenate([swells, fades])
+    # Stone swallows the hiss.
+    room = np.convolve(room, np.ones(5) / 5, "same")
+    size = len(s) + len(room)
+    echo = np.fft.irfft(np.fft.rfft(s, size) * np.fft.rfft(room, size), size)
+    dry = np.concatenate([np.zeros(late), s, np.zeros(size - late - len(s))])
+    return dry / np.abs(dry).max() * (1 - wet) + echo / np.abs(echo).max() * wet
+
+def whisper(syllables, each, hertz, rnd, size=1.0, tone=.3):
+    """
+    A phrase of runic: short syllables that are almost all breath, with a thin note inside, and no word one understands.
+
+    :param syllables: such as "sa", "-" is a pause. s, f and t hiss in front of the vowel
+    :param tone: how much of it is a note and not breath
+    """
+    n = int((len(syllables) * each + .25) * RATE)
+    loud, hiss, shapes, notes = np.zeros(n), np.zeros(n), [], []
+    for k, syllable in enumerate(syllables):
+        at, i = k * each + rnd.uniform(-.012, .012) * (k > 0), None
+        shapes.append((k * each, syllable[-1] if syllable != "-" else "h"))
+        notes += [(k * each, hertz * rnd.choice([.94, 1, 1, 1.06])), ((k + .9) * each, hertz * rnd.choice([.89, 1, 1.12]))]
+        if syllable == "-": continue
+        i, m = int(at * RATE), int(each * 1.05 * RATE)
+        grows = np.sin(np.pi * np.linspace(0, 1, m) ** .7) ** 1.3
+        loud[i:i + m] += (grows * rnd.uniform(.75, 1))[:n - i]
+        if syllable[0] in "sft":
+            m = int({"s": .11, "f": .09, "t": .03}[syllable[0]] * RATE)
+            hiss[i:i + m] += (np.sin(np.pi * np.linspace(0, 1, m)) ** .8)[:n - i]
+    phase = 2 * np.pi * np.cumsum(curve(notes, n)) / RATE
+    thin = np.sin(phase) + .5 * np.sin(2 * phase + .4) + .35 * np.sin(3 * phase) + .2 * np.sin(4 * phase)
+    air = rnd.normal(0, 1, n)
+    body = mouth((air * (1 - tone) + thin * tone * 1.2) * loud, shapes, size, sharp=1.3, bright=.5)
+    sharp = np.diff(rnd.normal(0, 1, n + 1)) * hiss
+    # The hiss sits at 4000 to 7000 Hz, without the sting above.
+    sharp = np.convolve(sharp, np.ones(4) / 4, "same")
+    return body / np.abs(body).max() + .16 * sharp / max(1e-9, np.abs(sharp).max())
+
+def many(syllables, each, hertz, rnd, throats=3, tone=.3, wet=.7, loudness=-18, before=.35):
+    """The same phrase out of several throats, none of them quite together."""
+    parts = []
+    for k in range(throats):
+        s = whisper(syllables, each, hertz * [1, 1.5, .75, 2][k], rnd, [1, .88, 1.15, .8][k], tone)
+        parts.append(([0, .045, .09, .14][k], s, [1, .55, .6, .35][k]))
+    dry = joined(parts, max(at + len(s) / RATE for at, s, _ in parts))
+    return finish(hall(dry, rnd, wet=wet, before=before), loudness)
+
+def whispers():
+    r = np.random.default_rng(1200)
+    for i, said in enumerate(["sa u - fe", "u so - ta e", "fi a - su o", "to e sa - u"], 1):
+        yield f"murmurs_{i}", many(said.split(), .2, 165, r, 2, .22, .72, -21)
+    for i, said in enumerate(["ta se - to fa si - u", "so ti a - fe su - ta", "fa u te - si o - sa"], 1):
+        yield f"incants_{i}", many(said.split(), .15, 196, r, 4, .36, .62, -15)
+    for i, said in enumerate(["u a - sa to - fe u", "o e - ta su - si a"], 1):
+        yield f"wakes_{i}", many(said.split(), .25, 147, r, 4, .36, .75, -15)
+    for i, said in enumerate(["ha - - so u", "he - - fa o"], 1):
+        yield f"gasps_{i}", many(said.split(), .28, 156, r, 3, .18, .65, -17)
+    for i, said in enumerate([["ha", "u"], ["he", "a"], ["ha", "o"]], 1):
+        # Somebody draws in air through the teeth, and a note breaks.
+        yield f"hurt_{i}", many(said, .13, 262, r, 3, .45, .5, -14, .03)
+    for i, said in enumerate([["ha", "sa", "a", "u", "fu", "-"], ["he", "se", "a", "o", "su", "-"]], 1):
+        yield f"death_{i}", many(said, .3, 175, r, 4, .4, .75, -14, .06)
+
+def archivists():
     for i in range(1, 4):
         r = lambda salt: np.random.default_rng(100 * salt + i)
         up = [1, 1.07, .94][i - 1]
@@ -150,10 +217,12 @@ def all_voices():
     yield "keymaster_death_1", finish(joined([(0, fall, 1), (1.3, out(r), .45)], 2.7), -12)
 
 def main(folder=None):
-    os.makedirs(folder or OUT, exist_ok=True)
-    for name, s in all_voices():
+    everything = [("base", "archivist", *v) for v in archivists()] + [("extended", "shapeshifter", *v) for v in whispers()]
+    for mod, who, name, s in everything:
+        out = folder or f"{ROOT}/{mod}/src/main/resources/assets/spellbeasts/sounds/{who}"
+        os.makedirs(out, exist_ok=True)
         raw = (np.clip(s, -1, 1) * 32767).astype("<i2").tobytes()
-        end = ["-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", f"{OUT}/{name}.ogg"] if folder is None else [f"{folder}/{name}.wav"]
+        end = ["-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", f"{out}/{name}.ogg"] if folder is None else [f"{folder}/{who}_{name}.wav"]
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", *end], input=raw, check=True)
         print(name, f"{len(s) / RATE:.2f} s")
 

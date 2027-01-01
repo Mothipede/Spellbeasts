@@ -22,6 +22,8 @@ SHOWN = [(r"^beast\.(open|step)$", "entity:razorback"), (r"^beast\.(\w+)\.", r"e
 # The game itself plays the sounds of a block at these pitches.
 PITCH = {"block.wax.break": .8, "block.wax.place": .8, "block.wax.hit": .5, "block.wax.fall": .75}
 LONGEST, SHORTEST = 120, 24
+# A voice says something else each time, so one has to hear it more than once.
+VOICES = r"^(binder\.\w+|keymaster|shapeshifter)\.(ambient|murmurs|hurt)$"
 
 def texts():
     all = {}
@@ -48,6 +50,7 @@ def plan(name, *patterns):
     events.sort(key=lambda e: (place(e), title(scene(e), e, lang), scene(e)))
     with concurrent.futures.ProcessPoolExecutor() as pool: long = list(pool.map(ticks, events, chunksize=4))
     os.makedirs(ROOT + "/extended/build/pictures", exist_ok=True)
+    events, long = ([x for e, x in zip(events, l) for _ in range(3 if re.search(VOICES, e) else 1)] for l in (events, long))
     with open(f"{ROOT}/extended/build/pictures/heard_{name}.plan", "w") as f:
         for event, n in zip(events, long): f.write(f"{scene(event)} {event} {n} {PITCH.get(event, 1)}\n")
     print(len(events), "sounds,", sum(long) // 20, "seconds")
