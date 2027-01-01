@@ -33,7 +33,7 @@ public final class QuietOne extends SpellBoss {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 11, 10);
     static final Attack BEAT = new Attack("beat", 18, 8, 18, 6.5F, 9);
     static final Attack GALE = new Attack("gale", 24, 6, 18, 8, 4);
-    static final Attack STARE = new Attack("stare", 32, 64, 16, 0, 7);
+    static final Attack STARE = new Attack("stare", 32, 64, 16, 0, 4);
     static final Attack KISS = new Attack("kiss", 24, 3, 20, 2.5F, 12);
     /** Falls apart into dust and small moths, and is somewhere else. */
     static final Attack SCATTER = new Attack("scatter", 20, 0, 16, 0, 0);
