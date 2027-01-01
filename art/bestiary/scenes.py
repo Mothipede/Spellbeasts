@@ -173,12 +173,12 @@ def old_portal(file):
 
 
 def enchanting_table(file):
-    """Red cloth on dark stone, with a diamond in each corner."""
+    """Red cloth on dark stone, with a diamond in each corner, and an open book in the middle."""
     dark, cloth, gem = speckled((38, 30, 52), 5, 10), speckled((150, 42, 40), 6, 10), speckled((96, 214, 196), 7, 14)
     boxes = [((0, 0, 0), (1, .6, 1), dark), ((0, .6, 0), (1, .75, 1), cloth)]
     for x in (0, .78):
         for z in (0, .78):
             boxes.append(((x - .01, .55, z - .01), (x + .23, .77, z + .23), gem))
-    boxes += [((.3, .9, .3), (.72, .96, .7), speckled((120, 60, 34), 8, 8)), ((.33, .96, .32), (.50, 1.02, .68), speckled((238, 226, 196), 9, 8)),
-              ((.52, .96, .32), (.69, 1.02, .68), speckled((238, 226, 196), 9, 8))]
+    boxes += [((.26, .75, .28), (.74, .79, .72), speckled((120, 60, 34), 8, 8)), ((.29, .79, .31), (.495, .86, .69), speckled((238, 226, 196), 9, 8)),
+              ((.505, .79, .31), (.71, .86, .69), speckled((238, 226, 196), 9, 8))]
     draw(boxes, 42, 28, file)

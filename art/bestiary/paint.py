@@ -30,7 +30,7 @@ PERSON = (128, 150)
 IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'lure_angler', 'quiet_one', 'squid'}
 IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'clinger', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder', 'shapeshifter'}
 # Only for the lore pages.
-IN_LORE = {'catcher', 'guard', 'scribe', 'keymaster', 'shapeshifter_lakes', 'shapeshifter_caves'}
+IN_LORE = {'mask', 'catcher', 'guard', 'scribe', 'keymaster', 'shapeshifter_lakes', 'shapeshifter_caves'}
 
 
 def save(image, path):
@@ -65,7 +65,9 @@ def beast(name, seed, to=None):
 
 def lore():
     scenes.old_door(f'{POSES}/old_door')
-    pages = {1: [('scribe', 128, 146, 0, 2)], 2: [('catcher', 62, 76, 2, 0), ('guard', 70, 92, 58, 30), ('scribe', 58, 72, 4, 78)],
+    pages = {1: [('mask', 112, 118, 8, 14)],
+             # Each of the three has a part of the picture to himself, because they get their colours one by one: see ArchivistDrawing.
+             2: [('catcher', 58, 76, 0, 0), ('guard', 68, 92, 60, 30), ('scribe', 58, 72, 0, 78)],
              3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)],
              # As tall beside each other as in the game, where the two behind stand a little further away.
              'those_in_white': [('shapeshifter_lakes', 56, 92, 0, 6), ('shapeshifter_caves', 56, 92, 70, 0), ('shapeshifter', 68, 106, 18, 34), ('scribe', 46, 66, 82, 81)]}
@@ -75,8 +77,8 @@ def lore():
             pose = Pose(f'{POSES}/{name}')
             size = pose.size_within(width, height)
             heard = Pose(f'{POSES}/{name}_heard') if name == 'old_door' else pose
-            place(sheet, rough(heard, size, seed), x, y, (width, height))
-            place(sheet, inked(pose, size, seed, step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
+            place(sheet, rough(heard, size, seed, name != 'mask'), x, y, (width, height))
+            place(sheet, inked(pose, size, seed, name != 'mask', step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
         if page == 'those_in_white':
             save_extended(sheet, f'lore/{page}')
         else:
@@ -241,8 +243,8 @@ def torn():
 
 WATER = (118, 164, 178)
 # colour of the land, of its water, how much of it is water, the sign on the land
-LANDS = [((218, 202, 150), WATER, .50, 'grass'), ((172, 184, 112), WATER, .34, 'grass'), ((134, 160, 96), WATER, .32, 'tree'), ((146, 150, 98), (112, 138, 120), .44, 'reed'),
-         ((226, 230, 228), (150, 186, 204), .36, 'pine'), ((170, 166, 156), WATER, .28, 'peak'), ((224, 190, 126), (196, 132, 84), .34, 'dune'), ((96, 146, 80), WATER, .34, 'palm'),
+LANDS = [((218, 202, 150), WATER, .88, 'palm'), ((172, 184, 112), WATER, .34, 'grass'), ((134, 160, 96), WATER, .32, 'tree'), ((146, 150, 98), (112, 138, 120), .44, 'reed'),
+         ((226, 230, 228), (150, 186, 204), .36, 'pine'), ((170, 166, 156), WATER, 0, 'peak'), ((224, 190, 126), (196, 132, 84), .34, 'dune'), ((96, 146, 80), WATER, .34, 'palm'),
          ((208, 196, 172), WATER, 0, 'stone'), ((164, 154, 190), (62, 84, 112), 0, 'crystal'), ((150, 64, 58), (224, 122, 46), .40, 'flame')]
 
 
@@ -262,10 +264,38 @@ def sign(draw, kind, x, y):
         draw.line((x + a[0], y + a[1], x + b[0], y + b[1]), fill=INK)
 
 
+def mountains(draw, taken, w, h):
+    """Side by side and one behind the other, so that hardly any flat ground is left. Those further down stand in front."""
+    rng = np.random.default_rng(12)
+    spots = [(x + int(rng.integers(-5, 6)) + (11 if row % 2 else 0), y + int(rng.integers(-3, 4))) for row, y in enumerate(range(24, h + 20, 13)) for x in range(4, w + 20, 23)]
+    # Small ones close to the way, in front of which nothing may stand.
+    for x, foot, high, wide in sorted(((x, y, int(rng.integers(18, 27)), int(rng.integers(13, 17))) for x, y in spots), key=lambda m: m[1]):
+        while any(p - wide - 2 < x < p + wide + 4 and foot - high - 5 < q < foot + 3 for p, q in taken):
+            high, wide = high - 2, wide - 1
+            if high < 7:
+                break
+        if high < 7:
+            continue
+        tip, left, right = (x + int(rng.integers(-2, 3)), foot - high), (x - wide, foot), (x + wide, foot)
+        fold = [tip, (tip[0] + 3, foot - high * 3 // 4), (tip[0], foot - high // 2), (tip[0] + 3, foot - high // 4), (tip[0] + 1, foot)]
+        draw.polygon([left, *fold], fill=(192, 184, 168))
+        draw.polygon([*fold, right], fill=(146, 138, 130))
+        for k in range(1, wide // 3):
+            # The pen strokes of the side in the shade.
+            x0, y0 = tip[0] + 3 + (right[0] - tip[0]) * k * 3 / wide, tip[1] + high * k * 3 / wide + 2
+            draw.line((x0 - 1, y0, x0 - 3, min(foot - 1, y0 + high // 4)), fill=(88, 80, 78))
+        if high > 14:
+            def down(side, part):
+                return tip[0] + (side[0] - tip[0]) * part, tip[1] + high * part
+            draw.polygon([tip, down(left, .36), (tip[0] - 1, tip[1] + high * .26), (tip[0] + 1, tip[1] + high * .42), down(right, .3)], fill=(244, 242, 234))
+        draw.line([left, tip, right], fill=INK)
+
+
 def land_map(number, w=126, h=92):
     land, water, much, kind = LANDS[number]
-    seed = (11, 21, 34, 41, 52, 63, 7, 85, 91, 103, 5)[number]
-    height = noise(w, h, 30, seed) * .8 + noise(w, h, 13, 4 + number) * .2
+    seed = (29, 21, 34, 41, 52, 63, 7, 85, 91, 103, 5)[number]
+    # The sea has small islands instead of wide land.
+    height = noise(w, h, 17 if number == 0 else 30, seed) * .8 + noise(w, h, 13, 4 + number) * .2
     edge = np.quantile(height, much)
     wet = height < edge
     strength = noise(w, h, 9, 7)[..., None] * .25 + .62
@@ -280,8 +310,10 @@ def land_map(number, w=126, h=92):
     draw = ImageDraw.Draw(image)
     way = [(int(16 + 72 * i / 64), int(74 - 50 * i / 64 + 5 * np.sin(i / 64 * 7))) for i in range(0, 64, 6)]
     signs = [(88, 22)] + way[::2]
+    if kind == 'peak':
+        mountains(draw, signs[:1] + way, w, h)
     rng = np.random.default_rng(number + 3)
-    for _ in range(400):
+    for _ in range(0 if kind == 'peak' else 400):
         x, y = int(rng.integers(9, w - 12)), int(rng.integers(11, h - 8))
         if any(abs(x - p) < 17 and abs(y - q) < 12 for p, q in signs) or len(signs) > 26:
             continue
