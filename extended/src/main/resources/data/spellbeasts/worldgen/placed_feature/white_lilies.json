@@ -51,7 +51,7 @@
           },
           {
             "type": "minecraft:would_survive",
-            "state": "spellbeasts:page_grass"
+            "state": "spellbeasts:white_lily"
           }
         ]
       }

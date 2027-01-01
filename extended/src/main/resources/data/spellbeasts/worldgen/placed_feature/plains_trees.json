@@ -1,5 +1,8 @@
 {
-  "feature": "spellbeasts:golden_tree_flat",
+  "feature": {
+    "type": "spellbeasts:living_or_dead_tree",
+    "living": "spellbeasts:golden_tree_flat"
+  },
   "placement": [
     {
       "type": "minecraft:rarity_filter",

@@ -97,7 +97,7 @@ public final class BookwildBlocks {
     public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_FERN = ModBlocks.register("crimson_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block WHITE_LILY = ModBlocks.register("white_lily", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block WHITE_LILY = ModBlocks.register("white_lily", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FROST, p), plant().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block GOLDEN_BELL = ModBlocks.register("golden_bell", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
     // The game's own leaf litter in the colours of our leaves. The client gives them their colours.
     public static final Block CRIMSON_LITTER = ModBlocks.register("crimson_litter", LeafLitterBlock::new, plant().replaceable());
