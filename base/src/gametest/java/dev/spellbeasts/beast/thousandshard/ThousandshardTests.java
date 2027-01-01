@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Thousandshard and the crystals it leaves in the ground. */
+/** Crystal Jaw and the crystals it leaves in the ground. */
 public final class ThousandshardTests {
     private static final String GROUND = "spellbeasts_test:running_ground";
     private static final Vec3 PLACE = new Vec3(22, 2, 16);
@@ -28,21 +28,6 @@ public final class ThousandshardTests {
         LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, PLACE.add(0, 0, far));
         beast.setTarget(golem);
         return golem;
-    }
-
-    @GameTest(structure = GROUND, maxTicks = 100, skyAccess = true)
-    public void aCrystalInTheWayOfItsBiteOpensIt(GameTestHelper helper) {
-        Thousandshard beast = onAField(helper);
-        LivingEntity golem = prey(helper, beast, 6);
-        StandingShard shard = StandingShard.grow(beast, helper.absoluteVec(PLACE.add(0, 0, 3.4)), false);
-        beast.shards().add(shard);
-        Poses.attack(beast, Thousandshard.BITE);
-        helper.runAtTickTime(30, () -> {
-            helper.assertTrue(beast.isOpen(), "Its fangs should be stuck");
-            helper.assertTrue(shard.isRemoved(), "The crystal should be broken");
-            helper.assertValueEqual(golem.getHealth(), golem.getMaxHealth(), "health of whoever stands behind it");
-            helper.succeed();
-        });
     }
 
     @GameTest(structure = GROUND, maxTicks = 200, skyAccess = true)

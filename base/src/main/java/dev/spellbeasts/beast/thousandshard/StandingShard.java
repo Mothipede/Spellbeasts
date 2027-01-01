@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A crystal in the ground. A large one stays there until somebody smashes it, the centipede bites into it or makes it ring. A
+ * A crystal in the ground. A large one stays there until somebody smashes it or the centipede makes it ring. A
  * small one shoots up along a line of the slam and is gone at once.
  */
 public final class StandingShard extends Fleeting {

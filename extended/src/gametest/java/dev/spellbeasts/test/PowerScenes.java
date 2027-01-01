@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Pictures of powers that need a player who uses them: the Mockmonkey's thrown sword and ghost shots, the Stormheron's
+ * Pictures of powers that need a player who uses them: the Mockmonkey's thrown sword and ghost shots, the Storm Heron's
  * sparks in a mined wall, the Rimehare's ice, and the enemies that the Leadtoad pulls into a pile. {@code -Pbeast=mockmonkey}
  * takes only those of one beast. Written to {@code build/pictures/power_scenes.png}.
  */

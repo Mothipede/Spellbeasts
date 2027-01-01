@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Puts the Stormheron's shape, animations and textures together. Its quills light up while it calls. It has the shape and the
+ * Puts the Storm Heron's shape, animations and textures together. Its quills light up while it calls. It has the shape and the
  * movements of Long Thunder, and its own for what it does in its fight.
  */
 final class StormheronRenderer extends PlainBeastRenderer<Stormheron> {

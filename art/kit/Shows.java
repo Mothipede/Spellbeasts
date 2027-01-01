@@ -3,8 +3,8 @@ package kit;
 import java.awt.image.BufferedImage;
 
 /**
- * What fills the room in the fights of The Quiet One and Nine Swords, in one picture of 256 x 128 pixels: an eye that opens in five
- * pictures of 48 x 32, one row for each look of The Quiet One. Below them for each look a wing of 8 x 8 for the small moths and one
+ * What fills the room in the fights of Quiet One and Nine Swords, in one picture of 256 x 128 pixels: an eye that opens in five
+ * pictures of 48 x 32, one row for each look of Quiet One. Below them for each look a wing of 8 x 8 for the small moths and one
  * block of a beam, 8 x 16. In the last row three crescents of 48 x 16, of steel, of gold and of wind.
  */
 final class Shows {

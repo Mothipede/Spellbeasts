@@ -11,11 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,8 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Old Cinder, the spell boss of the Nether: the first of the Emberwolves, burnt hollow, with a chain on its collar that nobody
- * holds any more. Before it leaps it crouches, and then the chain lies on the ground. Whoever dares to grab it there pulls it
- * off its feet.
+ * holds any more. It is fast, and sets the ground alight wherever it goes.
  */
 public final class Cinder extends SpellBoss {
     static final Attack LUNGE = new Attack("lunge", 18, 12, 24, 9, 10);
@@ -38,10 +34,6 @@ public final class Cinder extends SpellBoss {
     static final Attack WILDFIRE = new Attack("wildfire", 28, 60, 30, 0, 10);
     /** Howls until the ceiling of the Nether comes down, burning. */
     static final Attack HOWL = new Attack("howl", 26, 52, 22, 0, 8);
-
-    static final int PULLED_FOR = 80;
-    /** How far a hand reaches to its chain. */
-    private static final double GRAB = 4;
 
     // Lunge
     private static final double LUNGE_SPEED = 0.75;
@@ -100,22 +92,6 @@ public final class Cinder extends SpellBoss {
 
     Cinder(EntityType<? extends Cinder> entityType, Level level) {
         super(entityType, level);
-    }
-
-    // The chain
-
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (shownAttack() != LUNGE || attackTicks() >= LUNGE.windUp() || distanceTo(player) > GRAB) {
-            return super.mobInteract(player, hand);
-        }
-        if (level() instanceof ServerLevel && open(PULLED_FOR)) {
-            // Otherwise a blow from just before would swallow the first good one.
-            damageCooldownTime = 0;
-            playSound(CinderModule.PULL, 2, 1);
-        }
-        // Also on the client, so that the shield or bow in the hand isn't used as well.
-        return InteractionResult.SUCCESS;
     }
 
     // Choosing

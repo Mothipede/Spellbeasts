@@ -14,7 +14,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.BinderTests.binder;
-import static dev.spellbeasts.test.BinderTests.hit;
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** The Keymaster, and above all that a beast he has pulled out always comes back, and only once. */
@@ -52,20 +51,16 @@ public final class KeymasterTests {
 
     // The fight itself
 
-    /** Of a boss, that is: no throws, and half as much damage again while he is open. */
+    /** Of a boss, that is: no throws, and nothing opens him. */
     @GameTest
     public void hasTheRulesOfABoss(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
         keymaster.setNoAi(true);
-        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
         Targets.toss(keymaster, new Vec3(0, 0, -1), 1);
         helper.assertValueEqual(keymaster.getDeltaMovement(), Vec3.ZERO, "movement after a throw");
         helper.assertFalse(Targets.canControl(keymaster), "No power should hold him");
-        keymaster.open(100);
-        hit(player, keymaster);
-        helper.assertValueEqual(keymaster.getMaxHealth() - keymaster.getHealth(), 7.5F, "damage of a blow of 5 while he is open");
+        helper.assertFalse(keymaster.open(100), "He has no trick");
         keymaster.discard();
-        Fixtures.leave(player);
         helper.succeed();
     }
 
@@ -78,7 +73,7 @@ public final class KeymasterTests {
         keymaster.setTarget(stays);
         Poses.attack(keymaster, Keymaster.KEY_FAN);
         helper.runAfterDelay(Keymaster.KEY_FAN.windUp() + 12, () -> {
-            helper.assertValueEqual(stays.getMaxHealth() - stays.getHealth(), 9F, "damage");
+            helper.assertValueEqual(Math.round(10 * (stays.getMaxHealth() - stays.getHealth())), 108, "tenths of damage");
             helper.assertValueEqual(between.getHealth(), between.getMaxHealth(), "health between two keys");
             keymaster.discard();
             Fixtures.leave(stays);
@@ -101,7 +96,7 @@ public final class KeymasterTests {
             jumps.setPos(jumps.position().add(0, 1, 0));
         });
         helper.runAfterDelay(Keymaster.CHAIN_SWEEP.windUp() + 8, () -> {
-            helper.assertValueEqual(stands.getMaxHealth() - stands.getHealth(), 12F, "damage");
+            helper.assertValueEqual(Math.round(10 * (stands.getMaxHealth() - stands.getHealth())), 144, "tenths of damage");
             helper.assertValueEqual(jumps.getHealth(), jumps.getMaxHealth(), "health of the one who jumped");
             keymaster.discard();
             Fixtures.leave(stands);

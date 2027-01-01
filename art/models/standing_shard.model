@@ -1,4 +1,4 @@
-# A crystal that has come down from the back of the Thousandshard and sticks in the ground, with smaller ones round it.
+# A crystal that has come down from the back of Crystal Jaw and sticks in the ground, with smaller ones round it.
 model standing_shard
 class StandingShard dev.spellbeasts.client.beast.thousandshard
 texture 64 64

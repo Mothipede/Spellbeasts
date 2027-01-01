@@ -191,7 +191,7 @@ public class Shapeshifter extends SpellBoss {
     protected void afterShape(ServerLevel level) {
         setHealth(Math.max(1, getHealth() - getMaxHealth() / PARTS));
         enter(State.DAZED);
-        open(DAZED_FOR);
+        loseFooting(DAZED_FOR);
     }
 
     /** It fights as this beast from now on. */

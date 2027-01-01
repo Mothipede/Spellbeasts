@@ -1,6 +1,5 @@
 package beasts;
 
-import java.util.ArrayList;
 import java.util.List;
 import kit.Creature;
 import kit.Model.Face;
@@ -10,13 +9,13 @@ import kit.Tex;
 
 /**
  * An aurochs, so old that its forelock and its muzzle have gone grey. White scars run over the dark hide, and nine rusty
- * hilts stand in it. The hilt that is loose glints; every one has a picture of its own for that.
+ * hilts stand in it.
  */
 public final class NineBlades implements Creature {
     static final Ramp RUST = Ramp.of("#3A1E14", "#5E3220", "#8A4B2A", "#B8693A", "#D08A52");
     private static final Ramp NOSE = Ramp.of("#14100F", "#2A2220", "#443835");
     private static final Ramp LEATHER = Ramp.of("#2A1A12", "#4A2F1F", "#6B4730");
-    private static final int GLINT = Ramp.hex("#FFB45A"), GOLD = Ramp.hex("#FFC02E"), DIM_GOLD = Ramp.hex("#A8680C");
+    private static final int GOLD = Ramp.hex("#FFC02E"), DIM_GOLD = Ramp.hex("#A8680C");
 
     /**
      * The colours of one skin: hide, the line along the back, forelock and scars, horns, and the hilts.
@@ -36,7 +35,6 @@ public final class NineBlades implements Creature {
         Ramp.of("#B98A32", "#DDB050", "#F3D27E"), Ramp.of("#C9AE72", "#E3D2A6", "#F3EACF", "#FCF8EA", "#FFFFFF"),
         Ramp.of("#0C0B10", "#1A181F", "#2A2731", "#3D3946", "#565060"), Ramp.of("#7A4300", "#B87008", "#E8A320", "#FFD25E", "#FFF0B8"), true);
 
-    private static final int BLADES = 9;
 
     /** Set at the start of each painting. */
     private Colours c;
@@ -44,17 +42,12 @@ public final class NineBlades implements Creature {
     @Override public String id() { return "nine_blades"; }
 
     @Override public List<Look> looks() {
-        List<Look> looks = new ArrayList<>(List.of(new Look("nine_blades", "nine_blades", "nine_blades_glow", 1),
-            new Look("b", "nine_blades_b", "nine_blades_b_glow", 1), new Look("rare", "nine_blades_rare", "nine_blades_rare_glow", 1)));
-        for (int i = 0; i < BLADES; i++) {
-            looks.add(new Look("loose_" + i, "nine_blades", "nine_blades_loose_" + i, 1));
-            looks.add(new Look("rare_loose_" + i, "nine_blades_rare", "nine_blades_rare_loose_" + i, 1));
-        }
-        return looks;
+        return List.of(new Look("nine_blades", "nine_blades", "nine_blades_glow", 1),
+            new Look("b", "nine_blades_b", "nine_blades_b_glow", 1), new Look("rare", "nine_blades_rare", "nine_blades_rare_glow", 1));
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        c = look.name().equals("b") ? RED : look.name().startsWith("rare") ? WHITE : OLD;
+        c = look.name().equals("b") ? RED : look.name().equals("rare") ? WHITE : OLD;
         // Short hair, nearly black on the neck and the legs, a little browner over the hips.
         t.fill("*", p -> p.box.plane() ? 0 : c.hide.at(p.tone() + 0.12 + 0.1 * hair(p) + 0.01 * (p.y - 16) + 0.006 * Math.max(0, p.z)));
         // The pale line that every wild bull has along its back.
@@ -63,7 +56,7 @@ public final class NineBlades implements Creature {
         t.fringe("dewlap:left", c.hide, true, 0.4);
         scars(t);
         head(t);
-        hilts(t, look);
+        hilts(t);
         t.fill("tail_tuft", p -> c.hide.at(0.1 + 0.3 * Pattern.hash(p.fx, p.fy / 3, 5)));
         // Cloven, with the split in the middle of the front.
         t.fill("hoof_*", p -> p.up > 0.5 ? c.hide.at(0.1) : Ramp.hex(p.face == Face.FRONT && p.fx == p.fw / 2 ? "#0F0C0B" : p.fy == 0 ? "#4A413A" : "#2B2521"));
@@ -102,12 +95,9 @@ public final class NineBlades implements Creature {
         t.fill("horn_tip_l", p -> c.horn.at(0.5 - 0.1 * (p.x - 17)));
         t.fill("ear_*:front", p -> p.fx > 0 && p.fx < p.fw - 1 && p.fy > 0 ? c.stripe.at(0.2) : Tex.KEEP);
     }
-    /** Rusty iron, a worn grip, and a glint on the one that can be pulled. */
-    private void hilts(Tex t, Look look) {
+    /** Rusty iron and a worn grip. */
+    private void hilts(Tex t) {
         t.fill("iron_*,guard_*,pommel_*", p -> c.iron.at(p.tone() + 0.1 + 0.4 * (Pattern.hash(p.u, p.v, 31) - 0.5)));
         t.fill("grip_*", p -> LEATHER.at(Math.floorMod(p.u, 2) == 0 ? 0.35 : 0.8));
-        for (int i = 0; i < BLADES; i++) {
-            if (look.name().endsWith("loose_" + i)) t.light("guard_" + i + ",pommel_" + i + ",grip_" + i + ",iron_" + i, p -> GLINT);
-        }
     }
 }

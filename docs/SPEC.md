@@ -6,7 +6,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 
 ## What the player wants from it
 - Works in any survival world. Feels like vanilla Minecraft: pixel art at vanilla resolution, blocky models, vanilla-style sounds and text.
-- Fun that changes how you play, not a gimmick. Every fight is different: one clear trick per beast that a player can work out by watching it.
+- Fun that changes how you play, not a gimmick. Every fight is different: one clear trick per ordinary beast that a player can work out by watching it. Bosses have none, they are plain hard fights.
 - Beasts live in biomes that make sense for them.
 - Limits: no handcrafted worlds, no big hand-built maps, no changes to how vanilla mobs think, nothing that needs unloaded chunks. Small code-built structures are fine.
 - No lag: no per-tick world scans, no block-entity spam, particles kept modest.
@@ -33,7 +33,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `emberwolf` | fire | plains, savanna, taiga; packs of 3-4 at night | The pack circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
 | `razorback` | sharpness | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
 | `goldwing` | fortune | windswept hills and forests, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies off with it and drops it where it lands. Hooked with a fishing rod it drops to the ground. |
-| `stormheron` | lightning | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. A lightning rod catches the bolt and stuns the bird. |
+| `stormheron` | lightning | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. It is a boss now, so it has no trick. |
 | `anvilback` | unbreaking | badlands, desert, stony shore | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
 | `quarrymole` | efficiency | underground, stone layers, near players who mine | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |
 | `hushmoth` | silk touch | lush caves, dripstone, deep dark edges | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
