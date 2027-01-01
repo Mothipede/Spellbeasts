@@ -62,11 +62,12 @@ public final class NoMessageTests {
         helper.succeed();
     }
 
-    /** Below its name an item only has what the game itself writes there. */
+    /** Below its name an item only has what the game itself writes there. Only the tablets for the altar say what they are for. */
     @GameTest
     public void noItemExplainsItself(GameTestHelper helper) {
         List<String> found = new ArrayList<>();
-        BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Spellbeasts.MOD_ID)).forEach(item ->
+        BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Spellbeasts.MOD_ID))
+                .filter(item -> !BuiltInRegistries.ITEM.getKey(item).getPath().startsWith("altar_piece_")).forEach(item ->
                 new ItemStack(item).getTooltipLines(Item.TooltipContext.of(helper.getLevel()), null, TooltipFlag.NORMAL).stream().skip(1)
                         .filter(line -> line.toString().contains(Spellbeasts.MOD_ID)).forEach(line -> found.add(item + ": " + line.getString())));
         helper.assertTrue(found.isEmpty(), "These explain themselves: " + found);

@@ -11,11 +11,15 @@ import dev.spellbeasts.colosseum.Island;
 import dev.spellbeasts.item.ModItems;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -23,6 +27,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
 
@@ -64,7 +69,15 @@ public enum Lands implements StringRepresentable {
         this.color = color;
         this.island = island;
         this.beasts = List.of(beasts);
-        this.piece = ModItems.register("altar_piece_" + name, Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+        this.piece = ModItems.register("altar_piece_" + name, properties -> new Tablet(properties, color), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().component(DataComponents.LORE, tooltip()));
+    }
+
+    /** That it is one of six, and what a click does. */
+    private static ItemLore tooltip() {
+        // Without this style, such lines are purple and slanted.
+        Style plain = Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false);
+        return new ItemLore(Stream.of("item.spellbeasts.altar_piece.one_of_six", "item.spellbeasts.altar_piece.leads_to_temple")
+                .<Component>map(key -> Component.translatable(key).withStyle(plain)).toList());
     }
 
     /** Does nothing itself: calling it loads this class, and that registers the pieces. */
@@ -135,5 +148,20 @@ public enum Lands implements StringRepresentable {
     @Override
     public String getSerializedName() {
         return name;
+    }
+
+    /** A piece of the altar, with its name in the color of its stone. */
+    private static final class Tablet extends Item {
+        private final int color;
+
+        private Tablet(Properties properties, int color) {
+            super(properties);
+            this.color = color;
+        }
+
+        @Override
+        public Component getName(ItemStack stack) {
+            return super.getName(stack).copy().withColor(color);
+        }
     }
 }
