@@ -64,7 +64,7 @@ public final class WildPagePictures implements FabricClientGameTest {
             leaf(context, wilds, "wilds", 13);
             wilds.save();
             Sheet curses = new Sheet(context, "bestiary_curses", 1280, 960);
-            leaf(context, curses, "curses", 10);
+            leaf(context, curses, "curses", 11);
             curses.save();
             Sheet lore = new Sheet(context, "bestiary_lore", 1280, 960);
             leaf(context, lore, "lore", 4);
