@@ -22,8 +22,19 @@
     {
       "type": "minecraft:block_predicate_filter",
       "predicate": {
-        "type": "minecraft:would_survive",
-        "state": "spellbeasts:paper_sapling"
+        "type": "minecraft:matching_blocks",
+        "offset": [
+          0,
+          -1,
+          0
+        ],
+        "blocks": [
+          "minecraft:snow_block",
+          "minecraft:gravel",
+          "spellbeasts:crimson_moss",
+          "spellbeasts:paper_soil",
+          "minecraft:mud"
+        ]
       }
     }
   ]

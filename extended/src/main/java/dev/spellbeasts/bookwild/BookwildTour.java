@@ -107,7 +107,7 @@ public enum BookwildTour {
     }
 
     private static boolean isLand(BlockState ground) {
-        return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.CRIMSON_MOSS);
+        return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.CRIMSON_MOSS) || ground.is(Blocks.SNOW_BLOCK) || ground.is(Blocks.GRAVEL);
     }
 
     private static int top(ServerLevel wild, int x, int z) {

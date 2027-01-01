@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.lureangler.LureAnglerModule;
+import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.test.Fixtures;
 import java.io.IOException;
@@ -18,6 +19,9 @@ import java.util.Set;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
@@ -213,7 +217,10 @@ public class BookwildWorldTests {
         helper.assertTrue(land.groundShare("black_spires", "crimson_moss") > 0.1, "the spires should have some moss");
         long open = land.grounds.entrySet().stream().filter(entry -> entry.getKey().endsWith(" pale_stone")).mapToInt(Map.Entry::getValue).sum();
         helper.assertTrue(open == 0, "white stone lies open in " + open + " places");
-        for (String block : new String[] {"runesilver_ore", "pale_stone", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "bleached_log", "thorny_bleached_log", "crimson_leaves",
+        helper.assertTrue(land.groundShare("blank_page", "crimson_moss") < 0.15 && land.groundShare("blank_page", "powder_snow") > 0.03
+            && land.groundShare("blank_page", "white_ice") > 0.05 && land.groundShare("blank_page", "gravel") > 0.05, "the grove should be snow, ice and stone");
+        assertBeachTreesAreDead(helper, wild);
+        for (String block : new String[] {"white_lily", "powder_snow", "runesilver_ore", "pale_stone", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "bleached_log", "thorny_bleached_log", "crimson_leaves",
             "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "crimson_litter", "white_litter", "golden_litter", "leaf_litter", "bramble", "poison_cap",
             "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
@@ -228,6 +235,27 @@ public class BookwildWorldTests {
         assertMagmaIsInside(helper, wild);
         helper.assertTrue(land.count("crimson_leaves") * 5 > land.biomes.getOrDefault("paper_forest", 0), "the forest has too few trees");
         helper.succeed();
+    }
+
+    /** Nothing with leaves grows out of the mud beside the oil. */
+    private static void assertBeachTreesAreDead(GameTestHelper helper, ServerLevel wild) {
+        int dead = 0, living = 0;
+        for (BlockPos foot : BlockPos.betweenClosed(-180, 36, -180, 179, 44, 179)) {
+            BlockState log = wild.getBlockState(foot);
+            if (!log.is(BlockTags.LOGS) || log.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y || wild.getBlockState(foot.below()).is(BlockTags.LOGS)) {
+                continue;
+            }
+            if (Direction.Plane.HORIZONTAL.stream().filter(side -> wild.getBlockState(foot.below().relative(side)).is(Blocks.MUD)).count() > 1) {
+                if (log.is(BookwildBlocks.PAPER_LOG)) {
+                    dead++;
+                } else {
+                    living++;
+                    System.out.println("BOOKWILD living tree on the beach at " + foot.toShortString() + " of " + log);
+                }
+            }
+        }
+        System.out.println("BOOKWILD trees on the beach: dead " + dead + ", living " + living);
+        helper.assertTrue(dead > 0 && living == 0, living + " living trees on the beach");
     }
 
     /** The glow in the spires shows only through the split in front of it, and never lies on the outside of a mountain. */

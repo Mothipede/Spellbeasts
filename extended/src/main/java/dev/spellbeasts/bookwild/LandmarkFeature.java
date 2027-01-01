@@ -33,6 +33,8 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
     private static final int GAP = 3;
     /** How far down the red earth is torn open. */
     private static final int DEEPEST = 7;
+    /** The highest ground that still belongs to the beach. The oil ends at 39. */
+    private static final int BEACH_TOP = 43;
 
     @Override
     public MapCodec<LandmarkFeature> codec() {
@@ -58,7 +60,7 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                 yield false;
             }
             case RIBS -> land.ribs();
-            case THORN_TREE -> land.thornTree();
+            case THORN_TREE -> isBeach(level, random, origin) ? land.deadTree() : land.thornTree();
             case DEAD_TREE -> land.deadTree();
             case FROZEN_POOL -> land.pool(2.6 + 2 * random.nextDouble(), BookwildBlocks.WHITE_ICE.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState());
             case ICE_CLUMP -> land.iceClump();
@@ -67,6 +69,17 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             case LAVA_CRACK -> land.lavaCrack();
             case MAGMA_CRACK -> land.magmaCrack();
         };
+    }
+
+    /** On mud, or so low beside the oil that it might as well be. */
+    static boolean isBeach(WorldGenLevel level, RandomSource random, BlockPos origin) {
+        Land land = new Land(level, random, origin);
+        BlockPos under = land.at(0, land.ground(0, 0), 0);
+        return level.getBlockState(under).is(Blocks.MUD) || under.getY() <= BEACH_TOP && land.isAtShore(false);
+    }
+
+    static boolean deadTree(WorldGenLevel level, RandomSource random, BlockPos origin) {
+        return new Land(level, random, origin).deadTree();
     }
 
     /** Every square of chunks has one chunk whose turn it is. */
@@ -116,7 +129,8 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
         /** Nothing here may cut into buildings, other landmarks or a lake. */
         private boolean isLand(BlockPos pos) {
             BlockState state = level.getBlockState(pos);
-            return (state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS) || state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(Blocks.MUD))
+            return (state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS) || state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(Blocks.MUD)
+                || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.GRAVEL))
                 && level.getFluidState(pos.above()).isEmpty();
         }
 

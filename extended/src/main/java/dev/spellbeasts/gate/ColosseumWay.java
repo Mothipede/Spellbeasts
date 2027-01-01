@@ -1,6 +1,7 @@
 package dev.spellbeasts.gate;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.BookwildSounds;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import java.util.List;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The way from the altar to the colosseum and back. In the colosseum it opens only once the boss of the bosses has been beaten, so
+ * The way from the altar to the colosseum, and from there back into the Rune Wilds. In the colosseum it opens only once the boss of the bosses has been beaten, so
  * whoever goes in has to win or die. The tablets stay on the altar until somebody wins, and what a dead player had waits at the entrance of
  * the arena.
  */
@@ -120,6 +121,20 @@ public final class ColosseumWay {
             ServerLevel colosseum = from.getServer().getLevel(ColosseumModule.DIMENSION);
             return colosseum != null && Arrivals.isReady(colosseum, BlockPos.containing(ColosseumModule.ENTRANCE));
         }
+        ServerLevel wild = from.getServer().getLevel(BookwildModule.DIMENSION);
+        BlockPos bed = bedIn(wild, player);
+        if (bed != null) {
+            if (!Arrivals.isReady(wild, bed)) {
+                return false;
+            }
+            if (wakeUp(wild, player) != null) {
+                return true;
+            }
+        }
+        BlockPos first = WayHome.firstArrival(player);
+        if (wild != null && first != null) {
+            return Arrivals.isReady(wild, first);
+        }
         GlobalPos altar = player.getAttached(ALTAR);
         ServerLevel level = altar == null ? null : from.getServer().getLevel(altar.dimension());
         return level == null || Arrivals.isReady(level, altar.pos());
@@ -131,11 +146,33 @@ public final class ColosseumWay {
             player.setAttached(ALTAR, GlobalPos.of(from.dimension(), pos.immutable()));
             return colosseum == null ? null : arrive(colosseum, ColosseumModule.ENTRANCE, 180);
         }
+        // It stays in the Rune Wilds: to the bed one has there, or else to where one arrived the very first time.
+        ServerLevel wild = from.getServer().getLevel(BookwildModule.DIMENSION);
+        TeleportTransition toBed = bedIn(wild, player) == null ? null : wakeUp(wild, player);
+        if (toBed != null) {
+            return toBed;
+        }
+        BlockPos first = WayHome.firstArrival(player);
+        if (wild != null && first != null) {
+            return arrive(wild, GateTravel.spotBeside(wild, player, first), player.getYRot());
+        }
+        // Whoever never took a portal comes back to the altar, and whoever came by a command doesn't even have that.
         GlobalPos altar = player.getAttached(ALTAR);
         ServerLevel level = altar == null ? null : from.getServer().getLevel(altar.dimension());
         Vec3 spot = level == null ? null : spotBeside(level, altar.pos());
-        // Whoever came by a command has no altar.
         return spot != null ? arrive(level, spot, player.getYRot()) : player.findRespawnPositionAndUseSpawnBlock(false, ColosseumWay::playSound);
+    }
+
+    /** Where this player set their spawn, if that is in the Rune Wilds. The bed may be gone. */
+    private static @Nullable BlockPos bedIn(@Nullable ServerLevel wild, ServerPlayer player) {
+        ServerPlayer.RespawnConfig respawn = player.getRespawnConfig();
+        return wild != null && respawn != null && respawn.respawnData().dimension() == wild.dimension() ? respawn.respawnData().pos() : null;
+    }
+
+    /** Beside their bed, or null if it is gone or blocked. */
+    private static @Nullable TeleportTransition wakeUp(ServerLevel wild, ServerPlayer player) {
+        TeleportTransition trip = player.findRespawnPositionAndUseSpawnBlock(false, ColosseumWay::playSound);
+        return trip.missingRespawnBlock() || trip.newLevel() != wild ? null : trip;
     }
 
     private static @Nullable Vec3 spotBeside(ServerLevel level, BlockPos altar) {
