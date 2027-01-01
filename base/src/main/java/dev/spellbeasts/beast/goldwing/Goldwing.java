@@ -561,8 +561,8 @@ public final class Goldwing extends BeastEntity {
 
     /** Falls out of the air, and can't hold on to anything. */
     @Override
-    public boolean open(int ticks) {
-        boolean opened = super.open(ticks);
+    protected boolean loseFooting(int ticks) {
+        boolean opened = super.loseFooting(ticks);
         if (opened) {
             stealing = false;
             setNoGravity(false);

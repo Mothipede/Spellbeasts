@@ -10,24 +10,17 @@ import dev.spellbeasts.boss.Show;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Grandmother Shell, the spell boss of the forests, the jungles and the dry lands: the first of the Anvilbacks. Hardly anything
- * gets through her shell. But when her charge hits nobody, her tusks get stuck in the ground, and she kneels. Whoever jumps up
- * then and strikes down into the crack on her back breaks her open.
+ * Grand Shell, the spell boss of the forests, the jungles and the dry lands: the first of the Anvilbacks. She is
+ * slow and takes a lot of blows, and the ground goes with everything she does.
  */
 public final class MotherShell extends SpellBoss {
     static final Attack PLOUGH = new Attack("plough", 28, 30, 24, 14, 12);
@@ -37,10 +30,6 @@ public final class MotherShell extends SpellBoss {
     static final Attack STONES = new Attack("stones", 24, 40, 16, 16, 7);
     /** Draws everything in, and then shakes off whoever stands round her. */
     static final Attack BUCK = new Attack("buck", 24, 6, 20, 4.2F, 9);
-    /** Not a blow: what comes after a {@link #PLOUGH} that has hit nobody. */
-    static final Attack STUCK = new Attack("stuck", 80, 0, 16, 0, 0);
-
-    static final int CRACKED_FOR = 100;
 
     private static final double PLOUGH_SPEED = 0.5;
     private static final float PLOUGH_WIDTH = 1.5F;
@@ -72,56 +61,15 @@ public final class MotherShell extends SpellBoss {
     /** Nearer than this she doesn't have to run or throw. */
     private static final double CLOSE = 4;
 
-    /** How much of a blow gets through the shell. From in front it lands on her head. */
-    private static final float SHELL = 0.45F;
-    /** Cosine of 60 degrees. */
-    private static final double FRONT = 0.5;
-
     private @Nullable FloorLine lane;
     private boolean raisesRows;
     /** Where the stones hang that she is about to throw. */
     private final List<Vec3> stones = new ArrayList<>();
     private boolean hasHit;
     private boolean isSecondStamp;
-    private boolean wasOpen;
 
     MotherShell(EntityType<? extends MotherShell> entityType, Level level) {
         super(entityType, level);
-    }
-
-    // The shell and its crack
-
-    /** Whether this blow comes down from above into the crack, while she can't lift her head. */
-    private boolean goesIntoTheCrack(DamageSource source) {
-        return currentAttack() == STUCK && attackTicks() < STUCK.windUp() && source.isDirect()
-                && source.getEntity() instanceof LivingEntity attacker && !attacker.onGround() && attacker.fallDistance > 0;
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        if (goesIntoTheCrack(source) && open(CRACKED_FOR)) {
-            // Otherwise a blow from just before would swallow this one.
-            damageCooldownTime = 0;
-            playSound(MotherShellModule.CRACK, 2, 1);
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SHROOMLIGHT.defaultBlockState()), getX(), getY(0.8), getZ(), 40, 0.5, 0.2, 0.5, 0.2);
-        }
-        return super.hurtServer(level, source, damage);
-    }
-
-    @Override
-    protected float damageTaken(DamageSource source, float amount) {
-        boolean isShielded = !isOpen() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && (shownAttack() == BUCK || !comesFromTheFront(source));
-        if (isShielded && source.getEntity() != null) {
-            playSound(MotherShellModule.CLANG, 1, 1);
-        }
-        return super.damageTaken(source, amount) * (isShielded ? SHELL : 1);
-    }
-
-    private boolean comesFromTheFront(DamageSource source) {
-        // An arrow may be anywhere round her when it hits, so what counts is where it came from.
-        Vec3 from = source.getDirectEntity() instanceof Projectile arrow && arrow.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4 ? arrow.getDeltaMovement().reverse()
-                : source.getSourcePosition() != null ? source.getSourcePosition().subtract(position()) : Vec3.ZERO;
-        return from.multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) >= FRONT;
     }
 
     // Choosing
@@ -143,13 +91,13 @@ public final class MotherShell extends SpellBoss {
 
     @Override
     protected int restAfter(Attack attack) {
-        return attack == STUCK ? 6 : isWeak() ? 14 : attack == SWEEP || attack == TAIL ? 18 : 28;
+        return isWeak() ? 14 : attack == SWEEP || attack == TAIL ? 18 : 28;
     }
 
     /** The tail aims by itself, at whoever is behind her. */
     @Override
     protected float turnSpeed() {
-        return currentAttack() == TAIL || currentAttack() == BUCK || currentAttack() == STUCK ? 0 : 8;
+        return currentAttack() == TAIL || currentAttack() == BUCK ? 0 : 8;
     }
 
     @Override
@@ -166,8 +114,6 @@ public final class MotherShell extends SpellBoss {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == PLOUGH) {
             tickPlough(level, tick);
-        } else if (attack == STUCK) {
-            tickStuck(level, tick);
         } else if (attack == STAMP) {
             tickStamp(level, tick);
         } else if (attack == STONES) {
@@ -215,8 +161,11 @@ public final class MotherShell extends SpellBoss {
         if (run < 0) {
             return;
         }
-        boolean isStopped = run > 1 && horizontalCollision || isEdgeAhead(PLOUGH_SPEED, 1, 3);
-        if (PLOUGH.isActive(tick) && !isStopped) {
+        if (PLOUGH.isActive(tick)) {
+            if (run > 1 && horizontalCollision || isEdgeAhead(PLOUGH_SPEED, 1, 3)) {
+                endEarly();
+                return;
+            }
             dash(PLOUGH_SPEED);
             if (run % STEP_EVERY == 0) {
                 playSound(MotherShellModule.PLOUGHS, 2, 1);
@@ -229,38 +178,26 @@ public final class MotherShell extends SpellBoss {
                 }
             }
             strikeAround(position().add(aim()), PLOUGH_WIDTH + 0.4, PLOUGH);
-            return;
-        }
-        if (run <= PLOUGH.active()) {
+        } else if (run == PLOUGH.active()) {
             dash(0);
             if (lane != null) {
                 lane.discard();
             }
             if (!hasHit) {
-                startAttack(STUCK);
-            } else if (isStopped) {
-                stopAttack();
+                digIn(level);
             }
         }
     }
 
-    private void tickStuck(ServerLevel level, int tick) {
+    /** Her charge has hit nobody: her whole weight goes on through the ground in front of her. */
+    private void digIn(ServerLevel level) {
         Vec3 tusks = position().add(aim().scale(2.6));
-        if (tick == 0) {
-            playSound(MotherShellModule.STUCK_SOUND, 2, 1);
-            throwUpGround(tusks, 50, 0.6);
-            // Her whole weight goes on through the ground in front of her.
-            wave(tusks, yawOf(aim()), 75, 8, 13, PLOUGH).appear();
-            for (int i = -2; i <= 2; i++) {
-                Vec3 out = aim().yRot(-i * 0.6F);
-                spike(tusks.add(out.scale(1.8)), yawOf(out), 2.8 - 0.5 * Math.abs(i), STUCK.windUp());
-            }
-        } else if (tick % 20 == 5 && tick < STUCK.windUp()) {
-            playSound(MotherShellModule.PULL, 1.5F, 1);
-            throwUpGround(tusks, 14, 0.5);
-        } else if (tick == STUCK.windUp()) {
-            playSound(MotherShellModule.HEAVE, 1.5F, 1);
-            throwUpGround(tusks, 40, 0.6);
+        playSound(MotherShellModule.DIG_IN, 2, 1);
+        throwUpGround(tusks, 50, 0.6);
+        wave(tusks, yawOf(aim()), 75, 8, 13, PLOUGH).appear();
+        for (int i = -2; i <= 2; i++) {
+            Vec3 out = aim().yRot(-i * 0.6F);
+            spike(tusks.add(out.scale(1.8)), yawOf(out), 2.8 - 0.5 * Math.abs(i), PLOUGH.recovery());
         }
     }
 
@@ -358,18 +295,5 @@ public final class MotherShell extends SpellBoss {
         if (attack == PLOUGH || attack == BUCK || attack == TAIL) {
             toss(victim, victim.position().subtract(position()), 0.9);
         }
-    }
-
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (level().isClientSide()) {
-            return;
-        }
-        // Whoever still stands beside her when she gets up again is shaken off.
-        if (wasOpen && !isOpen() && isAlive() && currentAttack() == null) {
-            startAttack(BUCK);
-        }
-        wasOpen = isOpen();
     }
 }

@@ -5,7 +5,7 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * The Stormheron has the shape and the colours of the first one, Long Thunder: ragged wings that hang behind it like a coat, and
+ * The Storm Heron has the shape and the colours of the first one, Long Thunder: ragged wings that hang behind it like a coat, and
  * seven long quills on its nape. The second skin is black as night. A rare one is white as a flash, with black flight feathers, and
  * the lightning that has struck it never went out: its burns and quills glow gold all the time.
  */

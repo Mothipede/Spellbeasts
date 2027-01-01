@@ -1,4 +1,4 @@
-# The Quiet One: the first Hushmoth. Pale, hunched under a great ruff, its wings moth-eaten and ending in torn tails.
+# Quiet One: the first Hushmoth. Pale, hunched under a great ruff, its wings moth-eaten and ending in torn tails.
 # The pattern on the two upper wings is a sleeping face: eyes on the inner parts, so that they don't fold in the middle.
 model quiet_one
 class QuietOne dev.spellbeasts.client.beast.quietone

@@ -204,7 +204,7 @@ public final class StormheronExtendedTests {
         });
     }
 
-    /** A player with a level III Stormheron in this item. */
+    /** A player with a level III Storm Heron in this item. */
     private static ServerPlayer holding(GameTestHelper helper, Item item) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(-1.5, 0, 0));
         player.setItemInHand(InteractionHand.MAIN_HAND, ExtendedFixtures.with(item, StormheronModule.TYPE, 3));

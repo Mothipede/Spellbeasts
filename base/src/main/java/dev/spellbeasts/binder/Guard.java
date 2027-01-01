@@ -137,7 +137,7 @@ public final class Guard extends Binder {
             setDeltaMovement(Vec3.ZERO);
             strikeAround(position(), SMASH_RADIUS, SMASH);
             playSound(BinderSounds.SMASH, 1.2F, 1);
-            stagger();
+            groan();
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()),
                     getX(), getY(), getZ(), 60, SMASH_RADIUS / 2, 0.1, SMASH_RADIUS / 2, 0.15);
         } else if (tick > landing && tick % 5 == 0) {

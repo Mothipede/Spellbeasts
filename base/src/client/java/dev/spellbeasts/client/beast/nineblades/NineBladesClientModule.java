@@ -10,7 +10,7 @@ public final class NineBladesClientModule {
     public static final ModelLayerLocation BLADE_LAYER = Shown.layer("old_blade", OldBladeShape::createLayer);
 
     public static void register() {
-        Shown.entity(NineBladesModule.TYPE.entity(), context -> new NineBladesRenderer<>(context, NineBladesModule.TYPE.attacks()));
+        Shown.entity(NineBladesModule.TYPE.entity(), NineBladesRenderer::new);
         Shown.entity(NineBladesModule.BLADE, OldBladeRenderer::new);
     }
 

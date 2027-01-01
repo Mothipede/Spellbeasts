@@ -8,7 +8,7 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Puts Grandmother Shell's shape, animations and textures together. */
+/** Puts Grand Shell's shape, animations and textures together. */
 final class MotherShellRenderer extends PlainBeastRenderer<MotherShell> {
     private static final BeastAnimations ANIMATIONS = BeastAnimations.of(MotherShellAnimations.ALL, new Gait(MotherShellAnimations.WALK, 14, 0.7F));
 

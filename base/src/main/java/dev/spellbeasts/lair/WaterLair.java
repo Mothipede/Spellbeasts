@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 /**
  * The stone head of a forgotten sea king looks out of a reef, up to its beard in the water. One swims or rows into its mouth. The
  * throat bends, and behind it lies a grotto whose roof has fallen in: a lagoon with dry ledges round it, a rock arch over it with
- * the anchor of the ship that broke on the reef. Under the open sky the Stormheron can call its lightning.
+ * the anchor of the ship that broke on the reef. Under the open sky the Storm Heron can call its lightning.
  *
  * <p>The door is at the height of the sea, whatever the depth: the reef goes down to the bed by itself.
  */
@@ -417,7 +417,7 @@ final class WaterLair extends LairDesign {
                 }
                 stair(level, chunk, Blocks.DARK_PRISMARINE_STAIRS, AHEAD, Half.TOP, C + across, y + 4, MID + 12);
             }
-            // One pillar carries its lightning rod still, the other has fallen over. The rod sends the heron's bolt back.
+            // One pillar carries its lightning rod still, the other has fallen over.
             fill(level, chunk, Blocks.PRISMARINE_BRICKS, C - 6, y, SHRINE, C - 6, y + 1, SHRINE);
             put(level, chunk, Blocks.CUT_COPPER.waxed().oxidized(), C - 6, y + 2, SHRINE);
             put(level, chunk, Blocks.LIGHTNING_ROD.waxed().oxidized(), C - 6, y + 3, SHRINE);

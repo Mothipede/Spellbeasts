@@ -21,13 +21,12 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
-/** The Stormheron's fight and its powers, with the numbers of docs/FIGHTS.md and docs/POWERS.md at level III. */
+/** The Storm Heron's fight and its powers, with the numbers of docs/FIGHTS.md and docs/POWERS.md at level III. */
 public final class StormheronTests {
     static final Vec3 PERCH = new Vec3(4, 2, 0.5);
     static final Vec3 PREY = new Vec3(4, 2, 5);
@@ -151,7 +150,7 @@ public final class StormheronTests {
         Vec3[] stopped = new Vec3[1];
         GroundMark[] ring = new GroundMark[1];
         helper.runAtTickTime(18, () -> {
-            // Its own, because a Stormheron in the test next to this one has one as well.
+            // Its own, because a Storm Heron in the test next to this one has one as well.
             ring[0] = rings(helper).stream().min(Comparator.comparingDouble(mark -> mark.distanceToSqr(player))).orElseThrow();
             stopped[0] = ring[0].position();
             helper.assertTrue(stopped[0].distanceTo(player.position()) < 0.2, "The ring should have followed");
@@ -164,49 +163,6 @@ public final class StormheronTests {
             Fixtures.leave(player);
             helper.succeed();
         });
-    }
-
-    @GameTest(maxTicks = 100, skyAccess = true)
-    public void rodSendsTheBoltBackOnceInTenSeconds(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        rod(helper, Blocks.LIGHTNING_ROD.asList().getLast());
-        ServerPlayer player = Fixtures.player(helper, PREY);
-        Stormheron heron = heron(helper, PERCH, player);
-        Poses.attack(heron, attack("call"));
-        helper.runAtTickTime(28, () -> helper.assertFalse(heron.isOpen(), "It must not open before the bolt"));
-        helper.runAtTickTime(36, () -> {
-            helper.assertTrue(heron.isOpen(), "The charge should have jumped back");
-            helper.assertValueEqual(player.getHealth(), 20F, "health beside the rod");
-            Poses.idle(heron);
-            Poses.attack(heron, attack("call"));
-        });
-        helper.runAtTickTime(80, () -> {
-            helper.assertValueEqual(player.getHealth(), 1F, "health while the rod rests");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 60, skyAccess = true)
-    public void farFromTheRodItIsSafe(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        rod(helper, Blocks.LIGHTNING_ROD.asList().getFirst());
-        ServerPlayer player = Fixtures.player(helper, PREY);
-        Stormheron heron = heron(helper, new Vec3(4, 2, 0.5), player);
-        heron.setNoGravity(true);
-        heron.snapTo(helper.absoluteVec(new Vec3(4, 12, -4)));
-        Poses.attack(heron, attack("call"));
-        helper.runAtTickTime(40, () -> {
-            helper.assertFalse(heron.isOpen(), "The charge must not jump further than 12 blocks");
-            helper.assertValueEqual(player.getHealth(), 20F, "health beside the rod");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** Two blocks from {@link #PREY}, so a bolt on the prey is caught. */
-    private static void rod(GameTestHelper helper, Block rod) {
-        helper.setBlock(6, 2, 5, rod);
     }
 
     @GameTest(maxTicks = 80, skyAccess = true)

@@ -19,7 +19,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Quiet One, the spell boss of the caves: the first of the Hushmoths. The dark behind it is full of eyes, and one after another
- * shoots. Whoever doesn't look at it when it hangs behind them, with their own heart in their ears, gets kissed. Caught out at that, it falls to the ground.
+ * Quiet One, the spell boss of the caves: the first of the Hushmoths. The dark behind it is full of eyes, and one after another
+ * shoots. Whoever hears their own heart has it hanging behind them, and gets kissed unless they get away.
  */
 public final class QuietOne extends SpellBoss {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 11, 10);
@@ -41,8 +40,6 @@ public final class QuietOne extends SpellBoss {
 
     /** Wraps itself up and calls moths from all round, which bring it new life until somebody hits it. */
     static final Attack MEND = new Attack("mend", 20, 60, 14, 0, 0);
-
-    static final int CAUGHT_FOR = 80;
 
     // Swoop
     private static final double SWOOP_SPEED = 0.85;
@@ -71,15 +68,13 @@ public final class QuietOne extends SpellBoss {
     private static final int BEAM_FOR = 7;
     private static final float BEAM_RADIUS = 1.3F;
     private static final float GREAT_BEAM_RADIUS = 2.4F;
-    /** How near the middle of the screen it has to be, as a cosine. */
-    private static final double LOOKS = 0.6;
     private static final int DAZED = 60;
 
     // Kiss
     private static final int FIRST_BEAT = 4;
     private static final int SECOND_BEAT = 13;
-    /** From then on it stays where it is, and whoever looks at it has caught it. */
-    static final int SETTLES = 12;
+    /** From then on it stays where it is. */
+    static final int SETTLES = 8;
     private static final double GLIDES = 0.95;
     private static final double BEHIND = 2.3;
     private static final int KISS_PAUSE = 8 * 20;
@@ -325,13 +320,10 @@ public final class QuietOne extends SpellBoss {
             // Without a sound, round to the back of whoever it is after.
             Vec3 place = target.position().subtract(Vec3.directionFromRotation(0, target.getYHeadRot()).scale(BEHIND));
             glide(level, floor(place));
-        } else if (tick < KISS.windUp() && target instanceof Player player && isLookedAtBy(player) && open(CAUGHT_FOR)) {
-            damageCooldownTime = 0;
-            playSound(QuietOneModule.FALL, 2, 1);
-            return;
         }
-        turnAim(target.position(), 40);
-        if (tick == KISS.windUp()) {
+        if (tick < KISS.windUp() - AIM_LOCK) {
+            turnAim(target.position(), 40);
+        } else if (tick == KISS.windUp()) {
             playSound(QuietOneModule.KISS_SOUND, 2, 1);
         }
         if (KISS.isActive(tick)) {
@@ -390,12 +382,6 @@ public final class QuietOne extends SpellBoss {
 
     private boolean isFree(ServerLevel level, Vec3 place) {
         return level.noCollision(this, getBoundingBox().move(place.subtract(position())).deflate(0.2, 0.1, 0.2));
-    }
-
-    /** Whether this player has it near the middle of their screen, with nothing in between. */
-    private boolean isLookedAtBy(Player player) {
-        Vec3 to = getBoundingBox().getCenter().subtract(player.getEyePosition());
-        return player.getViewVector(1).dot(to.normalize()) > LOOKS && player.hasLineOfSight(this);
     }
 
     @Override

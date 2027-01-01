@@ -122,7 +122,7 @@ public final class JournalKeeper {
             Fighter killer = foe(source.getEntity() != null ? source.getEntity() : player.getKillCredit());
             if (killer != null) {
                 meet(player, killer).hurt = true;
-                Journal.write(player, idOf(killer), JournalKeeper::withHint);
+                Journal.write(player, idOf(killer), page -> withHint(page, killer));
             }
         } else if (source.getEntity() instanceof ServerPlayer player && foe(victim) instanceof Fighter foe) {
             meet(player, foe);
@@ -145,13 +145,13 @@ public final class JournalKeeper {
         fight.lastBlow = now;
         hush(player);
         boolean stuck = fight.length >= HINT_AFTER;
-        Journal.write(player, id, page -> stuck ? withHint(page.with(Page.Note.MET)) : page.with(Page.Note.MET));
+        Journal.write(player, id, page -> stuck ? withHint(page.with(Page.Note.MET), foe) : page.with(Page.Note.MET));
         return fight;
     }
 
-    /** Who knows the trick needs no hint, and must not hear the quill for nothing. */
-    private static Page withHint(Page page) {
-        return page.has(Page.Note.TRICK) ? page : page.with(Page.Note.HINT);
+    /** Who knows the trick needs no hint, and must not hear the quill for nothing. Bosses have no trick. */
+    private static Page withHint(Page page, Fighter foe) {
+        return page.has(Page.Note.TRICK) || foe.isBoss() ? page : page.with(Page.Note.HINT);
     }
 
     private static void printFound(ServerPlayer hunter, BeastEntity beast) {

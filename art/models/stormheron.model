@@ -1,5 +1,5 @@
 uses long_thunder
-# The Stormheron. It has the shape of Long Thunder, and stands, wades, lies and dies like it; what it does in a fight, and how it eats
+# The Storm Heron. It has the shape of Long Thunder, and stands, wades, lies and dies like it; what it does in a fight, and how it eats
 # and sleeps, is here. The game draws it a little smaller.
 model stormheron
 class Stormheron dev.spellbeasts.client.beast.stormheron

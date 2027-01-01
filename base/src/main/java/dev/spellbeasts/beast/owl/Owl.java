@@ -548,8 +548,8 @@ public final class Owl extends BeastEntity {
 
     /** Falls out of the air, whatever it was that opened it. */
     @Override
-    public boolean open(int ticks) {
-        boolean opened = super.open(ticks);
+    protected boolean loseFooting(int ticks) {
+        boolean opened = super.loseFooting(ticks);
         if (opened) {
             diving = false;
             land();

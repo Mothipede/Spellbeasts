@@ -596,8 +596,8 @@ public final class Kitefox extends BeastEntity {
     }
 
     @Override
-    public boolean open(int ticks) {
-        boolean opened = super.open(ticks);
+    protected boolean loseFooting(int ticks) {
+        boolean opened = super.loseFooting(ticks);
         if (opened) {
             isSecondDive = false;
             drop();

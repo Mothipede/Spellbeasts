@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A blade that somebody has pulled out of the bull. It sticks in the ground until the fight is over, and shows where the
+ * A blade that has come out of the bull. It sticks in the ground until the fight is over, and shows where the
  * lines of old iron will run. It hurts nobody by itself: the bull does that.
  */
 public final class OldBlade extends Fleeting {

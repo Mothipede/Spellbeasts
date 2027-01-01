@@ -44,9 +44,11 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -397,6 +399,8 @@ public final class FightReportTests {
         private final Map<String, Map<String, Integer>> followers = new HashMap<>();
         private final Map<Fighter, Attack> doing = new HashMap<>();
         private final Map<Fighter, Boolean> wasWindingUp = new HashMap<>();
+        private final Set<Fighter> lieOpen = new HashSet<>();
+        private int timesOpen;
         private final Map<Fighter, Deque<Seen>> seen = new HashMap<>();
         /** Where the middle of each one was in the last ticks, oldest first. */
         private final Map<Fighter, Deque<Vec3>> middles = new HashMap<>();
@@ -474,8 +478,8 @@ public final class FightReportTests {
             int likely = followers.values().stream().mapToInt(next -> next.values().stream().mapToInt(Integer::intValue).max().orElse(0)).sum();
             StringBuilder attacks = new StringBuilder();
             tallies.forEach((name, tally) -> attacks.append(String.format(Locale.ROOT, " %s %d/%d@%.1f=%.1f", name, tally.hits, tally.tries, tally.distance / Math.max(1, tally.tries), tally.hurt / Math.max(1, tally.tries))));
-            Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "FIGHT %s%s %s: beaten %d in %d s each, deaths %.1f, biggest blow %.1f, attacks %d, lull %.1f s, same again %d %%, foreseeable %d %% |%s",
-                    name(), isRare ? "*" : "", style, kills, Math.round(ticks / 20 / Math.max(0.1, kills + lastProgress)), hurt / 20, biggest, tries, longestLull / 20.0,
+            Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "FIGHT %s%s %s: beaten %d in %d s each, deaths %.1f, biggest blow %.1f, open %d times, attacks %d, lull %.1f s, same again %d %%, foreseeable %d %% |%s",
+                    name(), isRare ? "*" : "", style, kills, Math.round(ticks / 20 / Math.max(0.1, kills + lastProgress)), hurt / 20, biggest, timesOpen, tries, longestLull / 20.0,
                     100 * same / Math.max(1, tries - 1), 100 * likely / Math.max(1, tries - 1), attacks));
         }
 
@@ -658,6 +662,11 @@ public final class FightReportTests {
         private void watch(Fighter creature) {
             if (creature.getTarget() != player) {
                 creature.setTarget(player);
+            }
+            if (!creature.isOpen()) {
+                lieOpen.remove(creature);
+            } else if (lieOpen.add(creature)) {
+                timesOpen++;
             }
             Attack attack = creature.currentAttack();
             boolean winds = creature.isWindingUp();

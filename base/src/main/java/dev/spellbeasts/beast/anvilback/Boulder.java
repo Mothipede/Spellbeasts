@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The stone an Anvilback or Grandmother Shell rolls: comes up out of the ground, rolls in a straight line and falls
+ * The stone an Anvilback or Grand Shell rolls: comes up out of the ground, rolls in a straight line and falls
  * apart. Takes and leaves no blocks. Server and client move it the same way, from the direction it is sent with.
  */
 public final class Boulder extends Fleeting {

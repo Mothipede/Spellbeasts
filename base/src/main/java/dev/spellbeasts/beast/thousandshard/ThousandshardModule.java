@@ -12,7 +12,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** Thousandshard: a spell boss, a centipede with crystals on its back. */
+/** Crystal Jaw: a spell boss, a centipede with crystals on its back. */
 public final class ThousandshardModule {
     public static final SoundEvent HISS = ModSounds.register("beast.thousandshard.hiss");
     public static final SoundEvent HURT = ModSounds.register("beast.thousandshard.hurt");
@@ -35,7 +35,7 @@ public final class ThousandshardModule {
             ModEntities.<TailPiece>fleeting(TailPiece::new, 1.1F, 1, 8, 1).fireImmune());
 
     public static final BeastType<Thousandshard> TYPE = BeastType.builder("thousandshard", Thousandshard::new)
-            .size(1.7F, 2.4F).health(360).strength(1.5F).speed(5)
+            .size(1.7F, 2.4F).health(480).strength(1.5F).speed(5)
             .sounds(RATTLE, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0x7A4FE0)

@@ -39,7 +39,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - **Dying to an Archivist or the Keymaster** curses something you wear or have in your hotbar: Binding on armor, Vanishing on anything else. Beating any Archivist lifts it.
 - Either way, every rune you carry loses a use, and books with a rune become cursed books.
 - **The Ender Dragon and the Wither** fight in new ways, and raise every enchantment on your runed items.
-- **Every beast has one trick** that makes it easier. None is needed. Try what feels sensible: water on fire, a wall in front of something that charges.
+- **Every beast has one trick** that makes it easier. None is needed. Try what feels sensible: water on fire, a wall in front of something that charges. **Bosses have none:** just fight. Hit one hard for a few seconds and it staggers, which gives you a few free hits.
 - **Your bestiary** comes to you with your first find, or make it from a book and a bone. Look up a beast before you meet it and again after, and watch for a pulsing ribbon. Use it on another player to share what you know.
 - **A small extra** is waiting after your first win. Put it on a shelf and touch it.
 - **Another small one:** take a tamed wolf with you when you explore, and watch it when it stops.

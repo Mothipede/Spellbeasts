@@ -36,7 +36,7 @@ public final class ShapeshifterModule {
             "highlands", "white_grove", "nether", "black_spires");
 
     public static final BeastType<Shapeshifter> SHAPESHIFTER = BeastType.builder("shapeshifter", Shapeshifter::new)
-            .size(0.8F, 2.5F).health(1000).speed(3)
+            .size(0.8F, 2.5F).health(800).speed(3)
             .sounds(null, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xE9E2D6)
