@@ -168,7 +168,7 @@ public class Shapeshifter extends SpellBoss {
 
     @Override
     public int auraFlecks() {
-        return 16;
+        return 6;
     }
 
     protected double wakesWithin() {
