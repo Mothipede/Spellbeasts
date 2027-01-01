@@ -16,7 +16,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -33,13 +32,10 @@ public final class QuietOne extends SpellBoss {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 11, 10);
     static final Attack BEAT = new Attack("beat", 18, 8, 18, 6.5F, 9);
     static final Attack GALE = new Attack("gale", 24, 6, 18, 8, 4);
-    static final Attack STARE = new Attack("stare", 32, 64, 16, 0, 4);
+    static final Attack STARE = new Attack("stare", 32, 206, 16, 0, 4);
     static final Attack KISS = new Attack("kiss", 24, 3, 20, 2.5F, 12);
     /** Falls apart into dust and small moths, and is somewhere else. */
     static final Attack SCATTER = new Attack("scatter", 20, 0, 16, 0, 0);
-
-    /** Wraps itself up and calls moths from all round, which bring it new life until somebody hits it. */
-    static final Attack MEND = new Attack("mend", 20, 60, 14, 0, 0);
 
     // Swoop
     private static final double SWOOP_SPEED = 0.85;
@@ -61,18 +57,26 @@ public final class QuietOne extends SpellBoss {
     // Stare
     private static final int EYE_COUNT = 9;
     private static final double GREAT_EYE = 7;
+    /** So long after its beam it is gone. */
+    private static final int EYE_SHUTS = 3;
     private static final double STARE_REACH = 18;
-    /** So many shots in all. One eye after another shoots, again and again, and the great one comes last. */
-    private static final int SHOTS = 20;
-    private static final int SHOOTS_EVERY = 3;
-    /** Each shot goes to where its target stood so long before. Whoever keeps moving is no longer there. */
-    private static final int AIMS_FOR = 10;
-    private static final int BEAM_FOR = 4;
+    private static final int STARE_PAUSE = 24 * 20;
+    /** So long there is only the circle on the ground, and then the beam stands on it. */
+    private static final int AIMS_FOR = 8;
+    /** The circle of the great eye is wider, so it takes longer to get out of. */
+    private static final int GREAT_AIMS_FOR = 12;
+    private static final int BEAM_FOR = 13;
+    /** The next circle comes as soon as the beam is gone. */
+    private static final int SHOOTS_EVERY = AIMS_FOR + BEAM_FOR;
     private static final float BEAM_RADIUS = 1;
     private static final float GREAT_BEAM_RADIUS = 1.8F;
-    /** How thick a beam is, as a part of what it hits. */
-    private static final double BEAM_WIDTH = 0.5;
+    /** How thick a beam is, for each block of its radius. */
+    private static final double BEAM_WIDTH = 1.5;
     private static final float BEAM_BURNS = 2.5F;
+    /** The part of its health that the small moths bring it while the eyes shoot, if it lives that long. */
+    private static final float MENDS = 0.04F;
+    private static final double MOTHS_FROM = 9;
+
     private static final int DAZED = 60;
 
     // Kiss
@@ -83,14 +87,6 @@ public final class QuietOne extends SpellBoss {
     private static final double GLIDES = 0.95;
     private static final double BEHIND = 2.3;
     private static final int KISS_PAUSE = 8 * 20;
-
-    // Mend
-    /** Only once it has less than this part of its health, and then it gets this much back if nobody stops it. */
-    private static final float MENDS_BELOW = 0.6F;
-    private static final float MENDS = 0.25F;
-    private static final int MENDS_EVERY = 5;
-    private static final int MEND_PAUSE = 25 * 20;
-    private static final double MOTHS_FROM = 9;
 
     private static final int SWARM = 70;
     private static final int SWARM_FLIES = 22;
@@ -125,9 +121,8 @@ public final class QuietOne extends SpellBoss {
                 .add(distance < CLOSE + 1, BEAT, isCrowded() ? 9 : 4)
                 .add(isSeen && distance < GALE.reach() - 2, GALE, 2)
                 .add(isSeen && distance > 2.5 && distance < SWOOP.reach(), SWOOP, 6)
-                .add(isSeen && distance < STARE_REACH - 4 && hasRested(STARE, KISS_PAUSE), STARE, 4)
+                .add(isSeen && distance < STARE_REACH - 4 && hasRested(STARE, STARE_PAUSE), STARE, 4)
                 .add(isSeen && distance < 10 && hasRested(KISS, KISS_PAUSE), KISS, 4)
-                .add(getHealth() < getMaxHealth() * MENDS_BELOW && hasRested(MEND, MEND_PAUSE), MEND, distance > CLOSE ? 12 : 5)
                 .add(hasRested(SCATTER, KISS_PAUSE), SCATTER, isKeptAway() || isCrowded() || !isSeen ? 9 : 1)
                 .pick();
     }
@@ -139,7 +134,7 @@ public final class QuietOne extends SpellBoss {
 
     @Override
     protected float turnSpeed() {
-        return currentAttack() == BEAT || currentAttack() == STARE || currentAttack() == MEND || currentAttack() == SCATTER ? 0 : 14;
+        return currentAttack() == BEAT || currentAttack() == STARE || currentAttack() == SCATTER ? 0 : 14;
     }
 
     @Override
@@ -173,8 +168,6 @@ public final class QuietOne extends SpellBoss {
             tickGale(level, tick);
         } else if (attack == STARE) {
             tickStare(level, tick);
-        } else if (attack == MEND) {
-            tickMend(level, tick);
         } else if (target == null) {
             stopAttack();
         } else if (attack == KISS) {
@@ -234,7 +227,7 @@ public final class QuietOne extends SpellBoss {
         }
     }
 
-    /** It wraps itself up, then all its eyes are open, and those in the dark shoot in rapid fire. */
+    /** It wraps itself up, then all its eyes are open, and those in the dark shoot, each of them once. Meanwhile small moths bring it new life. */
     private void tickStare(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(QuietOneModule.UNFOLD, 2, 1);
@@ -246,26 +239,38 @@ public final class QuietOne extends SpellBoss {
         }
         int next = tick - STARE.windUp() + AIMS_FOR;
         int shot = next / SHOOTS_EVERY;
-        if (next >= 0 && next % SHOOTS_EVERY == 0 && shot < SHOTS && getTarget() != null) {
-            boolean isGreat = shot == SHOTS - 1;
-            shoot(level, eyes.get(isGreat ? EYE_COUNT : shot % EYE_COUNT), isGreat ? GREAT_BEAM_RADIUS : BEAM_RADIUS);
+        if (next >= 0 && next % SHOOTS_EVERY == 0 && shot < eyes.size() && getTarget() != null) {
+            shoot(level, eyes.get(shot), shot == EYE_COUNT);
+        }
+        if (STARE.isActive(tick)) {
+            heal(getMaxHealth() * MENDS / STARE.active());
+            if (tick % 10 == 0) {
+                playSound(QuietOneModule.FLUTTER, 0.6F, 1);
+                level.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.8, getZ(), 1, 0.7, 0.6, 0.7, 0);
+                Vec3 out = Vec3.directionFromRotation(0, random.nextInt(360)).scale(MOTHS_FROM).add(0, 1 + random.nextFloat() * 3, 0);
+                Show.of(this, Show.Kind.SWARM, position(), 0, 24).size(9).from(out).appear();
+            }
         }
     }
 
-    /** One eye picks the spot where its target is now, and its beam comes down there a little later. */
-    private void shoot(ServerLevel level, Vec3 eye, float radius) {
+    /** One eye picks the spot where its target is now, and a little later its beam comes down there and stays. */
+    private void shoot(ServerLevel level, Vec3 eye, boolean isGreat) {
+        float radius = isGreat ? GREAT_BEAM_RADIUS : BEAM_RADIUS;
+        int aims = isGreat ? GREAT_AIMS_FOR : AIMS_FOR;
         Vec3 at = floor(getTarget().position());
-        GroundMark.place(this, STARE, GroundMark.Style.DUST, at, radius, AIMS_FOR);
-        later(AIMS_FOR, () -> {
+        GroundMark.place(this, STARE, GroundMark.Style.DUST, at, radius, aims);
+        later(aims, () -> {
             // Nothing shoots any more once it has been stopped.
             if (currentAttack() != STARE) {
                 return;
             }
-            level.playSound(null, BlockPos.containing(at), QuietOneModule.BEAM, getSoundSource(), 2, radius > BEAM_RADIUS ? 0.8F : 1);
-            Show.of(this, Show.Kind.BEAM, at, 0, BEAM_FOR).size(1).wide(radius * BEAM_WIDTH).from(eye.subtract(at)).appear();
-            level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y + 0.1, at.z, 8, radius / 3, 0.05, radius / 3, 0.03);
+            level.playSound(null, BlockPos.containing(at), QuietOneModule.BEAM, getSoundSource(), isGreat ? 3 : 2, isGreat ? 0.8F : 1);
             nextStrike();
-            strikeAround(at, radius, STARE);
+            // The circle stays as long as the beam stands on it, and is full.
+            GroundMark.place(this, STARE, GroundMark.Style.DUST, at, radius, BEAM_FOR).fillFor(Integer.MAX_VALUE);
+            Show.of(this, Show.Kind.BEAM, at, 0, BEAM_FOR).size(radius).wide(radius * BEAM_WIDTH).from(eye.subtract(at))
+                    .hits(victim -> strike(victim, STARE, strikeSource())).appear();
+            level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y + 0.1, at.z, 20, radius / 3, 0.05, radius / 3, 0.05);
         });
     }
 
@@ -281,41 +286,18 @@ public final class QuietOne extends SpellBoss {
         eye(position().add(back.scale(4)).add(0, 4.6, 0), GREAT_EYE, 4);
     }
 
-    /** Opens until the blow and shuts again when it has shot. */
+    /** Opens until the first blow, looks at its target and shuts for good when it has shot itself. */
     private void eye(Vec3 at, double size, int from) {
         Vec3 there = floor(at).add(above(floor(at), new Vec3(0, at.y - floor(at).y, 0)));
-        int shuts = STARE.windUp() + SHOTS * SHOOTS_EVERY + BEAM_FOR + 3;
+        int shuts = STARE.windUp() + eyes.size() * SHOOTS_EVERY + BEAM_FOR + EYE_SHUTS + (size == GREAT_EYE ? GREAT_AIMS_FOR - AIMS_FOR : 0);
         eyes.add(there);
-        later(from, () -> Show.of(this, Show.Kind.EYE, there, yawOf(aim()), shuts - from).size(size).wide(STARE.windUp() - AIMS_FOR - from).appear());
-    }
-
-    private void tickMend(ServerLevel level, int tick) {
-        if (tick == 0) {
-            playSound(QuietOneModule.UNFOLD, 2, 1);
-        }
-        if (tick % 10 == 0 && tick < MEND.windUp() + MEND.active() - 10) {
-            for (int i = 0; i < 3; i++) {
-                Vec3 out = Vec3.directionFromRotation(0, random.nextInt(360)).scale(MOTHS_FROM);
-                Show.of(this, Show.Kind.SWARM, position(), 0, 24).size(9).from(out.add(0, 1 + random.nextFloat() * 3, 0)).appear();
+        later(from, () -> {
+            Show eye = Show.of(this, Show.Kind.EYE, there, yawOf(aim()), shuts - from).size(size).wide(STARE.windUp() - AIMS_FOR - from);
+            if (getTarget() != null) {
+                eye.looksAt(getTarget());
             }
-            playSound(QuietOneModule.FLUTTER, 1.5F, 1);
-        }
-        if (MEND.isActive(tick) && (tick - MEND.windUp()) % MENDS_EVERY == 0) {
-            heal(getMaxHealth() * MENDS * MENDS_EVERY / MEND.active());
-            level.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.8, getZ(), 2, 0.7, 0.6, 0.7, 0);
-        }
-    }
-
-    /** Any blow scatters the moths that bring it new life. Fire and the like don't count. */
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && source.getEntity() != null && currentAttack() == MEND) {
-            stopAttack();
-            playSound(QuietOneModule.BURST, 2, 1);
-            puff(level);
-        }
-        return hurt;
+            eye.appear();
+        });
     }
 
     private void tickKiss(ServerLevel level, LivingEntity target, int tick) {
