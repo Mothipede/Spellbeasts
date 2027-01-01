@@ -124,7 +124,7 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 - Always hostile, and they attack on sight. They are not pets and not Pokémon.
 - Balanced for **diamond** gear. A very good player can manage in iron. If in doubt, too strong rather than too weak.
 - One simple trick for each ordinary beast makes the fight easier, but is never required. A trick must make sense without reading anything.
-- Beasts live only in lairs and Archivist cages. They no longer roam at night.
+- Beasts live only in lairs and Archivist cages. They don't roam at night, not in the base mod and not in Extended either (moth, 1 January 2027). Only curse beasts roam, each in its own biomes of the Rune Wilds, and the Clinger only comes on a cursed night there.
 
 ## Rare versions
 About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 2 items**.
@@ -177,11 +177,13 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConfig`.
 
 ## Saved for the add-on, "Spellbeasts Extended"
-**Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Omen Cat, Glutton Hound), beasts that roam by night, the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
+**Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Omen Cat, Glutton Hound), the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
 
 **Taken out** (moth, 1 January 2027): the eight old big bosses with their arenas, fortresses, keys and hammers, the Elder beasts and the Keymaster's fortress fight. The Shifters, the spell bosses in their lairs and The Founder took their place. How they looked is saved in `versions/old-big-bosses/`, with the commit that still has them.
 
-**Catching beasts is gone** (moth, 1 January 2027: "it's not Pokemon mod"): no heated weapons, no beast in a weapon, tool or book, no essence, no feeding, no pairs, no beasts that break out of gear or help from a book, and no list of tricks somebody has worked out. The powers a beast gave to gear are out too (moth). What stays: beasts that roam by night with their pawprints, bait, sleeping beasts, the one that got away, cursed nights and curses on the player. A beaten beast gives what it gives in the base mod. How it was is saved in `versions/beast-catching/`, and the last commit that has it is `5d12b5f8`.
+**Catching beasts is gone** (moth, 1 January 2027: "it's not Pokemon mod"): no heated weapons, no beast in a weapon, tool or book, no essence, no feeding, no pairs, no beasts that break out of gear or help from a book, and no list of tricks somebody has worked out. The powers a beast gave to gear are out too (moth). What stays: sleeping beasts, cursed nights and curses on the player. A beaten beast gives what it gives in the base mod. How it was is saved in `versions/beast-catching/`, and the last commit that has it is `5d12b5f8`.
+
+**Roaming beasts are gone** (moth, 1 January 2027: "So no roaming. Not for extended, not for normal."): with them went the sure beast of the first nights, bait, the one that got away, the pawprints to a beast outside and the advancement "Something Out There". Nothing in the progression needed them. The last commit that has them is `a8641fb1`.
 
 **Out of play** (moth, 1 January 2027): the Page Glider is gone, see `versions/page-glider/`. Thorns only come from golden trees that grow, wild or from a sapling, and nobody can craft them.
 

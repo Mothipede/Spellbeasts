@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.paleadder;
 
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.curse.Affliction;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
@@ -45,7 +46,7 @@ public final class PaleAdderModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().spawns((level, pos, hunter) -> true));
+        BeastTraits.add(TYPE, curse -> curse.curse().spawns(SpawnRule.ANYWHERE));
     }
 
     private PaleAdderModule() {

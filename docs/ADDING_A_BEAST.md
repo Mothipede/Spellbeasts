@@ -14,7 +14,7 @@ A beast is one folder of code, one folder of client code, its art and a few smal
 7. Read your own diff as a stranger who wants to find a mistake, before you call it done.
 
 ## Files
-The beast itself is in the base mod, `base/`. What it does in an item, when it comes by itself, and its bait belong to Extended, `extended/`. With `<id>` as `emberwolf` and `<Name>` as `Emberwolf`:
+The beast itself is in the base mod, `base/`. When it sleeps belongs to Extended, `extended/`, and so does everything about curse beasts. With `<id>` as `emberwolf` and `<Name>` as `Emberwolf`:
 
 | File | What |
 |---|---|
@@ -26,10 +26,10 @@ The beast itself is in the base mod, `base/`. What it does in an item, when it c
 | `base/src/main/lang/<id>.json` | Text. Merged into `en_us.json` by the build |
 | `base/src/main/sounds/<id>.json` | Sounds, each with a subtitle. Merged into `sounds.json` |
 | `base/src/main/resources/data/spellbeasts/loot_table/entities/<id>.json` | Ordinary drops |
-| `extended/src/main/resources/data/spellbeasts/tags/worldgen/biome/spawns/<id>.json` | Where it lives |
+| `extended/src/main/resources/data/spellbeasts/tags/worldgen/biome/spawns/<id>.json` | Only for a curse beast: where it roams in the Rune Wilds |
 | `base/src/gametest/java/dev/spellbeasts/test/<Name>Tests.java` | Its tests. Found by the name ending in `Tests` |
 
-Then add `<Name>Module::register` to `Modules` and `<Name>ClientModule::register` to `ClientModules`, and what Extended knows about it to `WildBeasts` there. The spawn egg comes by itself, in the beast's colour.
+Then add `<Name>Module::register` to `Modules` and `<Name>ClientModule::register` to `ClientModules`, and what Extended knows about it to `LairBeasts` there. The spawn egg comes by itself, in the beast's colour.
 
 ## The fight
 `BeastEntity` (and its parent `Fighter`) does levels, rhythm, aiming, the open state, leaving, capture and helping from a book. A beast says three things:
@@ -66,10 +66,10 @@ writes the textures. The build writes `<Name>Shape` and `<Name>Animations` from 
 
 **Skins and size:** every beast needs four: `<id>`, `<id>_b`, `<id>_rare` and `<id>_rare_b`. The game picks A or B by chance. A rare one must look dangerous and unlike the usual one at first sight: darker, with parts that it fights with. `.rareScale(1.3F)` in the module makes it bigger, `.scale(...)` makes all of them bigger.
 
-**Bait and sleep:** `.bait(Items.MUTTON).sleepsAtSunrise()` in `WildBeasts`, and looping animations called `eat` and `sleep` in the model file: they are found by their names. `<id>_asleep.png` and `<id>_asleep_glow.png` (and those of the other three skins) are used by themselves if they exist; without the second one it doesn't glow in its sleep. All the rest is in `CalmGoal`. Whatever the beast does by itself every tick, outside a goal, must ask `isDistracted()` first.
+**Sleep:** `.sleepsInTheMorning()` in `LairBeasts`, and a looping animation called `sleep` in the model file: it is found by its name. `<id>_asleep.png` and `<id>_asleep_glow.png` (and those of the other three skins) are used by themselves if they exist; without the second one it doesn't glow in its sleep. All the rest is in `SleepGoal`. Whatever the beast does by itself every tick, outside a goal, must ask `isDistracted()` first.
 
 ## Data
-Biomes: `{"values": ["minecraft:plains", "#minecraft:is_taiga"]}`. Time, weather and place go into `.spawns((level, pos, hunter) -> ...)` in `WildBeasts`.
+Biomes: `{"values": ["minecraft:plains", "#minecraft:is_taiga"]}`. Where a curse beast can appear goes into `.spawns((level, pos) -> ...)` in its own module.
 
 Sounds: `.sounds(AMBIENT, HURT, DEATH)` in the module gives it its three usual ones (null if it has no voice). They go into `base/src/main/sounds/<id>.json` and are layers of the game's own recordings: read `docs/SOUND.md`. Any other sound is registered with `ModSounds.register("beast.<id>.dig")`.
 
@@ -87,9 +87,9 @@ gradlew build                                   all of it, and the jars in base/
 - `Fixtures` has what tests need: a floor, a real player, beasts that stand still.
 - Test each attack's timing and dodge, the trick (and that it doesn't work otherwise), low health and drops.
 - Each test stands between barrier walls, with others right behind them and little land loaded. A beast that flies or runs out of its test needs `padding`, a start outside the walls and loaded chunks: see `GoldwingTests.withoutANestItDropsTheLootWhereItLands`.
-- The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, eating, asleep, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.
+- The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, asleep, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.
 - If the client sits at the title screen for minutes, the test library has locked up. Stop it and run it again.
-- In the game: `/spellbeasts summon <id> 3`, `/spellbeasts kit`, `/spellbeasts tracks`.
+- In the game: `/spellbeasts summon <id> 3`, `/spellbeasts kit`.
 
 ## Working next to others
 ```

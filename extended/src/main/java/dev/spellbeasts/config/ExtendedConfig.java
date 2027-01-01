@@ -6,7 +6,7 @@ import dev.spellbeasts.SpellbeastsExtended;
 public final class ExtendedConfig implements ConfigFile.Settings {
     private static ExtendedConfig instance = new ExtendedConfig();
 
-    /** Multiplies the chance that a hunt starts. 0 turns natural spawns off. */
+    /** How often curse beasts come in the Bookwild. 2 is twice as often, and with 0 none roams there. */
     public double spawnRate = 1.0;
     /** Every how many nights the night is cursed in the Bookwild. 0 means never. */
     public int cursedNightEvery = 5;
