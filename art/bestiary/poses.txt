@@ -42,7 +42,7 @@ keymaster      Keymaster      idle         8  24 4
 bloat_leech    BloatLeech     walk   6  46 16
 bone_vulture   BoneVulture    walk   6  42 8
 clinger        Clinger        walk   6  36 8
-glutton_hound  GluttonHound   walk   6  46 12
+glutton_hound  GluttonHound   idle   6  70 5
 gone_cat       GoneCat        walk   6  46 10
 grave_rat      GraveRat       walk   6  50 16
 grudge_goat    GrudgeGoat     walk   6  50 8
