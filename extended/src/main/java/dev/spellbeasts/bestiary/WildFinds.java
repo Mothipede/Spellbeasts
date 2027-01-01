@@ -32,9 +32,14 @@ public final class WildFinds {
     /** That one of them has turned into a beast before their eyes. */
     public static final String SHAPESHIFTER = "been/shapeshifter";
 
+    /** The lore pages of Extended. The first one is with those of the Archivists, and the others in the chapter about the Rune Wilds. */
+    public static final String THOSE_IN_WHITE = "those_in_white", RUINS_PAGE = "ruins", ARENAS_PAGE = "arenas", TEMPLE_PAGE = "temple", PRAYER_PAGE = "prayer";
+
     private static final int LOOKS_EVERY = 20;
 
     public static void register() {
+        LorePageItem.addToArchivists(THOSE_IN_WHITE);
+        List.of(RUINS_PAGE, ARENAS_PAGE, TEMPLE_PAGE, PRAYER_PAGE).forEach(LorePageItem::add);
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
             blow(victim, source.getEntity());
             if (victim instanceof ServerPlayer player && taken > 0 && source.getEntity() instanceof BeastEntity beast && isWildCurseBeast(beast)) {

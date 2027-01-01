@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -73,6 +74,7 @@ final class AltarPiece extends RuneSite {
         fires(level, chunk);
         stones(level, chunk);
         altar(level, chunk);
+        offerings(level, chunk);
     }
 
     /** Bare around the foot, so that no tree grows into the walls or in the way up. */
@@ -174,6 +176,14 @@ final class AltarPiece extends RuneSite {
         for (int i = 0; i < Lands.values().length; i++) {
             slab(level, chunk, C + places[i][0], D + places[i][1], places[i][0] % far != 0, 13, i, 0);
         }
+    }
+
+    /** At the foot of the temple, right beside the stair. */
+    private void offerings(WorldGenLevel level, BoundingBox chunk) {
+        int x = C + STAIR_WALL + 3, z = D - HALVES[0] - 1;
+        loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), BinderLoot.table("chests/altar_temple"), x, 0, z);
+        put(level, chunk, Blocks.DECORATED_POT, x - 1, 0, z);
+        candles(level, chunk, Blocks.DYED_CANDLE.red(), x + 1, 0, z, 3);
     }
 
     private void altar(WorldGenLevel level, BoundingBox chunk) {

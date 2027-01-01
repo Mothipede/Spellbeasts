@@ -6,7 +6,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 |---|---|
 | `art/models/<id>.model` | Parts, boxes, legs and animations. Those of Extended are in `art/models/extended` |
 | `art/beasts/<Name>.java` | The painter: colours, markings and looks |
-| `art/items.icons` | Item icons, block and particle textures and the journal's small pictures, drawn with letters |
+| `art/items.icons` | Item icons, block and particle textures, drawn with letters |
 | `art/runesilver/` | The blocks, items and armor of runesilver, and the netherite upgrade to match, drawn with letters in `runesilver.txt`. `python3 art/runesilver/paint.py` makes the textures; it needs Pillow |
 | `art/bestiary/` | The drawings, maps, paper, ribbons and handwriting of the bestiary. They are drawn after the models: see below |
 | `art/mod.icons` | The picture of the mod for lists, drawn the same way; `run.ps1 items` makes it too |
@@ -26,7 +26,6 @@ art\run.ps1 all                    everything, the item icons and the contact sh
 It writes into the base mod, `base/`, or into `extended/` if the file is there already. So move a new picture of Extended there once:
 - `<mod>/src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
 - `<mod>/src/main/resources/assets/spellbeasts/textures/item/*.png`, `block/` and `particle/` from `art/items.icons`, and `build/art/items.png` to look at.
-- `<mod>/src/main/resources/assets/spellbeasts/textures/gui/sprites/journal/`: `<id>.png`, a painted head made from the model (or what `head()` names in the painter), the open book, and the small pictures from `art/items.icons`.
 - `build/art/<id>_views.png`, `_anims.png`, `_textures.png` and `_warnings.png` to look at. They are not committed. The last one shows every wind-up from 10 blocks away as a black shape and at night: if two look alike, rework one.
 
 It prints `FLICKER` for faces that would fight for the same place (z-fighting). A finished creature prints none.
@@ -99,5 +98,4 @@ Style: 16 pixels to a block. Four or five tones to a colour, light from above, o
 - `sleep` goes with the textures `<id>_asleep` and `<id>_asleep_glow` (eyes shut, light turned down). Without such a glow file, draw no glow. The Anvilback has neither: its head is inside the shell.
 - `eat` is the 40-tick loop for bait. The Bramblehorn and its hinds use `graze`.
 - Turn `neck` or `head` for looking, on top of the animation.
-- The journal is 292 x 180. Both pages of `book` (or `book_gold`) are free from 14 to 134 and from 158 to 278 across, and from 12 to 164 down. Heads are 22 x 22, five to a row 24 pixels apart. `print` is white, to be tinted. `tab` and `tab_open` stretch to any size.
 - `spawn_egg`, `beast_essence` and `beast_book_eye` are grey and take the beast's colour from `CustomModelData` colour 0.

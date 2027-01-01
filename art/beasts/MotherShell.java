@@ -33,9 +33,6 @@ public final class MotherShell implements Creature {
 
     @Override public String id() { return "mother_shell"; }
 
-    /** Seen more from the side in the journal, where the beak doesn't hide the eye and the mouth. */
-    @Override public double[] headTurn() { return new double[] {-62, 8}; }
-
     @Override public List<Look> looks() {
         return List.of(new Look("mother_shell", "mother_shell", "mother_shell_glow", 1), new Look("b", "mother_shell_b", "mother_shell_b_glow", 1), new Look("rare", "mother_shell_rare", "mother_shell_rare_glow", 1));
     }

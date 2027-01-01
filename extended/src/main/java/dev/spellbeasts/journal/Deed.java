@@ -17,7 +17,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * {@code {"deed": "trick_solved", "at_least": 8}}.
  */
 public enum Deed implements StringRepresentable {
-    /** The first page of the journal was written. */
+    /** Met or tracked the first beast. */
     JOURNAL_BEGUN("journal_begun"),
     /** Stepped on a beast's print. */
     TRACKED("tracked"),

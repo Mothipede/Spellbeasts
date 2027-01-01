@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.bestiary.Bestiary;
-import dev.spellbeasts.bestiary.BestiaryItem;
+import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.shapeshifter.Lands;
 import java.util.HashSet;
@@ -13,8 +13,6 @@ import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
 
 /** What only Extended adds to the bestiary: the old portal, the key fragments, the Rune Wilds and the curses. Written to {@code build/pictures/bestiary_portal.png} and {@code bestiary_wilds*.png}. */
 public final class WildPagePictures implements FabricClientGameTest {
@@ -28,10 +26,8 @@ public final class WildPagePictures implements FabricClientGameTest {
         }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
-            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BestiaryItem.ITEM)));
-            context.waitTicks(10);
             context.getInput().resizeWindow(1280, 960);
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.getInput().pressKey(InputConstants.KEY_B);
             context.waitTicks(5);
             context.clickScreenButton("spellbeasts.bestiary.chapter.portal");
             Sheet sheet = new Sheet(context, "bestiary_portal", 1280, 960);
@@ -53,6 +49,7 @@ public final class WildPagePictures implements FabricClientGameTest {
                 context.clickScreenButton(TEXT + "back");
                 shoot(context, heard);
             }
+            leaf(context, heard, "lore", 5);
             heard.save();
 
             world.getServer().runOnServer(server -> Bestiary.note(server.getPlayerList().getPlayers().getFirst(), everything()));
@@ -62,11 +59,14 @@ public final class WildPagePictures implements FabricClientGameTest {
             context.clickScreenButton(TEXT + "chapter.curses");
             context.clickScreenButton(TEXT + "chapter.wilds");
             Sheet wilds = new Sheet(context, "bestiary_wilds", 1280, 960);
-            leaf(context, wilds, "wilds", 11);
+            leaf(context, wilds, "wilds", 12);
             wilds.save();
             Sheet curses = new Sheet(context, "bestiary_curses", 1280, 960);
             leaf(context, curses, "curses", 11);
             curses.save();
+            Sheet lore = new Sheet(context, "bestiary_lore", 1280, 960);
+            leaf(context, lore, "lore", 5);
+            lore.save();
             context.setScreen(() -> null);
             context.getInput().resizeWindow(854, 480);
         }
@@ -94,6 +94,7 @@ public final class WildPagePictures implements FabricClientGameTest {
 
     private static Set<String> everything() {
         Set<String> all = new HashSet<>(Set.of(WildFinds.RUIN, WildFinds.ARENA, WildFinds.TEMPLE, WildFinds.SHAPESHIFTER));
+        LorePageItem.all().forEach(page -> all.add(Bestiary.lorePage(page)));
         List<BeastType<?>> cursing = BeastTypes.all().stream().<BeastType<?>>map(type -> type).filter(WildFinds::isCurseBeast).toList();
         for (Lands lands : Lands.values()) {
             all.add(WildFinds.been(lands));

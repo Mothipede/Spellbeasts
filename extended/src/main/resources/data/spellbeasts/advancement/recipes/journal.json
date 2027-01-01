@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:recipes/root",
-  "criteria": {
-    "had_one": {"trigger": "spellbeasts:deed", "conditions": {"deed": "journal_begun"}},
-    "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "spellbeasts:journal"}}
-  },
-  "requirements": [["has_the_recipe", "had_one"]],
-  "rewards": {"recipes": ["spellbeasts:journal"]}
-}

@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An old book, written by hand. Nothing moves in it, with two exceptions: the ink writes itself on a page that is looked at for the
@@ -45,6 +46,7 @@ final class BestiaryScreen extends Screen implements BestiaryPages.Reader {
     // The book opens where it was closed.
     private static int spread;
 
+    private final @Nullable Screen from;
     private final Player reader;
     private final BestiaryPages pages;
     /** What the server knows of, and what it is just being told. */
@@ -54,12 +56,19 @@ final class BestiaryScreen extends Screen implements BestiaryPages.Reader {
     private int opened;
     private String page = "";
 
-    BestiaryScreen(Player reader) {
-        super(Component.translatable("item.spellbeasts.bestiary"));
+    /** @param from where one comes back to, or null for the game */
+    BestiaryScreen(Player reader, @Nullable Screen from) {
+        super(Component.translatable("spellbeasts.bestiary"));
+        this.from = from;
         this.reader = reader;
         pages = new BestiaryPages(reader, this);
         read = new HashSet<>(ReadPages.of(reader));
         spread = Math.min(spread, pages.spreads.size() - 1);
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.gui.setScreen(from);
     }
 
     private int left() {

@@ -1,0 +1,5 @@
+{
+  "spellbeasts.hint.cold": "Too cold to catch it. Heat your weapon at a campfire",
+  "spellbeasts.hint.heat": "%s + %s: red hot for a few minutes",
+  "spellbeasts.hint.lost": "Its power is lost. A red-hot weapon would have caught it"
+}
