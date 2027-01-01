@@ -55,6 +55,8 @@ public final class BlockPictures implements FabricClientGameTest {
     private static final float PITCH = 24;
     /** The first layer of air of a flat world. */
     private static final int FLOOR = -60;
+    /** For what hangs in the sky. */
+    private static final int HIGH = 20;
     /** The game picks a look by where a block stands. This far from the middle one that fits is searched. */
     private static final int SEARCH = 12;
     /** Without telling the neighbours, so that plants stay on concrete. */
@@ -75,6 +77,8 @@ public final class BlockPictures implements FabricClientGameTest {
         /** Blocks that only hold something up, and don't have to be seen whole. */
         int props;
         double bigger = 1;
+        /** Seen from below, high up in the air. */
+        boolean above;
         int wait = 3;
 
         Tile(Block block, String caption) {
@@ -216,7 +220,7 @@ public final class BlockPictures implements FabricClientGameTest {
 
         for (String name : List.of("crimson_strands", "golden_strands", "white_strands")) {
             BlockState leaves = state(name.replace("strands", "leaves").replace("white", "page"), "");
-            tile(name, "the end").prop(0, 1, 0, leaves).put(0, 0, 0, state(name, "tip=true"));
+            tile(name, "the end").prop(0, 1, 0, leaves).put(0, 0, 0, state(name, "tip=true")).bigger(1.2);
             tile(name, "three long").prop(0, 3, 0, leaves).put(0, 2, 0, state(name, "tip=false")).put(0, 1, 0, state(name, "tip=false")).put(0, 0, 0, state(name, "tip=true"));
         }
         tile("crimson_vine", "the end").prop(0, 1, 0, state("red_wax", "")).put(0, 0, 0, state("crimson_vine", "tip=true"));
@@ -253,9 +257,9 @@ public final class BlockPictures implements FabricClientGameTest {
         tile("bookwild_portal", "one").put(0, -1, 0, state("bookwild_portal", ""));
         Tile portal = tile("bookwild_portal", "with its four key blocks");
         int[][] around = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
-        portal.put(0, 0, 0, state("bookwild_portal", ""));
+        portal.put(0, -1, 0, state("bookwild_portal", ""));
         for (int[] side : around) {
-            portal.put(side[0], 0, side[1], state("key_block", "lock=open"));
+            portal.put(side[0], -1, side[1], state("key_block", "lock=open"));
         }
         Tile way = tile("colosseum_way", "three by three");
         for (int i = 0; i < 9; i++) {
@@ -280,8 +284,8 @@ public final class BlockPictures implements FabricClientGameTest {
             tile("storm_rod", "number " + number + ", raised").put(0, 0, 0, state("storm_rod", "raised=true,number=" + number)).bigger(1.4);
         }
         for (int number = 1; number <= 4; number++) {
-            tile("storm_cloud", "number " + number + ", dark").put(0, 0, 0, state("storm_cloud", "lit=false,number=" + number));
-            tile("storm_cloud", "number " + number + ", lit").put(0, 0, 0, state("storm_cloud", "lit=true,number=" + number));
+            tile("storm_cloud", "number " + number + ", dark").put(0, 0, 0, state("storm_cloud", "lit=false,number=" + number)).bigger(2.1).above = true;
+            tile("storm_cloud", "number " + number + ", lit").put(0, 0, 0, state("storm_cloud", "lit=true,number=" + number)).bigger(2.1).above = true;
         }
         tile("scale_plate", "up").put(0, 0, 0, state("scale_plate", "sunk=false"));
         tile("scale_plate", "sunk").put(0, 0, 0, state("scale_plate", "sunk=true"));
@@ -348,7 +352,7 @@ public final class BlockPictures implements FabricClientGameTest {
         // Turned a little towards the camera.
         Tile tile = tile(name, rare + Component.translatable(type.entity().getDescriptionId()).getString()).put(0, 0, 0, Trophies.state(trophy, 15));
         tile.trophy = trophy;
-        tile.bigger = 1.25;
+        tile.bigger = trophy.isGreat() ? 2.6 : 1.25;
         tile.wait = 8;
     }
 
@@ -499,7 +503,7 @@ public final class BlockPictures implements FabricClientGameTest {
     // Taking them
 
     private Path shoot(ClientGameTestContext context, TestSingleplayerContext world, Tile tile) {
-        BlockPos at = spot(tile);
+        BlockPos at = spot(tile).above(tile.above ? HIGH : 0);
         Map<BlockPos, BlockState> before = new LinkedHashMap<>();
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
@@ -524,9 +528,10 @@ public final class BlockPictures implements FabricClientGameTest {
             high = new Vec3(Math.max(high.x, put.x + 1), Math.max(high.y, put.y + 1), Math.max(high.z, put.z + 1));
         }
         double radius = high.subtract(low).length() / 2 * tile.bigger;
-        Vec3 middle = Vec3.atLowerCornerOf(at).add(low.add(high).scale(0.5)).add(0, (tile.bigger - 1) / 2, 0);
-        Vec3 eye = middle.subtract(Vec3.directionFromRotation(PITCH, YAW).scale(radius / Math.sin(Math.toRadians(FOV / 2.0))));
-        world.getServer().runCommand(String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.1f %.1f", eye.x, eye.y - 1.62, eye.z, YAW, PITCH));
+        Vec3 middle = Vec3.atLowerCornerOf(at).add(low.add(high).scale(0.5)).add(0, tile.above ? 0 : (tile.bigger - 1) / 2, 0);
+        float pitch = tile.above ? -PITCH : PITCH;
+        Vec3 eye = middle.subtract(Vec3.directionFromRotation(pitch, YAW).scale(radius / Math.sin(Math.toRadians(FOV / 2.0))));
+        world.getServer().runCommand(String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.1f %.1f", eye.x, eye.y - 1.62, eye.z, YAW, pitch));
         context.waitTicks(tile.wait);
         world.getConnection().waitForClientboundPackets();
         world.getConnection().waitForChunksRender(false);
