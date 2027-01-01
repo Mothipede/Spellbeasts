@@ -3,7 +3,6 @@ package dev.spellbeasts.binder;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
-import dev.spellbeasts.beast.FighterSounds;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -41,7 +40,6 @@ import org.jspecify.annotations.Nullable;
  * <p>In Peaceful they stay, because one of them may have a player's beast, but the game lets nobody attack a player there.
  */
 public abstract class Binder extends Fighter {
-    private static final FighterSounds SOUNDS = new FighterSounds(BinderSounds.AMBIENT, BinderSounds.HURT, BinderSounds.DEATH);
     /** How close a beast may come before a Binder attacks, in blocks. */
     private static final double NOTICE_RANGE = 20;
     /** How far from his home he follows somebody. */
@@ -176,10 +174,5 @@ public abstract class Binder extends Fighter {
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         isOnGuard = input.getBooleanOr("OnGuard", false);
-    }
-
-    @Override
-    protected FighterSounds sounds() {
-        return SOUNDS;
     }
 }

@@ -32,9 +32,7 @@ public final class MapsModule {
     public static final MenuType<MapTableMenu> MAP_TABLE = Registry.register(BuiltInRegistries.MENU, Spellbeasts.id("map_table"),
             new MenuType<>(MapTableMenu::new, FeatureFlags.VANILLA_SET));
 
-    static final SoundEvent TRAIL_SOUND = ModSounds.register("map.trail");
     static final SoundEvent NEAR_SOUND = ModSounds.register("map.near");
-    static final SoundEvent ARRIVE_SOUND = ModSounds.register("map.arrive");
 
     private static <T> DataComponentType<T> component(String path, Codec<T> codec) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Spellbeasts.id(path), DataComponentType.<T>builder().persistent(codec).build());

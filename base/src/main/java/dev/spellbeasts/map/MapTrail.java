@@ -131,10 +131,6 @@ final class MapTrail {
     private static void lead(ServerLevel level, ServerPlayer player, BeastGroup group, LairTarget target, Trail trail) {
         Vec3 way = Vec3.atBottomCenterOf(target.at()).subtract(player.position());
         double distance = way.horizontalDistance();
-        if (trail.isNew) {
-            level.playSound(null, player.blockPosition(), MapsModule.TRAIL_SOUND, SoundSource.PLAYERS, 1, 1);
-            trail.isNew = false;
-        }
 
         trail.from = TrailCourse.beginning(trail.from, Vec3.atBottomCenterOf(target.at()), player.position());
         long second = level.getGameTime() / 20;
@@ -178,7 +174,6 @@ final class MapTrail {
         Inventory inventory = player.getInventory();
         inventory.setItem(slot, LairMapItem.withoutMagic(inventory.getItem(slot)));
         level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(0.6), player.getZ(), 20, 0.3, 0.3, 0.3, 0.5);
-        level.playSound(null, player.blockPosition(), MapsModule.ARRIVE_SOUND, SoundSource.PLAYERS, 1, 1);
     }
 
     /** One player's trail. */
@@ -192,7 +187,7 @@ final class MapTrail {
         private boolean hasLairs;
         /** Where the straight line to the lair begins. */
         private @Nullable Vec3 from;
-        /** Whether it still has to sound, or to say that it leads nowhere. */
+        /** Whether it still has to say that it leads nowhere. */
         private boolean isNew = true;
 
         private Trail(ServerLevel level, BeastGroup group, int range) {

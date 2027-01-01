@@ -1,13 +1,20 @@
 package dev.spellbeasts.binder;
 
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 
 /** The sounds of the Binders, described in {@code src/main/sounds/binder.json}. */
 public final class BinderSounds {
-    static final SoundEvent AMBIENT = ModSounds.register("binder.ambient");
-    static final SoundEvent HURT = ModSounds.register("binder.hurt");
-    static final SoundEvent DEATH = ModSounds.register("binder.death");
+    /** The plain voice that the others are measured by. */
+    static final FighterSounds CATCHER = voice("binder.catcher");
+    /** Deeper, with gravel in his throat. */
+    static final FighterSounds GUARD = voice("binder.guard");
+    /** Higher, and rather fine about it. */
+    static final FighterSounds SCRIBE = voice("binder.scribe");
+    /** Breathes heavily through his mask and speaks like a machine. */
+    static final FighterSounds KEYMASTER = voice("keymaster");
+
     /** The chain belt, with every step. */
     static final SoundEvent STEP = ModSounds.register("binder.step");
     /** Something bounces off the Guard's shield. */
@@ -36,10 +43,6 @@ public final class BinderSounds {
     static final SoundEvent LIGHT = ModSounds.register("binder.light");
     static final SoundEvent BURN = ModSounds.register("binder.burn");
 
-    /** The same mask as the others, on a bigger throat. */
-    static final SoundEvent KEYMASTER_AMBIENT = ModSounds.register("keymaster.ambient");
-    static final SoundEvent KEYMASTER_HURT = ModSounds.register("keymaster.hurt");
-    static final SoundEvent KEYMASTER_DEATH = ModSounds.register("keymaster.death");
     /** Five keys fly. */
     static final SoundEvent KEYS = ModSounds.register("keymaster.keys");
     static final SoundEvent KEY_LANDS = ModSounds.register("keymaster.key_lands");
@@ -53,6 +56,10 @@ public final class BinderSounds {
 
     /** Loads this class, which registers the sounds. */
     static void register() {
+    }
+
+    private static FighterSounds voice(String who) {
+        return new FighterSounds(ModSounds.register(who + ".ambient"), ModSounds.register(who + ".hurt"), ModSounds.register(who + ".death"));
     }
 
     private BinderSounds() {

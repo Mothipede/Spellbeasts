@@ -9,16 +9,21 @@ import dev.spellbeasts.bookwild.CaveSpores;
 import dev.spellbeasts.bookwild.SpikeBlock;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,17 +54,30 @@ public class CaveTests {
     @GameTest
     public void sporesChokeAfterAWhileWhateverIsWorn(GameTestHelper helper) {
         ServerPlayer player = playerAt(helper, 4008, true);
-        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+        var registry = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        for (var armor : Map.of(EquipmentSlot.HEAD, Items.NETHERITE_HELMET, EquipmentSlot.CHEST, Items.NETHERITE_CHESTPLATE,
+                EquipmentSlot.LEGS, Items.NETHERITE_LEGGINGS, EquipmentSlot.FEET, Items.NETHERITE_BOOTS).entrySet()) {
+            ItemStack piece = new ItemStack(armor.getValue());
+            piece.enchant(registry.getOrThrow(Enchantments.PROTECTION), 5);
+            player.setItemSlot(armor.getKey(), piece);
+        }
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 12000, 3));
         breathe(player, CaveSpores.HARMLESS);
         helper.assertTrue(player.getHealth() == player.getMaxHealth(), "harmless for the first " + CaveSpores.HARMLESS + " seconds");
-        breathe(player, 3);
-        helper.assertTrue(player.getHealth() == player.getMaxHealth() - 2, "should lose a heart through armor, has " + player.getHealth());
-        int seconds = 3;
+        breathe(player, 1);
+        helper.assertTrue(player.getHealth() == player.getMaxHealth() - 2, "should lose a heart through armor and Resistance, has " + player.getHealth());
+        int seconds = 1;
         while (player.isAlive() && seconds < 200) {
+            // The best food there is, all the time.
+            player.getFoodData().setFoodLevel(20);
+            player.getFoodData().setSaturation(20);
+            for (int tick = 0; tick < 20; tick++) {
+                player.getFoodData().tick(player);
+            }
             breathe(player, 1);
             seconds++;
         }
-        helper.assertTrue(seconds > 25 && seconds < 40, "killed after " + seconds + " seconds of choking");
+        helper.assertTrue(seconds == 10, "killed after " + seconds + " seconds of choking");
         Fixtures.leave(player);
         helper.succeed();
     }

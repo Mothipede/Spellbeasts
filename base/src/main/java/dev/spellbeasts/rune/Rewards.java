@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.trophy.Trophies;
-import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -19,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -125,7 +123,7 @@ public final class Rewards {
         return names;
     }
 
-    /** In the chat, because it is worth reading twice, and seen and heard by everyone near. */
+    /** In the chat, because it is worth reading twice, and seen by everyone near. */
     private static void celebrate(ServerPlayer player, Iterable<ItemStack> raised, Component message) {
         player.sendSystemMessage(message);
         for (ItemStack stack : raised) {
@@ -135,7 +133,6 @@ public final class Rewards {
                 player.sendSystemMessage(Component.translatable("spellbeasts.reward.rune_gone", stack.getHoverName()));
             }
         }
-        player.level().playSound(null, player.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
         player.level().sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 80, 0.5, 0.8, 0.5, 1);
     }
 

@@ -120,6 +120,7 @@ public final class GoneCat extends BeastEntity {
 
     private void vanish() {
         setUnseen(true);
+        playSound(GoneCatModule.VANISH, 1, 1);
         stillTicks = 0;
         circleTicks = frenzy > 0 ? 15 : 40 + random.nextInt(40);
     }
@@ -185,6 +186,7 @@ public final class GoneCat extends BeastEntity {
         if (isWeak() && frenzy == 0 && distance < 2 * CIRCLE && hasLineOfSight(target)) {
             frenzy = FRENZY_POUNCES;
             circleTicks = 0;
+            playSound(GoneCatModule.STALK, 1.5F, 1);
             target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DARKNESS, 0, false, false), this);
         }
         if (stillTicks > 0) {
@@ -220,7 +222,10 @@ public final class GoneCat extends BeastEntity {
         } else if (attack == HISS) {
             tickHiss(level, tick);
         } else if (attack.isActive(tick)) {
-            if (tick == attack.windUp() + attack.active() / 2) {
+            if (tick == attack.windUp()) {
+                playSound(GoneCatModule.RAKE, 1, 1);
+            } else if (tick == attack.windUp() + attack.active() / 2) {
+                playSound(GoneCatModule.RAKE, 1, 0.92F);
                 // The other paw. The game protects whom the first one hit, so this one is for those who walked into it.
                 nextStrike();
             }
@@ -236,7 +241,7 @@ public final class GoneCat extends BeastEntity {
             seenTicks = Math.max(seenTicks, HISS.length() + SMOKES);
             playSound(GoneCatModule.HISS, 1.2F, 0.7F);
         } else if (tick == HISS.windUp()) {
-            playSound(GoneCatModule.HISS, 1.4F, 1.1F);
+            playSound(GoneCatModule.SMOKE, 1.4F, 1);
         } else if (tick == HISS.windUp() + HISS.active()) {
             seenTicks = 0;
         }
@@ -263,9 +268,13 @@ public final class GoneCat extends BeastEntity {
             playSound(GoneCatModule.HISS, 1.2F, 1);
         } else if (tick == POUNCE.windUp()) {
             appear(POUNCE.active() + POUNCE.recovery() + VANISHING);
+            playSound(GoneCatModule.LEAP, 1.2F, 1);
             // High enough for a target on a ledge.
             double up = getTarget() == null ? 0 : Math.clamp(getTarget().getY() - getY(), 0, 2);
             setDeltaMovement(getDeltaMovement().add(0, 0.28 + up * 0.16, 0));
+        }
+        if (tick == POUNCE.windUp() + POUNCE.active()) {
+            playSound(GoneCatModule.LAND, 1, 1);
         }
         if (POUNCE.isActive(tick)) {
             dash(POUNCE_SPEED);
