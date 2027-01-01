@@ -1,5 +1,6 @@
 package dev.spellbeasts.colosseum;
 
+import dev.spellbeasts.bookwild.RuinBlocks;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -80,7 +81,7 @@ final class Ground {
         double toRing = Math.abs(r - WAKING_RING);
         // Always clear of sand, because this is the line that matters.
         if (toRing < 2) {
-            return toRing <= 1 ? Blocks.POLISHED_BLACKSTONE : Blocks.SMOOTH_SANDSTONE;
+            return toRing <= 1 ? RuinBlocks.SMOOTH_BLACK_STONE : Blocks.SMOOTH_SANDSTONE;
         }
         if (sand > 0.65 && r > MEDAL + 1) {
             return null;
@@ -93,7 +94,9 @@ final class Ground {
         }
         if (r < MEDAL + 1) {
             boolean isStar = aside < (MEDAL - along) * 0.45;
-            return r >= MEDAL || isStar ? Blocks.SMOOTH_SANDSTONE : Blocks.POLISHED_BLACKSTONE;
+            // Or the points to the left and right would end in a long straight edge.
+            boolean isStep = Math.abs(x) == 5 && Math.abs(z) >= 2 && Math.abs(z) <= 3;
+            return r >= MEDAL || isStar || isStep ? Blocks.SMOOTH_SANDSTONE : RuinBlocks.SMOOTH_BLACK_STONE;
         }
         return null;
     }
