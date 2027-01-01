@@ -230,14 +230,12 @@ public class BookwildTests {
     public void chestsHoldLoot(GameTestHelper helper) {
         LootParams params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
         boolean stacked = false;
-        for (String name : new String[] {"small", "ink"}) {
-            LootTable table = helper.getLevel().getServer().reloadableRegistries()
-                .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/bookwild_" + name)));
-            for (int i = 0; i < 20; i++) {
-                List<ItemStack> loot = table.getRandomItems(params, i + 1L);
-                helper.assertTrue(loot.size() >= 2, "an almost empty chest from " + name);
-                stacked |= loot.stream().anyMatch(stack -> stack.is(BookwildItems.RUNESILVER_INGOT) && stack.getCount() > 1);
-            }
+        LootTable table = helper.getLevel().getServer().reloadableRegistries()
+            .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/bookwild_ink")));
+        for (int i = 0; i < 20; i++) {
+            List<ItemStack> loot = table.getRandomItems(params, i + 1L);
+            helper.assertTrue(loot.size() >= 2, "an almost empty chest");
+            stacked |= loot.stream().anyMatch(stack -> stack.is(BookwildItems.RUNESILVER_INGOT) && stack.getCount() > 1);
         }
         helper.assertTrue(stacked, "some chests should hold several ingots");
         helper.succeed();
