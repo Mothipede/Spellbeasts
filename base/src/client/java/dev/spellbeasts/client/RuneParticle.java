@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** A letter of a map's trail. It glows, rises slowly and fades, and the server sends the next one before it is gone. */
+/** A letter of a map's trail, or a small one over a pawprint. It glows, rises slowly and fades, and the server sends the next one before it is gone. */
 final class RuneParticle extends SingleQuadParticle {
     private static final int LIFETIME = 36;
     private static final double RISE = 0.012;
@@ -20,14 +20,17 @@ final class RuneParticle extends SingleQuadParticle {
 
     private final float tremble;
 
-    /** @param danger from 0 to 1, how much it trembles */
-    RuneParticle(ClientLevel level, double x, double y, double z, double danger, ColorParticleOption color, TextureAtlasSprite sprite) {
+    /**
+     * @param size   how large it is from nearby
+     * @param danger from 0 to 1, how much it trembles
+     */
+    RuneParticle(ClientLevel level, double x, double y, double z, float size, double danger, ColorParticleOption color, TextureAtlasSprite sprite) {
         super(level, x, y, z, sprite);
         setColor(color.getRed(), color.getGreen(), color.getBlue());
         tremble = (float) danger * 0.25F;
         // Larger far away, or the thin letters couldn't be seen there.
         double away = Minecraft.getInstance().gameRenderer.mainCamera().position().distanceTo(new Vec3(x, y, z));
-        quadSize = 0.17F * (float) Math.clamp(away / 7, 1, 2.5);
+        quadSize = size * (float) Math.clamp(away / 7, 1, 2.5);
         lifetime = LIFETIME;
     }
 

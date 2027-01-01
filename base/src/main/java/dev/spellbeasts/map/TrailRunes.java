@@ -35,9 +35,9 @@ public final class TrailRunes {
      */
     static void show(ServerLevel level, Vec3 at, Vec3 ahead, double danger, int number, long second, int color) {
         ColorParticleOption rune = ColorParticleOption.create(RUNE, ARGB.opaque(color));
-        DustParticleOptions sparks = new DustParticleOptions(color, 0.7F);
-        // A burst of sparks runs from rune to rune and shows which way they lead.
-        boolean isBurst = Math.floorMod(number - second, 5) == 0;
+        DustParticleOptions dust = new DustParticleOptions(color, 1.2F);
+        // A puff of redstone dust runs from rune to rune and shows which way they lead.
+        boolean isPuff = Math.floorMod(number - second, 5) == 0;
         // Close to the lair the ground smokes, more and more.
         boolean isSmoking = level.getRandom().nextDouble() < danger * 0.6;
         // Not in one line, because seen from behind they would hide each other.
@@ -48,8 +48,8 @@ public final class TrailRunes {
                 // A count of 0 sends one particle with exactly this velocity. "true" shows it whatever the player's
                 // Particles setting is, because without the trail the map is of no use.
                 level.sendParticles(player, rune, true, false, place.x, place.y, place.z, 0, ahead.x, danger, ahead.z, 1);
-                if (isBurst) {
-                    level.sendParticles(player, sparks, true, false, place.x, place.y, place.z, 6, 0.08, 0.2, 0.08, 0);
+                if (isPuff) {
+                    level.sendParticles(player, dust, true, false, place.x, place.y, place.z, 6, 0.1, 0.15, 0.1, 0);
                 }
                 if (isSmoking) {
                     level.sendParticles(player, ParticleTypes.LARGE_SMOKE, true, false, at.x, at.y + 0.1, at.z, 1, 0.2, 0.05, 0.2, 0.01);
