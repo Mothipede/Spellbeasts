@@ -3,7 +3,6 @@ package beasts;
 import java.util.List;
 import kit.Creature;
 import kit.Model.Face;
-import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 

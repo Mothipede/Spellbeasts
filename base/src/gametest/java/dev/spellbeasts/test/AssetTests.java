@@ -45,6 +45,10 @@ public final class AssetTests {
                 .forEach(id -> checkModels("blockstates/" + id.getPath() + ".json", missing));
         BuiltInRegistries.ENTITY_TYPE.stream().filter(type -> isOurs(BuiltInRegistries.ENTITY_TYPE.getKey(type)))
                 .forEach(type -> checkName(type.getDescription(), lang, missing));
+        BuiltInRegistries.MOB_EFFECT.keySet().stream().filter(AssetTests::isOurs).forEach(id -> {
+            checkName(BuiltInRegistries.MOB_EFFECT.getValue(id).getDisplayName(), lang, missing);
+            checkTexture(id.withPrefix("mob_effect/").toString(), missing);
+        });
         // The clue on its page of the bestiary.
         BeastTypes.all().stream().filter(type -> type.hasLairs()).map(type -> "journal." + type.id().toLanguageKey() + ".signs")
                 .filter(key -> !lang.has(key)).forEach(missing::add);
@@ -117,7 +121,7 @@ public final class AssetTests {
                 if (leadsOn && (entry.getKey().equals("model") || entry.getKey().equals("parent"))) {
                     checkModels("models/" + path + ".json", missing);
                 } else if (entry.getKey().equals("textures")) {
-                    entry.getValue().getAsJsonObject().asMap().values().forEach(texture -> checkTexture(texture, missing));
+                    entry.getValue().getAsJsonObject().asMap().values().forEach(texture -> checkTexture(texture.isJsonPrimitive() ? texture.getAsString() : "", missing));
                 } else {
                     follow(entry.getValue(), missing);
                 }
@@ -125,8 +129,7 @@ public final class AssetTests {
         }
     }
 
-    private static void checkTexture(JsonElement texture, List<String> missing) {
-        String name = texture.isJsonPrimitive() ? texture.getAsString() : "";
+    private static void checkTexture(String name, List<String> missing) {
         String file = "textures/" + name.substring(name.indexOf(':') + 1) + ".png";
         if (name.startsWith(Spellbeasts.MOD_ID + ":") && find(file).isEmpty()) {
             missing.add(file);
