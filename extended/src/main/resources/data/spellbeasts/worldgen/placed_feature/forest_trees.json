@@ -1,5 +1,8 @@
 {
-  "feature": "spellbeasts:red_forest_trees",
+  "feature": {
+    "type": "spellbeasts:living_or_dead_tree",
+    "living": "spellbeasts:red_forest_trees"
+  },
   "placement": [
     {
       "type": "minecraft:count",

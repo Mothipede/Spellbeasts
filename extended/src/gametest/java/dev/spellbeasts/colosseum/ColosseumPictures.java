@@ -61,6 +61,9 @@ public final class ColosseumPictures implements FabricClientGameTest {
         look("middle_west", 0, 1.6, 0, -44, 12, 4);
         look("walk", -24, 1.6, -42, 10, 5, -48);
         look("floor", 0, 44, 52, 0, 0, -8);
+        run("spellbeasts way_back");
+        look("way_out_from_above", 0, 17, 0.1, 0, 0, 0);
+        look("way_out", 0, 7, 17, 0, 0, 1);
         look("outside", 60, 34, 78, 0, 2, 0);
         look("all", 40, 60, 150, 0, 0, 0);
         look("below", -80, -30, 50, 0, 4, 0);

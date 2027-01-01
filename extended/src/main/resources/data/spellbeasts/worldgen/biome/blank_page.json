@@ -30,8 +30,7 @@
     ],
     [],
     [
-      "spellbeasts:pale_stone_lower",
-      "spellbeasts:pale_stone_upper"
+      "spellbeasts:pale_stone_deep"
     ],
     [],
     [],
@@ -39,13 +38,8 @@
       "spellbeasts:ice_clumps",
       "spellbeasts:white_grove_trees",
       "spellbeasts:fallen_white_trees",
-      "spellbeasts:white_bushes",
       "spellbeasts:white_strands",
       "spellbeasts:white_lilies",
-      "spellbeasts:tall_ferns",
-      "spellbeasts:poison_caps",
-      "spellbeasts:few_brambles",
-      "spellbeasts:crimson_grass",
       "spellbeasts:snow_patches"
     ]
   ]

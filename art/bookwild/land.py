@@ -211,7 +211,7 @@ thin('quill_reeds', 4, 6); thin('red_lily_pads', 1, 7)
 def rarer(o):
     for v in o['variants']['']: v['weight'] = 1 if v['model'].endswith('blossom') else 7
 change(A + 'blockstates/red_lily_pad', rarer)
-def golden(o): o['trunk_provider']['id'] = 'spellbeasts:bleached_log'; o['decorators'] = [d for d in o['decorators'] if d['type'] != 'spellbeasts:thorny_ends'] + [{'type': 'spellbeasts:thorny_ends'}]
+def golden(o): o['trunk_provider']['id'] = 'spellbeasts:thorny_bleached_log'; o['decorators'] = [d for d in o['decorators'] if d['type'] != 'spellbeasts:thorny_ends'] + [{'type': 'spellbeasts:thorny_ends'}]
 change(W + 'feature/golden_tree_flat', golden)
 change(W + 'feature/golden_bush', lambda o: o['trunk_provider'].update(id='spellbeasts:bleached_log'))
 # The giant trees: two blocks thick, like in a jungle.
@@ -240,18 +240,19 @@ def shore(o):
 change(W + 'material_rule/bookwild_top', shore)
 # The ground: red moss under the red trees, and mostly bare black rock in the spires, with moss in patches.
 def ground(o):
-    rules = o['sequence']
-    rules[0]['then_run']['sequence'][1]['if_true']['min_threshold'] = 0.12
-    rules[1]['if_true']['biome_is'] = ['spellbeasts:blank_page', 'spellbeasts:paper_forest']
+    for rule in o['sequence']:
+        place = rule.get('if_true', {}).get('biome_is')
+        if place == 'spellbeasts:black_spires': rule['then_run']['sequence'][1]['if_true']['min_threshold'] = 0.12
 change(W + 'material_rule/bookwild_top', ground)
-# White stone in the rock, in patches as big as those of diorite. The spires have rock higher up too.
+# White stone deep in the rock, in patches as big as those of diorite. It shows in caves, but never on the surface or in the spires:
+# below everything one walks on, and well below the beds of the lakes.
 write(W + 'feature/pale_stone_patch', {'type': 'minecraft:ore', 'discard_chance_on_air_exposure': 0.0, 'size': 64, 'targets': [{'state': 'spellbeasts:pale_stone', 'target': {'predicate_type': 'minecraft:block_match', 'block': 'spellbeasts:pressed_paper'}}]})
-def patches(name, low, high, how): write(W + 'placed_feature/' + name, {'feature': 'spellbeasts:pale_stone_patch', 'placement': [how, {'type': 'minecraft:in_square'},
-    {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': low}, 'max_inclusive': {'absolute': high}}}, {'type': 'minecraft:biome'}]})
-patches('pale_stone_lower', 4, 52, {'type': 'minecraft:count', 'count': 1}); patches('pale_stone_upper', 53, 110, {'type': 'minecraft:rarity_filter', 'chance': 2})
+write(W + 'placed_feature/pale_stone_deep', {'feature': 'spellbeasts:pale_stone_patch', 'placement': [{'type': 'minecraft:count', 'count': 1}, {'type': 'minecraft:in_square'},
+    {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform', 'min_inclusive': {'absolute': 4}, 'max_inclusive': {'absolute': 30}}},
+    {'type': 'minecraft:surface_relative_threshold_filter', 'heightmap': 'OCEAN_FLOOR_WG', 'max_inclusive': -10}, {'type': 'minecraft:biome'}]})
 for place in ('black_spires', 'blank_page', 'golden_plains', 'ink_fen', 'paper_forest'):
     def stones(o):
-        o['features'][6] = ['spellbeasts:pale_stone_lower', 'spellbeasts:pale_stone_upper']
+        o['features'][6] = ['spellbeasts:pale_stone_deep']
         o['effects']['dry_foliage_color'] = '#8A5A34'  # Brown leaves, and not the olive that the game works out for this land.
         if place == 'paper_forest': o['features'][9] = ['spellbeasts:crimson_grass' if f == 'spellbeasts:golden_grass' else f for f in o['features'][9]]
     change(W + 'biome/' + place, stones)
@@ -265,3 +266,39 @@ def litter(own, *trees):
 litter('spellbeasts:crimson_litter', *['crimson_tree' + kind for kind in ('', '_bare', '_big', '_flat', '_giant', '_grand', '_small')])
 litter('spellbeasts:white_litter', 'white_tree_big', 'white_tree_grand')
 litter('spellbeasts:golden_litter', 'golden_tree_flat')
+# Trees right beside the oil are dead, whatever kind grows in that biome. Bushes stay off the mud.
+for trees in ('fen_trees', 'forest_trees', 'giant_trees', 'plains_trees', 'spire_trees', 'white_grove_trees', 'dead_trees'):
+    def mortal(o):
+        if not isinstance(o['feature'], dict): o['feature'] = {'type': 'spellbeasts:living_or_dead_tree', 'living': o['feature']}
+    change(W + 'placed_feature/' + trees, mortal)
+off_mud = {'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:not', 'predicate': {'type': 'minecraft:matching_blocks', 'offset': [0, -1, 0], 'blocks': 'minecraft:mud'}}}
+change(W + 'placed_feature/golden_bushes', lambda o: add(o['placement'], off_mud))
+# The White Grove: a cold, stony floor of snow, gravel, white ice and pits of powder snow. Only the ice flowers grow on it, and a little moss is left.
+for noise in ('frost', 'grit'): write(W + 'noise/bookwild/' + noise, {'base_octave': -4, 'base_amplitude': 1.0, 'octave_count': 2})
+def where(noise, low, high, block): return {'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:noise_threshold', 'noise': 'spellbeasts:bookwild/' + noise, 'min_threshold': low, 'max_threshold': high}, 'then_run': block_of(block)}
+def block_of(block): return {'type': 'minecraft:block', 'result_state': block}
+def grove(*rules): return {'type': 'minecraft:condition', 'if_true': {'type': 'minecraft:biome', 'biome_is': 'spellbeasts:blank_page'}, 'then_run': {'type': 'minecraft:sequence', 'sequence': list(rules)}}
+POWDER = where('frost', -3.0, -0.42, 'minecraft:powder_snow')
+def is_grove(rule): return rule.get('if_true', {}) == grove()['if_true'] if isinstance(rule, dict) and isinstance(rule.get('if_true'), dict) else False
+def cold_top(o):
+    for rule in o['sequence']:
+        if rule.get('if_true', {}).get('biome_is') == ['spellbeasts:blank_page', 'spellbeasts:paper_forest']: rule['if_true']['biome_is'] = 'spellbeasts:paper_forest'
+    o['sequence'] = [grove(POWDER, where('frost', 0.42, 3.0, 'spellbeasts:white_ice'), where('patches', 0.55, 3.0, 'spellbeasts:crimson_moss'), where('grit', 0.25, 3.0, 'minecraft:gravel'),
+        block_of('minecraft:snow_block'))] + [r for r in o['sequence'] if not is_grove(r)]
+change(W + 'material_rule/bookwild_top', cold_top)
+def cold_under(o):
+    under = next(r for r in o['sequence'] if isinstance(r, dict) and r.get('if_true') == 'minecraft:under_floor')['then_run']
+    under['sequence'] = [grove(POWDER, block_of('minecraft:gravel'))] + [r for r in under['sequence'] if not is_grove(r)]
+change(W + 'material_rule/bookwild', cold_under)
+def cold_biome(o):
+    gone = ['spellbeasts:' + n for n in ('white_bushes', 'tall_ferns', 'poison_caps', 'few_brambles', 'crimson_grass')]
+    o['features'][9] = [f for f in o['features'][9] if f not in gone]
+change(W + 'biome/blank_page', cold_biome)
+landmark('frozen_pool', 'frozen_pools'); landmark('ice_clump', 'ice_clumps')
+FROZEN = ['minecraft:snow_block', 'minecraft:gravel', 'spellbeasts:white_ice']
+write(D + 'spellbeasts/tags/block/frozen_ground', {'values': FROZEN})
+def on_cold(o):
+    for p in o['placement']:
+        if p['type'] == 'minecraft:block_predicate_filter' and 'paper_sapling' in json.dumps(p): p['predicate'] = {'type': 'minecraft:matching_blocks', 'offset': [0, -1, 0], 'blocks': FROZEN[:2] + ['spellbeasts:crimson_moss', 'spellbeasts:paper_soil', 'minecraft:mud']}
+for trees in ('white_grove_trees', 'fallen_white_trees'): change(W + 'placed_feature/' + trees, on_cold)
+change(W + 'placed_feature/white_lilies', lambda o: [p['predicate']['predicates'][1].update(state='spellbeasts:white_lily') for p in o['placement'] if p['type'] == 'minecraft:block_predicate_filter'])
