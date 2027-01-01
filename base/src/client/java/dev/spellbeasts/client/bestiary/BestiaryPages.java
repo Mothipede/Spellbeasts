@@ -334,13 +334,11 @@ final class BestiaryPages {
 
     /** As many on each page as there is room for. */
     private void addEnchantments() {
-        // To know how much room they take, the names have to be measured.
-        Pen measure = new Pen(0, 0, button -> { });
         List<Place> places = new ArrayList<>();
         int x = LEFT;
         int y = BELOW_LOW_TITLE;
         for (ResourceKey<Enchantment> gift : givers.keySet().stream().sorted(Comparator.comparing(gift -> nameOf(gift).getString())).toList()) {
-            int height = enchantment(measure, gift, 0, 0, true) + 3;
+            int height = 11 + givers.get(gift).size() * BOX_LINE + 4;
             if (y + height > LAST_LINE) {
                 if (x == RIGHT) {
                     addEnchantments(places);
@@ -360,39 +358,32 @@ final class BestiaryPages {
         places.forEach(place -> givers.get(place.gift).forEach(type -> tells.add(Bestiary.gives(type, place.gift))));
         add(Chapter.ENCHANTMENTS, "enchantments/" + places.getFirst().gift.identifier().getPath(), tells, pen -> {
             pen.title(Chapter.ALL.get(Chapter.ENCHANTMENTS).title(), Chapter.ENCHANTMENTS);
-            places.forEach(place -> enchantment(pen, place.gift, place.x, place.y, false));
+            places.forEach(place -> enchantment(pen, place.gift, place.x, place.y));
         });
     }
 
     /**
-     * Its name, and under it those who give it.
+     * Its name as a heading, and under it a box for each beast that can give it. A box is only ticked once this very beast has given
+     * it, so the empty ones tell how many others there still are, and never which.
      *
-     * @param isWhole as if all of them were known
      * @return how high that is
      */
-    private int enchantment(Pen pen, ResourceKey<Enchantment> gift, int x, int y, boolean isWhole) {
+    private int enchantment(Pen pen, ResourceKey<Enchantment> gift, int x, int y) {
         List<BeastType<?>> from = givers.get(gift);
-        List<BeastType<?>> shown = from.stream().filter(type -> isWhole || known.knows(Bestiary.gives(type, gift))).toList();
-        pen.box(!shown.isEmpty(), x + 1, y + 4);
-        pen.line(Hand.BODY, nameOf(gift), x + TICK_BOX, y - 1, shown.isEmpty() ? HEARD : INK);
-        int lineX = x + TICK_BOX;
-        int lineY = y + 10;
+        List<BeastType<?>> gaveIt = from.stream().filter(type -> known.knows(Bestiary.gives(type, gift))).toList();
+        pen.line(Hand.BODY, nameOf(gift), x, y - 1, RED);
         for (int i = 0; i < from.size(); i++) {
-            BeastType<?> type = i < shown.size() ? shown.get(i) : null;
-            Component name = type == null ? text("not_known") : nameOf(type);
-            int width = pen.width(Hand.SMALL, name);
-            if (lineX > x + TICK_BOX && lineX + width > x + WIDTH) {
-                lineX = x + TICK_BOX;
-                lineY += Hand.SMALL.line;
-            }
-            if (type == null) {
-                pen.line(Hand.SMALL, name, lineX, lineY, FADED);
+            int lineY = y + 11 + i * BOX_LINE;
+            boolean isKnown = i < gaveIt.size();
+            pen.box(isKnown, x + 6, lineY + 4);
+            if (isKnown) {
+                BeastType<?> type = gaveIt.get(i);
+                pen.link(Hand.BODY, nameOf(type), x + 4 + TICK_BOX, lineY - 1, INK, () -> open(type));
             } else {
-                pen.link(Hand.SMALL, name, lineX, lineY, RED, () -> open(type));
+                pen.line(Hand.BODY, text("not_known"), x + 4 + TICK_BOX, lineY - 1, HEARD);
             }
-            lineX += width + 8;
         }
-        return lineY + Hand.SMALL.line - y;
+        return 11 + from.size() * BOX_LINE;
     }
 
     // The Archivists
