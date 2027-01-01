@@ -89,10 +89,11 @@ public final class NewtTests {
         Newt newt = newt(helper, MIDDLE);
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, -2));
         newt.setHealth(50);
-        // Three times 1 % of 150.
+        // Three times 1 %.
+        float expected = newt.getMaxHealth() * 0.03F;
         helper.runAfterDelay(61, () -> {
             float healed = newt.getHealth() - 50;
-            helper.assertTrue(healed > 4.2 && healed < 4.8, "It healed " + healed);
+            helper.assertTrue(Math.abs(healed - expected) < 0.3, "It healed " + healed);
             hit(player, newt, 12);
             helper.assertFalse(newt.hasTail(), "The tail should be off");
             newt.setHealth(50);

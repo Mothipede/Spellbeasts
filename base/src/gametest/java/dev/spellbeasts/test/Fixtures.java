@@ -30,6 +30,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -217,5 +219,10 @@ public final class Fixtures {
             LockSupport.parkNanos(50_000_000);
         }
         helper.assertTrue(isDone, otherwise);
+    }
+
+    /** The health of an ordinary wild one. It is set for a fair fight and changes now and then, so no test should know the number. */
+    public static float healthOf(BeastType<?> type) {
+        return (float) DefaultAttributes.getSupplier(type.entity()).getBaseValue(Attributes.MAX_HEALTH);
     }
 }

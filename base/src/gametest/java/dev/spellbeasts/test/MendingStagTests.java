@@ -47,7 +47,7 @@ public final class MendingStagTests {
     /** Every hind heals once in this many ticks. */
     private static final int ONE_HEALING = 20;
     /** What one hind gives a stag of level III at once. */
-    private static final float HEALING = 170 * 0.015F;
+    private static final float HEALING = Fixtures.healthOf(MendingStagModule.TYPE) * 0.015F;
     /** 24 x 8 x 24 blocks of air. */
     private static final String ARENA = "spellbeasts_test:arena";
 
