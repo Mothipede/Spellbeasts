@@ -74,7 +74,7 @@ public final class ColosseumWay {
     /** Opens the way back in the middle of the arena. Call it when the boss of the bosses has been beaten. */
     public static void openWayBack(ServerLevel colosseum) {
         if (!isWayBackOpen(colosseum)) {
-            PortalBlock.fill(ARENA, true, colosseum::setBlockAndUpdate);
+            PortalBlock.fill(ARENA, true, true, colosseum::setBlockAndUpdate);
             colosseum.playSound(null, ARENA, GateModule.WAY_OPENS, SoundSource.BLOCKS, 2, 1);
         }
     }

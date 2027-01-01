@@ -19,6 +19,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -38,8 +39,9 @@ public final class PortalBlock extends Block implements Portal {
     /** Which ninth it is: 1 to 3 in the north, from west to east, and so on. */
     private static final IntegerProperty PART = IntegerProperty.create("part", 1, 9);
     private static final int MIDDLE = 5;
-    /** Whether it is the way out of the colosseum. */
-    /** The name in saved worlds is from when it still led to the altar. */
+    /** Whether one can go through. While it fades in, {@link KeystoneBlockEntity} has it drawn instead. */
+    static final BooleanProperty IS_OPEN = BooleanProperty.create("open");
+    /** Whether it is the way out of the colosseum. The name in saved worlds is from when it still led to the altar. */
     private static final BooleanProperty LEADS_OUT = BooleanProperty.create("leads_to_altar");
     /** As high as the End portal in its frame. */
     private static final VoxelShape SHEET = Block.column(16, 11, 12);
@@ -51,12 +53,12 @@ public final class PortalBlock extends Block implements Portal {
 
     PortalBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(PART, MIDDLE).setValue(LEADS_OUT, false));
+        registerDefaultState(defaultBlockState().setValue(PART, MIDDLE).setValue(LEADS_OUT, false).setValue(IS_OPEN, true));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PART, LEADS_OUT);
+        builder.add(PART, LEADS_OUT, IS_OPEN);
     }
 
     private static boolean leadsOut(BlockState state) {
@@ -64,9 +66,9 @@ public final class PortalBlock extends Block implements Portal {
     }
 
     /** Hands out all nine blocks. */
-    static void fill(BlockPos middle, boolean leadsOut, BiConsumer<BlockPos, BlockState> put) {
+    static void fill(BlockPos middle, boolean leadsOut, boolean isOpen, BiConsumer<BlockPos, BlockState> put) {
         for (int part = 1; part <= 9; part++) {
-            BlockState state = GateModule.PORTAL.defaultBlockState().setValue(PART, part).setValue(LEADS_OUT, leadsOut);
+            BlockState state = GateModule.PORTAL.defaultBlockState().setValue(PART, part).setValue(LEADS_OUT, leadsOut).setValue(IS_OPEN, isOpen);
             put.accept(middle.subtract(toMiddle(state)), state);
         }
     }
@@ -78,6 +80,19 @@ public final class PortalBlock extends Block implements Portal {
 
     static BlockPos middle(BlockState state, BlockPos pos) {
         return pos.offset(toMiddle(state));
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return state.getValue(IS_OPEN) ? super.getRenderShape(state) : RenderShape.INVISIBLE;
+    }
+
+    /** It has faded in. Only {@link Gate#breathe} asks for this, in the middle. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(IS_OPEN)) {
+            Gate.open(level, pos);
+        }
     }
 
     @Override
@@ -109,6 +124,9 @@ public final class PortalBlock extends Block implements Portal {
 
     @Override
     protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
+        if (!state.getValue(IS_OPEN)) {
+            return;
+        }
         if (leadsOut(state)) {
             // Players only. What the boss drops must not fall through.
             if (world instanceof ServerLevel level && entity instanceof ServerPlayer player && player.canUsePortal(false) && ColosseumWay.prepare(level, player)) {
@@ -137,13 +155,13 @@ public final class PortalBlock extends Block implements Portal {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextFloat() < RUNES) {
+        if (state.getValue(IS_OPEN) && random.nextFloat() < RUNES) {
             level.addParticle(GateModule.PORTAL_RUNE, pos.getX() + random.nextDouble(), pos.getY() + 0.85, pos.getZ() + random.nextDouble(), 0, 0, 0);
         }
         if (random.nextFloat() < SPARKS) {
             level.addParticle(SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.8 + random.nextDouble() * 1.5, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
         }
-        if (random.nextInt(600) == 0) {
+        if (state.getValue(IS_OPEN) && random.nextInt(600) == 0) {
             level.playLocalSound(pos, BookwildSounds.PORTAL_TRAVEL, SoundSource.BLOCKS, 0.25F, 0.8F, false);
         }
     }
