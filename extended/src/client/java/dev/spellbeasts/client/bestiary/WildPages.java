@@ -55,7 +55,7 @@ public final class WildPages {
      * @param page the lore page that is torn out on the right, or null if nothing is missing there
      */
     private record Site(String name, String find, Identifier picture, @Nullable String page) {
-        private Site(String name, String find, String page) {
+        private Site(String name, String find, @Nullable String page) {
             this(name, find, Spellbeasts.id("textures/gui/bestiary/wilds/" + name + ".png"), page);
         }
 
@@ -66,7 +66,8 @@ public final class WildPages {
 
     private static final Site RUINS = new Site("ruins", WildFinds.RUIN, WildFinds.RUINS_PAGE);
     private static final Site ARENAS = new Site("arena", WildFinds.ARENA, WildFinds.ARENAS_PAGE);
-    private static final Site SHAPESHIFTERS = new Site("shapeshifter", WildFinds.SHAPESHIFTER, Spellbeasts.id("textures/gui/bestiary/beast/shapeshifter.png"), null);
+    private static final Site THOSE_IN_WHITE = new Site("those_in_white", WildFinds.SHAPESHIFTER, WildFinds.THOSE_IN_WHITE);
+    private static final Site SHAPESHIFTERS = new Site("shapeshifter", WildFinds.SHAPESHIFTER, null);
     private static final Site TEMPLE = new Site("temple", WildFinds.TEMPLE, WildFinds.TEMPLE_PAGE);
     private static final Site PRAYER = new Site("prayer", Bestiary.lorePage(WildFinds.PRAYER_PAGE), WildFinds.PRAYER_PAGE);
 
@@ -129,7 +130,7 @@ public final class WildPages {
         for (Lands lands : Lands.values()) {
             all.add(new Listed(lands.displayName(), pictureOf(lands), WildFinds.been(lands), first + all.size()));
         }
-        List<Site> sites = List.of(RUINS, ARENAS, SHAPESHIFTERS, TEMPLE, PRAYER);
+        List<Site> sites = List.of(RUINS, ARENAS, THOSE_IN_WHITE, SHAPESHIFTERS, TEMPLE, PRAYER);
         for (Site site : sites) {
             all.add(new Listed(site.title(), site.picture, site.find, first + all.size()));
         }
@@ -175,7 +176,12 @@ public final class WildPages {
         } else if (!isFound(site)) {
             BestiaryPages.tornOut(pen);
         } else if (site != PRAYER) {
-            pen.text(Component.translatable("spellbeasts.lore." + site.page), RIGHT, FIRST_LINE, WIDTH, INK);
+            Component lore = Component.translatable("spellbeasts.lore." + site.page);
+            if (site == THOSE_IN_WHITE) {
+                pen.longText(lore, RIGHT, FIRST_LINE, WIDTH, INK);
+            } else {
+                pen.text(lore, RIGHT, FIRST_LINE, WIDTH, INK);
+            }
         } else {
             int y = pen.longText(Component.translatable("spellbeasts.lore." + site.page), RIGHT, FIRST_LINE, WIDTH, INK);
             y = pen.heading(text("wilds.prayer.places"), RIGHT, y + 6);
@@ -224,15 +230,16 @@ public final class WildPages {
         drawing(pen, nameOf(type), BestiaryPages.pictureOf(type), isMet, words);
         int y = pen.heading(text("fights"), RIGHT, FIRST_LINE);
         y = pen.text(text(words + (isMet ? ".fights" : ".rumour")), RIGHT, y, WIDTH, isMet ? INK : HEARD);
-        y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 3, 108));
+        Map<Entry, String> homes = homesOf(type);
+        // Higher up for those with many homes, or the last one would be below the page.
+        y = pen.heading(text("curses.its_curse"), RIGHT, Math.max(y + 3, homes.size() > 2 ? 94 : 108));
         boolean isFelt = book.known.knows(WildFinds.cursedBy(type));
         Affliction affliction = Affliction.of(type.id());
         y = boxes(pen, List.of(new Entry(isFelt ? affliction.effect().value().getDisplayName() : null, null)), y);
         if (isFelt) {
-            pen.text(text(words + ".curse"), RIGHT + 15, y - 1, WIDTH - 15, INK);
+            y = pen.text(text(words + ".curse"), RIGHT + 2, y - 1, WIDTH - 2, INK);
         }
-        // So high up because one of them has four homes.
-        y = pen.heading(text("lives"), RIGHT, 151);
-        boxes(pen, homesOf(type).entrySet().stream().map(home -> book.known.knows(home.getValue()) ? home.getKey() : new Entry(null, home.getKey().open())).toList(), y);
+        y = pen.heading(text("lives"), RIGHT, Math.max(y + 4, homes.size() > 2 ? 137 : 151));
+        boxes(pen, homes.entrySet().stream().map(home -> book.known.knows(home.getValue()) ? home.getKey() : new Entry(null, home.getKey().open())).toList(), y);
     }
 }

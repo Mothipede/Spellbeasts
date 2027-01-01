@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.beast.owl.OwlModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
@@ -89,13 +90,15 @@ public final class BestiaryPictures implements FabricClientGameTest {
             beast(context, heard, RazorbackModule.TYPE);
             beast(context, heard, StormheronModule.TYPE);
 
+            List<Sheet> allHeard = wholeBook(context, "bestiary_all_heard_");
+
             // While the book is open.
             note(world, Set.of(
                     Bestiary.met(RazorbackModule.TYPE), Bestiary.livesIn(RazorbackModule.TYPE, BeastGroup.PLAINS), Bestiary.gives(RazorbackModule.TYPE, Enchantments.SHARPNESS),
                     Bestiary.metRare(RazorbackModule.TYPE), Bestiary.met(RiptailModule.TYPE),
                     Bestiary.met(GravemareModule.TYPE), Bestiary.gives(GravemareModule.TYPE, Enchantments.SMITE), Bestiary.livesIn(GravemareModule.TYPE, BeastGroup.NETHER),
                     Bestiary.met(StormheronModule.TYPE), Bestiary.livesIn(StormheronModule.TYPE, BeastGroup.WATER), Bestiary.gives(StormheronModule.TYPE, Enchantments.FORTUNE),
-                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage("1")));
+                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage("1"), Bestiary.metArchivist(BinderModule.GUARD)));
             context.clickScreenButton(TEXT + "chapter.help");
             Sheet some = new Sheet(context, "bestiary_some_found", 1280, 960);
             for (int i = 0; i < 4; i++) {
@@ -117,26 +120,32 @@ public final class BestiaryPictures implements FabricClientGameTest {
             context.clickScreenButton(TEXT + "rare");
             context.waitTicks(3);
             some.shoot("a long name");
-            List<Sheet> all = new ArrayList<>();
-            context.clickScreenButton(TEXT + "chapter.beasts");
-            context.clickScreenButton(TEXT + "chapter.beasts");
-            // Back to the very first page, and from there through the whole book.
-            while (press(context, TEXT + "back")) {
-                context.waitTicks(1);
-            }
-            int spreads = 0;
-            do {
-                finish(context);
-                if (spreads % ON_SHEET == 0) {
-                    all.add(new Sheet(context, "bestiary_all_found_" + (spreads / ON_SHEET + 1), 1280, 960));
-                }
-                all.getLast().shoot("");
-                spreads++;
-            } while (press(context, TEXT + "next"));
+            List<Sheet> all = wholeBook(context, "bestiary_all_found_");
             context.setScreen(() -> null);
-            Stream.concat(Stream.of(first, heard, some), all.stream()).forEach(Sheet::save);
+            Stream.of(List.of(first, heard, some), allHeard, all).flatMap(List::stream).forEach(Sheet::save);
             context.getInput().resizeWindow(854, 480);
         }
+    }
+
+    /** Every page from the first one to the last, as the reader knows them now. */
+    private static List<Sheet> wholeBook(ClientGameTestContext context, String name) {
+        List<Sheet> all = new ArrayList<>();
+        // A bookmark with news leads to the news first, and to the beginning with the next click.
+        context.clickScreenButton(TEXT + "chapter.beasts");
+        context.clickScreenButton(TEXT + "chapter.beasts");
+        while (press(context, TEXT + "back")) {
+            context.waitTicks(1);
+        }
+        int spreads = 0;
+        do {
+            finish(context);
+            if (spreads % ON_SHEET == 0) {
+                all.add(new Sheet(context, name + (spreads / ON_SHEET + 1), 1280, 960));
+            }
+            all.getLast().shoot("");
+            spreads++;
+        } while (press(context, TEXT + "next"));
+        return all;
     }
 
     private static void note(TestSingleplayerContext world, Set<String> finds) {
@@ -156,6 +165,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
         }
         for (String page : LorePageItem.PAGES) {
             all.add(Bestiary.lorePage(page));
+            ArchivistDrawing.of(page).forEach(part -> all.addAll(part.finds()));
         }
         return all;
     }

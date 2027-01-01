@@ -49,8 +49,8 @@ def set_apart(paint):
     return lined
 
 
-def draw(boxes, turn, tip, file, glowing=()):
-    """boxes: (low corner, high corner, paint), in blocks, with y up. turn and tip in degrees, as in poses.txt."""
+def draw(boxes, turn, tip, file, glowing=(), shaded=()):
+    """boxes: (low corner, high corner, paint), in blocks, with y up. turn and tip in degrees, as in poses.txt. The boxes of these numbers glow, or lie in the shadow of others."""
     t, p = np.radians(turn), np.radians(tip)
     right = np.array([-np.cos(t), 0, np.sin(t)])
     up = np.array([np.sin(t) * np.sin(p), np.cos(p), np.cos(t) * np.sin(p)])
@@ -83,7 +83,7 @@ def draw(boxes, turn, tip, file, glowing=()):
             u, v = (at[..., 2], -at[..., 1]) if axis == 0 else (at[..., 0], at[..., 2]) if axis == 1 else (at[..., 0], -at[..., 1])
             colour[part][hit, :3] = paint(u[hit], v[hit]).clip(0, 255)
             colour[part][hit, 3] = 255
-            faces[part][hit] = (axis + (128 if n in glowing else 0), (n + 1) % 256, (60, 205, 130)[axis])
+            faces[part][hit] = (axis + (128 if n in glowing else 0), (n + 1) % 256, 40 if n in shaded else (60, 205, 130)[axis])
             away = ((far[hit] - 20) * 400000).astype(int) & 0xFFFFFF
             depth[part][hit] = np.stack([away >> 16, away >> 8 & 255, away & 255], -1)
             nearest[part][hit] = far[hit]
@@ -173,12 +173,101 @@ def old_portal(file):
 
 
 def enchanting_table(file):
-    """Red cloth on dark stone, with a diamond in each corner."""
+    """Red cloth on dark stone, with a diamond in each corner, and an open book in the middle."""
     dark, cloth, gem = speckled((38, 30, 52), 5, 10), speckled((150, 42, 40), 6, 10), speckled((96, 214, 196), 7, 14)
     boxes = [((0, 0, 0), (1, .6, 1), dark), ((0, .6, 0), (1, .75, 1), cloth)]
     for x in (0, .78):
         for z in (0, .78):
             boxes.append(((x - .01, .55, z - .01), (x + .23, .77, z + .23), gem))
-    boxes += [((.3, .9, .3), (.72, .96, .7), speckled((120, 60, 34), 8, 8)), ((.33, .96, .32), (.50, 1.02, .68), speckled((238, 226, 196), 9, 8)),
-              ((.52, .96, .32), (.69, 1.02, .68), speckled((238, 226, 196), 9, 8))]
-    draw(boxes, 42, 28, file)
+    # The book: a thick cover that shows all round, and two blocks of pages with the fold between them.
+    leather, paper = speckled((116, 58, 30), 8, 8), speckled((240, 228, 198), 9, 6)
+
+    def written(u, v):
+        """Short lines of writing across both pages, with a margin."""
+        out, row, across = paper(u, v), ((v - .32) * 12).astype(int), abs(u - .5)
+        ink = ((v - .32) * 12 % 1 < .4) & (row >= 0) & (row < 4) & (across > .05) & (across < .24 - .05 * (row % 3 == 2))
+        return np.where(ink[..., None], (186, 160, 126), out)
+    boxes += [((.13, .75, .20), (.87, .79, .80), leather)]
+    boxes += [((.215, .79, .28), (.49, .87, .72), written), ((.51, .79, .28), (.785, .87, .72), written),
+              ((.49, .79, .28), (.51, .865, .72), speckled((96, 66, 46), 10, 6))]
+    draw(boxes, 42, 34, file)
+
+
+def mask(file):
+    """
+    The iron mask that every Archivist wears, in its hood, close up. No boxes here: every pixel has its place on the face, as the angle
+    to the side and the height, and from that come its relief, its colour and how much sun it gets.
+    """
+    w, h, scale = 560, 620, 250
+    py, px = np.mgrid[0:h, 0:w]
+    x, y = (px - w / 2) / scale, (h * .44 - py) / scale
+    # The face is a little smaller than the hood, and in the middle of it.
+    u, v = (x - .03) / .88, (y + .01) / .88
+    turn = np.radians(20)
+    angle = np.degrees(np.arcsin((u / .82).clip(-1, 1)) + turn)
+    side = abs(angle)
+    relief, colour = np.full((h, w), -9.), np.zeros((h, w, 3))
+    glows, in_shadow = np.zeros((h, w), bool), np.zeros((h, w), bool)
+    grain = lambda colour, seed, amount, cell=1: speckled(colour, seed, amount, cell)(px / 130, py / 130)
+    iron, light, dark, rust = grain((124, 130, 136), 21, 11), grain((172, 177, 180), 23, 9), np.full((h, w, 3), (36, 33, 38.)), grain((142, 92, 62), 24, 14)
+    cloth, red = grain((78, 70, 90), 25, 7, 2), grain((146, 48, 45), 26, 9, 2)
+
+    def put(where, height, paint, shadow=False, glow=False):
+        relief[where] = (height if np.isscalar(height) else height[where])
+        colour[where] = paint[where]
+        in_shadow[where], glows[where] = shadow, glow
+
+    # The hood: pointed at the top, and wide where it falls on the shoulders.
+    top, foot = 1.02, -1.3
+    half = .30 + .72 * np.sqrt(((top - y) / .95).clip(0, 1)) + .16 * ((-.55 - y) / .7).clip(0, 1) ** 1.5
+    off = x - .05
+    ragged = .035 * np.sin(x * 23) + .02 * np.sin(x * 51)
+    hood = (abs(off) < half) & (y < top - .10 * abs(off)) & (y > foot + ragged)
+    fold = .025 * np.sin(off * 19 + y * 2.5) * (y < .1)
+    put(hood, -.42 * (off / half) ** 2 + fold, cloth)
+    opening = ((x + .06) / .80) ** 2 + ((y + .02) / .88) ** 2
+    hem = hood & (opening < 1.3) & (y > foot + .1)
+    put(hem, .06 + 0 * x, red)
+    inside = hem & (opening < 1)
+    put(inside, -.5 + 0 * x, dark, shadow=True)
+
+    # The plate, which narrows to the chin.
+    chin = -.98 + .0062 * (side - 20).clip(0, 99) + .010 * (side - 42).clip(0, 99)
+    plate = (side < 60) & (v < .70 - .0016 * side) & (v > chin) & (abs(u) < .80)
+    bent = .82 * np.cos(np.radians(angle) - turn) - .82
+    put(plate, bent, iron)
+    worn = plate & (speckled((0, 0, 0), 31, 1, 2)(px / 420, py / 420)[..., 0] + .9 * (angle / 60) - .9 * v > 1.05) & (angle > 26)
+    put(worn, bent, rust)
+    # Two cheek plates, each with a seam beside it.
+    put(plate & (abs(side - 33 - 9 * (v + .1)) < 1.1) & (v < -.06), bent - .05, dark)
+    put(plate & (v > .40) & (abs(v - .44) < .012), bent - .05, dark)
+    brow = .20 + .0024 * side
+    put(plate & (v > brow) & (v < brow + .15), bent + .09, light)
+    slit = plate & (side < 52) & (v < brow) & (v > -.08 + .0006 * side)
+    put(slit, bent - .12, dark, shadow=True)
+    put(slit & (side < 46) & (v < brow - .075) & (v > -.025 + .0006 * side), bent - .10, grain((252, 214, 110), 27, 10), glow=True)
+    put(plate & (side < 5.5 + 5 * (-.1 - v).clip(0, 1)) & (v < -.08) & (v > -.52), bent + .08, light)
+    put(plate & (side < 4.5) & (v > brow + .1), bent + .07, light)
+    put(plate & (side < 25) & (v < -.72), bent + .08, light)
+    for at in (16, 25):
+        put(plate & (abs(side - at) < 2.6) & (v < -.27 - .004 * at) & (v > -.60 + .003 * at), bent - .07, dark)
+    for at, high in ((53, .56), (53, -.20), (44, -.55), (14, .56), (18, -.84)):
+        for way in (-1, 1):
+            far = np.hypot(np.radians(angle - way * at) * .82, v - high)
+            put(plate & (far < .045), bent + .05 + .05 * np.sqrt((1 - (far / .045) ** 2).clip(0, 1)), light)
+
+    shape = relief > -9
+    # The sun stands at the upper left. What lies deep between raised parts gets less of it.
+    smooth = np.where(shape, relief, 0)
+    for _ in range(3):
+        smooth = (smooth + np.roll(smooth, 2, 0) + np.roll(smooth, -2, 0) + np.roll(smooth, 2, 1) + np.roll(smooth, -2, 1)) / 5
+    slope_y, slope_x = np.gradient(smooth, 1 / scale)
+    sun = (.42 * slope_x + .50 * -slope_y * -1 + .62) / np.sqrt(1 + slope_x ** 2 + slope_y ** 2)
+    sun = np.where(in_shadow, .12, (sun * .9).clip(0, 1))
+    away = ((2 - relief) * 400000).astype(int)
+    picture, faces = np.zeros((h, w, 4), 'u1'), np.zeros((h, w, 3), 'u1')
+    picture[..., :3], picture[..., 3] = colour.clip(0, 255), shape * 255
+    faces[..., 0], faces[..., 2] = glows * 128, sun * 255
+    depth = np.stack([away >> 16, away >> 8 & 255, away & 255], -1).astype('u1')
+    for name, a in (('colour', picture), ('faces', faces), ('depth', depth)):
+        Image.fromarray(a).save(f'{file}_{name}.png')

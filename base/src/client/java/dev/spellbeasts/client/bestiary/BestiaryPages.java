@@ -1,6 +1,5 @@
 package dev.spellbeasts.client.bestiary;
 
-import static dev.spellbeasts.client.bestiary.Pen.FADED;
 import static dev.spellbeasts.client.bestiary.Pen.HEARD;
 import static dev.spellbeasts.client.bestiary.Pen.INK;
 import static dev.spellbeasts.client.bestiary.Pen.LEFT;
@@ -12,6 +11,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.bestiary.ArchivistDrawing;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.client.bestiary.Pen.Hand;
@@ -42,7 +42,6 @@ final class BestiaryPages {
     private static final int BEASTS_ON_SPREAD = 13;
     static final int DRAWING_WIDTH = 128;
     static final int DRAWING_HEIGHT = 98;
-    private static final int PERSON_HEIGHT = 150;
     static final int SMALL_WIDTH = 34;
     static final int SMALL_HEIGHT = 30;
     private static final int MAP_WIDTH = 126;
@@ -90,9 +89,12 @@ final class BestiaryPages {
         add(Chapter.LEGENDS, "legends", Set.of(), this::legendList);
         legends.forEach(type -> addBeast(Chapter.LEGENDS, type));
         addEnchantments();
-        for (String page : LorePageItem.archivists()) {
+        for (String page : LorePageItem.PAGES) {
             String find = Bestiary.lorePage(page);
-            spreads.add(new Spread(Chapter.LORE, () -> known.knows(find) ? find : find + "/torn", Set.of(find), pen -> lorePage(pen, page)));
+            Set<String> tells = new HashSet<>(Set.of(find));
+            ArchivistDrawing.of(page).forEach(part -> tells.addAll(part.finds()));
+            spreads.add(new Spread(Chapter.LORE, () -> find + (known.knows(find) ? "" : "/torn") + "/" + ArchivistDrawing.of(page).stream().filter(this::isMet).count(),
+                    tells, pen -> lorePage(pen, page)));
         }
         add(Chapter.MAPS, "maps", Set.of(), this::mapList);
         BeastGroup[] lands = BeastGroup.values();
@@ -334,13 +336,11 @@ final class BestiaryPages {
 
     /** As many on each page as there is room for. */
     private void addEnchantments() {
-        // To know how much room they take, the names have to be measured.
-        Pen measure = new Pen(0, 0, button -> { });
         List<Place> places = new ArrayList<>();
         int x = LEFT;
         int y = BELOW_LOW_TITLE;
         for (ResourceKey<Enchantment> gift : givers.keySet().stream().sorted(Comparator.comparing(gift -> nameOf(gift).getString())).toList()) {
-            int height = enchantment(measure, gift, 0, 0, true) + 3;
+            int height = 11 + givers.get(gift).size() * BOX_LINE + 4;
             if (y + height > LAST_LINE) {
                 if (x == RIGHT) {
                     addEnchantments(places);
@@ -360,39 +360,32 @@ final class BestiaryPages {
         places.forEach(place -> givers.get(place.gift).forEach(type -> tells.add(Bestiary.gives(type, place.gift))));
         add(Chapter.ENCHANTMENTS, "enchantments/" + places.getFirst().gift.identifier().getPath(), tells, pen -> {
             pen.title(Chapter.ALL.get(Chapter.ENCHANTMENTS).title(), Chapter.ENCHANTMENTS);
-            places.forEach(place -> enchantment(pen, place.gift, place.x, place.y, false));
+            places.forEach(place -> enchantment(pen, place.gift, place.x, place.y));
         });
     }
 
     /**
-     * Its name, and under it those who give it.
+     * Its name as a heading, and under it a box for each beast that can give it. A box is only ticked once this very beast has given
+     * it, so the empty ones tell how many others there still are, and never which.
      *
-     * @param isWhole as if all of them were known
      * @return how high that is
      */
-    private int enchantment(Pen pen, ResourceKey<Enchantment> gift, int x, int y, boolean isWhole) {
+    private int enchantment(Pen pen, ResourceKey<Enchantment> gift, int x, int y) {
         List<BeastType<?>> from = givers.get(gift);
-        List<BeastType<?>> shown = from.stream().filter(type -> isWhole || known.knows(Bestiary.gives(type, gift))).toList();
-        pen.box(!shown.isEmpty(), x + 1, y + 4);
-        pen.line(Hand.BODY, nameOf(gift), x + TICK_BOX, y - 1, shown.isEmpty() ? HEARD : INK);
-        int lineX = x + TICK_BOX;
-        int lineY = y + 10;
+        List<BeastType<?>> gaveIt = from.stream().filter(type -> known.knows(Bestiary.gives(type, gift))).toList();
+        pen.line(Hand.BODY, nameOf(gift), x, y - 1, RED);
         for (int i = 0; i < from.size(); i++) {
-            BeastType<?> type = i < shown.size() ? shown.get(i) : null;
-            Component name = type == null ? text("not_known") : nameOf(type);
-            int width = pen.width(Hand.SMALL, name);
-            if (lineX > x + TICK_BOX && lineX + width > x + WIDTH) {
-                lineX = x + TICK_BOX;
-                lineY += Hand.SMALL.line;
-            }
-            if (type == null) {
-                pen.line(Hand.SMALL, name, lineX, lineY, FADED);
+            int lineY = y + 11 + i * BOX_LINE;
+            boolean isKnown = i < gaveIt.size();
+            pen.box(isKnown, x + 6, lineY + 4);
+            if (isKnown) {
+                BeastType<?> type = gaveIt.get(i);
+                pen.link(Hand.BODY, nameOf(type), x + 4 + TICK_BOX, lineY - 1, INK, () -> open(type));
             } else {
-                pen.link(Hand.SMALL, name, lineX, lineY, RED, () -> open(type));
+                pen.line(Hand.BODY, text("not_known"), x + 4 + TICK_BOX, lineY - 1, HEARD);
             }
-            lineX += width + 8;
         }
-        return lineY + Hand.SMALL.line - y;
+        return 11 + from.size() * BOX_LINE;
     }
 
     // The Archivists
@@ -400,18 +393,20 @@ final class BestiaryPages {
     private void lorePage(Pen pen, String page) {
         boolean isFound = known.knows(Bestiary.lorePage(page));
         pen.title(LorePageItem.title(page), Chapter.LORE);
-        pen.picture(Spellbeasts.id("textures/gui/bestiary/lore/" + page + ".png"), LEFT + 3, BELOW_TITLE - 2, isFound ? DRAWING_WIDTH : 0, 0, DRAWING_WIDTH, PERSON_HEIGHT, 256, PERSON_HEIGHT);
+        Identifier picture = Spellbeasts.id("textures/gui/bestiary/lore/" + page + ".png");
+        for (ArchivistDrawing part : ArchivistDrawing.of(page)) {
+            pen.picture(picture, LEFT + 3 + part.x(), BELOW_TITLE - 2 + part.y(), part.x() + (isMet(part) ? ArchivistDrawing.WIDTH : 0), part.y(),
+                    part.width(), part.height(), 2 * ArchivistDrawing.WIDTH, ArchivistDrawing.HEIGHT);
+        }
         if (isFound) {
-            Component words = Component.translatable("spellbeasts.lore." + page);
-            // The pages of this mod have room enough. Others may be longer.
-            if (!LorePageItem.PAGES.contains(page)) {
-                pen.longText(words, RIGHT, 42, WIDTH, INK);
-            } else {
-                pen.text(words, RIGHT, 42, WIDTH, INK);
-            }
+            pen.text(Component.translatable("spellbeasts.lore." + page), RIGHT, 42, WIDTH, INK);
         } else {
             tornOut(pen);
         }
+    }
+
+    private boolean isMet(ArchivistDrawing part) {
+        return part.finds().stream().anyMatch(known::knows);
     }
 
     /** All that is left of a right page that somebody hasn't found. */
@@ -484,7 +479,7 @@ final class BestiaryPages {
 
     private void help(Pen pen) {
         pen.title(Chapter.ALL.get(Chapter.HELP).title(), Chapter.HELP);
-        steps(pen, HowItWorks.LEFT, LEFT, HowItWorks.LEFT.size() > 3 ? BELOW_TITLE : BELOW_TITLE + 4);
+        steps(pen, HowItWorks.LEFT, LEFT, HowItWorks.LEFT.size() > 3 ? BELOW_TITLE - 4 : BELOW_TITLE + 4);
         steps(pen, HowItWorks.RIGHT, RIGHT, 46);
     }
 
@@ -501,7 +496,7 @@ final class BestiaryPages {
 
     void painting(Pen pen, Chapter chapter) {
         pen.title(text(chapter.name() + ".title"), Chapter.ALL.indexOf(chapter));
-        pen.picture(chapter.ribbons(), LEFT + 3, BELOW_TITLE - 2, 0, 0, DRAWING_WIDTH, PERSON_HEIGHT, chapter.ribbonsWidth(), chapter.ribbonsHeight());
+        pen.picture(chapter.ribbons(), LEFT + 3, BELOW_TITLE - 2, 0, 0, ArchivistDrawing.WIDTH, ArchivistDrawing.HEIGHT, chapter.ribbonsWidth(), chapter.ribbonsHeight());
         pen.text(text(chapter.name()), RIGHT, 48, WIDTH, INK);
     }
 }

@@ -10,6 +10,9 @@ import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.beast.nineblades.NineBladesModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.Guard;
+import dev.spellbeasts.binder.Scribe;
 import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.rune.Rewards;
 import dev.spellbeasts.rune.Runes;
@@ -52,6 +55,25 @@ public final class BestiaryTests {
         mare.discard();
         Fixtures.leave(player);
         Fixtures.leave(watcher);
+        helper.succeed();
+    }
+
+    /** So each of the three in one drawing gets his colours on his own. */
+    @GameTest
+    public void eachArchivistIsMetOnHisOwn(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Guard guard = helper.spawn(BinderModule.GUARD, MIDDLE.add(1, 0, 0));
+        Scribe scribe = helper.spawn(BinderModule.SCRIBE, MIDDLE.add(-1, 0, 0));
+        helper.assertTrue(Bestiary.of(player).finds().isEmpty(), "Seeing them is not enough");
+        guard.hurtServer(helper.getLevel(), guard.damageSources().playerAttack(player), 2);
+        helper.assertValueEqual(Bestiary.of(player).finds(), Set.of(Bestiary.metArchivist(BinderModule.GUARD)), "met after a blow at the Guard");
+        player.hurtServer(helper.getLevel(), scribe.damageSources().mobAttack(scribe), 1);
+        helper.assertTrue(Bestiary.of(player).knows(Bestiary.metArchivist(BinderModule.SCRIBE)), "Struck by the Scribe and not met");
+        List<Boolean> coloured = ArchivistDrawing.of("2").stream().map(part -> part.finds().stream().anyMatch(Bestiary.of(player)::knows)).toList();
+        helper.assertValueEqual(coloured, List.of(false, true, true), "colours of the Catcher, the Guard and the Scribe");
+        guard.discard();
+        scribe.discard();
+        Fixtures.leave(player);
         helper.succeed();
     }
 

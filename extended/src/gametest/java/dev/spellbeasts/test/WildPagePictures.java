@@ -43,13 +43,13 @@ public final class WildPagePictures implements FabricClientGameTest {
             Sheet heard = new Sheet(context, "bestiary_wilds_nothing_found", 1280, 960);
             leaf(context, heard, "wilds", 3);
             leaf(context, heard, "curses", 2);
-            // Ruins and shapeshifters stand at the end of their chapter, right before the curses.
+            // The shapeshifters and the lore pages stand at the end of their chapter, right before the curses.
             context.clickScreenButton(TEXT + "chapter.curses");
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 6; i++) {
                 context.clickScreenButton(TEXT + "back");
                 shoot(context, heard);
             }
-            leaf(context, heard, "lore", 5);
+            leaf(context, heard, "lore", 4);
             heard.save();
 
             world.getServer().runOnServer(server -> Bestiary.note(server.getPlayerList().getPlayers().getFirst(), everything()));
@@ -59,13 +59,13 @@ public final class WildPagePictures implements FabricClientGameTest {
             context.clickScreenButton(TEXT + "chapter.curses");
             context.clickScreenButton(TEXT + "chapter.wilds");
             Sheet wilds = new Sheet(context, "bestiary_wilds", 1280, 960);
-            leaf(context, wilds, "wilds", 12);
+            leaf(context, wilds, "wilds", 13);
             wilds.save();
             Sheet curses = new Sheet(context, "bestiary_curses", 1280, 960);
-            leaf(context, curses, "curses", 11);
+            leaf(context, curses, "curses", 10);
             curses.save();
             Sheet lore = new Sheet(context, "bestiary_lore", 1280, 960);
-            leaf(context, lore, "lore", 5);
+            leaf(context, lore, "lore", 4);
             lore.save();
             context.setScreen(() -> null);
             context.getInput().resizeWindow(854, 480);
