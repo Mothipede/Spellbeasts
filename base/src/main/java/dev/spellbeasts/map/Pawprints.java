@@ -15,6 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /** Prints on the ground that lead somewhere. They are only particles, so nothing is left behind. */
@@ -26,6 +27,9 @@ public final class Pawprints {
     public static final ParticleType<ColorParticleOption> RUNE = coloredParticle();
 
     public static final double SEEN_WITHIN = 24;
+
+    /** Of everything that comes off a trail, so much is shown. All of it was too much. */
+    private static final double SHARE = 0.7;
 
     static ParticleType<ColorParticleOption> coloredParticle() {
         return new ParticleType<>(false) {
@@ -61,9 +65,9 @@ public final class Pawprints {
     static void show(ServerLevel level, TrailCourse.Place place, double danger, long second, int color) {
         ColorParticleOption print = ColorParticleOption.create(PAWPRINT, ARGB.opaque(color));
         ColorParticleOption rune = ColorParticleOption.create(RUNE, ARGB.opaque(color));
-        // Three runes run from print to print, as if something had just stepped there. They catch the eye where the flat
+        // Up to three runes run from print to print, as if something had just stepped there. They catch the eye where the flat
         // prints are only thin lines, and show which way they lead.
-        int runes = Math.floorMod(place.number() - second, 4) == 0 ? 3 : 0;
+        int runes = Math.floorMod(place.number() - second, 4) == 0 ? fewer(level.getRandom(), 3) : 0;
         // Close to the lair the ground smokes, more and more.
         boolean isSmoking = level.getRandom().nextDouble() < danger * 0.6;
         // Left and right foot by turns.
@@ -86,6 +90,17 @@ public final class Pawprints {
                 }
             }
         }
+    }
+
+    /** On average {@link #SHARE} of this many. */
+    static int fewer(RandomSource random, int most) {
+        int left = 0;
+        for (int i = 0; i < most; i++) {
+            if (random.nextDouble() < SHARE) {
+                left++;
+            }
+        }
+        return left;
     }
 
     /** On top of what lies at these feet or right under them: snow, a carpet, a slab. */
