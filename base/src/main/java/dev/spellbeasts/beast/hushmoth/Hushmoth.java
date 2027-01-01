@@ -691,7 +691,8 @@ public final class Hushmoth extends BeastEntity {
     private void joinRing(LivingEntity target, float angle) {
         ring = target.position();
         ringAngle = angle;
-        healthInMirage = getHealth();
+        // As a part of all it has, because more players coming near give it more.
+        healthInMirage = getHealth() / getMaxHealth();
         startAttack(CIRCLE);
     }
 
@@ -706,7 +707,7 @@ public final class Hushmoth extends BeastEntity {
             turnToDust(level, false);
             return;
         }
-        if (getHealth() < healthInMirage) {
+        if (getHealth() / getMaxHealth() < healthInMirage) {
             playSound(HushmothModule.HURT, 1.2F, 0.7F);
             level.getEntitiesOfClass(Hushmoth.class, getBoundingBox().inflate(4 * RING), moth -> moth.original == this && moth.isImage())
                     .forEach(image -> {

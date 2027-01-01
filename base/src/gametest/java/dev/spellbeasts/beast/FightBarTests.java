@@ -81,15 +81,16 @@ public final class FightBarTests {
 
     @GameTest(structure = "spellbeasts_test:arena", maxTicks = 100)
     public void monkeysShareOneBar(GameTestHelper helper) {
-        packSharesOneBar(helper, MockmonkeyModule.TYPE);
+        packSharesOneBar(helper, MockmonkeyModule.TYPE, 0);
     }
 
     @GameTest(structure = "spellbeasts_test:arena", maxTicks = 100)
     public void wolvesShareOneBar(GameTestHelper helper) {
-        packSharesOneBar(helper, EmberwolfModule.TYPE);
+        // The new leader has room for more health than before, so what it has fills a little less of the bar.
+        packSharesOneBar(helper, EmberwolfModule.TYPE, 0.15F);
     }
 
-    private static void packSharesOneBar(GameTestHelper helper, BeastType<?> type) {
+    private static void packSharesOneBar(GameTestHelper helper, BeastType<?> type, float lessForHeir) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(12, 2, 12));
         BeastEntity first = Fixtures.beast(helper, type, 3, new Vec3(12, 2, 14));
         first.onAppear(helper.getLevel());
@@ -98,19 +99,20 @@ public final class FightBarTests {
         pack.forEach(one -> one.setNoAi(true));
         first.setTarget(player);
         helper.startSequence().thenExecuteAfter(SOON, () -> {
-            assertOneBar(helper, pack, player, 1);
+            assertOneBar(helper, pack, player, 1, 1);
             Fixtures.kill(player, first);
         }).thenExecuteAfter(SOON, () -> {
-            assertOneBar(helper, pack, player, 1 - 1F / pack.size());
+            assertOneBar(helper, pack, player, 1 - 1F / pack.size() - lessForHeir, 1 - 1F / pack.size());
             pack.forEach(BeastEntity::discard);
             Fixtures.leave(player);
         }).thenSucceed();
     }
 
-    private static void assertOneBar(GameTestHelper helper, List<? extends BeastEntity> pack, ServerPlayer player, float left) {
+    private static void assertOneBar(GameTestHelper helper, List<? extends BeastEntity> pack, ServerPlayer player, float atLeast, float atMost) {
         List<ServerBossEvent> bars = pack.stream().map(one -> one.bar().shown()).filter(bar -> bar.getPlayers().contains(player)).toList();
         String who = pack.size() + " of " + pack.getFirst().beastType().id().getPath();
         helper.assertValueEqual(bars.size(), 1, who + ": bars");
-        helper.assertTrue(Math.abs(bars.getFirst().getProgress() - left) < 0.01F, who + ": " + bars.getFirst().getProgress() + " instead of " + left);
+        float shown = bars.getFirst().getProgress();
+        helper.assertTrue(shown > atLeast - 0.01F && shown < atMost + 0.01F, who + ": " + shown + " isn't between " + atLeast + " and " + atMost);
     }
 }

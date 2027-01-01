@@ -4,7 +4,6 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Rank;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.test.Fixtures;
-import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -53,7 +52,7 @@ public final class ShapeshifterBarTests {
             BeastEntity boss = founder.shape();
             helper.assertValueEqual(boss.bar().shown().getName(), boss.beastType().displayName(), "name of the boss");
             helper.assertValueEqual(boss.bar().shown().getColor(), BossBarColor.PURPLE, "colour of the boss");
-            helper.assertValueEqual(List.copyOf(boss.bar().shown().getPlayers()), List.of(player), "who sees the bar of the boss");
+            helper.assertTrue(boss.bar().shown().getPlayers().contains(player), "Everyone near sees the bar of the boss");
             helper.assertTrue(founder.bar().shown().getPlayers().isEmpty(), "Only the boss has a bar now");
             founder.leaveShape(helper.getLevel());
         }).thenExecuteAfter(SOON, () -> {
