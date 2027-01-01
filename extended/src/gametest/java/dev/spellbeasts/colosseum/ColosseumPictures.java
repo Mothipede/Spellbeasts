@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
  * whole and breaking (with "_looks" at the end only whole),
  * "-Pbeast=colosseum_water" at the lagoon and its falls, and "-Pbeast=colosseum_blast" films how each blows up, seen from the
  * air behind it and from the arena, with "_forest" and so on at the end only that one.
+ * "-Pbeast=colosseum_sky" shows the black hole, and "-Pbeast=colosseum_sky_film" films it.
  */
 public final class ColosseumPictures implements FabricClientGameTest {
     private static final String NAME = "colosseum";
@@ -49,6 +50,8 @@ public final class ColosseumPictures implements FabricClientGameTest {
                 case "" -> allSides();
                 case "_islands", "_islands_looks" -> islands();
                 case "_water" -> water();
+                case "_sky" -> sky();
+                case "_sky_film" -> filmSky();
                 case "_blast" -> List.of(Island.values()).forEach(this::blast);
                 default -> blast(Island.valueOf(asked.substring((NAME + "_blast_").length()).toUpperCase(Locale.ROOT)));
             }
@@ -107,6 +110,30 @@ public final class ColosseumPictures implements FabricClientGameTest {
                 look(name + "_at_" + left, -in.x * 12, 1.6, 6, heart.x, 14, heart.z);
             }
             run("spellbeasts colosseum restore");
+        }
+    }
+
+    private void sky() {
+        look("sky_arriving", 0, 1.6, 75, -2, 18, 40);
+        look("sky_straight_ahead", 0, 1.6, 75, 0, 1.6, 40);
+        look("sky_arena", 0, 1.6, 20, -4, 24, -10);
+        look("sky_behind_arriving", 0, 1.6, 75, 0, 18, 105);
+        look("sky_behind_arena", 0, 1.6, -14, 0, 18, 20);
+        look("sky_west", 14, 1.6, 8, -30, 22, -14);
+        look("sky_from_outside", 90, 34, 100, 0, 6, 0);
+    }
+
+    /** One picture for every tick, 20 in a second. */
+    private void filmSky() {
+        stand(0, 1.6, 75, -2, 18, 40);
+        context.waitTicks(10);
+        world.getConnection().waitForChunksRender(false, 20 * 30);
+        for (int frame = 0; frame < 240; frame++) {
+            // Taking a picture takes longer than a tick, so the clock is set back for each.
+            // It begins just before GameTime starts again, where a jump would show.
+            long time = 23900 + frame;
+            context.runOnClient(client -> client.level.getLevelData().setGameTime(time));
+            shoot(String.format(Locale.ROOT, "sky_%03d", frame), 1280, 720);
         }
     }
 

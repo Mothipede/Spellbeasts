@@ -20,7 +20,7 @@ public final class Sunset {
     /** A little before the sun would touch the horizon, so that it still shines over the broken walls. */
     static final long TIME = 11800;
     /** How bright each side of a block is: below, above, north, south, west and east. In the Overworld west is as dark as east. */
-    public static final CardinalLighting LIGHT = new CardinalLighting(0.45F, 0.92F, 0.7F, 0.76F, 1, 0.52F);
+    public static final CardinalLighting LIGHT = new CardinalLighting(0.38F, 0.84F, 0.6F, 0.66F, 1, 0.4F);
 
     static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(Sunset::stopTheClock);
