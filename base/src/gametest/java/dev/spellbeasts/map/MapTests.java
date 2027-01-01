@@ -53,7 +53,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Maps to lairs. {@code spellbeasts_test:test_lair} stands in for a real lair and belongs to the snow, of which the test world has none. */
 public final class MapTests {
-    private static final ResourceKey<Structure> LAIR = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("spellbeasts_test", "test_lair"));
+    static final ResourceKey<Structure> LAIR = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("spellbeasts_test", "test_lair"));
     private static final BlockPos TABLE = new BlockPos(4, 2, 5);
 
     // The table
@@ -302,37 +302,116 @@ public final class MapTests {
 
     // The trail
 
+    /** Where the trails lead, in blocks. Beyond all other tests, because some of them wipe the lairs out of their own land. */
+    private static final int FAR = 400;
+
     @GameTest(maxTicks = 200)
     public void runesLeadToTheLair(GameTestHelper helper) {
         Fixtures.floor(helper);
         // A step up on the way, which the runes climb.
         helper.setBlock(4, 2, 7, Blocks.STONE);
-        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 1.5));
-        BlockPos end = helper.absolutePos(new BlockPos(4, 2, 60));
-        // Otherwise the map gives up on it as soon as the land over there is loaded, which other tests may do.
-        put(helper.getLevel(), lair(helper.getLevel()), ChunkPos.containing(end), end);
-        ItemStack map = LairMapItem.of(BeastGroup.SNOW);
-        map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, ChunkPos.containing(end), end));
-        player.setItemInHand(InteractionHand.MAIN_HAND, map);
+        ServerPlayer player = holdMapTo(helper, new Vec3(4.5, 2, 1.5), new BlockPos(4, 2, FAR));
         helper.startSequence().thenWaitUntil(() -> {
             List<ClientboundLevelParticlesPacket> runes = runesOnTheWay(helper, player);
             helper.assertFalse(runes.isEmpty(), "No runes");
+            boolean isOnTheStep = false;
             for (ClientboundLevelParticlesPacket rune : runes) {
                 Vec3 at = helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z()));
                 ColorParticleOption look = (ColorParticleOption) rune.particle();
                 helper.assertValueEqual(ARGB.colorFromFloat(1, look.getRed(), look.getGreen(), look.getBlue()), ARGB.opaque(BeastGroup.SNOW.color()), "colour");
                 helper.assertTrue(at.z > 4, "A rune too close, at " + at);
                 if (at.z > 7 && at.z < 8) {
-                    helper.assertTrue(Math.abs(at.y - 3 - TrailRunes.HEIGHT) < 0.01, "It should stand on the step, not at " + at.y);
+                    // Behind the step is the wall around the test, which they climb as well.
+                    helper.assertTrue(at.y > 3 + TrailRunes.HEIGHT - 0.01, "It should stand on the step, not at " + at.y);
+                    isOnTheStep |= at.y < 3 + TrailRunes.HEIGHT + 0.01;
                 }
             }
+            helper.assertTrue(isOnTheStep, "None on the step");
         }).thenExecute(() -> {
+            ItemStack map = player.getMainHandItem();
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.getInventory().setItem(20, map);
         }).thenExecuteAfter(25, () -> Fixtures.runes(player)).thenExecuteAfter(45, () -> {
             helper.assertTrue(runesOnTheWay(helper, player).isEmpty(), "The trail stays although the map is put away");
             Fixtures.leave(player);
         }).thenSucceed();
+    }
+
+    /** Too high to find the ground again from rune to rune, so they climb its face. */
+    @GameTest(maxTicks = 200)
+    public void runesClimbATallCliff(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        int top = 16;
+        // Wider than the trail.
+        fillRock(helper, new BlockPos(3, 2, 6), new BlockPos(5, top - 1, 7));
+        ServerPlayer player = holdMapTo(helper, new Vec3(4.5, 2, 1.5), new BlockPos(4, 2, FAR));
+        helper.startSequence().thenWaitUntil(() -> {
+            List<Vec3> runes = runesOnTheWay(helper, player).stream().map(rune -> helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z()))).toList();
+            helper.assertTrue(runes.stream().filter(at -> at.z < 6 && at.y > 4 && at.y < top + 1).count() >= 5, "None on its face: " + runes);
+            helper.assertTrue(runes.stream().anyMatch(at -> at.z > 6 && at.z < 8 && at.y > top), "None on its top: " + runes);
+        }).thenExecute(() -> {
+            fillAir(helper, new BlockPos(3, 2, 6), new BlockPos(5, top - 1, 7));
+            Fixtures.leave(player);
+        }).thenSucceed();
+    }
+
+    /** In a cave there is no trail on the floor. The runes float towards the lair, here up through the roof, and stop at the rock. */
+    @GameTest(maxTicks = 200)
+    public void runesFloatInACave(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        fillRock(helper, new BlockPos(2, 8, 0), new BlockPos(6, 14, 7));
+        ServerPlayer player = holdMapTo(helper, new Vec3(4.5, 2, 1.5), new BlockPos(4, FAR + 1, FAR));
+        helper.startSequence().thenWaitUntil(() -> {
+            List<Vec3> runes = runesOnTheWay(helper, player).stream().map(rune -> helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z()))).toList();
+            helper.assertTrue(runes.size() >= 5, "Too few runes: " + runes);
+            for (Vec3 at : runes) {
+                // The lair is as far up as it is ahead.
+                helper.assertTrue(Math.abs(at.y - 2.7 - (at.z - 3) * 0.99) < 0.6 && at.y < 8, "Not on the straight way to the lair: " + at);
+            }
+        }).thenExecute(() -> {
+            fillAir(helper, new BlockPos(2, 8, 0), new BlockPos(6, 14, 7));
+            Fixtures.leave(player);
+        }).thenSucceed();
+    }
+
+    /**
+     * Above a lair that lies deep below they stand in a ring, here on a thick floor with the lair under it. Without a real map,
+     * because a test next door may write another lair down in the same chunk.
+     */
+    @GameTest
+    public void runesMarkTheLairBelow(GameTestHelper helper) {
+        int top = 12;
+        fillRock(helper, new BlockPos(0, 4, 0), new BlockPos(7, top, 7));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, top + 1, 4.5));
+        List<Vec3> runes = TrailCourse.of(helper.getLevel(), player, helper.absolutePos(new BlockPos(4, 1, 4)), player.position()).stream()
+                .map(place -> helper.relativeVec(place.at())).toList();
+        helper.assertValueEqual(runes.size(), 10, "how many runes there are");
+        for (Vec3 at : runes) {
+            helper.assertTrue(Math.abs(at.subtract(4.5, 0, 4.5).horizontalDistance() - 2) < 0.01 && Math.abs(at.y - top - 1) < 0.01, "Not in the ring: " + at);
+        }
+        fillAir(helper, new BlockPos(0, 4, 0), new BlockPos(7, top, 7));
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** A player with a map to this place, where a lair is written down. */
+    private static ServerPlayer holdMapTo(GameTestHelper helper, Vec3 from, BlockPos to) {
+        ServerPlayer player = Fixtures.player(helper, from);
+        BlockPos end = helper.absolutePos(to);
+        // Otherwise the map gives up on it as soon as the land over there is loaded, which other tests may do.
+        put(helper.getLevel(), lair(helper.getLevel()), ChunkPos.containing(end), end);
+        ItemStack map = LairMapItem.of(BeastGroup.SNOW);
+        map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, ChunkPos.containing(end), end));
+        player.setItemInHand(InteractionHand.MAIN_HAND, map);
+        return player;
+    }
+
+    private static void fillRock(GameTestHelper helper, BlockPos from, BlockPos to) {
+        BlockPos.betweenClosed(from, to).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+    }
+
+    private static void fillAir(GameTestHelper helper, BlockPos from, BlockPos to) {
+        BlockPos.betweenClosed(from, to).forEach(pos -> helper.setBlock(pos, Blocks.AIR));
     }
 
     /** Those that lead straight ahead from the player. In the tests next to this one others may be on their way, and everybody sees their runes. */

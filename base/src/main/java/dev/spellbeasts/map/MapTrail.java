@@ -7,7 +7,6 @@ import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,10 +16,8 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -28,17 +25,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The trail that a held map shows: glowing runes in the colour of its place, over the ground and straight towards the lair. When a map
- * is held for the first time it looks for the closest lair that isn't beaten, and stays with that one. It loses its magic
- * when its owner gets there, in the hand or not.
+ * The trail that a held map shows: glowing runes in the colour of its place that lead straight towards the lair. Where each of them
+ * is, {@link TrailCourse} knows. When a map is held for the first time it looks for the closest lair that isn't beaten, and stays
+ * with that one. It loses its magic when its owner gets there, in the hand or not.
  */
 final class MapTrail {
-    private static final double STEP = 1.2;
-    /** The first rune is this far from the player. */
-    private static final double BEGINS_AT = 3;
     /** So close to the lair the trail grows uneasy: the runes tremble, the ground smokes and something can be heard. */
     private static final double DREAD = 100;
-    private static final double SEEN_WITHIN = 24;
     /** So far from the straight line it is laid anew from where the player is now. */
     private static final double ASTRAY = 8;
     /** The time in each tick that one player's search may take. A tick has 50 million. */
@@ -150,10 +143,7 @@ final class MapTrail {
         if (trail.from == null || distanceFromLine(trail.from, end, player.position()) > ASTRAY) {
             trail.from = player.position();
         }
-        Vec3 line = end.subtract(trail.from).multiply(1, 0, 1);
-        Vec3 ahead = line.normalize();
-        double along = player.position().subtract(trail.from).dot(ahead);
-        double height = groundBelow(level, player);
+        Vec3 ahead = end.subtract(trail.from).multiply(1, 0, 1).normalize();
         long second = level.getGameTime() / 20;
         double danger = Math.clamp(1 - distance / DREAD, 0, 1);
         if (danger > 0 && second % 4 == 0) {
@@ -161,17 +151,8 @@ final class MapTrail {
             player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(MapsModule.NEAR_SOUND), SoundSource.PLAYERS,
                     player.getX(), player.getY(), player.getZ(), (float) (0.3 + 0.7 * danger), (float) (1 - 0.4 * danger), level.getRandom().nextLong()));
         }
-        for (int i = (int) Math.ceil((along + BEGINS_AT) / STEP); i * STEP < Math.min(along + SEEN_WITHIN, line.length()); i++) {
-            Vec3 at = trail.from.add(ahead.scale(i * STEP));
-            // Never waits for land that isn't there yet.
-            if (level.getChunkSource().getChunkNow((int) Math.floor(at.x) >> 4, (int) Math.floor(at.z) >> 4) == null) {
-                return;
-            }
-            Vec3 ground = ground(level, at.x, height, at.z, !player.isUnderWater());
-            if (ground != null) {
-                height = ground.y;
-                TrailRunes.show(level, ground, ahead, danger, i, second, group.color());
-            }
+        for (TrailCourse.Place place : TrailCourse.of(level, player, target.at(), trail.from)) {
+            TrailRunes.show(level, place.at(), ahead, danger, place.number(), second, group.color());
         }
     }
 
@@ -181,40 +162,6 @@ final class MapTrail {
         Vec3 way = player.subtract(from).multiply(1, 0, 1);
         double along = Math.clamp(way.dot(line.normalize()), 0, line.length());
         return way.subtract(line.normalize().scale(along)).length();
-    }
-
-    /** The height of the ground under a player who may be jumping, on a ladder or in the air. */
-    private static double groundBelow(ServerLevel level, ServerPlayer player) {
-        BlockPos feet = player.blockPosition();
-        for (int down = 0; down < SEEN_WITHIN; down++) {
-            if (isGround(level, feet.below(down + 1), !player.isUnderWater())) {
-                return feet.getY() - down;
-            }
-        }
-        return player.getY();
-    }
-
-    /**
-     * The ground that is nearest to this height, up or down, or null if there is only rock or only air. Not simply the surface,
-     * because in caves and in the Nether that is far above.
-     */
-    private static @Nullable Vec3 ground(ServerLevel level, double x, double height, double z, boolean isOnWater) {
-        for (int i = 0; i <= 24; i++) {
-            // 0, 1 up, 1 down, 2 up, 2 down ...
-            int offset = i % 2 == 0 ? -i / 2 : (i + 1) / 2;
-            BlockPos open = BlockPos.containing(x, height + offset, z);
-            if (isGround(level, open.below(), isOnWater) && !isGround(level, open, isOnWater)) {
-                return Pawprints.onTop(level, x, open.getY(), z);
-            }
-        }
-        return null;
-    }
-
-    /** Whether one can stand on it, or float on it. Trees don't count, or the trail would run over their tops. */
-    private static boolean isGround(ServerLevel level, BlockPos pos, boolean isOnWater) {
-        BlockState state = level.getBlockState(pos);
-        return !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)
-                && (!state.getCollisionShape(level, pos).isEmpty() || isOnWater && !state.getFluidState().isEmpty());
     }
 
     /** Looks through everything the player carries, so that nobody saves its magic by putting it away in front of the lair. */
