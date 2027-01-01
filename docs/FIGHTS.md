@@ -495,7 +495,7 @@ A stone lost in lava or the void is back after 60 t. It is part of the otter, no
 ---
 
 ## 3. The curses
-**Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
+**Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black and a bell rings three times. One curse of level III appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### The death curse
 **By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks. One curse for each kind, three at most. Curse beasts do it differently, see [their curses](#the-curse-beasts-of-the-rune-wilds).
@@ -525,22 +525,20 @@ A blow shows where it is for 40 t, and it goes on fighting.
 **Low health:** Darkness for 60 t and three pounces, each with its eyes and hiss. **Extras:** string, phantom membrane.
 
 ### Glutton Hound
-**It eats your food to heal.**
+**All mouth, and all it wants is to hurt you.**
 
 **Look:** a barrel-shaped hound, 1.2 x 1.2, 1.7 long, mostly mouth. Body 17x14x20, head 12x10x10, jaw 12x4x11 hinged far back, tongue 4x1x10, legs 5x6x5, a collar with a broken chain. Hide `#7A3B38` `#96504A`, belly `#D9A79A`, mouth `#C4574E`.
 **Sound:** belly `entity.ravager.ambient` (0.6, quiet), bite `entity.fox.bite` (0.5).
-**Health** 180. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
+**Health** 180. **Speed** 3.6, and 5.6 while you are more than 7 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Gulp (within 3.5) | 16/5/16 | 2.4, and lunges 2.5. The jaws shut at 18 | 10, and eats one food from your hotbar | Jaw drops open, its throat lights up | Step back, or shield |
+| Gulp (within 3.5) | 16/5/16 | 2.4, and lunges 2.5. The jaws shut at 18 | 10 | Jaw drops open, its throat lights up | Step back, or shield |
 | Own: belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 14 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
-| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 11 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
+| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you in, turns after you by 1.5 degrees a tick | 11 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
 | Whirl (every 5 s, only at who stands within 3.2 behind it) | 14/8/22 | 2.4 all round, once and a half, with its broken chain | 9 | Turns its head away and the chain rattles out to full length | Don't stay behind it: hit and back off |
 
-Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It eats anything, rotten or poisonous too, but never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
-
-**Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
+**Extras:** bones.
 
 ## The curse beasts of the Rune Wilds
 Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from above, and the seven below, which live nowhere else.
@@ -556,7 +554,7 @@ Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from a
 
 To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
 
-**Every blow adds one minute** of the beast's own curse to you, and the icon shows how much is left. The setting is `curseMinutesPerBlow`. **Dying to one** costs a use of every rune and adds ten minutes more (`curseMinutesPerDeath`). Nothing ends a curse before its time is up: no milk, no death and no win.
+**Every blow adds two and a half minutes** of the beast's own curse to you, and the icon shows how much is left. The setting is `curseMinutesPerHit`. **Dying to one** costs a use of every rune and adds ten minutes more (`curseMinutesPerDeath`). Nothing ends a curse before its time is up: no milk, no death and no win.
 
 To go back to how it was, set `winLiftsCurses` to true: then the curse of one that kills you stays until you beat any curse beast, and that win ends the curses of all of them.
 
@@ -632,7 +630,7 @@ The seven below stay out of the cursed nights.
 | Slam (within 2.4) | 18/4/24 | 2.4, 60 degrees | 10 | Rears up | Step back |
 | Burst (within 7, every 5 s) | 24/4/20 | Ten drops of blood all round, 0.5 b/t, to 9 blocks | 10 | Its back end swells up fat and red | Stand between two drops, the farther away the wider the gap |
 | Own: latch (2 to 7 away) | 16/8/20 | 0.85 b/t | 4, and holds on if your back is turned to it | Bunches up, mouth wide open | Sidestep or shield, or at least face it: then it only bumps into you |
-| Drink (on your back) | 20/60 | | 6 three times, every 20 t, and heals it 10 % each time | It swells | Nothing gets it off before it is full, and you can't hit it. Somebody else can |
+| Drink (on your back) | 20/80 | | 6 four times, every 20 t, and heals it 7.5 % each time | It swells | Nothing gets it off before it is full, and you can't hit it. Somebody else can |
 
 **Extras:** slime balls.
 

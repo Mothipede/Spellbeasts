@@ -20,7 +20,7 @@ public final class GluttonHoundModule {
             .size(1.2F, 1.2F).health(180).rareHealth(1.9F).strength(1.25F).speed(3.6F)
             .sounds(BELLY, HURT, DEATH)
             .color(0xC4574E)
-            .attacks(GluttonHound.GULP, GluttonHound.BELLY_FLOP, GluttonHound.INHALE, GluttonHound.EAT, GluttonHound.WHIRL)
+            .attacks(GluttonHound.GULP, GluttonHound.BELLY_FLOP, GluttonHound.INHALE, GluttonHound.WHIRL)
             .register();
 
     /** Loads this class, which registers the beast. */

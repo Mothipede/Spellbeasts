@@ -8,7 +8,7 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * Bald, liver-red hound that is mostly mouth. Hunger glows in its throat and its little eyes; spoiled food turns skin and glow green. The second skin is slate grey
+ * Bald, liver-red hound that is mostly mouth. Hunger glows in its throat and its little eyes. The second skin is slate grey
  * with an ember-yellow hunger. */
 public final class GluttonHound implements Creature {
     private static final Ramp HIDE = Ramp.of("#4A2322", "#602D2B", "#7A3B38", "#96504A", "#AE685E", "#C48476");
@@ -73,7 +73,7 @@ public final class GluttonHound implements Creature {
         return line ? 0.18 : 0;
     }
 
-    /** Wet red inside, lit from the throat, with yellow teeth all round. When it opens wide to eat, the light comes all the way out. */
+    /** Wet red inside, lit from the throat, with yellow teeth all round. When it opens wide to bite, the light comes all the way out. */
     private static void mouth(Tex t, Ramp light, boolean hungry) {
         t.fill("skull:bottom,snout:bottom,jaw:top", p -> MOUTH.at(0.72 - 0.05 * p.back));
         t.fill("neck:front", p -> MOUTH.at(0.1));

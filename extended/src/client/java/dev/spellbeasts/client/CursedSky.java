@@ -10,7 +10,7 @@ import org.joml.Vector4fc;
 
 /**
  * Turns the horizon green-black while the player's night is cursed. It only changes the colours that the game draws its
- * sky with. Shader packs may paint their own sky, which is why there also are a bell and a text.
+ * sky with. Shader packs may paint their own sky, which is why there also is a bell.
  */
 public final class CursedSky {
     private static final int FADE_TICKS = 100;
