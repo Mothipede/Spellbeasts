@@ -43,14 +43,15 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 - **Books** (moth, 30 December 2026) take a rune too, one book at a time, and it lasts **1 win**. A plain book becomes an enchanted book with one enchantment of that beast. An enchanted book can take another rune until its enchantment is at the maximum, and only a beast that gives this very enchantment raises it. A book counts as one of the 4 items, and a rare beast gives it 2 levels as well (my picks).
 - A grindstone takes the enchantments but leaves the rune (my pick).
 
-## Bestiary (built, 31 December 2026)
-moth wanted a simple one before the playtest. A book in the game's own book screen that fills in as you play, for each player on their own.
-- **Beasts:** a page each, with a picture and a clue from the start. The name shows once you have fought it, the land once you fought it in its lair, an enchantment once a win gave it to you.
-- **Enchantments**, **places** (with the item that makes each map, once you made one), the **Archivists** and **how it works** have pages too.
+## Bestiary (built, 31 December 2026; an open book since 1 January 2027)
+An open book with two pages and six tabs, which fills in as you play, for each player on their own. On the left you choose, on the right you read.
+- **Beasts:** painted heads, only a shadow until you have fought that beast. Its page has a picture and a clue from the start. The name shows once you have fought it, the land once you fought it in its lair, an enchantment once a win gave it to you, and the rare one once you met a rare one.
+- **Legends:** the spell bosses. Their name and a big framed picture show from the start, because moth wants the player to know that such creatures exist. Lands and enchantments stay hidden like for the others.
+- **Enchantments** with the beasts that give them, **places and maps** with who lives there and the item that makes the map, **the Archivists** with the four lore pages, and **how it works**.
+- What you have found leads to its page when you click it. The book turns golden once everything in it is known (my pick).
 - Your first find gives you the book. You can also make it from a book and a bone. It belongs to the player, so losing it or dying costs nothing.
-- **Sharing:** use the book on another player. It only adds what they were missing.
-- It lists every beast that has a land, so new ones get a page by themselves. They need a `journal.spellbeasts.<id>.signs` line in `base/src/main/lang/journal.json`.
-- **Spell bosses** have a chapter of their own, Legends. Their name and a big framed picture show from the start, because moth wants the player to know that such creatures exist. Lands and enchantments stay hidden like for the others.
+- **Sharing:** use the book on another player. It only adds what they were missing, lore pages too.
+- It lists every beast that has a land, so new ones get a page by themselves. They need a `journal.spellbeasts.<id>.signs` line in `base/src/main/lang/journal.json` and a painted head in `textures/gui/sprites/journal/`.
 - My picks: the hidden name, the recipe, the texts.
 
 ## Groups, beasts and enchantments
@@ -129,7 +130,7 @@ The players know them as Archivists. In the code and in ids they are still `bind
 - **Only a real fight counts,** by the same rule as in the lairs: lava, flint and steel, TNT and creepers give nothing, fire from your weapon counts as yours. The Keymaster comes back to his hold unharmed, or his key would be lost (my pick).
 - **Chests in camps and in the hold stay locked** as long as an Archivist of that place is alive.
 - **Some camps have a map to the Keymaster's hold:** 1 in 3 (my pick).
-- **Lore books:** every second camp has one of four on its lectern: The Archive, Duties in Camp, On the Runes, The Black Hall.
+- **Lore pages** (moth, 1 January 2027; they were books before): there are four. Every second camp and hold has one lying on the desk. Taking it puts it into your bestiary, always the next one you are missing, so no page comes twice (my pick). In order: The Archive, Duties in Camp, The Other Side, The Black Hall. The third tells of brass, the metal that fell from the sky.
 - **Advancements** like the ones of vanilla, in a tab of their own. They don't say where a beast lives or what it gives.
 
 ## Dying to a beast
