@@ -11,7 +11,7 @@
     "id": "spellbeasts:paper_soil"
   },
   "trunk_provider": {
-    "id": "spellbeasts:golden_log",
+    "id": "spellbeasts:bleached_log",
     "properties": {
       "axis": "y"
     }

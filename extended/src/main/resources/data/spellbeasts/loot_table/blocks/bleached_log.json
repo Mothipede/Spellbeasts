@@ -8,11 +8,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spellbeasts:thorny_golden_log"
+          "name": "spellbeasts:bleached_log"
         }
       ],
       "rolls": 1
     }
   ],
-  "random_sequence": "spellbeasts:blocks/thorny_golden_log"
+  "random_sequence": "spellbeasts:blocks/bleached_log"
 }

@@ -7,7 +7,8 @@
         "items": [
           {
             "items": [
-              "spellbeasts:golden_log"
+              "spellbeasts:thorny_bleached_log",
+              "spellbeasts:bramble"
             ]
           }
         ]
@@ -16,7 +17,8 @@
   },
   "rewards": {
     "recipes": [
-      "spellbeasts:oak_planks_from_golden_log"
+      "spellbeasts:thorny_bleached_log",
+      "spellbeasts:oak_planks_from_thorny_bleached_log"
     ]
   }
 }

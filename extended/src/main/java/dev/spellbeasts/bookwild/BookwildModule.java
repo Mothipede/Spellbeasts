@@ -60,8 +60,8 @@ public final class BookwildModule {
         BookwildSounds.register();
         BookwildBlocks.register();
         // Its name in version 33.
-        BuiltInRegistries.BLOCK.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_golden_log"));
-        BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_golden_log"));
+        BuiltInRegistries.BLOCK.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
+        BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
         CaveBlocks.register();
         RuinBlocks.register();
         CaveSpores.register();

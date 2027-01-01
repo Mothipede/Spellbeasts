@@ -123,10 +123,10 @@ def tint(im, old, new):
     return im
 def texture(n): return Image.open(A + f'textures/block/{n}.png').convert('RGBA')
 for i in range(4):
-    tint(texture(nth('black_log_side', i)), BLACK, SUN).save(A + f'textures/block/{nth("golden_log_side", i)}.png')
-    write(A + 'models/block/' + nth('golden_log', i), {'parent': 'minecraft:block/cube_column', 'textures': {'side': B + nth('golden_log_side', i), 'end': B + 'golden_log_top'}})
+    tint(texture(nth('black_log_side', i)), BLACK, SUN).save(A + f'textures/block/{nth("bleached_log_side", i)}.png')
+    write(A + 'models/block/' + nth('bleached_log', i), {'parent': 'minecraft:block/cube_column', 'textures': {'side': B + nth('bleached_log_side', i), 'end': B + 'bleached_log_top'}})
     tint(texture(nth('golden_leaves', i)), GILT, ramp('#965C2A #C88542 #EBAC5C #FCC881 #FFE0AC')).save(A + f'textures/block/{nth("golden_leaves", i)}.png')
-tint(texture('black_log_top'), [BLACK[1], *ramp('#6B3A2E #7F4838 #925743')], [SUN[1], *ramp('#9C774E #BD9664 #D8B280')]).save(A + 'textures/block/golden_log_top.png')
+tint(texture('black_log_top'), [BLACK[1], *ramp('#6B3A2E #7F4838 #925743')], [SUN[1], *ramp('#9C774E #BD9664 #D8B280')]).save(A + 'textures/block/bleached_log_top.png')
 def like_black_log(name):
     """Everything a log needs besides its models."""
     swap = lambda o: json.loads(json.dumps(o).replace('black_log', name)); load = lambda path: json.load(open(path + '.json'))
@@ -136,9 +136,9 @@ def like_black_log(name):
     write(D + 'spellbeasts/recipe/oak_planks_from_' + name, {'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'planks', 'ingredients': ['spellbeasts:' + name], 'result': {'id': 'minecraft:oak_planks', 'count': 4}})
 def learn(name, items, recipes): write(D + 'spellbeasts/advancement/recipes/' + name, {'parent': 'minecraft:recipes/root', 'criteria': {'has_it': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': ['spellbeasts:' + n for n in items]}]}}},
     'rewards': {'recipes': ['spellbeasts:' + n for n in recipes]}})
-like_black_log('golden_log'); learn('golden_log', ['golden_log'], ['oak_planks_from_golden_log'])
+like_black_log('bleached_log'); learn('bleached_log', ['bleached_log'], ['oak_planks_from_bleached_log'])
 
-# The logs of the thorn trees: the bark of a golden log, with a few teeny thorns on all four sides. Each is two flat pieces crossed at a slant, like grass.
+# The logs of the thorn trees: the bark of a bleached log, with a few teeny thorns on all four sides. Each is two flat pieces crossed at a slant, like grass.
 # Few and small, and not drawn where a block covers that side, so that whole plains of these trees stay cheap.
 def spikes():
     im = new(); p = im.load(); p[0, 0], p[1, 0] = SUN[0], hx('#D8C3A0'); p[0, 1] = hx('#C4AF8D')
@@ -164,11 +164,11 @@ def thorny(seed):
     return all
 def all_far(taken, x, y): return all(abs(x - a) + abs(y - b) > 6 and abs(x - a) > 1 and abs(y - b) > 1 for a, b in taken)
 for i in range(4):
-    side = B + nth('golden_log_side', i); end = B + 'golden_log_top'
+    side = B + nth('bleached_log_side', i); end = B + 'bleached_log_top'
     cube = {'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {f: {'texture': '#end' if f in ('up', 'down') else '#side', 'cullface': f} for f in ('down', 'up', 'north', 'south', 'west', 'east')}}
-    write(A + 'models/block/' + nth('thorny_golden_log', i), {'parent': 'minecraft:block/block', 'textures': {'particle': side, 'side': side, 'end': end, 'spikes': B + 'log_spikes'}, 'elements': [cube] + thorny(30 + i)})
-like_black_log('thorny_golden_log'); craft('thorny_golden_log', ['spellbeasts:golden_log', 'spellbeasts:bramble'], 'thorny_golden_log', 1)
-learn('thorny_golden_log', ['thorny_golden_log', 'bramble'], ['thorny_golden_log', 'oak_planks_from_thorny_golden_log'])
+    write(A + 'models/block/' + nth('thorny_bleached_log', i), {'parent': 'minecraft:block/block', 'textures': {'particle': side, 'side': side, 'end': end, 'spikes': B + 'log_spikes'}, 'elements': [cube] + thorny(30 + i)})
+like_black_log('thorny_bleached_log'); craft('thorny_bleached_log', ['spellbeasts:bleached_log', 'spellbeasts:bramble'], 'thorny_bleached_log', 1)
+learn('thorny_bleached_log', ['thorny_bleached_log', 'bramble'], ['thorny_bleached_log', 'oak_planks_from_thorny_bleached_log'])
 
 # Leaves one can look through, nearly as much as through the game's own oak: the drawing stays, but its gaps grow into the shade around them.
 def airy(im, gaps=72):
@@ -211,9 +211,9 @@ thin('quill_reeds', 4, 6); thin('red_lily_pads', 1, 7)
 def rarer(o):
     for v in o['variants']['']: v['weight'] = 1 if v['model'].endswith('blossom') else 7
 change(A + 'blockstates/red_lily_pad', rarer)
-def golden(o): o['trunk_provider']['id'] = 'spellbeasts:golden_log'; o['decorators'] = [d for d in o['decorators'] if d['type'] != 'spellbeasts:thorny_ends'] + [{'type': 'spellbeasts:thorny_ends'}]
+def golden(o): o['trunk_provider']['id'] = 'spellbeasts:bleached_log'; o['decorators'] = [d for d in o['decorators'] if d['type'] != 'spellbeasts:thorny_ends'] + [{'type': 'spellbeasts:thorny_ends'}]
 change(W + 'feature/golden_tree_flat', golden)
-change(W + 'feature/golden_bush', lambda o: o['trunk_provider'].update(id='spellbeasts:golden_log'))
+change(W + 'feature/golden_bush', lambda o: o['trunk_provider'].update(id='spellbeasts:bleached_log'))
 # The giant trees: two blocks thick, like in a jungle.
 tree = json.load(open(W + 'feature/crimson_tree_grand.json'))
 tree['trunk_placer'] = {'type': 'minecraft:mega_jungle_trunk_placer', 'base_height': 14, 'height_rand_a': 3, 'height_rand_b': 9}

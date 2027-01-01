@@ -309,7 +309,7 @@ public class BookwildTests {
     /** With any tool or none, and the thorny one keeps its thorns. */
     @GameTest
     public void logsDropThemselves(GameTestHelper helper) {
-        for (Block log : List.of(BookwildBlocks.BLACK_LOG, BookwildBlocks.GOLDEN_LOG, BookwildBlocks.THORNY_GOLDEN_LOG)) {
+        for (Block log : List.of(BookwildBlocks.BLACK_LOG, BookwildBlocks.BLEACHED_LOG, BookwildBlocks.THORNY_BLEACHED_LOG)) {
             List<ItemStack> drops = Block.getDrops(log.defaultBlockState(), helper.getLevel(), helper.absolutePos(BlockPos.ZERO), null, null, ItemStack.EMPTY);
             helper.assertTrue(drops.size() == 1 && drops.getFirst().is(log.asItem()), log + " drops " + drops);
         }
@@ -321,9 +321,9 @@ public class BookwildTests {
     public void goldenTreesHaveThornsOnTheirCutEnds(GameTestHelper helper) {
         BlockPos log = helper.absolutePos(new BlockPos(3, 4, 3));
         ServerLevel level = helper.getLevel();
-        level.setBlockAndUpdate(log, BookwildBlocks.GOLDEN_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        level.setBlockAndUpdate(log, BookwildBlocks.BLEACHED_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         level.setBlockAndUpdate(log.west(), BookwildBlocks.GOLDEN_LEAVES.defaultBlockState());
-        level.setBlockAndUpdate(log.above(2), BookwildBlocks.GOLDEN_LOG.defaultBlockState());
+        level.setBlockAndUpdate(log.above(2), BookwildBlocks.BLEACHED_LOG.defaultBlockState());
         new ThornyEndsDecorator().place(new TreeDecorator.Context(level, level::setBlockAndUpdate, level.getRandom(), Set.of(log, log.above(2)), Set.of(log.west()), Set.of()));
         for (BlockPos end : List.of(log.east(), log.above(), log.above(3))) {
             helper.assertTrue(level.getBlockState(end).is(BookwildBlocks.BRAMBLE) && level.getBlockState(end).getValue(BrambleBlock.ON_WOOD), "no thorns at " + end.subtract(log));

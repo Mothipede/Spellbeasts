@@ -298,7 +298,7 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                 return false;
             }
             int height = 5 + random.nextInt(3);
-            BlockPos end = trunk(BookwildBlocks.THORNY_GOLDEN_LOG, height);
+            BlockPos end = trunk(BookwildBlocks.THORNY_BLEACHED_LOG, height);
             List<BlockPos> wood = new ArrayList<>();
             for (int down = 0; down < height - 1; down++) {
                 wood.add(end.below(down));
@@ -307,7 +307,7 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             crown(end, 2);
             for (int i = 0; i < 4; i++, side = side.getClockWise()) {
                 if (i < 2 || random.nextInt(3) != 0) {
-                    crown(limb(BookwildBlocks.THORNY_GOLDEN_LOG, end.below(1 + i % 3), side, 2 + random.nextInt(2), 1, wood), 1);
+                    crown(limb(BookwildBlocks.THORNY_BLEACHED_LOG, end.below(1 + i % 3), side, 2 + random.nextInt(2), 1, wood), 1);
                 }
             }
             ThornyEndsDecorator.grow(level, wood, this::set);

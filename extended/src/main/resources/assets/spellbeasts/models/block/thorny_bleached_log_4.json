@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "spellbeasts:block/golden_log_side_4",
-    "side": "spellbeasts:block/golden_log_side_4",
-    "end": "spellbeasts:block/golden_log_top",
+    "particle": "spellbeasts:block/bleached_log_side_4",
+    "side": "spellbeasts:block/bleached_log_side_4",
+    "end": "spellbeasts:block/bleached_log_top",
     "spikes": "spellbeasts:block/log_spikes"
   },
   "elements": [

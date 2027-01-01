@@ -3,7 +3,7 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "spellbeasts:thorny_golden_log"
+    "spellbeasts:bleached_log"
   ],
   "result": {
     "id": "minecraft:oak_planks",
