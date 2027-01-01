@@ -67,7 +67,7 @@ public final class BookwildBlocks {
     public static final Block SHELF_PLANKS = ModBlocks.register("shelf_planks", Block::new, wood());
     public static final Block SHELF_STAIRS = ModBlocks.register("shelf_stairs", p -> new StairBlock(SHELF_PLANKS.defaultBlockState(), p), wood());
 
-    public static final Block PRESSED_PAPER = ModBlocks.register("pressed_paper", Block::new, paper().strength(1.0F));
+    public static final Block PRESSED_PAPER = ModBlocks.register("pressed_paper", Block::new, RuinBlocks.rock());
     public static final Block PAPER_SOIL = ModBlocks.register("paper_soil", Block::new, paper().strength(0.5F));
     public static final Block PAPER_TURF = ModBlocks.register("paper_turf", WildTurfBlock::new, paper().strength(0.5F).randomTicks());
 

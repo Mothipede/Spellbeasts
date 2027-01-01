@@ -64,6 +64,12 @@
     "spellbeasts:black_brick_wall",
     "spellbeasts:pale_stone_wall",
     "spellbeasts:pale_stone_brick_wall",
-    "spellbeasts:smooth_pale_stone_wall"
+    "spellbeasts:smooth_pale_stone_wall",
+    "spellbeasts:wild_rock_stairs",
+    "spellbeasts:smooth_black_stone_stairs",
+    "spellbeasts:wild_rock_slab",
+    "spellbeasts:smooth_black_stone_slab",
+    "spellbeasts:wild_rock_wall",
+    "spellbeasts:smooth_black_stone_wall"
   ]
 }

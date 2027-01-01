@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "spellbeasts:smooth_black_stone",
+  "result": {
+    "id": "spellbeasts:smooth_black_stone_stairs",
+    "count": 1
+  }
+}

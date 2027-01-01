@@ -90,13 +90,32 @@ def wall(name, of):
     finish(name); recipe(name, of, ['###', '###'], 6)
     write(A + f'items/{name}.json', dict(model=dict(type='minecraft:model', model=B + name + '_inventory')))
 
+def button(name, of):
+    for kind in ('', '_pressed', '_inventory'):
+        write(A + f'models/block/{name}{kind}.json', dict(parent='minecraft:block/button' + kind, textures=dict(texture=B + of)))
+    looks = {}
+    for face, x in (('floor', 0), ('wall', 90), ('ceiling', 180)):
+        for i, side in enumerate(('north', 'east', 'south', 'west')):
+            y = (90 * i + (180 if face == 'ceiling' else 0)) % 360
+            for on in ('false', 'true'):
+                looks[f'face={face},facing={side},powered={on}'] = dict(model=B + name + ('_pressed' if on == 'true' else ''), **({'x': x} if x else {}), **({'y': y} if y else {}), **({'uvlock': True} if x == 90 else {}))
+    write(A + f'blockstates/{name}.json', dict(variants=looks))
+    finish(name); make(name, of, dict(type='minecraft:crafting_shapeless', category='redstone', ingredients=['spellbeasts:' + of], result=dict(id='spellbeasts:' + name)))
+    write(A + f'items/{name}.json', dict(model=dict(type='minecraft:model', model=B + name + '_inventory')))
+
+def plate(name, of):
+    for kind, parent in (('', 'up'), ('_down', 'down')):
+        write(A + f'models/block/{name}{kind}.json', dict(parent='minecraft:block/pressure_plate_' + parent, textures=dict(texture=B + of)))
+    write(A + f'blockstates/{name}.json', dict(variants={'powered=false': dict(model=B + name), 'powered=true': dict(model=B + name + '_down')}))
+    finish(name); recipe(name, of, ['##'], 1, 'redstone')
+
 def make(file, of, how):
     """A recipe, and the advancement that shows it in the recipe book as soon as a player has the material."""
     write(D + f'recipe/{file}.json', how)
     write(D + f'advancement/recipes/{file}.json', dict(parent='minecraft:recipes/root', criteria=dict(has_it=dict(trigger='minecraft:inventory_changed', conditions=dict(items=[dict(items=['spellbeasts:' + of])]))), rewards=dict(recipes=['spellbeasts:' + file])))
 
-def recipe(name, of, pattern, count):
-    make(name, of, dict(type='minecraft:crafting_shaped', category='building', key={'#': 'spellbeasts:' + of}, pattern=pattern, result=dict(id='spellbeasts:' + name, count=count)))
+def recipe(name, of, pattern, count, category='building'):
+    make(name, of, dict(type='minecraft:crafting_shaped', category=category, key={'#': 'spellbeasts:' + of}, pattern=pattern, result=dict(id='spellbeasts:' + name, count=count)))
 
 def cut(name, *stones, count=1):
     """In the stonecutter, out of any of these."""
@@ -130,6 +149,17 @@ wall('black_brick_wall', 'black_bricks')
 wall('pale_stone_wall', 'pale_stone')
 wall('pale_stone_brick_wall', 'pale_stone_bricks')
 wall('smooth_pale_stone_wall', 'smooth_pale_stone')
+# The rock of the land (its old name is pressed_paper) and the smooth black stone have all that the pale one has. Only what isn't made of
+# bricks has a button and a pressure plate, like in the game itself.
+for name, of in (('wild_rock', 'pressed_paper'), ('smooth_black_stone', 'smooth_black_stone')):
+    stairs(name + '_stairs', of); slab(name + '_slab', of); wall(name + '_wall', of)
+PLAIN = {'wild_rock': ['pressed_paper'], 'smooth_black_stone': ['smooth_black_stone', 'pressed_paper', 'black_bricks'],
+         'pale_stone': ['pale_stone'], 'smooth_pale_stone': ['smooth_pale_stone', 'pale_stone', 'pale_stone_bricks']}
+for name, stones in PLAIN.items():
+    button(name + '_button', stones[0]); plate(name + '_pressure_plate', stones[0])
+    cut(name + '_button', *stones); cut(name + '_pressure_plate', *stones)
+for name in ('wild_rock', 'smooth_black_stone'):
+    for shape, count in (('stairs', 1), ('slab', 2), ('wall', 1)): cut(name + '_' + shape, *PLAIN[name], count=count)
 full('old_rune', pick(glow), (0, 90))
 full('brass', [smooth(6, BRASS)])
 recipe('black_bricks', 'pressed_paper', ['##', '##'], 4)
@@ -157,12 +187,16 @@ for shape, count in (('stairs', 1), ('slab', 2), ('wall', 1)):
 make('old_rune', 'pale_stone', dict(type='minecraft:crafting_shapeless', category='building', ingredients=['spellbeasts:pale_stone', 'minecraft:glowstone_dust', 'minecraft:red_dye'], result=dict(id='spellbeasts:old_rune')))
 
 FULL = 'black_bricks cracked_black_bricks smooth_black_stone pale_stone old_rune brass pale_stone_bricks cracked_pale_stone_bricks smooth_pale_stone'.split()
-STAIRS = [name + '_stairs' for name in ('black_brick', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')]
-SLABS = [name + '_slab' for name in ('black_brick', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')]
-WALLS = [name + '_wall' for name in ('black_brick', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')]
-tag('block/mineable/pickaxe', *FULL, *STAIRS, *SLABS, *WALLS)
+SHAPES = ('wild_rock', 'black_brick', 'smooth_black_stone', 'pale_stone', 'pale_stone_brick', 'smooth_pale_stone')
+STAIRS, SLABS, WALLS = ([name + end for name in SHAPES] for end in ('_stairs', '_slab', '_wall'))
+BUTTONS, PLATES = ([name + end for name in PLAIN] for end in ('_button', '_pressure_plate'))
+tag('block/mineable/pickaxe', 'pressed_paper', *PLATES, *FULL, *STAIRS, *SLABS, *WALLS)
 tag('block/blocks_motion_no_leaves', *FULL, *STAIRS, *SLABS, *WALLS)
 for kind in ('block', 'item'):
     tag(kind + '/stairs', *STAIRS)
     tag(kind + '/slabs', *SLABS)
     tag(kind + '/walls', *WALLS)
+    tag(kind + '/stone_buttons', *BUTTONS)
+tag('block/stone_pressure_plates', *PLATES)
+# The rock is the cobblestone of its land: furnaces, brewing stands and stone tools can be made of it.
+tag('item/stone_crafting_materials', 'pressed_paper'); tag('item/stone_tool_materials', 'pressed_paper')
