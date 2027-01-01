@@ -297,25 +297,25 @@ picture item/runesilver_boots 16 16
 ................
 ................
 
-# ---- The runic upgrade: dark stone, a silver arrow and a red one inside it
-pens o #231012 d #3B393B c #322727 k #1A1014 r #D8323C H #FFFFFF M #DCD6D5 S #ADA2A4
+# ---- The runic upgrade: netherite's shape in dark stone, a silver arrow and a red one inside it
+pens a #150E10 b #1D1618 c #2C272A d #3B393B e #4A464B r #D8323C M #F5F2F0 S #C4BBBB
 
 picture item/runic_upgrade 16 16
 ................
-...ooooooooo....
-..ocdddkddddco..
-..oddckHkdddoo..
-..oddkHHMkcddo..
-..odkHHrMMkddo..
-..okHHrrrMMkdo..
-..kHHrrrrrMMko..
-..kHHHHrMMMSko..
-..okkkHrMkkkdo..
-..oddkHHMkdcdo..
-..ocdkHHMkdddo..
-..oddkHMSkcdoo..
-...ooddkkddoo...
-....ooooooo.....
+....ccccccccc...
+...cdeeeeeedec..
+...ceeededddda..
+...addddbcddda..
+...addcbSbddca..
+...adcbSrMbcba..
+...acbSrrrMbca..
+...adeeMrMeeda..
+...aedeSrSedda..
+...adddSSSdeca..
+...acddeeeddba..
+...abcddccccba..
+....abbccbaaa...
+.....aaaaa......
 ................
 
 # ---- Colors of the worn armor: silver from dark to light, then the reds
