@@ -65,23 +65,28 @@ def draw(boxes, turn, tip, file, glowing=()):
     nearest = np.full((h, w), 1e9)
     colour, faces, depth = np.zeros((h, w, 4), 'u1'), np.zeros((h, w, 3), 'u1'), np.zeros((h, w, 3), 'u1')
     for n, (low, high, paint) in enumerate(boxes):
+        # Only the part of the picture that the box can be in.
+        own = corners[n * 8:n * 8 + 8]
+        own_x, own_y = (own @ right - xs.min()) * scale + 10, (ys.max() - own @ up) * scale + 10
+        part = slice(max(0, int(own_y.min()) - 1), int(own_y.max()) + 2), slice(max(0, int(own_x.min()) - 1), int(own_x.max()) + 2)
+        box_start, box_nearest = start[part], nearest[part]
         for axis in range(3):
             plane = low[axis] if ahead[axis] > 0 else high[axis]
-            far = (plane - start[..., axis]) / ahead[axis]
-            at = start + far[..., None] * ahead
-            hit = far < nearest
+            far = (plane - box_start[..., axis]) / ahead[axis]
+            at = box_start + far[..., None] * ahead
+            hit = far < box_nearest
             for other in range(3):
                 if other != axis:
                     hit &= (at[..., other] >= low[other]) & (at[..., other] < high[other])
             if not hit.any():
                 continue
             u, v = (at[..., 2], -at[..., 1]) if axis == 0 else (at[..., 0], at[..., 2]) if axis == 1 else (at[..., 0], -at[..., 1])
-            colour[hit, :3] = paint(u[hit], v[hit]).clip(0, 255)
-            colour[hit, 3] = 255
-            faces[hit] = (axis + (128 if n in glowing else 0), (n + 1) % 256, (60, 205, 130)[axis])
+            colour[part][hit, :3] = paint(u[hit], v[hit]).clip(0, 255)
+            colour[part][hit, 3] = 255
+            faces[part][hit] = (axis + (128 if n in glowing else 0), (n + 1) % 256, (60, 205, 130)[axis])
             away = ((far[hit] - 20) * 400000).astype(int) & 0xFFFFFF
-            depth[hit] = np.stack([away >> 16, away >> 8 & 255, away & 255], -1)
-            nearest[hit] = far[hit]
+            depth[part][hit] = np.stack([away >> 16, away >> 8 & 255, away & 255], -1)
+            nearest[part][hit] = far[hit]
     for name, a in (('colour', colour), ('faces', faces), ('depth', depth)):
         Image.fromarray(a).save(f'{file}_{name}.png')
 

@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import scenes
+import wilds
 from hand import FADED, INK, PAPER, RED, Pose, blend, inked, moved, noise, open_book, rough
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +27,8 @@ LEATHER = ((38, 9, 10), (82, 20, 22), (118, 38, 36))
 DRAWING = (128, 98)
 SMALL = (34, 30)
 PERSON = (128, 150)
-IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'quiet_one', 'squid'}
+IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'lure_angler', 'quiet_one', 'squid'}
+IN_EXTENDED = {'bloat_leech', 'bone_vulture', 'clinger', 'glutton_hound', 'gone_cat', 'grave_rat', 'grudge_goat', 'horn_snail', 'lure_angler', 'pale_adder', 'shapeshifter'}
 ARCHIVISTS = {'catcher', 'guard', 'scribe', 'keymaster'}
 
 
@@ -43,7 +45,7 @@ def place(sheet, image, x, y, size):
 
 # Beasts
 
-def beast(name, seed):
+def beast(name, seed, to=None):
     """One picture with four places: the rough one, the finished one, the rare one and the small one."""
     pose, on_ground = Pose(f'{POSES}/{name}'), name not in IN_THE_AIR
     sheet = Image.new('RGBA', (256, 200))
@@ -54,7 +56,7 @@ def beast(name, seed):
         rare = Pose(f'{POSES}/{name}_rare')
         place(sheet, inked(rare, rare.size_within(*DRAWING), seed, on_ground), 0, 100, DRAWING)
     place(sheet, inked(pose, pose.size_within(*SMALL), seed, False, step=.2), 128, 100, SMALL)
-    save(sheet, f'gui/bestiary/beast/{name}.png')
+    (to or save)(sheet, f'gui/bestiary/beast/{name}.png')
     return sheet
 
 
@@ -78,16 +80,50 @@ def lore():
 
 # The chapter that Extended adds: its drawing, and its ribbon beside that
 
+EXTENDED = os.path.join(ROOT, 'extended/src/main/resources/assets/spellbeasts/textures/gui/bestiary')
+
+
+def save_extended(image, name):
+    path = f'{EXTENDED}/{name}.png'
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    image.save(path, optimize=True)
+
+
 def portal():
     scenes.old_portal(f'{POSES}/old_portal')
     pose = Pose(f'{POSES}/old_portal')
     sheet = Image.new('RGBA', (144, PERSON[1]))
     place(sheet, inked(pose, pose.size_within(126, 130), 9, False, .2, clear=True), 0, 8, (128, 130))
     ribbon_strips(sheet, PERSON[0], ['.#####.', '#.....#', '#.#.#.#', '#..#..#', '#.#.#.#', '#.....#', '.#####.'], (112, 52, 84))
-    folder = os.path.join(ROOT, 'extended/src/main/resources/assets/spellbeasts/textures/gui/bestiary')
-    os.makedirs(folder, exist_ok=True)
-    sheet.save(f'{folder}/portal.png', optimize=True)
+    save_extended(sheet, 'portal')
     return sheet
+
+
+def save_extended_beast(image, path):
+    save_extended(image, path.removeprefix('gui/bestiary/').removesuffix('.png'))
+
+
+def wild_place(draw):
+    """The same four places as on the sheet of a beast, without a rare one."""
+    name = draw.__name__
+    draw(f'{POSES}/{name}')
+    pose = Pose(f'{POSES}/{name}')
+    sheet = Image.new('RGBA', (256, 200))
+    size = pose.size_within(*DRAWING)
+    place(sheet, rough(pose, size, 3, False), 0, 0, DRAWING)
+    place(sheet, inked(pose, size, 3, False, step=.5), 128, 0, DRAWING)
+    place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=2), 128, 100, SMALL)
+    save_extended(sheet, f'wilds/{name}')
+    return sheet
+
+
+def wilds_and_curses():
+    """The ribbons of both chapters lie in one picture, 16 apart."""
+    ribbon = Image.new('RGBA', (32, 96))
+    ribbon_strips(ribbon, 0, ['..#....', '.##..#.', '.##.##.', '###.##.', '######.', '#######', '#######'], (142, 78, 38))
+    ribbon_strips(ribbon, 16, ['.#####.', '#######', '#..#..#', '#######', '.##.##.', '.#####.', '.#.#.#.'], (52, 66, 54))
+    save_extended(ribbon, 'ribbons_extended')
+    return [wild_place(draw) for draw in wilds.LANDS + wilds.SITES]
 
 
 # The book
@@ -409,9 +445,11 @@ def main():
     handwriting()
     sheets = [maps(), *lore()]
     portal()
+    places = wilds_and_curses()
     if 'quick' not in sys.argv:
-        sheets += [beast(name, seed) for seed, name in enumerate(names) if name not in ARCHIVISTS]
-    look = Image.new('RGBA', (6 * 260, 1700), (228, 210, 172, 255))
+        sheets += [beast(name, seed, save_extended_beast if name in IN_EXTENDED else None) for seed, name in enumerate(names) if name not in ARCHIVISTS]
+    sheets += places
+    look = Image.new('RGBA', (6 * 260, 300 + (len(sheets) // 6 + 1) * 204), (228, 210, 172, 255))
     look.alpha_composite(sheets[0], (0, 0))
     for i, sheet in enumerate(sheets[1:]):
         look.alpha_composite(sheet, (520 + i * 260, 0) if i < 4 else ((i - 4) % 6 * 260, 300 + (i - 4) // 6 * 204))

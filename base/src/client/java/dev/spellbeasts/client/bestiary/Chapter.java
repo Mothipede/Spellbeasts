@@ -3,8 +3,10 @@ package dev.spellbeasts.client.bestiary;
 import dev.spellbeasts.Spellbeasts;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A bookmark of the bestiary.
@@ -12,22 +14,30 @@ import net.minecraft.resources.Identifier;
  * @param name    its text is {@code spellbeasts.bestiary.chapter.<name>}
  * @param ribbons the picture that its ribbon is in: one below the other closed, closed and lit, and open
  * @param u       where in that picture
+ * @param pages   writes what stands there, or null for one of the base mod
  */
-public record Chapter(String name, Identifier ribbons, int u, int ribbonsWidth, int ribbonsHeight) {
+public record Chapter(String name, Identifier ribbons, int u, int ribbonsWidth, int ribbonsHeight, @Nullable Pages pages) {
     static final int BEASTS = 0;
     static final int LEGENDS = 1;
     static final int ENCHANTMENTS = 2;
     static final int LORE = 3;
     static final int MAPS = 4;
     static final int HELP = 5;
+    /** The last ribbon on the right lies no farther out than this, and the others close up to it. */
+    private static final int LAST_RIBBON = 298;
+    private static final int RIBBON_STEP = 20;
     private static final List<String> NAMES = List.of("beasts", "legends", "enchantments", "lore", "maps", "help");
     /** The drawing on a page of its own, and the ribbon to the right of it. */
     private static final int PAINTING = 128;
     static final List<Chapter> ALL = new ArrayList<>();
 
+    interface Pages {
+        void add(BestiaryPages book, int chapter);
+    }
+
     static {
         for (String name : NAMES) {
-            ALL.add(new Chapter(name, Spellbeasts.id("textures/gui/bestiary/ribbons.png"), ALL.size() * 16, 96, 96));
+            ALL.add(new Chapter(name, Spellbeasts.id("textures/gui/bestiary/ribbons.png"), ALL.size() * 16, 96, 96, null));
         }
     }
 
@@ -37,11 +47,13 @@ public record Chapter(String name, Identifier ribbons, int u, int ribbonsWidth, 
      * {@code spellbeasts.bestiary.<name>} and {@code spellbeasts.bestiary.<name>.title}.
      */
     public static void add(String name) {
-        ALL.add(new Chapter(name, Spellbeasts.id("textures/gui/bestiary/" + name + ".png"), PAINTING, 144, 150));
+        add(name, Spellbeasts.id("textures/gui/bestiary/" + name + ".png"), PAINTING, 144, 150, (book, chapter) ->
+                book.add(chapter, name, Set.of(), pen -> book.painting(pen, ALL.get(chapter))));
     }
 
-    boolean isAdded() {
-        return !NAMES.contains(name);
+    /** The same for a chapter with pages of its own. */
+    static void add(String name, Identifier ribbons, int u, int ribbonsWidth, int ribbonsHeight, Pages pages) {
+        ALL.add(new Chapter(name, ribbons, u, ribbonsWidth, ribbonsHeight, pages));
     }
 
     Component title() {
@@ -54,6 +66,6 @@ public record Chapter(String name, Identifier ribbons, int u, int ribbonsWidth, 
 
     /** Where its ribbon lies. */
     static int ribbonX(int chapter) {
-        return 18 + chapter * 20 + (isOnLeft(chapter) ? 0 : 160);
+        return isOnLeft(chapter) ? 18 + chapter * RIBBON_STEP : Math.min(LAST_RIBBON - RIBBON_STEP, LAST_RIBBON - (ALL.size() - 1 - HELP) * RIBBON_STEP) - (HELP - chapter) * RIBBON_STEP;
     }
 }

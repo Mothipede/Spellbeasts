@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -39,15 +40,15 @@ import org.jspecify.annotations.Nullable;
 /** Everything that stands in the bestiary, for one reader. The pictures come from {@code art/bestiary/paint.py}, where their sizes stand too. */
 final class BestiaryPages {
     private static final int BEASTS_ON_SPREAD = 13;
-    private static final int DRAWING_WIDTH = 128;
-    private static final int DRAWING_HEIGHT = 98;
+    static final int DRAWING_WIDTH = 128;
+    static final int DRAWING_HEIGHT = 98;
     private static final int PERSON_HEIGHT = 150;
-    private static final int SMALL_WIDTH = 34;
-    private static final int SMALL_HEIGHT = 30;
+    static final int SMALL_WIDTH = 34;
+    static final int SMALL_HEIGHT = 30;
     private static final int MAP_WIDTH = 126;
     private static final int MAP_HEIGHT = 92;
     private static final int FIRST_LINE = 38;
-    private static final int BELOW_TITLE = 60;
+    static final int BELOW_TITLE = 60;
     private static final int BELOW_LOW_TITLE = 65;
     private static final int LAST_LINE = 206;
     private static final int TICK_BOX = 15;
@@ -63,11 +64,11 @@ final class BestiaryPages {
     }
 
     private final Player player;
-    private final Reader reader;
+    final Reader reader;
     private final List<BeastType<?>> beasts;
     private final List<BeastType<?>> legends;
     private final Map<ResourceKey<Enchantment>, List<BeastType<?>>> givers = new LinkedHashMap<>();
-    private final Map<BeastType<?>, Integer> spreadOf = new LinkedHashMap<>();
+    final Map<BeastType<?>, Integer> spreadOf = new LinkedHashMap<>();
     final List<Spread> spreads = new ArrayList<>();
     Bestiary known;
     /** The beast that is shown as the rare one of its kind. */
@@ -100,23 +101,23 @@ final class BestiaryPages {
             BeastGroup first = lands[i];
             BeastGroup second = i + 1 < lands.length ? lands[i + 1] : null;
             add(Chapter.MAPS, "maps/" + first.getSerializedName(), Set.of(), pen -> {
-                land(pen, first, LEFT, LEFT, LEFT + WIDTH);
+                land(pen, first, LEFT);
                 if (second != null) {
-                    land(pen, second, RIGHT, RIGHT, Chapter.ribbonX(Chapter.MAPS) - 2);
+                    land(pen, second, RIGHT);
                 }
             });
         }
         add(Chapter.HELP, "help", Set.of(), this::help);
         for (int i = 0; i < Chapter.ALL.size(); i++) {
             Chapter chapter = Chapter.ALL.get(i);
-            if (chapter.isAdded()) {
-                add(i, chapter.name(), Set.of(), pen -> painting(pen, chapter));
+            if (chapter.pages() != null) {
+                chapter.pages().add(this, i);
             }
         }
     }
 
     /** By name, in the language of the reader. */
-    private static List<BeastType<?>> sorted(Stream<? extends BeastType<?>> types) {
+    static List<BeastType<?>> sorted(Stream<? extends BeastType<?>> types) {
         return types.<BeastType<?>>map(type -> type).sorted(Comparator.comparing(type -> nameOf(type).getString())).toList();
     }
 
@@ -125,8 +126,13 @@ final class BestiaryPages {
         return Stream.concat(type.gives().stream(), type.givesInNether().stream()).distinct().toList();
     }
 
-    private void add(int chapter, String name, Set<String> tells, Consumer<Pen> content) {
-        spreads.add(new Spread(chapter, () -> name, tells, content));
+    void add(int chapter, String name, Set<String> tells, Consumer<Pen> content) {
+        add(chapter, () -> name, tells, content);
+    }
+
+    /** @param name another one once the page has to be written anew */
+    void add(int chapter, Supplier<String> name, Set<String> tells, Consumer<Pen> content) {
+        spreads.add(new Spread(chapter, name, tells, content));
     }
 
     private void addBeast(int chapter, BeastType<?> type) {
@@ -138,7 +144,7 @@ final class BestiaryPages {
         spreads.add(new Spread(chapter, () -> isMet(type) ? type.id().getPath() + "/met" : type.id().getPath(), tells, pen -> beast(pen, type)));
     }
 
-    private static MutableComponent text(String key, Object... with) {
+    static MutableComponent text(String key, Object... with) {
         return Component.translatable("spellbeasts.bestiary." + key, with);
     }
 
@@ -151,7 +157,7 @@ final class BestiaryPages {
         return i;
     }
 
-    private void open(BeastType<?> type) {
+    void open(BeastType<?> type) {
         reader.open(spreadOf.get(type));
     }
 
@@ -162,34 +168,34 @@ final class BestiaryPages {
 
     // Beasts
 
-    private boolean isMet(BeastType<?> type) {
+    boolean isMet(BeastType<?> type) {
         return known.knows(Bestiary.met(type));
     }
 
-    private static Component nameOf(BeastType<?> type) {
+    static Component nameOf(BeastType<?> type) {
         return type.entity().getDescription();
     }
 
-    private static Identifier pictureOf(BeastType<?> type) {
+    static Identifier pictureOf(BeastType<?> type) {
         return type.id().withPath(path -> "textures/gui/bestiary/beast/" + path + ".png");
     }
 
-    /** A small drawing of a beast, or a question mark. */
     private void small(Pen pen, @Nullable BeastType<?> type, int middle, int y) {
-        if (type == null) {
+        small(pen, type == null ? null : pictureOf(type), middle, y);
+    }
+
+    /** A small drawing of a beast, or a question mark. */
+    void small(Pen pen, @Nullable Identifier picture, int middle, int y) {
+        if (picture == null) {
             pen.question(middle, y + 14);
         } else {
-            pen.picture(pictureOf(type), middle - SMALL_WIDTH / 2, y, 128, 100, SMALL_WIDTH, SMALL_HEIGHT, 256, 200);
+            pen.picture(picture, middle - SMALL_WIDTH / 2, y, 128, 100, SMALL_WIDTH, SMALL_HEIGHT, 256, 200);
         }
     }
 
     /** The number on the left page. */
     static int firstPage(int spread) {
         return spread * 2 + 2;
-    }
-
-    private String pageNumber(BeastType<?> type) {
-        return String.valueOf(firstPage(spreadOf.get(type)));
     }
 
     private void beastList(Pen pen, List<BeastType<?>> some) {
@@ -206,11 +212,16 @@ final class BestiaryPages {
     }
 
     private void nameInList(Pen pen, BeastType<?> type, int y) {
-        Component number = Component.literal(pageNumber(type));
+        nameInList(pen, nameOf(type), isMet(type), spreadOf.get(type), y);
+    }
+
+    /** On the right page, with its number. */
+    void nameInList(Pen pen, Component name, boolean isKnown, int spread, int y) {
+        Component number = Component.literal(String.valueOf(firstPage(spread)));
         int numberX = RIGHT + WIDTH - pen.width(Hand.BODY, number);
-        pen.dots(RIGHT + pen.width(Hand.BODY, nameOf(type)) + 5, numberX - 4, y + 11);
+        pen.dots(RIGHT + pen.width(Hand.BODY, name) + 5, numberX - 4, y + 11);
         pen.line(Hand.BODY, number, numberX, y, INK);
-        pen.link(Hand.BODY, nameOf(type), RIGHT, y, isMet(type) ? INK : HEARD, () -> open(type));
+        pen.link(Hand.BODY, name, RIGHT, y, isKnown ? INK : HEARD, () -> reader.open(spread));
     }
 
     private void legendList(Pen pen) {
@@ -258,8 +269,11 @@ final class BestiaryPages {
         boxes(pen, giftsOf(type).stream().map(gift -> new Entry(known.knows(Bestiary.gives(type, gift)) ? nameOf(gift) : null, () -> reader.open(spreadOf(gift)))).toList(), y);
     }
 
-    /** @param name null as long as the player doesn't know it */
-    private record Entry(@Nullable Component name, Runnable open) {
+    /**
+     * @param name null as long as the player doesn't know it
+     * @param open null if it has no page
+     */
+    record Entry(@Nullable Component name, @Nullable Runnable open) {
     }
 
     /**
@@ -267,7 +281,7 @@ final class BestiaryPages {
      *
      * @return the height below
      */
-    private static int boxes(Pen pen, List<Entry> entries, int y) {
+    static int boxes(Pen pen, List<Entry> entries, int y) {
         // The known ones first, or their place would tell which the others are.
         List<Entry> sorted = entries.stream().sorted(Comparator.comparing(entry -> entry.name == null)).toList();
         int x = RIGHT + 2;
@@ -281,6 +295,8 @@ final class BestiaryPages {
             pen.box(entry.name != null, x, y + 4);
             if (entry.name == null) {
                 pen.line(Hand.BODY, name, x + TICK_BOX - 2, y - 1, HEARD);
+            } else if (entry.open == null) {
+                pen.line(Hand.BODY, name, x + TICK_BOX - 2, y - 1, INK);
             } else {
                 pen.link(Hand.BODY, name, x + TICK_BOX - 2, y - 1, INK, entry.open);
             }
@@ -422,8 +438,13 @@ final class BestiaryPages {
         return pen.width(Hand.JOINED, name) <= width || space < 5 ? name : Component.literal(full.substring(0, 4) + "." + full.substring(space));
     }
 
-    private void land(Pen pen, BeastGroup land, int x, int titleFrom, int titleTo) {
-        pen.title(land.displayName(), titleFrom, titleTo, 32);
+    private void land(Pen pen, BeastGroup land, int x) {
+        // Beside the ribbon, which lies on the right page, or below it if there isn't enough room.
+        int ribbon = Chapter.ribbonX(Chapter.MAPS);
+        boolean isRight = x == RIGHT;
+        int room = ribbon - 2 - RIGHT;
+        boolean isLong = isRight && pen.width(Hand.TITLE, land.displayName()) > room;
+        pen.title(land.displayName(), x, isRight && !isLong ? x + room : x + WIDTH, isLong ? 37 : 32);
         int number = land.ordinal();
         pen.picture(MAPS, x + 4, BELOW_TITLE, number % 4 * 128, number / 4 * 96, MAP_WIDTH, MAP_HEIGHT, 512, 288);
         pen.heading(text("maps.seen"), x, 158);
@@ -461,7 +482,7 @@ final class BestiaryPages {
 
     // What other mods add
 
-    private void painting(Pen pen, Chapter chapter) {
+    void painting(Pen pen, Chapter chapter) {
         pen.title(text(chapter.name() + ".title"), Chapter.ALL.indexOf(chapter));
         pen.picture(chapter.ribbons(), LEFT + 3, BELOW_TITLE - 2, 0, 0, DRAWING_WIDTH, PERSON_HEIGHT, chapter.ribbonsWidth(), chapter.ribbonsHeight());
         pen.text(text(chapter.name()), RIGHT, 48, WIDTH, INK);

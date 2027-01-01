@@ -16,6 +16,7 @@ import dev.spellbeasts.client.beast.paleadder.PaleAdderClientModule;
 import dev.spellbeasts.client.beast.spit.SpitClientModule;
 import dev.spellbeasts.client.bestiary.Chapter;
 import dev.spellbeasts.client.bestiary.HowItWorks;
+import dev.spellbeasts.client.bestiary.WildPages;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
 import dev.spellbeasts.client.colosseum.IslandEffects;
 import dev.spellbeasts.client.gate.AltarRenderer;
@@ -59,6 +60,7 @@ public final class ExtendedClient implements ClientModInitializer {
         CursedSky.register();
         // The old portal. What it is made of, one has to find out from the drawing.
         Chapter.add("portal");
+        WildPages.register();
         HowItWorks.add(GateModule.KEY_FRAGMENT, "key_fragment");
     }
 }
