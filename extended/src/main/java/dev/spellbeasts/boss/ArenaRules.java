@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BoatItem;
@@ -39,8 +40,9 @@ public final class ArenaRules {
                 return InteractionResult.PASS;
             }
             BlockState state = level.getBlockState(pos);
+            // The game asks again for the other hand if nothing came of the first, as with a sneaking player.
             // Used from here, and never the item in the hand: a block would be placed when the switch doesn't react.
-            boolean reacts = state.is(SWITCHES) && !player.isSpectator() && state.useWithoutItem(level, player, hit).consumesAction();
+            boolean reacts = hand == InteractionHand.MAIN_HAND && state.is(SWITCHES) && !player.isSpectator() && state.useWithoutItem(level, player, hit).consumesAction();
             showHand(player);
             return reacts ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
         });

@@ -391,6 +391,6 @@ public final class GrandmotherShell extends Boss {
         if (share > 1) {
             return GrandmotherShellModule.CRACK;
         }
-        return share < 0.2F ? GrandmotherShellModule.CLANG : super.getHurtSound(source);
+        return share < 0.2F && !isOpen() ? GrandmotherShellModule.CLANG : super.getHurtSound(source);
     }
 }

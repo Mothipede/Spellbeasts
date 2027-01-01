@@ -218,7 +218,7 @@ public final class TheQuietOne extends Boss {
     public void aiStep() {
         super.aiStep();
         Arena arena = arena();
-        if (!(level() instanceof ServerLevel level) || arena == null || !isAlive() || isRemoved()) {
+        if (!(level() instanceof ServerLevel level) || arena == null || !isAlive()) {
             return;
         }
         if (bells == null) {
@@ -770,7 +770,7 @@ public final class TheQuietOne extends Boss {
 
     /** Whether this false moth still belongs to a dance. One that doesn't has to go, whatever happened. */
     boolean dancesWith(FalseMoth moth) {
-        return isAlive() && !isRemoved() && falseMoths.contains(moth);
+        return isAlive() && falseMoths.contains(moth);
     }
 
     /** A false moth sweeps past here. It has no strength of its own. */

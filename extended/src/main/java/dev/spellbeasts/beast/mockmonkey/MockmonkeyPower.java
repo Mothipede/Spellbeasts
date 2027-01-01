@@ -113,7 +113,7 @@ public final class MockmonkeyPower extends BeastPower {
     private static double strength(LivingEntity creature) {
         if (creature instanceof Fighter fighter) {
             // Beasts and Binders don't hit with the attribute. The first attack on their list is the usual one.
-            return fighter.attacks().getFirst().damage();
+            return fighter.attacks().isEmpty() ? WEAKEST : fighter.attacks().getFirst().damage();
         }
         return creature.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? creature.getAttributeValue(Attributes.ATTACK_DAMAGE) : WEAKEST;
     }

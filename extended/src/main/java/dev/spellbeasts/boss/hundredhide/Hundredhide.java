@@ -534,7 +534,9 @@ public final class Hundredhide extends Boss {
         } else if (tick == TORN_PAGES.windUp() && !marks.isEmpty()) {
             Vec3 between = marks.getFirst().way().yRot(Mth.PI / TORN_STRIPS);
             snap(level, TORN_PAGES);
-            tear(between, SECOND_SNAP_AFTER);
+            if (currentAttack() == TORN_PAGES) {
+                tear(between, SECOND_SNAP_AFTER);
+            }
         } else if (tick == TORN_PAGES.windUp() + SECOND_SNAP_AFTER) {
             snap(level, TORN_PAGES);
         }
@@ -569,6 +571,7 @@ public final class Hundredhide extends Boss {
     }
 
     /** All strips that are there snap shut at once. Someone in two of them is hurt once. */
+    /** May end the attack, if whoever it strikes hurts it back. */
     private void snap(ServerLevel level, Attack attack) {
         playSound(HundredhideModule.SNAP, 2, 1);
         nextStrike();
@@ -676,7 +679,9 @@ public final class Hundredhide extends Boss {
         } else if (tick == LINED_PAPER.windUp()) {
             Vec3 way = marks.getFirst().way();
             snap(level, LINED_PAPER);
-            rule(way, 1, SECOND_SNAP_AFTER);
+            if (currentAttack() == LINED_PAPER) {
+                rule(way, 1, SECOND_SNAP_AFTER);
+            }
         } else if (tick == LINED_PAPER.windUp() + SECOND_SNAP_AFTER) {
             snap(level, LINED_PAPER);
         }

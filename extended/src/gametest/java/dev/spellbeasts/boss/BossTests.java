@@ -324,6 +324,9 @@ public final class BossTests {
         BlockHitResult onLever = new BlockHitResult(Vec3.atCenterOf(lever), Direction.UP, lever, false);
         player.gameMode.useItemOn(player, level, cobble, InteractionHand.MAIN_HAND, onLever);
         helper.assertTrue(level.getBlockState(lever).getValue(LeverBlock.POWERED), "A lever can be pulled");
+        // A sneaking player's game asks for the other hand too, and that must not push it back.
+        player.gameMode.useItemOn(player, level, player.getOffhandItem(), InteractionHand.OFF_HAND, onLever);
+        helper.assertTrue(level.getBlockState(lever).getValue(LeverBlock.POWERED), "One click pulls it once");
         // A bell ignores a click on its top, and then the game would place the block.
         level.setBlockAndUpdate(lever, Blocks.BELL.defaultBlockState());
         player.gameMode.useItemOn(player, level, cobble, InteractionHand.MAIN_HAND, onLever);
