@@ -65,9 +65,13 @@ public enum BookwildTour {
             BlockPos middle = site.getBoundingBox().getCenter();
             turn = (float) Math.toDegrees(Math.atan2(spot.getX() - middle.getX(), middle.getZ() - spot.getZ()));
         } else if (biome == null) {
-            Vec3[] hall = CaveFeature.nearestHall(wild.getSeed(), player.getX(), player.getZ());
-            spot = floorNear(wild, BlockPos.containing(hall[0]));
-            turn = (float) Math.toDegrees(Math.atan2(-hall[1].x, hall[1].z));
+            CaveFeature.Cave cave = CaveFeature.nearest(wild.getSeed(), CaveFeature.Land.of(wild), player.getX(), player.getZ());
+            if (cave == null) {
+                player.sendSystemMessage(Component.translatable("commands.spellbeasts.bookwild.nothing_near"));
+                return;
+            }
+            spot = floorNear(wild, cave.middles().getFirst());
+            turn = cave.yawOut();
         } else {
             spot = landNear(wild, middleOf(wild, biome));
             turn = longestView(wild, spot);
@@ -127,7 +131,7 @@ public enum BookwildTour {
 
     private static BlockPos floorNear(ServerLevel wild, BlockPos middle) {
         return search(middle, column -> {
-            for (int y = 6; y < 36; y++) {
+            for (int y = 6; y < 40; y++) {
                 if (wild.getBlockState(column.setY(y)).is(Blocks.CAVE_AIR) && isFree(wild, column) && wild.getBlockState(column.above(4)).isAir()
                     && wild.getBlockState(column.below()).canOcclude()) {
                     return true;

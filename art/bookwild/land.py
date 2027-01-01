@@ -1,6 +1,7 @@
 """What makes each biome its own kind of land: white ice, and where the landmarks of LandmarkFeature stand.
 PYTHONDONTWRITEBYTECODE=1 python3 art/bookwild/land.py <repo>"""
 import json, math, random, sys
+from even import logs
 from pal import *
 R = sys.argv[1] + '/extended/src/main/resources/'; A = R + 'assets/spellbeasts/'; D = R + 'data/'; B = 'spellbeasts:block/'
 ICE = ramp('#A9C6E6 #C4DAF0 #DCEAF8 #EEF6FD #FFFFFF')
@@ -116,6 +117,7 @@ write(A + 'models/item/bramble', {'parent': 'minecraft:item/generated', 'texture
 write(A + 'blockstates/bramble', {'variants': {'facing=up,on_wood=false': bushes, 'facing=up,on_wood=true': {'model': B + 'thorns'}, 'facing=down': {'model': B + 'thorns', 'x': 180}, 'facing=north': {'model': B + 'thorns', 'x': 90},
     'facing=east': {'model': B + 'thorns', 'x': 90, 'y': 90}, 'facing=south': {'model': B + 'thorns', 'x': 90, 'y': 180}, 'facing=west': {'model': B + 'thorns', 'x': 90, 'y': 270}}})
 
+logs(A + 'textures/block/')
 # The golden trees: the drawing of the black logs in the colors of sun-bleached wood.
 def nth(n, i): return n + (f'_{i + 1}' if i else '')
 def tint(im, old, new):

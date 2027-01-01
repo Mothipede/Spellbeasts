@@ -10,9 +10,13 @@ import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.bookwild.CaveFeature;
+import dev.spellbeasts.lair.LairTests;
 import dev.spellbeasts.test.Fixtures;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,6 +40,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /** Tests that need the real Bookwild: the trip there and back, and the land itself. */
@@ -124,6 +129,53 @@ public class BookwildWorldTests {
     private static boolean isCave(ServerLevel wild, Vec3 feet) {
         BlockPos pos = BlockPos.containing(feet);
         return wild.getBlockState(pos).is(Blocks.CAVE_AIR) || wild.getBlockState(pos.above()).is(Blocks.CAVE_AIR);
+    }
+
+    /** One way in, three halls that each lie deeper, and then it is over: it is joined to no other cave. All of it can be walked. */
+    @GameTest(maxTicks = 2400)
+    public void cavesGoDownAndEnd(GameTestHelper helper) {
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        CaveFeature.Land land = CaveFeature.Land.of(wild);
+        int cell = CaveFeature.CELL, looked = 0, caves = 0;
+        List<CaveFeature.Cave> some = new ArrayList<>();
+        for (int x = -5; x < 5; x++) {
+            for (int z = -5; z < 5; z++) {
+                CaveFeature.Cave cave = CaveFeature.at(wild.getSeed(), land, x * cell, z * cell);
+                looked++;
+                if (cave != null) {
+                    caves++;
+                    if (caves % 20 == 1 && some.size() < 3) {
+                        some.add(cave);
+                    }
+                }
+            }
+        }
+        System.out.println("CAVES in " + caves + " of " + looked + " places, each " + cell + " blocks wide");
+        helper.assertTrue(caves > looked / 2, "only " + caves + " caves in " + looked + " places");
+        for (CaveFeature.Cave cave : some) {
+            List<BlockPos> halls = cave.middles();
+            BlockPos mouth = cave.mouth(land), middle = halls.get(1);
+            int around = cell / 2 + 24;
+            BoundingBox box = new BoundingBox(middle.getX() - around, 1, middle.getZ() - around, middle.getX() + around, 90, middle.getZ() + around);
+            ChunkPos.rangeClosed(ChunkPos.containing(middle), (around + 15) / 16).forEach(chunk -> wild.getChunk(chunk.x(), chunk.z()));
+            Set<BlockPos> ways = LairTests.walk(wild, box, mouth);
+            List<BlockPos> under = ways.stream().filter(pos -> pos.getY() < wild.getHeight(Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ()) - 5
+                && wild.getBlockState(pos).is(Blocks.CAVE_AIR)).toList();
+            System.out.println("CAVE from " + mouth + " down to " + halls + ", places to walk " + under.size() + ", the deepest at " + under.stream().mapToInt(BlockPos::getY).min().orElse(0));
+            for (int i = 0; i < halls.size(); i++) {
+                BlockPos hall = halls.get(i);
+                helper.assertTrue(under.stream().anyMatch(pos -> Math.hypot(pos.getX() - hall.getX(), pos.getZ() - hall.getZ()) < 16 && Math.abs(pos.getY() - hall.getY()) < 7),
+                    "no way from " + mouth + " to hall " + i + " at " + hall);
+                helper.assertTrue(hall.getY() <= (i == 0 ? mouth : halls.get(i - 1)).getY() - 6, "hall " + i + " doesn't lie deeper, at " + hall);
+            }
+            // From the last hall, and not high enough to get out.
+            BoundingBox below = new BoundingBox(box.minX(), 1, box.minZ(), box.maxX(), 40, box.maxZ());
+            BlockPos deepest = under.stream().min(Comparator.comparingInt(BlockPos::getY)).orElseThrow();
+            for (BlockPos pos : LairTests.walk(wild, below, deepest)) {
+                helper.assertTrue(Math.max(Math.abs(pos.getX() - middle.getX()), Math.abs(pos.getZ() - middle.getZ())) < around - 8, "the cave at " + middle + " goes on at " + pos);
+            }
+        }
+        helper.succeed();
     }
 
     /** Down in the caves come those of the caves, and they come in the caves. */

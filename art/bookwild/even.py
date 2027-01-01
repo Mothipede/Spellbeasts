@@ -21,6 +21,37 @@ def pick(paint, upright=False, tries=500):
     made.sort(key=lambda m: m[0]); best = made[:40]; middle = float(np.median([m[1] for m in best]))
     return [m[2] for m in sorted(best, key=lambda m: abs(m[1] - middle) + m[0])[:COUNT]]
 
+# The logs. The tiles of one log are mixed at random, so whatever reaches the upper or lower edge has to be at the same place in all
+# of them. Otherwise the lines of the bark jump from block to block and the trunk looks torn.
+def plates(r, seed):
+    """The bark of tex.py with its creases always at the same places. Only the cuts across them move."""
+    R = random.Random(seed); im = new(); p = im.load(); x = 0
+    for w in (3, 3, 2, 3, 2, 3):
+        cut = R.randrange(1, 15); start, n = R.randrange(16), R.randint(5, 9)
+        for y in range(16):
+            lit = (y - start) % 16 < n
+            for i in range(w): p[x + i, y] = r[0] if y == cut or i == w - 1 else r[3 if i == 0 and lit else 2]
+        x += w
+    return im
+def streaks(r, seed):
+    """The oak bark of tex.py. Lines that go on into the next block are straight at the edges, and may bend or break only in between."""
+    R = random.Random(seed); im = new(); p = im.load()
+    for y in range(16):
+        for x in range(16): p[x, y] = r[3]
+    for x in (0, 3, 5, 8, 11, 13):
+        d = R.choice((-1, 0, 0, 1)); bend = R.randint(2, 9); bend = (bend, min(bend + R.randint(3, 7), 14))
+        if x in (3, 11): first, n = R.randint(1, 5), R.randint(7, 10)
+        else: n = R.randint(11, 14); first = R.randint(18 - n, 14)
+        for k in range(n):
+            y = (first + k) % 16; cx = (x + (d if bend[0] <= y < bend[1] else 0)) % 16
+            p[cx, y] = r[1] if k in (0, n - 1) else r[0]; p[(cx + 1) % 16, y] = r[4]
+            if (k + x) % 5 < 2 and 0 < y < 15: p[(cx - 1) % 16, y] = r[2]
+    return im
+WOODS = (('black_log', lambda s: plates(BLACK, s)), ('paper_log', lambda s: streaks([hx('#A0927F'), hx('#B8AB97'), *ramp('#CFC4B1 #DED4C3 #EAE2D3')], s)))
+def logs(textures):
+    for n, paint in WOODS:
+        for i, im in enumerate(pick(paint, True)): im.save(f'{textures}{n}_side' + (f'_{i + 1}' if i else '') + '.png')
+
 if __name__ == '__main__':
     B = 'spellbeasts:block/'
     def write(path, o): open(A + path, 'w').write(json.dumps(o, indent=2) + '\n')
@@ -43,8 +74,7 @@ if __name__ == '__main__':
         tiles = pick(lambda s: leaves(r, s, holes), tries=250); report(n, old(n), tiles); save(tiles, n)
         for i in range(COUNT): model(n, i, 'leaves', all=name(n, i))
         write(f'blockstates/{n}.json', dict(variants={'': turned(n)}))
-    WOODS = (('black_log', lambda s: bark(BLACK, s)), ('paper_log', lambda s: oak([hx('#A0927F'), hx('#B8AB97'), *ramp('#CFC4B1 #DED4C3 #EAE2D3')], s)))
-    for n, paint in WOODS:
-        tiles = pick(paint, True); save(tiles, n + '_side')
+    logs(A + 'textures/block/')
+    for n, _ in WOODS:
         for i in range(COUNT): model(n, i, 'cube_column', side=name(n + '_side', i), end=n + '_top')
         write(f'blockstates/{n}.json', dict(variants={'axis=y': turned(n), 'axis=x': [dict(model=B + name(n, i), x=90, y=90) for i in range(COUNT)], 'axis=z': [dict(model=B + name(n, i), x=90) for i in range(COUNT)]}))
