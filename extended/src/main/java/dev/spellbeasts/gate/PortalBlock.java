@@ -45,6 +45,8 @@ public final class PortalBlock extends Block implements Portal {
     private static final VoxelShape SHEET = Block.column(16, 11, 12);
     /** Down to the ground, because small things lie there while the other side isn't ready. */
     private static final VoxelShape TOUCHES = Block.column(16, 0, 12);
+    /** How often something rises out of it, and how much of that is runes. The rest is sparks. */
+    private static final float PARTICLES = 0.72F, RUNES = 0.72F;
     private static final DustParticleOptions SPARK = new DustParticleOptions(0xFF5A3C, 0.9F);
 
     PortalBlock(BlockBehaviour.Properties properties) {
@@ -135,9 +137,13 @@ public final class PortalBlock extends Block implements Portal {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        level.addParticle(GateModule.PORTAL_RUNE, pos.getX() + random.nextDouble(), pos.getY() + 0.85, pos.getZ() + random.nextDouble(), 0, 0, 0);
-        if (random.nextInt(5) == 0) {
-            level.addParticle(SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.8 + random.nextDouble() * 1.5, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
+        if (random.nextFloat() < PARTICLES) {
+            double x = pos.getX() + random.nextDouble(), z = pos.getZ() + random.nextDouble();
+            if (random.nextFloat() < RUNES) {
+                level.addParticle(GateModule.PORTAL_RUNE, x, pos.getY() + 0.85, z, 0, 0, 0);
+            } else {
+                level.addParticle(SPARK, x, pos.getY() + 0.8 + random.nextDouble() * 1.5, z, 0, 0.1, 0);
+            }
         }
         if (random.nextInt(600) == 0) {
             level.playLocalSound(pos, BookwildSounds.PORTAL_TRAVEL, SoundSource.BLOCKS, 0.25F, 0.8F, false);
