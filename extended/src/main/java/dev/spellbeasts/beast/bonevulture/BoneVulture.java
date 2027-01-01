@@ -5,13 +5,16 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.WingControl;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
@@ -246,11 +249,12 @@ public final class BoneVulture extends BeastEntity {
         setDeltaMovement(getDeltaMovement().multiply(0.7, 0, 0.7).add(0, tick < 10 ? 0.06 : 0, 0));
         int ticks = tick - BONES.windUp() + BONE_SHOWS_FOR;
         if (target != null && ticks >= 0 && ticks % BONES_EVERY == 0 && ticks / BONES_EVERY < 5) {
-            int bone = ticks / BONES_EVERY;
-            // The one in the middle is for those who have just stopped or turned round.
-            Vec3 place = bone == 2 ? target.position() : ahead(target, BONE_SHOWS_FOR);
-            if (bone % 2 == 1) {
-                place = place.add(Vec3.directionFromRotation(0, random.nextFloat() * 360).scale(BESIDE));
+            Vec3 place = ahead(target, BONE_SHOWS_FOR);
+            if (ticks / BONES_EVERY % 2 == 1) {
+                // To the side of the way it runs, never back towards it.
+                Vec3 way = place.subtract(target.position()).multiply(1, 0, 1);
+                Vec3 side = way.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, random.nextFloat() * 360) : way.normalize().yRot(Mth.HALF_PI);
+                place = place.add(side.scale(random.nextBoolean() ? BESIDE : -BESIDE));
             }
             boneFalls.put(clip(place.add(0, 1, 0), place.subtract(0, DROPS_FROM, 0)), tick + BONE_SHOWS_FOR);
         }
@@ -263,6 +267,12 @@ public final class BoneVulture extends BeastEntity {
                 playSound(BoneVultureModule.LETS_GO, 0.8F, 1.4F);
             }
         });
+        boneFalls.values().removeIf(lands -> tick > lands + 2);
+    }
+
+    /** The middles of the rings that show where its small bones are about to land. */
+    public Collection<Vec3> bonePlaces() {
+        return currentAttack() == BONES ? List.copyOf(boneFalls.keySet()) : List.of();
     }
 
     /** Called by a small bone as it hits the ground. */

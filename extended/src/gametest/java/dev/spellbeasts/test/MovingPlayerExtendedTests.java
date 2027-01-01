@@ -1,6 +1,7 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
+import dev.spellbeasts.beast.bonevulture.BoneVulture;
 import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
@@ -55,8 +56,8 @@ public final class MovingPlayerExtendedTests {
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void boneVulture(GameTestHelper helper) {
-        HitRates rates = new HitRates(helper, BoneVultureModule.TYPE);
-        rates.measure(() -> rates.assertFair("swoop"));
+        HitRates rates = new HitRates(helper, BoneVultureModule.TYPE).withRings(beast -> ((BoneVulture) beast).bonePlaces(), 1.3);
+        rates.measure(() -> rates.assertFair("swoop", "bones"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)

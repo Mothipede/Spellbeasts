@@ -584,7 +584,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 |---|---|---|---|---|---|
 | Peck (on the ground) | 12/3/12 | 1.8 | 9 | Stretches up, wings half open | Step back |
 | Swoop | 20/12/30 | A straight line, 1 b/t | 7, throws you 5 up | Hangs in the air with its claws open | Sidestep. It sits on the ground afterwards |
-| Bones (every 6 s) | 20/45/20 | Five small bones, 1.3 round each place | 10 | A ring marks each place 18 t before. They fall where you are running to or just beside it, and the middle one where you are | Keep changing your way, and stay out of the rings |
+| Bones (every 6 s) | 20/45/20 | Five small bones, 1.3 round each place | 10 | A ring marks each place 18 t before. They fall where you are running to or just beside that | Stay out of the rings |
 | Own: drop (every 6 s, with 4 blocks of air above you) | 24/2/22 | 1.7 round the place where the bone lands, about 9 t later | 13 | Climbs above you with a great bone. A ring marks the place | Walk out of the ring |
 
 **Trick: take the bone.** The great one lies there for 160 t. Walk over it, and the vulture comes straight down for it: **open 90 t**.

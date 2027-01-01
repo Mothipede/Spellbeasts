@@ -15,6 +15,7 @@ import dev.spellbeasts.binder.KeyTrap;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.binder.Scribe;
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -69,6 +71,8 @@ final class HitRates {
 
     /** Throws something in an arc to where one will be. */
     private static final String THROWN = "stone";
+    /** Falls from above, one by one, and a ring shows each place. */
+    private static final String RAIN = "bones";
     /** Throws three things in a row across one's view, so to stop is no answer. */
     private static final String THROWN_ACROSS = "three";
 
@@ -138,6 +142,10 @@ final class HitRates {
     private Runner runner;
     private boolean isRare;
     private int way;
+    private Function<Fighter, Collection<Vec3>> rings = beast -> List.of();
+    private double ringRadius;
+    /** How many ticks each ring on the ground has shown. */
+    private final Map<Vec3, Integer> shownFor = new HashMap<>();
     /** Whether the player who heeds the warnings has stopped because of a throw. */
     private boolean stands;
     /** Where the last ink was poured out, and the ticks between which the player who heeds the warnings sees it. */
@@ -319,7 +327,8 @@ final class HitRates {
         if (way == HEEDS) {
             beasts.forEach(this::turnFromInk);
             Vec3 out = outOfRing();
-            answer = out == null ? answer : out;
+            Vec3 mark = outOfMarks(beasts);
+            answer = mark != null ? mark : out != null ? out : answer;
             if (answer != null && seesInkAt(answer)) {
                 // The other side is as good, and dry.
                 answer = player.position().scale(2).subtract(answer);
@@ -366,6 +375,10 @@ final class HitRates {
                 stands = !stands;
             }
             return stands ? player.position() : null;
+        }
+        if (then.attack.name().equals(RAIN)) {
+            // Only the rings on the ground tell where to go.
+            return null;
         }
         boolean isAcross = then.attack.name().equals(THROWN_ACROSS);
         if (isAcross && then.isWindingUp) {
@@ -431,6 +444,39 @@ final class HitRates {
             }
         }
         return null;
+    }
+
+    /**
+     * Rings that a beast draws on the ground where something is about to land. Whoever heeds the warnings walks out of one
+     * around them and doesn't walk into one ahead.
+     *
+     * @param rings  the middles of all that show now
+     * @param radius of each
+     */
+    HitRates withRings(Function<Fighter, Collection<Vec3>> rings, double radius) {
+        this.rings = rings;
+        ringRadius = radius;
+        return this;
+    }
+
+    /** Where to go from a ring on the ground that the player has noticed, or null. */
+    private @Nullable Vec3 outOfMarks(List<Fighter> beasts) {
+        List<Vec3> now = beasts.stream().flatMap(beast -> rings.apply(beast).stream()).toList();
+        shownFor.keySet().retainAll(now);
+        now.forEach(ring -> shownFor.merge(ring, 1, Integer::sum));
+        Vec3 out = null;
+        for (Vec3 ring : now) {
+            Vec3 from = player.position().subtract(ring).multiply(1, 0, 1);
+            if (shownFor.get(ring) < LATE) {
+                continue;
+            }
+            if (from.length() < ringRadius + 0.5) {
+                out = (out == null ? player.position() : out).add(from.normalize().scale(3));
+            } else if (from.length() < ringRadius + 1 && out == null) {
+                out = player.position();
+            }
+        }
+        return out;
     }
 
     private boolean seesInkAt(Vec3 place) {
