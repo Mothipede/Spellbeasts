@@ -62,7 +62,7 @@ def drawn_out(rnd, holds, loudness=-11):
     return finish(hall(one(np.tanh(2.6 * (blast + .36 * air)) + .3 * psht), rnd, .5, .22, .002), loudness)
 
 KINDS = {
-    "drawn_out": dict(holds=.88),
+    "drawn_out": dict(holds=.54),
     "a_heavy": dict(weight=1, tear=.5, ring=.35, notes=(2350, 3730, 5290, 6870), rings_for=.16),
     "b_searing": dict(weight=.55, tear=1, ring=.5, notes=(3140, 4630, 6410, 7900), rings_for=.12, deep=(260, 70)),
     "c_ringing": dict(weight=.95, tear=.45, ring=1, notes=(1870, 3010, 4390, 6130), rings_for=.28, drive=2),
