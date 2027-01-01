@@ -10,6 +10,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -136,9 +138,11 @@ public final class RattlequillPowerTests {
     }
     // Helpers
 
-    /** Has no armour of its own, unlike a zombie. */
+    /** Has no armour of its own, unlike a zombie. Without the effect it would sometimes burn in the sun and lose more than the quills take. */
     private static LivingEntity skeleton(GameTestHelper helper, Vec3 at) {
-        return helper.spawnWithNoFreeWill(EntityTypes.SKELETON, at);
+        LivingEntity skeleton = helper.spawnWithNoFreeWill(EntityTypes.SKELETON, at);
+        skeleton.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION));
+        return skeleton;
     }
 
     private static float lost(LivingEntity creature) {
