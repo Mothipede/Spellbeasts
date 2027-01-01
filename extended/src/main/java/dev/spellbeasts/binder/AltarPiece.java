@@ -59,11 +59,6 @@ final class AltarPiece extends RuneSite {
     }
 
     @Override
-    Block soil(Block turf) {
-        return BookwildBlocks.PAPER_SOIL;
-    }
-
-    @Override
     protected void build(WorldGenLevel level, BoundingBox chunk) {
         land(level, chunk);
         for (int x = 0; x < SIZE; x++) {
@@ -195,6 +190,9 @@ final class AltarPiece extends RuneSite {
         AltarBlock.build(world(C, TOP + 1, D), getOrientation().getOpposite(), (pos, state) -> {
             if (chunk.isInside(pos)) {
                 level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+                if (!state.hasBlockEntity()) {
+                    level.getChunk(pos).removeBlockEntity(pos);
+                }
             }
         });
     }

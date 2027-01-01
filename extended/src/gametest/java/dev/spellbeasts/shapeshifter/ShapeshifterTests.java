@@ -2,9 +2,12 @@ package dev.spellbeasts.shapeshifter;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.runesilver.LastLevel;
+import dev.spellbeasts.test.ExtendedFixtures;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -14,10 +17,16 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /** The fights of the shapeshifters and of the boss of the bosses, from the first step to what they leave. */
@@ -137,6 +146,40 @@ public final class ShapeshifterTests {
             helper.assertTrue(shape[0].isRemoved(), "The beast should be gone");
             helper.assertValueEqual(one.getHealth(), one.getMaxHealth(), "health");
         }).thenSucceed();
+    }
+
+    /** Saved in the middle of a fight, it stands where its shape was. It has to wait in the middle, or nobody could wake it. */
+    @GameTest(structure = ARENA, environment = "spellbeasts_test:alone", maxTicks = 400)
+    public void waitsInTheMiddleAfterARestart(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        Shapeshifter one = place(helper, ShapeshifterModule.SHAPESHIFTER);
+        one.setLands(Lands.GOLDEN_PLAINS);
+        Shapeshifter[] again = {null};
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(one.shape() != null, "It should have woken")).thenExecute(() -> {
+            one.setPos(one.position().add(7, 0, 0));
+            TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+            one.saveWithoutId(saved);
+            one.discard();
+            Fixtures.leave(player);
+            again[0] = (Shapeshifter) EntityType.create(ShapeshifterModule.SHAPESHIFTER.entity(), TagValueInput.create(ProblemReporter.DISCARDING,
+                    helper.getLevel().registryAccess(), saved.buildResult()), helper.getLevel(), EntitySpawnReason.LOAD).orElseThrow();
+            helper.getLevel().addFreshEntity(again[0]);
+        }).thenIdle(3).thenExecute(() -> {
+            helper.assertTrue(again[0].isWaiting() && !again[0].isInvisible(), "It should wait again");
+            helper.assertTrue(again[0].position().closerThan(helper.absoluteVec(MIDDLE), 0.1), "It waits at " + helper.relativeVec(again[0].position()));
+        }).thenSucceed();
+    }
+
+    /** It has no attacks of its own, and some powers go by the strength of what they work on. */
+    @GameTest
+    public void everyPowerMayMeetIt(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
+        Shapeshifter one = helper.spawn(ShapeshifterModule.SHAPESHIFTER.entity(), new Vec3(4, 2, 6));
+        for (BeastType<?> type : BeastTypes.all()) {
+            PowerEvents.onGuard(player, ExtendedFixtures.with(Items.SHIELD, type, 5), one);
+        }
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     /** No shape just stands there: each of them attacks on dry, flat ground, without its pack and its lair. */

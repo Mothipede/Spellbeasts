@@ -30,7 +30,8 @@ public final class WildSites {
             return arena.front();
         }
         SitePiece site = (SitePiece) start.getPieces().getFirst();
-        return site.world((site instanceof ArchivistRuin ? ArchivistRuin.SIZE : site instanceof AltarPiece ? AltarPiece.SIZE : WildArenaPiece.SIZE) / 2, 0, 0);
+        BlockPos in = site.entrance();
+        return site.world(in.getX(), in.getY(), in.getZ());
     }
 
     /** Does nothing itself: calling it loads this class, and that registers the fields above. */

@@ -52,8 +52,6 @@ public final class CursedNight {
     /** For a player whom one of them has cursed: they need another to get rid of it, so it doesn't keep them waiting. */
     private static final double CHANCE_WHEN_HAUNTED = 0.5;
     private static final int NIGHTS_BETWEEN = 3;
-    /** The level the fights are made for. Whoever is hunted has beaten beasts already. */
-    private static final int MIN_LEVEL = 3;
     private static final int RINGS = 3;
     private static final int RING_EVERY = 35;
     /** If its prey is farther away than this, it comes after them another way. */
@@ -107,10 +105,6 @@ public final class CursedNight {
         return player.hasAttached(CURSED);
     }
 
-    private static long day(ServerLevel level) {
-        return level.getDefaultClockTime() / 24000;
-    }
-
     /**
      * @param chance  that a night is cursed for a player who is due
      * @param haunted the same for one who has the curse of a night hunter
@@ -136,7 +130,7 @@ public final class CursedNight {
      * clock may stop at it or jump over it.
      */
     static boolean hasNightBegun(ServerLevel level) {
-        long today = day(level);
+        long today = Hunts.day(level);
         if (!SpawnRule.isNight(level) || level.getAttachedOrElse(LAST_NIGHTFALL, -1L) == today) {
             return false;
         }
@@ -151,7 +145,7 @@ public final class CursedNight {
         return ExtendedConfig.get().nightHunters && player.canBeSeenAsEnemy() && level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL
                 && beaten(player) >= BEATEN
                 // An operator may have set the time back.
-                && (last == null || DeathCurse.isByKin(player) || Math.abs(day(level) - last) >= NIGHTS_BETWEEN);
+                && (last == null || DeathCurse.isByKin(player) || Math.abs(Hunts.day(level) - last) >= NIGHTS_BETWEEN);
     }
 
     /** How many beasts the player has killed, by the game's own statistics. */
@@ -162,7 +156,7 @@ public final class CursedNight {
     /** The warning. The curse itself appears within a second, and needs a while to get to the player. */
     static void start(ServerPlayer player) {
         end(player);
-        player.setAttached(LAST, day(player.level()));
+        player.setAttached(LAST, Hunts.day(player.level()));
         player.setAttached(CURSED, true);
         player.sendOverlayMessage(Component.translatable("spellbeasts.cursed_night"));
         for (int ring = 0; ring < RINGS; ring++) {
@@ -177,7 +171,7 @@ public final class CursedNight {
     private static void follow(ServerPlayer player) {
         ServerLevel level = player.level();
         // Another day: the player logged out in a cursed night, and it is long over.
-        if (!SpawnRule.isNight(level) || player.getAttachedOrElse(LAST, -1L) != day(level)) {
+        if (!SpawnRule.isNight(level) || player.getAttachedOrElse(LAST, -1L) != Hunts.day(level)) {
             end(player);
             return;
         }
@@ -218,7 +212,6 @@ public final class CursedNight {
         }
         BeastEntity curse = type.entity().spawn(level, pos, EntitySpawnReason.EVENT);
         if (curse != null) {
-            curse.setBeastLevel(Math.max(MIN_LEVEL, curse.beastLevel()));
             curse.setAttached(PREY, player.getUUID());
             player.setAttached(FOLLOWER, curse.getUUID());
             curse.setTarget(player);

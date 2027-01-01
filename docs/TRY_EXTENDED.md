@@ -33,13 +33,13 @@ Tell Claude what to change.
 - The five old boss fortresses and Hundredhide's arena still stand there too.
 
 **Shapeshifters**
-- Their beasts are level IV with 60 % of the health, and rare from the third on.
+- Their beasts are level III with 120 % of the health and 1.6 times the damage, and rare from the third on.
 - A beaten shape costs the shapeshifter a fifth of its health and leaves it open for 5 seconds.
 - Every arena has the shapeshifter of the place it stands in, so you need one in each of the six places.
 
 **The Founder and the colosseum**
 - His name, his black and gold clothes, and four attacks of his own.
-- He hits twice as hard as a wild beast.
+- He hits 2.3 times as hard as a wild beast.
 - It is always sunset. Nobody can build or break anything there outside creative.
 - Each island stands for one part of the world, and it falls apart as he loses that shape. `/spellbeasts colosseum explosion tnt` switches to a more ordinary explosion, and `explosion own` back.
 - If you die there, your things wait at the entrance.

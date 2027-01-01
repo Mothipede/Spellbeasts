@@ -412,6 +412,10 @@ public final class FatherFathom extends Boss {
         }
         Vec3 from = jetFrom();
         for (Vec3 way : jets()) {
+            if (basins == null) {
+                // Whoever the last jet hit hurt it back, and that was the end of it.
+                return;
+            }
             double length = Math.min(from.distanceTo(jetEnd(way)), JET_SPEED * (1 - left));
             Vec3 head = from.add(way.scale(length));
             basins.foul(from, head, BLACK_FOR[phase()]);
@@ -541,7 +545,8 @@ public final class FatherFathom extends Boss {
         } else if (tick == GRASP.windUp()) {
             playSound(FatherFathomModule.SWING, 2, 0.7F);
         }
-        if (tick == GRASP.length() - 1) {
+        // What the grasp hit may have hurt it back, and a phase change is not to be followed by this.
+        if (tick == GRASP.length() - 1 && currentAttack() == GRASP) {
             followWith(CRUSH);
         }
     }
@@ -587,6 +592,10 @@ public final class FatherFathom extends Boss {
             } else if (left == 0) {
                 nextStrike();
                 strikeAround(at, DROP_RADIUS, INK_RAIN);
+                if (basins == null) {
+                    // What it hit hurt it back, and that was the end of it.
+                    return;
+                }
                 basins.foul(at, at.add(0, 1, 0), BLACK_FOR[phase()]);
                 level.playSound(null, at.x, at.y, at.z, FatherFathomModule.SPLAT, getSoundSource(), 1.5F, 1);
                 level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 0.2, at.z, 25, 0.8, 0.1, 0.8, 0.05);

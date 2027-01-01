@@ -399,6 +399,10 @@ public final class NineSwords extends Boss implements BladeCarrier {
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, lane)) {
             strike(victim, gallop);
         }
+        if (currentAttack() != gallop) {
+            // Whoever it hit hurt it back, which was the end of this phase or of the boss.
+            return;
+        }
         Vec3 next = position().add(aim().scale(SPEED));
         if (!inside(next).equals(next) && aim().dot(next.subtract(middle())) > 0) {
             endEarly();

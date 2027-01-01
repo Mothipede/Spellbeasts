@@ -1,13 +1,11 @@
 package dev.spellbeasts.binder;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.boss.BossType;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
@@ -19,13 +17,11 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -61,7 +57,7 @@ final class RoomPiece extends FortressPiece {
     /** The Elder's own kind is at its strongest here. */
     private static final int KIN_LEVEL = 6;
     private static final int STAY_WITHIN = 9;
-    private static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/fortress"));
+    private static final ResourceKey<LootTable> LOOT = BinderLoot.table("chests/fortress");
 
     private final Kind kind;
     private final Direction exit;
@@ -221,10 +217,6 @@ final class RoomPiece extends FortressPiece {
         placeBlock(level, bed.setValue(BedBlock.PART, BedPart.FOOT), x, FLOOR + 1, z + 1, chunk);
     }
 
-    private void hook(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, Direction facing) {
-        placeBlock(level, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, facing), x, y, z, chunk);
-    }
-
     private void seat(WorldGenLevel level, BoundingBox chunk, int x, int z, Direction back) {
         placeBlock(level, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, back), x, FLOOR + 1, z, chunk);
     }
@@ -255,7 +247,7 @@ final class RoomPiece extends FortressPiece {
     }
 
     private void candles(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
-        placeBlock(level, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true), x, y, z, chunk);
+        placeBlock(level, candles(3), x, y, z, chunk);
     }
 
     /** Two cages in opposite corners with beasts of the Elder's own kind, and the Guard who watches them. */

@@ -126,16 +126,12 @@ final class NetherIsland {
     }
 
     private static void plants(IslandShape island) {
-        for (int x = -24; x <= 24; x++) {
-            for (int z = -24; z <= 24; z++) {
-                int top = island.top(x, z, HILLS);
-                BlockState ground = island.at(x, top - 1, z);
-                if (ground != null && ground.is(Blocks.CRIMSON_NYLIUM) && island.chance(x, 0, z, 12) < 0.3) {
-                    Block plant = island.chance(x, 1, z, 12) < 0.2 ? Blocks.CRIMSON_FUNGUS : Blocks.CRIMSON_ROOTS;
-                    island.setIfFree(x, top, z, plant.defaultBlockState());
-                }
+        island.eachGround(HILLS, (x, top, z, ground) -> {
+            if (ground.is(Blocks.CRIMSON_NYLIUM) && island.chance(x, 0, z, 12) < 0.3) {
+                Block plant = island.chance(x, 1, z, 12) < 0.2 ? Blocks.CRIMSON_FUNGUS : Blocks.CRIMSON_ROOTS;
+                island.setIfFree(x, top, z, plant.defaultBlockState());
             }
-        }
+        });
     }
 
     private NetherIsland() {

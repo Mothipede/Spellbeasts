@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** The places {@code /spellbeasts bookwild <place>} can take you to, for looking around without a long walk. */
+/** The places {@code /spellbeasts rune_wilds <place>} can take you to, for looking around without a long walk. */
 public enum BookwildTour {
     RED_FOREST(BookwildModule.PAPER_FOREST, null),
     WHITE_GROVE(BookwildModule.BLANK_PAGE, null),

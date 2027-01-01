@@ -182,7 +182,7 @@ final class ChapelRuin extends ArchivistRuin {
         if (isRib || isRoof) {
             int low = (int) Math.round(arch(across));
             int top = Math.max(low, (int) Math.round(arch(Math.max(0, across - 1))) - 1);
-            mix(level, chunk, isRib ? SMOOTH : Mix.of(RuinBlocks.BLACK_BRICKS), x, isRib ? low - 1 : low, z, x, top, z);
+            mix(level, chunk, isRib ? SMOOTH : WALL, x, isRib ? low - 1 : low, z, x, top, z);
         }
     }
 
@@ -230,7 +230,6 @@ final class ChapelRuin extends ArchivistRuin {
     }
 
     private void dungeon(WorldGenLevel level, BoundingBox chunk) {
-        // Around the way up only a thin wall, or it would come out of the ground.
         Rooms.carve(this, level, chunk, BELOW_GROUND, ROOM, THICK, Blocks.AIR.defaultBlockState(), (x, y, z) -> wall(level, chunk, x, y, z));
         Rooms.Covered covered = covered(this::pillars);
         Rooms.soften(this, level, chunk, new int[] {0, DEEP + 6, 0, SIZE - 1, -8, 32}, ROOM, covered, Blocks.RED_NETHER_BRICK_STAIRS);

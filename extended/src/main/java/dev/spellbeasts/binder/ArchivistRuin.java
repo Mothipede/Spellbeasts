@@ -1,6 +1,5 @@
 package dev.spellbeasts.binder;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.RuinBlocks;
@@ -10,7 +9,6 @@ import java.util.function.BiFunction;
 import java.util.function.ToDoubleBiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
@@ -45,7 +43,7 @@ abstract class ArchivistRuin extends SitePiece {
     static final Mix TORN = Mix.of(RuinBlocks.BLACK_BRICKS, RuinBlocks.CRACKED_BLACK_BRICKS);
     static final Mix SMOOTH = Mix.of(RuinBlocks.SMOOTH_BLACK_STONE);
     static final Block STEPS = RuinBlocks.BLACK_BRICK_STAIRS;
-    static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/fortress"));
+    static final ResourceKey<LootTable> LOOT = BinderLoot.table("chests/fortress");
     private static final int BELOW = 26;
     private static final int ABOVE = 36;
     private static final int STAY_WITHIN = 22;

@@ -58,7 +58,7 @@ public final class Quill extends Fleeting {
             stuck.animateWhen(isStuck(), tickCount);
             return;
         }
-        if (owner == null || !owner.isAlive() || owner.isRemoved()) {
+        if (owner == null || !owner.isAlive()) {
             discard();
         } else if (isStuck()) {
             if (++stoodFor >= STANDS_FOR) {

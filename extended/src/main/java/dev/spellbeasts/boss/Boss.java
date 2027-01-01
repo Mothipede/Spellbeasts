@@ -371,11 +371,6 @@ public abstract class Boss extends Fighter implements HoldsPower {
     }
 
     @Override
-    protected final boolean canRide(Entity vehicle) {
-        return false;
-    }
-
-    @Override
     public final boolean canUsePortal(boolean ignorePassenger) {
         return false;
     }

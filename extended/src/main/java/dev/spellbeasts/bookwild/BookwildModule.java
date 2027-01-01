@@ -95,7 +95,7 @@ public final class BookwildModule {
         return command.then(Commands.literal("colosseum").executes(context -> ColosseumModule.visit(context.getSource())));
     }
 
-    /** {@code /spellbeasts rune_wilds}: goes there without bookshelves, or back home if used there. */
+    /** {@code /spellbeasts rune_wilds}: goes there without a portal, or back home if used there. */
     private static int travel(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = player.level();

@@ -40,7 +40,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biomes;
 
-/** The {@link BeastTraits} of the beasts of Spellbeasts. The night hunters have theirs in their own modules. */
+/** The {@link BeastTraits} of the beasts of Spellbeasts. The night hunters and the curse beasts have theirs in their own modules. */
 public final class WildBeasts {
     /** The Quarrymole comes no higher than this. */
     private static final int MOLE_HIGHEST = 45;
