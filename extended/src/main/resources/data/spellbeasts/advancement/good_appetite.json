@@ -1,9 +1,0 @@
-{
-  "parent": "spellbeasts:gone_cold",
-  "display": {
-    "icon": {"id": "minecraft:bowl"},
-    "title": {"translate": "advancements.spellbeasts.good_appetite.title"},
-    "description": {"translate": "advancements.spellbeasts.good_appetite.description"}
-  },
-  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "fed"}}}
-}
