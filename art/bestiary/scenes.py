@@ -167,7 +167,8 @@ def old_portal(file):
     boxes += [((3.2, 0, -1.1), (3.9, .5, -.5), stone), ((.9, 0, -.9), (1.3, .3, -.5), stone)]
     # White with red in it, like the Rune Key in the game.
     white, red_stone = speckled((244, 240, 236), 17, 8), speckled((222, 40, 34), 18, 6)
-    boxes += [((2.42, 1, .42), (2.58, 1.75, .58), white), ((2.47, 1.1, .4), (2.53, 1.7, .6), red_stone), ((2.22, 1.75, .42), (2.78, 2.28, .58), white), ((2.38, 1.9, .4), (2.62, 2.13, .6), red_stone)]
+    # It stands in the middle of its slot, and its flat side runs along with that.
+    boxes += [((2.46, 1, .41), (2.54, 1.8, .59), white), ((2.44, 1.15, .47), (2.56, 1.7, .53), red_stone), ((2.46, 1.8, .12), (2.54, 2.5, .88), white), ((2.44, 1.98, .34), (2.56, 2.32, .66), red_stone)]
     draw(boxes, 42, 34, file, glowing)
 
 
