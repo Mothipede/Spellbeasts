@@ -45,7 +45,8 @@ Tell Claude what to change.
 - Its name, its look (a white shapeshifter in pain, crumbling away from one side without end), and how it moves in its four attacks of its own.
 - Before each boss the rune on its robe runs through the others and stops at that of the boss, and then it flies to pieces.
 - It goes back and forth between its bosses, with a move or two of its own in between. Each boss keeps the health it had left. The Founder itself takes a tenth of the damage until all six are beaten, and then all of it.
-- Its bosses hit 2.6 times as hard as wild ones, and its own moves 1.7 times.
+- Its bosses hit 1.8 times as hard as wild ones, and its own moves 1.1 times.
+- Beaten, it kneels and fades, light bursts out of the middle of the arena, and the way back opens there.
 - It is always sunset under a black hole and the Milky Way. Nobody can build or break anything there outside creative.
 - Each island stands for one part of the world, and it falls apart as it loses that shape. `/spellbeasts colosseum explosion tnt` switches to a more ordinary explosion, and `explosion own` back.
 - If you die there, your things wait at the entrance.
