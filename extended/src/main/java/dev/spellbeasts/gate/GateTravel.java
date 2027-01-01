@@ -216,18 +216,19 @@ public final class GateTravel {
     public static void goHome(ServerPlayer player) {
         GlobalPos entry = WayHome.of(player);
         ServerLevel level = entry == null ? null : player.level().getServer().getLevel(entry.dimension());
-        Vec3 spot = null;
-        if (level != null) {
-            for (BlockPos pos : BlockPos.withinManhattan(entry.pos(), 2)) {
-                spot = spot != null ? spot : DismountHelper.findSafeDismountLocation(player.getType(), level, pos, true);
-            }
-        }
+        // Not into the portal itself, or it takes them straight back.
+        Vec3 spot = level == null ? null : freeSpotBeside(level, player, entry.pos());
         player.teleport(spot == null ? player.findRespawnPositionAndUseSpawnBlock(false, GateTravel::playSound)
             : new TeleportTransition(level, spot, Vec3.ZERO, player.getYRot(), 0, TeleportTransition.PLACE_PORTAL_TICKET.then(GateTravel::playSound)));
     }
 
     /** Beside the key blocks, or on top of one if there is no room. */
     private static Vec3 spotBeside(ServerLevel level, Entity entity, BlockPos portal) {
+        Vec3 spot = freeSpotBeside(level, entity, portal);
+        return spot != null ? spot : Vec3.atBottomCenterOf(portal.south().above());
+    }
+
+    private static @Nullable Vec3 freeSpotBeside(ServerLevel level, Entity entity, BlockPos portal) {
         for (BlockPos pos : BlockPos.withinManhattan(portal, 4)) {
             boolean isInside = Math.abs(pos.getX() - portal.getX()) <= 1 && Math.abs(pos.getZ() - portal.getZ()) <= 1;
             Vec3 spot = isInside ? null : DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
@@ -235,7 +236,7 @@ public final class GateTravel {
                 return spot;
             }
         }
-        return Vec3.atBottomCenterOf(portal.south().above());
+        return null;
     }
 
     private GateTravel() {

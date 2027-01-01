@@ -113,6 +113,8 @@ public final class JournalPictures implements FabricClientGameTest {
     private void pages() {
         Sheet sheet = new Sheet(context, "journal_pages", 854, 480);
         scale(2);
+        // Some leave behind what still hurts, and there is no book for the dead.
+        server.runCommand("effect give @a resistance infinite 4 true");
         context.runOnClient(client -> client.player.setXRot(10));
         openBook();
         sheet.shoot("one beast");
