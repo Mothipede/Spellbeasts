@@ -2,14 +2,11 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.test.Sheet;
-import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
-import net.minecraft.client.gui.screens.inventory.BookViewScreen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -17,7 +14,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** The lore books, the advancements, and the Catcher's theft. Written to {@code build/pictures/archivist_*.png}. */
+/** The advancements and the Catcher's theft. Written to {@code build/pictures/archivist_*.png}. */
 public final class ArchivistPictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -30,23 +27,6 @@ public final class ArchivistPictures implements FabricClientGameTest {
             var server = world.getServer();
             server.runCommand("gamerule minecraft:spawn_mobs false");
             server.runCommand("time set noon");
-
-            Sheet books = new Sheet(context, "archivist_books", 640, 480);
-            for (int book = 1; book <= 4; book++) {
-                String key = "book.spellbeasts.archivists." + book;
-                List<Component> pages = List.of(Component.translatable(key + ".1"), Component.translatable(key + ".2"),
-                        Component.translatable(key + ".3"));
-                for (int page = 0; page < 3; page++) {
-                    int shown = page;
-                    context.setScreen(() -> new BookViewScreen(new BookViewScreen.BookAccess(pages)));
-                    context.waitTicks(2);
-                    context.runOnClient(client -> ((BookViewScreen) client.gui.screen()).setPage(shown));
-                    context.waitTicks(3);
-                    books.shoot(book + ", page " + (page + 1));
-                }
-            }
-            context.setScreen(() -> null);
-            books.save();
 
             server.runCommand("advancement grant @a from spellbeasts:root");
             context.waitTicks(10);

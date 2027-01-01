@@ -6,13 +6,11 @@ import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -106,16 +104,5 @@ public final class PlaceTests {
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(Emberwolf.class, helper.getBounds().inflate(2)).size() > 2, "Its pack should come");
             Fixtures.leave(player);
         });
-    }
-
-    @GameTest
-    public void everyLoreBookHasItsText(GameTestHelper helper) {
-        for (int book = 1; book <= 4; book++) {
-            for (String part : List.of("title", "1", "2", "3")) {
-                String key = "book.spellbeasts.archivists." + book + "." + part;
-                helper.assertTrue(Language.getInstance().has(key), key + " is missing");
-            }
-        }
-        helper.succeed();
     }
 }

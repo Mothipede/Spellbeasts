@@ -43,15 +43,19 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 - **Books** (moth, 30 December 2026) take a rune too, one book at a time, and it lasts **1 win**. A plain book becomes an enchanted book with one enchantment of that beast. An enchanted book can take another rune until its enchantment is at the maximum, and only a beast that gives this very enchantment raises it. A book counts as one of the 4 items, and a rare beast gives it 2 levels as well (my picks).
 - A grindstone takes the enchantments but leaves the rune (my pick).
 
-## Bestiary (built, 31 December 2026)
-moth wanted a simple one before the playtest. A book in the game's own book screen that fills in as you play, for each player on their own.
-- **Beasts:** a page each, with a picture and a clue from the start. The name shows once you have fought it, the land once you fought it in its lair, an enchantment once a win gave it to you.
-- **Enchantments**, **places** (with the item that makes each map, once you made one), the **Archivists** and **how it works** have pages too.
-- Your first find gives you the book. You can also make it from a book and a bone. It belongs to the player, so losing it or dying costs nothing.
-- **Sharing:** use the book on another player. It only adds what they were missing.
-- It lists every beast that has a land, so new ones get a page by themselves. They need a `journal.spellbeasts.<id>.signs` line in `base/src/main/lang/journal.json`.
-- **Spell bosses** have a chapter of their own, Legends. Their name and a big framed picture show from the start, because moth wants the player to know that such creatures exist. Lands and enchantments stay hidden like for the others.
-- My picks: the hidden name, the recipe, the texts.
+## Bestiary (built, 1 January 2027)
+An old book, written and drawn by hand in ink. It fills in as you play, for each player on their own. moth picked every part of it, unless it says my pick.
+- **Ribbons** at the top are the chapters: Beasts, Legends, Enchantments, the Archive, Maps and How it works. They go into the book behind one bent paper edge. The open one lies on the page. A ribbon pulses twice and pauses when its chapter has news, until you open it.
+- **Nothing else moves**, except that the ink writes itself the first time you look at a page, and once more after you have met that beast.
+- **Beasts you have not met:** the name, a rough outline, what people say about it ("They say...") and a rough idea of how it fights. All boxes are empty.
+- **Beasts you have met:** an ink drawing in colour, a full description and how it really fights. "Lives in" and "Can give" are ticked one by one, once you fought it in its lair and once a win gave it to you. The rare one is drawn once you met a rare one.
+- **Contents** of a chapter: small drawings on the left, question marks until you have met them, and all names with their page on the right.
+- **Maps:** which item makes which map is known from the start, without boxes. Every land has a painted map, and shows only the beasts you have already seen there.
+- **The Archive:** the four lore pages. One you have not found is just its title, an outline and "Torn out.".
+- **The book** is deep red with black scratches. Your first find gives it to you. You can also make it from a book and a bone. What is in it belongs to the player, so losing it or dying costs nothing (my pick).
+- **Sharing:** use the book on another player. It only adds what they were missing, lore pages too.
+- Spellbeasts: Extended adds one more chapter, the Old Portal. It shows what the portal looks like and tells where it led, and never which blocks it needs. The base mod does not mention it.
+- A new beast gets a page by itself. What it needs is in `art/README.md` under "The bestiary".
 
 ## Groups, beasts and enchantments
 The map items are natural things that you find without going to that land first: no blocks, no ores, nothing new added to the game. String for the caves is a first pick that moth isn't sure about; it is one line in `BeastGroup`.
@@ -129,7 +133,7 @@ The players know them as Archivists. In the code and in ids they are still `bind
 - **Only a real fight counts,** by the same rule as in the lairs: lava, flint and steel, TNT and creepers give nothing, fire from your weapon counts as yours. The Keymaster comes back to his hold unharmed, or his key would be lost (my pick).
 - **Chests in camps and in the hold stay locked** as long as an Archivist of that place is alive.
 - **Some camps have a map to the Keymaster's hold:** 1 in 3 (my pick).
-- **Lore books:** every second camp has one of four on its lectern: The Archive, Duties in Camp, On the Runes, The Black Hall.
+- **Lore pages** (moth, 1 January 2027; they were books before): there are four. Half of the camps have one in a chest, and every hold has one (my pick). It is always one you are missing, in any order, and goes into your bestiary by itself. They are The Archive, Duties in Camp, The Other Side and The Black Hall. The third tells of brass, the metal that fell from the sky.
 - **Advancements** like the ones of vanilla, in a tab of their own. They don't say where a beast lives or what it gives.
 
 ## Dying to a beast
