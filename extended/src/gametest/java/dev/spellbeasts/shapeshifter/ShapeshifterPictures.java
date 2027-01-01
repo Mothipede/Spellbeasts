@@ -18,9 +18,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Goes through both fights: "-Pbeast=shapeshifter_fight" in an open arena ("..._in_lakes_or_spires" for one there), and "-Pbeast=founder_fight" in the
- * colosseum. "-Pbeast=founder_film" films The Founder there: first from all sides while it waits, then as it turns into each boss, and then as it fights as itself.
+ * colosseum. "-Pbeast=founder_film" films The Founder there: first from all sides while it waits, then between its bosses, two of which it
+ * leaves before they are beaten, and then as it fights to the end.
  */
 public final class ShapeshifterPictures implements FabricClientGameTest {
+    /** So many bosses it leaves half beaten in the film. */
+    private static final int LEFT = 2;
+
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
     private String asked;
@@ -37,7 +41,8 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
         context.runOnClient(client -> {
             client.options.renderDistance().set(isFounder ? 12 : 8);
             client.options.chatVisibility().set(ChatVisiblity.HIDDEN);
-            if (!client.gui.hud.isHidden()) {
+            // The film shows the bars over the fight.
+            if (client.gui.hud.isHidden() == isFilm) {
                 client.gui.hud.toggle();
             }
         });
@@ -56,7 +61,7 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
             run("gamemode survival @a");
             run("effect give @a resistance infinite 4 true");
             run("give @a netherite_sword");
-            for (int shape = 1; shape <= (isFounder ? 6 : 3); shape++) {
+            for (int shape = 1; shape <= (isFilm ? 6 + LEFT : isFounder ? 6 : 3); shape++) {
                 for (int i = 0; isFilm && !isTrue(one -> one.shape() != null); i++) {
                     film("becomes_" + shape, i, 15, 7);
                 }
@@ -65,7 +70,12 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
                     for (int i = 0; i < 8; i++) {
                         film("is_" + shape, i, 30, 11);
                     }
-                    each(one -> beat(one.shape()));
+                    if (shape > LEFT) {
+                        each(one -> beat(one.shape()));
+                    } else {
+                        each(one -> one.shape().setHealth(one.shape().getMaxHealth() * 0.45F));
+                        until("It should leave its shape", one -> one.shape() == null);
+                    }
                     continue;
                 }
                 look(isFounder ? 14 : 9);
@@ -83,7 +93,7 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
             }
             until("It should lie open or fight itself", one -> one.isOpen() || one instanceof Founder founder && founder.isItself());
             if (isFilm) {
-                for (int i = 0; i < 160; i++) {
+                for (int i = 0; i < 110; i++) {
                     film("fights", i, 25, 8);
                 }
             } else if (isFounder) {

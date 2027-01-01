@@ -1,5 +1,6 @@
 package dev.spellbeasts.shapeshifter;
 
+import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
@@ -14,8 +15,10 @@ import dev.spellbeasts.runesilver.LastLevel;
 import dev.spellbeasts.test.ExtendedFixtures;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -73,14 +76,9 @@ public final class ShapeshifterTests {
                 if (++since[0] > shapeFightsFor) {
                     Fixtures.kill(player, shape);
                 }
-            } else if (one.isOpen() || one instanceof Founder founder && founder.isItself()) {
-                if (one instanceof Founder || met.size() >= 2) {
-                    if (++since[0] > shapeFightsFor + 150) {
-                        Fixtures.kill(player, one);
-                    } else if (one.isOpen() && since[0] > shapeFightsFor + 40) {
-                        Fixtures.kill(player, one);
-                    }
-                }
+            } else if (one instanceof Founder founder ? founder.isItself() : one.isOpen() && met.size() >= 2 && ++since[0] > shapeFightsFor + 40) {
+                // The Founder only dies of it once its bosses are beaten.
+                Fixtures.kill(player, one);
             }
         });
     }
@@ -118,10 +116,54 @@ public final class ShapeshifterTests {
         fight(helper, player, founder, met, new HashSet<>(), 100);
         helper.succeedWhen(() -> {
             helper.assertFalse(founder.isAlive(), "It is still alive after " + met);
-            helper.assertValueEqual(met, java.util.Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList(), "its shapes");
+            helper.assertValueEqual(met.size(), Lands.values().length, "its shapes " + met);
+            helper.assertValueEqual(Set.copyOf(met), java.util.Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).collect(java.util.stream.Collectors.toSet()), "its shapes");
             helper.assertTrue(LastLevel.has(player), "The first win gives the last level");
             helper.assertTrue(Fixtures.has(player, "founder"), "and the advancement");
             Fixtures.leave(player);
+        });
+    }
+
+    /**
+     * It leaves a boss after a while, makes a move or two itself while blows hardly hurt it, and turns into another boss. The first one
+     * comes back with the health that it had left.
+     */
+    @GameTest(structure = ARENA, maxTicks = 8000)
+    public void founderGoesBackAndForth(GameTestHelper helper) {
+        ServerPlayer player = enter(helper);
+        Founder founder = place(helper, ShapeshifterModule.FOUNDER);
+        Map<BeastType<?>, Float> left = new HashMap<>();
+        BeastEntity[] now = {null};
+        int[] moves = {0};
+        Attack[] move = {null};
+        helper.onEachTick(() -> {
+            player.setHealth(player.getMaxHealth());
+            BeastEntity shape = founder.shape();
+            if (shape != null && shape != now[0]) {
+                Float before = left.get(shape.beastType());
+                if (before != null) {
+                    helper.assertTrue(Math.abs(shape.getHealth() - before) < 1, "It came back with " + shape.getHealth() + " health instead of " + before);
+                    founder.discard();
+                    Fixtures.leave(player);
+                    helper.succeed();
+                    return;
+                }
+                helper.assertTrue(now[0] == null || moves[0] >= 1 && moves[0] <= 2, "It made " + moves[0] + " moves in between");
+                shape.setHealth(shape.getMaxHealth() * 0.5F);
+                left.put(shape.beastType(), shape.getHealth());
+                now[0] = shape;
+                moves[0] = 0;
+            } else if (founder.isItself()) {
+                if (founder.currentAttack() != null && founder.currentAttack() != move[0]) {
+                    moves[0]++;
+                }
+                if (founder.tickCount % 20 == 0) {
+                    float before = founder.getHealth();
+                    founder.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 40);
+                    helper.assertTrue(before - founder.getHealth() <= 4.01F, "A blow of 40 took " + (before - founder.getHealth()));
+                }
+                move[0] = founder.currentAttack();
+            }
         });
     }
 

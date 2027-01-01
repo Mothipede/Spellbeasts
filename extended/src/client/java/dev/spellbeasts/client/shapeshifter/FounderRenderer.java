@@ -90,8 +90,8 @@ final class FounderRenderer extends BeastRenderer<Founder, FounderRenderer.State
         /** Spreads them evenly over that time, however many there are, so that they never come all at once. */
         private static final float GOLDEN_RATIO = 0.618034F;
         /** When the rune begins to change, and when it is that of the next boss. */
-        private static final int RUNE_TURNS = 14;
-        private static final int RUNE_STOPS = 42;
+        private static final int RUNE_TURNS = 4;
+        private static final int RUNE_STOPS = 28;
         private static final float RUNE_SLOWS = 90;
 
         private final KeyframeAnimation change;
