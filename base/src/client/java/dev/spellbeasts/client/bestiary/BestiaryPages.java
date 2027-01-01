@@ -90,7 +90,7 @@ final class BestiaryPages {
         add(Chapter.LEGENDS, "legends", Set.of(), this::legendList);
         legends.forEach(type -> addBeast(Chapter.LEGENDS, type));
         addEnchantments();
-        for (int page = 1; page <= LorePageItem.PAGES; page++) {
+        for (int page = 1; page <= LorePageItem.all(); page++) {
             int number = page;
             String find = Bestiary.lorePage(page);
             spreads.add(new Spread(Chapter.LORE, () -> known.knows(find) ? find : find + "/torn", Set.of(find), pen -> lorePage(pen, number)));

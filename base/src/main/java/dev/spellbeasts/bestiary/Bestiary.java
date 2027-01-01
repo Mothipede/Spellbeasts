@@ -78,7 +78,7 @@ public record Bestiary(Set<String> finds) {
         return "rare/" + type.id();
     }
 
-    /** @param page from 1 to {@link LorePageItem#PAGES} */
+    /** @param page from 1 to {@link LorePageItem#all} */
     public static String lorePage(int page) {
         return "lore/" + page;
     }
