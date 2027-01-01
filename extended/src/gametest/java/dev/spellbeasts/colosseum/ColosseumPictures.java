@@ -16,7 +16,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Looks at the colosseum: "-Pbeast=colosseum" from all sides, "-Pbeast=colosseum_islands" at each island,
- * whole and breaking (with "_looks" at the end only whole), and "-Pbeast=colosseum_blast" films how each blows up, seen from the
+ * whole and breaking (with "_looks" at the end only whole),
+ * "-Pbeast=colosseum_water" at the lagoon and its falls, and "-Pbeast=colosseum_blast" films how each blows up, seen from the
  * air behind it and from the arena, with "_forest" and so on at the end only that one.
  */
 public final class ColosseumPictures implements FabricClientGameTest {
@@ -47,6 +48,7 @@ public final class ColosseumPictures implements FabricClientGameTest {
             switch (asked.substring(NAME.length())) {
                 case "" -> allSides();
                 case "_islands", "_islands_looks" -> islands();
+                case "_water" -> water();
                 case "_blast" -> List.of(Island.values()).forEach(this::blast);
                 default -> blast(Island.valueOf(asked.substring((NAME + "_blast_").length()).toUpperCase(Locale.ROOT)));
             }
@@ -68,6 +70,23 @@ public final class ColosseumPictures implements FabricClientGameTest {
         look("all", 40, 60, 150, 0, 0, 0);
         look("below", -80, -30, 50, 0, 4, 0);
         look("outside_north", -60, 18, -90, 0, 12, 0);
+    }
+
+    /** The lagoon and its falls: from above, before the falls, close by and from below, and a film of the falls. */
+    private void water() {
+        Vec3 heart = Island.WATER.heart().subtract(0.5, ColosseumModule.FLOOR, 0.5);
+        look("water_above", heart.x + 16, heart.y + 20, heart.z - 30, heart.x, heart.y + 3, heart.z - 4);
+        look("water_falls", heart.x + 10, heart.y + 6, heart.z - 32, heart.x + 3, heart.y - 1, heart.z - 12);
+        look("water_lagoon", heart.x + 4, heart.y + 7, heart.z - 17, heart.x - 2, heart.y + 3, heart.z + 2);
+        look("water_end", heart.x - 22, heart.y - 14, heart.z - 30, heart.x + 3, heart.y - 7, heart.z - 12);
+        // Three seconds of the falls, twenty pictures for each.
+        stand(heart.x + 9, heart.y + 5, heart.z - 25, heart.x + 3, heart.y - 1, heart.z - 12);
+        context.waitTicks(8);
+        world.getConnection().waitForChunksRender(false, 20 * 30);
+        for (int frame = 0; frame < 60; frame++) {
+            context.waitTicks(1);
+            shoot(String.format(Locale.ROOT, "water_flow_%03d", frame), 960, 540);
+        }
     }
 
     private void islands() {

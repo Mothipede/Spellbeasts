@@ -3,18 +3,21 @@ package dev.spellbeasts.colosseum;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Oceans, rivers and wetlands: a sunken temple in a lagoon with corals, and mangroves on the mud around it. There is no water in this
- * dimension, so the lagoon and the falls that drop from it are of glass and ice.
+ * Oceans, rivers and wetlands: a sunken temple in a lagoon with corals, and mangroves on the mud around it. The
+ * lagoon flows over the edge and its falls end in the void. Water stays as it is placed here, see {@code ServerLevelMixin}.
  */
 final class WaterIsland {
     private static final double HILLS = 0.9;
     /** The surface of the lagoon, just below the shore. */
     private static final int SURFACE = -1;
+    private static final int SLOPE = 3;
+    private static final int FALLING = 8;
 
     static void build(IslandShape island) {
         island.rock(HILLS, 15, (x, down, z, inland) -> {
@@ -67,7 +70,10 @@ final class WaterIsland {
                         island.set(x, bottom + y, z, coral);
                     }
                 }
-                island.setIfFree(x, SURFACE, z, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
+                for (int y = bottom + 1; y < SURFACE; y++) {
+                    island.setIfFree(x, y, z, water(0));
+                }
+                island.setIfFree(x, SURFACE, z, water(z < -8 ? slope(island, x, z) : 0));
                 if (z < -8 && island.inland(x, z - 1) < 0) {
                     falls(island, x, z - 1);
                 }
@@ -75,14 +81,27 @@ final class WaterIsland {
         }
     }
 
-    /** Down from the end of the arm, thinner and thinner. */
+    /** @param level 0 is still and full, 1 to 7 are lower and lower, and {@link #FALLING} falls */
+    private static BlockState water(int level) {
+        return Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, level);
+    }
+
+    /** The surface sinks a little in the last blocks before the edge, which makes it flow that way. */
+    private static int slope(IslandShape island, int x, int z) {
+        int steps = 1;
+        while (steps <= SLOPE && island.inland(x, z - steps) >= 0) {
+            steps++;
+        }
+        return SLOPE + 1 - steps;
+    }
+
+    /** Down from the end of the arm in strands of different lengths, thinner and thinner. */
     private static void falls(IslandShape island, int x, int z) {
-        int length = 10 + (int) (9 * island.chance(x, 0, 0, 12));
+        int length = 16 + (int) (14 * island.chance(x, 0, 0, 12));
         for (int down = 0; down < length; down++) {
-            Block ice = island.chance(x, down / 3, z, 13) < 0.35 ? Blocks.PACKED_ICE : Blocks.STAINED_GLASS.lightBlue();
-            island.set(x, SURFACE - down, z, ice);
-            if (down < length / 2) {
-                island.setIfFree(x, SURFACE - down, z - 1, Blocks.STAINED_GLASS.lightBlue().defaultBlockState());
+            island.set(x, SURFACE - down, z, water(FALLING));
+            if (down > 0 && down < length / 2) {
+                island.setIfFree(x, SURFACE - down, z - 1, water(FALLING));
             }
         }
     }
