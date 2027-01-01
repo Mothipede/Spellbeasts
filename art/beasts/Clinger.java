@@ -51,7 +51,7 @@ public final class Clinger implements Creature {
     private int hide(Tex.Px p) {
         double fold = p.side() ? fold(p.fx, p.fy, p.box.name.length()) : 0;
         double wet = Math.clamp((10 - p.y) * 0.025, 0, 0.2);
-        // Creeping flat shows the sides, which the arms cover when it stands, so they are painted without the arms' shade.
+        // Creeping flat shows the sides, which the arms cover in the model, so they are painted without the arms' shade.
         double shade = p.box.name.equals("side_l") ? 0.45 * p.shade : 0;
         return hide.at(p.tone() + shade + 0.1 + 0.1 * fold - wet + (fold == 1 && Pattern.hash(p.fx, p.fy / 3, 8) > 0.72 ? 0.22 : 0));
     }
@@ -64,7 +64,7 @@ public final class Clinger implements Creature {
 
     /**
      * Coarse stitches along the front edges, the cuffs and the middle of the back. The thread shines faintly, like the dots, so that
-     * the pose can be read in the dark. While it squeezes, every seam is pulled tight and shines.
+     * the pose can be read in the dark. Before it jumps, every seam is pulled tight and shines.
      */
     private void stitches(Tex t) {
         t.fill("flap_l:front,flap_tail_l:front", p -> p.fx == 0 ? lining.at(0.55) : Tex.KEEP);

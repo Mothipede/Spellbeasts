@@ -1,201 +1,285 @@
 package dev.spellbeasts.beast.clinger;
 
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.BackRider;
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.util.WarningParticles;
+import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An empty coat that jumps on people's backs and squeezes. It only gets hold of somebody whose back is turned to it, or whom it
- * drops on from above. Then it squeezes four times, and nothing they do gets it off sooner. Everyone else can hit it.
- *
- * <p>It doesn't ride its host the way mobs ride horses, because the game can't let anything ride a player. Both sides put
- * it on the host's back every tick instead.
+ * An empty coat that crawls after its prey on its hands, faster than anyone runs, and hardly ever rests. From the ground it jumps
+ * at a face, flies right through whom it hits and blinds them, and comes back out of a black mist where it jumped from. Then it
+ * goes round behind whoever can't see it. If it meets nobody in its flight, it skids over the ground and can be hit.
  */
-public final class Clinger extends BackRider {
-    static final Attack DROP = new Attack("drop", 16, 15, 20, 3, 5);
-    static final Attack LEAP = new Attack("leap", 18, 12, 20, 9, 5);
-    static final Attack ARM_LASH = new Attack("arm_lash", 12, 4, 14, 3.5F, 10);
-    /** Holding on, for four squeezes. The first comes at the end of the wind-up. */
-    static final Attack CLING = new Attack("cling", 27, 93, 0, 0, 5);
+public final class Clinger extends BeastEntity {
+    static final Attack CLAW = new Attack("claw", 12, 4, 10, 1.9F, 9);
+    /** Three in a row. Each of them hurts on its own. */
+    static final Attack CLAWS = new Attack("claws", 14, 26, 14, 1.9F, 4.5F);
+    static final Attack THROUGH = new Attack("through", 16, 12, 24, 8, 11);
 
     /** Blocks a tick. */
-    private static final double LEAP_SPEED = 0.9;
-    private static final double CLIMB_SPEED = 0.6;
-    /** Along the ceiling. A little faster than someone who sprints below. */
-    private static final double HANGING_SPEED = 0.35;
-    /** On average, from letting go to the head of its target. */
-    private static final double FALL_SPEED = 0.8;
+    private static final double FLIGHT = 1;
+    /** It doesn't jump from nearer than this. */
+    private static final double NEAREST_JUMP = 3;
+    private static final int JUMPS_EVERY = 110;
+    /** So long it flies on after it has hit somebody, out of their back. */
+    private static final int FLIES_ON = 5;
+    private static final int GONE = 12;
+    private static final int BLIND = 80;
+    /** From one of the three rakes to the next. Any faster, and the game would protect whoever the last one hit. */
+    private static final int RAKE_EVERY = 11;
+    private static final int RAKE_HURTS = 4;
+    private static final double RAKE_STEP = 0.15;
+    /** How far it turns between two rakes, in degrees a tick. */
+    private static final float RAKE_TURN = 3;
 
-    private static final int SQUEEZE_EVERY = 30;
-    private static final int REST_AFTER_CLING = 60;
+    private static final DustParticleOptions MIST = new DustParticleOptions(0x0B0A10, 3);
 
-    /** How far over the target's feet a ceiling has to be: room for both of them, and near enough to be seen. */
-    private static final double LOWEST_CEILING = 4;
-    private static final double HIGHEST_CEILING = 9;
-    /** It gives up if it isn't at the ceiling after this long. */
-    private static final int CLIMB = 30;
+    private static final EntityDataAccessor<Boolean> DATA_GONE = SynchedEntityData.defineId(Clinger.class, EntityDataSerializers.BOOLEAN);
 
-    /** The place at the ceiling that it jumps up to or hangs from, or null. */
-    private @Nullable Vec3 perch;
-    private int climbTicks;
-    /** Whether its last attack was a lash. Then it jumps next, however close the target is. */
-    private boolean lashed;
+    /** Where its jump began. */
+    private Vec3 jumpedFrom = Vec3.ZERO;
+    private Vec3 flight = Vec3.ZERO;
+    private boolean isFlying;
+    /** Ticks until it vanishes after a hit in its jump, or 0. */
+    private int vanishesIn;
+    /** Ticks until it comes out of the mist again. */
+    private int goneFor;
+    private boolean hasHit;
 
     public Clinger(EntityType<? extends Clinger> type, Level level) {
         super(type, level);
     }
 
-    // Holding on
-
     @Override
-    protected Attack hold() {
-        return CLING;
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_GONE, false);
     }
 
-    /** Against the back, with its arms at the shoulders. */
-    @Override
-    public Vec3 placeOn(LivingEntity host, Vec3 hostPos, float hostYaw) {
-        return hostPos.add(Vec3.directionFromRotation(0, hostYaw).scale(-host.getBbWidth() / 2 - 0.02))
-                .add(0, Math.max(0, host.getBbHeight() - 1.55), 0);
+    // In the mist
+
+    /** Whether it is nowhere right now, between its jump and the place where it comes back. Works on both sides. */
+    public boolean isGone() {
+        return entityData.get(DATA_GONE);
     }
 
     @Override
-    protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == CLING) {
-            playSound(ClingerModule.CREAK, 0.8F, 0.8F);
-        } else if (attack != ARM_LASH && victim.isAlive() && canHold(victim) && (attack == DROP || hasBackTurned(victim, aim()))) {
-            holdOnTo(victim);
-            playSound(ClingerModule.CREAK, 1, 1.2F);
-        } else if (attack == LEAP) {
-            bounceOff();
+    public boolean isInvisible() {
+        return isGone() || super.isInvisible();
+    }
+
+    @Override
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return isGone() || super.isInvulnerableTo(level, source);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !isGone() && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !isGone() && super.isPushable();
+    }
+
+    private void vanish(ServerLevel level) {
+        mist(level, 30);
+        stopAttack();
+        entityData.set(DATA_GONE, true);
+        goneFor = GONE;
+        playSound(ClingerModule.VANISH, 1, 1);
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        // It was there a moment ago, but somebody may have built something since.
+        if (level.noCollision(this, getDimensions(getPose()).makeBoundingBox(jumpedFrom))) {
+            snapTo(jumpedFrom);
+        }
+        playSound(ClingerModule.VANISH, 0.6F, 0.8F);
+    }
+
+    private void comeBack(ServerLevel level) {
+        entityData.set(DATA_GONE, false);
+        mist(level, 30);
+        playSound(ClingerModule.RETURN, 1.2F, 1);
+        if (getTarget() != null) {
+            lookAt(getTarget(), 360, 360);
         }
     }
 
-    private void tickCling(int tick) {
-        LivingEntity host = tickHold();
-        if (host != null && tick % SQUEEZE_EVERY == CLING.windUp()) {
-            nextStrike();
-            // Not with its body's centre, which can be in the wall that the host leans on.
-            strike(host, CLING, strikeSource());
-        }
+    private void mist(ServerLevel level, int amount) {
+        WarningParticles.send(level, ParticleTypes.SQUID_INK, getX(), getY(0.6), getZ(), amount / 2, 0.35, 0.3, 0.35, 0.05);
+        WarningParticles.send(level, MIST, getX(), getY(0.6), getZ(), amount, 0.5, 0.4, 0.5, 0);
+        WarningParticles.send(level, ParticleTypes.LARGE_SMOKE, getX(), getY(0.5), getZ(), amount / 2, 0.4, 0.3, 0.4, 0.02);
     }
 
     @Override
-    public void tick() {
-        if (level() instanceof ServerLevel) {
-            climbTicks--;
-            if (!isGoingToDrop()) {
-                perch = null;
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (goneFor > 0) {
+            if (--goneFor == 0) {
+                comeBack(level);
+            } else {
+                // So that one can see where it will be.
+                mist(level, 4);
             }
         }
-        super.tick();
-    }
-
-    @Override
-    public boolean isNoGravity() {
-        return perch != null || super.isNoGravity();
     }
 
     // Fighting
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (perch != null) {
-            return climbToPerch(perch) ? DROP : null;
-        }
-        if (!hasLineOfSight(target)) {
+        if (isGone() || !hasLineOfSight(target)) {
             return null;
         }
-        boolean canCling = canHold(target);
-        // Not at its full reach: someone who moves is a step further away by the time the arm comes down.
-        if (distance < ARM_LASH.reach() - 1 && !isWeak() && !(lashed && canCling)) {
-            lashed = true;
-            return ARM_LASH;
+        if (distance < CLAW.reach() + getBbWidth() / 2) {
+            return choose().add(true, CLAW, 3).add(hasRested(CLAWS, 90), CLAWS, isBlind(target) ? 8 : 3).pick();
         }
-        if (distance > LEAP.reach() || !canCling || !onGround()) {
-            return null;
-        }
-        lashed = false;
-        perch = isWeak() ? null : findPerch(target);
-        if (perch == null) {
-            return LEAP;
-        }
-        climbTicks = CLIMB;
-        getNavigation().stop();
-        playSound(ClingerModule.CREAK, 0.8F, 1.2F);
-        return null;
+        return distance > NEAREST_JUMP && distance < THROUGH.reach() && hasRested(THROUGH, JUMPS_EVERY) && onGround() ? THROUGH : null;
     }
 
+    private static boolean isBlind(LivingEntity target) {
+        return target.hasEffect(MobEffects.BLINDNESS);
+    }
+
+    /** It never lies still. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (perch == null) {
-            super.moveInFight(target, distance);
+        if (isGone()) {
+            return;
+        }
+        if (isBlind(target) && distance > CLAW.reach()) {
+            // Round to where nobody would hit it even by chance.
+            crawlTo(target.position().subtract(Vec3.directionFromRotation(0, target.getYHeadRot()).scale(1.6)));
+        } else if (distance < NEAREST_JUMP + 1 && hasRested(THROUGH, JUMPS_EVERY)) {
+            crawlTo(placeRound(target, 0.6F, THROUGH.reach() - 2));
+        } else if (distance < CLAW.reach()) {
+            crawlTo(placeRound(target, 1.2F, CLAW.reach()));
+        } else {
+            walkTo(target, 1);
+        }
+    }
+
+    private void crawlTo(Vec3 place) {
+        if (tickCount % 5 == 0) {
+            getNavigation().moveTo(place.x, place.y, place.z, 1);
         }
     }
 
     @Override
     protected int restAfter(Attack attack) {
-        if (attack == CLING) {
-            return REST_AFTER_CLING;
-        }
-        // When it is weak it does nothing but leap, and a leap takes 50 ticks as it is.
-        return isWeak() ? 0 : super.restAfter(attack);
+        int rest = attack == THROUGH ? 4 : attack == CLAWS ? 30 : 12;
+        return isWeak() ? rest / 2 : rest;
     }
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == LEAP ? AIM_LOCK + distance / LEAP_SPEED : attack == ARM_LASH ? AIM_LOCK : 0;
+        return attack == THROUGH ? AIM_LOCK + distance / FLIGHT : AIM_LOCK;
     }
 
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
-        if (attack == CLING) {
-            tickCling(tick);
-        } else if (attack == ARM_LASH) {
-            if (attack.isActive(tick)) {
-                strikeInFront(attack, 60);
-            }
-        } else if (attack == LEAP) {
-            tickLeap(level, tick);
-        } else {
-            tickDrop(level, tick);
+        if (attack == THROUGH) {
+            tickThrough(level, tick);
+        } else if (attack.isActive(tick)) {
+            tickRake(attack, tick - attack.windUp());
+        } else if (tick == 2) {
+            playSound(ClingerModule.CREAK, 0.8F, 1.3F);
         }
     }
 
-    private void tickLeap(ServerLevel level, int tick) {
+    private void tickRake(Attack attack, int tick) {
+        int inRake = tick % RAKE_EVERY;
+        if (inRake == 0) {
+            nextStrike();
+            playSound(ClingerModule.RAKE, 1, 1);
+        }
+        if (inRake < RAKE_HURTS) {
+            strikeInFront(attack, 60);
+            // Not past somebody who stands right in front of it.
+            boolean isNear = getTarget() != null && distanceTo(getTarget()) < 1.5;
+            dash(isNear || attack == CLAW ? 0 : RAKE_STEP);
+        } else if (getTarget() != null) {
+            turnAim(getTarget().position(), RAKE_TURN);
+        }
+    }
+
+    private void tickThrough(ServerLevel level, int tick) {
         if (tick == 0) {
-            playSound(ClingerModule.CREAK, 1, 0.9F);
-        } else if (tick == LEAP.windUp()) {
-            setDeltaMovement(getDeltaMovement().add(0, 0.42, 0));
+            playSound(ClingerModule.CROUCH, 1.3F, 1);
+            jumpedFrom = position();
+            hasHit = false;
+        } else if (tick == THROUGH.windUp()) {
+            playSound(ClingerModule.JUMP, 1.4F, 1);
+            jump();
         }
-        if (LEAP.isActive(tick)) {
-            dash(LEAP_SPEED);
-            grab(level, LEAP);
+        if (THROUGH.isActive(tick) && isFlying) {
+            setDeltaMovement(flight);
+            // Once is enough, and then nobody gets hurt behind them.
+            for (LivingEntity victim : hasHit ? List.<LivingEntity>of()
+                    : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(flight).inflate(0.15))) {
+                strike(victim, THROUGH);
+            }
+            if (horizontalCollision && !hasHit) {
+                land();
+            }
+        }
+        if (hasHit && --vanishesIn <= 0) {
+            isFlying = false;
+            vanish(level);
+        } else if (isFlying && tick >= THROUGH.windUp() + THROUGH.active() - 1) {
+            land();
         }
     }
 
-    /** Strikes whom it touches in the air. {@link #onStrike} holds on to the first. */
-    private void grab(ServerLevel level, Attack attack) {
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
-            strike(victim, attack);
-            if (currentAttack() != attack) {
-                return;
+    /** Straight at the face, wherever that is. */
+    private void jump() {
+        LivingEntity target = getTarget();
+        double rise = 0;
+        if (target != null) {
+            double away = target.position().subtract(position()).horizontalDistance();
+            double up = target.getEyeY() - getY(0.5);
+            rise = Math.clamp(up * FLIGHT / Math.max(away, 1), -0.8, 0.8);
+        }
+        flight = aim().scale(FLIGHT).add(0, rise, 0);
+        isFlying = true;
+    }
+
+    private void land() {
+        isFlying = false;
+        setDeltaMovement(aim().scale(0.35));
+        playSound(ClingerModule.SKID, 1, 1);
+        endEarly();
+    }
+
+    @Override
+    protected void onStrike(LivingEntity victim, Attack attack) {
+        if (attack == THROUGH) {
+            hasHit = true;
+            vanishesIn = FLIES_ON;
+            victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND, 0, false, false, true), this);
+            playSound(ClingerModule.THROUGH, 1.3F, 1);
+            if (level() instanceof ServerLevel level) {
+                WarningParticles.send(level, MIST, victim.getX(), victim.getEyeY(), victim.getZ(), 20, 0.3, 0.25, 0.3, 0);
             }
         }
     }
@@ -203,92 +287,36 @@ public final class Clinger extends BackRider {
     @Override
     protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
         super.blockedByItem(defender, source, damage, fullyBlocked);
-        if (currentAttack() == LEAP) {
-            bounceOff();
+        if (isFlying) {
+            land();
+            setDeltaMovement(aim().scale(-0.5).add(0, 0.2, 0));
         }
     }
 
-    /** From a shield, or from somebody who saw it coming. */
-    private void bounceOff() {
-        stopAttack();
-        setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
+    @Override
+    public boolean isNoGravity() {
+        return isFlying || super.isNoGravity();
     }
 
-    // From above
-
-    /** The place at the ceiling over where the target will be by then, or null if there is no ceiling, or no way up. */
-    private @Nullable Vec3 findPerch(LivingEntity target) {
-        Vec3 head = ahead(target, distanceTo(target) / CLIMB_SPEED).add(0, target.getEyeHeight(), 0);
-        BlockHitResult ceiling = clip(head, new Vec3(head.x, target.getY() + HIGHEST_CEILING, head.z));
-        double y = ceiling.getLocation().y;
-        if (ceiling.getType() == HitResult.Type.MISS || y - target.getY() < LOWEST_CEILING) {
-            return null;
-        }
-        Vec3 found = new Vec3(head.x, y - getBbHeight() - 0.05, head.z);
-        boolean fits = level().noCollision(this, getDimensions(getPose()).makeBoundingBox(found));
-        return fits && clip(getEyePosition(), found.add(0, getEyeHeight(), 0)).getType() == HitResult.Type.MISS ? found : null;
-    }
-
-    private BlockHitResult clip(Vec3 from, Vec3 to) {
-        return level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-    }
-
-    /** Moves it one tick closer. @return whether it has arrived */
-    private boolean climbToPerch(Vec3 perch) {
-        Vec3 to = perch.subtract(position());
-        setDeltaMovement(to.normalize().scale(Math.min(CLIMB_SPEED, to.length())));
-        return to.length() < 0.7;
-    }
-
-    /** Whether it is still on its way up, or hangs there. */
-    private boolean isGoingToDrop() {
-        return isAlive() && getTarget() != null
-                && (currentAttack() == DROP || currentAttack() == null && climbTicks > 0);
-    }
-
-    private void tickDrop(ServerLevel level, int tick) {
-        if (tick < DROP.windUp()) {
-            hang(level, tick);
-            return;
-        }
-        if (tick == DROP.windUp()) {
-            perch = null;
-            setDeltaMovement(0, -0.6, 0);
-        }
-        // Once it has landed it is too late to walk into its arms.
-        if (DROP.isActive(tick) && !onGround()) {
-            grab(level, DROP);
-        }
-    }
-
-    /** Keeps ahead of the target along the ceiling until shortly before it lets go. Dust and a creak give it away. */
-    private void hang(ServerLevel level, int tick) {
-        if (tick == 0) {
-            playSound(ClingerModule.CREAK, 1.2F, 0.7F);
-        }
-        Vec3 step = Vec3.ZERO;
-        LivingEntity target = getTarget();
-        if (target != null && tick < DROP.windUp() - AIM_LOCK) {
-            double fall = Math.max(0, getY() - target.getY() - target.getBbHeight()) / FALL_SPEED;
-            Vec3 to = ahead(target, DROP.windUp() - tick + fall).subtract(position()).multiply(1, 0, 1);
-            step = to.normalize().scale(Math.min(HANGING_SPEED, to.length()));
-        }
-        // It needs something to hold on to there as well.
-        boolean hasCeiling = !level.noCollision(this, getBoundingBox().move(step.x, 0.3, step.z));
-        setDeltaMovement(hasCeiling ? step : Vec3.ZERO);
-        BlockPos above = BlockPos.containing(getX(), getBoundingBox().maxY + 0.3, getZ());
-        BlockState ceiling = level.getBlockState(above);
-        if (tick % 2 == 0 && !ceiling.isAir()) {
-            WarningParticles.send(level, new BlockParticleOption(ParticleTypes.FALLING_DUST, ceiling),
-                    getX(), getY(), getZ(), 6, 0.35, 0.1, 0.35, 0);
-        }
+    @Override
+    protected boolean loseFooting(int ticks) {
+        isFlying = false;
+        return super.loseFooting(ticks);
     }
 
     // Climbing
 
     @Override
     protected PathNavigation createNavigation(Level level) {
-        return new WallClimberNavigation(this, level);
+        return new WallClimberNavigation(this, level) {
+            /** Vanilla's climbers crawl on to where they wanted to go even after they were told to stop. */
+            @Override
+            public void tick() {
+                if (currentAttack() == null && !isGone()) {
+                    super.tick();
+                }
+            }
+        };
     }
 
     @Override
@@ -317,6 +345,6 @@ public final class Clinger extends BackRider {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState block) {
-        playSound(ClingerModule.STEP, 0.3F, 1);
+        playSound(ClingerModule.STEP, 0.5F, 1);
     }
 }

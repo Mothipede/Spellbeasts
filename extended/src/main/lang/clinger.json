@@ -1,7 +1,14 @@
 {
   "entity.spellbeasts.clinger": "Clinger",
-  "subtitles.spellbeasts.beast.clinger.step": "Something crawls",
+  "subtitles.spellbeasts.beast.clinger.step": "Something crawls fast",
   "subtitles.spellbeasts.beast.clinger.creak": "Leather creaks",
+  "subtitles.spellbeasts.beast.clinger.rake": "Clinger claws",
+  "subtitles.spellbeasts.beast.clinger.crouch": "Leather strains",
+  "subtitles.spellbeasts.beast.clinger.jump": "Clinger jumps",
+  "subtitles.spellbeasts.beast.clinger.through": "Clinger goes through",
+  "subtitles.spellbeasts.beast.clinger.vanish": "Mist swallows something",
+  "subtitles.spellbeasts.beast.clinger.return": "Something comes out of the mist",
+  "subtitles.spellbeasts.beast.clinger.skid": "Clinger skids",
   "subtitles.spellbeasts.beast.clinger.hurt": "Clinger hurts",
   "subtitles.spellbeasts.beast.clinger.death": "Clinger dies"
 }
