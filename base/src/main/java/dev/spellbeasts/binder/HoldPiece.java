@@ -11,6 +11,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
@@ -275,7 +276,7 @@ public final class HoldPiece extends SitePiece {
         }
     }
 
-    /** Beside the cage: what he keeps, and what he makes his keys with. And the book that he writes in. */
+    /** Beside the cage: what he keeps, and what he makes his keys with. And the desk where he writes. */
     private void things(WorldGenLevel level, BoundingBox chunk) {
         loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), BinderLoot.HOLD, M - 6, 1, CAGE);
         put(level, chunk, Blocks.DECORATED_POT, M - 7, 1, CAGE);
@@ -286,6 +287,6 @@ public final class HoldPiece extends SitePiece {
         for (int z = HALL - 1; z <= HALL + 1; z++) {
             fill(level, chunk, Blocks.BOOKSHELF, M - 12, 1, z, M - 12, 2, z);
         }
-        loreBook(level, chunk, M - 10, 1, HALL, Direction.EAST);
+        put(level, chunk, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.EAST), M - 10, 1, HALL);
     }
 }

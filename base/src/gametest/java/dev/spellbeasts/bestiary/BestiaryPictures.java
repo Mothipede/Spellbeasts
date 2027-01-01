@@ -2,24 +2,32 @@ package dev.spellbeasts.bestiary;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.beast.owl.OwlModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.test.Sheet;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The bestiary, empty and with a few finds, opened with the real button. Written to {@code build/pictures/bestiary.png}. */
+/** The bestiary with nothing found, with a few finds and with everything, opened with the real button. Written to {@code build/pictures/bestiary*.png}. */
 public final class BestiaryPictures implements FabricClientGameTest {
+    private static final int ON_SHEET = 12;
+    private static final String TEXT = "spellbeasts.bestiary.";
+
     @Override
     public void runTest(ClientGameTestContext context) {
         String only = System.getProperty("spellbeasts.beast", "");
@@ -30,52 +38,125 @@ public final class BestiaryPictures implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             world.getServer().runOnServer(server -> player(server.getPlayerList().getPlayers()).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BestiaryItem.ITEM)));
             context.waitTicks(10);
-            Sheet sheet = new Sheet(context, "bestiary", 640, 480);
-            open(context);
-            sheet.shoot("the first page");
-            for (int page : new int[] {1, 3}) {
-                turn(context, page);
-                sheet.shoot("nothing found, page " + (page + 1));
+            // A screen has no less room than this, whatever the size of the window.
+            context.getInput().resizeWindow(1280, 960);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(3);
+
+            Sheet first = new Sheet(context, "bestiary_first_look", 1280, 960);
+            for (int i = 0; i < 6; i++) {
+                first.shoot("the ink after " + (3 + i * 10) + " ticks");
+                context.waitTicks(10);
             }
+            Sheet heard = new Sheet(context, "bestiary_nothing_found", 1280, 960);
+            chapters(context, heard);
+            beast(context, heard, RazorbackModule.TYPE);
+            beast(context, heard, StormheronModule.TYPE);
+
             // While the book is open.
-            world.getServer().runOnServer(server -> Bestiary.note(player(server.getPlayerList().getPlayers()), Set.of(
+            note(world, Set.of(
                     Bestiary.met(RazorbackModule.TYPE), Bestiary.livesIn(RazorbackModule.TYPE, BeastGroup.PLAINS), Bestiary.gives(RazorbackModule.TYPE, Enchantments.SHARPNESS),
+                    Bestiary.metRare(RazorbackModule.TYPE), Bestiary.met(RiptailModule.TYPE),
                     Bestiary.met(GravemareModule.TYPE), Bestiary.gives(GravemareModule.TYPE, Enchantments.SMITE), Bestiary.livesIn(GravemareModule.TYPE, BeastGroup.NETHER),
                     Bestiary.met(StormheronModule.TYPE), Bestiary.livesIn(StormheronModule.TYPE, BeastGroup.WATER), Bestiary.gives(StormheronModule.TYPE, Enchantments.FORTUNE),
-                    Bestiary.met(OwlModule.TYPE), Bestiary.mapItem(BeastGroup.PLAINS), Bestiary.mapItem(BeastGroup.WATER))));
-            context.waitTicks(10);
-            int pages = context.computeOnClient(client -> {
-                int last = 0;
-                while (((BookViewScreen) client.gui.screen()).setPage(last + 1)) {
-                    last++;
-                }
-                return last + 1;
-            });
-            for (int page = 0; page < pages; page++) {
-                turn(context, page);
-                sheet.shoot("page " + (page + 1));
+                    Bestiary.met(OwlModule.TYPE), Bestiary.lorePage(1)));
+            context.clickScreenButton(TEXT + "chapter.help");
+            Sheet some = new Sheet(context, "bestiary_some_found", 1280, 960);
+            for (int i = 0; i < 4; i++) {
+                some.shoot("news");
+                context.waitTicks(7);
             }
+            context.clickScreenButton(TEXT + "chapter.legends");
+            finish(context);
+            some.shoot("a bookmark with news opens at the news");
+            chapters(context, some);
+            beast(context, some, RazorbackModule.TYPE);
+            context.clickScreenButton(TEXT + "rare");
+            context.waitTicks(3);
+            some.shoot("the rare one");
+
+            note(world, everything());
+            List<Sheet> all = new ArrayList<>();
+            context.clickScreenButton(TEXT + "chapter.beasts");
+            context.clickScreenButton(TEXT + "chapter.beasts");
+            // Back to the very first page, and from there through the whole book.
+            while (press(context, TEXT + "back")) {
+                context.waitTicks(1);
+            }
+            int spreads = 0;
+            do {
+                finish(context);
+                if (spreads % ON_SHEET == 0) {
+                    all.add(new Sheet(context, "bestiary_all_found_" + (spreads / ON_SHEET + 1), 1280, 960));
+                }
+                all.getLast().shoot("");
+                spreads++;
+            } while (press(context, TEXT + "next"));
             context.setScreen(() -> null);
-            context.waitTicks(30);
-            sheet.shoot("in the hand");
-            sheet.save();
+            Stream.concat(Stream.of(first, heard, some), all.stream()).forEach(Sheet::save);
+            context.getInput().resizeWindow(854, 480);
         }
+    }
+
+    private static void note(TestSingleplayerContext world, Set<String> finds) {
+        world.getServer().runOnServer(server -> Bestiary.note(player(server.getPlayerList().getPlayers()), finds));
+        world.getConnection().waitForChunksRender();
+    }
+
+    private static Set<String> everything() {
+        Set<String> all = new HashSet<>();
+        for (BeastType<?> type : BeastTypes.all()) {
+            if (type.hasLairs()) {
+                all.add(Bestiary.met(type));
+                all.add(Bestiary.metRare(type));
+                Bestiary.landsOf(type).forEach(land -> all.add(Bestiary.livesIn(type, land)));
+                Stream.concat(type.gives().stream(), type.givesInNether().stream()).forEach(gift -> all.add(Bestiary.gives(type, gift)));
+            }
+        }
+        for (int page = 1; page <= LorePageItem.PAGES; page++) {
+            all.add(Bestiary.lorePage(page));
+        }
+        return all;
+    }
+
+    private static void chapters(ClientGameTestContext context, Sheet sheet) {
+        for (String chapter : List.of("beasts", "legends", "enchantments", "lore", "maps", "help")) {
+            context.clickScreenButton(TEXT + "chapter." + chapter);
+            finish(context);
+            sheet.shoot(chapter);
+            if (chapter.equals("maps")) {
+                context.clickScreenButton(TEXT + "next");
+                finish(context);
+                sheet.shoot("the first lands");
+            }
+        }
+    }
+
+    private static void beast(ClientGameTestContext context, Sheet sheet, BeastType<?> type) {
+        context.clickScreenButton(TEXT + "chapter." + (type.isBoss() ? "legends" : "beasts"));
+        for (int i = 0; i < 2 && !press(context, type.entity().getDescriptionId()); i++) {
+            context.clickScreenButton(TEXT + "next");
+        }
+        finish(context);
+        sheet.shoot(type.id().getPath());
+    }
+
+    /** @return false if there is no such button on these pages */
+    private static boolean press(ClientGameTestContext context, String text) {
+        boolean isPressed = context.tryClickScreenButton(text);
+        context.waitTicks(1);
+        return isPressed;
+    }
+
+    /** A click beside the book finishes the writing. */
+    private static void finish(ClientGameTestContext context) {
+        context.waitTicks(1);
+        context.getInput().setCursorPos(5, 5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
     }
 
     private static ServerPlayer player(List<ServerPlayer> players) {
         return players.getFirst();
-    }
-
-    private static void open(ClientGameTestContext context) {
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-        context.waitTicks(10);
-        if (!context.computeOnClient(client -> client.gui.screen() instanceof BookViewScreen)) {
-            throw new AssertionError("The book didn't open");
-        }
-    }
-
-    private static void turn(ClientGameTestContext context, int page) {
-        context.runOnClient(client -> ((BookViewScreen) client.gui.screen()).setPage(page));
-        context.waitTicks(3);
     }
 }

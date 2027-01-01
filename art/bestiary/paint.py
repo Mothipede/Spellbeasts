@@ -1,0 +1,343 @@
+"""
+Draws everything one sees in the bestiary, into the textures of the base mod. Needs Pillow and numpy.
+
+    java -cp build/art/classes kit.Poses art/bestiary/poses.txt build/art/poses     after every change to a beast
+    python3 art/bestiary/paint.py
+
+After that, build/art/bestiary.png shows all drawings at once.
+"""
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+import scenes
+from hand import FADED, INK, PAPER, RED, Pose, blend, inked, moved, noise, open_book, rough
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', '..')
+ASSETS = os.path.join(ROOT, 'base/src/main/resources/assets/spellbeasts')
+POSES = os.path.join(ROOT, 'build/art/poses')
+LEATHER = ((38, 9, 10), (82, 20, 22), (118, 38, 36))
+
+# The sizes that BestiaryScreen counts on.
+DRAWING = (128, 98)
+SMALL = (34, 30)
+PERSON = (128, 150)
+IN_THE_AIR = {'bat', 'goldwing', 'hushmoth', 'quiet_one', 'squid'}
+ARCHIVISTS = {'catcher', 'guard', 'scribe', 'keymaster'}
+
+
+def save(image, path):
+    path = os.path.join(ASSETS, 'textures', path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    image.save(path, optimize=True)
+
+
+def place(sheet, image, x, y, size):
+    """In the middle of its place, standing on the lower edge."""
+    sheet.alpha_composite(image, (x + (size[0] - image.width) // 2, y + size[1] - image.height))
+
+
+# Beasts
+
+def beast(name, seed):
+    """One picture with four places: the rough one, the finished one, the rare one and the small one."""
+    pose, on_ground = Pose(f'{POSES}/{name}'), name not in IN_THE_AIR
+    sheet = Image.new('RGBA', (256, 200))
+    size = pose.size_within(*DRAWING)
+    place(sheet, rough(pose, size, seed, on_ground), 0, 0, DRAWING)
+    place(sheet, inked(pose, size, seed, on_ground), 128, 0, DRAWING)
+    if os.path.exists(f'{POSES}/{name}_rare_colour.png'):
+        rare = Pose(f'{POSES}/{name}_rare')
+        place(sheet, inked(rare, rare.size_within(*DRAWING), seed, on_ground), 0, 100, DRAWING)
+    place(sheet, inked(pose, pose.size_within(*SMALL), seed, False, step=.2), 128, 100, SMALL)
+    save(sheet, f'gui/bestiary/beast/{name}.png')
+    return sheet
+
+
+# The lore pages: the rough drawing on the left, the finished one on the right
+
+def lore():
+    scenes.old_door(f'{POSES}/old_door')
+    pages = {1: [('scribe', 128, 146, 0, 2)], 2: [('catcher', 62, 76, 2, 0), ('guard', 70, 92, 58, 30), ('scribe', 58, 72, 4, 78)],
+             3: [('old_door', 126, 120, 1, 14)], 4: [('keymaster', 126, 146, 1, 2)]}
+    for page, people in pages.items():
+        sheet = Image.new('RGBA', (2 * PERSON[0], PERSON[1]))
+        for name, width, height, x, y in people:
+            pose = Pose(f'{POSES}/{name}')
+            size = pose.size_within(width, height)
+            heard = Pose(f'{POSES}/{name}_heard') if name == 'old_door' else pose
+            place(sheet, rough(heard, size, page + 3), x, y, (width, height))
+            place(sheet, inked(pose, size, page + 3, step=.25 if name == 'old_door' else .07), PERSON[0] + x, y, (width, height))
+        save(sheet, f'gui/bestiary/lore/{page}.png')
+        yield sheet
+
+
+# The chapter that Extended adds: its drawing, and its ribbon beside that
+
+def portal():
+    scenes.old_portal(f'{POSES}/old_portal')
+    pose = Pose(f'{POSES}/old_portal')
+    sheet = Image.new('RGBA', (144, PERSON[1]))
+    place(sheet, inked(pose, pose.size_within(126, 130), 9, False, .2), 0, 8, (128, 130))
+    ribbon_strips(sheet, PERSON[0], ['.#####.', '#.....#', '#.#.#.#', '#..#..#', '#.#.#.#', '#.....#', '.#####.'], (112, 52, 84))
+    folder = os.path.join(ROOT, 'extended/src/main/resources/assets/spellbeasts/textures/gui/bestiary')
+    os.makedirs(folder, exist_ok=True)
+    sheet.save(f'{folder}/portal.png', optimize=True)
+    return sheet
+
+
+# The book
+
+ICONS = [
+    ['..#.#..', '..#.#..', '#.....#', '#.###.#', '.#####.', '.#####.', '..#.#..'],
+    ['...#...', '...#...', '..###..', '#######', '..###..', '...#...', '...#...'],
+    ['#######', '#..#..#', '#.##..#', '#..##.#', '#..#..#', '#######', '.#...#.'],
+    ['..###..', '.#...#.', '.#...#.', '..###..', '...#...', '...##..', '...##..'],
+    ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
+    ['..###..', '.#...#.', '....##.', '...#...', '...#...', '.......', '...#...']]
+CLOTH = [(122, 44, 38), (84, 62, 112), (44, 84, 104), (58, 58, 62), (74, 98, 52), (160, 118, 46)]
+
+
+def ribbon(sheet, x, y, length, icon, cloth, thread):
+    """A strip of cloth, 13 wide, with a cut end at the top."""
+    draw = ImageDraw.Draw(sheet)
+    for j in range(length):
+        for i in range(13):
+            if j < 6 - abs(i - 6):
+                continue
+            shade = blend(cloth, (255, 235, 200), .18) if i == 2 else blend(cloth, (0, 0, 0), .35) if i in (0, 12) else blend(cloth, (0, 0, 0), .10 if (i + j) % 3 == 0 else 0)
+            draw.point((x + i, y + j), fill=shade)
+    for j, row in enumerate(icon):
+        for i, mark in enumerate(row):
+            if mark == '#':
+                draw.point((x + 3 + i, y + 8 + j), fill=thread)
+
+
+def ribbon_strips(sheet, x, icon, cloth):
+    """One below the other: closed, closed and lit, and open, which lies on the page."""
+    draw = ImageDraw.Draw(sheet)
+    ribbon(sheet, x, 0, 26, icon, cloth, (240, 222, 182))
+    ribbon(sheet, x, 27, 26, icon, blend(cloth, (255, 226, 170), .55), (255, 255, 255))
+    ribbon(sheet, x, 54, 39, icon, cloth, (240, 222, 182))
+    # Cut off straight, with a shadow on the paper.
+    draw.line((x, 92, x + 12, 92), fill=blend(cloth, (0, 0, 0), .45))
+    draw.line((x + 1, 93, x + 13, 93), fill=(70, 45, 20, 90))
+    draw.line((x + 13, 82, x + 13, 92), fill=(70, 45, 20, 90))
+
+
+def ribbons():
+    sheet = Image.new('RGBA', (96, 96))
+    for n, (icon, cloth) in enumerate(zip(ICONS, CLOTH)):
+        ribbon_strips(sheet, n * 16, icon, cloth)
+    save(sheet, 'gui/bestiary/ribbons.png')
+
+
+def shape(rows):
+    return np.array([[mark == 'x' for mark in row] for row in rows])
+
+
+QUESTION = ['..xxxxx...', '.xx...xx..', 'xx.....xx.', 'x......xx.', '.......xx.', '......xx..', '.....xx...', '....xx....', '....x.....', '....x.....', '..........', '....xx....',
+            '...xxxx...', '....xx....']
+
+
+def question(size):
+    """A question mark drawn with the pen, hatched, for everything that isn't known yet."""
+    small = Image.fromarray(shape(QUESTION).astype('u1') * 255)
+    mark = np.pad(np.asarray(small.resize((10 * size * 2, 14 * size * 2), Image.BICUBIC).resize((10 * size, 14 * size))) > 110, 3)
+    h, w = mark.shape
+    press = noise(w, h, 8, 4)
+    ys, xs = np.mgrid[0:h, 0:w]
+    edge = mark & ~(moved(mark, 1, 0, False) & moved(mark, -1, 0, False) & moved(mark, 0, 1, False) & moved(mark, 0, -1, False))
+    out = np.zeros((h, w, 4), 'u1')
+    out[edge & (press > .2) | mark & ((xs + ys) % 4 == 0) | moved(edge, 2, 1, False) & ~mark & (press > .6)] = (*FADED, 255)
+    return Image.fromarray(out)
+
+
+def marks():
+    """Small things that the pen draws: see the places in BestiaryScreen."""
+    sheet = Image.new('RGBA', (160, 64))
+    draw = ImageDraw.Draw(sheet)
+    for x, colour, is_ticked in ((0, FADED, False), (16, INK, True)):
+        y = 4
+        for a, b in (((0, 1), (0, 7)), ((0, 7), (6, 7)), ((6, 7), (7, 1)), ((7, 1), (1, 0))):
+            draw.line((x + a[0], y + a[1], x + b[0], y + b[1]), fill=colour)
+        if is_ticked:
+            draw.line([(x + 2, y + 3), (x + 3, y + 5), (x + 4, y + 5), (x + 9, y - 2)], fill=RED)
+            draw.line([(x + 2, y + 4), (x + 3, y + 6)], fill=RED)
+    # The line under a title.
+    for x in range(140):
+        draw.point((x, 16 + (1 if (x // 13) % 3 == 1 else 0)), fill=INK)
+    # Arrows that turn the page, and the same with the mouse on them.
+    for x, colour in ((0, blend(FADED, INK, .35)), (20, RED)):
+        draw.line([(x + 1, 27), (x + 6, 26), (x + 15, 27)], fill=colour)
+        draw.line([(x + 15, 27), (x + 10, 22)], fill=colour)
+        draw.line([(x + 15, 27), (x + 11, 32), (x + 10, 32)], fill=colour)
+        back = sheet.crop((x, 20, x + 18, 34)).transpose(Image.FLIP_LEFT_RIGHT)
+        sheet.paste(back, (x + 40, 20))
+    sheet.alpha_composite(question(2), (96, 18))
+    save(sheet, 'gui/bestiary/marks.png')
+
+
+def torn():
+    """The rest of a page that somebody tore out, along the fold."""
+    sheet = Image.new('RGBA', (48, 194))
+    wide, fine = noise(200, 210, 5, 8), noise(200, 210, 3, 2)
+    for y in range(194):
+        edge = int(8 + wide[y, 10] * 16 + fine[y, 5] * 5)
+        for x in range(edge - 3, edge + 3):
+            sheet.putpixel((x, y), (150, 122, 82, 255) if x >= edge else (246, 234, 205, 255))
+    save(sheet, 'gui/bestiary/torn.png')
+
+
+# Maps: one painted map for each land, in the order of BeastGroup
+
+WATER = (118, 164, 178)
+# colour of the land, of its water, how much of it is water, the sign on the land
+LANDS = [((218, 202, 150), WATER, .50, 'grass'), ((172, 184, 112), WATER, .34, 'grass'), ((134, 160, 96), WATER, .32, 'tree'), ((146, 150, 98), (112, 138, 120), .44, 'reed'),
+         ((226, 230, 228), (150, 186, 204), .36, 'pine'), ((170, 166, 156), WATER, .28, 'peak'), ((224, 190, 126), (196, 132, 84), .34, 'dune'), ((96, 146, 80), WATER, .34, 'palm'),
+         ((156, 150, 142), (92, 88, 90), .40, 'stone'), ((118, 110, 138), (58, 52, 74), .42, 'crystal'), ((150, 64, 58), (224, 122, 46), .40, 'flame')]
+
+
+def sign(draw, kind, x, y):
+    strokes = {
+        'grass': [((0, 0), (-1, -3)), ((1, 0), (1, -3)), ((2, 0), (3, -3))],
+        'reed': [((0, 0), (0, -5)), ((2, 0), (2, -4)), ((4, 0), (5, -5))],
+        'tree': [((1, 1), (1, -2)), ((-1, -2), (3, -2)), ((-2, -3), (-1, -6)), ((-1, -6), (3, -6)), ((4, -5), (3, -2))],
+        'pine': [((1, 1), (1, -7)), ((-2, -1), (1, -4)), ((1, -4), (4, -1)), ((-1, -4), (1, -7)), ((1, -7), (3, -4))],
+        'peak': [((-4, 1), (1, -6)), ((1, -6), (6, 1)), ((1, -6), (2, -2)), ((-1, -3), (1, -2))],
+        'dune': [((-4, 0), (0, -2)), ((0, -2), (5, 0)), ((1, -1), (2, 0))],
+        'palm': [((1, 1), (2, -5)), ((2, -5), (-2, -4)), ((2, -5), (6, -4)), ((2, -5), (0, -7)), ((2, -5), (4, -7))],
+        'stone': [((-2, 0), (-1, -3)), ((-1, -3), (2, -3)), ((2, -3), (4, 0)), ((-2, 0), (4, 0))],
+        'crystal': [((0, 0), (-1, -4)), ((-1, -4), (1, -7)), ((1, -7), (3, -4)), ((3, -4), (2, 0)), ((1, -7), (1, 0))],
+        'flame': [((0, 0), (-2, -3)), ((-2, -3), (1, -7)), ((1, -7), (1, -4)), ((1, -4), (4, -5)), ((4, -5), (2, 0))]}[kind]
+    for a, b in strokes:
+        draw.line((x + a[0], y + a[1], x + b[0], y + b[1]), fill=INK)
+
+
+def land_map(number, w=126, h=92):
+    land, water, much, kind = LANDS[number]
+    seed = (11, 21, 34, 41, 52, 63, 7, 85, 91, 103, 5)[number]
+    height = noise(w, h, 30, seed) * .8 + noise(w, h, 13, 4 + number) * .2
+    edge = np.quantile(height, much)
+    wet = height < edge
+    strength = noise(w, h, 9, 7)[..., None] * .25 + .62
+    a = np.zeros((h, w, 4), 'u1')
+    a[..., 3] = 255
+    a[..., :3] = (np.where(wet[..., None], np.array(water, float), np.array(land, float)) * strength + PAPER * (1 - strength)).clip(0, 255)
+    shallow = wet & (height > edge - .05)
+    a[shallow, :3] = a[shallow, :3] * .5 + np.array(blend(water, (255, 255, 240), .5)) * .5
+    shore = wet & ~(moved(wet, 1, 0, True) & moved(wet, 0, 1, True) & moved(wet, -1, 0, True) & moved(wet, 0, -1, True))
+    a[shore] = (*INK, 255)
+    image = Image.fromarray(a)
+    draw = ImageDraw.Draw(image)
+    way = [(int(16 + 72 * i / 64), int(74 - 50 * i / 64 + 5 * np.sin(i / 64 * 7))) for i in range(0, 64, 6)]
+    signs = [(88, 22)] + way[::2]
+    rng = np.random.default_rng(number + 3)
+    for _ in range(400):
+        x, y = int(rng.integers(9, w - 12)), int(rng.integers(11, h - 8))
+        if any(abs(x - p) < 17 and abs(y - q) < 12 for p, q in signs) or len(signs) > 26:
+            continue
+        around = wet[max(0, y - 6):y + 4, max(0, x - 5):x + 8]
+        if around.all():
+            draw.line([(x - 3, y), (x - 1, y - 1), (x + 1, y), (x + 3, y - 1), (x + 5, y)], fill=blend(water, (20, 20, 30), .5))
+        elif not around.any():
+            sign(draw, kind, x, y)
+        else:
+            continue
+        signs.append((x, y))
+    for x, y in way:
+        draw.line((x, y, x + 3, y - 2), fill=RED)
+    for k in (0, 1):
+        draw.line((84 + k, 18, 92 + k, 26), fill=RED)
+        draw.line((92 + k, 18, 84 + k, 26), fill=RED)
+    draw.rectangle((0, 0, w - 1, h - 1), outline=INK)
+    draw.rectangle((2, 2, w - 3, h - 3), outline=(150, 122, 86))
+    return image
+
+
+def maps():
+    sheet = Image.new('RGBA', (512, 288))
+    for number in range(len(LANDS)):
+        sheet.alpha_composite(land_map(number), (number % 4 * 128, number // 4 * 96))
+    scenes.enchanting_table(f'{POSES}/enchanting_table')
+    table = Pose(f'{POSES}/enchanting_table')
+    place(sheet, inked(table, table.size_within(104, 78), 4, False, .08), 384, 192, (128, 96))
+    save(sheet, 'gui/bestiary/maps.png')
+    return sheet
+
+
+# Handwriting
+
+LETTERS = ''.join(chr(c) for c in [*range(33, 127), *range(161, 384)]) + '“”„‘’…–—'
+# Between two letters it moves the second one up to the first. Nobody types it: see Pen.
+CLOSER = '\ue000'
+SMALL_G = ['..xxx', '.x..x', '.x..x', '..xxx', '...x.', '...x.', 'xxx..']
+HANDS = {'handwriting': ('kalam', 12, 4), 'handwriting_title': ('caveat', 19, 6), 'handwriting_heading': ('caveat', 16, 5), 'handwriting_small': ('caveat', 13, 3)}
+
+
+def handwriting():
+    """Turns the pen's letters into pixels. A letter that the hand doesn't know is left to the font of the game."""
+    from fontTools.ttLib import TTFont
+    for name, (file, size, space) in HANDS.items():
+        path = f'{HERE}/fonts/{file}.ttf'
+        known = TTFont(path).getBestCmap()
+        font = ImageFont.truetype(path, size)
+        letters = [c for c in LETTERS if ord(c) in known and font.getmask(c).getbbox()]
+        letters += ['\0'] * (-len(letters) % 16)
+        ascent, descent = font.getmetrics()
+        cell, high = size + 8, ascent + descent
+        sheet = Image.new('RGBA', (16 * cell, len(letters) // 16 * high))
+        for i, letter in enumerate(letters):
+            if letter == '\0':
+                continue
+            one = Image.new('1', (cell + 10, high))
+            ImageDraw.Draw(one).text((5, 0), letter, font=font, fill=1)
+            if size == 13 and letter == 'g':
+                # This small, the font's own looks like an s.
+                top = one.getbbox()[1]
+                one = Image.new('1', one.size)
+                for y, row in enumerate(SMALL_G):
+                    for x, mark in enumerate(row):
+                        one.putpixel((5 + x, top + y), mark == 'x')
+            left = one.getbbox()[0]
+            if file == 'kalam' and letter in 'ij':
+                # This small, the dot runs into the letter.
+                dot = one.getbbox()[1]
+                ImageDraw.Draw(one).line((0, dot + 1, one.width, dot + 1), fill=0)
+            white = Image.new('RGBA', one.size, (255, 255, 255, 255))
+            sheet.paste(white.crop((left, 0, left + cell, high)), (i % 16 * cell, i // 16 * high), one.crop((left, 0, left + cell, high)))
+        save(sheet, f'font/{name}.png')
+        rows = [''.join(letters[i:i + 16]) for i in range(0, len(letters), 16)]
+        providers = [{'type': 'space', 'advances': {' ': space, CLOSER: -1}},
+                     {'type': 'bitmap', 'file': f'spellbeasts:font/{name}.png', 'height': high, 'ascent': ascent, 'chars': rows},
+                     {'type': 'reference', 'id': 'minecraft:default'}]
+        os.makedirs(f'{ASSETS}/font', exist_ok=True)
+        with open(f'{ASSETS}/font/{name}.json', 'w') as out:
+            json.dump({'providers': providers}, out, indent=2, ensure_ascii=True)
+            out.write('\n')
+
+
+def main():
+    names = [line.split()[0] for line in open(f'{HERE}/poses.txt') if line.strip() and not line.startswith('#')]
+    save(open_book(316, 204, LEATHER), 'gui/bestiary/book.png')
+    ribbons()
+    marks()
+    torn()
+    handwriting()
+    sheets = [maps(), *lore()]
+    portal()
+    if 'quick' not in sys.argv:
+        sheets += [beast(name, seed) for seed, name in enumerate(names) if name not in ARCHIVISTS]
+    look = Image.new('RGBA', (6 * 260, 1700), (228, 210, 172, 255))
+    look.alpha_composite(sheets[0], (0, 0))
+    for i, sheet in enumerate(sheets[1:]):
+        look.alpha_composite(sheet, (520 + i * 260, 0) if i < 4 else ((i - 4) % 6 * 260, 300 + (i - 4) // 6 * 204))
+    look.convert('RGB').save(os.path.join(ROOT, 'build/art/bestiary.png'))
+
+
+if __name__ == '__main__':
+    main()

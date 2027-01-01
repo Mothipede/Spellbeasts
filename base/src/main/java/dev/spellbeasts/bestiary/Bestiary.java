@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
@@ -37,12 +38,14 @@ import org.jspecify.annotations.Nullable;
 public record Bestiary(Set<String> finds) {
     private static final Bestiary EMPTY = new Bestiary(Set.of());
     private static final Codec<Bestiary> CODEC = Codec.STRING.listOf().xmap(list -> new Bestiary(Set.copyOf(list)), one -> List.copyOf(new TreeSet<>(one.finds)));
-    private static final AttachmentType<Bestiary> TYPE = AttachmentRegistry.create(Spellbeasts.id("bestiary"), builder -> builder
+    static final AttachmentType<Bestiary> TYPE = AttachmentRegistry.create(Spellbeasts.id("bestiary"), builder -> builder
             .persistent(CODEC).copyOnDeath()
             .syncWith(ByteBufCodecs.fromCodecWithRegistries(CODEC), AttachmentSyncPredicate.targetOnly()));
 
     public static void register() {
         BestiaryItem.register();
+        LorePageItem.register();
+        ReadPages.register();
         // A blow that kills is not among the first ones. A win is noted with its reward.
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> blow(victim, source.getEntity()));
         ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> blow(victim, source.getEntity()));
@@ -70,8 +73,14 @@ public record Bestiary(Set<String> finds) {
         return "gives/" + type.id() + "/" + enchantment.identifier();
     }
 
-    public static String mapItem(BeastGroup land) {
-        return "map/" + land.getSerializedName();
+    /** That there is a rare one of its kind, by having fought it. */
+    public static String metRare(BeastType<?> type) {
+        return "rare/" + type.id();
+    }
+
+    /** @param page from 1 to {@link LorePageItem#PAGES} */
+    public static String lorePage(int page) {
+        return "lore/" + page;
     }
 
     // What is found out
@@ -90,8 +99,15 @@ public record Bestiary(Set<String> finds) {
         if (!beast.beastType().hasLairs() || beast.isBorrowed() || beast.isHelper()) {
             return;
         }
+        Set<String> news = new TreeSet<>(Set.of(met(beast.beastType())));
+        if (beast.isRare()) {
+            news.add(metRare(beast.beastType()));
+        }
         BeastGroup land = LairKeeper.landOf((ServerLevel) beast.level(), beast);
-        note(player, land == null ? Set.of(met(beast.beastType())) : Set.of(met(beast.beastType()), livesIn(beast.beastType(), land)));
+        if (land != null) {
+            news.add(livesIn(beast.beastType(), land));
+        }
+        note(player, news);
     }
 
     /** @return how much of it was new. The very first find brings the book itself, unless the player has made one */
@@ -105,6 +121,12 @@ public record Bestiary(Set<String> finds) {
         player.setAttached(TYPE, new Bestiary(Set.copyOf(all)));
         player.connection.send(new ClientboundSoundEntityPacket(SoundEvents.BOOK_PAGE_TURN,
                 SoundSource.PLAYERS, player, 1, 1, player.getRandom().nextLong()));
+        for (int page = 1; page <= LorePageItem.PAGES; page++) {
+            if (all.contains(lorePage(page))) {
+                award(player, "lore_page", page);
+                award(player, "all_lore_pages", page);
+            }
+        }
         if (old.isEmpty()) {
             player.sendSystemMessage(Component.translatable("spellbeasts.bestiary.begun"));
             if (!player.getInventory().contains(stack -> stack.is(BestiaryItem.ITEM))) {
@@ -112,6 +134,13 @@ public record Bestiary(Set<String> finds) {
             }
         }
         return all.size() - old.size();
+    }
+
+    private static void award(ServerPlayer player, String advancement, int page) {
+        AdvancementHolder holder = player.level().getServer().getAdvancements().get(Spellbeasts.id(advancement));
+        if (holder != null) {
+            player.getAdvancements().award(holder, "page_" + page);
+        }
     }
 
     /** The other player learns what they didn't know yet. Nobody loses anything. */

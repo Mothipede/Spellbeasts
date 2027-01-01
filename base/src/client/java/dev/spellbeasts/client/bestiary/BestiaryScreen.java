@@ -1,153 +1,263 @@
 package dev.spellbeasts.client.bestiary;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.bestiary.Bestiary;
+import dev.spellbeasts.bestiary.ReadPages;
+import java.util.HashSet;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.components.PlainTextButton;
-import net.minecraft.client.gui.screens.inventory.BookViewScreen;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
 
-/** The game's own book screen, bound in leather, with the beasts standing on their pages. */
-final class BestiaryScreen extends BookViewScreen {
-    private static final Identifier BOOK = Spellbeasts.id("textures/gui/bestiary.png");
-    private static final int BOOK_WIDTH = 146;
-    private static final int BOOK_HEIGHT = 180;
-    private static final int TOP = 2;
-    private static final int PICTURE_TOP = TOP + 26;
-    private static final int PICTURE_HEIGHT = 48;
-    private static final int BOSS_PICTURE_HEIGHT = 9 * BestiaryPages.BOSS_PICTURE_LINES - 4;
-    private static final int NIGHT = 0xFF14121F;
-    private static final int GOLD = 0xFFC28F2A;
-    private static final int BRIGHT_GOLD = 0xFFFBE58C;
+/**
+ * An old book, written by hand. Nothing moves in it, with two exceptions: the ink writes itself on a page that is looked at for the
+ * first time, and the bookmark of a chapter with news pulses until somebody opens it.
+ */
+final class BestiaryScreen extends Screen implements BestiaryPages.Reader {
+    private static final Identifier BOOK = Spellbeasts.id("textures/gui/bestiary/book.png");
+    private static final Identifier TORN = Spellbeasts.id("textures/gui/bestiary/torn.png");
+    /** The book with the ribbons that stand out above it. */
+    private static final int WIDTH = 330;
+    private static final int HEIGHT = 232;
+    private static final int BOOK_X = 7;
+    private static final int BOOK_Y = 24;
+    /** Here begins the paper, and closed ribbons end. */
+    private static final int PAPER_Y = 30;
+    private static final int RIBBON_WIDTH = 13;
+    private static final int CLOSED = 26;
+    private static final int OPEN = 40;
+    /** Two bumps and a rest, in ticks. */
+    private static final int PULSE = 28;
+    private static final int BUMP = 6;
+
+    // The book opens where it was closed.
+    private static int spread;
 
     private final Player reader;
-    private Bestiary known;
-    private BestiaryPages written;
-    private int page;
-    /** The beast on this page, made only to be drawn. */
-    private @Nullable Entity model;
+    private final BestiaryPages pages;
+    /** What the server knows of, and what it is just being told. */
+    private final Set<String> read;
+    private Pen pen = new Pen(0, 0, button -> { });
     private int age;
+    private int opened;
+    private String page = "";
 
     BestiaryScreen(Player reader) {
-        this(reader, Bestiary.of(reader));
-    }
-
-    private BestiaryScreen(Player reader, Bestiary known) {
-        this(reader, known, new BestiaryPages(known, reader.registryAccess()));
-    }
-
-    private BestiaryScreen(Player reader, Bestiary known, BestiaryPages written) {
-        super(new BookAccess(written.pages));
+        super(Component.translatable("item.spellbeasts.bestiary"));
         this.reader = reader;
-        this.known = known;
-        this.written = written;
+        pages = new BestiaryPages(reader, this);
+        read = new HashSet<>(ReadPages.of(reader));
+        spread = Math.min(spread, pages.spreads.size() - 1);
     }
 
-    private void open(int page) {
-        this.page = page;
-        BeastType<?> type = written.pictures.get(page);
-        model = type == null ? null : type.entity().create(reader.level(), EntitySpawnReason.LOAD);
-        if (model != null) {
-            // It is in no world, which would give it a number, and the game refuses to draw anything without one.
-            model.setId(-1);
+    private int left() {
+        return (width - WIDTH) / 2;
+    }
+
+    private int top() {
+        return (height - HEIGHT) / 2;
+    }
+
+    private Spread spread() {
+        return pages.spreads.get(spread);
+    }
+
+    // Turning the pages
+
+    @Override
+    public void open(int to) {
+        if (to < 0 || to >= pages.spreads.size() || to == spread) {
+            return;
         }
+        spread = to;
+        pages.turned();
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN));
+        rebuildWidgets();
     }
 
-    // The game's screen keeps its page to itself, so it is counted along here.
-
     @Override
-    public boolean setPage(int page) {
-        boolean isTurned = super.setPage(page);
-        if (isTurned) {
-            open(Math.clamp(page, 0, written.pages.size() - 1));
+    public void again() {
+        rebuildWidgets();
+    }
+
+    /** Goes to the news if there is some, and else to the beginning. */
+    private void openChapter(int chapter) {
+        int to = pages.startOf(chapter);
+        Set<String> news = new HashSet<>();
+        for (int i = pages.spreads.size() - 1; i >= 0; i--) {
+            if (pages.spreads.get(i).chapter() == chapter && !news(pages.spreads.get(i)).isEmpty()) {
+                news.addAll(news(pages.spreads.get(i)));
+                to = i;
+            }
         }
-        return isTurned;
+        remember(news);
+        open(to);
     }
 
-    @Override
-    protected void pageBack() {
-        super.pageBack();
-        open(Math.max(page - 1, 0));
+    /** What the player has found out and not seen in the book yet. */
+    private Set<String> news(Spread one) {
+        Set<String> news = new HashSet<>(one.tells());
+        news.removeIf(find -> !pages.known.knows(find) || read.contains(find));
+        return news;
     }
 
-    @Override
-    protected void pageForward() {
-        super.pageForward();
-        open(Math.min(page + 1, written.pages.size() - 1));
+    private void remember(Set<String> news) {
+        if (read.addAll(news)) {
+            ClientPlayNetworking.send(new ReadPages(news));
+        }
     }
 
     @Override
     protected void init() {
-        super.init();
-        Component contents = Component.translatable("spellbeasts.bestiary.contents").withColor(BestiaryPages.LINK).withoutShadow();
-        addRenderableWidget(new PlainTextButton((width - font.width(contents)) / 2 - 5, TOP + 160, font.width(contents), 9, contents,
-                button -> forcePage(0), font));
+        pen = new Pen(left(), top(), this::addRenderableWidget);
+        for (int chapter = 0; chapter < Chapter.ALL.size(); chapter++) {
+            addRenderableWidget(new RibbonButton(chapter));
+        }
+        spread().content().accept(pen);
+        int number = BestiaryPages.firstPage(spread);
+        Component next = Component.literal(String.valueOf(number + 1));
+        pen.line(Pen.Hand.SMALL, Component.literal(String.valueOf(number)), Pen.LEFT, 207, Pen.FADED);
+        pen.line(Pen.Hand.SMALL, next, Pen.RIGHT + Pen.WIDTH - pen.width(Pen.Hand.SMALL, next), 207, Pen.FADED);
+        if (spread > 0) {
+            pen.arrow(true, Pen.LEFT + 18, Component.translatable("spellbeasts.bestiary.back"), () -> open(spread - 1));
+        }
+        if (spread < pages.spreads.size() - 1) {
+            pen.arrow(false, Pen.RIGHT + Pen.WIDTH - 36, Component.translatable("spellbeasts.bestiary.next"), () -> open(spread + 1));
+        }
+
+        String before = page;
+        page = ReadPages.page(spread().name().get());
+        if (!read.contains(page)) {
+            opened = age;
+        } else if (!page.equals(before)) {
+            opened = age - Pen.WRITING_TIME;
+        }
+        Set<String> seen = news(spread());
+        seen.add(page);
+        remember(seen);
     }
 
     @Override
     public void tick() {
         age++;
         // The world goes on while the book is open.
-        if (Bestiary.of(reader) != known) {
-            known = Bestiary.of(reader);
-            written = new BestiaryPages(known, reader.registryAccess());
-            setBookAccess(new BookAccess(written.pages));
-            open(page);
+        if (Bestiary.of(reader) != pages.known) {
+            pages.known = Bestiary.of(reader);
+            rebuildWidgets();
         }
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_PAGEUP || event.key() == InputConstants.KEY_LEFT) {
+            open(spread - 1);
+            return true;
+        }
+        if (event.key() == InputConstants.KEY_PAGEDOWN || event.key() == InputConstants.KEY_RIGHT) {
+            open(spread + 1);
+            return true;
+        }
+        if (minecraft.options.keyInventory.matches(event)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double across, double up) {
+        open(spread - (int) Math.signum(up));
+        return true;
+    }
+
+    /** Whoever doesn't want to wait for the ink clicks. */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDouble) {
+        opened = Math.min(opened, age - Pen.WRITING_TIME);
+        return super.mouseClicked(event, isDouble);
+    }
+
+    // Drawing
+
+    private float partialTick() {
+        return minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
         super.extractBackground(graphics);
-        int left = (width - 192) / 2 + 20;
-        graphics.blit(GuiPipeline.TEXTURED, BOOK, left, TOP, 0, 0, BOOK_WIDTH, BOOK_HEIGHT, BOOK_WIDTH, BOOK_HEIGHT);
-        if (model != null) {
-            boolean isBoss = written.pictures.get(page).isBoss();
-            if (isBoss) {
-                frame(graphics, left + 10, PICTURE_TOP, left + BOOK_WIDTH - 10, PICTURE_TOP + BOSS_PICTURE_HEIGHT);
-            }
-            drawModel(graphics, left + 10, PICTURE_TOP, isBoss ? BOSS_PICTURE_HEIGHT : PICTURE_HEIGHT);
+        int x = left();
+        int y = top();
+        graphics.blit(GuiPipeline.TEXTURED, BOOK, x + BOOK_X, y + BOOK_Y, 0, 0, 316, 204, 316, 204);
+        if (pages.isTorn(spread())) {
+            graphics.blit(GuiPipeline.TEXTURED, TORN, x + Pen.RIGHT - 9, y + PAPER_Y - 1, 0, 0, 48, 194, 48, 194);
         }
+        pen.draw(graphics, age - opened + partialTick());
     }
 
-    /** A spell boss stands before the night, in a golden frame. */
-    private static void frame(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom) {
-        graphics.fill(left, top, right, bottom, GOLD);
-        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, NIGHT);
-        for (int x : new int[] {left - 1, right - 2}) {
-            for (int y : new int[] {top - 1, bottom - 2}) {
-                graphics.fill(x, y, x + 3, y + 3, BRIGHT_GOLD);
-            }
-        }
-    }
+    /** A strip of cloth between the pages. That of the open chapter lies on the paper, the others disappear behind its edge. */
+    private final class RibbonButton extends Button {
+        private final int number;
+        private final Chapter chapter;
+        private final boolean isOpen;
 
-    /** It turns slowly. */
-    private void drawModel(GuiGraphicsExtractor graphics, int x, int y, int height) {
-        model.tickCount = age;
-        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        if (minecraft.getEntityRenderDispatcher().getRenderer(model).createRenderState(model, partialTick)
-                instanceof LivingEntityRenderState state) {
-            state.shadowPieces.clear();
-            state.outlineColor = 0;
-            // Room for antlers, wings and tails, which stand out of the box in which it can be hit.
-            float size = Math.min(height / (state.boundingBoxHeight / state.scale * 1.7F),
-                    (BOOK_WIDTH - 20) / (state.boundingBoxWidth / state.scale * 2.2F));
-            state.scale = 1;
-            state.bodyRot = 215 + (age + partialTick) * 1.5F;
-            state.yRot = 0;
-            state.xRot = 0;
-            graphics.entity(state, size, new Vector3f(0, (height / 2F - 3) / size, 0), new Quaternionf().rotateZ((float) Math.PI), null,
-                    x, y, x + BOOK_WIDTH - 20, y + height);
+        private RibbonButton(int number) {
+            super(left() + Chapter.ribbonX(number), top() + 2, RIBBON_WIDTH, PAPER_Y - 2, Chapter.ALL.get(number).title(), button -> openChapter(number), DEFAULT_NARRATION);
+            this.number = number;
+            chapter = Chapter.ALL.get(number);
+            isOpen = spread().chapter() == number;
+            setTooltip(Tooltip.create(getMessage()));
+        }
+
+        /** From 0 to 1 and back, twice, and then nothing for a while. */
+        private float pulse() {
+            if (pages.spreads.stream().noneMatch(one -> one.chapter() == number && !news(one).isEmpty())) {
+                return 0;
+            }
+            float time = (age + partialTick()) % PULSE;
+            return time < 2 * BUMP ? (float) Math.sin(time % BUMP / BUMP * Math.PI) : 0;
+        }
+
+        private void strip(GuiGraphicsExtractor graphics, int y, int v, int height, int color) {
+            graphics.blit(GuiPipeline.TEXTURED, chapter.ribbons(), getX(), y, chapter.u(), v, RIBBON_WIDTH + 1, height, chapter.ribbonsWidth(), chapter.ribbonsHeight(), color);
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            float pulse = pulse();
+            int y = top() + 9 - Math.round(pulse * 5) - (isHighlighted() && !isOpen ? 1 : 0);
+            if (isOpen) {
+                strip(graphics, top() + 2, CLOSED + 1 + CLOSED + 1, OPEN, -1);
+                return;
+            }
+            graphics.enableScissor(getX(), 0, getRight(), top() + PAPER_Y);
+            strip(graphics, y, 0, CLOSED, -1);
+            if (pulse > 0) {
+                strip(graphics, y, CLOSED + 1, CLOSED, (int) (pulse * 200) << 24 | 0xFFFFFF);
+            }
+            graphics.disableScissor();
+        }
+
+        @Override
+        public void playDownSound(SoundManager sounds) {
+            // The page that turns is heard instead.
         }
     }
 }

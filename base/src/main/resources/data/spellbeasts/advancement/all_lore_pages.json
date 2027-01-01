@@ -1,0 +1,43 @@
+{
+  "parent": "spellbeasts:lore_page",
+  "criteria": {
+    "page_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "page_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "page_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "page_4": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "page_1"
+    ],
+    [
+      "page_2"
+    ],
+    [
+      "page_3"
+    ],
+    [
+      "page_4"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancements.spellbeasts.all_lore_pages.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.all_lore_pages.description"
+    },
+    "icon": {
+      "id": "spellbeasts:bestiary"
+    },
+    "frame": "goal"
+  }
+}

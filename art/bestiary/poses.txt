@@ -1,0 +1,39 @@
+# The poses that the bestiary shows: its name in the book, painter, animation, tick, turn to the side, seen from above, and the look if it isn't the first.
+anvilback      Anvilback      walk   6  42 14
+bat            Bat            fly    4  32 6
+cinder         Cinder         walk   6  52 10
+dart_frog      Dartfrog       idle   6  40 18
+emberwolf      Emberwolf      walk   6  55 8
+goldwing       Goldwing       fly    3  38 14
+gravemare      Gravemare      walk   6  55 8
+hushmoth       Hushmoth       open   6  28 10
+ice_bear       IceBear        walk   6  48 10
+kitefox        Kitefox        walk   6  52 10
+lava_lizard    LavaLizard     walk   6  50 20
+leadtoad       Leadtoad       idle   6  38 14
+mending_stag   MendingStag    walk   6  50 6
+mockmonkey     Mockmonkey     idle   6  45 10
+mother_shell   MotherShell    walk   6  46 12
+newt           Newt           walk   6  52 22
+nine_blades    NineBlades     walk   6  52 10
+owl            Owl            idle   6  30 6
+penguin        Penguin        walk   6  40 6
+quarrymole     Quarrymole     walk   6  42 12
+quiet_one      QuietOne       idle   6  28 8
+rattlequill    Rattlequill    walk   6  52 12
+razorback      Razorback      walk   6  50 10
+rimehare       Rimehare       idle   6  50 10
+riptail        Riptail        walk   6  52 12
+rock_beetle    RockBeetle     walk   6  42 20
+scorpion       Scorpion       idle   6  40 18
+squid          Squid          swim   6  55 10
+stormheron     Stormheron     walk   6  50 6
+switchtail     Switchtail     walk   6  52 10
+thousandshard  Thousandshard  walk   6  50 22
+web_spider     WebSpider      idle   6  38 18
+
+# The Archivists, for their own pages.
+catcher        Binder         idle         8  24 4  0
+guard          Binder         guard_idle   8  30 4  1
+scribe         Binder         scribe_idle  8  30 4  2
+keymaster      Keymaster      idle         8  24 4
