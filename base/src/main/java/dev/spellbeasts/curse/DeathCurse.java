@@ -62,8 +62,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class DeathCurse {
     /**
-     * Beasts that count as one kind: a win over any of them lifts the curse of any other. Empty here; a mod built on this one that
-     * adds to it also has the text {@code spellbeasts.death_curse.by_kin}, which says who they are.
+     * Beasts that count as one kind: a win over any of them lifts the curse of any other. Empty here, for a mod built on
+     * this one.
      */
     public static final Set<Identifier> KIN = new HashSet<>();
 
@@ -175,9 +175,7 @@ public final class DeathCurse {
         if (!SpellbeastsConfig.get().deathCurse || !canCurse(killer)) {
             return;
         }
-        if (Runes.loseUse(player) > 0) {
-            player.sendSystemMessage(Component.translatable("spellbeasts.death_curse.runes"));
-        }
+        Runes.loseUse(player);
         if (killer instanceof BeastEntity beast) {
             curse(player, beast.beastType());
         } else {
@@ -214,8 +212,6 @@ public final class DeathCurse {
         }
         player.setAttached(CURSES, curses);
         add(player, new Curse(type.id(), Optional.of(affliction)));
-        player.sendSystemMessage(Component.translatable(KIN.contains(type.id()) ? "spellbeasts.death_curse.by_kin" : "spellbeasts.death_curse.by_beast",
-                type.displayName(), Component.translatable("spellbeasts.death_curse." + affliction.name())));
     }
 
     /**
@@ -230,8 +226,6 @@ public final class DeathCurse {
         Curse before = of(player).stream().filter(curse -> curse.affliction().equals(Optional.of(own))).findFirst().orElse(null);
         if (before == null) {
             add(player, new Curse(type.id(), Optional.of(own)).withTicksLeft(ticks));
-            player.sendSystemMessage(Component.translatable("spellbeasts.death_curse.by_blow", type.displayName(),
-                    Component.translatable("spellbeasts.death_curse." + own.name())));
         } else if (!before.stays()) {
             player.setAttached(CURSES, of(player).stream()
                     .map(curse -> curse == before ? curse.withTicksLeft(curse.ticksLeft() + ticks) : curse).toList());
@@ -263,8 +257,6 @@ public final class DeathCurse {
         Curse curse = of(player).stream().filter(DeathCurse::isByBinders).findFirst().orElseThrow();
         ItemStack stack = Util.getRandom(free, player.getRandom());
         stack.set(CurseMark.COMPONENT, new CurseMark(player.getUUID(), curse.id()));
-        player.sendSystemMessage(Component.translatable("spellbeasts.death_curse.by_binder", stack.getHoverName(),
-                curseFor(player, stack).value().description()));
     }
 
     private static boolean isByBinders(Curse curse) {

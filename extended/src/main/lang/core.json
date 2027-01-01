@@ -1,7 +1,6 @@
 {
   "spellbeasts.beast_with_name": "%s, %s",
   "spellbeasts.beast_with_level": "%s %s",
-  "spellbeasts.foe.remembers": "%s will not forget you",
   "commands.spellbeasts.nothing_fits": "No beast fits this place and time",
   "commands.spellbeasts.tracks": "%s appeared %s blocks away"
 }
