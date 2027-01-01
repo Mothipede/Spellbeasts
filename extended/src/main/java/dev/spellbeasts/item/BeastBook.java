@@ -6,7 +6,6 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.ExtendedBeast;
-import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import java.util.function.Consumer;
@@ -34,7 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A book that holds one beast. Use it and the beast helps you for a while, unless it is a curse or an Elder; sneak and use it
+ * A book that holds one beast. Use it and the beast helps you for a while, unless it is a curse; sneak and use it
  * and the beast goes free.
  * While it helps, the book still holds it, so it can never be lost.
  */
@@ -75,10 +74,6 @@ public final class BeastBook extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines,
                                 TooltipFlag flag) {
-        // First, because a book whose beast is unknown opens a page as well.
-        if (ExtendedConfig.get().bookshelfDoorways) {
-            lines.accept(Component.translatable("spellbeasts.tooltip.book.page").withStyle(ChatFormatting.GRAY));
-        }
         BoundBeast beast = BeastItems.beasts(stack).stream().findFirst().orElse(null);
         BeastType<?> type = beast == null ? null : beast.resolve();
         if (type == null) {
@@ -91,9 +86,9 @@ public final class BeastBook extends Item {
         lines.accept(Component.translatable("spellbeasts.tooltip.book.free").withStyle(ChatFormatting.GRAY));
     }
 
-    /** Curses and Elders serve nobody; they can only be set free. */
+    /** Curses serve nobody; they can only be set free. */
     private static boolean canHelp(BoundBeast beast, BeastType<?> type) {
-        return !BeastTraits.of(type).curse() && !beast.elder();
+        return !BeastTraits.of(type).curse();
     }
 
     @Override

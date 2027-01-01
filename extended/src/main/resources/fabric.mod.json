@@ -3,7 +3,7 @@
   "id": "spellbeasts_extended",
   "version": "${version}",
   "name": "Spellbeasts Extended",
-  "description": "Puts the beasts into your things: powers, books, hammers, the Rune Wilds and the bosses in their fortresses. Needs Spellbeasts.",
+  "description": "Puts the beasts into your things: powers, books, the Rune Wilds, the shapeshifters and The Founder. Needs Spellbeasts.",
   "icon": "assets/spellbeasts_extended/icon.png",
   "environment": "*",
   "mixins": [

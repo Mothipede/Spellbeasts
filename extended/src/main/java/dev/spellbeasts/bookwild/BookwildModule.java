@@ -4,6 +4,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.colosseum.ColosseumModule;
+import dev.spellbeasts.gate.GateTravel;
 import java.util.Locale;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -15,12 +16,9 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.portal.TeleportTransition;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The Bookwild: its blocks, items and terrain features. The portal that leads there is in {@code dev.spellbeasts.gate}.
@@ -34,9 +32,9 @@ import org.jspecify.annotations.Nullable;
  *     may wait for night or noon.
  * <li>Beasts and camps: use the biome keys below, or list the biomes in a {@code spellbeasts:spawns/<id>} tag. The biomes
  *     have no vanilla mob spawns. Beasts never go through a page.
- * <li>Fortresses and arenas: add them as structures with {@code "terrain_adaptation"}; the terrain already honours it. The
+ * <li>Arenas: add them as structures with {@code "terrain_adaptation"}; the terrain already honours it. The
  *     golden plains are the flattest land.
- * <li>Moving players: {@link Doorways#enter} gives the trip in from any position and always leaves a way back.
+ * <li>Moving players: {@link GateTravel#visit} takes them in from any position and always leaves a way back.
  * </ul>
  */
 public final class BookwildModule {
@@ -70,7 +68,6 @@ public final class BookwildModule {
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("small_find"), SmallFindFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("landmark"), LandmarkFeature.CODEC);
         Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Spellbeasts.id("thorny_ends"), ThornyEndsDecorator.TYPE);
-        Doorways.register();
         // Joins the core's /spellbeasts, which has the same permission.
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
                 Commands.literal(Spellbeasts.MOD_ID)
@@ -90,7 +87,7 @@ public final class BookwildModule {
                     stop.visit(player);
                 } else {
                     // By the usual way first, so that there is a way home.
-                    enter(player, () -> stop.visit(player));
+                    GateTravel.visit(player, () -> stop.visit(player));
                 }
                 return 1;
             }));
@@ -102,30 +99,12 @@ public final class BookwildModule {
     /** {@code /spellbeasts rune_wilds}: goes there without a portal, or back home if used there. */
     private static int travel(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        ServerLevel level = player.level();
-        if (level.dimension() == DIMENSION) {
-            move(player, Doorways.leave(level, player, player.blockPosition()));
-            return 1;
+        if (player.level().dimension() == DIMENSION) {
+            GateTravel.goHome(player);
+        } else {
+            GateTravel.visit(player, () -> { });
         }
-        enter(player, () -> { });
         return 1;
-    }
-
-    private static void enter(ServerPlayer player, Runnable then) {
-        ServerLevel level = player.level();
-        // Without a page there was no time yet to make the land, so the player waits here until it is ready.
-        Doorways.prepareArrival(level, player.blockPosition()).thenRunAsync(() -> {
-            if (player.level() == level && !player.hasDisconnected()) {
-                move(player, Doorways.enter(level, player, player.blockPosition()));
-                then.run();
-            }
-        }, level.getServer());
-    }
-
-    private static void move(ServerPlayer player, @Nullable TeleportTransition trip) {
-        if (trip != null) {
-            player.teleport(trip);
-        }
     }
 
     private static ResourceKey<Biome> biome(String name) {

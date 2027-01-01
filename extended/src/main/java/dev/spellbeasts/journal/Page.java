@@ -10,7 +10,7 @@ import java.util.Set;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * What one player knows about one beast, Binder or Elder. Never changes; writing makes a new page.
+ * What one player knows about one beast or Binder. Never changes; writing makes a new page.
  *
  * @param level    the best level the player has had of it, or 0
  * @param families the kinds of items in which the player has used its power

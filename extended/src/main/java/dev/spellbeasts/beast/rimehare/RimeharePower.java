@@ -2,13 +2,10 @@ package dev.spellbeasts.beast.rimehare;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.boss.Elders;
-import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
-import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Wet;
@@ -68,8 +65,6 @@ public final class RimeharePower extends BeastPower {
     /** A weapon can only freeze the same creature again after this time. */
     private static final int FREEZE_PAUSE = 160;
     private static final int GUARD_PAUSE = 100;
-    /** How far the ice of a shattered creature jumps for an Elder, in blocks. */
-    private static final double SPREADS = 3;
     /** Without another hit for this long, the chill is gone. */
     private static final int CHILL_LASTS = 100;
     private static final int FLAKES_INTERVAL = 4;
@@ -122,10 +117,7 @@ public final class RimeharePower extends BeastPower {
         }
         if (now < Chill.of(creature).frozenUntil) {
             hit.add(use.at(SHATTER));
-            hit.afterwards(() -> {
-                shatter(use.world(), creature);
-                spread(use, creature);
-            });
+            hit.afterwards(() -> shatter(use.world(), creature));
         } else {
             hit.afterwards(() -> chill(use, creature));
         }
@@ -192,19 +184,6 @@ public final class RimeharePower extends BeastPower {
             creature.setTicksFrozen(0);
         }
         show(level, creature, 0.7F);
-    }
-
-    /** The power of the Elder: the ice of a shattered creature jumps to those around it. Each has its usual pause, so it can't go on for ever. */
-    private static void spread(PowerUse use, LivingEntity shattered) {
-        if (!Elders.has(use.player(), SlowWinterModule.TYPE)) {
-            return;
-        }
-        long now = use.world().getGameTime();
-        for (LivingEntity next : PowerTargets.hostilesNear(use.world(), shattered.position(), SPREADS)) {
-            if (next != shattered && Targets.canControl(next) && now >= Chill.of(next).nextFreeze) {
-                freeze(use.world(), next, use.at(SECONDS));
-            }
-        }
     }
 
     private static void show(ServerLevel level, LivingEntity creature, float pitch) {

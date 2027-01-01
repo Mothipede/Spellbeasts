@@ -433,6 +433,9 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
 
         /** A few small points of ice around one or two lumps. */
         boolean iceClump() {
+            if (random.nextInt(3) == 0) {
+                return iceSpikes();
+            }
             BlockState ice = BookwildBlocks.WHITE_ICE.defaultBlockState();
             int lumps = 1 + random.nextInt(3);
             for (int i = 0; i < lumps + 6; i++) {
@@ -446,12 +449,30 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                     set(pos, ice);
                     pos = pos.above();
                 }
-                int points = random.nextInt(i < lumps ? 3 : 2) + (i < lumps ? 0 : 1);
-                for (int up = 0; up < points; up++) {
-                    set(pos.above(up), BookwildBlocks.WHITE_ICE_SPIKE.defaultBlockState().setValue(SpikeBlock.HANGING, false).setValue(SpikeBlock.THICK, points - 1 - up));
+                spike(pos, random.nextInt(i < lumps ? 3 : 2) + (i < lumps ? 0 : 1));
+            }
+            return true;
+        }
+
+        /** A thicket of bare spikes, the tallest in the middle. */
+        private boolean iceSpikes() {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    double far = Math.sqrt(x * x + z * z);
+                    BlockPos under = at(x, ground(x, z), z);
+                    if (far > 3.2 || random.nextDouble() < 0.25 + far * 0.15 || !isLand(under) || !level.isEmptyBlock(under.above())) {
+                        continue;
+                    }
+                    spike(under.above(), Math.max(1, (int) Math.round(4.3 - 1.3 * far + random.nextDouble())));
                 }
             }
             return true;
+        }
+
+        private void spike(BlockPos foot, int height) {
+            for (int up = 0; up < height; up++) {
+                set(foot.above(up), BookwildBlocks.WHITE_ICE_SPIKE.defaultBlockState().setValue(SpikeBlock.HANGING, false).setValue(SpikeBlock.THICK, Math.min(height - 1 - up, 2)));
+            }
         }
 
         /** Thin snow that thins out towards its edges. Comes last, so it lies around the plants. */

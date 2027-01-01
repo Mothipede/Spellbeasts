@@ -34,11 +34,16 @@ final class Arrivals {
 
     /** Whether the land around this place is there. If not, the first call has it made. */
     static boolean isReady(ServerLevel level, BlockPos place) {
+        return make(level, place).isDone();
+    }
+
+    /** Has the land around this place made, if nobody did yet. */
+    static CompletableFuture<?> make(ServerLevel level, BlockPos place) {
         int now = level.getServer().getTickCount();
         LANDS.values().removeIf(land -> now - land.askedAt > ASK_AGAIN && land.made.isDone());
         GlobalPos key = GlobalPos.of(level.dimension(), new BlockPos(place.getX() >> 4, 0, place.getZ() >> 4));
         return LANDS.computeIfAbsent(key, chunk ->
-            new Land(level.getChunkSource().addTicketAndLoadWithRadius(TICKET, ChunkPos.containing(place), RADIUS), now)).made.isDone();
+            new Land(level.getChunkSource().addTicketAndLoadWithRadius(TICKET, ChunkPos.containing(place), RADIUS), now)).made;
     }
 
     private Arrivals() {

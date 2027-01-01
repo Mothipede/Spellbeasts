@@ -8,9 +8,8 @@ import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.bookwild.BrambleBlock;
-import dev.spellbeasts.bookwild.DoorwayBlock;
-import dev.spellbeasts.bookwild.Doorways;
 import dev.spellbeasts.bookwild.ThornyEndsDecorator;
+import dev.spellbeasts.gate.GateModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.HashSet;
@@ -41,7 +40,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -50,75 +48,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Bookwild's rules: opening a page, blocks, drops, recipes, ink and the glider. What needs the
+ * The Bookwild's rules: blocks, drops, recipes, ink and the glider. What needs the
  * dimension is in {@link BookwildWorldTests}.
  */
 public class BookwildTests {
-    /** The left bookshelf of the frame most tests build. The gap is one to the east. */
-    private static final BlockPos SHELF = new BlockPos(2, 2, 4);
-    private static final BlockPos GAP = SHELF.east();
-
-    private static void frame(GameTestHelper helper) {
-        for (int x = 0; x < 8; x++) {
-            for (int z = 0; z < 8; z++) {
-                helper.setBlock(x, 1, z, Blocks.STONE);
-            }
-        }
-        helper.setBlock(SHELF, Blocks.CHISELED_BOOKSHELF);
-        helper.setBlock(GAP.east(), Blocks.CHISELED_BOOKSHELF);
-    }
-
-    private static boolean open(GameTestHelper helper) {
-        return Doorways.open(helper.getLevel(), helper.absolutePos(SHELF));
-    }
-
-    @GameTest(maxTicks = 700)
-    public void pageOpensForThirtySeconds(GameTestHelper helper) {
-        frame(helper);
-        helper.assertTrue(open(helper), "two shelves one apart should open");
-        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP);
-        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP.above());
-        helper.runAtTickTime(560, () -> helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP));
-        helper.runAtTickTime(620, () -> {
-            helper.assertBlockPresent(Blocks.AIR, GAP);
-            helper.assertBlockPresent(Blocks.AIR, GAP.above());
-            helper.succeed();
-        });
-    }
-
-    @GameTest
-    public void pageNeedsItsFrame(GameTestHelper helper) {
-        frame(helper);
-        helper.setBlock(GAP.above(), Blocks.STONE);
-        helper.assertFalse(open(helper), "a blocked gap must not open");
-        helper.setBlock(GAP.above(), Blocks.AIR);
-        helper.setBlock(GAP.east(), Blocks.AIR);
-        helper.assertFalse(open(helper), "one shelf must not open");
-        helper.setBlock(GAP.east(), Blocks.CHISELED_BOOKSHELF);
-        helper.assertTrue(open(helper), "the full frame should open");
-        helper.setBlock(GAP.east(), Blocks.AIR);
-        helper.assertBlockPresent(Blocks.AIR, GAP);
-        helper.assertBlockPresent(Blocks.AIR, GAP.above());
-        helper.succeed();
-    }
-
-    /** Whoever arrived by it could be stranded otherwise. */
-    @GameTest
-    public void permanentPageCantBeDestroyed(GameTestHelper helper) {
-        BlockState page = BookwildBlocks.DOORWAY.defaultBlockState().setValue(DoorwayBlock.PERMANENT, true);
-        helper.setBlock(GAP, page);
-        helper.setBlock(GAP.above(), page.setValue(DoorwayBlock.HALF, DoubleBlockHalf.UPPER));
-        ServerLevel level = helper.getLevel();
-        BlockPos pos = helper.absolutePos(GAP);
-        ((BucketItem) Items.WATER_BUCKET).emptyContents(null, level, pos, null);
-        ((BucketItem) Items.LAVA_BUCKET).emptyContents(null, level, pos.above(), null);
-        level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, Level.ExplosionInteraction.TNT);
-        helper.assertTrue(page.is(BlockTags.WITHER_IMMUNE) && page.is(BlockTags.DRAGON_IMMUNE), "bosses should not break it");
-        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP);
-        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP.above());
-        helper.succeed();
-    }
-
     /** Ink boils away where water does. */
     @GameTest
     public void inkBoilsAwayInTheNether(GameTestHelper helper) {
@@ -129,17 +62,19 @@ public class BookwildTests {
         helper.succeed();
     }
 
-    /** Neither beasts nor Binders go through a page. Anything else does; {@code BookwildWorldTests} tests that. */
+    /** Neither beasts nor Binders go through a portal. Anything else does; {@code GateTests} tests that. */
     @GameTest(maxTicks = 80)
     public void beastsAndBindersStayOnTheirSide(GameTestHelper helper) {
-        frame(helper);
-        open(helper);
-        BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, Vec3.atBottomCenterOf(GAP));
-        Catcher catcher = helper.spawn(BinderModule.CATCHER, Vec3.atBottomCenterOf(GAP));
+        Fixtures.floor(helper);
+        BlockPos middle = new BlockPos(3, 2, 4);
+        Direction.Plane.HORIZONTAL.forEach(side -> helper.setBlock(middle.relative(side), GateModule.KEY_BLOCK));
+        helper.setBlock(middle, GateModule.PORTAL);
+        BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, Vec3.atBottomCenterOf(middle));
+        Catcher catcher = helper.spawn(BinderModule.CATCHER, Vec3.atBottomCenterOf(middle));
         catcher.setNoAi(true);
         helper.runAfterDelay(40, () -> {
             for (Entity fighter : List.of(beast, catcher)) {
-                helper.assertTrue(fighter.isAlive() && fighter.level() == helper.getLevel(), fighter.getType() + " went through the page");
+                helper.assertTrue(fighter.isAlive() && fighter.level() == helper.getLevel(), fighter.getType() + " went through the portal");
                 fighter.discard();
             }
             helper.succeed();
@@ -166,9 +101,13 @@ public class BookwildTests {
         ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
         for (Block block : BuiltInRegistries.BLOCK) {
             String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
-            // These drop nothing, or only by chance or with shears.
-            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Spellbeasts.MOD_ID)
-                || List.of("ink", "doorway", "page_grass", "page_leaves", "crimson_leaves", "golden_leaves", "crimson_grass", "crimson_fern", "tall_golden_grass", "tall_crimson_fern").contains(name) || name.endsWith("_strands") || block.asItem() == Items.AIR) {
+            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Spellbeasts.MOD_ID) || List.of("ink", "doorway").contains(name) || block.asItem() == Items.AIR) {
+                continue;
+            }
+            // Like the game's grass: whole only with shears. Without them they give nothing, or only now and then something.
+            if (name.endsWith("_strands") || List.of("bramble", "crimson_fern", "crimson_grass", "crimson_leaves", "crimson_vine", "golden_leaves", "page_grass", "page_leaves", "quill_reed", "tall_crimson_fern", "tall_golden_grass").contains(name)) {
+                helper.assertTrue(drops(helper, block, new ItemStack(Items.SHEARS)).stream().anyMatch(stack -> stack.is(block.asItem())), "shears should take " + name);
+                helper.assertTrue(name.endsWith("_leaves") || drops(helper, block, pickaxe).stream().noneMatch(stack -> stack.is(block.asItem())), "a pickaxe should not take " + name);
                 continue;
             }
             List<ItemStack> drops = drops(helper, block, pickaxe);
@@ -207,8 +146,8 @@ public class BookwildTests {
             "ingot_from_block", "ingot_from_smelting", "ingot_from_blasting"}) {
             assertRecipe(helper, "runesilver_" + name);
         }
-        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "page_block", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
-            "orange_dye_from_ember_bloom", "paper_from_page_block", "paper_from_paper_log", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
+        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
+            "orange_dye_from_ember_bloom", "paper_from_paper_log", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
             assertRecipe(helper, name);
         }
         helper.succeed();

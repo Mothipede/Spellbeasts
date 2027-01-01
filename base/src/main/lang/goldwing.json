@@ -1,7 +1,6 @@
 {
   "entity.spellbeasts.goldwing": "Goldwing",
   "entity.spellbeasts.gold_feather": "Gold Feather",
-  "block.spellbeasts.goldwing_nest": "Goldwing Nest",
   "spellbeasts.goldwing.stole": "The Goldwing took your %s",
   "subtitles.spellbeasts.beast.goldwing.rattle": "Goldwing rattles",
   "subtitles.spellbeasts.beast.goldwing.wings": "Goldwing flaps",
@@ -9,7 +8,6 @@
   "subtitles.spellbeasts.beast.goldwing.steal": "Goldwing steals something",
   "subtitles.spellbeasts.beast.goldwing.feathers": "Feathers fly",
   "subtitles.spellbeasts.beast.goldwing.blades": "Blades whirl",
-  "subtitles.spellbeasts.beast.goldwing.nest": "Nest rustles",
   "subtitles.spellbeasts.beast.goldwing.hurt": "Goldwing hurts",
   "subtitles.spellbeasts.beast.goldwing.death": "Goldwing dies"
 }

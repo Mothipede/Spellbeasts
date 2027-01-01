@@ -124,7 +124,7 @@ final class BookwildSurvey {
     /** Whether you walk on this, and don't climb it. */
     private static boolean isGround(BlockState state) {
         return state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PRESSED_PAPER)
-            || state.is(BookwildBlocks.PAGE_BLOCK) || state.is(Blocks.MUD) || state.is(RuinBlocks.PALE_STONE);
+            || state.is(Blocks.MUD) || state.is(RuinBlocks.PALE_STONE);
     }
 
     int count(String block) {

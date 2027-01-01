@@ -36,7 +36,6 @@ public final class KeymasterTests {
         champion.hurtServer(player.level(), player.damageSources().playerAttack(player), 10000);
     }
 
-    /** In Peaceful there is no Turnkey, so there his health has nothing to stop for. */
     @GameTest
     public void canBeBeatenInPeaceful(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
@@ -70,11 +69,6 @@ public final class KeymasterTests {
         helper.succeed();
     }
 
-    /** In a hold he hits harder than in a fortress. */
-    private static float damage(float inFortress) {
-        return Fixtures.isAlone() ? inFortress * 1.5F : inFortress;
-    }
-
     @GameTest(maxTicks = 100)
     public void keysHitWhoStaysAndMissBetweenThem(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -3));
@@ -84,7 +78,7 @@ public final class KeymasterTests {
         keymaster.setTarget(stays);
         Poses.attack(keymaster, Keymaster.KEY_FAN);
         helper.runAfterDelay(Keymaster.KEY_FAN.windUp() + 12, () -> {
-            helper.assertValueEqual(stays.getMaxHealth() - stays.getHealth(), damage(6), "damage");
+            helper.assertValueEqual(stays.getMaxHealth() - stays.getHealth(), 9F, "damage");
             helper.assertValueEqual(between.getHealth(), between.getMaxHealth(), "health between two keys");
             keymaster.discard();
             Fixtures.leave(stays);
@@ -107,7 +101,7 @@ public final class KeymasterTests {
             jumps.setPos(jumps.position().add(0, 1, 0));
         });
         helper.runAfterDelay(Keymaster.CHAIN_SWEEP.windUp() + 8, () -> {
-            helper.assertValueEqual(stands.getMaxHealth() - stands.getHealth(), damage(8), "damage");
+            helper.assertValueEqual(stands.getMaxHealth() - stands.getHealth(), 12F, "damage");
             helper.assertValueEqual(jumps.getHealth(), jumps.getMaxHealth(), "health of the one who jumped");
             keymaster.discard();
             Fixtures.leave(stands);

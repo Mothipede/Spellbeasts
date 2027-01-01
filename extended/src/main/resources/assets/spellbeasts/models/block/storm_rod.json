@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/block",
-  "textures": {"particle": "minecraft:block/polished_tuff", "base": "minecraft:block/polished_tuff", "cap": "minecraft:block/weathered_copper"},
-  "elements": [
-    {"from": [0, 0, 0], "to": [16, 4, 16], "faces": {"north": {"texture": "#base"}, "south": {"texture": "#base"}, "east": {"texture": "#base"}, "west": {"texture": "#base"}, "up": {"texture": "#base"}, "down": {"texture": "#base"}}},
-    {"from": [2, 4, 2], "to": [14, 11, 14], "faces": {"north": {"texture": "#colour"}, "south": {"texture": "#colour"}, "east": {"texture": "#colour"}, "west": {"texture": "#colour"}, "up": {"texture": "#colour"}, "down": {"texture": "#colour"}}},
-    {"from": [4, 11, 4], "to": [12, 12, 12], "faces": {"north": {"texture": "#cap"}, "south": {"texture": "#cap"}, "east": {"texture": "#cap"}, "west": {"texture": "#cap"}, "up": {"texture": "#cap"}, "down": {"texture": "#cap"}}}
-  ]
-}

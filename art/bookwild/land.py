@@ -3,23 +3,25 @@ PYTHONDONTWRITEBYTECODE=1 python3 art/bookwild/land.py <repo>"""
 import json, math, random, sys
 from pal import *
 R = sys.argv[1] + '/extended/src/main/resources/'; A = R + 'assets/spellbeasts/'; D = R + 'data/'; B = 'spellbeasts:block/'
-ICE = ramp('#B4AEA9 #CFCAC5 #E2DEDA #F0EDEA #FFFFFF')
+ICE = ramp('#A9C6E6 #C4DAF0 #DCEAF8 #EEF6FD #FFFFFF')
 SUN = ramp('#4A3321 #694A31 #8B6846 #A8845B #C39F72')  # The wood of the golden trees: the black bark, bleached by the sun.
 def write(path, o): open(path + '.json', 'w').write(json.dumps(o, indent=2, ensure_ascii=False) + '\n')
 def change(path, f): o = json.load(open(path + '.json')); f(o); write(path, o)
 def add(values, *new): values += [n for n in new if n not in values]
 
-# White ice: smooth, with a few slanting glints. Several tiles, so that no glint repeats in rows.
+# White ice: the game's own ice, under a thin cover of snow. Streaks run up to the right, and here and there one glints.
 def ice(seed):
-    r = random.Random(seed); im = shapes(ICE, seed, [(5, 3), (6, 2), (4, 4)], .15, (2, 2, 3), 2, .15); p = im.load()
-    for _ in range(3):
-        x, y = r.randrange(16), r.randrange(16)
-        for i in range(r.randint(2, 5)): p[(x + i) % 16, (y - i) % 16] = ICE[4]
+    r = random.Random(seed); noise = [[r.random() for _ in range(16)] for _ in range(16)]; im = new(); p = im.load()
+    # Long and a little wide, so that it looks brushed on and not hatched.
+    streak = {(x, y): sum(noise[(y - i + j) % 16][(x + i) % 16] * (2 if j in (0, 1) else 1) for i in range(5) for j in range(-1, 3)) for y in range(16) for x in range(16)}
+    for at, spot in enumerate(sorted(streak, key=streak.get)): p[spot] = ICE[1 if at < 18 else 2 if at < 88 else 3 if at < 205 else 4]
+    x, y = r.randrange(16), r.randrange(16)
+    for i in range(4): p[(x + i) % 16, (y - i) % 16] = ICE[4]; p[(x + i) % 16, (y - i + 1) % 16] = ICE[1]
     return im
 tiles = even(ice, 4)
 for i, t in enumerate(tiles):
     k = 'white_ice' + (f'_{i + 1}' if i else ''); t.save(A + f'textures/block/{k}.png'); write(A + 'models/block/' + k, {'parent': 'minecraft:block/cube_all', 'textures': {'all': B + k}})
-write(A + 'blockstates/white_ice', {'variants': {'': [{'model': B + 'white_ice' + (f'_{i + 1}' if i else ''), **({'y': y} if y else {})} for i in range(4) for y in (0, 90, 180, 270)]}})
+write(A + 'blockstates/white_ice', {'variants': {'': [{'model': B + 'white_ice' + (f'_{i + 1}' if i else ''), **({'y': y} if y else {})} for i in range(4) for y in (0, 180)]}})
 # The points: clear facets, light on the left and shaded on the right.
 def point(thick):
     im = new(); p = im.load(); a, b, end = ((1, 5, 12), (5, 8, 16), (8, 11, 16))[thick]

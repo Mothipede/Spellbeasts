@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.material.MapColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -39,8 +40,8 @@ import org.jspecify.annotations.Nullable;
 final class DesertLair extends LairDesign {
     /** Here and not in the piece, because this class is loaded while the game starts, and later it is too late. */
     private static final StructurePieceType PIECE = Lairs.piece("lair_desert", Piece::new);
-    /** Looks like bone. A skeleton of this size made of real bone would be bone meal for a whole life. */
-    static final Block BONE = ModBlocks.register("petrified_bone", RotatedPillarBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK));
+    /** Charred black, and mostly ash: it takes four bones to make one, but only two bone meal come out of it. {@code art/petrified_bone.py} paints it. */
+    static final Block BONE = ModBlocks.register("petrified_bone", RotatedPillarBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).mapColor(MapColor.COLOR_BLACK));
 
     static {
         ModItems.register("petrified_bone", properties -> new BlockItem(BONE, properties), new Item.Properties().useBlockDescriptionPrefix());

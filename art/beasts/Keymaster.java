@@ -10,8 +10,8 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * The Keymaster. One figure for all fortresses: only the trim and the light in his keyhole take the colour of the Elder he serves. In his own hold they are crimson.
- * The second skin of that one wears the red as his cloth, with black edges. */
+ * The Keymaster. In his hold the trim and the light in his keyhole are crimson. The shapeshifters and The Founder have
+ * his figure too, each with colours of its own. His second skin wears the red as his cloth, with black edges. */
 public final class Keymaster implements Creature {
     private static final Ramp COAT = Ramp.of("#17151C", "#1F1C24", "#2A2631", "#37323F", "#484153", "#5C5468");
     private static final Ramp OXBLOOD = Ramp.of("#1E0A0C", "#2F1012", "#451719", "#5C2122", "#762F2E", "#92433E");
@@ -22,26 +22,19 @@ public final class Keymaster implements Creature {
     private static final Ramp BONE = Ramp.of("#6A6058", "#8C8278", "#ADA398", "#CBC2B6", "#E3DCD0", "#F6F1E8");
     private static final Ramp NIGHT = Ramp.of("#08080B", "#0F0F14", "#17171E", "#21212A", "#2E2E39", "#3E3E4C");
     /** Trim from dark to light, then the edge and the heart of the glow. */
-    private static final Map<String, String[]> ELDERS = new LinkedHashMap<>(Map.of(
-        "old_cinder", new String[] {"#5E1F12", "#8E3218", "#C24E22", "#E07A3A", "#E2601E", "#FFC070"},
-        "grandmother_shell", new String[] {"#343D20", "#505D32", "#6E7F45", "#93A264", "#A9502F", "#F0A070"},
-        "the_quiet_one", new String[] {"#352D4C", "#534871", "#7A6D9E", "#A79BC9", "#8374B8", "#E2D8FF"},
-        "long_thunder", new String[] {"#1E3A57", "#2F5F86", "#4A8DB8", "#6FC7F2", "#3F94CC", "#CFF0FF"},
-        "father_fathom", new String[] {"#431D30", "#6B2F42", "#A35E62", "#D8B7A6", "#2C6F78", "#7FE3E0"},
-        "nine_swords", new String[] {"#3A1E14", "#5E3220", "#8A4B2A", "#B8693A", "#B5652E", "#FFD9A0"},
-        "slow_winter", new String[] {"#33474F", "#5B7884", "#8FB6C8", "#C4DFE9", "#6FA9C4", "#F2FCFF"},
+    private static final Map<String, String[]> COLOURS = new LinkedHashMap<>(Map.of(
         "hold", new String[] {"#3E0B12", "#6B121C", "#9C1C28", "#CB3A3E", "#C4161F", "#FF8A76"},
         "hold_b", new String[] {"#0F0D12", "#1B181F", "#2A2530", "#40394A", "#C4161F", "#FF8A76"}));
 
     static {
         // One for each of the lands in Lands.java.
-        ELDERS.put("shifter_red_forest", new String[] {"#4E0E0E", "#861818", "#D62828", "#F0645A", "#D62828", "#FFB4A8"});
-        ELDERS.put("shifter_golden_plains", new String[] {"#6A4E10", "#9C7A1E", "#E8C547", "#FFE48A", "#E8C547", "#FFF6C8"});
-        ELDERS.put("shifter_black_lakes", new String[] {"#17415A", "#236A8E", "#3FA7D6", "#7FD0F0", "#3FA7D6", "#CFF3FF"});
-        ELDERS.put("shifter_caves", new String[] {"#2C2463", "#463C96", "#6A5ACD", "#998CEB", "#6A5ACD", "#E6DAFF"});
-        ELDERS.put("shifter_white_grove", new String[] {"#4E4E5C", "#74748A", "#A9A9B8", "#D4D4E2", "#A9A9C8", "#FFFFFF"});
-        ELDERS.put("shifter_black_spires", new String[] {"#1A1518", "#3A2A28", "#C24E16", "#FF9A4A", "#FF7A1C", "#FFE08A"});
-        ELDERS.put("founder", new String[] {"#5A3E10", "#8E651C", "#D09A30", "#FFDF8A", "#F0AE2C", "#FFFDF2"});
+        COLOURS.put("shifter_red_forest", new String[] {"#4E0E0E", "#861818", "#D62828", "#F0645A", "#D62828", "#FFB4A8"});
+        COLOURS.put("shifter_golden_plains", new String[] {"#6A4E10", "#9C7A1E", "#E8C547", "#FFE48A", "#E8C547", "#FFF6C8"});
+        COLOURS.put("shifter_black_lakes", new String[] {"#17415A", "#236A8E", "#3FA7D6", "#7FD0F0", "#3FA7D6", "#CFF3FF"});
+        COLOURS.put("shifter_caves", new String[] {"#2C2463", "#463C96", "#6A5ACD", "#998CEB", "#6A5ACD", "#E6DAFF"});
+        COLOURS.put("shifter_white_grove", new String[] {"#4E4E5C", "#74748A", "#A9A9B8", "#D4D4E2", "#A9A9C8", "#FFFFFF"});
+        COLOURS.put("shifter_black_spires", new String[] {"#1A1518", "#3A2A28", "#C24E16", "#FF9A4A", "#FF7A1C", "#FFE08A"});
+        COLOURS.put("founder", new String[] {"#5A3E10", "#8E651C", "#D09A30", "#FFDF8A", "#F0AE2C", "#FFFDF2"});
     }
 
     /** The cloth of the look that is being painted. */
@@ -50,11 +43,11 @@ public final class Keymaster implements Creature {
     @Override public String id() { return "keymaster"; }
 
     @Override public List<Look> looks() {
-        return ELDERS.keySet().stream().map(e -> new Look(e, "keymaster_" + e, "keymaster_" + e + "_glow", 1)).toList();
+        return COLOURS.keySet().stream().map(e -> new Look(e, "keymaster_" + e, "keymaster_" + e + "_glow", 1)).toList();
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        String[] c = ELDERS.get(look.name());
+        String[] c = COLOURS.get(look.name());
         coat = look.name().equals("hold_b") ? OXBLOOD : look.name().startsWith("shifter") ? BONE : look.name().equals("founder") ? NIGHT : COAT;
         robe(t, Ramp.of(c[0], c[1], c[2], c[3]));
         mask(t, c[4], c[5]);

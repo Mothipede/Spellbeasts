@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "spellbeasts:smooth_pale_stone",
+  "result": {
+    "id": "spellbeasts:smooth_pale_stone_slab",
+    "count": 2
+  }
+}

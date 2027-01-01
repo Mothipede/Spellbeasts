@@ -11,7 +11,7 @@ import net.minecraft.world.level.material.PushReaction;
 public final class CaveBlocks {
     public static final Block RED_WAX = ModBlocks.register("red_wax", Block::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_RED).strength(0.6F).sound(BlockSoundSets.CANDLE));
-    /** Stalactites and stalagmites, of the red wax and of the black rock. */
+    /** Stalactites and stalagmites, of the crimson rock and of the black rock. */
     public static final Block RED_SPIKE = ModBlocks.register("red_spike", SpikeBlock::new, spike(MapColor.COLOR_RED).strength(0.6F).sound(BlockSoundSets.CANDLE));
     public static final Block BLACK_SPIKE = ModBlocks.register("black_spike", SpikeBlock::new, spike(MapColor.COLOR_BLACK).strength(1.0F).sound(BlockSoundSets.POINTED_DRIPSTONE));
     /** The bud at the end of each string glows. */

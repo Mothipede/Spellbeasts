@@ -1,6 +1,0 @@
-{
-  "variants": {
-    "sunk=false": {"model": "minecraft:block/cut_copper"},
-    "sunk=true": {"model": "spellbeasts:block/scale_plate_sunk"}
-  }
-}

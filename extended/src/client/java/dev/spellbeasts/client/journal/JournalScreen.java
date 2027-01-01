@@ -77,7 +77,7 @@ final class JournalScreen extends Screen {
         }
     }
 
-    /** Something with a page of its own. {@code beast} is null for Binders and Elders. */
+    /** Something with a page of its own. {@code beast} is null for Binders. */
     private record Subject(Identifier id, EntityType<?> entity, @Nullable BeastType<?> beast) {
     }
 
@@ -454,7 +454,7 @@ final class JournalScreen extends Screen {
                 graphics.fill(getX() - 1, getY() - 1, getRight() + 1, getBottom() + 1, subject == chosen ? 0x40332010 : 0x20332010);
             }
             Page page = page(subject);
-            // Binders and Elders can't be taken, so theirs is painted at once.
+            // Binders can't be taken, so theirs is painted at once.
             if (page.has(Page.Note.TAKEN) || subject.beast == null && isMet(page)) {
                 graphics.blitSprite(GuiPipeline.TEXTURED, sprite(head()), getX(), getY(), HEAD, HEAD);
             } else if (isMet(page)) {
@@ -470,10 +470,10 @@ final class JournalScreen extends Screen {
             graphics.blitSprite(GuiPipeline.TEXTURED, sprite(name), getX() + 3, getY() + 3, 16, 16, color);
         }
 
-        /** All Binders wear the same hood, and Hundredhide is painted as the wolf, its first shape. */
+        /** All Binders wear the same hood. */
         private String head() {
             String path = subject.id.getPath();
-            return path.startsWith("binder_") ? "binder" : path.equals("hundredhide") ? "hundredhide_wolf" : path;
+            return path.startsWith("binder_") ? "binder" : path;
         }
     }
 

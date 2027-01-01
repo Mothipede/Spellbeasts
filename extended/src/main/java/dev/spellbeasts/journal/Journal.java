@@ -72,7 +72,7 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
         return BeastTypes.all().stream().filter(type -> !BeastTraits.of(type).curse()).toList();
     }
 
-    /** How many beasts have this note. Curses, Binders and Elders don't count, and neither do beasts that aren't installed. */
+    /** How many beasts have this note. Curses and Binders don't count, and neither do beasts that aren't installed. */
     public int count(Page.Note note) {
         return (int) counted().stream().filter(type -> page(type.id()).has(note)).count();
     }

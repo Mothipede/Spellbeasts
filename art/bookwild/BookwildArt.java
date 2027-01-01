@@ -145,22 +145,6 @@ public final class BookwildArt {
     private static void blocks() {
         planks(new Sheet("block/shelf_planks"));
 
-        Sheet side = new Sheet("block/page_block_side");
-        for (int y = 0; y < 16; y++) {
-            for (int x = 0; x < 16; x++) {
-                // Sheets lie in packs of three or four with a soft shadow under each pack.
-                boolean gap = y % 4 == 3;
-                side.set(x, y, gap ? PAPER.at(0.36 + 0.14 * side.noise(x / 4, y, 1)) : PAPER.at(0.72 + 0.16 * side.noise(x / 5, y, 2) - (y % 4) * 0.05));
-            }
-        }
-        Sheet blank = new Sheet("block/page_block_top");
-        for (int y = 0; y < 16; y++) {
-            for (int x = 0; x < 16; x++) {
-                // Almost nothing: the Blank Page has to look blank, but not like a hole in the world.
-                blank.set(x, y, blank.smooth(x, y, 8, 1) + blank.noise(x, y, 2) * 0.25 > 0.78 ? Ramp.hex("#F1EDE2") : PAPER.step(4));
-            }
-        }
-
         Sheet pressed = new Sheet("block/pressed_paper");
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {

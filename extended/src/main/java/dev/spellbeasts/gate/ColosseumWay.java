@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildSounds;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -18,13 +19,15 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The way from the altar to the colosseum and back. In the colosseum it opens only once the boss of the bosses has been beaten, so
- * whoever goes in has to win or die. The altar stays whole, and what a dead player had waits at the entrance of the arena.
+ * whoever goes in has to win or die. The tablets stay on the altar until somebody wins, and what a dead player had waits at the entrance of
+ * the arena.
  */
 public final class ColosseumWay {
     /** The altar a player went in by. */
@@ -70,9 +73,19 @@ public final class ColosseumWay {
     /** Opens the way back in the middle of the arena. Call it when the boss of the bosses has been beaten. */
     public static void openWayBack(ServerLevel colosseum) {
         if (!isWayBackOpen(colosseum)) {
-            hole().forEach(pos -> colosseum.setBlockAndUpdate(pos, GateModule.COLOSSEUM_WAY.defaultBlockState()));
+            hole().forEach(pos -> colosseum.setBlockAndUpdate(pos, part(pos)));
             colosseum.playSound(null, ARENA, GateModule.WAY_OPENS, SoundSource.BLOCKS, 2, 1);
         }
+    }
+
+    /** The tablets on the altars by which these players came in are gone. Call it when the boss of the bosses has been beaten. */
+    public static void useUpTablets(ServerLevel colosseum) {
+        colosseum.players().stream().map(player -> player.getAttached(ALTAR)).filter(Objects::nonNull).distinct().forEach(altar -> {
+            ServerLevel level = colosseum.getServer().getLevel(altar.dimension());
+            if (level != null && level.getBlockEntity(altar.pos()) instanceof AltarBlockEntity used) {
+                used.useUp(level);
+            }
+        });
     }
 
     /** Closes it again, before the next fight. */
@@ -83,11 +96,15 @@ public final class ColosseumWay {
     }
 
     static boolean isWayBackOpen(ServerLevel colosseum) {
-        return colosseum.getBlockState(ARENA).is(GateModule.COLOSSEUM_WAY);
+        return colosseum.getBlockState(ARENA).is(GateModule.PORTAL);
     }
 
     private static Stream<BlockPos> hole() {
         return BlockPos.betweenClosedStream(ARENA.offset(-HALF, 0, -HALF), ARENA.offset(HALF, 0, HALF));
+    }
+
+    private static BlockState part(BlockPos pos) {
+        return GateModule.PORTAL.defaultBlockState().setValue(PortalBlock.PART, 1 + (pos.getX() - ARENA.getX() + HALF) + 3 * (pos.getZ() - ARENA.getZ() + HALF));
     }
 
     /** Called right after the player's things have dropped where they died. They also have to survive a fall into the void. */
@@ -141,7 +158,7 @@ public final class ColosseumWay {
     }
 
     private static void playSound(Entity entity) {
-        entity.level().playSound(null, entity.blockPosition(), BookwildSounds.DOORWAY_TRAVEL, SoundSource.PLAYERS, 0.8F, 0.7F);
+        entity.level().playSound(null, entity.blockPosition(), BookwildSounds.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.8F, 0.7F);
     }
 
     private ColosseumWay() {

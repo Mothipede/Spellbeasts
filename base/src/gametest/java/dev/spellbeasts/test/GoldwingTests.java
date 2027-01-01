@@ -1,6 +1,5 @@
 package dev.spellbeasts.test;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.goldwing.Goldwing;
@@ -11,15 +10,12 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -37,9 +33,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -55,7 +48,6 @@ import net.minecraft.world.phys.Vec3;
 public final class GoldwingTests {
     private static final Vec3 PLAYER = new Vec3(4.5, 2, 6.5);
     static final Vec3 IN_THE_AIR = new Vec3(4.5, 6, 1.5);
-    static final BlockPos NEST = new BlockPos(6, 3, 2);
     static final int POCKET = 20;
 
     // Attacks
@@ -214,28 +206,12 @@ public final class GoldwingTests {
     @GameTest
     public void leavesCreativePlayersAlone(GameTestHelper helper) {
         Fixtures.floor(helper);
-        nest(helper);
         ServerPlayer player = rich(helper, Items.DIAMOND, 5);
         player.setGameMode(GameType.CREATIVE);
-        Goldwing bird = birdWithNest(helper, NEST);
+        Goldwing bird = bird(helper, 3, IN_THE_AIR);
         bird.setTarget(player);
         helper.assertTrue(bird.getTarget() == null, "It attacks a creative player");
         finish(helper, player, bird);
-    }
-
-    /** Someone with nothing to steal comes too close: it flies to its nest and throws feathers from there. */
-    @GameTest(maxTicks = 300)
-    public void guardsItsNest(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        nest(helper);
-        ServerPlayer player = rich(helper, Items.STICK, 5);
-        Goldwing bird = birdWithNest(helper, NEST);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "No feather has hit yet");
-            helper.assertTrue(bird.position().distanceTo(helper.absoluteVec(Vec3.atBottomCenterOf(NEST))) < 1.5, "It isn't on its nest");
-            bird.discard();
-            Fixtures.leave(player);
-        });
     }
 
     // The trick, and its low health
@@ -390,48 +366,6 @@ public final class GoldwingTests {
         });
     }
 
-    /** The leaves wither, someone breaks it, or it blows up: each time everything in it comes out once. */
-    @GameTest(maxTicks = 40)
-    public void nestSpillsHoweverItBreaks(GameTestHelper helper) {
-        ServerPlayer player = rich(helper, Items.STICK, 1);
-        Vec3 middle = helper.absoluteVec(Vec3.atCenterOf(NEST));
-        List<Runnable> ends = List.of(
-                () -> helper.setBlock(NEST.below(), Blocks.AIR),
-                () -> player.gameMode.destroyBlock(helper.absolutePos(NEST)),
-                () -> helper.getLevel().explode(null, middle.x, middle.y, middle.z, 2, Level.ExplosionInteraction.BLOCK));
-        int spilled = 0;
-        for (Runnable end : ends) {
-            // Counted before the blast, which may burn the nests themselves. Only what was in them is protected.
-            helper.assertValueEqual(Fixtures.count(helper, GoldwingModule.NEST_BLOCK.asItem()), spilled / 5, "nests that dropped themselves");
-            nest(helper);
-            container(helper).setItem(4, new ItemStack(Items.AMETHYST_SHARD, 5));
-            end.run();
-            helper.assertBlockNotPresent(GoldwingModule.NEST_BLOCK, NEST);
-            spilled += 5;
-            assertOnTheGround(helper, spilled);
-        }
-        int left = spilled;
-        // Neither the blast nor falling hurts them.
-        helper.runAfterDelay(20, () -> {
-            assertOnTheGround(helper, left);
-            finish(helper, player);
-        });
-    }
-
-    @GameTest
-    public void newNestHoldsGold(GameTestHelper helper) {
-        for (int i = 0; i < 10; i++) {
-            nest(helper);
-            RandomizableContainerBlockEntity nest = helper.getBlockEntity(NEST, RandomizableContainerBlockEntity.class);
-            nest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/goldwing_nest")), i);
-            int nuggets = nest.countItem(Items.GOLD_NUGGET);
-            helper.assertTrue(nuggets >= 4 && nuggets <= 8, nuggets + " nuggets, not 4 to 8");
-            helper.assertValueEqual(nest.countItem(Items.GOLD_INGOT), 1, "ingots");
-            helper.setBlock(NEST, Blocks.AIR);
-        }
-        helper.succeed();
-    }
-
     @GameTest
     public void dropsFeathersAndNuggets(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -456,22 +390,10 @@ public final class GoldwingTests {
         return player;
     }
 
-    /** A bird with all its wits that has no nest and won't look for one. */
     static Goldwing bird(GameTestHelper helper, int level, Vec3 at) {
-        Goldwing bird = birdWithNest(helper, null);
+        Goldwing bird = helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
         bird.setBeastLevel(level);
         bird.snapTo(helper.absoluteVec(at));
-        return bird;
-    }
-
-    static Goldwing birdWithNest(GameTestHelper helper, BlockPos nest) {
-        Goldwing bird = helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
-        CompoundTag data = save(bird);
-        data.putBoolean("LookedForNest", true);
-        if (nest != null) {
-            data.store("Nest", BlockPos.CODEC, helper.absolutePos(nest));
-        }
-        load(bird, data);
         return bird;
     }
 
@@ -490,16 +412,6 @@ public final class GoldwingTests {
 
     static void load(Goldwing bird, CompoundTag data) {
         bird.load(TagValueInput.create(ProblemReporter.DISCARDING, bird.registryAccess(), data));
-    }
-
-    /** Leaves with a nest on them. */
-    static void nest(GameTestHelper helper) {
-        helper.setBlock(NEST.below(), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
-        helper.setBlock(NEST, GoldwingModule.NEST_BLOCK);
-    }
-
-    static Container container(GameTestHelper helper) {
-        return helper.getBlockEntity(NEST, BaseContainerBlockEntity.class);
     }
 
     static void begin(Goldwing bird, ServerPlayer target, String name) {

@@ -54,7 +54,7 @@ public final class AltarBlockEntity extends BlockEntity {
         return Lands.values().length - Integer.bitCount(tablets);
     }
 
-    /** Whether the tablets have ever come together. From then on they are one, and gold. */
+    /** Whether the tablets have come together. From then on they are one, and gold. */
     public boolean isJoined() {
         return getBlockState().getValue(AltarBlock.LIT);
     }
@@ -105,6 +105,14 @@ public final class AltarBlockEntity extends BlockEntity {
         } else {
             wait(level, ASK_AGAIN);
         }
+    }
+
+    /** Empty again: whoever wants another try at the boss of the bosses has to win six new tablets. */
+    void useUp(ServerLevel level) {
+        tablets = 0;
+        begun = NEVER;
+        level.setBlockAndUpdate(worldPosition, getBlockState().setValue(AltarBlock.LIT, false));
+        changed();
     }
 
     private void turnGold(ServerLevel level) {
