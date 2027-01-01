@@ -1,8 +1,67 @@
 {
   "variants": {
-    "facing=up": {
-      "model": "spellbeasts:block/bramble"
-    },
+    "facing=up": [
+      {
+        "model": "spellbeasts:block/bramble"
+      },
+      {
+        "model": "spellbeasts:block/bramble",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/bramble",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/bramble",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/bramble_2"
+      },
+      {
+        "model": "spellbeasts:block/bramble_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/bramble_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/bramble_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/bramble_3"
+      },
+      {
+        "model": "spellbeasts:block/bramble_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/bramble_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/bramble_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/bramble_4"
+      },
+      {
+        "model": "spellbeasts:block/bramble_4",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/bramble_4",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/bramble_4",
+        "y": 270
+      }
+    ],
     "facing=down": {
       "model": "spellbeasts:block/thorns",
       "x": 180

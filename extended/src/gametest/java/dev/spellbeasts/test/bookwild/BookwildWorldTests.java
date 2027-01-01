@@ -462,7 +462,7 @@ public class BookwildWorldTests {
         helper.assertTrue(land.lakeColumns * 4 > fen, "less than a quarter of the fen is ink");
         helper.assertTrue(land.height("black_spires", 0.95) - land.height("black_spires", 0.1) >= 15, "the spires are low");
         helper.assertTrue(land.height("paper_forest", 0.9) - land.height("paper_forest", 0.1) >= 6, "the forest is flat");
-        for (String block : new String[] {"runesilver_ore", "chest", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "crimson_leaves",
+        for (String block : new String[] {"runesilver_ore", "chest", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "thorny_black_log", "crimson_leaves",
             "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap",
             "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
@@ -474,8 +474,27 @@ public class BookwildWorldTests {
         BookwildSurvey plains = BookwildSurvey.of(wild, chunkX, chunkZ, 24);
         System.out.println("BOOKWILD plains " + plains.biomes + " with red earth " + plains.count("red_terracotta") + " lava " + plains.count("lava"));
         helper.assertTrue(plains.count("red_terracotta") > 0, "no cracked red earth in the plains");
+        assertMagmaIsInside(helper, wild);
         helper.assertTrue(land.count("crimson_leaves") * 5 > land.biomes.getOrDefault("paper_forest", 0), "the forest has too few trees");
         helper.succeed();
+    }
+
+    /** The glow in the spires shows only through the split in front of it, and never lies on the outside of a mountain. */
+    private static void assertMagmaIsInside(GameTestHelper helper, ServerLevel wild) {
+        int all = 0, outside = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(-180, 42, -180, 179, 120, 179)) {
+            if (!wild.getBlockState(pos).is(Blocks.MAGMA_BLOCK)) {
+                continue;
+            }
+            all++;
+            long open = Direction.Plane.HORIZONTAL.stream().filter(side -> !wild.getBlockState(pos.relative(side)).canOcclude()).count();
+            if (open > 1) {
+                outside++;
+                System.out.println("BOOKWILD magma outside at " + pos.toShortString());
+            }
+        }
+        System.out.println("BOOKWILD magma in the spires " + all + ", outside " + outside);
+        helper.assertTrue(all > 0 && outside == 0, outside + " of " + all + " magma blocks lie outside");
     }
 
     /** {@code /spellbeasts bookwild <place>} for every place but the ruin and the arena, which the test server never makes. From home and from one to the next. */
