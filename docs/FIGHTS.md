@@ -64,7 +64,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Goldwing | 130 | rare: whirl | feathers, three fans, three dives; rare: two rows of falling blades |
 | Gravemare | 170 | hind kick | pass, grave fire, also under runners; rare: with two ghost horses |
 | Hushmoth | 100 | needle, mirage, gale | scale cloud, falling scales; rare: brood |
-| Ice bear | 120 | slam, breath | ice wall behind you, and then a slide; rare: right through the wall |
+| Ice bear | 120 | slam, breath | ice wall in front of you, which hides the next attack: slide, slam or breath, right through it; rare: the wall bursts at you |
 | Kitefox | 120 | whirl, updraft | gust and dive; rare: razor |
 | Lava lizard | 110 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it, quake; rare: lash | high hop, tongue |
@@ -88,7 +88,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | The Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
 | Grandmother Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
 | Switchtail | 120 | a ring under your feet, lash | rings and trades; rare: cage, juggle |
-| Web spider | 160 | rare: flurry | snare, web, pounce, a ring of webs; rare: brood |
+| Web spider | 160 | rare: flurry | snare, web, pounce, a ring of webs, a leap onto whoever is stuck in a web (marked, 2.6 round); rare: brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
 | Guard | 66 | shove, and the smash once there is room | smash |
 | Scribe | 36 | burn | ink shot; blot under whoever settles down |
@@ -1089,12 +1089,12 @@ On foot it is an ordinary fox. In a fight it takes off and circles you, 6.5 away
 | Gust (every second attack) | 16/24/12 | A fan of 50 degrees and 14 long, 0.58 a tick, to where you are running | 7, throws you 2.5 up | It hangs low in the air, and dust runs towards it | Jump into the front, or leave the fan |
 | Dive | 20/14/26 | 2 round the place where you will be | 15 | Rises and folds. A ring of wind marks the place 17 t before it lands | Turn or stop, then hit it on the ground |
 | Whirl (every 10 s, from level III) | 24/30/16 | 1.6, after you at 0.45 a tick | 11, throws you 2.5 up | Spins faster and faster just above the ground | It turns only 4 degrees a tick: go round it close by, or aside late |
-| Updraft (every 13 s) | 26/8/16 | Three columns 1.2 round, 4.5 apart, one where you will be. They stand for 90 t | 10, throws you 4.5 up | Pumps its skins three times. Rings of wind show the places for 14 t | Leave the ring, and then step into a column on purpose: it carries you above the fox and doesn't hurt |
+| Updraft (every 13 s) | 26/8/16 | Three columns 1.2 round, 4.5 apart, one where you will be. They stand for 90 t | 4, throws you 10 up, and the fall does 7 more that armour doesn't hold off | Pumps its skins three times. Rings of wind show the places for 14 t | Leave the ring and keep out of the columns. Whoever steps into one is thrown up as well. One that has thrown somebody dies down in 20 t, so nobody is thrown twice by it |
 | Rare: razor wind | 22/34/14 | Three blades of wind, 14 long, 1.2 wide, 24 degrees apart. After 20 t all three come back through where you are then | 11 each way | Low in the air, skins pulled up and back, a rising hiss. Small clouds show both ways | Step between two blades, then look behind you and step aside again |
 
 Every round begins with a gust, so the trick always comes round.
 
 After a gust or an updraft that threw somebody it dives at once, 8 t later instead of 28.
 
-**Trick: jump into its gust.** Whoever is off the ground when the front passes isn't hurt but carried, 3.5 up and over the fox. With nothing but a drop under the fox, only up. A blow by anyone whose feet are higher than its middle knocks it down: **open 70 t**. A ledge, a column of its updraft or your own wind charge gets you there as well.
+**Trick: jump into its gust.** Whoever is off the ground when the front passes isn't hurt but carried, 3.5 up and over the fox. With nothing but a drop under the fox, only up. A blow by anyone whose feet are higher than its middle knocks it down: **open 70 t**. A ledge or your own wind charge gets you there as well, and a column of its updraft, if you can bear the fall.
 **Low health:** it dives twice in a row. **Extras:** wind charges, phantom membrane.

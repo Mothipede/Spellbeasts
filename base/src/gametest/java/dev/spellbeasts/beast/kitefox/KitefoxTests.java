@@ -183,24 +183,45 @@ public final class KitefoxTests {
         });
     }
 
-    /** A column hurts whoever is in it when it breaks out. Whoever steps into one later is only carried, higher than the fox. */
-    @GameTest(structure = ARENA, maxTicks = 100)
-    public void aColumnOfWindCarriesWhoeverStepsIntoIt(GameTestHelper helper) {
+    /** A column hurts whoever is in it when it breaks out, throws them high up, and then the fall hurts in full, but only once. */
+    @GameTest(structure = ARENA, maxTicks = 160, skyAccess = true)
+    public void aColumnOfWindThrowsItsTargetUpAndTheFallHurts(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
+        // As after a ride on its gust, which softens a fall.
+        player.setIgnoreFallDamageFromCurrentImpulse(true, player.position());
+        fallsFromAColumn(helper, player, () -> { }, Kitefox.UPDRAFT.damage());
+    }
+
+    /** Whoever steps into one later is only hurt by the fall. */
+    @GameTest(structure = ARENA, maxTicks = 160, skyAccess = true)
+    public void aColumnOfWindAlsoThrowsWhoeverStepsIntoIt(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        fallsFromAColumn(helper, player, () -> player.snapTo(helper.absoluteVec(CENTRE).add(0, 0, 6)), 0);
+    }
+
+    private static void fallsFromAColumn(GameTestHelper helper, ServerPlayer player, Runnable atBreakOut, float blow) {
         Kitefox fox = fox(helper, player, 3);
         Poses.attack(fox, Kitefox.UPDRAFT);
-        helper.runAfterDelay(Kitefox.UPDRAFT.windUp() - 2, () -> helper.assertValueEqual(player.getHealth(), 20F, "health during the wind-up"));
-        helper.runAfterDelay(Kitefox.UPDRAFT.windUp() + 3, () -> {
-            helper.assertTrue(player.getHealth() < 20, "It should break out under its target");
-            player.snapTo(helper.absoluteVec(CENTRE));
-            player.setDeltaMovement(Vec3.ZERO);
-            player.setOnGround(true);
-            player.setHealth(20);
-            player.damageCooldownTime = 0;
+        Legs legs = new Legs(player);
+        Vec3 centre = player.position();
+        int breaksOut = Kitefox.UPDRAFT.windUp();
+        double[] highest = {0};
+        helper.onEachTick(() -> {
+            long tick = helper.getTick();
+            if (tick == breaksOut - 2) {
+                helper.assertValueEqual(player.getHealth(), 20F, "health during the wind-up");
+                atBreakOut.run();
+            } else if (tick == breaksOut + 4) {
+                fox.removeFreeWill();
+                helper.assertValueEqual(player.getHealth(), 20 - blow, "health after the blow");
+            }
+            legs.drift();
+            legs.walkTo(tick < breaksOut + 4 ? player.position() : centre, 0, false);
+            highest[0] = Math.max(highest[0], player.getY() - centre.y);
         });
-        helper.runAfterDelay(Kitefox.UPDRAFT.windUp() + 6, () -> {
-            helper.assertTrue(player.getDeltaMovement().y > 0.5, "It should carry whoever steps into it, not at " + player.getDeltaMovement());
-            helper.assertValueEqual(player.getHealth(), 20F, "health after stepping into it");
+        helper.runAfterDelay(breaksOut + Kitefox.UPDRAFT_STANDS, () -> {
+            helper.assertTrue(highest[0] > 9 && highest[0] < 12, "Thrown " + highest[0] + " blocks up");
+            helper.assertValueEqual(player.getHealth(), 20 - blow - 7, "health after the fall");
             Fixtures.leave(player);
             helper.succeed();
         });

@@ -137,7 +137,7 @@ public final class IceBearTests {
         ServerPlayer bare = Fixtures.player(helper, MIDDLE.add(-0.7, 0, 2));
         ServerPlayer warm = Fixtures.player(helper, MIDDLE.add(0.7, 0, 2));
         warm.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-        attack(helper, "breath", MIDDLE.add(0, 0, -2), false);
+        attack(helper, "breath", MIDDLE.add(0, 0, -2), false).setTarget(bare);
         helper.runAtTickTime(23, () -> helper.assertValueEqual(bare.getHealth(), 20F, "health during the wind-up"));
         helper.runAtTickTime(66, () -> {
             helper.assertTrue(bare.getHealth() < 14, "Several breaths should have hurt, but the health is " + bare.getHealth());
@@ -219,7 +219,7 @@ public final class IceBearTests {
         });
     }
 
-    /** The wall stands behind the player, costs the bear its coat, stops players, and breaks at one blow. */
+    /** The wall stands between the two, costs the bear its coat, stops players, and breaks at one blow. */
     @GameTest(maxTicks = 90)
     public void itsCoatStandsUpAsAWall(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -234,8 +234,8 @@ public final class IceBearTests {
         helper.runAtTickTime(32, () -> {
             List<Show> wall = plates(helper);
             helper.assertValueEqual(wall.size(), 5, "plates");
-            helper.assertTrue(wall.stream().allMatch(plate -> plate.getZ() > player.getZ() + 1), "They stand behind the player");
-            helper.assertValueEqual(player.getHealth(), 20F, "health of somebody who stands in front of it");
+            helper.assertTrue(wall.stream().allMatch(plate -> plate.getZ() < player.getZ() - 1 && plate.getZ() > bear.getZ()), "They stand between the two");
+            helper.assertValueEqual(player.getHealth(), 20F, "health of somebody who stands behind it");
             loses(helper, player, bear, 10, "of 10 without its coat");
             Show plate = wall.getFirst();
             helper.assertTrue(plate.canBeCollidedWith(player) && !plate.canBeCollidedWith(bear), "Only players have to go round it");
@@ -247,6 +247,49 @@ public final class IceBearTests {
             helper.assertTrue(plates(helper).isEmpty(), "The wall falls with the bear");
             Fixtures.leave(player);
             helper.succeed();
+        });
+    }
+
+    /** What comes next can't be seen, hits whoever stays behind the wall, and is not always the same. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 9000, skyAccess = true)
+    public void itsNextAttackComesThroughTheWall(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 3, 0, 43, 3, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        Vec3 place = new Vec3(22, 4, 22);
+        ServerPlayer player = Fixtures.player(helper, place);
+        IceBear[] bear = {null};
+        int[] tries = {0};
+        int[] hits = {0};
+        boolean[] isHit = {false};
+        Set<String> next = new HashSet<>();
+        String[] now = {""};
+        helper.onEachTick(() -> {
+            if (bear[0] == null) {
+                bear[0] = helper.spawn(IceBearModule.TYPE.entity(), place.add(0, 0, tries[0] % 2 == 0 ? -6.5 : -2.5));
+                bear[0].setBeastLevel(3);
+                bear[0].setTarget(player);
+                Poses.attack(bear[0], IceBearModule.TYPE.attacks().stream().filter(attack -> attack.name().equals("wall")).findFirst().orElseThrow());
+                now[0] = "wall";
+                isHit[0] = false;
+            }
+            isHit[0] |= player.getHealth() < 20;
+            player.setHealth(20);
+            player.snapTo(helper.absoluteVec(place));
+            String doing = bear[0].currentAttack() == null ? now[0] : bear[0].currentAttack().name();
+            boolean isOver = !now[0].equals("wall") && (bear[0].currentAttack() == null || !doing.equals(now[0]));
+            now[0] = doing;
+            if (isOver) {
+                tries[0]++;
+                hits[0] += isHit[0] ? 1 : 0;
+                bear[0].discard();
+                bear[0] = null;
+            } else if (!doing.equals("wall")) {
+                next.add(doing);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(tries[0] >= 12 && next.size() >= 2, "After " + tries[0] + " walls came " + next);
+            helper.assertTrue(hits[0] >= 11, "Only " + hits[0] + " of " + tries[0] + " of " + next + " came through the wall");
+            Fixtures.leave(player);
         });
     }
 
