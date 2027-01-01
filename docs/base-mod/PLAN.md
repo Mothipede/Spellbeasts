@@ -138,7 +138,7 @@ The players know them as Archivists. In the code and in ids they are still `bind
 - **Chests in camps and in the hold stay locked** as long as an Archivist of that place is alive.
 - **Some camps have a map to the Keymaster's hold:** 1 in 3 (my pick).
 - **Lore pages** (moth, 1 January 2027; they were books before): there are four. Half of the camps have one in a chest, and every hold has one (my pick). It is always one you are missing, in any order, and goes into your bestiary by itself. They are The Archive, Duties in Camp, The Other Side and The Black Hall. The third tells of brass, the metal that fell from the sky.
-- **Advancements** like the ones of vanilla, in a tab of their own. They don't say where a beast lives or what it gives.
+- **Advancements** like the ones of vanilla, in a tab of their own. Extended adds its own to the same tab, up to The Founder (moth, 1 January 2027). They don't say where a beast lives or what it gives.
 
 ## Dying to a beast
 Your things stay at the lair, every rune you carry loses one use, and you are cursed with a lasting bad effect: Heavy Limbs (slower), Thin Blood (two hearts fewer) or Hollow Gut (hungry twice as fast). Any beast can leave any of them. Milk doesn't remove it. Beating the same kind of beast lifts it (my pick).

@@ -130,7 +130,7 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 - **A red hot axe** with a Razorback: hit something, wait a second until it has burned once, and hit again. The boar grunts at every full blow.
 - **Bosses** take only half of what beasts add to a hit. Is it still worth it to bring the best sword?
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
-- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and sixteen advancements follow the same path, up to the Rune Wilds.
+- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and the advancements follow the same path, up to The Founder.
 
 ### Bait, sleep and old foes
 

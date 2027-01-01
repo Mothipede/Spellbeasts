@@ -589,9 +589,11 @@ public final class JournalTests {
     public void everyAdvancementLoads(GameTestHelper helper) {
         for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how",
                 "not_just_for_swords", "better_together", "it_remembers_you", "on_a_short_chain", "old_hand", "the_whole_alphabet",
-                "between_the_lines"}) {
+                "between_the_lines", "rune_key", "runesilver", "tablet", "all_tablets", "founder"}) {
             var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
             helper.assertTrue(advancement != null, "Didn't load: " + name);
+            var tree = helper.getLevel().getServer().getAdvancements().tree();
+            helper.assertValueEqual(tree.get(advancement).root().holder().id(), id("root"), "the tab of " + name);
             var display = advancement.value().display().orElseThrow();
             for (Component text : new Component[] {display.title(), display.description()}) {
                 helper.assertFalse(text.getString().startsWith("advancements."), "No text: " + text.getString());
