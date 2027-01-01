@@ -32,7 +32,7 @@ public final class QuietOne extends SpellBoss {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 11, 10);
     static final Attack BEAT = new Attack("beat", 18, 8, 18, 6.5F, 9);
     static final Attack GALE = new Attack("gale", 24, 6, 18, 8, 4);
-    static final Attack STARE = new Attack("stare", 32, 130, 16, 0, 8);
+    static final Attack STARE = new Attack("stare", 32, 130, 16, 0, 4);
     static final Attack KISS = new Attack("kiss", 24, 3, 20, 2.5F, 12);
     /** Falls apart into dust and small moths, and is somewhere else. */
     static final Attack SCATTER = new Attack("scatter", 20, 0, 16, 0, 0);
@@ -60,6 +60,7 @@ public final class QuietOne extends SpellBoss {
     /** So long after its beam it is gone. */
     private static final int EYE_SHUTS = 3;
     private static final double STARE_REACH = 18;
+    private static final int STARE_PAUSE = 16 * 20;
     /** As soon as one beam goes out the next one comes down. */
     private static final int BEAM_FOR = 13;
     /** Each shot goes to where its target stood so long before. Whoever keeps moving is no longer there. */
@@ -72,7 +73,7 @@ public final class QuietOne extends SpellBoss {
     private static final double BEAM_WIDTH = 1.5;
     private static final float BEAM_BURNS = 2.5F;
     /** The part of its health that the small moths bring it while the eyes shoot, if it lives that long. */
-    private static final float MENDS = 0.1F;
+    private static final float MENDS = 0.04F;
     private static final double MOTHS_FROM = 9;
 
     private static final int DAZED = 60;
@@ -122,7 +123,7 @@ public final class QuietOne extends SpellBoss {
                 .add(distance < CLOSE + 1, BEAT, isCrowded() ? 9 : 4)
                 .add(isSeen && distance < GALE.reach() - 2, GALE, 2)
                 .add(isSeen && distance > 2.5 && distance < SWOOP.reach(), SWOOP, 6)
-                .add(isSeen && distance < STARE_REACH - 4 && hasRested(STARE, KISS_PAUSE), STARE, 4)
+                .add(isSeen && distance < STARE_REACH - 4 && hasRested(STARE, STARE_PAUSE), STARE, 4)
                 .add(isSeen && distance < 10 && hasRested(KISS, KISS_PAUSE), KISS, 4)
                 .add(hasRested(SCATTER, KISS_PAUSE), SCATTER, isKeptAway() || isCrowded() || !isSeen ? 9 : 1)
                 .pick();

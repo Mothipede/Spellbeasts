@@ -28,7 +28,7 @@ public final class QuietOneModule {
     public static final SoundEvent BURST = ModSounds.register("beast.quiet_one.burst");
 
     public static final BeastType<QuietOne> TYPE = BeastType.builder("quiet_one", QuietOne::new)
-            .size(1.8F, 2.6F).health(380).strength(1.3F).speed(5)
+            .size(1.8F, 2.6F).health(330).strength(1.3F).speed(5)
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0x75688E)

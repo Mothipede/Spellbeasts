@@ -67,7 +67,7 @@ public final class QuietOneTests {
         Poses.attack(beast, QuietOne.STARE);
         helper.runAtTickTime(QuietOne.STARE.length(), () -> {
             float share = (beast.getHealth() - 50) / beast.getMaxHealth();
-            helper.assertTrue(share > 0.08F && share < 0.12F, "It should have got a tenth of its health back, but got " + share);
+            helper.assertTrue(share > 0.03F && share < 0.05F, "It should have got a twenty-fifth of its health back, but got " + share);
             Fixtures.leave(player);
             helper.succeed();
         });
