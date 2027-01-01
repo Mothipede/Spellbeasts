@@ -54,4 +54,4 @@ Tell Claude what to change.
 
 - Nobody has fought the shapeshifters or The Founder by hand, so how hard they are is a guess.
 - Nobody has listened to the new sounds.
-- Shader packs: BSL works in the colosseum and the Rune Wilds. In its settings, turn on Color, Atmosphere Color, Vanilla Sky. Other packs are still being tried.
+- Shader packs are only tried on a machine without a graphics card. Solas and both Complementary packs look good there, and SHADER_PACKS.md lists the rest.
