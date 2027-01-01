@@ -8,6 +8,7 @@ import dev.spellbeasts.curse.DeathCurse;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
@@ -124,6 +125,31 @@ public final class PaleAdderTests {
             helper.assertValueEqual(player.getHealth(), 6F, "health after the snap and three gulps");
             Fixtures.leave(player);
             helper.succeed();
+        });
+    }
+
+    /** Three blows from inside, and it lets go and lies open. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 130)
+    public void whoHitsItFromInsideGetsOut(GameTestHelper helper) {
+        ServerPlayer player = Arena.enter(helper);
+        PaleAdder adder = Arena.hunter(helper, PaleAdderModule.TYPE, player, CENTRE.add(0, 0, -2.6));
+        Poses.attack(adder, SWALLOW);
+        float health = adder.getHealth();
+        helper.onEachTick(() -> {
+            if (player.isPassenger()) {
+                player.doTick();
+                // A new one every half a second, which the swing of a bare hand needs.
+                if (player.tickCount % 10 == 0) {
+                    player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
+                }
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(adder.isOpen(), "It should choke");
+            helper.assertFalse(player.isPassenger(), "It should have spat them out");
+            helper.assertTrue(adder.getHealth() < health, "The blows should have hurt it");
+            helper.assertTrue(player.getHealth() > 6, "They should get off lightly");
+            Fixtures.leave(player);
         });
     }
 

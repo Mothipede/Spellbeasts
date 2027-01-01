@@ -285,7 +285,7 @@ Another world: a red forest, a white grove, black spires, golden plains and lake
 
 - **In:** a portal. Put four key blocks round an empty block, one on each side, turn a gate key in each of them (one key does all four and is never used up; it is made of four fragments, one from each Keymaster of a hold), and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Rune Wilds is 128 blocks at home, so 16 in the Nether.
 - **Out:** through the portal at the other end, which builds itself.
-- **The altar:** in the Black Lakes. Six shapeshifters wait in the arenas, and each leaves a piece. With all six on the stands, the altar opens the way to the colosseum and to The Founder.
+- **The altar:** on top of a stepped temple in the Golden Plains. Six shapeshifters wait in the arenas, and each leaves a piece. Once all six lie on the altar, they come together and take everyone beside them to the colosseum and The Founder. After that a touch is enough.
 - **From start to end in half an hour:** see [TRY_EXTENDED.md](TRY_EXTENDED.md).
 - **Quick way for testing:** `/spellbeasts rune_wilds`, and the same again to go home. To go straight to a place: `/spellbeasts rune_wilds red_forest`, `white_grove`, `black_spires`, `black_lakes`, `golden_plains`, `caves`, `ruin`, `arena` or `cave_arena`, from home or from one to the next.
 - **Places:** Red Forest, White Grove, Black Spires, Golden Plains and Black Lakes. Some plants hurt: brambles scratch, black mushrooms with green spots poison, ember blooms burn. Don't swim in the lakes. Each place has its own sights: ribs, thorn trees and cracked red earth on the plains, giant trees two blocks thick in the forest, frozen pools and small points of white ice in the grove, lava pools and glowing cracks between the spires, and dead trees, mud and giant mushrooms at the lakes. There is no weather. It is always late afternoon, so beasts come at any time.
@@ -334,6 +334,7 @@ No test can judge these.
 - [ ] Father Fathom: do you find out by yourself why he chokes? Can you see the gaps in the flood in time, and are the attacks that aim ahead of you fair?
 - [ ] The bosses aim at where you run to: does that feel fair, and do you see in time that you have to stop or turn? Do you get between the lanes of Long Thunder's gale while it pushes you?
 - [ ] Go for a swim in a black lake. Are the Lure Anglers a nasty surprise, and can you still get out?
+- [ ] Let the Pale Adder swallow you. Do you understand quickly enough that you can hit it from inside?
 - [ ] Does each curse beast's own attack feel like something only that animal would do? Can you dodge all of them?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?

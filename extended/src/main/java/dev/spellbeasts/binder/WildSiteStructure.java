@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
-/** Finds room for a big place in the Bookwild: dry and nearly level ground, a lake for the altar, or a hall of the caves. Where and how often is plain data, as for every structure. */
+/** Finds room for a big place in the Bookwild: dry and nearly level ground, or a hall of the caves. Where and how often is plain data, as for every structure. */
 public final class WildSiteStructure extends Structure {
     static final MapCodec<WildSiteStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             settingsCodec(instance),
@@ -28,8 +28,6 @@ public final class WildSiteStructure extends Structure {
     private static final int MAX_SLOPE_IN_SPIRES = 18;
     /** Between the places where the height of the land is asked for. */
     private static final int GRID = 10;
-    /** The same for the altar's lake, and how many of the 25 places may be dry land. */
-    private static final int LAKE_GRID = 7, MAX_DRY = 5;
     /** So many steps of this many blocks around the chunk it looks for a place. Together with half the size it has to stay below 8 chunks. */
     private static final int SEARCH = 3;
     private static final int STEP = 20;
@@ -47,9 +45,6 @@ public final class WildSiteStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         int half = kind.size / 2;
-        if (kind == Kind.ALTAR) {
-            return onLake(context);
-        }
         if (kind == Kind.CAVE_ARENA) {
             return inCaves(context);
         }
@@ -103,24 +98,6 @@ public final class WildSiteStructure extends Structure {
         }
         Arrays.sort(heights);
         return heights[heights.length / 2];
-    }
-
-    /** Only where nearly all of the island is in the ink. The lakes are ragged, so asking for all of it leaves hardly any altars. */
-    private Optional<GenerationStub> onLake(GenerationContext context) {
-        BlockPos middle = context.chunkPos().getBlockAt(8, context.chunkGenerator().getSeaLevel(), 8);
-        int dry = 0;
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                int bed = context.chunkGenerator().getFirstFreeHeight(middle.getX() + i * LAKE_GRID, middle.getZ() + j * LAKE_GRID,
-                        Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-                if (bed >= middle.getY() && ++dry > MAX_DRY) {
-                    return Optional.empty();
-                }
-            }
-        }
-        Direction ahead = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
-        int half = kind.size / 2;
-        return Optional.of(new GenerationStub(middle, pieces -> pieces.addPiece(kind.make(middle.offset(-half, 0, -half), ahead, context.random()))));
     }
 
     /** In the nearest hall of the caves, if there is enough rock over it. */

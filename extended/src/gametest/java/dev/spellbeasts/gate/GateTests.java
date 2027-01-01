@@ -221,41 +221,55 @@ public class GateTests {
         });
     }
 
+    /** They go in on any side of the altar, and with the last one everyone beside it is taken along. Later a touch is enough. */
     @GameTest(maxTicks = 1200)
-    public void sixPiecesOpenTheWayToTheColosseum(GameTestHelper helper) {
+    public void sixTabletsTakeOneToTheColosseum(GameTestHelper helper) {
         Fixtures.floor(helper);
-        helper.setBlock(MIDDLE.below(), GateModule.ALTAR_SEAL);
+        ServerLevel home = helper.getLevel();
+        ServerLevel colosseum = home.getServer().getLevel(ColosseumModule.DIMENSION);
+        BlockPos altar = helper.absolutePos(MIDDLE);
+        AltarBlock.build(altar, Direction.WEST, home::setBlockAndUpdate);
+        AltarBlockEntity tablets = helper.getBlockEntity(MIDDLE, AltarBlockEntity.class);
         ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
         Lands[] lands = Lands.values();
         for (int i = 0; i < lands.length; i++) {
-            helper.setBlock(i + 1, 2, 7, GateModule.ALTAR_STAND);
+            BlockPos part = MIDDLE.offset(i % 3 - 1, 0, i / 3);
+            use(helper, player, lands[Math.max(0, i - 1)].piece(), part);
+            helper.assertValueEqual(tablets.missing(), lands.length - Math.max(1, i), "tablets missing after one that is there already");
+            use(helper, player, lands[i].piece(), part);
+            helper.assertValueEqual(tablets.missing(), lands.length - i - 1, "tablets missing");
         }
-        for (int i = 0; i < lands.length; i++) {
-            BlockPos stand = new BlockPos(i + 1, 2, 7);
-            helper.assertBlockPresent(GateModule.ALTAR_SEAL, MIDDLE.below());
-            use(helper, player, lands[Math.max(0, i - 1)].piece(), stand);
-            if (i > 0) {
-                helper.assertBlockProperty(stand, AltarStandBlock.PIECE, 0);
-                use(helper, player, lands[i].piece(), stand);
-            }
-            helper.assertBlockProperty(stand, AltarStandBlock.PIECE, i + 1);
-        }
-        helper.assertBlockPresent(GateModule.COLOSSEUM_WAY, MIDDLE.below());
+        Vec3[] back = {null};
+        helper.startSequence()
+            .thenWaitUntil(() -> helper.assertTrue(player.level() == colosseum && player.position().distanceTo(ColosseumModule.ENTRANCE) < 1, "should arrive at the entrance"))
+            .thenWaitUntil(() -> {
+                helper.assertTrue(ColosseumWay.prepare(colosseum, player), "the land around the altar never got ready");
+                TeleportTransition out = ColosseumWay.travel(colosseum, player, BlockPos.ZERO);
+                back[0] = out.position();
+                helper.assertTrue(out.newLevel() == home && back[0].distanceTo(Vec3.atCenterOf(altar)) < 8, "should come back to the altar, not to " + back[0]);
+                helper.assertFalse(home.getBlockState(BlockPos.containing(back[0]).below()).is(GateModule.ALTAR), "came back on top of the altar");
+                player.teleport(out);
+            })
+            .thenExecute(() -> {
+                helper.assertTrue(tablets.isJoined() && tablets.time(0) < 0, "the altar should rest again");
+                use(helper, player, Items.AIR, MIDDLE);
+            })
+            .thenWaitUntil(() -> helper.assertTrue(player.level() == colosseum, "a touch should be enough the second time"))
+            .thenExecute(() -> Fixtures.leave(player))
+            .thenSucceed();
+    }
 
+    @GameTest(maxTicks = 1200)
+    public void theColosseumHasAWayBack(GameTestHelper helper) {
         ServerLevel colosseum = helper.getLevel().getServer().getLevel(ColosseumModule.DIMENSION);
-        BlockPos hole = helper.absolutePos(MIDDLE.below());
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
         helper.succeedWhen(() -> {
             Fixtures.assertInTime(helper, ColosseumWay.prepare(helper.getLevel(), player), "the colosseum never got ready");
-            TeleportTransition in = ColosseumWay.travel(helper.getLevel(), player, hole);
-            helper.assertTrue(in.newLevel() == colosseum && in.position().equals(ColosseumModule.ENTRANCE), "should arrive at the entrance");
-            player.teleport(in);
-
+            player.teleport(ColosseumWay.travel(helper.getLevel(), player, helper.absolutePos(MIDDLE)));
             BlockPos middle = BlockPos.containing(ColosseumModule.MIDDLE).below();
             Block floor = colosseum.getBlockState(middle).getBlock();
             ColosseumWay.openWayBack(colosseum);
             helper.assertTrue(colosseum.getBlockState(middle).is(GateModule.COLOSSEUM_WAY), "no way back");
-            TeleportTransition out = ColosseumWay.travel(colosseum, player, middle);
-            helper.assertTrue(out.newLevel() == helper.getLevel() && out.position().distanceTo(Vec3.atCenterOf(hole)) < 8, "should come back to the altar, not to " + out.position());
             ColosseumWay.closeWayBack(colosseum);
             helper.assertTrue(colosseum.getBlockState(middle).is(floor), "the floor is not as it was");
 

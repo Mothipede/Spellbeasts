@@ -25,6 +25,10 @@
     {
       "structure": "spellbeasts:arena_in_lakes_or_spires",
       "weight": 24
+    },
+    {
+      "structure": "spellbeasts:altar_temple",
+      "weight": 2
     }
   ]
 }

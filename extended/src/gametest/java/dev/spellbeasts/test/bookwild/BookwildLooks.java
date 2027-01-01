@@ -5,6 +5,8 @@ import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.BookwildTour;
 import dev.spellbeasts.bookwild.CaveBlocks;
+import dev.spellbeasts.bookwild.LandmarkFeature;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -17,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -35,7 +38,7 @@ public class BookwildLooks implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        String wanted = System.getProperty("spellbeasts.beast", "");
+        String wanted = System.getProperty("spellbeasts.beast", "").split(":")[0];
         if (!wanted.equals("bookwild_looks") && !wanted.equals("bookwild_plants") && !wanted.equals("bookwild_landmarks") && !wanted.equals("bookwild_oil")) {
             return;
         }
@@ -60,6 +63,7 @@ public class BookwildLooks implements FabricClientGameTest {
             }
             if (wanted.equals("bookwild_landmarks")) {
                 landmarks(context, world);
+                shore(context, world);
                 return;
             }
             for (ResourceKey<Biome> biome : BIOMES) {
@@ -76,9 +80,18 @@ public class BookwildLooks implements FabricClientGameTest {
     /** One of each landmark, put down on the first spot near the middle of its biome that can hold it. */
     private static void landmarks(ClientGameTestContext context, TestSingleplayerContext world) {
         LANDMARKS.forEach((name, biome) -> {
+            // To take the picture of one only: -Pbeast=bookwild_landmarks:ribs
+            String wanted = System.getProperty("spellbeasts.beast", "");
+            if (wanted.contains(":") && !wanted.endsWith(":" + name)) {
+                return;
+            }
             BlockPos spot = world.getServer().computeOnServer(server -> {
                 ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
                 Feature feature = wild.registryAccess().lookupOrThrow(Registries.FEATURE).getValueOrThrow(ResourceKey.create(Registries.FEATURE, Spellbeasts.id(name)));
+                if (feature instanceof LandmarkFeature landmark) {
+                    // Wherever it fits, even if there is one nearby.
+                    feature = new LandmarkFeature(landmark.kind(), 0);
+                }
                 BlockPos middle = BookwildTour.middleOf(wild, biome);
                 for (BlockPos pos : BlockPos.spiralAround(BlockPos.ZERO, 16, Direction.EAST, Direction.SOUTH)) {
                     int x = middle.getX() + pos.getX() * 5, z = middle.getZ() + pos.getZ() * 5;
@@ -88,11 +101,13 @@ public class BookwildLooks implements FabricClientGameTest {
                     isClear &= BlockPos.betweenClosedStream(at.offset(-6, 0, -9), at.offset(6, 0, 7)).allMatch(p -> Math.abs(wild.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) + 1 - at.getY()) <= 2);
                     if (name.equals("magma_crack")) {
                         // At the foot of a tall wall.
-                        isClear = BlockPos.betweenClosedStream(at.offset(-2, 1, -8), at.offset(2, 8, -1)).allMatch(wild::isEmptyBlock)
-                            && BlockPos.betweenClosedStream(at.offset(-2, 0, 3), at.offset(2, 12, 3)).allMatch(p -> wild.getBlockState(p).is(BookwildBlocks.PRESSED_PAPER));
+                        isClear = BlockPos.betweenClosedStream(at.offset(-2, 3, -15), at.offset(2, 10, -1)).allMatch(wild::isEmptyBlock)
+                            && BlockPos.betweenClosedStream(at.offset(-2, 1, 3), at.offset(2, 14, 3)).allMatch(p -> wild.getBlockState(p).is(BookwildBlocks.PRESSED_PAPER));
                     }
                     if (isClear && feature.place(wild, wild.getChunkSource().getGenerator(), RandomSource.create(7), at)) {
-                        return at;
+                        // The red earth looks for a level spot of its own.
+                        return name.equals("cracked_earth") ? BlockPos.betweenClosedStream(at.offset(-26, -4, -26), at.offset(26, 4, 26))
+                            .filter(p -> wild.getBlockState(p).is(Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN))).map(BlockPos::immutable).min(Comparator.comparingDouble(p -> p.distSqr(at))).orElse(at).above() : at;
                     }
                 }
                 return middle;
@@ -100,14 +115,42 @@ public class BookwildLooks implements FabricClientGameTest {
             long points = world.getServer().computeOnServer(server -> BlockPos.betweenClosedStream(spot.offset(-6, -2, -6), spot.offset(6, 12, 6)).filter(p -> server.getLevel(BookwildModule.DIMENSION).getBlockState(p).is(CaveBlocks.BLACK_SPIKE)).count());
             LoggerFactory.getLogger("looks").info("{} at {}, {} points", name, spot, points);
             world.getServer().runCommand("kill @e[type=!player]");
-            boolean isTall = name.endsWith("giant");
-            BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + (isTall ? 6 : name.equals("lava_crack") ? 6 : 4), spot.getZ() - (isTall ? 24 : name.equals("lava_crack") ? 7 : 11), 0, isTall ? 0 : name.equals("lava_crack") ? 38 : 20);
+            int back = name.endsWith("giant") ? 24 : name.equals("magma_crack") ? 14 : name.equals("lava_crack") ? 7 : 11;
+            int up = name.equals("magma_crack") ? 8 : name.endsWith("giant") || name.equals("lava_crack") || name.equals("cracked_earth") ? 6 : 4;
+            int down = name.equals("magma_crack") ? -8 : name.endsWith("giant") ? 0 : name.equals("lava_crack") ? 38 : name.equals("cracked_earth") ? 30 : 20;
+            BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + up, spot.getZ() - back, 0, down);
             BookwildPictures.shoot(context, world, "landmark_" + name);
             if (name.equals("ribs") || name.endsWith("tree")) {
-                BookwildPictures.look(world, spot.getX() - 8.5, spot.getY() + 2, spot.getZ() - 8, -45, 0);
+                BookwildPictures.look(world, spot.getX() - (name.equals("thorn_tree") ? 4.5 : 8.5), spot.getY() + 2, spot.getZ() - (name.equals("thorn_tree") ? 4 : 8), -45, 0);
                 BookwildPictures.shoot(context, world, "landmark_" + name + "_near");
             }
         });
+    }
+
+    /** The beach of a black lake, from standing on its mud and looking along it to both sides. */
+    private static void shore(ClientGameTestContext context, TestSingleplayerContext world) {
+        BlockPos spot = world.getServer().computeOnServer(server -> {
+            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            BlockPos middle = BookwildTour.middleOf(wild, BookwildModule.INK_FEN), best = middle;
+            long most = 0;
+            for (BlockPos pos : BlockPos.spiralAround(BlockPos.ZERO, 20, Direction.EAST, Direction.SOUTH)) {
+                int x = middle.getX() + pos.getX() * 3, z = middle.getZ() + pos.getZ() * 3;
+                BlockPos at = new BlockPos(x, wild.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                if (!wild.getBlockState(at).is(Blocks.MUD) || !wild.isEmptyBlock(at.above(2))) {
+                    continue;
+                }
+                long mud = BlockPos.betweenClosedStream(at.offset(-8, -1, -8), at.offset(8, 1, 8)).filter(p -> wild.getBlockState(p).is(Blocks.MUD) && !wild.getBlockState(p.above()).canOcclude()).count();
+                if (mud > most) {
+                    most = mud;
+                    best = at.above();
+                }
+            }
+            return best;
+        });
+        for (int turn = 0; turn < 360; turn += 90) {
+            BookwildPictures.look(world, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, turn, 12);
+            BookwildPictures.shoot(context, world, "landmark_shore_" + turn);
+        }
     }
 
     /** What you see under the oil: one fish right in front of you, and one that is too far away. */

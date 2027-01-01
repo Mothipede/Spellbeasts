@@ -43,7 +43,7 @@ public final class Switchtail extends BeastEntity {
     /** Its ringed tail goes round close to the ground: jump, or step back. */
     static final Attack LASH = new Attack("lash", 18, 14, 16, 7, 12);
     /** Three trades, one after the other. */
-    static final Attack JUGGLE = new Attack("juggle", 28, 37, 20, 16, 13);
+    static final Attack JUGGLE = new Attack("juggle", 28, 37, 20, 16, 10);
 
     private static final DustParticleOptions LIGHT = new DustParticleOptions(0xCB94F2, 1.2F);
 

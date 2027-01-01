@@ -26,7 +26,7 @@ public final class HushmothModule {
     private static final double SPEED = Math.sqrt(Hushmoth.SPEED * 0.09);
 
     public static final BeastType<Hushmoth> TYPE = BeastType.builder("hushmoth", Hushmoth::new)
-            .size(0.8F, 1).health(100)
+            .size(0.8F, 1).health(100).rareHealth(1.9F)
             // It has no voice, only what a soft body makes when it is hit.
             .sounds(null, HURT, DEATH)
             // It also flies when it touches the ground, so both speeds are the same.

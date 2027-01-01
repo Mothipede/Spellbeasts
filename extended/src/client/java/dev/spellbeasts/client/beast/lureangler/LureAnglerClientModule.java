@@ -4,8 +4,6 @@ import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import dev.spellbeasts.client.Shown;
 import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
-import dev.spellbeasts.client.beast.BeastModel;
-import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
 /** Shows the Lure Angler. */
@@ -15,8 +13,7 @@ public final class LureAnglerClientModule {
             new Gait(LureAnglerAnimations.WALK, 16, 1));
 
     public static void register() {
-        Shown.entity(LureAnglerModule.TYPE.entity(), context -> new PlainBeastRenderer<>(context, LureAnglerModule.TYPE,
-                new BeastModel<>(context.bakeLayer(LAYER), ANIMATIONS, "face"), 0.4F));
+        Shown.entity(LureAnglerModule.TYPE.entity(), context -> new LureAnglerRenderer(context, context.bakeLayer(LAYER), ANIMATIONS));
     }
 
     private LureAnglerClientModule() {

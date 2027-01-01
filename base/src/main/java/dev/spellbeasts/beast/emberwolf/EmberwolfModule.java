@@ -21,7 +21,7 @@ public final class EmberwolfModule {
     static final SoundEvent FLARE_SOUND = ModSounds.register("beast.emberwolf.flare");
 
     public static final BeastType<Emberwolf> TYPE = BeastType.builder("emberwolf", Emberwolf::new)
-            .size(0.9F, 1.1F).health(70).speed(5).fireImmune()
+            .size(0.9F, 1.1F).health(58).speed(5).fireImmune()
             .sounds(AMBIENT_SOUND, HURT_SOUND, DEATH_SOUND)
             .color(0xFF7A1F)
             .gives(BeastGroup.NETHER, Enchantments.FIRE_ASPECT, Enchantments.FLAME)

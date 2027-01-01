@@ -40,7 +40,7 @@ public final class DartfrogModule {
     static final ResourceKey<DamageType> DART_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("poison_dart"));
 
     public static final BeastType<Dartfrog> TYPE = BeastType.builder("dart_frog", Dartfrog::new)
-            .size(1.2F, 1.1F).health(100).speed(4)
+            .size(1.2F, 1.1F).health(80).speed(4)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0xE2592A)
             .gives(BeastGroup.JUNGLE, Enchantments.PIERCING)

@@ -62,8 +62,7 @@ public abstract class BeastEntity extends Fighter {
 
     private static final EntityDataAccessor<Boolean> DATA_RARE =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.BOOLEAN);
-    /** What a rare one has more of than others of its level. */
-    private static final float RARE_HEALTH = 1.5F;
+    /** What a rare one has more of than others of its level, besides {@link BeastType#rareHealth}. */
     private static final float RARE_DAMAGE = 1.15F;
     /** A spell boss has less to gain, because a rare one has no attacks that others don't have. */
     private static final float RARE_BOSS_HEALTH = 1.25F;
@@ -135,7 +134,7 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     protected final float maxHealthAt(int beastLevel) {
-        return extra.maxHealthAt(beastLevel, super.maxHealthAt(beastLevel) * (!isRare() ? 1 : beastType().isBoss() ? RARE_BOSS_HEALTH : RARE_HEALTH));
+        return extra.maxHealthAt(beastLevel, super.maxHealthAt(beastLevel) * (!isRare() ? 1 : beastType().isBoss() ? RARE_BOSS_HEALTH : beastType().rareHealth()));
     }
 
     @Override
