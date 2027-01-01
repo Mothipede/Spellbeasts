@@ -119,9 +119,6 @@ public final class Rattlequill extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean canShoot = distance <= VOLLEY.reach() && getSensing().hasLineOfSight(target);
-        if (isHelper()) {
-            return distance < RUSH_RANGE ? RUSH : canShoot ? VOLLEY : null;
-        }
         if (rows() == 0) {
             quills.removeIf(quill -> !quill.isAlive());
             if (!quills.isEmpty() || pulled > 0) {
@@ -164,7 +161,7 @@ public final class Rattlequill extends BeastEntity {
         if (attack == LANCES && !lancesHit) {
             return REST_AFTER_MISS;
         }
-        return (attack == VOLLEY || attack == BURST) && isWeak() && rows() > 0 && !isHelper() ? 0 : super.restAfter(attack);
+        return (attack == VOLLEY || attack == BURST) && isWeak() && rows() > 0 ? 0 : super.restAfter(attack);
     }
 
     @Override
@@ -280,17 +277,13 @@ public final class Rattlequill extends BeastEntity {
 
     private void shoot(ServerLevel level, Attack attack, Vec3 from, Vec3 to, int ticks, boolean marks, boolean isLong) {
         RattlequillSpine quill = RattlequillSpine.shoot(level, this, attack, from, to, ticks, marks, isLong);
-        if (!isHelper()) {
-            quills.add(quill);
-        }
+        quills.add(quill);
     }
 
-    /** It has shot one row. A helper is only here for a short time and never runs out. */
+    /** It has shot one row. */
     private void loseRow() {
         playSound(RattlequillModule.SHOOT, 1.2F, 0.9F + getRandom().nextFloat() * 0.2F);
-        if (!isHelper()) {
-            entityData.set(DATA_ROWS, Math.max(0, rows() - 1));
-        }
+        entityData.set(DATA_ROWS, Math.max(0, rows() - 1));
     }
 
     // Aiming
@@ -371,8 +364,7 @@ public final class Rattlequill extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        // A helper keeps the monster near, or its player would have to run after it.
-        if (attack == LANCES || attack == RUSH && !isHelper()) {
+        if (attack == LANCES || attack == RUSH) {
             toss(victim, aim(), 0.6);
         }
     }
@@ -451,7 +443,7 @@ public final class Rattlequill extends BeastEntity {
 
     /** One of its quills touches someone. */
     void prick(LivingEntity victim, RattlequillSpine quill, Attack attack) {
-        strike(victim, attack, isHelper() ? strikeSource() : damageSources().mobProjectile(quill, this));
+        strike(victim, attack, damageSources().mobProjectile(quill, this));
     }
 
     /** It wears what it gives: whoever hits it by hand from behind gets pricked, as long as there are quills on its back. */

@@ -147,9 +147,6 @@ public final class Penguin extends BeastEntity {
             return null;
         }
         boolean canSlide = canSlideAt(target, distance);
-        if (isHelper()) {
-            return distance < CLOSE ? JABS : canSlide ? SLIDE : null;
-        }
         if (isPressing && canSlide) {
             return SLIDE;
         }
@@ -173,7 +170,7 @@ public final class Penguin extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? super.restAfter(attack) : isPressing ? SHORT_REST : BETWEEN_ATTACKS;
+        return isPressing ? SHORT_REST : BETWEEN_ATTACKS;
     }
 
     @Override
@@ -187,7 +184,7 @@ public final class Penguin extends BeastEntity {
     /** Comes closer on its belly and circles its target there like a shark. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (isHelper() || distance > CIRCLE + 3 || !hasLineOfSight(target)) {
+        if (distance > CIRCLE + 3 || !hasLineOfSight(target)) {
             walkTo(target, GLIDE);
             return;
         }
@@ -237,7 +234,7 @@ public final class Penguin extends BeastEntity {
         if (tick == 0) {
             playSound(PenguinModule.WARN, 1.5F, getVoicePitch());
             if (attack == SLIDE) {
-                reboundsLeft = isRare() && !isHelper() ? REBOUNDS : 0;
+                reboundsLeft = isRare() ? REBOUNDS : 0;
             }
         }
         if (tick < attack.windUp()) {
@@ -266,7 +263,7 @@ public final class Penguin extends BeastEntity {
         }
         boolean isBlocked = tick > attack.windUp() && horizontalCollision;
         boolean isFarEnough = position().subtract(slideStart).horizontalDistance() >= slideLength;
-        if (isBlocked || isFarEnough || isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP) || hasHit && isHelper()) {
+        if (isBlocked || isFarEnough || isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP)) {
             finishSlide();
         } else {
             dash(SLIDE_SPEED);
@@ -460,10 +457,6 @@ public final class Penguin extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        // A helper keeps the monster near, or its player would have to run after it.
-        if (isHelper()) {
-            return;
-        }
         Vec3 away = victim.position().subtract(position());
         if (attack == SLAP) {
             toss(victim, aim(), 1.1);

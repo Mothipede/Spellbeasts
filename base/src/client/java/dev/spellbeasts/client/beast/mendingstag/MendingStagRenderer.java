@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Puts the stag's shape, animations and textures together. */
 final class MendingStagRenderer extends BeastRenderer<MendingStag, MendingStagRenderState> {
-    static final float SHADOW = 0.7F;
+    private static final float SHADOW = 0.7F;
 
     MendingStagRenderer(EntityRendererProvider.Context context) {
         super(context, MendingStagModule.TYPE, new MendingStagModel(context.bakeLayer(MendingStagClientModule.LAYER)), SHADOW);
@@ -22,13 +22,9 @@ final class MendingStagRenderer extends BeastRenderer<MendingStag, MendingStagRe
     public void extractRenderState(MendingStag stag, MendingStagRenderState state, float partialTicks) {
         super.extractRenderState(stag, state, partialTicks);
         state.velvet = stag.velvet();
-        lowerHead(state, stag.grazing.getFactor(partialTicks));
-    }
-
-    /** A head in the grass doesn't also turn to look at something. */
-    static void lowerHead(MendingStagRenderState state, float grazing) {
-        state.grazing = grazing;
-        state.xRot *= 1 - grazing;
-        state.yRot *= 1 - grazing;
+        // A head in the grass doesn't also turn to look at something.
+        state.grazing = stag.grazing.getFactor(partialTicks);
+        state.xRot *= 1 - state.grazing;
+        state.yRot *= 1 - state.grazing;
     }
 }

@@ -15,7 +15,7 @@ public final class DamageScale {
     private DamageScale() {
     }
 
-    /** Whether a blow goes by this and not by the game's own rule. What a helper does counts as its player's. */
+    /** Whether a blow goes by this and not by the game's own rule. */
     public static boolean appliesTo(DamageSource source) {
         return source.getEntity() instanceof Fighter;
     }

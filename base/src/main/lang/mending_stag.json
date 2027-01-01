@@ -1,6 +1,5 @@
 {
   "entity.spellbeasts.mending_stag": "Bramblehorn",
-  "entity.spellbeasts.mending_hind": "Mending Hind",
   "subtitles.spellbeasts.beast.mending_stag.breathe": "Bramblehorn snorts",
   "subtitles.spellbeasts.beast.mending_stag.graze": "Bramblehorn grazes",
   "subtitles.spellbeasts.beast.mending_stag.hurt": "Bramblehorn hurts",
@@ -9,7 +8,5 @@
   "subtitles.spellbeasts.beast.mending_stag.roar": "Bramblehorn roars",
   "subtitles.spellbeasts.beast.mending_stag.lower": "Bramblehorn lowers its antlers",
   "subtitles.spellbeasts.beast.mending_stag.leap": "Bramblehorn leaps",
-  "subtitles.spellbeasts.beast.mending_stag.strike": "Bramblehorn strikes",
-  "subtitles.spellbeasts.beast.mending_stag.heal": "Leaves rustle and heal",
-  "subtitles.spellbeasts.beast.mending_hind.kneel": "Mending Hind kneels"
+  "subtitles.spellbeasts.beast.mending_stag.strike": "Bramblehorn strikes"
 }

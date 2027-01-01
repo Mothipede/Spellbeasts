@@ -121,8 +121,6 @@ public class Leadtoad extends BeastEntity {
     /** This many ticks after an attack has begun, a rare one is hot, and it stays so for as long after it. */
     private static final int BLAZES = 5;
 
-    /** Makes a helper hop every 4 seconds, with the attack itself. */
-    private static final int HELPER_REST = 36;
     /** Loud enough to be heard 40 blocks away. */
     private static final float CALL_VOLUME = 2.5F;
     /** With the chance that the game adds, it calls about every 3 seconds. */
@@ -166,7 +164,7 @@ public class Leadtoad extends BeastEntity {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        Attack next = isHelper() ? distance <= HOP.reach() ? HOP : null : pickWild(target, distance);
+        Attack next = pickWild(target, distance);
         if (next != null) {
             hopsInRow = 0;
         }
@@ -235,13 +233,7 @@ public class Leadtoad extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? HELPER_REST : attack == TONGUE && hasCaught ? REST_AFTER_CATCH : super.restAfter(attack);
-    }
-
-    /** Helping from a book, it hits twice as hard as other beasts, but only every 4 seconds. */
-    @Override
-    protected float damageOf(Attack attack) {
-        return isHelper() ? super.damageOf(attack) * 2 : super.damageOf(attack);
+        return attack == TONGUE && hasCaught ? REST_AFTER_CATCH : super.restAfter(attack);
     }
 
     // Attacks
@@ -285,7 +277,7 @@ public class Leadtoad extends BeastEntity {
             // Longer in the air than usual means that the ground is lower there. Then it drops straight down.
             dash(flown < HOP_FLIGHT ? hopLength / HOP_FLIGHT : 0);
         }
-        if (tick == HOP.length() - 1 && isWeak() && !isHelper() && hopsInRow < WEAK_HOPS && getTarget() != null) {
+        if (tick == HOP.length() - 1 && isWeak() && hopsInRow < WEAK_HOPS && getTarget() != null) {
             startAttack(HOP);
         }
     }
@@ -518,14 +510,13 @@ public class Leadtoad extends BeastEntity {
 
     @Override
     protected float damageTaken(DamageSource source, float amount) {
-        // A helper is no wall to hide behind: that is what the Anvilback is for.
-        return super.damageTaken(source, amount) * (!isHelper() && isTooHeavyFor(source) ? ON_THE_GROUND : 1);
+        return super.damageTaken(source, amount) * (isTooHeavyFor(source) ? ON_THE_GROUND : 1);
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         // Poison and the like don't push anyone.
-        boolean isHitInTheAir = isWeightless() && !isHelper() && source.getSourcePosition() != null;
+        boolean isHitInTheAir = isWeightless() && source.getSourcePosition() != null;
         if (isHitInTheAir) {
             // Somebody else's pointless hit just before the hop mustn't protect it now.
             damageCooldownTime = 0;
@@ -657,7 +648,7 @@ public class Leadtoad extends BeastEntity {
      * what gives it away.
      */
     private boolean isCalling() {
-        return !isHelper() && !isNoAi() && getTarget() == null;
+        return !isNoAi() && getTarget() == null;
     }
 
     @Override

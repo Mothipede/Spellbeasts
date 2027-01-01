@@ -87,14 +87,6 @@ record BurstSpot(BlockPos rock, Direction face) {
         return null;
     }
 
-    /** The ground below a creature, for a mole that helps from a book. Its owner sees it anyway, and any ground will do. */
-    static @Nullable BurstSpot under(Quarrymole mole, LivingEntity target) {
-        Vec3 feet = target.position().add(0, 0.1, 0);
-        BlockHitResult hit = clip(target, feet, feet.add(0, -3, 0), ClipContext.Fluid.NONE);
-        BurstSpot spot = new BurstSpot(hit.getBlockPos(), Direction.UP);
-        return hit.getType() == HitResult.Type.BLOCK && spot.hasRoom(mole) ? spot : null;
-    }
-
     /** Whether it can still be used against this target. The target moves, and players build. */
     boolean fits(Quarrymole mole, LivingEntity target, boolean inView) {
         ServerLevel level = (ServerLevel) mole.level();

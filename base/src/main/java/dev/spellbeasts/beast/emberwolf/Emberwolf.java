@@ -230,7 +230,7 @@ public final class Emberwolf extends BeastEntity {
         if (hunters.isEmpty() || tickCount - huntersFoundAt >= 10) {
             huntersFoundAt = tickCount;
             hunters = level().getEntitiesOfClass(Emberwolf.class, getBoundingBox().inflate(PACK_RANGE),
-                            wolf -> wolf.isAlive() && !wolf.isHelper() && wolf.getTarget() == getTarget()).stream()
+                            wolf -> wolf.isAlive() && wolf.getTarget() == getTarget()).stream()
                     .sorted(Comparator.comparingInt(Emberwolf::getId)).toList();
         }
         return hunters;
@@ -255,7 +255,7 @@ public final class Emberwolf extends BeastEntity {
         if (prey == null) {
             lastPrey = before;
             preyLostAt = now;
-        } else if (before == null && !isHelper()) {
+        } else if (before == null) {
             // The game drops the prey for a moment when it is hurt or loses sight. That must not begin the hunt again.
             if (prey != lastPrey || now - preyLostAt > REMEMBER_PREY) {
                 startHunt(now);
@@ -327,15 +327,11 @@ public final class Emberwolf extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         long now = level().getGameTime();
-        if (!isHelper() && hunters().stream().anyMatch(wolf -> wolf.isAlive() && now < wolf.busyUntil)) {
+        if (hunters().stream().anyMatch(wolf -> wolf.isAlive() && now < wolf.busyUntil)) {
             return null;
         }
         boolean canLunge = !isSoaked() && distance <= LUNGE.reach() + 1 && hasLineOfSight(target);
-        if (isHelper() && canLunge) {
-            // Also from close by, because its fire is what it is there for.
-            return LUNGE;
-        }
-        if (isLeader() && !isHelper() && !isSoaked() && now >= nextGreatAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)
+        if (isLeader() && !isSoaked() && now >= nextGreatAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)
                 && Math.abs(target.getY() - getY()) < 2) {
             Attack great = choose()
                     .add(true, HARRY, isKeptAway() ? 6 : 3)
@@ -371,12 +367,6 @@ public final class Emberwolf extends BeastEntity {
     }
 
     @Override
-    protected int restAfter(Attack attack) {
-        // A helper from a book has only a short time to be useful in.
-        return isHelper() ? 0 : super.restAfter(attack);
-    }
-
-    @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == LUNGE) {
             tickLunge(level, tick);
@@ -403,7 +393,7 @@ public final class Emberwolf extends BeastEntity {
         long now = level.getGameTime();
         if (tick == 0) {
             busyUntil = now + TURN;
-            if (now != secondLungeAt && isLeader() && isWeak() && !isHelper()) {
+            if (now != secondLungeAt && isLeader() && isWeak()) {
                 // Two lunges in a row. The others have to wait for both.
                 secondLungeAt = now + LUNGE.length();
                 busyUntil = secondLungeAt + TURN;
@@ -625,7 +615,7 @@ public final class Emberwolf extends BeastEntity {
     /** Runs to its own place in the circle, which moves round the prey. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (isHelper() || isSoaked() || !getSensing().hasLineOfSight(target)) {
+        if (isSoaked() || !getSensing().hasLineOfSight(target)) {
             // Without its fire a wolf can only walk up and bite. It also comes straight for whoever hides from it.
             super.moveInFight(target, distance);
             return;

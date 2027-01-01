@@ -105,8 +105,6 @@ public final class Razorback extends BeastEntity {
     private static final double LUNGE = 0.35;
     /** For so long nobody can raise the shield that has stopped a charge, as after the blow of an axe. */
     private static final float SHIELD_DOWN = 5;
-    /** Makes a helper charge about every 4 seconds, with the attack itself. */
-    private static final int HELPER_REST = 20;
 
     private static final EntityDataAccessor<Boolean> DATA_DRIVEN = SynchedEntityData.defineId(Razorback.class, EntityDataSerializers.BOOLEAN);
 
@@ -176,8 +174,8 @@ public final class Razorback extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         // With its razors deep in it only runs, and neither whirls nor throws itself down again.
-        boolean isSpecial = (wantsSpecial || isRare() && lastAttack() == null) && !isHelper() && !hasRazorsDriven();
-        if (!isHelper() && hasLineOfSight(target)) {
+        boolean isSpecial = (wantsSpecial || isRare() && lastAttack() == null) && !hasRazorsDriven();
+        if (hasLineOfSight(target)) {
             Attack special = choose()
                     .add(isSpecial && isRare() && distance < QUAKE_RANGE, RAZOR_SPIN, 3)
                     .add(isSpecial && distance < QUAKE_RANGE && onGround(), QUAKE, 3)
@@ -215,7 +213,7 @@ public final class Razorback extends BeastEntity {
     private boolean canCharge(LivingEntity target) {
         double distance = distanceTo(target);
         Vec3 way = target.position().subtract(position()).multiply(1, 0, 1).normalize();
-        return distance <= CHARGE.reach() && (isHelper() || distance >= CLOSEST) && hasLineOfSight(target)
+        return distance <= CHARGE.reach() && distance >= CLOSEST && hasLineOfSight(target)
                 && findWall(way, distance - (getBbWidth() + target.getBbWidth()) / 2) == null;
     }
 
@@ -235,7 +233,7 @@ public final class Razorback extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? HELPER_REST : hasRazorsDriven() ? DRIVEN_REST : REST;
+        return hasRazorsDriven() ? DRIVEN_REST : REST;
     }
 
     private static boolean isWallow(Attack attack) {
@@ -255,12 +253,6 @@ public final class Razorback extends BeastEntity {
     public float getSecondsToDisableBlocking() {
         Attack attack = currentAttack();
         return attack != null && isCharge(attack) ? SHIELD_DOWN : super.getSecondsToDisableBlocking();
-    }
-
-    /** Helping from a book, it hits twice as hard as other beasts, but only every 4 seconds. */
-    @Override
-    protected float damageOf(Attack attack) {
-        return isHelper() ? super.damageOf(attack) * 2 : super.damageOf(attack);
     }
 
     /** It throws itself down with its side to the target. */
@@ -302,7 +294,7 @@ public final class Razorback extends BeastEntity {
                 strikeInFront(attack, 150);
             }
         } else if (attack.isActive(tick)) {
-            if (attack == SWEEP && !isHelper() && !isEdgeAhead(speedOf(currentAttack()), 0, DEEPEST_DROP)) {
+            if (attack == SWEEP && !isEdgeAhead(speedOf(currentAttack()), 0, DEEPEST_DROP)) {
                 dash(LUNGE);
             }
             strikeInFront(attack, 100);
@@ -388,10 +380,6 @@ public final class Razorback extends BeastEntity {
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, lane)) {
             chargeHit |= strike(victim, attack);
         }
-        if (chargeHit && isHelper()) {
-            // A helper has done its work and shouldn't run away from its owner.
-            return false;
-        }
         double speed = isInWater() ? speedOf(attack) / 2 : speedOf(attack);
         Wall wall = findWall(aim(), SNOUT + speed);
         if (wall != null) {
@@ -432,7 +420,7 @@ public final class Razorback extends BeastEntity {
             } else {
                 endEarly();
             }
-        } else if (isWeak() && !isHelper() && !chargeHit && !secondCharge && target != null && canCharge(target)) {
+        } else if (isWeak() && !chargeHit && !secondCharge && target != null && canCharge(target)) {
             secondCharge = true;
             startAttack(CHARGE);
         } else {
@@ -455,8 +443,7 @@ public final class Razorback extends BeastEntity {
     private void crash(ServerLevel level, BlockPos wall) {
         setDeltaMovement(Vec3.ZERO);
         boolean hasForce = position().subtract(chargeStart).horizontalDistance() >= RUN_UP;
-        // A helper is never stuck: that would only punish its owner.
-        if (hasForce && !isHelper() && open(STUCK)) {
+        if (hasForce && open(STUCK)) {
             playSound(CRASH, 1, 1);
             driveRazors(false);
             Vec3 tusks = position().add(aim().scale(getBbWidth() / 2 + SNOUT));
