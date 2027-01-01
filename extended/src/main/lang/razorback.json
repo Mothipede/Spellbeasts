@@ -1,9 +1,0 @@
-{
-  "power.spellbeasts.razorback.melee": "+%s damage",
-  "power.spellbeasts.razorback.spear": "each stab carries you %s blocks forward and makes you a little hungry. Sneak to stay put",
-  "power.spellbeasts.razorback.ranged": "+%s damage at full draw",
-  "power.spellbeasts.razorback.tools": "each block digs the next one faster, up to +%s%%",
-  "power.spellbeasts.razorback.guard": "throws what you block or reel in, %s damage to enemies",
-  "power.spellbeasts.razorback.armour": "sprint into a monster to butt it for %s damage",
-  "power.spellbeasts.backstab": "Backstab: up to triple damage from behind, double against players, every 3 seconds"
-}

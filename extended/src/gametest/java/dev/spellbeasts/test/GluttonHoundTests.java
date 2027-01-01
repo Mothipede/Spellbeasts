@@ -11,13 +11,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
 
-/** The Glutton Hound's fight and power, as {@code docs/FIGHTS.md} and {@code docs/POWERS.md} describe them. */
+/** The Glutton Hound's fight, as {@code docs/FIGHTS.md} describes it. */
 public final class GluttonHoundTests {
     private static final Attack GULP = Arena.attack(GluttonHoundModule.TYPE, "gulp");
     private static final Attack BELLY_FLOP = Arena.attack(GluttonHoundModule.TYPE, "belly_flop");
@@ -277,112 +273,6 @@ public final class GluttonHoundTests {
         helper.succeed();
     }
 
-    // The power
-
-    @GameTest(maxTicks = 80)
-    public void hittingHostilesFeeds(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_SWORD, 4);
-        FoodData food = player.getFoodData();
-        food.setFoodLevel(10);
-        food.setSaturation(0);
-        LivingEntity zombie = helper.spawnWithNoFreeWill(EntityTypes.HUSK, Fixtures.middleBlock().east(2));
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, Fixtures.middleBlock().west(2));
-        DamageSource blow = player.damageSources().playerAttack(player);
-        pig.hurtServer(helper.getLevel(), blow, 1);
-        helper.assertValueEqual(food.getFoodLevel(), 10, "food after hitting a pig");
-        zombie.hurtServer(helper.getLevel(), blow, 1);
-        helper.assertValueEqual(food.getFoodLevel(), 12, "food after hitting a husk at level IV");
-        helper.assertValueEqual(food.getSaturationLevel(), 1.2F, "saturation");
-        helper.runAfterDelay(22, () -> {
-            zombie.hurtServer(helper.getLevel(), blow, 1);
-            helper.assertValueEqual(food.getFoodLevel(), 12, "food after another hit within 1.5 s");
-        });
-        helper.runAfterDelay(50, () -> {
-            food.setFoodLevel(19);
-            zombie.hurtServer(helper.getLevel(), blow, 1);
-            helper.assertValueEqual(food.getFoodLevel(), 20, "food can't go over the top");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest
-    public void aPickaxeEatsStone(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_PICKAXE, 7);
-        FoodData food = player.getFoodData();
-        food.setFoodLevel(10);
-        for (int x = 0; x < 6; x++) {
-            helper.assertValueEqual(food.getFoodLevel(), 10, "food after " + x + " blocks");
-            player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(x, 1, 5)));
-        }
-        helper.assertValueEqual(food.getFoodLevel(), 11, "food after 6 blocks at level VII");
-        helper.assertValueEqual(Fixtures.count(helper, Items.COBBLESTONE), 0, "cobblestone");
-        helper.setBlock(new BlockPos(1, 1, 6), Blocks.IRON_ORE);
-        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(1, 1, 6)));
-        helper.assertValueEqual(Fixtures.count(helper, Items.RAW_IRON), 1, "raw iron");
-        player.setShiftKeyDown(true);
-        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 1, 6)));
-        helper.assertValueEqual(Fixtures.count(helper, Items.COBBLESTONE), 1, "cobblestone when sneaking");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    /** Eats the bread and the stew when 6 food down, one at a time with a pause, and nothing precious or bad. */
-    @GameTest(maxTicks = 160)
-    public void armourEatsPlainFood(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        player.setItemSlot(EquipmentSlot.CHEST, ExtendedFixtures.with(Items.LEATHER_CHESTPLATE, GluttonHoundModule.TYPE, 7));
-        putPrecious(player);
-        List<Item> bad = List.of(Items.ROTTEN_FLESH, Items.CHICKEN, Items.CHORUS_FRUIT);
-        player.getInventory().setItem(5, new ItemStack(bad.get(0)));
-        player.getInventory().setItem(6, new ItemStack(bad.get(1)));
-        player.getInventory().setItem(7, new ItemStack(Items.MUSHROOM_STEW));
-        player.getInventory().setItem(8, new ItemStack(Items.BREAD, 3));
-        FoodData food = player.getFoodData();
-        food.setFoodLevel(15);
-        helper.runAfterDelay(20, () -> {
-            helper.assertValueEqual(food.getFoodLevel(), 15, "food when 5 down");
-            food.setFoodLevel(5);
-        });
-        helper.runAfterDelay(35, () -> {
-            helper.assertValueEqual(food.getFoodLevel(), 11, "food after the stew");
-            helper.assertTrue(player.getInventory().getItem(7).is(Items.BOWL), "The bowl should be left");
-        });
-        // The pause is 80 ticks at level VII.
-        helper.runAfterDelay(90, () -> helper.assertValueEqual(player.getInventory().countItem(Items.BREAD), 3, "bread before the pause is over"));
-        helper.runAfterDelay(125, () -> {
-            helper.assertValueEqual(food.getFoodLevel(), 16, "food after a piece of bread");
-            helper.assertValueEqual(player.getInventory().countItem(Items.BREAD), 2, "bread");
-            helper.assertValueEqual(player.getInventory().countItem(bad.get(0)) + player.getInventory().countItem(bad.get(1)), 2, "bad food");
-            assertPreciousIsThere(helper, player);
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** Twice as hungry, and not four times with two such items. */
-    @GameTest
-    public void itsOwnerGetsHungryTwiceAsFast(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_SWORD, 1);
-        player.setItemSlot(EquipmentSlot.OFFHAND, ExtendedFixtures.with(Items.SHIELD, GluttonHoundModule.TYPE, 1));
-        FoodData food = player.getFoodData();
-        food.setFoodLevel(10);
-        food.setSaturation(5);
-        // It takes more than 4 to lose a point.
-        player.causeFoodExhaustion(1.5F);
-        food.tick(player);
-        helper.assertValueEqual(food.getSaturationLevel(), 5F, "saturation after 1.5, which counts as 3");
-        player.causeFoodExhaustion(1);
-        food.tick(player);
-        helper.assertValueEqual(food.getSaturationLevel(), 4F, "saturation after 2.5, which counts as 5");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
     // Helpers
 
     /** Puts what nothing of this beast may ever touch into the first five slots. */
@@ -409,11 +299,5 @@ public final class GluttonHoundTests {
         item.setPickUpDelay(10000);
         helper.getLevel().addFreshEntity(item);
         return item;
-    }
-
-    private static ServerPlayer holder(GameTestHelper helper, Item item, int level) {
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        player.setItemInHand(InteractionHand.MAIN_HAND, ExtendedFixtures.with(item, GluttonHoundModule.TYPE, level));
-        return player;
     }
 }

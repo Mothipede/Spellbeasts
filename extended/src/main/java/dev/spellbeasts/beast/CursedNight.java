@@ -149,7 +149,7 @@ public final class CursedNight {
     }
 
     /** How many beasts the player has killed, by the game's own statistics. */
-    private static int beaten(ServerPlayer player) {
+    static int beaten(ServerPlayer player) {
         return BeastTypes.all().stream().mapToInt(type -> player.getStats().getValue(Stats.ENTITY_KILLED.get(type.entity()))).sum();
     }
 
@@ -241,7 +241,7 @@ public final class CursedNight {
         }
     }
 
-    /** Caught in a chained book, or lost in some other way than by dying. */
+    /** Lost in some other way than by dying. */
     private static void onGone(Entity entity, ServerLevel level) {
         Entity.RemovalReason reason = entity.getRemovalReason();
         if (reason != null && reason.shouldDestroy() && hunted(entity, level) instanceof ServerPlayer player) {

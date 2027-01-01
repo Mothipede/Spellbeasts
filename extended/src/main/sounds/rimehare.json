@@ -1,4 +1,0 @@
-{
-  "power.rimehare": {"subtitle": "subtitles.spellbeasts.power.rimehare", "sounds": [{"name": "minecraft:block.ice.break", "type": "event", "pitch": 0.672, "volume": 0.6}, {"name": "minecraft:block.ice.break", "type": "event", "pitch": 0.7, "volume": 0.6}, {"name": "minecraft:block.ice.break", "type": "event", "pitch": 0.728, "volume": 0.6}],
-    "layers": [{"name": "minecraft:block.brittle_ice.crack", "pitch": 0.7}, {"name": "minecraft:block.powder_snow.break", "pitch": 0.6, "after": 2}]}
-}

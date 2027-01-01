@@ -1,9 +1,0 @@
-{
-  "power.spellbeasts.rimehare.melee": "%s hits freeze a creature solid for %s s, and the next one shatters the ice for +%s damage",
-  "power.spellbeasts.rimehare.ranged": "%s hits freeze a creature solid for %s s, and the next one shatters the ice for +%s damage. A shot into water freezes a raft, %s blocks each way",
-  "power.spellbeasts.rimehare.tools": "hardens up to %s blocks of lava behind a block you mine, unless you sneak",
-  "power.spellbeasts.rimehare.guard": "freezes whatever you block or reel in for %s s, once every 5 s",
-  "power.spellbeasts.rimehare.armour": "you walk on water, on ice %s blocks around you. Sneak to sink",
-  "power.spellbeasts.pair.flash_freeze": "Flash Freeze: whatever is wet freezes solid at the first hit",
-  "subtitles.spellbeasts.power.rimehare": "Something freezes"
-}

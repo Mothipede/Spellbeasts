@@ -10,25 +10,15 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.ItemCombinerMenu;
 import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AnvilMenu.class)
 abstract class AnvilMenuMixin extends ItemCombinerMenu {
-    @Shadow
-    @Final
-    private DataSlot cost;
-
     private AnvilMenuMixin(MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access, ItemCombinerMenuSlotDefinition slots) {
         super(type, id, inventory, access, slots);
     }
@@ -45,14 +35,5 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
             target = "Lnet/minecraft/world/item/enchantment/Enchantment;areCompatible(Lnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)Z"))
     private boolean spellbeasts$mix(Holder<Enchantment> one, Holder<Enchantment> other, Operation<Boolean> original) {
         return original.call(one, other) || Runesilver.isGear(inputSlots.getItem(0));
-    }
-
-    /** Before the result is shown to anyone: takes it away if making it would destroy something. */
-    @Inject(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/AnvilMenu;broadcastChanges()V"))
-    private void spellbeasts$refuse(CallbackInfo info) {
-        if (AnvilRules.wouldLoseBeasts(inputSlots.getItem(0), inputSlots.getItem(1))) {
-            resultSlots.setItem(0, ItemStack.EMPTY);
-            cost.set(0);
-        }
     }
 }

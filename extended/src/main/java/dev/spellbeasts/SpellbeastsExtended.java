@@ -1,13 +1,10 @@
 package dev.spellbeasts;
 
 import dev.spellbeasts.beast.BeastExtra;
-import dev.spellbeasts.beast.CurseRemoval;
 import dev.spellbeasts.beast.CursedNight;
 import dev.spellbeasts.beast.CursingBlows;
 import dev.spellbeasts.beast.ExtendedBeast;
 import dev.spellbeasts.beast.Hunts;
-import dev.spellbeasts.beast.LostBeasts;
-import dev.spellbeasts.beast.ThrownChainedBook;
 import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.WildBeasts;
 import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
@@ -25,27 +22,20 @@ import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.RuneKeymaster;
 import dev.spellbeasts.binder.WildSites;
-import dev.spellbeasts.binder.RobbingCatcher;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.gate.GateModule;
-import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastTrophies;
-import dev.spellbeasts.item.ExtendedItems;
-import dev.spellbeasts.item.Heating;
-import dev.spellbeasts.item.ModComponents;
-import dev.spellbeasts.journal.JournalKeeper;
-import dev.spellbeasts.power.PowerEvents;
+import dev.spellbeasts.journal.Deed;
 import dev.spellbeasts.runesilver.Runesilver;
 import dev.spellbeasts.shapeshifter.ShapeshifterModule;
 import dev.spellbeasts.util.ExtendedSounds;
-import dev.spellbeasts.util.ModStats;
 import net.fabricmc.api.ModInitializer;
 
 /**
- * Where Spellbeasts Extended starts: hunts at night, beasts that are caught in books and items, their powers, the
- * shapeshifters, The Founder and the Bookwild. The base mod calls this at the end of its own start, and knows nothing else about it.
+ * Where Spellbeasts Extended starts: hunts at night, curse beasts, the shapeshifters, The Founder and the Bookwild.
+ * The base mod calls this at the end of its own start, and knows nothing else about it.
  */
 public final class SpellbeastsExtended implements ModInitializer {
     /** Only names the mod and its settings. All its ids begin with {@code spellbeasts:}, as those of the base mod do. */
@@ -54,24 +44,15 @@ public final class SpellbeastsExtended implements ModInitializer {
     @Override
     public void onInitialize() {
         ExtendedConfig.load();
-        ModComponents.register();
         ExtendedSounds.register();
-        ModStats.register();
-        ExtendedItems.register();
         BeastTrophies.register();
         BeastExtra.makeWith(ExtendedBeast::new);
-        BinderModule.CATCHERS.use(RobbingCatcher::new);
         BinderModule.KEYMASTERS.use(RuneKeymaster::new);
         WildBeasts.register();
-        BeastBook.register();
-        Heating.register();
-        LostBeasts.register();
-        PowerEvents.register();
         Hunts.register();
-        ThrownChainedBook.register();
         Tracks.register();
         ExtendedCommand.register();
-        JournalKeeper.register();
+        Deed.register();
         BookwildModule.register();
         ShapeshifterModule.register();
         Runesilver.register();
@@ -89,7 +70,6 @@ public final class SpellbeastsExtended implements ModInitializer {
         GraveRatModule.register();
         HornSnailModule.register();
         LureAnglerModule.register();
-        CurseRemoval.register();
         CursingBlows.register();
         CursedNight.register();
         WildFinds.register();

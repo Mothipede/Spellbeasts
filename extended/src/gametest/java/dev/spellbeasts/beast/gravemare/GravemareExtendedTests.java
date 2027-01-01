@@ -1,7 +1,6 @@
 package dev.spellbeasts.beast.gravemare;
 
 import dev.spellbeasts.beast.BeastTraits;
-import dev.spellbeasts.beast.ExtendedBeast;
 import dev.spellbeasts.test.ExtendedFixtures;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
@@ -11,9 +10,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 
@@ -37,25 +33,6 @@ public final class GravemareExtendedTests {
                 Fixtures.leave(player);
                 helper.succeed();
             }
-        });
-    }
-
-    @GameTest(structure = GravemareTests.ARENA, maxTicks = 200)
-    public void asAHelperItKicksYourTargetAndCarriesNobody(GameTestHelper helper) {
-        ServerPlayer player = GravemareTests.arena(helper, GravemareTests.CENTRE);
-        Zombie husk = helper.spawn(EntityTypes.HUSK, GravemareTests.CENTRE.add(0, 0, 4));
-        husk.setTarget(player);
-        Gravemare mare = GravemareModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        mare.snapTo(player.position().add(1, 0, 0));
-        ExtendedBeast.of(mare).startHelping(player, 3, 400);
-        helper.getLevel().addFreshEntity(mare);
-        player.setLastHurtByMob(husk);
-        helper.succeedWhen(() -> {
-            GravemareTests.touch(player, mare);
-            helper.assertFalse(player.isPassenger(), "A helper doesn't carry anybody");
-            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It hasn't kicked yet");
-            mare.discard();
-            Fixtures.leave(player);
         });
     }
 

@@ -14,10 +14,7 @@ import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.rimehare.Rimehare;
 import dev.spellbeasts.beast.riptail.Riptail;
 import dev.spellbeasts.config.ExtendedConfig;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.util.Daytime;
-import dev.spellbeasts.util.ModStats;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -35,12 +32,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
@@ -68,13 +65,6 @@ public final class HuntTests {
     private static final int DUSK = 12000;
     /** Tracks are renewed every second. */
     private static final int SOON = 25;
-    /** Everybody who has stepped on a print, once for each time the event came. */
-    private static final List<ServerPlayer> STEPPED_ON_PRINTS = new ArrayList<>();
-
-    static {
-        Tracks.PRINT_FOUND.register((hunter, beast) -> STEPPED_ON_PRINTS.add(hunter));
-    }
-
     @GameTest(maxTicks = 1200)
     public void surfaceSpotsAreFreeAndFarEnough(GameTestHelper helper) {
         Field field = new Field(helper, 0, 6);
@@ -188,7 +178,7 @@ public final class HuntTests {
             helper.assertTrue(start > 4 && start < 9, "The tracks begin " + start + " blocks away");
             Vec3 way = found[0].position().subtract(player.position()).normalize();
             helper.assertTrue(new Vec3(prints.getFirst().xDist(), 0, prints.getFirst().zDist()).dot(way) > 0.95, "They point elsewhere");
-            helper.assertFalse(STEPPED_ON_PRINTS.contains(player), "Not on a print yet");
+            helper.assertFalse(Fixtures.has(player, "something_out_there"), "Not on a print yet");
         }).thenWaitUntil(() -> {
             // Goes to the farthest print in sight, again and again.
             List<ClientboundLevelParticlesPacket> prints = Fixtures.prints(player);
@@ -197,7 +187,7 @@ public final class HuntTests {
             }
             helper.assertTrue(player.distanceTo(found[0]) < 4, "The tracks end " + player.distanceTo(found[0]) + " blocks from the beast");
         }).thenExecute(() -> {
-            helper.assertValueEqual(STEPPED_ON_PRINTS.stream().filter(player::equals).count(), 1L, "times the event came");
+            helper.assertTrue(Fixtures.has(player, "something_out_there"), "No advancement for finding its tracks");
             found[0].discard();
             field.close(player);
         }).thenSucceed();
@@ -211,7 +201,7 @@ public final class HuntTests {
         ServerPlayer friend = field.player(4, 0);
         ServerPlayer hunter = field.player(-4, 0);
         field.morning(player);
-        hunter.awardStat(ModStats.BEASTS_CAUGHT);
+        hunter.awardStat(Stats.ENTITY_KILLED.get(EmberwolfModule.TYPE.entity()));
         List.of(player, friend, hunter).forEach(it -> it.setPermanentlyInvulnerable(true));
         double usualRate = ExtendedConfig.get().spawnRate;
         List<String> found = new ArrayList<>();
@@ -629,31 +619,23 @@ public final class HuntTests {
     @GameTest
     public void commandIsOnlyForOperators(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        player.level().getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(), "spellbeasts give emberwolf");
-        helper.assertValueEqual(player.getInventory().countItem(ExtendedItems.BEAST_BOOK), 0, "books");
+        player.level().getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(), "spellbeasts kit");
+        helper.assertValueEqual(player.getInventory().countItem(Items.NETHERITE_SWORD), 0, "swords");
         Fixtures.leave(player);
         helper.succeed();
     }
 
     @GameTest
-    public void commandSummonsHeatsAndGives(GameTestHelper helper) {
+    public void commandSummonsAndGivesAKit(GameTestHelper helper) {
         Fixtures.floor(helper);
         // At the edge, because the beast comes six blocks ahead, and outside the test the world may not be loaded.
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, -3));
-        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD);
-        Fixtures.run(player, "spellbeasts heat");
-        helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "heat");
-        Fixtures.run(player, "spellbeasts give emberwolf 4");
-        helper.assertValueEqual(BeastItems.beasts(sword).getFirst().level(), 4, "level in the sword");
-        player.getInventory().setItem(player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
-        Fixtures.run(player, "spellbeasts give emberwolf");
-        helper.assertValueEqual(player.getInventory().countItem(ExtendedItems.BEAST_BOOK), 1, "books");
         Fixtures.run(player, "spellbeasts summon emberwolf 5");
         BeastEntity beast = helper.getLevel().getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(9)).getFirst();
         helper.assertValueEqual(beast.beastLevel(), 5, "level of the summoned beast");
         beast.discard();
         Fixtures.run(player, "spellbeasts kit");
-        helper.assertValueEqual(player.getInventory().countItem(Items.CAMPFIRE), 4, "campfires");
+        helper.assertValueEqual(player.getInventory().countItem(Items.NETHERITE_SWORD), 1, "swords");
         Fixtures.leave(player);
         helper.succeed();
     }

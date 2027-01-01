@@ -437,7 +437,7 @@ public class Shapeshifter extends SpellBoss {
         return false;
     }
 
-    /** Nobody catches it, and it gives no enchantment. What it leaves is in {@link #onWin}. */
+    /** It gives no enchantment. What it leaves is in {@link #onWin}. */
     @Override
     public boolean holdsPower() {
         return false;

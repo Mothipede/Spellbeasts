@@ -1,25 +1,17 @@
 package dev.spellbeasts.beast;
 
-import dev.spellbeasts.item.BoundBeast;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 /** Lets the tests start what only Extended itself may start in the game. */
 public final class ExtendedPoses {
-    /** Catches it as a chained book does. Null if it can't be caught. */
-    public static @Nullable ItemStack catchInBook(BeastEntity beast) {
-        return ExtendedBeast.of(beast).catchInBook();
-    }
-
     /** Lays its tracks for this player. */
     public static void tracks(BeastEntity beast, ServerPlayer hunter) {
         Tracks.lay(beast, hunter);
     }
 
     /** The beasts that got away from this player and will come back, as strong as they will be then. */
-    public static List<BoundBeast> oldFoes(ServerPlayer player) {
+    public static List<Foe> oldFoes(ServerPlayer player) {
         return OldFoes.of(player);
     }
 

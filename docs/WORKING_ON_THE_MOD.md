@@ -7,7 +7,7 @@ For anyone who wants to change something. What the mod should be is in [base-mod
 - `extended/` is Spellbeasts Extended, built on top of it. Where it has to join in, the base mod offers a hook, such as `BeastExtra`.
 - `art/` draws the textures and models. [art/README.md](../art/README.md) explains how.
 
-Nothing that once worked is thrown away. What the base mod no longer has is in `extended/`.
+Nothing that once worked is lost. What the base mod no longer has is in `extended/`, and what Extended no longer has is in the history here. [PLAN.md](base-mod/PLAN.md) says under "Taken out" which commit still has it.
 
 ## Build and test
 You need Java 25. On Windows, write `.\gradlew.bat` instead of `./gradlew`.

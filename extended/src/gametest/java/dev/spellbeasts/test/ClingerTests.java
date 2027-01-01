@@ -1,41 +1,24 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.clinger.Clinger;
 import dev.spellbeasts.beast.clinger.ClingerModule;
-import dev.spellbeasts.item.BeastBook;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.BoundBeast;
-import dev.spellbeasts.item.ExtendedItems;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 
 import static dev.spellbeasts.test.Arena.CENTRE;
 
-/** The Clinger's fight and power, as {@code docs/FIGHTS.md} and {@code docs/POWERS.md} describe them. */
+/** The Clinger's fight, as {@code docs/FIGHTS.md} describes it. */
 public final class ClingerTests {
     private static final Attack DROP = Arena.attack(ClingerModule.TYPE, "drop");
     private static final Attack LEAP = Arena.attack(ClingerModule.TYPE, "leap");
@@ -285,114 +268,6 @@ public final class ClingerTests {
         helper.succeed();
     }
 
-    // The power
-
-    @GameTest(maxTicks = 100)
-    public void slowsForTwoSeconds(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_SWORD, 3);
-        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock().east(2));
-        double before = golem.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        DamageSource blow = player.damageSources().playerAttack(player);
-        golem.hurtServer(helper.getLevel(), blow, 1);
-        assertNear(helper, golem.getAttributeValue(Attributes.MOVEMENT_SPEED), before * 0.82, "speed after a hit at level III");
-        // A second hit starts the two seconds again.
-        helper.runAfterDelay(25, () -> golem.hurtServer(helper.getLevel(), blow, 1));
-        helper.runAfterDelay(60, () ->
-                assertNear(helper, golem.getAttributeValue(Attributes.MOVEMENT_SPEED), before * 0.82, "speed 35 ticks after the second hit"));
-        helper.runAfterDelay(68, () -> {
-            assertNear(helper, golem.getAttributeValue(Attributes.MOVEMENT_SPEED), before, "speed in the end");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest
-    public void minedBlocksGoIntoTheInventory(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_PICKAXE, 1);
-        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 1, 4)));
-        helper.assertValueEqual(player.getInventory().countItem(Items.COBBLESTONE), 1, "cobblestone in the inventory");
-        helper.assertValueEqual(Fixtures.count(helper, Items.COBBLESTONE), 0, "cobblestone on the ground");
-        fill(player);
-        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 1, 5)));
-        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 1, 3)));
-        helper.assertValueEqual(player.getInventory().countItem(Items.COBBLESTONE) + Fixtures.count(helper, Items.COBBLESTONE), 3,
-                "cobblestone in all");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    @GameTest(maxTicks = 40)
-    public void armourIsHarderAndStaysOn(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        player.setItemSlot(EquipmentSlot.CHEST, ExtendedFixtures.with(Items.LEATHER_CHESTPLATE, ClingerModule.TYPE, 3));
-        Slot chest = player.inventoryMenu.slots.stream()
-                .filter(slot -> slot.getItem() == player.getItemBySlot(EquipmentSlot.CHEST)).findFirst().orElseThrow();
-        helper.assertFalse(chest.mayPickup(player), "It can't be taken off");
-        helper.runAfterDelay(20, () -> {
-            // Nothing ticks this player, so the game never counts the leather itself.
-            assertNear(helper, player.getAttributeValue(Attributes.ARMOR), 1.5, "armour from the Clinger at level III");
-            BeastItems.remove(player.getItemBySlot(EquipmentSlot.CHEST), ClingerModule.TYPE.id());
-            helper.assertTrue(chest.mayPickup(player), "Without the Clinger it comes off");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** Thrown away it comes back into the same hand. With no room for it, it falls down like any item. Never both, never neither. */
-    @GameTest
-    public void cannotBeThrownAway(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_SWORD, 2);
-        player.getInventory().setSelectedSlot(4);
-        player.getInventory().setItem(4, player.getInventory().removeItemNoUpdate(0));
-        player.drop(true);
-        helper.assertTrue(player.getMainHandItem().is(Items.IRON_SWORD), "It should be back in the hand");
-        helper.assertValueEqual(swords(helper, player), 1, "swords");
-        helper.assertValueEqual(Fixtures.count(helper, Items.IRON_SWORD), 0, "swords on the ground");
-        player.containerMenu.setCarried(player.getInventory().removeItemNoUpdate(4));
-        fill(player);
-        ItemStack carried = player.containerMenu.getCarried();
-        player.containerMenu.setCarried(ItemStack.EMPTY);
-        player.drop(carried, true, net.minecraft.util.Prediction.SERVER_ONLY);
-        helper.assertValueEqual(swords(helper, player), 1, "swords when the inventory is full");
-        // A book only stores it.
-        player.setItemInHand(InteractionHand.MAIN_HAND, BeastBook.of(new BoundBeast(ClingerModule.TYPE, 2)));
-        player.drop(true);
-        helper.assertValueEqual(Fixtures.count(helper, ExtendedItems.BEAST_BOOK), 1, "books on the ground");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    /** Dies, logs out while dead, comes back: the held items are in their places, once, and nothing broke out. */
-    @GameTest
-    public void staysThroughDeath(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_SWORD, 7);
-        player.setItemSlot(EquipmentSlot.CHEST, ExtendedFixtures.with(Items.IRON_CHESTPLATE, ClingerModule.TYPE, 2));
-        player.getInventory().setItem(20, new ItemStack(Items.DIAMOND, 5));
-        player.kill(helper.getLevel());
-        helper.assertValueEqual(Fixtures.count(helper, Items.DIAMOND), 5, "diamonds on the ground");
-        helper.assertValueEqual(Fixtures.count(helper, Items.IRON_SWORD) + Fixtures.count(helper, Items.IRON_CHESTPLATE), 0, "held items on the ground");
-        helper.assertTrue(clingers(helper).isEmpty(), "It never breaks out");
-
-        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
-        player.saveWithoutId(saved);
-        CompoundTag data = saved.buildResult();
-        Fixtures.leave(player);
-        ServerPlayer again = Fixtures.player(helper, Fixtures.MIDDLE);
-        again.load(TagValueInput.create(ProblemReporter.DISCARDING, again.registryAccess(), data));
-        ServerPlayer back = helper.getLevel().getServer().getPlayerList().respawn(again, false, Entity.RemovalReason.KILLED);
-
-        helper.assertValueEqual(BeastItems.level(back.getInventory().getItem(0), ClingerModule.TYPE.id()), 7, "level of the sword's Clinger");
-        helper.assertTrue(back.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE), "The chestplate should be on");
-        helper.assertValueEqual(swords(helper, back), 1, "swords");
-        Fixtures.leave(back);
-        helper.succeed();
-    }
-
     // Helpers
 
     /** Lets one leap at the player, so that it holds on about 25 ticks later. */
@@ -414,33 +289,5 @@ public final class ClingerTests {
     /** Five blocks over the player's feet. */
     private static void ceiling(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 7, 0, 23, 7, 23).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
-    }
-
-    private static ServerPlayer holder(GameTestHelper helper, Item item, int level) {
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        player.setItemInHand(InteractionHand.MAIN_HAND, ExtendedFixtures.with(item, ClingerModule.TYPE, level));
-        return player;
-    }
-
-    /** Leaves no room for anything new, except on stacks that are there already. */
-    private static void fill(ServerPlayer player) {
-        for (int slot = 0; slot < 36; slot++) {
-            if (player.getInventory().getItem(slot).isEmpty()) {
-                player.getInventory().setItem(slot, new ItemStack(Items.IRON_HOE));
-            }
-        }
-    }
-
-    /** Everywhere: in the inventory and on the ground. */
-    private static int swords(GameTestHelper helper, ServerPlayer player) {
-        return player.getInventory().countItem(Items.IRON_SWORD) + Fixtures.count(helper, Items.IRON_SWORD);
-    }
-
-    private static List<Clinger> clingers(GameTestHelper helper) {
-        return helper.getLevel().getEntitiesOfClass(Clinger.class, helper.getBounds().inflate(1), BeastEntity::isAlive);
-    }
-
-    private static void assertNear(GameTestHelper helper, double actual, double expected, String what) {
-        helper.assertTrue(Math.abs(actual - expected) < 0.001, what + " is " + actual + " and not " + expected);
     }
 }
