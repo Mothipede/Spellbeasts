@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,8 +67,10 @@ public class GateTests {
 
     /** Dropped from right above the middle. */
     private static void splash(GameTestHelper helper, ServerPlayer player) {
-        DragonBreathItem item = (DragonBreathItem) GateModule.SPLASH_DRAGON_BREATH;
-        var thrown = item.createPotion(helper.getLevel(), player, new ItemStack(item));
+        drop(helper, ((DragonBreathItem) GateModule.SPLASH_DRAGON_BREATH).createPotion(helper.getLevel(), player, new ItemStack(GateModule.SPLASH_DRAGON_BREATH)));
+    }
+
+    private static void drop(GameTestHelper helper, AbstractThrownPotion thrown) {
         thrown.setPos(helper.absoluteVec(new Vec3(4.5, 5, 4.5)));
         helper.getLevel().addFreshEntity(thrown);
     }
@@ -77,7 +80,7 @@ public class GateTests {
         return Fixtures.take(player, ClientboundSystemChatPacket.class).stream().anyMatch(packet -> packet.toString().contains(key));
     }
 
-    @GameTest(maxTicks = 200)
+    @GameTest(maxTicks = 250)
     public void keysAndBreathOpenThePortal(GameTestHelper helper) {
         ring(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2, 0.5));
@@ -109,7 +112,17 @@ public class GateTests {
             player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             splash(helper, player);
         });
-        helper.runAfterDelay(165, () -> {
+        // It fades in first, and nobody goes through before it has.
+        helper.runAfterDelay(140, () -> {
+            BlockPos.betweenClosed(MIDDLE.offset(-1, 0, -1), MIDDLE.offset(1, 0, 1)).forEach(pos -> helper.assertBlockProperty(pos, PortalBlock.IS_OPEN, false));
+            helper.spawnItem(Items.PUMPKIN_PIE, Vec3.atCenterOf(MIDDLE));
+        });
+        helper.runAfterDelay(150, () -> {
+            helper.assertItemEntityPresent(Items.PUMPKIN_PIE, MIDDLE, 1.5);
+            helper.killAllEntitiesOfClass(ItemEntity.class);
+        });
+        helper.runAfterDelay(190, () -> {
+            BlockPos.betweenClosed(MIDDLE.offset(-1, 0, -1), MIDDLE.offset(1, 0, 1)).forEach(pos -> helper.assertBlockProperty(pos, PortalBlock.IS_OPEN, true));
             BlockPos.betweenClosed(MIDDLE.offset(-1, 0, -1), MIDDLE.offset(1, 0, 1)).forEach(pos -> helper.assertBlockPresent(GateModule.PORTAL, pos));
             locks.forEach(lock -> helper.assertBlockProperty(lock, KeystoneBlock.LOCK, Lock.OPEN));
             helper.setBlock(locks.getFirst(), Blocks.AIR);
@@ -247,6 +260,26 @@ public class GateTests {
             helper.assertValueEqual(drops.size(), 1, "drops of " + lock);
         }
         helper.succeed();
+    }
+
+    /** And a ring that breaks while it fades in takes it away again. */
+    @GameTest(maxTicks = 120)
+    public void aLingeringBottleOpensItToo(GameTestHelper helper) {
+        ring(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2, 0.5));
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        List<BlockPos> locks = Direction.Plane.HORIZONTAL.stream().map(side -> MIDDLE.relative(side, 2)).toList();
+        locks.forEach(lock -> helper.setBlock(lock, helper.getBlockState(lock).setValue(KeystoneBlock.LOCK, Lock.TURNED)));
+        drop(helper, ((LingeringDragonBreathItem) GateModule.LINGERING_DRAGON_BREATH).createPotion(helper.getLevel(), player, new ItemStack(GateModule.LINGERING_DRAGON_BREATH)));
+        helper.runAfterDelay(30, () -> {
+            helper.assertBlockProperty(MIDDLE, PortalBlock.IS_OPEN, false);
+            helper.setBlock(locks.getFirst(), Blocks.AIR);
+        });
+        helper.runAfterDelay(100, () -> {
+            helper.assertBlockNotPresent(GateModule.PORTAL, MIDDLE);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
     }
 
     @GameTest

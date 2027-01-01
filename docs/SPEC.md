@@ -58,11 +58,11 @@ Generated from code and data, never by hand. Five biomes: Red Forest (`paper_for
 
 Curses and the enchantments that a higher level would do nothing for stay at their maximum: Channeling, Depth Strider, Flame, Infinity, Mending and Silk Touch (tag `stays_at_maximum`). On runesilver all enchantments go together. With both Fortune and Silk Touch, a player gets Silk Touch while sneaking and Fortune otherwise. An anvil keeps levels past the maximum, but never makes them.
 
-**Way in and back:** a Rune Portal: a ring round three by three empty blocks, with redstone in the corners and a keystone between two polished blackstone bricks on each side, a Rune Key turned in each keystone, and a splash bottle of dragon's breath thrown into the middle. The portal at the other end builds itself.
+**Way in and back:** a Rune Portal: a ring round three by three empty blocks, with redstone in the corners and a keystone between two polished blackstone bricks on each side, a Rune Key turned in each keystone, and a splash or lingering bottle of dragon's breath thrown into the middle. It fades in over three seconds, and only then lets anyone through. The portal at the other end builds itself.
 
 **In the bestiary** Extended adds three bookmarks (`client/bestiary/WildPages`): the old portal, which never says what it is made of; the Rune Wilds, with a page for each land, the ruins, the arenas, the shapeshifters and the temple; and the curses, with a page for each curse beast, what its curse does and where it lives. `WildFinds` notes what a player finds out: a place by being there, a beast by fighting it, a curse by being hit, a shape by seeing it, a tablet by winning it. The Founder isn't mentioned, so that it stays a surprise.
 
-**Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (his third hit snatches what you hold and throws it away), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
+**Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (every chain that hits snatches what you hold and throws it behind him), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
 
 ## Code contracts
 Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. What roams by night, the curses and the Rune Wilds are Extended.

@@ -58,7 +58,7 @@ Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 ## 5. What else is in the jar
 
-- **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he snatches what you hold and throws it behind him. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
+- **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** throws a chain. Each time it hits, he snatches what you hold and throws it behind him, and you have to go and get it. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
 - **Advancements** show the way, up to The Founder.
 
 ### Bait, sleep and old foes
@@ -116,7 +116,7 @@ To meet one at once: `/spellbeasts summon bloat_leech 3`, and the same with `gra
 
 Another world: a red forest, a white grove, black spires, golden plains and lakes of black oil, with caves of crimson rock below.
 
-- **In:** a portal. Build a ring round a hole of three by three blocks, like the End portal's: a block of redstone in each corner, and on each side a keystone between two polished blackstone bricks. A keystone is made of blackstone down the left and right side of the grid, and iron ingot, rune and redstone dust down the middle. Put a Rune Key into each keystone, click again to turn it, and once more to take it out (one key does all four and is never used up; it is made of four fragments on a Rune Stone, like a rune, and each Keymaster of a hold drops one), and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Rune Wilds is 128 blocks at home, so 16 in the Nether.
+- **In:** a portal. Build a ring round a hole of three by three blocks, like the End portal's: a block of redstone in each corner, and on each side a keystone between two polished blackstone bricks. A keystone is made of blackstone down the left and right side of the grid, and iron ingot, rune and redstone dust down the middle. Put a Rune Key into each keystone, click again to turn it, and once more to take it out (one key does all four and is never used up; it is made of four fragments on a Rune Stone, like a rune, and each Keymaster of a hold drops one), and throw a splash or lingering bottle of dragon's breath into the middle. The portal fades in over three seconds, and only then lets you through. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Rune Wilds is 128 blocks at home, so 16 in the Nether.
 - **Out:** through the portal at the other end, which builds itself.
 - **The altar:** on top of a stepped temple in the Golden Plains. Six shapeshifters wait in the arenas, and each leaves a piece. Once all six lie on the altar, they come together and take everyone beside them to the colosseum and The Founder. The tablets stay until you beat The Founder, and until then a touch brings you back to it. Then they are used up. The way out opens in the middle of the arena and leads to your bed in the Rune Wilds, or to where you first arrived there if you have none. A bed there sets your spawn, but you can't sleep in it.
 - **From start to end in half an hour:** see [TRY_EXTENDED.md](TRY_EXTENDED.md).
@@ -164,7 +164,7 @@ No test can judge these.
 - [ ] The Rattlequill: do you find out that its quills can be pulled out, and can you see them in tall grass? Can you get half of them while it shoots? Do you slip through the gaps of a volley, and stop in time for the rain?
 - [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
 - [ ] Binders and curses do the same. Run from a Guard: do you see the dust where he will land, and can you still turn round? Is the Scribe's ink still slow enough, now that he throws two drops at runners? Can you get between them?
-- [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? He must not be able to snatch your sword without giving you a chance.
+- [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? And can you sidestep his chain, and get your sword back before the next one?
 - [ ] On a cursed night, just run. The Glutton Hound keeps up, and the Omen Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too. And do its columns of wind throw you up so that the fall hurts, but not so much that it feels unfair?

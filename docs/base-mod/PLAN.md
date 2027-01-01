@@ -44,7 +44,7 @@ Neither mod ever writes above the hotbar, because that wipes out what other mods
 5. **Do it again.** A beaten lair stays empty.
 
 ## Runes and levels
-- An ordinary beast gives **1 level on up to 4** runed items, a rare one **2 levels on up to 2** (moth, 31 December 2026). In this order: in the hands, worn, hotbar, rest of the inventory. Only items that can take the enchantment count.
+- An ordinary beast gives **1 level on up to 4** runed items, a rare one **2 levels on up to 3** (moth, 1 January 2027; it was 2 items before). In this order: in the hands, worn, hotbar, rest of the inventory. Only items that can take the enchantment count.
 - Every beast can set its own (`BeastType.Builder.prize`). The spell bosses give **2 levels on up to 4** (moth said so for Storm Heron).
 - A rune lasts **3 wins**, then needs replacing. No rune, no enchantment.
 - Vanilla maximum levels and vanilla clashes apply. Sharpness and Smite can't share a sword; the item keeps what it has.
@@ -136,7 +136,7 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 The players know them as Archivists. In the code and in ids they are still `binder`.
 - **Who they are:** something between villagers and pillagers. They take what they want, record it, save it and study it, with craft that came from another dimension.
 - **They leave you alone until you hit one.** Then the whole camp is after you, like wolves. They stay near their camp, but follow you up to 40 blocks from it (my pick), and then let you go. Beasts they fight on sight.
-- **The Catcher's third chain** snatches what you hold and throws it about 5 blocks behind him. You are slow for 5 seconds and weak for 10. The item never burns or vanishes, and only you can pick it up (my picks).
+- **Every chain the Catcher throws and hits you with** snatches what you hold and throws it about 5 blocks behind him, so you have to go and pick it up again. He whirls the chain for a second first, so you can sidestep it, and a raised shield stops it. After a snatch no Catcher near him throws again for 8 seconds, or 5.5 if you eat or draw a bow. It no longer makes you slow or weak, because losing your weapon every time is enough. The item never burns or vanishes, and only you can pick it up (my picks). His slap only hurts, and nothing is counted any more.
 - **Fragments are no grind:** 1 or 2 from every Archivist, 2 to 4 in a camp's chest with 2 the likeliest, a full rune from the Keymaster.
 - **Only a real fight counts,** by the same rule as in the lairs: lava, flint and steel, TNT and creepers give nothing, fire from your weapon counts as yours. The Keymaster comes back to his hold unharmed, or his key would be lost (my pick).
 - **Chests in camps and in the hold stay locked** as long as an Archivist of that place is alive.

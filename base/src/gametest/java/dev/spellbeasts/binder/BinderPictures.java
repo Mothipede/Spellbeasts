@@ -51,7 +51,6 @@ public final class BinderPictures implements FabricClientGameTest {
             command("gamerule minecraft:spawn_mobs false");
             command("time set " + NOON);
             shots();
-            chains();
         }
         try (TestSingleplayerContext normal = context.worldBuilder().setUseConsistentSettings(false)
                 .adjustSettings(settings -> settings.setSeed("binders")).create()) {
@@ -99,17 +98,6 @@ public final class BinderPictures implements FabricClientGameTest {
         context.waitTicks(attack.windUp() + after);
         shoot(name);
         clear();
-    }
-
-    private void chains() {
-        // They are drawn over the food bar, which only someone in Survival has.
-        command("gamemode survival @a");
-        hud(true);
-        look(STAGE.add(0, 0, 7), 180, 5);
-        world.getServer().runOnServer(server -> Chains.set(server.getPlayerList().getPlayers().getFirst(), 2));
-        context.waitTicks(5);
-        shoot("chains_hud");
-        world.getServer().runOnServer(server -> Chains.set(server.getPlayerList().getPlayers().getFirst(), 0));
     }
 
     /** Proves that the data works, because only the world's own generator places these. */
