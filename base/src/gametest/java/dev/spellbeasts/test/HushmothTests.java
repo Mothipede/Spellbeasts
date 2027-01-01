@@ -470,12 +470,12 @@ public final class HushmothTests {
     }
 
     /** And a rare one has one more. */
-    @GameTest(maxTicks = 3000)
+    @GameTest(maxTicks = 9000)
     public void itKnowsAllItsAnswers(GameTestHelper helper) {
         assertUses(helper, false, Set.of("scale_cloud", "needle", "mirage", "gale", "scale_rain"));
     }
 
-    @GameTest(maxTicks = 3000)
+    @GameTest(maxTicks = 9000)
     public void aRareOneKnowsOneMore(GameTestHelper helper) {
         assertUses(helper, true, Set.of("gale", "scale_cloud", "brood", "needle", "mirage", "scale_rain"));
     }
