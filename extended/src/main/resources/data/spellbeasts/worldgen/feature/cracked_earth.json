@@ -1,4 +1,5 @@
 {
   "type": "spellbeasts:landmark",
-  "kind": "cracked_earth"
+  "kind": "cracked_earth",
+  "spacing": 8
 }

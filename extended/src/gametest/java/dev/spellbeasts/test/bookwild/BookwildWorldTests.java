@@ -420,9 +420,16 @@ public class BookwildWorldTests {
         for (String block : new String[] {"runesilver_ore", "chest", "barrel",
             "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "crimson_leaves",
             "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap",
-            "red_terracotta", "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
+            "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
         }
+        // The patches are far apart and only in the plains, of which there are few around the middle.
+        BlockPos middle = BookwildSurvey.middleOf(wild, BookwildModule.GOLDEN_PLAINS);
+        int chunkX = (middle.getX() >> 4) - 12, chunkZ = (middle.getZ() >> 4) - 12;
+        BookwildSurvey.generate(wild, chunkX, chunkZ, 24);
+        BookwildSurvey plains = BookwildSurvey.of(wild, chunkX, chunkZ, 24);
+        System.out.println("BOOKWILD plains " + plains.biomes + " with red earth " + plains.count("red_terracotta") + " lava " + plains.count("lava"));
+        helper.assertTrue(plains.count("red_terracotta") > 0, "no cracked red earth in the plains");
         helper.assertTrue(land.count("crimson_leaves") * 5 > land.biomes.getOrDefault("paper_forest", 0), "the forest has too few trees");
         helper.succeed();
     }
