@@ -517,10 +517,10 @@ Only curse beasts roam the Bookwild: the Gone Cat and the Glutton Hound from abo
 
 | Where | Who |
 |---|---|
-| Black Spires | Grudge Goat, Gone Cat |
-| Red Forest | Glutton Hound, Pale Adder |
-| White Grove | Gone Cat, Glutton Hound |
-| Golden Plains | Bone Vulture, Pale Adder |
+| Black Spires | Grudge Goat, Gone Cat, Bone Vulture |
+| Red Forest | Glutton Hound, Pale Adder, Grudge Goat |
+| White Grove | Gone Cat, Glutton Hound, Grudge Goat |
+| Golden Plains | Bone Vulture, Pale Adder, Glutton Hound |
 | Black Lakes | only Lure Anglers, deep in the oil |
 | The caves under all of them | Bloat Leech, Grave Rat, Horn Snail |
 

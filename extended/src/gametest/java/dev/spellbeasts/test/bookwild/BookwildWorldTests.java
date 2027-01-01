@@ -289,7 +289,7 @@ public class BookwildWorldTests {
 
     /**
      * In each biome beasts really come by the way they come in play, through {@link Hunts}: strong ones. Each biome is
-     * home to at least two kinds, except for the black lakes, where only anglers live. The test server has a view distance of 0, so
+     * home to at least three kinds, except for the black lakes, where only anglers live. The test server has a view distance of 0, so
      * the test itself keeps the land around the player awake.
      */
     @GameTest(maxTicks = 100000)
@@ -339,7 +339,7 @@ public class BookwildWorldTests {
         List<String> living = BeastTypes.all().stream()
             .filter(type -> BeastTraits.of(type).spawns() != null && BeastTraits.of(type).curse() && player.level().registryAccess().getOrThrow(biome).is(type.biomes()))
             .map(type -> type.id().getPath()).toList();
-        helper.assertTrue(biome == BookwildModule.INK_FEN ? living.equals(List.of("lure_angler")) : living.size() >= 2, "only " + living + " can live in " + name);
+        helper.assertTrue(biome == BookwildModule.INK_FEN ? living.equals(List.of("lure_angler")) : living.size() >= 3, "only " + living + " can live in " + name);
         Map<String, Integer> seen = new TreeMap<>();
         Vec3 ground = player.position();
         for (int i = 0; i < 40; i++) {
