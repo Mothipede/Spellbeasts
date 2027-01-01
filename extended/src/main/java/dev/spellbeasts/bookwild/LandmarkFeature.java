@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.phys.Vec3;
 
 /** What makes each biome its own kind of land: pools, cracks, bones and dead wood. Made of the game's own blocks wherever those fit. */
 public record LandmarkFeature(Kind kind, int spacing) implements Feature {
@@ -32,6 +31,8 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
         Codec.INT.optionalFieldOf("spacing", 0).forGetter(LandmarkFeature::spacing)).apply(instance, LandmarkFeature::new));
     /** How many chunks at the edge of such a square always stay empty. */
     private static final int GAP = 3;
+    /** How far down the red earth is torn open. */
+    private static final int DEEPEST = 7;
 
     @Override
     public MapCodec<LandmarkFeature> codec() {
@@ -133,10 +134,10 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return Math.hypot(x, z) / (size * (1 + 0.2 * Math.sin(2 * angle + turn) + 0.12 * Math.sin(3 * angle - 2 * turn)));
         }
 
-        /** A level field of dry red earth, split into plates by cracks one block deep. No soil or grass shows in the cracks. */
+        /** A level field of dry red earth, torn open by a crooked ravine with side cracks. It gets wider below the surface. No soil or grass shows in it. */
         boolean crackedEarth() {
-            int reach = 12, wide = 2 * reach + 1, y = ground(0, 0);
-            double size = 7 + random.nextDouble() * 2, turn = random.nextDouble() * Mth.TWO_PI;
+            int reach = 14, wide = 2 * reach + 1, y = ground(0, 0);
+            double size = 9.5 + random.nextDouble() * 2, turn = random.nextDouble() * Mth.TWO_PI;
             boolean[][] field = new boolean[wide][wide];
             int wanted = 0, found = 0;
             for (int x = 1 - reach; x < reach; x++) {
@@ -157,44 +158,105 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             if (found < wanted * 0.8) {
                 return false;
             }
-            List<Vec3> middles = new ArrayList<>();
-            for (int x = -18; x <= 18; x += 6) {
-                for (int z = -18; z <= 18; z += 6) {
-                    middles.add(new Vec3(x + random.nextDouble() * 3 - 1.5, 0, z + random.nextDouble() * 3 - 1.5));
+            boolean[][][] hollow = new boolean[wide][wide][DEEPEST + 1];
+            double heading = random.nextDouble() * Mth.TWO_PI;
+            // Starts off the middle, so that both arms are of different lengths.
+            double startX = random.nextDouble() * 4 - 2, startZ = random.nextDouble() * 4 - 2;
+            ravine(field, hollow, startX, startZ, heading, 1.9, DEEPEST, true);
+            ravine(field, hollow, startX, startZ, heading + Math.PI + random.nextDouble() - 0.5, 1.8, DEEPEST, true);
+            // No single blocks left standing between two cracks.
+            for (int i = 1; i < wide - 1; i++) {
+                for (int j = 1; j < wide - 1; j++) {
+                    for (int down = 0; down <= DEEPEST; down++) {
+                        int open = (hollow[i - 1][j][down] ? 1 : 0) + (hollow[i + 1][j][down] ? 1 : 0) + (hollow[i][j - 1][down] ? 1 : 0) + (hollow[i][j + 1][down] ? 1 : 0);
+                        hollow[i][j][down] |= open >= 3 && isInside(field, i, j);
+                    }
                 }
             }
             for (int x = 1 - reach; x < reach; x++) {
                 for (int z = 1 - reach; z < reach; z++) {
-                    int i = x + reach, j = z + reach;
-                    if (!field[i][j]) {
+                    if (!field[x + reach][z + reach]) {
                         continue;
-                    }
-                    double first = 99, second = 99;
-                    for (Vec3 middle : middles) {
-                        double distance = Math.hypot(x - middle.x, z - middle.z);
-                        if (distance < first) {
-                            second = first;
-                            first = distance;
-                        } else {
-                            second = Math.min(second, distance);
-                        }
                     }
                     BlockPos top = at(x, y, z);
                     clear(top, 2);
-                    set(top.below(), Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState());
-                    boolean isInside = field[i - 1][j] && field[i + 1][j] && field[i][j - 1] && field[i][j + 1];
-                    if (isInside && second - first < 1.05) {
-                        set(top, Blocks.AIR.defaultBlockState());
-                    } else {
-                        double tone = Math.sin(x * 0.7 + turn) + Math.sin(z * 0.6 - turn) + random.nextDouble();
-                        set(top, tone > 0.3 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState() : Blocks.TERRACOTTA.defaultBlockState());
-                        if (random.nextInt(40) == 0) {
-                            set(top.above(), Blocks.DEAD_BUSH.defaultBlockState());
+                    set(top, earth(x, 0, z, turn));
+                    if (random.nextInt(50) == 0 && !hollow[x + reach][z + reach][0]) {
+                        set(top.above(), Blocks.DEAD_BUSH.defaultBlockState());
+                    }
+                }
+            }
+            // First all walls and floors, then the air between them.
+            for (int pass = 0; pass < 2; pass++) {
+                for (int x = 1 - reach; x < reach; x++) {
+                    for (int z = 1 - reach; z < reach; z++) {
+                        for (int down = 0; down <= DEEPEST; down++) {
+                            if (!hollow[x + reach][z + reach][down]) {
+                                continue;
+                            }
+                            BlockPos pos = at(x, y - down, z);
+                            if (pass == 1) {
+                                set(pos, Blocks.AIR.defaultBlockState());
+                                continue;
+                            }
+                            for (Direction side : Direction.values()) {
+                                BlockPos wall = pos.relative(side);
+                                if (wall.getY() < y && level.getBlockState(wall).canOcclude()) {
+                                    set(wall, earth(x + side.getStepX(), y - wall.getY(), z + side.getStepZ(), turn));
+                                }
+                            }
                         }
                     }
                 }
             }
             return true;
+        }
+
+        /** Walks a crooked line from here and hollows the ground out along it, until it leaves the field. Side cracks branch off. */
+        private void ravine(boolean[][] field, boolean[][][] hollow, double x, double z, double heading, double width, double depth, boolean isMain) {
+            int reach = field.length / 2, length = isMain ? 13 + random.nextInt(4) : 6 + random.nextInt(5);
+            double angle = heading, swell = random.nextDouble() * Mth.TWO_PI;
+            for (int step = 0; step < length; step++) {
+                // Shallower towards the end, in steps one can climb, and now wider, now narrower.
+                double left = 1 - (double) step / length, here = Math.max(0.7, width * (0.45 + 0.55 * left) * (0.8 + 0.45 * Math.sin(step * 0.9 + swell)));
+                int deep = (int) Math.round(Math.min(depth, 1 + left * length * 0.55) - random.nextDouble() * 0.8);
+                for (int down = 0; down <= deep; down++) {
+                    double low = deep < 3 ? 0 : (double) down / deep;
+                    // A narrow mouth, a wide belly and a rounded floor.
+                    double radius = here * (0.75 + 1.1 * Math.sin(Math.min(1, low) * 2.4)) * (down == deep ? 0.8 : 1);
+                    for (int i = Mth.floor(x - radius); i <= Mth.floor(x + radius); i++) {
+                        for (int j = Mth.floor(z - radius); j <= Mth.floor(z + radius); j++) {
+                            boolean isHere = i == Mth.floor(x) && j == Mth.floor(z) || Math.hypot(i + 0.5 - x, j + 0.5 - z) < radius - random.nextDouble() * 0.15;
+                            if (isHere && isInside(field, i + reach, j + reach) && isLand(at(i, ground(0, 0) - down - 1, j))) {
+                                hollow[i + reach][j + reach][down] = true;
+                            }
+                        }
+                    }
+                }
+                if (isMain && step % 4 == 3) {
+                    ravine(field, hollow, x, z, angle + (random.nextBoolean() ? 1 : -1) * (0.9 + random.nextDouble() * 0.7), 0.8, Math.max(1, deep - 1), false);
+                }
+                angle += (random.nextDouble() - 0.5) * 1.7 + (heading - angle) * 0.2;
+                x += Math.cos(angle) * 0.9;
+                z += Math.sin(angle) * 0.9;
+                if (!isInside(field, Mth.floor(x) + reach, Mth.floor(z) + reach)) {
+                    return;
+                }
+            }
+        }
+
+        private static boolean isInside(boolean[][] field, int i, int j) {
+            return i > 0 && j > 0 && i < field.length - 1 && j < field.length - 1 && field[i][j] && field[i - 1][j] && field[i + 1][j] && field[i][j - 1] && field[i][j + 1];
+        }
+
+        /** Mottled on top, and in layers below, like in the dry hills of the Overworld. */
+        private BlockState earth(int x, int down, int z, double turn) {
+            if (down == 0) {
+                double tone = Math.sin(x * 0.7 + turn) + Math.sin(z * 0.6 - turn) + random.nextDouble();
+                return tone > 0.3 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState() : Blocks.TERRACOTTA.defaultBlockState();
+            }
+            int layer = down + (int) Math.round(0.6 * Math.sin(x * 0.35 + turn) + 0.6 * Math.sin(z * 0.3));
+            return layer <= 2 ? Blocks.DYED_TERRACOTTA.pick(DyeColor.RED).defaultBlockState() : layer == 3 ? Blocks.TERRACOTTA.defaultBlockState() : Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN).defaultBlockState();
         }
 
         /** Grass at this height with nothing solid on it, and no step beside it whose soil would show. */
@@ -256,13 +318,13 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return isLand(under) && BlockPos.betweenClosedStream(under.offset(-1, 1, -1), under.offset(1, 8, 1)).noneMatch(pos -> level.getBlockState(pos).canOcclude());
         }
 
-        /** A black tree with long thorns out of its trunk and limbs, a thin golden crown and brambles at its foot. */
+        /** A black tree with thorny bark, long thorns only out of the cut ends of its limbs, a thin golden crown and brambles at its foot. */
         boolean thornTree() {
             if (!isTreeGround()) {
                 return false;
             }
             int height = 5 + random.nextInt(3);
-            BlockPos end = trunk(BookwildBlocks.BLACK_LOG, height);
+            BlockPos end = trunk(BookwildBlocks.THORNY_BLACK_LOG, height);
             List<BlockPos> wood = new ArrayList<>();
             for (int down = 0; down < height - 1; down++) {
                 wood.add(end.below(down));
@@ -271,21 +333,24 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             crown(end, 2);
             for (int i = 0; i < 4; i++, side = side.getClockWise()) {
                 if (i < 2 || random.nextInt(3) != 0) {
-                    crown(limb(BookwildBlocks.BLACK_LOG, end.below(1 + i % 3), side, 2 + random.nextInt(2), 1, wood), 1);
+                    crown(limb(BookwildBlocks.THORNY_BLACK_LOG, end.below(1 + i % 3), side, 2 + random.nextInt(2), 1, wood), 1);
                 }
             }
             for (BlockPos log : wood) {
+                Direction.Axis grain = level.getBlockState(log).getValue(RotatedPillarBlock.AXIS);
                 for (Direction out : Direction.values()) {
                     BlockPos pos = log.relative(out);
-                    if (out != Direction.UP && random.nextBoolean() && level.isEmptyBlock(pos)) {
+                    if (out != Direction.UP && out.getAxis() == grain && random.nextInt(4) != 0 && level.isEmptyBlock(pos)) {
                         set(pos, BookwildBlocks.BRAMBLE.defaultBlockState().setValue(BrambleBlock.FACING, out));
                     }
                 }
             }
             for (int i = 0; i < 6; i++) {
-                int x = random.nextInt(7) - 3, z = random.nextInt(7) - 3;
+                int x = random.nextInt(9) - 4, z = random.nextInt(9) - 4;
                 BlockPos foot = at(x, ground(x, z) + 1, z);
-                if (isLand(foot.below()) && level.isEmptyBlock(foot) && level.getBlockState(foot.below()).is(BlockTags.SUPPORTS_VEGETATION)) {
+                // No two side by side or corner to corner: a group, never a row.
+                boolean isAlone = BlockPos.betweenClosedStream(foot.offset(-1, -1, -1), foot.offset(1, 1, 1)).noneMatch(pos -> level.getBlockState(pos).is(BookwildBlocks.BRAMBLE));
+                if (isAlone && isLand(foot.below()) && level.isEmptyBlock(foot) && level.getBlockState(foot.below()).is(BlockTags.SUPPORTS_VEGETATION)) {
                     set(foot, BookwildBlocks.BRAMBLE.defaultBlockState());
                 }
             }
@@ -301,14 +366,14 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             }
         }
 
-        /** A pale trunk with a few broken branches and no leaves. It also stands in shallow oil. */
+        /** A pale trunk with a few broken branches and no leaves. On the beach, or in the oil right beside it. */
         boolean deadTree() {
             BlockPos under = at(0, ground(0, 0), 0);
             int deep = 0;
             while (!level.getFluidState(under.above(deep + 1)).isEmpty()) {
                 deep++;
             }
-            if (deep > 3 || deep == 0 && !isTreeGround()) {
+            if (deep > 2 || deep == 0 && !isTreeGround() || !isAtShore(deep > 0)) {
                 return false;
             }
             int height = 6 + random.nextInt(4);
@@ -322,6 +387,20 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                 side = random.nextInt(3) == 0 ? side.getClockWise() : side.getOpposite();
             }
             return true;
+        }
+
+        /** From the oil, land right beside it; from the land, oil at most four blocks away. */
+        private boolean isAtShore(boolean isInOil) {
+            int near = isInOil ? 1 : 4;
+            for (int x = -near; x <= near; x++) {
+                for (int z = -near; z <= near; z++) {
+                    BlockPos ground = at(x, ground(x, z), z);
+                    if (level.getFluidState(ground.above()).isEmpty() == isInOil && (!isInOil || isLand(ground))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         /** Returns the highest log. */
@@ -489,7 +568,7 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                 && BlockPos.betweenClosedStream(pos.offset(-1, -1, -1), pos.offset(1, 0, 1)).allMatch(this::isLand);
         }
 
-        /** A jagged split in the side of a mountain, two or three blocks deep, with magma glowing at the back of it. */
+        /** A jagged split in the side of a mountain, one or two blocks deep, with magma glowing at the back of it. */
         boolean magmaCrack() {
             for (Direction inward : Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
                 for (int distance = 0; distance < 8; distance++) {
@@ -520,9 +599,12 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return true;
         }
 
+        /** Plans the whole split first and only cuts it if it is long enough, with rock around every bit of magma. */
         private boolean cutInto(BlockPos foot, Direction inward, int height) {
             Direction aside = inward.getClockWise();
-            int from = 0, start = 1 + random.nextInt(2), end = height - 1 - random.nextInt(2), drift = random.nextBoolean() ? 1 : -1, cut = 0, back = 0;
+            int from = 0, start = 1 + random.nextInt(2), end = height - 1 - random.nextInt(2), drift = random.nextBoolean() ? 1 : -1, back = 0;
+            List<BlockPos> glow = new ArrayList<>();
+            int rows = 0;
             for (int up = start; up <= end; up++) {
                 // Narrow at both ends and widest in the middle.
                 double belly = Math.sin(Math.PI * (up - start + 0.5) / (end - start + 1));
@@ -532,22 +614,50 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                 }
                 // Overlaps the row below it, so the split never breaks off.
                 int left = Math.min(from, before), right = Math.max(from, before) + wide - 1, deepest = -99;
-                for (int side = left; side <= right; side++) {
-                    deepest = Math.max(deepest, face(foot.above(up).relative(aside, side), inward, cut == 0 ? -2 : back - 6));
+                // Also the rock on both sides of it.
+                for (int side = left - 1; side <= right + 1; side++) {
+                    deepest = Math.max(deepest, face(foot.above(up).relative(aside, side), inward, rows == 0 ? -2 : back - 6));
                 }
                 if (deepest == 99) {
                     // Nothing to cut into any more: a ledge, or the top.
                     break;
                 }
                 // The glow stays straight above the row below it, and only steps back where the mountain does.
-                if (cut == 0 || back < deepest + 2) {
-                    back = deepest + 3;
+                if (rows == 0 || back < deepest + 1) {
+                    back = deepest + 2;
                 }
+                List<BlockPos> row = new ArrayList<>();
                 for (int side = left; side <= right; side++) {
-                    cut += cutOne(foot.above(up).relative(aside, side), inward, back);
+                    row.add(foot.above(up).relative(aside, side).relative(inward, back));
+                }
+                if (!row.stream().allMatch(pos -> isDeepInRock(pos, inward))) {
+                    break;
+                }
+                glow.addAll(row);
+                rows++;
+            }
+            boolean isFree = BlockPos.betweenClosedStream(foot.offset(-8, 0, -8), foot.offset(8, height, 8)).noneMatch(pos -> isNear(pos) && level.getBlockState(pos).is(Blocks.MAGMA_BLOCK));
+            if (rows < 8 || !isFree) {
+                return false;
+            }
+            glow.forEach(pos -> cutOne(pos, inward));
+            return true;
+        }
+
+        /** Rock behind it, above and below it and on both sides, so that the glow shows only through the split. */
+        private boolean isDeepInRock(BlockPos pos, Direction inward) {
+            for (Direction side : Direction.values()) {
+                if (side != inward.getOpposite() && !isRock(pos.relative(side))) {
+                    return false;
                 }
             }
-            return cut > 0;
+            // The walls of the split reach at least one block in front of the glow.
+            BlockPos front = pos.relative(inward.getOpposite());
+            return isRock(pos) && isRock(front) && isRock(front.relative(inward.getClockWise())) && isRock(front.relative(inward.getCounterClockWise())) && isRock(pos.relative(inward, 2));
+        }
+
+        private boolean isRock(BlockPos pos) {
+            return isNear(pos) && isLand(pos);
         }
 
         /** How far inward the rock begins, or 99. */
@@ -566,19 +676,14 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return Math.abs((pos.getX() >> 4) - (origin.getX() >> 4)) <= 1 && Math.abs((pos.getZ() >> 4) - (origin.getZ() >> 4)) <= 1;
         }
 
-        /** Takes the rock away up to {@code back} and leaves magma there. */
-        private int cutOne(BlockPos from, Direction inward, int back) {
-            BlockPos end = from.relative(inward, back);
-            if (!isNear(end) || !isLand(end)) {
-                return 0;
-            }
-            for (int i = back - 1; i > back - 9 && isNear(from.relative(inward, i)); i--) {
-                if (isLand(from.relative(inward, i))) {
-                    set(from.relative(inward, i), Blocks.AIR.defaultBlockState());
+        /** Leaves magma here, and takes all rock in front of it away. */
+        private void cutOne(BlockPos glow, Direction inward) {
+            for (int i = 1; i < 9 && isNear(glow.relative(inward, -i)); i++) {
+                if (isLand(glow.relative(inward, -i))) {
+                    set(glow.relative(inward, -i), Blocks.AIR.defaultBlockState());
                 }
             }
-            set(end, Blocks.MAGMA_BLOCK.defaultBlockState());
-            return 1;
+            set(glow, Blocks.MAGMA_BLOCK.defaultBlockState());
         }
     }
 }

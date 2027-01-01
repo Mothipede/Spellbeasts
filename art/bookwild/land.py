@@ -59,8 +59,72 @@ def thorns():
     return im
 thorns().save(A + 'textures/block/thorns.png')
 write(A + 'models/block/thorns', {'parent': 'minecraft:block/cross', 'textures': {'cross': B + 'thorns'}})
-write(A + 'blockstates/bramble', {'variants': {'facing=up': {'model': B + 'bramble'}, 'facing=down': {'model': B + 'thorns', 'x': 180}, 'facing=north': {'model': B + 'thorns', 'x': 90},
+# The bramble on the ground: a low bush, in four shapes that stand a little beside the middle of their block.
+def bush(seed):
+    """Arching black canes that bend back to the ground, with pale thorns, small dark red leaves and a few berries."""
+    R = random.Random(seed); im = new(); p = im.load(); canes = []
+    def dot(x, y, c, over=True):
+        if 0 <= x < 16 and 0 <= y < 16 and (over or p[x, y][3] == 0): p[x, y] = c
+    for end, high in ((-7, 7), (7, 8), (-4, 11), (4, 12), (R.choice((-2, 2)), 9)):
+        end += R.choice((0, 0, 1 if end < 0 else -1)); high += R.choice((-1, 0, 1)); cane = []
+        for i in range(41):
+            t = i / 40; x = 7.5 + end * t ** .8; y = 15 - high * (1 - (1 - min(1, t * 1.55)) ** 2) + max(0, t - .62) ** 2 * 22
+            c = (int(round(x)), int(round(y)))
+            if c not in cane: cane.append(c)
+        canes.append(cane)
+    for cane in canes:
+        for i, (x, y) in enumerate(cane): dot(x, y, BLACK[2 if i < len(cane) * .6 else 3])
+    for cane in canes:
+        for i in range(3 + R.randrange(2), len(cane), 4):
+            x, y = cane[i]; side = R.choice((-1, 1))
+            if y < 14: dot(x + side, y - 1, hx('#CDBB9C') if R.random() < .6 else hx('#8F7F6B'), False)
+    leaf = [CRIMSON[0], CRIMSON[1], CRIMSON[2]]
+    for cane in canes:
+        for i in range(4, len(cane), 3):
+            x, y = cane[i]
+            if R.random() < .8 and y < 14:
+                d = R.choice((-1, 1)); dot(x, y + 1, leaf[0], False); dot(x + d, y + 1, leaf[1]); dot(x + d, y, leaf[2] if R.random() < .6 else leaf[1], False); dot(x + 2 * d, y + 1, leaf[0], False)
+    for x, y in R.sample([c for cane in canes for c in cane[len(cane) // 2:] if 1 < c[0] < 14 and c[1] < 12], 2):
+        dot(x, y + 1, hx('#E0B04A')); dot(x, y + 2, hx('#9A6420'))
+    for x in range(6, 10): dot(x, 15, BLACK[1])
+    return im
+def cross(name, texture, dx, dz):
+    side = lambda a, b: {'from': [a[0] + dx, 0, a[1] + dz], 'to': [b[0] + dx, 16, b[1] + dz], 'rotation': {'origin': [8 + dx, 8, 8 + dz], 'axis': 'y', 'angle': 45, 'rescale': True}, 'shade': False,
+        'faces': {f: {'uv': [0, 0, 16, 16], 'texture': '#cross'} for f in (('north', 'south') if a[1] == b[1] else ('west', 'east'))}}
+    write(A + 'models/block/' + name, {'ambientocclusion': False, 'textures': {'particle': B + texture, 'cross': B + texture}, 'elements': [side((.8, 8), (15.2, 8)), side((8, .8), (8, 15.2))]})
+bushes = []
+for i, (seed, dx, dz) in enumerate(((0, -2.5, 1.5), (4, 2, 3), (8, 3, -2), (10, -1.5, -3))):
+    k = 'bramble' + (f'_{i + 1}' if i else ''); bush(seed).save(A + f'textures/block/{k}.png'); cross(k, k, dx, dz)
+    bushes += [{'model': B + k, **({'y': y} if y else {})} for y in (0, 90, 180, 270)]
+write(A + 'blockstates/bramble', {'variants': {'facing=up': bushes, 'facing=down': {'model': B + 'thorns', 'x': 180}, 'facing=north': {'model': B + 'thorns', 'x': 90},
     'facing=east': {'model': B + 'thorns', 'x': 90, 'y': 90}, 'facing=south': {'model': B + 'thorns', 'x': 90, 'y': 180}, 'facing=west': {'model': B + 'thorns', 'x': 90, 'y': 270}}})
+
+# The bark of the thorn trees: small thorns as part of the texture, light on their upper left and with a shadow under them.
+def thorny(side, seed):
+    R = random.Random(seed); im = side.copy(); p = im.load(); tip, mid, low = hx('#85735F'), hx('#5C4D42'), BLACK[0]; taken = []
+    SHAPES = [('.t.', 'tmm', 'mms', '.ss'), ('tm', 'ms', '.s'), ('tm', 'ms', '.s'), ('t', 's'), ('t', 's')]
+    for shape in SHAPES + SHAPES[R.randrange(1, 3):]:
+        for _ in range(60):
+            x, y = R.randrange(0, 17 - len(shape[0])), R.randrange(16)
+            if all(abs(x - a) > 3 or min(abs(y - b), 16 - abs(y - b)) > 4 for a, b in taken): break
+        else: continue
+        taken.append((x, y))
+        for j, row in enumerate(shape):
+            for i, c in enumerate(row):
+                if c != '.': p[x + i, (y + j) % 16] = {'t': tip, 'm': mid, 's': low}[c]
+    return im
+def nth(n, i): return n + (f'_{i + 1}' if i else '')
+for i in range(4):
+    thorny(Image.open(A + f'textures/block/{nth("black_log_side", i)}.png').convert('RGBA'), 30 + i).save(A + f'textures/block/{nth("thorny_black_log_side", i)}.png')
+    write(A + 'models/block/' + nth('thorny_black_log', i), {'parent': 'minecraft:block/cube_column', 'textures': {'side': B + nth('thorny_black_log_side', i), 'end': B + 'black_log_top'}})
+logs = json.load(open(A + 'blockstates/black_log.json')); write(A + 'blockstates/thorny_black_log', json.loads(json.dumps(logs).replace('block/black_log', 'block/thorny_black_log')))
+write(A + 'items/thorny_black_log', {'model': {'type': 'minecraft:model', 'model': B + 'thorny_black_log'}})
+loot = json.load(open(D + 'spellbeasts/loot_table/blocks/black_log.json')); write(D + 'spellbeasts/loot_table/blocks/thorny_black_log', json.loads(json.dumps(loot).replace('black_log', 'thorny_black_log')))
+for tag in ('block/logs_that_burn', 'block/blocks_motion_no_leaves', 'item/logs_that_burn'): change(D + 'minecraft/tags/' + tag, lambda o: add(o['values'], 'spellbeasts:thorny_black_log'))
+craft('thorny_black_log', ['spellbeasts:black_log', 'spellbeasts:bramble'], 'thorny_black_log', 1)
+planks = json.load(open(D + 'spellbeasts/recipe/shelf_planks.json')); write(D + 'spellbeasts/recipe/shelf_planks_from_thorny_black_log', {**planks, 'ingredients': ['spellbeasts:thorny_black_log']})
+write(D + 'spellbeasts/advancement/recipes/thorny_black_log', {'parent': 'minecraft:recipes/root', 'criteria': {'has_it': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': ['spellbeasts:thorny_black_log', 'spellbeasts:bramble']}]}}},
+    'rewards': {'recipes': ['spellbeasts:thorny_black_log', 'spellbeasts:shelf_planks_from_thorny_black_log']}})
 
 W = D + 'spellbeasts/worldgen/'
 def placed(name, feature, rarity=0, count=0, more=(), heightmap='WORLD_SURFACE_WG'):
@@ -76,7 +140,23 @@ landmark('snow', 'snow_patches', rarity=2)
 landmark('lava_pool', 'lava_pools', rarity=3)
 landmark('lava_crack', 'lava_cracks', rarity=4)
 landmark('magma_crack', 'magma_cracks', rarity=2)
-landmark('dead_tree', 'dead_lake_trees', rarity=4)
+landmark('dead_tree', 'dead_lake_trees', rarity=2)
+# Plants in loose groups, like berry bushes: no two of them touch, not even at a corner, so they never stand in a row.
+def groups(name, plant, tries, spread, **often):
+    alone = [{'type': 'minecraft:matching_blocks', 'offset': [x, y, z], 'blocks': 'spellbeasts:' + plant} for y in (-1, 0, 1) for x in (-1, 0, 1) for z in (-1, 0, 1) if x or z]
+    wide = lambda n: {'type': 'minecraft:trapezoid', 'min': -n, 'max': n, 'plateau': 0}
+    placed(name, 'spellbeasts:' + name, heightmap='MOTION_BLOCKING_NO_LEAVES', more=[{'type': 'minecraft:count', 'count': tries}, {'type': 'minecraft:offset', 'x': wide(spread), 'y': wide(2), 'z': wide(spread)},
+        {'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:all_of', 'predicates': [{'type': 'minecraft:matching_block_tag', 'tag': 'minecraft:air'}, {'type': 'minecraft:would_survive', 'state': 'spellbeasts:page_grass'},
+            {'type': 'minecraft:not', 'predicate': {'type': 'minecraft:any_of', 'predicates': alone}}]}}], **often)
+groups('brambles', 'bramble', 14, 5, rarity=2); groups('few_brambles', 'bramble', 12, 5, rarity=4); groups('poison_caps', 'poison_cap', 9, 7, rarity=2)
+# Fewer reeds on the shore and fewer pads on the oil.
+def thin(name, places, tries):
+    def f(o): a = [q for q in o['placement'] if q['type'] == 'minecraft:count']; a[0]['count'], a[1]['count'] = places, tries
+    change(W + 'placed_feature/' + name, f)
+thin('quill_reeds', 4, 6); thin('red_lily_pads', 1, 7)
+def rarer(o):
+    for v in o['variants']['']: v['weight'] = 1 if v['model'].endswith('blossom') else 7
+change(A + 'blockstates/red_lily_pad', rarer)
 # The giant trees: two blocks thick, like in a jungle.
 tree = json.load(open(W + 'feature/crimson_tree_grand.json'))
 tree['trunk_placer'] = {'type': 'minecraft:mega_jungle_trunk_placer', 'base_height': 14, 'height_rand_a': 3, 'height_rand_b': 9}

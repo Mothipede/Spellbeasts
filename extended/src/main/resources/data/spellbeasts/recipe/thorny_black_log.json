@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "spellbeasts:black_log",
+    "spellbeasts:bramble"
+  ],
+  "result": {
+    "id": "spellbeasts:thorny_black_log"
+  }
+}

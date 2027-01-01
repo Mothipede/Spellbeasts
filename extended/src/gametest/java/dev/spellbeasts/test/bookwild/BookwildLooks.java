@@ -9,6 +9,7 @@ import dev.spellbeasts.bookwild.LandmarkFeature;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -64,6 +65,7 @@ public class BookwildLooks implements FabricClientGameTest {
             if (wanted.equals("bookwild_landmarks")) {
                 landmarks(context, world);
                 shore(context, world);
+                brambles(context, world);
                 return;
             }
             for (ResourceKey<Biome> biome : BIOMES) {
@@ -106,8 +108,13 @@ public class BookwildLooks implements FabricClientGameTest {
                     }
                     if (isClear && feature.place(wild, wild.getChunkSource().getGenerator(), RandomSource.create(7), at)) {
                         // The red earth looks for a level spot of its own.
-                        return name.equals("cracked_earth") ? BlockPos.betweenClosedStream(at.offset(-26, -4, -26), at.offset(26, 4, 26))
-                            .filter(p -> wild.getBlockState(p).is(Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN))).map(BlockPos::immutable).min(Comparator.comparingDouble(p -> p.distSqr(at))).orElse(at).above() : at;
+                        return name.equals("cracked_earth") ? deepest(wild, at).map(p -> {
+                            BlockPos top = p;
+                            while (!wild.getBlockState(top).is(Blocks.AIR) || !wild.canSeeSky(top) || wild.getBlockState(top.east()).canOcclude() || wild.getBlockState(top.west()).canOcclude()) {
+                                top = top.above();
+                            }
+                            return top;
+                        }).orElse(at) : at;
                     }
                 }
                 return middle;
@@ -115,16 +122,32 @@ public class BookwildLooks implements FabricClientGameTest {
             long points = world.getServer().computeOnServer(server -> BlockPos.betweenClosedStream(spot.offset(-6, -2, -6), spot.offset(6, 12, 6)).filter(p -> server.getLevel(BookwildModule.DIMENSION).getBlockState(p).is(CaveBlocks.BLACK_SPIKE)).count());
             LoggerFactory.getLogger("looks").info("{} at {}, {} points", name, spot, points);
             world.getServer().runCommand("kill @e[type=!player]");
-            int back = name.endsWith("giant") ? 24 : name.equals("magma_crack") ? 14 : name.equals("lava_crack") ? 7 : 11;
-            int up = name.equals("magma_crack") ? 8 : name.endsWith("giant") || name.equals("lava_crack") || name.equals("cracked_earth") ? 6 : 4;
+            int back = name.endsWith("giant") ? 24 : name.equals("magma_crack") ? 14 : name.equals("lava_crack") || name.equals("cracked_earth") ? 7 : 11;
+            int up = name.equals("magma_crack") ? 8 : name.endsWith("giant") || name.equals("lava_crack") || name.equals("cracked_earth") ? 5 : 4;
             int down = name.equals("magma_crack") ? -8 : name.endsWith("giant") ? 0 : name.equals("lava_crack") ? 38 : name.equals("cracked_earth") ? 30 : 20;
             BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + up, spot.getZ() - back, 0, down);
             BookwildPictures.shoot(context, world, "landmark_" + name);
+            if (name.equals("cracked_earth")) {
+                BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + 12, spot.getZ() - 4, 0, 70);
+                BookwildPictures.shoot(context, world, "landmark_cracked_earth_above");
+                BlockPos bottom = world.getServer().computeOnServer(server -> deepest(server.getLevel(BookwildModule.DIMENSION), spot).orElse(spot));
+                for (int turn = 0; turn < 360; turn += 90) {
+                    BookwildPictures.look(world, bottom.getX() + 0.5, bottom.getY(), bottom.getZ() + 0.5, turn, -20);
+                    BookwildPictures.shoot(context, world, "landmark_cracked_earth_inside_" + turn);
+                }
+            }
             if (name.equals("ribs") || name.endsWith("tree")) {
                 BookwildPictures.look(world, spot.getX() - (name.equals("thorn_tree") ? 4.5 : 8.5), spot.getY() + 2, spot.getZ() - (name.equals("thorn_tree") ? 4 : 8), -45, 0);
                 BookwildPictures.shoot(context, world, "landmark_" + name + "_near");
             }
         });
+    }
+
+    /** The lowest place to stand in the red earth around here. */
+    private static Optional<BlockPos> deepest(ServerLevel wild, BlockPos around) {
+        return BlockPos.betweenClosedStream(around.offset(-26, -12, -26), around.offset(26, 4, 26))
+            .filter(p -> wild.isEmptyBlock(p) && wild.isEmptyBlock(p.above()) && wild.getBlockState(p.below()).is(Blocks.DYED_TERRACOTTA.pick(DyeColor.BROWN)))
+            .map(BlockPos::immutable).min(Comparator.comparingInt(BlockPos::getY));
     }
 
     /** The beach of a black lake, from standing on its mud and looking along it to both sides. */
@@ -151,6 +174,27 @@ public class BookwildLooks implements FabricClientGameTest {
             BookwildPictures.look(world, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, turn, 12);
             BookwildPictures.shoot(context, world, "landmark_shore_" + turn);
         }
+    }
+
+    /** A group of brambles as the land grows them. */
+    private static void brambles(ClientGameTestContext context, TestSingleplayerContext world) {
+        BlockPos spot = world.getServer().computeOnServer(server -> {
+            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            BlockPos middle = BookwildTour.middleOf(wild, BookwildModule.GOLDEN_PLAINS), best = middle;
+            long most = 0;
+            for (BlockPos pos : BlockPos.spiralAround(BlockPos.ZERO, 14, Direction.EAST, Direction.SOUTH)) {
+                int x = middle.getX() + pos.getX() * 4, z = middle.getZ() + pos.getZ() * 4;
+                BlockPos at = new BlockPos(x, wild.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1, z);
+                long here = BlockPos.betweenClosedStream(at.offset(-4, -1, -4), at.offset(4, 1, 4)).filter(p -> wild.getBlockState(p).is(BookwildBlocks.BRAMBLE)).count();
+                if (here > most && BlockPos.betweenClosedStream(at.offset(-2, 2, -7), at.offset(2, 5, 2)).allMatch(wild::isEmptyBlock)) {
+                    most = here;
+                    best = at;
+                }
+            }
+            return best;
+        });
+        BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + 1.8, spot.getZ() - 5, 0, 28);
+        BookwildPictures.shoot(context, world, "landmark_brambles");
     }
 
     /** What you see under the oil: one fish right in front of you, and one that is too far away. */
