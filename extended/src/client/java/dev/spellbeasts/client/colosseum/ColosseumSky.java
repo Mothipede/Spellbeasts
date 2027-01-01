@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The sky of the colosseum: a black hole above its gate, stars everywhere that circle it, the closer ones faster, and a
- * galaxy on the other side. All are flat pictures on the sky. The hole is painted by black_hole.fsh, and circling_stars.vsh moves the stars.
+ * Milky Way on the other side. All are flat pictures on the sky. The hole is painted by black_hole.fsh, and circling_stars.vsh moves the stars.
  */
 public final class ColosseumSky {
     /** @param size half as wide as the smallest */
@@ -57,8 +57,8 @@ public final class ColosseumSky {
     /** How far the picture reaches, in radii of the hole. */
     private static final float PICTURE = 4.6F;
 
-    private static @Nullable GpuBuffer stars, picture, galaxy, black;
-    private static int galaxySquares;
+    private static @Nullable GpuBuffer stars, picture, milkyWay, black;
+    private static int milkyWaySquares;
 
     /** Draws it before the world, like the game does with its own sky. */
     public static void render(RenderPass pass) {
@@ -70,17 +70,16 @@ public final class ColosseumSky {
      * so with one this comes after it. The light and the shadows of the pack stay.
      */
     public static void renderOver(RenderTarget target, Matrix4fc view) {
-        buildAll();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Colosseum sky", RenderPassLayouts.COLOR_DEPTH,
             target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
-            draw(pass, STARS, writeTransform(view), black, 6);
             render(pass, new Matrix4f(view));
         }
     }
 
     private static void render(RenderPass pass, Matrix4f view) {
         buildAll();
-        draw(pass, STARS, writeTransform(view), galaxy, galaxySquares);
+        draw(pass, STARS, writeTransform(view), black, 6);
+        draw(pass, STARS, writeTransform(view), milkyWay, milkyWaySquares);
         // The hole is straight ahead at -z.
         var transform = writeTransform(view.rotateY(LEFT * Mth.DEG_TO_RAD).rotateX(UP * Mth.DEG_TO_RAD));
         draw(pass, STARS, transform, stars, starCount());
@@ -91,7 +90,7 @@ public final class ColosseumSky {
         if (stars == null) {
             stars = build("Colosseum stars", DefaultVertexFormat.POSITION_TEX_COLOR, starCount(), ColosseumSky::addStars);
             picture = build("Black hole", DefaultVertexFormat.POSITION_TEX, 1, ColosseumSky::addPicture);
-            galaxy = build("Galaxy", DefaultVertexFormat.POSITION_TEX_COLOR, Galaxy.SQUARES, builder -> galaxySquares = Galaxy.add(builder, FAR));
+            milkyWay = build("Milky Way", DefaultVertexFormat.POSITION_TEX_COLOR, MilkyWay.SQUARES, builder -> milkyWaySquares = MilkyWay.add(builder, FAR));
             black = build("Black behind the stars", DefaultVertexFormat.POSITION_TEX_COLOR, 6, ColosseumSky::addBlack);
         }
     }
@@ -166,7 +165,7 @@ public final class ColosseumSky {
         builder.addVertex(corner.x, corner.y, corner.z).setUv(turns, 0).setColor(color);
     }
 
-    /** Black all around, as a box that is seen from inside. */
+    /** Black all around, as a box that is seen from inside. The sky color of the dimension is only there for shader packs, which light the shadows with it. */
     private static void addBlack(BufferBuilder builder) {
         for (Direction side : Direction.values()) {
             Vector3f out = side.step(), right = side.getAxis().isVertical() ? new Vector3f(1, 0, 0) : new Vector3f(out).cross(0, 1, 0);

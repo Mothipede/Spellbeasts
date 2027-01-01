@@ -34,7 +34,7 @@
     "minecraft:visual/sky_light_color": "#ff8c34",
     "minecraft:visual/sky_light_factor": 1.0,
     "minecraft:visual/block_light_tint": "#ffb469",
-    "minecraft:visual/sky_color": "#000000",
+    "minecraft:visual/sky_color": "#b08a96",
     "minecraft:visual/fog_color": "#000000",
     "minecraft:visual/fog_start_distance": 400.0,
     "minecraft:visual/fog_end_distance": 600.0,
