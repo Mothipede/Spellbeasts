@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -88,9 +89,6 @@ public final class Founder extends Shapeshifter {
     public static final int BURSTS_AT = 115;
     /** So long the light takes to go out after that. */
     public static final int GOES_OUT_FOR = 20;
-    /** The screen shakes as from TNT next to one: so many jolts, one every so many ticks. */
-    private static final int JOLTS = 4;
-    private static final int JOLT_EVERY = 4;
 
     /** What breaks off it is white like its robe. */
     private static final int SCRAPS = 0xEAE4D9;
@@ -306,8 +304,8 @@ public final class Founder extends Shapeshifter {
         deathTime++;
         int since = deathTime - BURSTS_AT;
         if (!(level() instanceof ServerLevel level)) {
-            if (since >= 0 && since < JOLTS * JOLT_EVERY && since % JOLT_EVERY == 0) {
-                level().players().stream().filter(Player::isLocalPlayer).forEach(player -> player.animateHurt(since % (2 * JOLT_EVERY) == 0 ? 90 : -90));
+            if (since == 0) {
+                level().players().stream().filter(Player::isLocalPlayer).forEach(this::jolt);
             }
             return;
         }
@@ -318,6 +316,12 @@ public final class Founder extends Shapeshifter {
         } else if (since >= GOES_OUT_FOR) {
             remove(RemovalReason.KILLED);
         }
+    }
+
+    /** Client: the screen jerks away from the light once, as when TNT hurts somebody. */
+    private void jolt(Player player) {
+        Vec3 to = heart().subtract(player.position());
+        player.animateHurt((float) Math.toDegrees(Mth.atan2(to.z, to.x)) - player.getYRot());
     }
 
     /** Only looks and sounds like an explosion. */
