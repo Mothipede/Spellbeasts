@@ -31,7 +31,7 @@ public final class ShaderPackPictures implements FabricClientGameTest {
         }
         this.context = context;
         context.runOnClient(client -> {
-            client.options.renderDistance().set(8);
+            client.options.renderDistance().set(12);
             client.options.fov().set(75);
             if (!client.gui.hud.isHidden()) {
                 client.gui.hud.toggle();
