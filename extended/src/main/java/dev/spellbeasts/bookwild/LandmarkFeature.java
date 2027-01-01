@@ -136,7 +136,7 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
 
         /**
          * A tiny ravine in dry earth, built like the game's own: an upright oval is moved along a line that bends slowly, widest and deepest
-         * halfway, and every height has its own width, which makes ledges. Plain terracotta around it, red inside and brown at the bottom.
+         * halfway, and every height has its own width, which makes ledges. Plain terracotta around it, red inside, brown further down, and magma under the deepest part.
          */
         boolean crackedEarth() {
             int reach = 14, wide = 2 * reach + 1, y = ground(0, 0);
@@ -146,7 +146,7 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                 double x = 0, z = 0, angle = turn, bend = (random.nextDouble() - 0.5) * 0.12;
                 for (double along = 0; along < half; along += 0.5) {
                     double size = Math.cos(along / half * Math.PI / 2);
-                    line.add(new double[] {x, z, 0.5 + thick * Math.pow(size, 0.8), 1.2 + (DEEPEST - 0.7) * Math.pow(size, 0.7)});
+                    line.add(new double[] {x, z, 0.5 + thick * Math.pow(size, 0.8), 1.2 + (DEEPEST - 0.3) * Math.pow(size, 0.55)});
                     x += arm * Math.cos(angle) * 0.5;
                     z += arm * Math.sin(angle) * 0.5;
                     angle += bend;
@@ -218,9 +218,12 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
                             }
                             for (Direction side : Direction.values()) {
                                 BlockPos wall = pos.relative(side);
-                                if (wall.getY() < y && level.getBlockState(wall).canOcclude()) {
+                                // Also where there is a cave behind it, so that the ravine keeps its floor.
+                                if (wall.getY() < y) {
                                     boolean isLow = y - wall.getY() > DEEPEST - 2.5 + 0.8 * Math.sin(wall.getX() * 0.4 + wall.getZ() * 0.3);
-                                    set(wall, Blocks.DYED_TERRACOTTA.pick(isLow ? DyeColor.BROWN : DyeColor.RED).defaultBlockState());
+                                    // At its deepest the tear goes right through the brown, down to the glow.
+                                    boolean isGlow = side == Direction.DOWN && down == DEEPEST;
+                                    set(wall, isGlow ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.DYED_TERRACOTTA.pick(isLow ? DyeColor.BROWN : DyeColor.RED).defaultBlockState());
                                 }
                             }
                         }
