@@ -1,5 +1,6 @@
 package dev.spellbeasts.binder;
 
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.CaveBlocks;
 import dev.spellbeasts.bookwild.CaveFeature;
@@ -106,7 +107,7 @@ final class CaveArenaPiece extends RuneArena {
         for (int i = 0; i < STONE_COUNT; i++) {
             stone(level, chunk, i);
         }
-        settle(level, chunk, ShapeshifterModule.SHAPESHIFTER.entity(), ShapeshifterModule.LEVEL, C, -DEPTH, C, shapeshifter -> shapeshifter.setLands(Lands.CAVES));
+        settle(level, chunk, ShapeshifterModule.SHAPESHIFTER.entity(), Fighter.WILD_LEVEL, C, -DEPTH, C, shapeshifter -> shapeshifter.setLands(Lands.CAVES));
     }
 
     private void column(WorldGenLevel level, BoundingBox chunk, int x, int z) {

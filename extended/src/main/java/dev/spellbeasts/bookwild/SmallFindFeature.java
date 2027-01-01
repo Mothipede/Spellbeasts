@@ -50,7 +50,7 @@ public record SmallFindFeature(Find find) implements Feature {
     }
 
     /** Ruins and arenas move the land around them, and a small sight would be left hanging in the air. */
-    private static boolean isAtBigPlace(WorldGenLevel level, BlockPos pos) {
+    static boolean isAtBigPlace(WorldGenLevel level, BlockPos pos) {
         return level instanceof WorldGenRegion region
             && level.getLevel().structureManager().forWorldGenRegion(region).getStructureWithPieceAt(pos, structure -> structure.value() instanceof WildSiteStructure) != null;
     }

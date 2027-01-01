@@ -1,27 +1,42 @@
 package dev.spellbeasts.test.bookwild;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.BookwildTour;
+import dev.spellbeasts.bookwild.CaveBlocks;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import org.slf4j.LoggerFactory;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 
-/** Four views from the middle of each biome of the Bookwild, from the ground and from above. Only with "-Pbeast=bookwild_looks", or "bookwild_plants" for the hurting plants up close. */
+/** Four views from the middle of each biome of the Bookwild, from the ground and from above. Only with "-Pbeast=bookwild_looks", "bookwild_plants" for the hurting plants up close, "bookwild_landmarks" for one of each landmark, or "bookwild_oil" for a look under the oil. */
 public class BookwildLooks implements FabricClientGameTest {
     private static final List<ResourceKey<Biome>> BIOMES = List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.BLACK_SPIRES, BookwildModule.INK_FEN, BookwildModule.GOLDEN_PLAINS);
+
+    private static final Map<String, ResourceKey<Biome>> LANDMARKS = new TreeMap<>(Map.of(
+        "cracked_earth", BookwildModule.GOLDEN_PLAINS, "ribs", BookwildModule.GOLDEN_PLAINS, "thorn_tree", BookwildModule.GOLDEN_PLAINS,
+        "lava_crack", BookwildModule.BLACK_SPIRES, "magma_crack", BookwildModule.BLACK_SPIRES, "lava_pool", BookwildModule.BLACK_SPIRES,
+        "frozen_pool", BookwildModule.BLANK_PAGE, "ice_clump", BookwildModule.BLANK_PAGE, "dead_tree", BookwildModule.INK_FEN, "giant_mushroom", BookwildModule.INK_FEN));
 
     @Override
     public void runTest(ClientGameTestContext context) {
         String wanted = System.getProperty("spellbeasts.beast", "");
-        if (!wanted.equals("bookwild_looks") && !wanted.equals("bookwild_plants")) {
+        if (!wanted.equals("bookwild_looks") && !wanted.equals("bookwild_plants") && !wanted.equals("bookwild_landmarks") && !wanted.equals("bookwild_oil")) {
             return;
         }
         context.runOnClient(client -> {
@@ -39,6 +54,14 @@ public class BookwildLooks implements FabricClientGameTest {
                 plants(context, world);
                 return;
             }
+            if (wanted.equals("bookwild_oil")) {
+                oil(context, world);
+                return;
+            }
+            if (wanted.equals("bookwild_landmarks")) {
+                landmarks(context, world);
+                return;
+            }
             for (ResourceKey<Biome> biome : BIOMES) {
                 BlockPos middle = world.getServer().computeOnServer(server -> BookwildTour.middleOf(server.getLevel(BookwildModule.DIMENSION), biome));
                 for (int turn = 0; turn < 360; turn += 90) {
@@ -48,6 +71,64 @@ public class BookwildLooks implements FabricClientGameTest {
                 }
             }
         }
+    }
+
+    /** One of each landmark, put down on the first spot near the middle of its biome that can hold it. */
+    private static void landmarks(ClientGameTestContext context, TestSingleplayerContext world) {
+        LANDMARKS.forEach((name, biome) -> {
+            BlockPos spot = world.getServer().computeOnServer(server -> {
+                ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+                Feature feature = wild.registryAccess().lookupOrThrow(Registries.FEATURE).getValueOrThrow(ResourceKey.create(Registries.FEATURE, Spellbeasts.id(name)));
+                BlockPos middle = BookwildTour.middleOf(wild, biome);
+                for (BlockPos pos : BlockPos.spiralAround(BlockPos.ZERO, 16, Direction.EAST, Direction.SOUTH)) {
+                    int x = middle.getX() + pos.getX() * 5, z = middle.getZ() + pos.getZ() * 5;
+                    BlockPos at = new BlockPos(x, wild.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1, z);
+                    boolean isClear = wild.getBiome(at).is(biome) && BlockPos.betweenClosedStream(at.offset(-3, 1, -13), at.offset(3, 7, 3)).allMatch(wild::isEmptyBlock);
+                    // Flat enough to see the whole of it.
+                    isClear &= BlockPos.betweenClosedStream(at.offset(-6, 0, -9), at.offset(6, 0, 7)).allMatch(p -> Math.abs(wild.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) + 1 - at.getY()) <= 2);
+                    if (name.equals("magma_crack")) {
+                        // At the foot of a tall wall.
+                        isClear = BlockPos.betweenClosedStream(at.offset(-2, 1, -8), at.offset(2, 8, -1)).allMatch(wild::isEmptyBlock)
+                            && BlockPos.betweenClosedStream(at.offset(-2, 0, 3), at.offset(2, 12, 3)).allMatch(p -> wild.getBlockState(p).is(BookwildBlocks.PRESSED_PAPER));
+                    }
+                    if (isClear && feature.place(wild, wild.getChunkSource().getGenerator(), RandomSource.create(7), at)) {
+                        return at;
+                    }
+                }
+                return middle;
+            });
+            long points = world.getServer().computeOnServer(server -> BlockPos.betweenClosedStream(spot.offset(-6, -2, -6), spot.offset(6, 12, 6)).filter(p -> server.getLevel(BookwildModule.DIMENSION).getBlockState(p).is(CaveBlocks.BLACK_SPIKE)).count());
+            LoggerFactory.getLogger("looks").info("{} at {}, {} points", name, spot, points);
+            world.getServer().runCommand("kill @e[type=!player]");
+            boolean isTall = name.endsWith("giant");
+            BookwildPictures.look(world, spot.getX() + 0.5, spot.getY() + (isTall ? 6 : name.equals("lava_crack") ? 6 : 4), spot.getZ() - (isTall ? 24 : name.equals("lava_crack") ? 7 : 11), 0, isTall ? 0 : name.equals("lava_crack") ? 38 : 20);
+            BookwildPictures.shoot(context, world, "landmark_" + name);
+            if (name.equals("ribs") || name.endsWith("tree")) {
+                BookwildPictures.look(world, spot.getX() - 8.5, spot.getY() + 2, spot.getZ() - 8, -45, 0);
+                BookwildPictures.shoot(context, world, "landmark_" + name + "_near");
+            }
+        });
+    }
+
+    /** What you see under the oil: one fish right in front of you, and one that is too far away. */
+    private static void oil(ClientGameTestContext context, TestSingleplayerContext world) {
+        BlockPos lake = world.getServer().computeOnServer(server -> {
+            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            BlockPos middle = BookwildTour.middleOf(wild, BookwildModule.INK_FEN);
+            for (BlockPos pos : BlockPos.spiralAround(middle.atY(36), 40, Direction.EAST, Direction.SOUTH)) {
+                if (BlockPos.betweenClosedStream(pos.offset(-1, 0, 0), pos.offset(1, 2, 7)).allMatch(p -> wild.getBlockState(p).is(BookwildBlocks.INK))) {
+                    return pos.immutable();
+                }
+            }
+            return middle;
+        });
+        BookwildPictures.look(world, lake.getX() + 0.5, lake.getY(), lake.getZ() + 0.5, 0, 0);
+        // Spectators see right through it.
+        world.getServer().runCommand("gamemode creative @a");
+        for (String fish : new String[] {"~0.5 ~1.3 ~1.8", "~-0.5 ~1.3 ~4.5"}) {
+            world.getServer().runCommand("execute as @a at @s run summon salmon " + fish + " {NoAI:1b,Rotation:[90f,0f]}");
+        }
+        BookwildPictures.shoot(context, world, "landmark_under_oil");
     }
 
     /** The three hurting plants side by side on the moss of the white grove. */

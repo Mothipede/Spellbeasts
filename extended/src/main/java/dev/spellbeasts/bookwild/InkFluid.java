@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -21,15 +22,18 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The black lakes. It counts as water, but it's as thick as oil: you hardly move, it drags you down, your air runs out
- * fast and you can't see. It isn't meant to be swum across. A boat still floats on it.
+ * fast and you see hardly three blocks far, like in black powder snow. The fog is in {@code OilFogMixin}. You can get out if
+ * you turn back soon. A boat still floats on it.
  */
 public class InkFluid extends WaterFluid {
-    /** It stays in your eyes and on your legs for a moment after you get out. */
-    private static final int BLIND_TICKS = 60, SLOW_TICKS = 80;
+    /** It stays on your legs for a moment after you get out. */
+    private static final int SLOW_TICKS = 80;
     /** What is left of your movement each tick, on top of what water takes. */
     private static final double SIDEWAYS = 0.65, UPWARDS = 0.9, PULL_DOWN = 0.008;
-    /** Air lost each tick on top of the one that water takes, so a breath lasts five seconds. */
-    private static final int EXTRA_AIR = 2;
+    /** Air lost each tick on top of the one that water takes, so a breath lasts seven and a half seconds. */
+    private static final int EXTRA_AIR = 1;
+    /** Ticks for each block it spreads. Water takes 5, and lava 30. */
+    private static final int SPREAD_TICKS = 22;
 
     public InkFluid(Fluid.Properties properties) {
         super(properties);
@@ -49,6 +53,11 @@ public class InkFluid extends WaterFluid {
     }
 
     @Override
+    public int getTickDelay(LevelReader level) {
+        return SPREAD_TICKS;
+    }
+
+    @Override
     protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects) {
         super.entityInside(level, pos, entity, effects);
         if (!(entity instanceof LivingEntity swimmer) || swimmer.canBreatheUnderwater()
@@ -60,6 +69,7 @@ public class InkFluid extends WaterFluid {
             Vec3 motion = entity.getDeltaMovement();
             entity.setDeltaMovement(motion.x * SIDEWAYS, (motion.y > 0 ? motion.y * UPWARDS : motion.y) - PULL_DOWN, motion.z * SIDEWAYS);
             entity.setSprinting(false);
+            // Only every tenth tick, so the effect isn't sent to the client all the time.
             if (entity instanceof ServerPlayer player && player.tickCount % 10 == 0) {
                 player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS, 1, true, false));
             }
@@ -71,10 +81,6 @@ public class InkFluid extends WaterFluid {
         if (!MobEffectUtil.hasWaterBreathing(swimmer) && swimmer.getAirSupply() > 0
             && level.getRandom().nextDouble() * (swimmer.getAttributeValue(Attributes.OXYGEN_BONUS) + 1) < 1) {
             swimmer.setAirSupply(Math.max(0, swimmer.getAirSupply() - EXTRA_AIR));
-        }
-        // Only every tenth tick, so the effect isn't sent to the client all the time.
-        if (entity instanceof ServerPlayer player && player.tickCount % 10 == 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND_TICKS, 0, true, false));
         }
     }
 }
