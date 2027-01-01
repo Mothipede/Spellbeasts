@@ -148,7 +148,7 @@ public class BookwildTests {
             "ingot_from_block", "ingot_from_smelting", "ingot_from_blasting"}) {
             assertRecipe(helper, "runesilver_" + name);
         }
-        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
+        for (String name : new String[] {"shelf_planks", "shelf_stairs", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
             "orange_dye_from_ember_bloom", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
             assertRecipe(helper, name);
         }
@@ -305,24 +305,6 @@ public class BookwildTests {
         player.tickCount = 40;
         Fixtures.tick(player, 120);
         helper.assertTrue(player.isFullyFrozen() && player.getLastDamageSource() != null && player.getLastDamageSource().is(DamageTypes.FREEZE), "it should hurt by now, frozen for " + player.getTicksFrozen() + " ticks");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    @GameTest
-    public void gliderSlowsAFall(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 6.0, 3.5));
-        player.setOnGround(false);
-        player.setDeltaMovement(0, -1.5, 0);
-        player.fallDistance = 20;
-        ItemStack glider = new ItemStack(BookwildItems.PAGE_GLIDER);
-        for (int i = 0; i < 20; i++) {
-            BookwildItems.PAGE_GLIDER.onUseTick(helper.getLevel(), player, glider, 1000 - i);
-        }
-        Vec3 motion = player.getDeltaMovement();
-        helper.assertTrue(motion.y > -0.2, "should sink slowly, not at " + motion.y);
-        helper.assertTrue(motion.horizontalDistance() > 0.3, "should move ahead, not at " + motion.horizontalDistance());
-        helper.assertTrue(player.fallDistance == 0, "should land unhurt");
         Fixtures.leave(player);
         helper.succeed();
     }

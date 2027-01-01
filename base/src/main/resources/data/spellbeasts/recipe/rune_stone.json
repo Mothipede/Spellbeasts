@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SLS",
+    "SRS",
     " S ",
     "SSS"
   ],
   "key": {
     "S": "minecraft:stone_bricks",
-    "L": "minecraft:lapis_lazuli"
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "spellbeasts:rune_stone"

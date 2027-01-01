@@ -1,5 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": ["minecraft:book", "minecraft:iron_chain", "minecraft:amethyst_shard"],
-  "result": {"id": "spellbeasts:chained_book"}
-}
