@@ -61,7 +61,6 @@ public final class BinderModule {
 
     public static void register() {
         BinderSounds.register();
-        Chains.register();
         BinderCommands.register();
         CageKey.register();
         BinderLoot.register();

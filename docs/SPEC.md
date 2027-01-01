@@ -63,7 +63,7 @@ Curses and the enchantments that a higher level would do nothing for stay at the
 
 **In the bestiary** Extended adds three bookmarks (`client/bestiary/WildPages`): the old portal, which never says what it is made of; the Rune Wilds, with a page for each land, the ruins, the arenas, the shapeshifters and the temple; and the curses, with a page for each curse beast, what its curse does and where it lives. `WildFinds` notes what a player finds out: a place by being there, a beast by fighting it, a curse by being hit, a shape by seeing it, a tablet by winning it. The Founder isn't mentioned, so that it stays a surprise.
 
-**Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (his third hit snatches what you hold and throws it away), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
+**Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (every chain that hits snatches what you hold and throws it behind him), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
 
 ## Code contracts
 Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. What roams by night, the curses and the Rune Wilds are Extended.
