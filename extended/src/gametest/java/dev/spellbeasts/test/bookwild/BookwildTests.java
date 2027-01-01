@@ -10,6 +10,7 @@ import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.bookwild.BrambleBlock;
 import dev.spellbeasts.bookwild.DoorwayBlock;
 import dev.spellbeasts.bookwild.Doorways;
+import dev.spellbeasts.bookwild.ThornyEndsDecorator;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.HashSet;
@@ -38,8 +39,10 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -302,6 +305,35 @@ public class BookwildTests {
         helper.setBlock(log.east(), BookwildBlocks.BRAMBLE.defaultBlockState().setValue(BrambleBlock.FACING, Direction.EAST));
         helper.setBlock(log, Blocks.AIR);
         helper.assertBlockPresent(Blocks.AIR, log.east());
+        helper.succeed();
+    }
+
+    /** With any tool or none, and the thorny one keeps its thorns. */
+    @GameTest
+    public void logsDropThemselves(GameTestHelper helper) {
+        for (Block log : List.of(BookwildBlocks.BLACK_LOG, BookwildBlocks.GOLDEN_LOG, BookwildBlocks.THORNY_GOLDEN_LOG)) {
+            List<ItemStack> drops = Block.getDrops(log.defaultBlockState(), helper.getLevel(), helper.absolutePos(BlockPos.ZERO), null, null, ItemStack.EMPTY);
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().is(log.asItem()), log + " drops " + drops);
+        }
+        helper.succeed();
+    }
+
+    /** Every cut end of a golden tree that no leaves cover has thorns, and the bark has none. */
+    @GameTest
+    public void goldenTreesHaveThornsOnTheirCutEnds(GameTestHelper helper) {
+        BlockPos log = helper.absolutePos(new BlockPos(3, 4, 3));
+        ServerLevel level = helper.getLevel();
+        level.setBlockAndUpdate(log, BookwildBlocks.GOLDEN_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        level.setBlockAndUpdate(log.west(), BookwildBlocks.GOLDEN_LEAVES.defaultBlockState());
+        level.setBlockAndUpdate(log.above(2), BookwildBlocks.GOLDEN_LOG.defaultBlockState());
+        new ThornyEndsDecorator().place(new TreeDecorator.Context(level, level::setBlockAndUpdate, level.getRandom(), Set.of(log, log.above(2)), Set.of(log.west()), Set.of()));
+        for (BlockPos end : List.of(log.east(), log.above(), log.above(3))) {
+            helper.assertTrue(level.getBlockState(end).is(BookwildBlocks.BRAMBLE) && level.getBlockState(end).getValue(BrambleBlock.ON_WOOD), "no thorns at " + end.subtract(log));
+        }
+        for (BlockPos other : List.of(log.north(), log.south(), log.below(), log.above(2).east())) {
+            helper.assertTrue(level.isEmptyBlock(other), "something on the bark at " + other.subtract(log));
+        }
+        helper.assertTrue(level.getBlockState(log.west()).is(BookwildBlocks.GOLDEN_LEAVES), "the leaves are gone");
         helper.succeed();
     }
 

@@ -1,11 +1,12 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "building",
+  "group": "planks",
   "ingredients": [
-    "spellbeasts:black_log",
-    "spellbeasts:bramble"
+    "spellbeasts:golden_log"
   ],
   "result": {
-    "id": "spellbeasts:thorny_black_log"
+    "id": "minecraft:oak_planks",
+    "count": 4
   }
 }

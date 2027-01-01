@@ -1,7 +1,11 @@
 {
   "type": "minecraft:tree",
   "ignore_vines": true,
-  "decorators": [],
+  "decorators": [
+    {
+      "type": "spellbeasts:thorny_ends"
+    }
+  ],
   "minimum_size": {
     "type": "minecraft:two_layers_feature_size",
     "limit": 0,
@@ -12,7 +16,7 @@
     "id": "spellbeasts:paper_soil"
   },
   "trunk_provider": {
-    "id": "spellbeasts:black_log",
+    "id": "spellbeasts:golden_log",
     "properties": {
       "axis": "y"
     }

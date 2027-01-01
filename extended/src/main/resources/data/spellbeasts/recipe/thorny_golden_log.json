@@ -1,12 +1,11 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "building",
-  "group": "planks",
   "ingredients": [
-    "spellbeasts:thorny_black_log"
+    "spellbeasts:golden_log",
+    "spellbeasts:bramble"
   ],
   "result": {
-    "id": "spellbeasts:shelf_planks",
-    "count": 4
+    "id": "spellbeasts:thorny_golden_log"
   }
 }

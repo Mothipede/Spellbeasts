@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "spellbeasts:block/golden_log_side_4",
+    "end": "spellbeasts:block/golden_log_top"
+  }
+}

@@ -292,13 +292,13 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             return isLand(under) && BlockPos.betweenClosedStream(under.offset(-1, 1, -1), under.offset(1, 8, 1)).noneMatch(pos -> level.getBlockState(pos).canOcclude());
         }
 
-        /** A black tree with thorny bark, long thorns only out of the cut ends of its limbs, a thin golden crown and brambles at its foot. */
+        /** A golden tree with thorny bark, long thorns only out of the cut ends of its limbs, a thin golden crown and brambles at its foot. */
         boolean thornTree() {
             if (!isTreeGround()) {
                 return false;
             }
             int height = 5 + random.nextInt(3);
-            BlockPos end = trunk(BookwildBlocks.THORNY_BLACK_LOG, height);
+            BlockPos end = trunk(BookwildBlocks.THORNY_GOLDEN_LOG, height);
             List<BlockPos> wood = new ArrayList<>();
             for (int down = 0; down < height - 1; down++) {
                 wood.add(end.below(down));
@@ -307,18 +307,10 @@ public record LandmarkFeature(Kind kind, int spacing) implements Feature {
             crown(end, 2);
             for (int i = 0; i < 4; i++, side = side.getClockWise()) {
                 if (i < 2 || random.nextInt(3) != 0) {
-                    crown(limb(BookwildBlocks.THORNY_BLACK_LOG, end.below(1 + i % 3), side, 2 + random.nextInt(2), 1, wood), 1);
+                    crown(limb(BookwildBlocks.THORNY_GOLDEN_LOG, end.below(1 + i % 3), side, 2 + random.nextInt(2), 1, wood), 1);
                 }
             }
-            for (BlockPos log : wood) {
-                Direction.Axis grain = level.getBlockState(log).getValue(RotatedPillarBlock.AXIS);
-                for (Direction out : Direction.values()) {
-                    BlockPos pos = log.relative(out);
-                    if (out != Direction.UP && out.getAxis() == grain && random.nextInt(4) != 0 && level.isEmptyBlock(pos)) {
-                        set(pos, BookwildBlocks.BRAMBLE.defaultBlockState().setValue(BrambleBlock.FACING, out));
-                    }
-                }
-            }
+            ThornyEndsDecorator.grow(level, wood, this::set);
             for (int i = 0; i < 6; i++) {
                 int x = random.nextInt(9) - 4, z = random.nextInt(9) - 4;
                 BlockPos foot = at(x, ground(x, z) + 1, z);
