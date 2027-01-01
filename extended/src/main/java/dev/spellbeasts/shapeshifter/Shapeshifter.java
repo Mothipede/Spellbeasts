@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -135,17 +136,33 @@ public class Shapeshifter extends SpellBoss {
         return shape;
     }
 
-    protected final int beaten() {
-        return beaten;
+    /** For how many ticks it has been doing what it does now. */
+    protected final int inState() {
+        return inState;
     }
 
     // What is different for the boss of the bosses
 
-    /** What it turns into in this fight, in this order, and then again from the beginning. */
-    protected List<BeastType<?>> chooseShapes() {
-        List<BeastType<?>> all = new ArrayList<>(lands().beasts());
-        Collections.shuffle(all, new java.util.Random(random.nextLong()));
-        return all;
+    /** Somebody has come, and the fight begins. */
+    protected void onWake(ServerLevel level) {
+        shapes = new ArrayList<>(lands().beasts());
+        Collections.shuffle(shapes, new java.util.Random(random.nextLong()));
+        change(level);
+    }
+
+    /** What it turns into next. All of its lands in a row, and then again from the beginning. */
+    protected BeastType<?> nextShape() {
+        return shapes.get(beaten % shapes.size());
+    }
+
+    /** The health that the next shape still has, from 0 to 1. */
+    protected float nextHealth() {
+        return 1;
+    }
+
+    /** Where it turns into the next shape. */
+    protected Vec3 changesAt() {
+        return middle;
     }
 
     /** Asked by {@link ExtendedBeast} for the beast in its place. */
@@ -210,7 +227,7 @@ public class Shapeshifter extends SpellBoss {
     protected void onReset(ServerLevel level) {
     }
 
-    /** A shape has been beaten and is gone. */
+    /** A shape is gone: beaten, or it has left it. */
     protected void afterShape(ServerLevel level) {
         setHealth(Math.max(1, getHealth() - getMaxHealth() / PARTS));
         enter(State.DAZED);
@@ -296,18 +313,17 @@ public class Shapeshifter extends SpellBoss {
     private void wake(ServerLevel level) {
         // The last fight may have ended without it, for example with the server.
         onReset(level);
-        shapes = chooseShapes();
         beaten = 0;
         aloneFor = 0;
         playSound(ShapeshifterModule.WAKES, 3, 0.6F);
-        change(level);
+        onWake(level);
     }
 
     /** It folds away, and the next shape comes. */
     protected final void change(ServerLevel level) {
         close();
         enter(State.CHANGING);
-        setPos(middle);
+        setPos(changesAt());
         LivingEntity watcher = nearest(fighters(level), this);
         if (watcher != null) {
             lookAt(EntityAnchorArgument.Anchor.EYES, watcher.getEyePosition());
@@ -318,21 +334,22 @@ public class Shapeshifter extends SpellBoss {
     }
 
     private void takeShape(ServerLevel level, List<ServerPlayer> fighters) {
-        BeastEntity next = shapes.get(beaten % shapes.size()).entity().create(level, EntitySpawnReason.MOB_SUMMONED);
+        BeastEntity next = nextShape().entity().create(level, EntitySpawnReason.MOB_SUMMONED);
         // First of all, because its health and its strength depend on it.
         ExtendedBeast.of(next).standFor(this);
         next.setBeastLevel(WILD_LEVEL);
         next.setRare(isRareShape(beaten));
         next.setSecondSkin(random.nextBoolean());
-        next.snapTo(middle.x, middle.y, middle.z, getYRot(), 0);
-        next.setHomeTo(blockPosition(), (int) shapesStayWithin());
+        next.setHealth(next.getMaxHealth() * nextHealth());
+        next.snapTo(position(), getYRot(), 0);
+        next.setHomeTo(BlockPos.containing(middle), (int) shapesStayWithin());
         shape = next;
         enter(State.SHAPED);
         level.addFreshEntity(next);
         next.setTarget(nearest(fighters, next));
         onNewShape(next.beastType(), fighters);
         glitter(level, 120);
-        Burst.show(this, middle, 3);
+        Burst.show(this, position(), 3);
         playSound(ExtendedSounds.PULL, 2, 0.7F);
     }
 
@@ -358,12 +375,8 @@ public class Shapeshifter extends SpellBoss {
             shape.setTarget(nearest(fighters, shape));
         }
         // Its name stays over the fight as long as it has somebody to fight.
-        setTarget(showsBarWhileShaped() ? shape.getTarget() : null);
+        setTarget(shape.getTarget());
         onShapeHealth(level, shape, shape.getHealth() / shape.getMaxHealth());
-    }
-
-    protected boolean showsBarWhileShaped() {
-        return true;
     }
 
     /** Told by {@link ExtendedBeast} when the beast in its place has lost all its health. It is taken out of the world after this. */
@@ -373,11 +386,23 @@ public class Shapeshifter extends SpellBoss {
         }
         shape = null;
         beaten++;
-        Vec3 at = which.position();
-        // Never in the air or in a wall.
-        setPos(which.onGround() && !which.isInWall() ? at : middle);
-        glitter(level, 120);
         onShapeHealth(level, which, 0);
+        comeBack(level, which);
+    }
+
+    /** It is itself again, although its shape hasn't been beaten. */
+    protected final void leaveShape(ServerLevel level) {
+        BeastEntity left = shape;
+        dropShape();
+        comeBack(level, left);
+    }
+
+    private void comeBack(ServerLevel level, BeastEntity from) {
+        Vec3 floor = floor(from.position());
+        // Never in the air or in a wall.
+        boolean canStand = !from.isInWall() && (from.onGround() || !floor.equals(from.position()));
+        setPos(canStand ? floor : middle);
+        glitter(level, 120);
         afterShape(level);
     }
 

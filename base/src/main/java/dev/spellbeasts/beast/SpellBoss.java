@@ -106,16 +106,25 @@ public abstract class SpellBoss extends BeastEntity {
             planned.removeAll(due);
             due.forEach(next -> next.what.run());
             alone = getTarget() == null ? alone + 1 : 0;
-            bar.setColor(isRare() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE);
+            bar.setColor(barColor());
             bar.setProgress(getHealth() / getMaxHealth());
             if (tickCount % 10 == 0) {
-                boolean isFighting = alone < STAYS && !isHelper();
+                boolean isFighting = alone < STAYS && !hidesBar();
                 List.copyOf(bar.getPlayers()).stream().filter(player -> !isFighting || !sees(player)).forEach(bar::removePlayer);
                 if (isFighting) {
                     level.getPlayers(this::sees).forEach(bar::addPlayer);
                 }
             }
         }
+    }
+
+    protected BossEvent.BossBarColor barColor() {
+        return isRare() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE;
+    }
+
+    /** Whether its name doesn't stand over the fight, although it fights. */
+    protected boolean hidesBar() {
+        return isHelper();
     }
 
     /** @param since ticks since the blow began */

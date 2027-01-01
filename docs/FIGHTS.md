@@ -764,12 +764,15 @@ of their lands, and their aura is of red runes and stays round their shapes too.
 
 White is for those who become a beast, black and red for those who only take its power.
 
-* Wakes when a player steps over the inner ring. Everything hits 2.3 times as hard as a wild one, because it is made for the best gear there is.
-* Before each boss it stands there for 3.5 seconds and can't be hurt. The rune on its robe runs through those of the
-  lands and stops at that of the boss. Then it flies to pieces. Once the boss is beaten, it comes back out of them and goes on crumbling.
-* Turns into the six spell bosses in the order of `Lands`: 90% of their health. The island of the shape follows its
-  health, so it breaks open in the last tenth and blows up at the end.
-* Then it fights as itself, with the one arm that it has left: a fan of cuts, a sweep all round it with a wave behind it, stones that
+* Wakes when a player steps over the inner ring. Its bosses hit 2.6 times as hard as wild ones and it itself 1.7 times, because it is made for the best gear there is.
+* Turns into the six spell bosses by turns (moth): it is one for about 15 seconds, then itself for a move or two, and then another one. Each boss
+  has a bar of its own and comes back with the health that it had left. One with less than a tenth left fights to the end. The island of its
+  lands follows that health, so it breaks open in the last tenth and blows up at the end.
+* Before each boss it stands there for 2.5 seconds and can't be hurt. The rune on its robe runs through those of the
+  lands and stops at that of the boss. Then it flies to pieces. Afterwards it comes back out of them where the boss stood, and goes on crumbling.
+* As long as one boss is left it takes only a tenth of all damage and can't die, and its bar is white. Once all six are beaten, its bar turns
+  red, every blow counts in full, and it only fights as itself.
+* Its own moves, with the one arm that it has left: a fan of cuts, a sweep all round it with a wave behind it, stones that
   it pulls out of the sky, and a slam with two rings of waves.
   Whoever keeps more than ten blocks away finds it right in front of them.
 * Everybody in the colosseum gets the last level and runesilver's max potential the first time. The way back opens.

@@ -14,6 +14,10 @@ import java.util.List;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Util;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -21,9 +25,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The boss of the bosses, in the middle of the colosseum: the first of the shapeshifters, and no archivist. It turns into the
- * six spell bosses, one after another in the order of {@link Lands}, and each time the island of those lands is tied to the health
- * of the shape. After the last one it fights as itself.
+ * The boss of the bosses, in the middle of the colosseum: the first of the shapeshifters, and no archivist. It is one of
+ * the six spell bosses for a while, then itself for a move or two, and then another boss. Each of them comes back with the health
+ * that it had left, and the island of its lands is tied to that. As long as one of them is left, hardly anything hurts The Founder
+ * itself. Once all are beaten, it only fights as itself, and every blow counts.
  *
  * <p>Its own attacks: cuts that fly out like a fan, a sweep all round it, stones that fall where its enemy goes, and waves of the
  * floor. Whoever keeps away finds it right in front of them.
@@ -38,8 +43,21 @@ public final class Founder extends Shapeshifter {
     // How hard the fight is: 5 on the ladder of docs/FIGHTS.md for somebody in the best gear, and far too much in diamond.
     /** The health of the spell bosses it turns into, compared with wild ones. */
     private static final float SHAPE_HEALTH = 1;
-    /** How hard everything hits, its own attacks too. */
-    private static final float DAMAGE = 2.6F;
+    /** How hard its bosses hit, and how hard it hits itself. */
+    private static final float SHAPE_DAMAGE = 2.6F;
+    private static final float DAMAGE = 1.7F;
+
+    /** It is one boss for so many ticks, and then until the end of what that is doing. */
+    private static final int SHAPED_FOR = 300;
+    /** With so little of its health left, a boss fights to the end. */
+    private static final float FIGHTS_ON_BELOW = 0.1F;
+    /** So many moves of its own at most before the next boss, and so many ticks if it finds nobody to hit. */
+    private static final int MOVES_BETWEEN = 2;
+    private static final int BETWEEN_AT_MOST = 240;
+    /** Ticks until its first move when it is back. */
+    private static final int GATHERS_FOR = 20;
+    /** What is left of a blow while there are bosses to beat. */
+    private static final float PROTECTED = 0.1F;
 
     /** How far from the middle of the arena it and its shapes may go, in blocks. */
     static final int STAYS_WITHIN = 36;
@@ -52,12 +70,16 @@ public final class Founder extends Shapeshifter {
     private static final int STEP_PAUSE = 100;
 
     /** Ticks for which it stands there before each shape, and the rune on its robe turns into that of the lands that the boss is from. */
-    public static final int CHANGES_FOR = 70;
+    public static final int CHANGES_FOR = 50;
     /** Client: ticks until it has come together again after a boss. */
     public static final int COMES_BACK_FOR = 12;
     /** What breaks off it is white like its robe. */
     private static final int SCRAPS = 0xEAE4D9;
 
+    /** The health that each boss has left, from 1 to 0, in the order of {@link Lands}. */
+    private final float[] left = new float[Lands.values().length];
+    /** So many moves are still to come before it turns into the next boss. */
+    private int moves;
     private int steppedAt;
     /** Client: for how long it has been changing. */
     private int changing;
@@ -71,8 +93,41 @@ public final class Founder extends Shapeshifter {
     // Its shapes
 
     @Override
-    protected List<BeastType<?>> chooseShapes() {
-        return Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList();
+    protected void onWake(ServerLevel level) {
+        Arrays.fill(left, 1);
+        nextBoss(level);
+    }
+
+    /** Any that isn't beaten, but not the same one twice in a row unless it is the last. */
+    private void nextBoss(ServerLevel level) {
+        List<Lands> all = Arrays.stream(Lands.values()).filter(lands -> left[lands.ordinal()] > 0).toList();
+        List<Lands> others = all.stream().filter(lands -> lands != lands()).toList();
+        setLands(Util.getRandom(others.isEmpty() ? all : others, random));
+        change(level);
+    }
+
+    private boolean hasBossesLeft() {
+        for (float health : left) {
+            if (health > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    protected BeastType<?> nextShape() {
+        return lands().spellBoss();
+    }
+
+    @Override
+    protected float nextHealth() {
+        return left[lands().ordinal()];
+    }
+
+    @Override
+    protected Vec3 changesAt() {
+        return floor(position());
     }
 
     @Override
@@ -82,7 +137,7 @@ public final class Founder extends Shapeshifter {
 
     @Override
     public float shapeDamage() {
-        return DAMAGE;
+        return SHAPE_DAMAGE;
     }
 
     @Override
@@ -101,6 +156,11 @@ public final class Founder extends Shapeshifter {
         if (level().isClientSide()) {
             changing = state() == State.CHANGING ? changing + 1 : 0;
             backFor = isInvisible() ? 0 : Math.min(backFor + 1, COMES_BACK_FOR);
+        } else if (level() instanceof ServerLevel level && isAlive() && isItself() && hasBossesLeft()) {
+            boolean isDone = moves <= 0 && currentAttack() == null || inState() > BETWEEN_AT_MOST;
+            if (isDone && !isOpen()) {
+                nextBoss(level);
+            }
         }
     }
 
@@ -114,7 +174,7 @@ public final class Founder extends Shapeshifter {
         return backFor;
     }
 
-    /** Whether it fights as itself, after the last boss. */
+    /** Whether it fights as itself, between two bosses or after the last. */
     boolean isItself() {
         return state() == State.ITSELF;
     }
@@ -151,10 +211,23 @@ public final class Founder extends Shapeshifter {
         return STAYS_WITHIN;
     }
 
-    /** The shapes have a bar of their own. */
+    /** The bosses have bars of their own. */
     @Override
-    protected boolean showsBarWhileShaped() {
-        return false;
+    protected boolean hidesBar() {
+        return super.hidesBar() || state() == State.SHAPED;
+    }
+
+    /** White as long as its bosses protect it. */
+    @Override
+    protected BossEvent.BossBarColor barColor() {
+        return hasBossesLeft() ? BossEvent.BossBarColor.WHITE : BossEvent.BossBarColor.RED;
+    }
+
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        float taken = super.damageTaken(source, amount);
+        // It can't die before its bosses, except by a command.
+        return !hasBossesLeft() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? taken : Math.min(taken * PROTECTED, getHealth() - 1);
     }
 
     /** In the fight its lands are those of its shape, which gives it their colour. While it waits, those of the first one. */
@@ -163,26 +236,22 @@ public final class Founder extends Shapeshifter {
         setLands(Lands.values()[0]);
     }
 
-    private Lands island() {
-        return Lands.values()[Math.min(beaten(), Lands.values().length - 1)];
-    }
-
     @Override
-    protected void onShapeHealth(ServerLevel level, BeastEntity shape, float left) {
-        // A beaten shape has been counted already.
-        Lands island = left > 0 ? island() : Lands.values()[Math.max(0, beaten() - 1)];
-        FounderFight.setIsland(level, island, left);
+    protected void onShapeHealth(ServerLevel level, BeastEntity shape, float health) {
+        left[lands().ordinal()] = health;
+        FounderFight.setIsland(level, lands(), health);
+        if (health > FIGHTS_ON_BELOW && inState() > SHAPED_FOR && shape.currentAttack() == null && !shape.isOpen()) {
+            leaveShape(level);
+        }
     }
 
     @Override
     protected void afterShape(ServerLevel level) {
-        if (beaten() < Lands.values().length) {
-            setLands(island());
-            change(level);
-        } else {
-            // As itself, in the middle, and for everyone to see.
-            enter(State.ITSELF);
-            setTarget(level.getNearestPlayer(this, fightsWithin()));
+        enter(State.ITSELF);
+        setTarget(level.getNearestPlayer(this, fightsWithin()));
+        moves = 1 + random.nextInt(MOVES_BETWEEN);
+        if (!hasBossesLeft()) {
+            // For everyone to see: now it can be beaten.
             Burst.show(this, position(), 5);
             wave(position(), 0, 180, 14, 20, SLAM).hits(null).appear();
             playSound(ShapeshifterModule.WAKES, 4, 0.8F);
@@ -215,6 +284,9 @@ public final class Founder extends Shapeshifter {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        if (inState() < GATHERS_FOR) {
+            return null;
+        }
         if (distance > STEPS_FROM && tickCount - steppedAt > STEP_PAUSE) {
             stepTo(target);
             return CUTS;
@@ -249,6 +321,7 @@ public final class Founder extends Shapeshifter {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         int since = tick - attack.windUp();
         if (tick == 0) {
+            moves--;
             playSound(ShapeshifterModule.VOICE, 2, attack == SLAM ? 0.7F : 1);
         }
         if (attack == CUTS && since == 0) {
