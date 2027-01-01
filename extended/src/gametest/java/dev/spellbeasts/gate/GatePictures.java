@@ -88,7 +88,7 @@ public final class GatePictures implements FabricClientGameTest {
         world.getServer().runCommand("clear @a");
         lookAt(world, middle);
         world.getServer().runOnServer(server -> Direction.Plane.HORIZONTAL.forEach(side -> server.overworld()
-            .setBlockAndUpdate(middle.relative(side, 2), GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, KeyBlock.Lock.TURNED))));
+            .setBlockAndUpdate(middle.relative(side, 2), server.overworld().getBlockState(middle.relative(side, 2)).setValue(KeyBlock.LOCK, KeyBlock.Lock.TURNED))));
         BookwildPictures.shoot(context, world, "portal_2_keys");
         world.getServer().runOnServer(server -> Gate.breathe(server.overworld(), Vec3.atCenterOf(middle), true));
         context.waitTicks(50);
@@ -99,6 +99,18 @@ public final class GatePictures implements FabricClientGameTest {
         }
         look(world, middle, 0.6, 5, -2.6);
         BookwildPictures.shoot(context, world, "portal_3_from_above");
+        look(world, middle, 0.8, 0.5, -5);
+        BookwildPictures.shoot(context, world, "portal_3_from_the_side");
+        // From a room below it, for one look up through the bottom.
+        world.getServer().runOnServer(server -> BlockPos.betweenClosed(middle.offset(-3, -5, -3), middle.offset(3, -1, 3)).forEach(pos -> {
+            boolean isWall = pos.getX() == middle.getX() - 3 || pos.getX() == middle.getX() + 3 || pos.getZ() == middle.getZ() - 3 || pos.getZ() == middle.getZ() + 3
+                || pos.getY() == middle.getY() - 1 && Math.max(Math.abs(pos.getX() - middle.getX()), Math.abs(pos.getZ() - middle.getZ())) == 2;
+            server.overworld().setBlockAndUpdate(pos, (isWall || pos.getY() == middle.getY() - 5 ? Blocks.STONE_BRICKS : Blocks.AIR).defaultBlockState());
+        }));
+        world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.1f %.1f %.1f 20 -62", middle.getX() + 1.3, middle.getY() - 4.0, middle.getZ() - 1.4));
+        BookwildPictures.shoot(context, world, "portal_3_from_below");
+        world.getServer().runOnServer(server -> BlockPos.betweenClosed(middle.offset(-3, -5, -3), middle.offset(3, -1, 3)).forEach(pos ->
+            server.overworld().setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState())));
 
         // Drops in from above, and then waits to be taken along.
         world.getServer().runCommand("gamemode survival @a");

@@ -1,7 +1,7 @@
-"""The portal to the Bookwild and the altar: pictures, models and what the game needs to know about them. python3 gate.py <repo> [look of the portal]
+"""The portal to the Bookwild and the altar: pictures, models and what the game needs to know about them. python3 gate.py <repo>
 
 The key block belongs to the Archivists' black and pale stone, and what shines out of its carvings is the red of the old runes. The
-portal is a hole in the ground, see LOOKS. The one out of the colosseum is the same, three blocks wide."""
+portal is a thin sheet of stars with red light that swells in it. The one out of the colosseum is the same, three blocks wide."""
 import json, math, os, random, sys
 from PIL import Image
 from pal import *
@@ -86,67 +86,28 @@ NIGHT, HOT = ramp('#060307 #0E060C #180910 #260C12'), ramp('#FFD9A8 #FFF6E0')
 def mix(a, b, k): return tuple(round(u + (v - u) * max(0, min(1, k))) for u, v in zip(a[:3], b[:3])) + (255,)
 def beat(f, count, at=0): return math.cos(math.tau * (f / count - at)) * .5 + .5
 
-def stars(size, count, seed, many, way, colors):
-    """Small lights that drift across and begin again on the other side, on nothing. Some of them flicker."""
-    R = random.Random(seed); frames = []
-    spots = [(R.randrange(size), R.randrange(size), R.choice(colors), R.random(), R.random() < .4) for _ in range(many)]
+def deep(size=48, count=16):
+    """A dark deep with stars in it. Red light swells in its middle and runs outwards, and the stars light up as it passes them."""
+    R = random.Random(12); waves = [(R.randint(-3, 3), R.randint(1, 3), R.random()) for _ in range(6)]; middle = size / 2 - .5
+    rough = [[sum(math.sin(math.tau * (u * x / size + w * y / size + at)) for u, w, at in waves) / 14 + R.uniform(-.05, .05) for x in range(size)] for y in range(size)]
+    tones = NIGHT + [mix(NIGHT[3], RUNE[0], .5), *RUNE[:4]]
+    spots = [(R.randrange(size), R.randrange(size), R.choice([*PALE, RUNE[4], RUNE[4], RUNE[3], RUNE[3], RUNE[2]]), R.uniform(.25, .7)) for _ in range(190)]
+    frames = []
     for f in range(count):
         im = Image.new('RGBA', (size, size)); p = im.load()
-        for x, y, c, at, flickers in spots:
-            p[round(x + way[0] * size * f / count) % size, round(y + way[1] * size * f / count) % size] = c[:3] + (int(255 * (.3 + .7 * beat(f * 3, count, at))) if flickers else 255,)
-        frames.append(im)
-    return frames
-
-def night(size):
-    """The ground of the hole: nearly black, with a dull red shine here and there."""
-    return [shapes(NIGHT, 5, [(3, 2), (2, 2), (4, 1)], .3, (0, 1, 1, 2, 2), 2, .1)] if size == 16 else [tiled(size)]
-
-def tiled(size):
-    R = random.Random(12); waves = [(R.randint(-3, 3), R.randint(1, 3), R.random()) for _ in range(6)]; im = Image.new('RGBA', (size, size)); p = im.load()
-    for y in range(size):
-        for x in range(size):
-            v = sum(math.sin(math.tau * (u * x / size + w * y / size + at)) for u, w, at in waves) / 6 + R.uniform(-.08, .08)
-            p[x, y] = NIGHT[max(0, min(3, int((v * .9 + .5) * 3.4)))]
-    return im
-
-def signs(size, count, seed):
-    """Eight old runes stand in a ring, and one after another lights up. In the middle a red light breathes."""
-    frames = []; middle = size / 2 - .5
-    for f in range(count):
-        im = tiled(size); p = im.load()
+        # Never the same on all of it: what is further out comes later.
+        swell = lambda r: beat(f, count, r * .45)
         for y in range(size):
             for x in range(size):
-                r = math.hypot(x - middle, y - middle)
-                if abs(r - 21) < .55 or abs(r - 11) < .55: p[x, y] = RUNE[0]
-                if r < 9: p[x, y] = mix(NIGHT[0], RUNE[3], (1 - r / 9) * (.5 + .5 * beat(f, count)))
-        for i in range(8):
-            angle = math.tau * i / 8; cx, cy = middle + 16 * math.cos(angle), middle + 16 * math.sin(angle); k = .25 + .75 * beat(f, count, i / 8) ** 2
-            for v, line in enumerate(RUNES[i].split('|')):
-                for u, c in enumerate(line):
-                    if c == '#': p[round(cx) - 2 + u, round(cy) - 3 + v] = mix(NIGHT[2], RUNE[4], k)
+                r = math.hypot(x - middle, y - middle) / (size / 2)
+                p[x, y] = tones[max(0, min(len(tones) - 1, int((1 - r * 1.02 + rough[y][x]) * 5.2 + 3.6 * swell(r) * max(0, 1.1 - r) + .6)))]
+        for x, y, c, least in spots:
+            r = math.hypot(x - middle, y - middle) / (size / 2)
+            p[x, y] = mix(p[x, y], c, least + (1 - least) * swell(r))
         frames.append(im)
     return frames
 
-def glowing_ground(size, count):
-    """Far below: red light that swells in the middle and dies towards the walls."""
-    R = random.Random(9); rough = [[R.uniform(-.09, .09) for _ in range(size)] for _ in range(size)]; tones = NIGHT + RUNE + HOT; frames = []
-    for f in range(count):
-        im = Image.new('RGBA', (size, size)); p = im.load()
-        for y in range(size):
-            for x in range(size):
-                r = math.hypot(x - size / 2 + .5, y - size / 2 + .5) / (size / 2)
-                p[x, y] = tones[max(0, min(10, int((1.05 - r * .95 + rough[y][x] + .08 * beat(f, count)) * 10)))]
-        frames.append(im)
-    return frames
-
-def shaft(look):
-    """The wall of the hole. Only the deep one has bricks, lit from below. The others fade into the dark."""
-    im = new(); p = im.load()
-    for y in range(16):
-        for x in range(16):
-            joint = y % 4 == 3 or (x + 4 * (y // 4 % 2)) % 8 == 7
-            p[x, y] = mix(STONE[0] if joint else STONE[2], RUNE[2], max(0, (y - 5) / 13) * (.45 if joint else .8)) if look == 'glow' else NIGHT[min(3, (15 - y) // 5)]
-    return im
+PALE = ramp('#FFF6E0 #FFD9A8')
 
 def rays(count=8):
     """Light that stands over the outer edges, so that one sees the portal from afar and from the side."""
@@ -170,34 +131,23 @@ def film(name, frames, time):
     if len(frames) > 1: write(mcmeta, dict(animation=dict(frametime=time, **(dict(interpolate=True) if len(frames) < 40 else {}))))
     elif os.path.exists(mcmeta): os.remove(mcmeta)
 
-# What the portal can look like: its layers from the top down, as (height, pictures for three by three blocks, ticks for each).
-PALE = ramp('#FFF6E0 #FFD9A8')
-LOOKS = dict(
-    stars=[(14.5, lambda: stars(48, 48, 1, 26, (1, 0), [*PALE, RUNE[4]]), 6), (11, lambda: stars(48, 48, 2, 60, (0, 1), [PALE[1], RUNE[4], RUNE[3]]), 9),
-        (7, lambda: stars(48, 48, 3, 110, (-1, 1), [RUNE[3], RUNE[2], RUNE[1]]), 14), (2, lambda: night(48), 1)],
-    runes=[(14, lambda: signs(48, 32, 1), 3)],
-    glow=[(2, lambda: glowing_ground(48, 8), 5)])
-
-def portal(look):
-    """A hole of three by three blocks. One looks down into it, through its layers and along its walls."""
+def portal():
+    """A thin sheet over three by three blocks, as high in its ring as the one of the End portal. One sees it from below too."""
     for old in os.listdir(A + 'textures/block'):
         if old.startswith('bookwild_portal'): os.remove(A + 'textures/block/' + old)
-    layers = LOOKS[look]; shaft(look).save(A + 'textures/block/bookwild_portal_wall.png'); film('bookwild_portal_light', rays(), 5)
-    for i, (_, draw, time) in enumerate(layers): film(f'bookwild_portal_{"abcd"[i]}', draw(), time)
-    TOP, IN = 15, .03; variants = {}  # A little inside, or the stones around it would show through.
-    def edge(side):
+    film('bookwild_portal', deep(), 4); film('bookwild_portal_light', rays(), 5)
+    # A little inside the ring, or its stones would show through the light.
+    TOP, IN = 12, .03; variants = {}
+    def light(side):
         a, b = dict(north=([0, IN], [16, IN]), south=([0, 16 - IN], [16, 16 - IN]), west=([IN, 0], [IN, 16]), east=([16 - IN, 0], [16 - IN, 16]))[side]
-        ways = ('north', 'south') if side in ('north', 'south') else ('west', 'east'); inwards = dict(north='south', south='north', west='east', east='west')[side]
-        yield {'from': [a[0], 0, a[1]], 'to': [b[0], TOP, b[1]], 'shade': False, 'light_emission': 8, 'faces': {inwards: dict(texture='#wall', uv=[0, 1, 16, 16])}}
-        yield {'from': [a[0], TOP, a[1]], 'to': [b[0], TOP + 16, b[1]], 'shade': False, 'light_emission': 15, 'faces': {w: dict(texture='#light', uv=[0, 0, 16, 16]) for w in ways}}
-    textures = dict(particle=B + 'bookwild_portal_wall', wall=B + 'bookwild_portal_wall', light=B + 'bookwild_portal_light', **{'abcd'[i]: f'{B}bookwild_portal_{"abcd"[i]}' for i in range(len(layers))})
+        ways = ('north', 'south') if side in ('north', 'south') else ('west', 'east')
+        return {'from': [a[0], TOP, a[1]], 'to': [b[0], TOP + 16, b[1]], 'shade': False, 'light_emission': 15, 'faces': {w: dict(texture='#light', uv=[0, 0, 16, 16]) for w in ways}}
     for part in range(1, 10):
-        x, z = (part - 1) % 3, (part - 1) // 3
-        uv = [x * 16 / 3, z * 16 / 3, (x + 1) * 16 / 3, (z + 1) * 16 / 3]
+        x, z = (part - 1) % 3, (part - 1) // 3; x0, x1, z0, z1 = (v * 16 / 3 for v in (x, x + 1, z, z + 1))
         edges = [s for s, out in dict(north=z == 0, south=z == 2, west=x == 0, east=x == 2).items() if out]
-        write(A + f'models/block/bookwild_portal_{part}.json', dict(ambientocclusion=False, textures=textures, elements=[
-            *({'from': [0, y, 0], 'to': [16, y, 16], 'shade': False, 'light_emission': 15, 'faces': dict(up=dict(texture='#' + 'abcd'[i], uv=uv))} for i, (y, _, _) in reversed(list(enumerate(layers)))),
-            *(e for side in edges for e in edge(side))]))
+        sheet = dict(up=dict(texture='#sheet', uv=[x0, z0, x1, z1]), down=dict(texture='#sheet', uv=[x0, z1, x1, z0]))
+        write(A + f'models/block/bookwild_portal_{part}.json', dict(ambientocclusion=False, textures=dict(particle=B + 'bookwild_portal', sheet=B + 'bookwild_portal', light=B + 'bookwild_portal_light'), elements=[
+            {'from': [0, TOP, 0], 'to': [16, TOP, 16], 'shade': False, 'light_emission': 15, 'faces': sheet}, *map(light, edges)]))
         variants[f'part={part}'] = dict(model=f'{B}bookwild_portal_{part}')
     write(A + 'blockstates/bookwild_portal.json', dict(variants=variants))
 
@@ -289,5 +239,4 @@ def gate_key():
     write(A + 'items/gate_key_fragment.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/gate_key_fragment')))
     write(A + 'items/splash_dragon_breath.json', dict(model=dict(type='minecraft:model', model='minecraft:item/splash_potion', tints=[dict(type='minecraft:potion', default=-3912746)])))
 
-LOOK = sys.argv[2] if len(sys.argv) > 2 else 'stars'
-key_block(); portal(LOOK); altar(); gate_key()
+key_block(); portal(); altar(); gate_key()

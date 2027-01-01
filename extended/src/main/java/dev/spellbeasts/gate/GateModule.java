@@ -104,6 +104,7 @@ public final class GateModule {
 
     public static void register() {
         KeyBlock.register();
+        Gate.register();
         Arrivals.register();
         WildBorder.register();
         ColosseumWay.register();
@@ -175,7 +176,7 @@ public final class GateModule {
 
     /** {@code /spellbeasts portal}: everything one portal takes. */
     private static int givePortal(CommandSourceStack source) throws CommandSyntaxException {
-        give(source, new ItemStack(KEY_BLOCK_ITEM, 4), new ItemStack(Items.REDSTONE_BLOCK, 8), new ItemStack(GATE_KEY), new ItemStack(SPLASH_DRAGON_BREATH));
+        give(source, new ItemStack(KEY_BLOCK_ITEM, 4), new ItemStack(Items.POLISHED_BLACKSTONE_BRICKS, 8), new ItemStack(Items.REDSTONE_BLOCK, 4), new ItemStack(GATE_KEY), new ItemStack(SPLASH_DRAGON_BREATH));
         return 1;
     }
 
