@@ -1019,10 +1019,11 @@ public abstract class Fighter extends Monster {
         int others = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(24),
                 player -> player != first && isPartOfCrowd(player)).size();
         if (others > 0 && !maxHealth.hasModifier(MANY_PLAYERS)) {
-            float before = getMaxHealth();
+            // The same share as before, because a shape that the Founder turns back into may have been hurt already.
+            float share = getHealth() / getMaxHealth();
             maxHealth.addPermanentModifier(new AttributeModifier(MANY_PLAYERS, healthPerExtraPlayer() * others,
                     AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-            heal(getMaxHealth() - before);
+            setHealth(getMaxHealth() * share);
         }
     }
 
