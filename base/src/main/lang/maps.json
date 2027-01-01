@@ -6,9 +6,6 @@
   "map_strength.spellbeasts.medium": "Medium",
   "map_strength.spellbeasts.strong": "Strong",
   "map_strength.spellbeasts.max": "Max",
-  "map.spellbeasts.none": "%s: no lair within %s blocks",
-  "map.spellbeasts.wrong_dimension": "%s: no lair in this dimension",
-  "map.spellbeasts.elsewhere": "The lair on this map is in another dimension",
   "container.spellbeasts.map_table": "Lair Maps",
   "container.spellbeasts.map_table.strength": "%s - %s",
   "subtitles.spellbeasts.map.near": "Something is near"

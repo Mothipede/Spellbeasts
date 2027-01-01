@@ -6,10 +6,10 @@ import dev.spellbeasts.rune.Rewards;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -37,7 +37,7 @@ public final class LastLevel {
             return false;
         }
         player.setAttached(HAS, true);
-        player.sendSystemMessage(Component.translatable("spellbeasts.reward.last_level").withStyle(ChatFormatting.GOLD));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1, 0.8F);
         Rewards.raiseAll(player, LEVELS);
         return true;
     }

@@ -8,8 +8,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -29,7 +29,6 @@ import org.jspecify.annotations.Nullable;
 public final class Gate {
     /** How long the sheet takes to fade in, in ticks. Nobody can go through before. */
     public static final int FADES = 60;
-    private static final double HEARD_WITHIN = 24;
 
     /** From the middle to the ring. */
     static final int RING = 2;
@@ -89,19 +88,17 @@ public final class Gate {
 
     // Opening it
 
-    /** With the fourth lock the ground trembles, and a line in the chat hints at what is missing. */
+    /** With the fourth lock the ground trembles. */
     static void onKeyTurned(ServerLevel level, BlockPos keystone) {
         BlockPos middle = unlockedBeside(level, keystone);
         if (middle == null) {
             return;
         }
         if (!isReady(level, middle)) {
-            tell(level, middle, "message.spellbeasts.portal.ring_open");
             return;
         }
         level.playSound(null, middle, GateModule.GROUND_TREMBLES, SoundSource.BLOCKS, 1.5F, 1);
         dust(level, middle, 60);
-        tell(level, middle, "message.spellbeasts.portal.keys_set");
     }
 
     /**
@@ -117,10 +114,9 @@ public final class Gate {
         if (middle == null) {
             return;
         }
-        if (!GateTravel.canStandIn(level)) {
-            tell(level, middle, "message.spellbeasts.portal.wrong_place");
-        } else if (!isTrying && ExtendedConfig.get().portalNeedsDragon && !isDragonBeaten(level)) {
-            tell(level, middle, "message.spellbeasts.portal.dragon_lives");
+        if (!GateTravel.canStandIn(level) || !isTrying && ExtendedConfig.get().portalNeedsDragon && !isDragonBeaten(level)) {
+            // The breath goes out like a flame.
+            level.playSound(null, middle, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1, 0.6F);
         } else {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, middle.getX() + 0.5, middle.getY() + 0.6, middle.getZ() + 0.5, 60, 0.3, 0.4, 0.3, 0.02);
             fill(level, middle, false);
@@ -196,7 +192,7 @@ public final class Gate {
         });
     }
 
-    // What one sees and reads
+    // What one sees
 
     /** Grit jumps from the ground all around. */
     private static void dust(ServerLevel level, BlockPos middle, int count) {
@@ -210,11 +206,6 @@ public final class Gate {
                     3, 0.3, 0.05, 0.3, 0.12);
             }
         }
-    }
-
-    private static void tell(ServerLevel level, BlockPos middle, String key) {
-        level.getPlayers(player -> player.position().closerThan(Vec3.atCenterOf(middle), HEARD_WITHIN))
-            .forEach(player -> player.sendSystemMessage(Component.translatable(key).withStyle(net.minecraft.ChatFormatting.ITALIC, net.minecraft.ChatFormatting.GRAY)));
     }
 
     private Gate() {

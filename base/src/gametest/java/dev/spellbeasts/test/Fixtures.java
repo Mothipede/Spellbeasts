@@ -18,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
@@ -116,11 +115,6 @@ public final class Fixtures {
                 .filter(kind::isInstance).map(kind::cast).toList();
     }
 
-    /** What the player has read in the chat so far. */
-    public static List<Component> messages(ServerPlayer player) {
-        return ((TestPlayer) player).messages;
-    }
-
     /** Lets time pass for the player alone. The game only does this for players with a real connection. */
     public static void tick(ServerPlayer player, int ticks) {
         for (int i = 0; i < ticks; i++) {
@@ -190,21 +184,14 @@ public final class Fixtures {
                 server.createCommandSourceStack().withEntity(player).withLevel(player.level()).withPosition(player.position()), command);
     }
 
-    /** A real player that also writes down what it is told. */
+    /** A real player who keeps what a client would get. */
     private static final class TestPlayer extends ServerPlayer {
-        private final List<Component> messages = new ArrayList<>();
         /** Keeps every packet that a client would get. */
         private final EmbeddedChannel channel;
 
         private TestPlayer(ServerLevel level, CommonListenerCookie cookie, EmbeddedChannel channel) {
             super(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
             this.channel = channel;
-        }
-
-        @Override
-        public void sendSystemMessage(Component message) {
-            messages.add(message);
-            super.sendSystemMessage(message);
         }
     }
 
