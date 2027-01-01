@@ -396,7 +396,13 @@ final class BestiaryPages {
         pen.title(Component.translatable("spellbeasts.lore." + page + ".title"), Chapter.LORE);
         pen.picture(Spellbeasts.id("textures/gui/bestiary/lore/" + page + ".png"), LEFT + 3, BELOW_TITLE - 2, isFound ? DRAWING_WIDTH : 0, 0, DRAWING_WIDTH, PERSON_HEIGHT, 256, PERSON_HEIGHT);
         if (isFound) {
-            pen.text(Component.translatable("spellbeasts.lore." + page), RIGHT, 42, WIDTH, INK);
+            Component words = Component.translatable("spellbeasts.lore." + page);
+            // The pages of this mod have room enough. Others may be longer.
+            if (page > LorePageItem.PAGES) {
+                pen.longText(words, RIGHT, 42, WIDTH, INK);
+            } else {
+                pen.text(words, RIGHT, 42, WIDTH, INK);
+            }
         } else {
             pen.line(Hand.BODY, text("torn"), RIGHT + 42, 112, HEARD);
         }

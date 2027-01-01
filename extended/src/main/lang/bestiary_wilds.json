@@ -26,11 +26,11 @@
   "spellbeasts.bestiary.wilds.ruins.heard": "They say somebody still lives under the broken walls.",
   "spellbeasts.bestiary.wilds.ruins.looks": "In this chapel the Archivists worshipped something they did not understand.",
   "spellbeasts.bestiary.wilds.ruins.rumour": "They say smoke comes out of a well that has been dry for years.",
-  "spellbeasts.bestiary.wilds.ruins.known": "Nobody remembers its name. Only that sacrifices were made, and that one night it came for more.\n\nIn the morning the hall stood open to the sky.\n\nIt is rumoured that some of them still linger in these lands, though nobody knows where. Tales speak of doors in the floor.",
+  "spellbeasts.bestiary.wilds.ruins.known": "Nobody remembers its name. Only that sacrifices were made, and that one night it came for more.\n\nIn the morning the hall stood open to the sky.\n\nIt is rumoured that some Archivists still linger in these lands, though nobody knows where. Tales speak of doors in the floor.",
   "spellbeasts.bestiary.wilds.arena.heard": "They say there are seats in the rocks, for a fight that nobody came to.",
-  "spellbeasts.bestiary.wilds.arena.looks": "Seats for hundreds, around one black floor. Nobody remembers who came to watch.",
+  "spellbeasts.bestiary.wilds.arena.looks": "An arena once, with seats for hundreds, until the shapeshifters took it over.",
   "spellbeasts.bestiary.wilds.arena.rumour": "They say somebody stands in the middle, and waits.",
-  "spellbeasts.bestiary.wilds.arena.known": "The first beasts were judged here, it is said, one against one, while the whole land looked on.\n\nThe crowd is long gone. The judge stayed.\n\nIt sleeps in the middle of the floor, and dreams of every beast it has ever seen.",
+  "spellbeasts.bestiary.wilds.arena.known": "Beasts were sacrificed in the middle, and through the pillars the shapeshifters consumed them.\n\nThen everything fell into ruin. The pillars that remain are a barrier now, and nothing inside can leave.\n\nThere the shapeshifter awaits its end.",
   "spellbeasts.bestiary.wilds.shapeshifter.heard": "They say it has your face, if you look long enough.",
   "spellbeasts.bestiary.wilds.shapeshifter.looks": "It has worn so many beasts, they say, that nothing of its own is left under the hood.",
   "spellbeasts.bestiary.wilds.shapeshifter.rumour": "They say you fight one beast after another, and it was the same one all along.",
@@ -38,7 +38,7 @@
   "spellbeasts.bestiary.wilds.temple.heard": "They say a stair leads up into the sky, in the golden plains.",
   "spellbeasts.bestiary.wilds.temple.looks": "They built it this high to be heard. The fires on its steps have never gone out.",
   "spellbeasts.bestiary.wilds.temple.rumour": "They say something is missing there, in six pieces.",
-  "spellbeasts.bestiary.wilds.temple.known": "One prayer, broken into six tablets, so that nobody says it again.\n\nJoined on the altar, they say, it will be heard once more.",
+  "spellbeasts.bestiary.wilds.temple.known": "One prayer, broken into six tablets, so that nobody ever mutters it again.\n\nJoined on the altar, they say the prayer will be heard once more.",
   "spellbeasts.bestiary.wilds.temple.pieces": "Its six tablets",
   "spellbeasts.bestiary.curses.grudge_goat.heard": "They say an old goat stares at you there, with three eyes.",
   "spellbeasts.bestiary.curses.grudge_goat.looks": "An old billy with long hair and great horns. Its third eye sees into the spiritual realm.",
@@ -92,5 +92,5 @@
   "spellbeasts.bestiary.curses.clinger.curse": "You walk slower.",
   "item.spellbeasts.ruin_lore_page": "Lore Page",
   "spellbeasts.lore.5.title": "Those in White",
-  "spellbeasts.lore.5": "We drink what a beast has, and stay who we are. Black and red are our colours.\n\nSome of us wanted more. They put on white and prayed to the beasts until something we don't understand answered.\n\nThey don't take power. They become it. One of them came back to us, and it wore my face."
+  "spellbeasts.lore.5": "We drink what a beast has, and stay who we are. Black and red are our colours.\n\nSome of us wanted more. They put on white, and prayed to the beasts until something we don't quite understand answered.\n\nThey don't take the power. They become it. One of them came back to us, and it wore my face."
 }

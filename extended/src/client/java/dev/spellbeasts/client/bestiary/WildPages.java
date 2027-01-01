@@ -160,9 +160,13 @@ public final class WildPages {
         drawing(pen, site.title(), site.picture, isKnown, words);
         // The right page only goes on with the story, but how to fight something stands under its usual heading.
         int y = site == SHAPESHIFTERS ? pen.heading(text("fights"), RIGHT, FIRST_LINE) : FIRST_LINE;
-        y = pen.text(text(words + (isKnown ? ".known" : ".rumour")), RIGHT, y, WIDTH, isKnown ? INK : HEARD);
-        if (site == TEMPLE) {
-            y = pen.heading(text("wilds.temple.pieces"), RIGHT, y + 8);
+        Component story = text(words + (isKnown ? ".known" : ".rumour"));
+        if (site != TEMPLE) {
+            pen.text(story, RIGHT, y, WIDTH, isKnown ? INK : HEARD);
+        } else {
+            // Its tablets have to fit below.
+            y = pen.longText(story, RIGHT, y, WIDTH, isKnown ? INK : HEARD);
+            y = pen.heading(text("wilds.temple.pieces"), RIGHT, y + 6);
             boxes(pen, Arrays.stream(Lands.values()).map(lands -> new Entry(book.known.knows(WildFinds.piece(lands)) ? lands.displayName() : null, () -> book.reader.open(spreadOf(lands)))).toList(), y);
         }
     }
