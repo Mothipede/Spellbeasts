@@ -15,11 +15,13 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -102,7 +104,11 @@ public final class GateModule {
     private static final int ALTAR_SEARCH = 100;
     private static final int PULL_AGAIN = 40;
 
+    /** One of the old runes, which rises out of the portal. */
+    public static final SimpleParticleType PORTAL_RUNE = FabricParticleTypes.simple();
+
     public static void register() {
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("portal_rune"), PORTAL_RUNE);
         KeyBlock.register();
         Gate.register();
         Arrivals.register();

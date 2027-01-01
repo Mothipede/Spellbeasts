@@ -239,4 +239,15 @@ def gate_key():
     write(A + 'items/gate_key_fragment.json', dict(model=dict(type='minecraft:model', model='spellbeasts:item/gate_key_fragment')))
     write(A + 'items/splash_dragon_breath.json', dict(model=dict(type='minecraft:model', model='minecraft:item/splash_potion', tints=[dict(type='minecraft:potion', default=-3912746)])))
 
-key_block(); portal(); altar(); gate_key()
+def rune_particles():
+    """The same runes as on the key blocks, for those that rise out of the portal. White, because PortalRuneParticle colours them."""
+    os.makedirs(A + 'textures/particle', exist_ok=True)
+    for i, rune in enumerate(RUNES):
+        im = Image.new('RGBA', (8, 8)); p = im.load()
+        for y, row in enumerate(rune.split('|')):
+            for x, c in enumerate(row):
+                if c == '#': p[x + 1, y] = (255, 255, 255, 255)
+        im.save(A + f'textures/particle/portal_rune_{i}.png')
+    write(A + 'particles/portal_rune.json', dict(textures=[f'spellbeasts:portal_rune_{i}' for i in range(len(RUNES))]))
+
+key_block(); portal(); rune_particles(); altar(); gate_key()
