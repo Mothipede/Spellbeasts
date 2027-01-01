@@ -70,7 +70,7 @@ public final class WildPagePictures implements FabricClientGameTest {
             leaf(context, curses, "curses", 11);
             curses.save();
             Sheet lore = new Sheet(context, "bestiary_ruin_lore_page", 1280, 960);
-            leaf(context, lore, "lore", 1);
+            leaf(context, lore, "lore", 5);
             lore.save();
             context.setScreen(() -> null);
             context.getInput().resizeWindow(854, 480);
