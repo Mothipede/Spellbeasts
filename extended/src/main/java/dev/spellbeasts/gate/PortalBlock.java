@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A hole of three by three blocks that leads somewhere else. One drops into it from above. In a ring of stone it is a {@link Gate}
+ * A thin sheet over three by three blocks that leads somewhere else. One drops into it from above. In a ring of stone it is a {@link Gate}
  * between the worlds. In the floor of the colosseum it is the way out, see {@link ColosseumWay}.
  */
 public final class PortalBlock extends Block implements Portal {
@@ -40,8 +40,10 @@ public final class PortalBlock extends Block implements Portal {
     private static final int MIDDLE = 5;
     /** Whether it is the way out of the colosseum. */
     private static final BooleanProperty LEADS_TO_ALTAR = BooleanProperty.create("leads_to_altar");
+    /** As high as the End portal in its frame. */
+    private static final VoxelShape SHEET = Block.column(16, 11, 12);
     /** Down to the ground, because small things lie there while the other side isn't ready. */
-    private static final VoxelShape SHAPE = Block.column(16, 0, 15);
+    private static final VoxelShape TOUCHES = Block.column(16, 0, 12);
     private static final DustParticleOptions SPARK = new DustParticleOptions(0xFF5A3C, 0.9F);
 
     PortalBlock(BlockBehaviour.Properties properties) {
@@ -58,7 +60,7 @@ public final class PortalBlock extends Block implements Portal {
         return state.getValue(LEADS_TO_ALTAR);
     }
 
-    /** Hands out all nine blocks of a hole. */
+    /** Hands out all nine blocks. */
     static void fill(BlockPos middle, boolean leadsToAltar, BiConsumer<BlockPos, BlockState> put) {
         for (int part = 1; part <= 9; part++) {
             BlockState state = GateModule.PORTAL.defaultBlockState().setValue(PART, part).setValue(LEADS_TO_ALTAR, leadsToAltar);
@@ -77,15 +79,15 @@ public final class PortalBlock extends Block implements Portal {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHEET;
     }
 
     @Override
     protected VoxelShape getEntityInsideCollisionShape(BlockState state, BlockGetter level, BlockPos pos, Entity entity) {
-        return SHAPE;
+        return TOUCHES;
     }
 
-    /** It closes when a key block goes, or a block of redstone beside it. */
+    /** It closes when a stone of the ring beside it goes. For the corners see {@link Gate#register}. */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
@@ -94,7 +96,7 @@ public final class PortalBlock extends Block implements Portal {
         }
         BlockPos fromMiddle = neighbourPos.subtract(middle(state, pos));
         boolean isInside = Math.abs(fromMiddle.getX()) <= 1 && Math.abs(fromMiddle.getZ()) <= 1;
-        return (isInside ? neighbour.is(this) : Gate.isRingStone(neighbour, fromMiddle)) ? state : Blocks.AIR.defaultBlockState();
+        return (isInside ? neighbour.is(this) : neighbour.is(Gate.ringStone(fromMiddle))) ? state : Blocks.AIR.defaultBlockState();
     }
 
     @Override
@@ -133,7 +135,7 @@ public final class PortalBlock extends Block implements Portal {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         for (int i = 0; i < 2; i++) {
-            level.addParticle(SPARK, pos.getX() + random.nextDouble(), pos.getY() + 1 + random.nextDouble() * 1.5, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
+            level.addParticle(SPARK, pos.getX() + random.nextDouble(), pos.getY() + 0.8 + random.nextDouble() * 1.5, pos.getZ() + random.nextDouble(), 0, 0.1, 0);
         }
         if (random.nextInt(600) == 0) {
             level.playLocalSound(pos, BookwildSounds.PORTAL_TRAVEL, SoundSource.BLOCKS, 0.25F, 0.8F, false);
