@@ -13,6 +13,8 @@ import net.minecraft.resources.Identifier;
 /** Draws the bone that a Bone Vulture lets fall: it turns over in the air, and lies still on the ground. */
 final class GreatBoneRenderer extends ThingRenderer<GreatBone, GreatBoneRenderer.State> {
     private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/great_bone/great_bone.png");
+    /** How large a small one is, compared with the great one. */
+    private static final float SMALL = 0.5F;
 
     GreatBoneRenderer(EntityRendererProvider.Context context) {
         super(context, new Model<>(context.bakeLayer(BoneVultureClientModule.BONE_LAYER), root -> {
@@ -36,11 +38,15 @@ final class GreatBoneRenderer extends ThingRenderer<GreatBone, GreatBoneRenderer
         super.extractRenderState(bone, state, partialTicks);
         state.yRot = bone.getYRot(partialTicks);
         state.isFalling = !bone.onGround();
+        state.isSmall = bone.isSmall();
     }
 
     @Override
     protected void place(State state, PoseStack pose) {
         pose.rotateDegrees(Axis.YP, 180 - state.yRot);
+        if (state.isSmall) {
+            pose.scale(SMALL, SMALL, SMALL);
+        }
     }
 
     @Override
@@ -52,5 +58,6 @@ final class GreatBoneRenderer extends ThingRenderer<GreatBone, GreatBoneRenderer
     static final class State extends EntityRenderState {
         private float yRot;
         private boolean isFalling;
+        private boolean isSmall;
     }
 }

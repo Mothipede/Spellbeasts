@@ -261,15 +261,23 @@ You can catch a curse like any beast. It has a gift and a catch.
 
 To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound`.
 
-**Three more roam the Rune Wilds,** and nothing roams there but these six. The three new ones can't be caught. Their main attack leaves a curse on you that shows up like a potion effect. It never runs out, and neither milk nor dying ends it. Beat any curse beast to lift it.
+**Seven more roam the Rune Wilds,** and besides them only the Gone Cat and the Glutton Hound do. The seven can't be caught. Each land has its own, the black lakes have only Lure Anglers, and three live in the caves.
+
+**Every blow of a curse beast adds one minute of its curse.** It shows up like a potion effect with its time, and milk doesn't help. If one kills you, its curse stays. Beat any curse beast to lift them all.
 
 | Beast | Its curse | Its trick |
 |---|---|---|
 | **Grudge Goat** | Numb Hands: you hit and mine slower | Sprint at it while it stands on its hind legs |
 | **Pale Adder** | Open Wounds: everything heals you half as much | Let it miss, then jump on its head |
-| **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Take the bone it drops |
+| **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Take the great bone it drops |
+| **Gone Cat** | Bad Luck: a quarter of what you mine or kill drops nothing | As above |
+| **Glutton Hound** | Hollow Gut: you get hungry twice as fast | As above |
+| **Bloat Leech** (caves) | Thin Blood: two hearts fewer | Jump against a wall while it is on your back |
+| **Grave Rat** (caves) | Rat Stink: monsters notice you from twice as far | Step aside in front of a wall when it runs at you |
+| **Horn Snail** (caves) | Heavy Limbs: you move slower | Hit it right after it comes out of its shell |
+| **Lure Angler** (black lakes) | Short Breath: air runs out twice as fast | Hit it while the eye on its rod stares at you, or look away. You see nothing of it until you are in the oil |
 
-To meet one at once: `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
+To meet one at once: `/spellbeasts summon bloat_leech 3`, and the same with `grave_rat`, `horn_snail`, `lure_angler`, `grudge_goat`, `pale_adder` or `bone_vulture`. `/spellbeasts uncurse` lifts every curse.
 
 ### The Rune Wilds
 
@@ -325,6 +333,8 @@ No test can judge these.
 - [ ] The Quiet One: is its room too dark, or just right? Also with shaders. Do you find it by dust and candles, or only by the hum?
 - [ ] Father Fathom: do you find out by yourself why he chokes? Can you see the gaps in the flood in time, and are the attacks that aim ahead of you fair?
 - [ ] The bosses aim at where you run to: does that feel fair, and do you see in time that you have to stop or turn? Do you get between the lanes of Long Thunder's gale while it pushes you?
+- [ ] Go for a swim in a black lake. Are the Lure Anglers a nasty surprise, and can you still get out?
+- [ ] Does each curse beast's own attack feel like something only that animal would do? Can you dodge all of them?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] Is sneaking up on a sleeping or eating beast worth it? Does bait make hunting too easy?
@@ -385,7 +395,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor; `power.kitefox` |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
-| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death |
+| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, spit, gulp, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death; `beast.bloat_leech.` squirm, leap, slam, **gulp**, burst, squashed, hurt, death; `beast.grave_rat.` **squeal**, bite, scurry, whip, stuck, hurt, death; `beast.horn_snail.` slurp, bite, creak, gore, spit, slide, retreat, whirl, clack, dazed, hurt, death; `beast.lure_angler.` gurgle, bite, rush, **stare**, blinded, flop, hurt, death |
 | Old Cinder | `boss.old_cinder.` ambient, hurt, death, **growl**, **roar**, **inhale**, **howl** |
 | Long Thunder | `boss.long_thunder.` croak, hurt, death, flap, gust, **call**, **screech**, **inhale**, **charge**; `power.long_thunder.leap` |
 | Grandmother Shell | `boss.grandmother_shell.` ambient, hurt, death, step, **voice** |

@@ -43,6 +43,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -56,7 +57,7 @@ import org.jspecify.annotations.Nullable;
  * What it costs to be killed by a beast or a Binder: a use of every rune and a curse. A beast leaves an {@link Affliction}.
  * The Binders and the Keymaster put a curse of the game on an item: Binding on what can be worn, Vanishing on anything else.
  * Neither milk nor another death ends it, only a win over the same kind. The curse beasts count as one kind, because nobody
- * can choose which of them comes, and so do all Binders. Some of those already leave their curse with a blow, see {@link #curse}.
+ * can choose which of them comes, and so do all Binders. A blow can leave an affliction too, but only for a while, see {@link #prolong}.
  */
 public final class DeathCurse {
     /**
@@ -84,12 +85,28 @@ public final class DeathCurse {
      * @param beast      the kind that killed the player, or {@link #BINDERS}
      * @param affliction what it does to them; each only once at a time. The Binders leave none
      * @param id         tells the items that belong to this curse from those of earlier ones
+     * @param ticksLeft  how long it still lasts by itself, or {@link #UNTIL_BEATEN}
      */
-    record Curse(Identifier beast, Optional<Affliction> affliction, UUID id) {
+    record Curse(Identifier beast, Optional<Affliction> affliction, UUID id, int ticksLeft) {
+        static final int UNTIL_BEATEN = -1;
         private static final Codec<Curse> CODEC = RecordCodecBuilder.create(fields -> fields.group(
                 Identifier.CODEC.fieldOf("beast").forGetter(Curse::beast),
                 Affliction.CODEC.optionalFieldOf("affliction").forGetter(Curse::affliction),
-                UUIDUtil.CODEC.fieldOf("id").forGetter(Curse::id)).apply(fields, Curse::new));
+                UUIDUtil.CODEC.fieldOf("id").forGetter(Curse::id),
+                Codec.INT.optionalFieldOf("ticks_left", UNTIL_BEATEN).forGetter(Curse::ticksLeft)).apply(fields, Curse::new));
+
+        /** One that stays until the player wins. */
+        Curse(Identifier beast, Optional<Affliction> affliction) {
+            this(beast, affliction, UUID.randomUUID(), UNTIL_BEATEN);
+        }
+
+        boolean stays() {
+            return ticksLeft == UNTIL_BEATEN;
+        }
+
+        Curse withTicksLeft(int ticks) {
+            return new Curse(beast, affliction, id, ticks);
+        }
     }
 
     public static void register() {
@@ -128,9 +145,9 @@ public final class DeathCurse {
         return player.getAttachedOrElse(CURSES, List.of());
     }
 
-    /** Whether one of {@link #KIN} has cursed this player. */
+    /** Whether one of {@link #KIN} has cursed this player for as long as they don't win. */
     public static boolean isByKin(ServerPlayer player) {
-        return of(player).stream().anyMatch(curse -> KIN.contains(curse.beast()));
+        return of(player).stream().anyMatch(curse -> curse.stays() && KIN.contains(curse.beast()));
     }
 
     private static boolean isSameKind(Identifier one, Identifier other) {
@@ -161,25 +178,47 @@ public final class DeathCurse {
     }
 
     /**
-     * Puts the curse of this beast on a player, who may be alive. Nothing happens to someone who has the curse of this kind already,
-     * or all the afflictions that it could leave.
+     * Puts the curse of this beast on a player until they win. Nothing happens to someone who has the curse of this kind already,
+     * or all the afflictions that it could leave. What its blows have left becomes this one.
      */
-    public static void curse(ServerPlayer player, BeastType<?> type) {
-        List<Curse> curses = of(player);
-        if (!SpellbeastsConfig.get().deathCurse || curses.stream().anyMatch(curse -> isSameKind(curse.beast(), type.id()))) {
+    static void curse(ServerPlayer player, BeastType<?> type) {
+        List<Curse> curses = of(player).stream().filter(curse -> curse.stays() || !curse.beast().equals(type.id())).toList();
+        if (!SpellbeastsConfig.get().deathCurse || curses.stream().anyMatch(curse -> curse.stays() && isSameKind(curse.beast(), type.id()))) {
             return;
         }
         Predicate<Affliction> isFree = affliction -> curses.stream().noneMatch(curse -> curse.affliction().equals(Optional.of(affliction)));
         List<Affliction> free = Affliction.LEFT_BY_ANY.stream().filter(isFree).toList();
-        // One that an affliction is named after leaves that, the others any.
+        // One that has an affliction of its own leaves that, the others any.
         Affliction own = Affliction.of(type.id());
         Affliction affliction = own != null && isFree.test(own) ? own : free.isEmpty() ? null : Util.getRandom(free, player.getRandom());
         if (affliction == null) {
             return;
         }
-        add(player, new Curse(type.id(), Optional.of(affliction), UUID.randomUUID()));
+        player.setAttached(CURSES, curses);
+        add(player, new Curse(type.id(), Optional.of(affliction)));
         player.sendSystemMessage(Component.translatable(KIN.contains(type.id()) ? "spellbeasts.death_curse.by_kin" : "spellbeasts.death_curse.by_beast",
                 type.displayName(), Component.translatable("spellbeasts.death_curse." + affliction.name())));
+    }
+
+    /**
+     * Gives a player the affliction that this beast leaves for a while, or adds that time to what is left of it. Nothing
+     * happens to someone who suffers from it until they win. Milk and death don't end it, a win does.
+     */
+    public static void prolong(ServerPlayer player, BeastType<?> type, int ticks) {
+        Affliction own = Affliction.of(type.id());
+        if (!SpellbeastsConfig.get().deathCurse || own == null || ticks <= 0) {
+            return;
+        }
+        Curse before = of(player).stream().filter(curse -> curse.affliction().equals(Optional.of(own))).findFirst().orElse(null);
+        if (before == null) {
+            add(player, new Curse(type.id(), Optional.of(own)).withTicksLeft(ticks));
+            player.sendSystemMessage(Component.translatable("spellbeasts.death_curse.by_blow", type.displayName(),
+                    Component.translatable("spellbeasts.death_curse." + own.name())));
+        } else if (!before.stays()) {
+            player.setAttached(CURSES, of(player).stream()
+                    .map(curse -> curse == before ? curse.withTicksLeft(curse.ticksLeft() + ticks) : curse).toList());
+        }
+        of(player).forEach(curse -> keepOn(player, curse));
     }
 
     private static void add(ServerPlayer player, Curse curse) {
@@ -201,7 +240,7 @@ public final class DeathCurse {
             return;
         }
         if (of(player).stream().noneMatch(DeathCurse::isByBinders)) {
-            add(player, new Curse(BINDERS, Optional.empty(), UUID.randomUUID()));
+            add(player, new Curse(BINDERS, Optional.empty()));
         }
         Curse curse = of(player).stream().filter(DeathCurse::isByBinders).findFirst().orElseThrow();
         ItemStack stack = Util.getRandom(free, player.getRandom());
@@ -228,10 +267,25 @@ public final class DeathCurse {
         if (!SpellbeastsConfig.get().deathCurse && !of(player).isEmpty()) {
             lift(player, curse -> true);
         }
-        for (Curse curse : of(player)) {
-            curse.affliction().ifPresent(affliction -> affliction.keepOn(player));
-        }
+        letTimePass(player);
+        of(player).forEach(curse -> keepOn(player, curse));
         checkItems(player);
+    }
+
+    private static void keepOn(ServerPlayer player, Curse curse) {
+        curse.affliction().ifPresent(affliction ->
+                affliction.keepOn(player, curse.stays() ? MobEffectInstance.INFINITE_DURATION : curse.ticksLeft()));
+    }
+
+    /** Counted here and not by the effect, because that is gone after a death. */
+    private static void letTimePass(ServerPlayer player) {
+        if (of(player).stream().allMatch(Curse::stays)) {
+            return;
+        }
+        List<Curse> over = of(player).stream().filter(curse -> !curse.stays() && curse.ticksLeft() <= CHECK_EVERY).toList();
+        player.setAttached(CURSES, of(player).stream().filter(curse -> !over.contains(curse))
+                .map(curse -> curse.stays() ? curse : curse.withTicksLeft(curse.ticksLeft() - CHECK_EVERY)).toList());
+        over.forEach(curse -> curse.affliction().ifPresent(affliction -> player.removeEffect(affliction.effect())));
     }
 
     /** Curses what the Binders have marked, and frees it when that is over, also if it lay somewhere else when that happened. */

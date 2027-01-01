@@ -50,7 +50,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `gone_cat` | Blade makes you invisible while you stand still; you take more damage while moving | Invisible until it pounces; leaves pawprints and moves grass particles |
 | `glutton_hound` | Hits feed you; you get hungry twice as fast | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
 
-**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder` and `bone_vulture` roam there together with the three above, and nothing else does. They can't be caught and give no power. Their main attack leaves a lasting effect on the player, see `docs/FIGHTS.md`.
+**The curse beasts of the Rune Wilds:** `grudge_goat`, `pale_adder`, `bone_vulture`, `bloat_leech`, `grave_rat`, `horn_snail` and `lure_angler` roam there together with `gone_cat` and `glutton_hound`, and nothing else does. The first seven can't be caught and give no power. Every blow of a curse beast adds a minute of its effect on the player, and dying to one makes it last, see `docs/FIGHTS.md`.
 
 ## Powers
 Each beast defines one `BeastPower` with one effect for each item family. Every effect listed in `docs/POWERS.md` must do something you can see and feel. Pairs in one item can combine: `emberwolf+stormheron` heavy hits explode (no block damage); `quarrymole+goldwing` mines the whole ore vein (cap 32); `hushmoth+razorback` triples a blow from behind. Two more are in `docs/POWERS.md`.

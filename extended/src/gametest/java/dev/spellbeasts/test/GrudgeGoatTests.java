@@ -16,6 +16,7 @@ import static dev.spellbeasts.test.Arena.CENTRE;
 public final class GrudgeGoatTests {
     private static final Attack RAM = Arena.attack(GrudgeGoatModule.TYPE, "ram");
     private static final Attack REAR = Arena.attack(GrudgeGoatModule.TYPE, "rear");
+    private static final Attack JUGGLE = Arena.attack(GrudgeGoatModule.TYPE, "juggle");
     private static final Attack KICK = Arena.attack(GrudgeGoatModule.TYPE, "kick");
 
     /** The ram leaves numb hands, which milk doesn't warm, and a win over the goat does. */
@@ -28,7 +29,7 @@ public final class GrudgeGoatTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= RAM.windUp(), "It hit too soon"));
         helper.runAfterDelay(RAM.length() + 3, () -> {
-            helper.assertValueEqual(player.getHealth(), 6F, "health after the ram");
+            helper.assertValueEqual(player.getHealth(), 10F, "health after the ram");
             helper.runAfterDelay(21, () -> {
                 // What a bucket of milk does.
                 player.removeAllEffects();
@@ -80,14 +81,15 @@ public final class GrudgeGoatTests {
             double nearer = 0.28 * (i + 1);
             helper.runAfterDelay(8 + i, () -> {
                 Arena.stand(helper, player, CENTRE.add(0, 0, -nearer));
+                player.setOnGround(true);
                 player.setSprinting(sprints);
             });
         }
-        helper.runAfterDelay(REAR.windUp() + REAR.active() + 2, () -> {
+        helper.runAfterDelay(REAR.windUp() + REAR.active() + 4, () -> {
             helper.assertValueEqual(goat.isOpen(), sprints, "whether it has fainted");
             helper.assertValueEqual(Fixtures.trickWorked(goat), sprints, "whether that was the trick");
-            helper.assertValueEqual(player.getHealth(), sprints ? 20F : 3F, "health");
-            helper.assertFalse(player.hasEffect(GrudgeGoatModule.CURSE.effect()), "Only the ram leaves the curse");
+            helper.assertValueEqual(player.getHealth(), sprints ? 20F : 10F, "health");
+            helper.assertValueEqual(player.hasEffect(GrudgeGoatModule.CURSE.effect()), !sprints, "whether the blow has cursed");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -108,6 +110,62 @@ public final class GrudgeGoatTests {
             helper.assertValueEqual(before.getHealth(), 20F, "health of the one in front of it");
             Fixtures.leave(behind);
             Fixtures.leave(before);
+            helper.succeed();
+        });
+    }
+
+    /** The shock runs along the ground, all round. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
+    public void shockCanBeJumpedOver(GameTestHelper helper) {
+        ServerPlayer stands = Arena.enter(helper);
+        ServerPlayer jumps = Fixtures.player(helper, CENTRE.add(0, 0, -7));
+        Poses.attack(Arena.hunter(helper, GrudgeGoatModule.TYPE, stands, CENTRE.add(0, 0, -3.5)), REAR);
+        // The game doesn't move these players, so it doesn't notice where they stand either.
+        stands.setOnGround(true);
+        for (int i = 0; i < REAR.active() + 4; i++) {
+            helper.runAfterDelay(REAR.windUp() + i, () -> {
+                Arena.stand(helper, jumps, CENTRE.add(0, 0.8, -7));
+                jumps.setOnGround(false);
+            });
+        }
+        helper.runAfterDelay(REAR.length() - 1, () -> {
+            helper.assertValueEqual(stands.getHealth(), 10F, "health of the one who stood there");
+            helper.assertValueEqual(jumps.getHealth(), 20F, "health of the one who jumped");
+            Fixtures.leave(stands);
+            Fixtures.leave(jumps);
+            helper.succeed();
+        });
+    }
+
+    /** It butts somebody up, and again when they come down before its horns. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 100, skyAccess = true)
+    public void jugglesWhoStaysInFrontOfIt(GameTestHelper helper) {
+        juggle(helper, false);
+    }
+
+    /** Whoever steers aside in the air only gets the first butt. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 100, skyAccess = true)
+    public void missesWhoSteersAside(GameTestHelper helper) {
+        juggle(helper, true);
+    }
+
+    private static void juggle(GameTestHelper helper, boolean steers) {
+        ServerPlayer player = Arena.enter(helper);
+        Poses.attack(Arena.hunter(helper, GrudgeGoatModule.TYPE, player, CENTRE.add(0, 0, -2.2)), JUGGLE);
+        double[] fastest = new double[1];
+        helper.onEachTick(() -> fastest[0] = Math.max(fastest[0], player.getDeltaMovement().y));
+        helper.runAfterDelay(JUGGLE.windUp() + 10, () -> {
+            helper.assertValueEqual(player.getHealth(), 13.5F, "health after the first butt");
+            helper.assertTrue(fastest[0] > 0.7, "It should fly high: " + fastest[0]);
+            // The clock of this player doesn't run.
+            player.damageCooldownTime = 0;
+        });
+        if (steers) {
+            helper.runAfterDelay(JUGGLE.windUp() + 20, () -> Arena.stand(helper, player, CENTRE.add(3.5, 1, 1)));
+        }
+        helper.runAfterDelay(JUGGLE.windUp() + JUGGLE.active() + 1, () -> {
+            helper.assertValueEqual(player.getHealth(), steers ? 13.5F : 7F, "health in the end");
+            Fixtures.leave(player);
             helper.succeed();
         });
     }

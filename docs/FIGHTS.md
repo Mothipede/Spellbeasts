@@ -510,7 +510,7 @@ For an operator: `/spellbeasts uncurse`. The code is in `curse/`.
 ### Gone Cat
 **You can't see it. Read the ground.**
 
-**Look:** a thin lynx, 0.7 x 0.9, 1.4 long, whose tail fades to nothing. Body 6x6x16, head 6x5x6, tufted ears, legs 2x9x2, tail 2x2x13. Smoke `#3A434E` `#4C5764` `#5F6B7A`, stripes `#262C34`, eyes `#FFC24A` glowing.
+**Look:** a small black cat, 0.65 x 0.85, whose head is mostly two huge amber eyes and a grin of crooked square teeth. One ear is bent, and no two whiskers are alike.
 **Sound:** only its steps, quiet. Pounce `entity.cat.hiss` (0.6).
 **Health** 75. **Speed** 3.2 stalking.
 
@@ -518,8 +518,9 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Pounce | 16/9/40 | Leaps 8, 0.95 b/t | 16 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
 | Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 9 | Ears flat, paw up, claws out | Step back |
+| Hiss (visible, within 4.5) | 18/24/10 | 5, 50 degrees, turns after you by 2 degrees a tick | 4 every 10 t | Arches its back, black smoke in its throat | Walk round behind it. It vanishes in its own smoke |
+| Own: pounce (unseen) | 16/9/40 | Leaps 8, 0.95 b/t | 14 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
 
 Its claws only come out to pounce and rake. Before it vanishes again its tail smokes more and more for 16 t: the last chance to hit it.
 
@@ -535,10 +536,10 @@ Its claws only come out to pounce and rake. Before it vanishes again its tail sm
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Gulp (within 3.5) | 16/5/16 | 2.4, and lunges 2.5. The jaws shut at 18 | 11, and eats one food from your hotbar | Jaw drops open, its throat lights up | Step back, or shield |
-| Belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 17 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
-| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 14 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
-| Whirl (every 5 s, only at who stands within 3.2 behind it) | 14/8/22 | 2.4 all round, once and a half, with its broken chain | 10 | Turns its head away and the chain rattles out to full length | Don't stay behind it: hit and back off |
+| Gulp (within 3.5) | 16/5/16 | 2.4, and lunges 2.5. The jaws shut at 18 | 10, and eats one food from your hotbar | Jaw drops open, its throat lights up | Step back, or shield |
+| Own: belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 14 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
+| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 11 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
+| Whirl (every 5 s, only at who stands within 3.2 behind it) | 14/8/22 | 2.4 all round, once and a half, with its broken chain | 9 | Turns its head away and the chain rattles out to full length | Don't stay behind it: hit and back off |
 
 Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
@@ -546,33 +547,64 @@ Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes befor
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
 
 ## The curse beasts of the Rune Wilds
-Only curse beasts roam the Rune Wilds: the three night hunters above and the three below, which live nowhere else. They stay out of the cursed nights. Nobody can catch them, because all they have to give is a curse. **They leave it with a blow, not only with a death:** the attack marked "curse" does it. It is the same curse as in "The death curse" above, so it lasts until you beat any curse beast.
+Only curse beasts roam the Rune Wilds: the Gone Cat and the Glutton Hound from above, and the seven below, which live nowhere else. The Clinger comes on cursed nights only.
+
+| Where | Who |
+|---|---|
+| Black Spires | Grudge Goat, Gone Cat |
+| Red Forest | Glutton Hound, Pale Adder |
+| White Grove | Gone Cat, Glutton Hound |
+| Golden Plains | Bone Vulture, Pale Adder |
+| Black Lakes | only Lure Anglers, deep in the oil |
+| The caves under all of them | Bloat Leech, Grave Rat, Horn Snail |
+
+To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inRune WildsCaves()` in its module puts it in the caves.
+
+**Every blow adds one minute** of the beast's own curse to you, and the icon shows how much is left. The Clinger does this too. Milk and dying to something else don't stop the clock. The setting is `curseMinutesPerBlow`. **Dying to one** costs the same as dying to any other beast: a use of every rune, and its curse stays until you beat any curse beast. A win ends the minutes of all of them as well.
+
+| Beast | Curse | What it does |
+|---|---|---|
+| Grudge Goat | Numb Hands | You hit and mine 20 % slower |
+| Pale Adder | Open Wounds | Everything heals you half as much |
+| Bone Vulture | Brittle Bones | Falls hurt you twice as much |
+| Glutton Hound | Hollow Gut | You get hungry twice as fast |
+| Gone Cat | Bad Luck | A quarter of what you mine or kill drops nothing. What somebody owned is never lost: neither what is in a chest, nor what a mob wore |
+| Bloat Leech | Thin Blood | You have two hearts fewer |
+| Horn Snail, Clinger | Heavy Limbs | You move 15 % slower |
+| Grave Rat | Rat Stink | Monsters notice you from twice as far |
+| Lure Angler | Short Breath | Air runs out twice as fast |
+
+**Every curse beast fights with three kinds of attack:** plain hits with a part of its body, one of the eight basic attacks, and one attack of its own that no other beast has. At level III a plain hit does 6 to 10, a basic attack 9 to 12 in all, and its own 10 to 14. The basic ones are the cat's hiss (breath), the hound's inhale (haul), the goat's rear (shock ring), the adder's spit (fan), the vulture's bones (rain), the leech's burst (burst), the rat's gnaw (three in a row), the snail's whirl (spin) and the angler's rush (three in a row). The hound keeps its chain as well.
+
+The seven below stay out of the cursed nights, and nobody can catch them, because all they have to give is a curse.
 
 ### Grudge Goat
 **It rises to scare you. Scare it first.**
 
-**Look:** an old billy, 1.1 x 1.7, with a skirt of long hair and ribbed horns that sweep back over its neck. Coal black with bone horns, or ash white with black horns; gold eyes.
+**Look:** an old billy, 1.1 x 1.7, with a skirt of long hair and ribbed horns that sweep back over its neck. Coal black with bone horns, or ash white with black horns. Two gold eyes bulge out of the sides of its head and a third out of its forehead, each with a lying black bar.
 **Health** 115. **Speed** 3.5. **Curse: Numb Hands**, 20 % slower to hit and to mine.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Ram (2.5 to 11 away) | 18/12/24 | 8.4 in a line, 0.7 b/t | 14, throws you, **curse** | Head down, a hoof paws the ground twice | Sidestep |
-| Rear (within 5) | 20/4/20 | 2.4, and comes 1.8 forward | 17 | Bleats and rises on its hind legs | Step back, or run at it |
+| Ram (2.5 to 11 away) | 18/12/24 | 8.4 in a line, 0.7 b/t | 10, throws you | Head down, a hoof paws the ground twice | Sidestep |
 | Kick (at who stands behind it) | 12/3/14 | 2.2 behind it | 9 | Looks back over its shoulder | Don't stay behind it |
+| Rear (within 5) | 20/12/12 | A shock ring to 6 blocks | 10 | Bleats and rises on its hind legs | Jump the ring, or run at it |
+| Own: juggle (within 3.8, every 8 s) | 18/34/20 | 2.2 in front of its horns | 6.5, twice | Lowers its horns to the ground and scrapes. The first butt throws you 4.5 up, and it runs to where you come down | Step back. In the air, steer aside |
 
 **Trick: run at it.** Sprint straight at it while it stands on its hind legs, from 4.5 blocks or nearer: it goes stiff and falls over, **open 80 t**. Walking isn't enough. **Extras:** leather.
 
 ### Pale Adder
 **It reaches farther than you think, and then it lies there.**
 
-**Look:** a viper as long as three players, with a flat head and a horn on its nose. Bone white with a red zigzag, or black with a gold one.
+**Look:** a fat viper with a head far too big for it. Bone white with a red zigzag, or black with a gold one.
 **Health** 100. **Speed** 3.3. **Curse: Open Wounds**, everything heals you half as much.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Strike | 16/5/30 | 3.2, 50 degrees | 12, **curse** | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
-| Sweep (more often if you crowd it) | 14/6/16 | 2.6 all round, close over the ground | 9 | Lifts its tail and winds it up | Jump over it |
-| Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 11 | Presses itself flat, coils gathered | Sidestep |
+| Strike | 16/5/30 | 2.8, 50 degrees | 10 | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
+| Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 9 | Presses itself flat, coils gathered | Sidestep |
+| Spit (2.8 to 10 away, every 5 s) | 16/4/18 | Five drops in a fan, 20 degrees apart, 0.8 b/t | 9 | Rises high and swells its throat | Stand between two drops |
+| Own: swallow (within 2.8, every 10 s) | 20/60/24 | 1.8, and comes 2 forward | 3.5, then 3.5 more at each of 3 gulps | Its jaws open far too wide | Step back. In its mouth, **sneak** and you slip out |
 
 **Trick: jump on its head.** After a strike that hit nobody its head lies flat on the ground for 30 t. Land on it: **open 80 t**. **Extras:** spider eyes.
 
@@ -584,12 +616,75 @@ Only curse beasts roam the Rune Wilds: the three night hunters above and the thr
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Swoop | 20/12/30 | A straight line, 1 b/t | 10, throws you 6 up, **curse** | Hangs in the air with its claws open | Sidestep. It sits on the ground afterwards |
-| Drop (every 6 s, with 4 blocks of air above you) | 24/2/22 | 1.7 round the place where the bone lands, about 9 t later | 15 | Climbs above you with a great bone. A ring marks the place | Walk out of the ring |
-| Peck (on the ground) | 12/3/12 | 1.8 | 10 | Stretches up, wings half open | Step back |
+| Peck (on the ground) | 12/3/12 | 1.8 | 9 | Stretches up, wings half open | Step back |
+| Swoop | 20/12/30 | A straight line, 1 b/t | 7, throws you 5 up | Hangs in the air with its claws open | Sidestep. It sits on the ground afterwards |
+| Bones (every 6 s) | 20/45/20 | Five small bones, 1.3 round each place | 10 | A ring marks each place 18 t before. They fall where you are running to or just beside that | Stay out of the rings |
+| Own: drop (every 6 s, with 4 blocks of air above you) | 24/2/22 | 1.7 round the place where the bone lands, about 9 t later | 13 | Climbs above you with a great bone. A ring marks the place | Walk out of the ring |
 
-**Trick: take the bone.** It lies there for 160 t. Walk over it, and the vulture comes straight down for it: **open 90 t**.
+**Trick: take the bone.** The great one lies there for 160 t. Walk over it, and the vulture comes straight down for it: **open 90 t**.
 **Low health:** it can't get higher than a sword reaches. **Extras:** bones.
+
+### Bloat Leech
+**It wants your back. Give it a wall.**
+
+**Look:** a fat leech as long as a dog, 0.9 x 0.6, that is all mouth in front: thick lips round a ring of teeth, and darker teeth further in.
+**Health** 90. **Speed** 2.8. **Curse: Thin Blood**.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Slam (within 2.4) | 18/4/24 | 2.4, 60 degrees | 10 | Rears up | Step back |
+| Burst (within 7, every 5 s) | 24/4/20 | Ten drops of blood all round, 0.5 b/t, to 9 blocks | 10 | Its back end swells up fat and red | Stand between two drops, the farther away the wider the gap |
+| Own: latch (2 to 7 away) | 16/8/20 | 0.85 b/t | 4, holds on | Bunches up, mouth wide open | Sidestep, or shield |
+| Drink (on your back) | 20/120 | | 2 every 20 t, and heals it 5 % each time | It swells | See below |
+
+**Trick: crush it.** Jump against a wall while it drinks, or burn: it falls off, **open 80 t**. Otherwise it lets go when it is full. **Extras:** slime balls.
+
+### Grave Rat
+**It can't turn once it runs.**
+
+**Look:** a mangy brown rat, 0.8 x 0.8, with long front teeth and three tails that have grown into one knot.
+**Health** 85. **Speed** 4.2. **Curse: Rat Stink**.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Nip | 12/4/12 | 1.8, and comes 1.2 forward | 8 | Head back | Step back |
+| Gnaw (3 to 10 away) | 16/57/22 | Three runs of 7.7, 0.7 b/t, 12 t to turn between them. It stops at the first one that hits | 10 | Crouches with its mouth open and squeals | Sidestep each run, best in front of a wall |
+| Own: knot (more often if you crowd it or stand behind it) | 18/18/20 | 3.6 behind it: three lanes 42 degrees apart, and 14 t later the space between them | 13 | Turns its back and lifts its three tails apart | Stand between two tails, then get out before they snap together. Or step back |
+
+**Trick: its own teeth.** If a run ends at a wall it bites into it and is stuck: **open 80 t**. **Extras:** rotten flesh.
+
+### Horn Snail
+**Wait until it looks out.**
+
+**Look:** a snail, 1 x 1.1, whose shell is a ram's horn that ends in a long point, with white eyes on stalks.
+**Health** 120. **Speed** 2.0. **Curse: Heavy Limbs**.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Bite | 12/4/14 | 1.7 | 8 | Stretches up | Step back |
+| Gore | 20/5/26 | 2.6, 45 degrees, and comes 1.75 forward | 10, throws you | Tips the horn back, it creaks | Sidestep |
+| Whirl (within 9, every 8 s) | 18/40/30 | 1.6 all round, 0.24 b/t, turns after you | 6 each time round, throws you | Pulls itself into its shell | Walk away. Nothing hurts it now |
+| Own: slide (3 to 11 away, every 6 s) | 28/14/26 | 11.9 along its track, 0.85 b/t | 13 | Spits a track of slime past you, which sticks to your feet, and tips its horn forward | Get off the track |
+
+**Trick: hit its eyes.** For 24 t after the whirl it is dizzy. Hit it then: **open 90 t**. **Extras:** bone meal.
+
+### Lure Angler
+**The lake looks empty.**
+
+**Look:** a round black anglerfish, 0.9 x 1, all teeth, with blind white eyes. The eye it sees with hangs glowing from its rod.
+**Health** 38. It swims at 4 b/s and never leaves the oil. **Curse: Short Breath**.
+
+**A surprise.** They drift deep down like fish, where nobody can see them from above, and make no sound. Whoever stands on the shore is left alone. As soon as somebody is in the oil the whole group comes and circles them, and you only see them once they are right in front of you.
+
+They come in groups of 3 to 6. A small lake has one group, a middle one two and a large one three (from about 2000 and 5000 blocks of open oil), and no more come while one is near. At most two attack you at once.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Bite | 12/4/16 | 1.7 | 6 | Its jaw drops open | Swim back |
+| Rush (3 to 8 away) | 18/52/20 | Three rushes of 7.2, 0.6 b/t, 8 t to turn between them | 4 each | Draws back, fins spread | Swim aside, or get out |
+| Own: stare (within 4, every 10 s) | 20/30/16 | 1.7, once the light has pulled you in | 10 | The eye on the rod opens and glitters. It pulls whoever looks at it | Look away |
+
+**Trick: put the eye out.** Hit or shoot it while it stares: **open 70 t**. **Extras:** glow ink.
 
 ---
 

@@ -28,7 +28,7 @@ public final class BoneVultureModule {
             .size(1.2F, 1.4F).health(90).speed(3)
             .sounds(CRY, HURT, DEATH)
             .color(RUST)
-            .attacks(BoneVulture.SWOOP, BoneVulture.DROP, BoneVulture.PECK)
+            .attacks(BoneVulture.SWOOP, BoneVulture.DROP, BoneVulture.BONES, BoneVulture.PECK)
             .register();
 
     public static final EntityType<GreatBone> BONE = ModEntities.fleeting("great_bone", GreatBone::new, 0.9F, 0.4F, 5, 1);

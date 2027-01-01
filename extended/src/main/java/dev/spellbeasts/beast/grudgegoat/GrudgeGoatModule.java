@@ -27,7 +27,7 @@ public final class GrudgeGoatModule {
             .size(1.1F, 1.7F).health(115).speed(3.5F)
             .sounds(BLEAT, HURT, DEATH)
             .color(GOLD)
-            .attacks(GrudgeGoat.RAM, GrudgeGoat.REAR, GrudgeGoat.KICK)
+            .attacks(GrudgeGoat.RAM, GrudgeGoat.REAR, GrudgeGoat.JUGGLE, GrudgeGoat.KICK)
             .register();
 
     /** Numb hands: slower to hit and to mine. */
