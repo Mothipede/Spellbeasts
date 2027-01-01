@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -21,6 +20,9 @@ import net.minecraft.world.phys.Vec3;
 public final class Pawprints {
     /** Its velocity isn't a movement but the direction the print points in. */
     public static final ParticleType<ColorParticleOption> PAWPRINT = coloredParticle();
+
+    /** A small one of the {@link TrailRunes}, which rises from a print. */
+    public static final ParticleType<ColorParticleOption> RUNE = coloredParticle();
 
     public static final double SEEN_WITHIN = 24;
 
@@ -40,6 +42,7 @@ public final class Pawprints {
 
     static void register() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("pawprint"), PAWPRINT);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("pawprint_rune"), RUNE);
     }
 
     /**
@@ -52,9 +55,9 @@ public final class Pawprints {
      */
     public static void show(ServerLevel level, Vec3 at, Vec3 ahead, int number, long second, int color) {
         ColorParticleOption print = ColorParticleOption.create(PAWPRINT, ARGB.opaque(color));
-        DustParticleOptions dust = new DustParticleOptions(color, 1.2F);
-        // A puff of dust runs from print to print, as if something had just stepped there. It catches the eye where the flat
-        // prints are only thin lines, and shows which way they lead.
+        ColorParticleOption rune = ColorParticleOption.create(RUNE, ARGB.opaque(color));
+        // A few runes run from print to print, as if something had just stepped there. They catch the eye where the flat
+        // prints are only thin lines, and show which way they lead.
         boolean stepped = Math.floorMod(number - second, 4) == 0;
         // Left and right foot by turns.
         double side = number % 2 == 0 ? 0.2 : -0.2;
@@ -65,7 +68,7 @@ public final class Pawprints {
                 level.sendParticles(player, print, true, false, at.x - ahead.z * side, at.y + 0.02, at.z + ahead.x * side,
                         0, ahead.x, 0, ahead.z, 1);
                 if (stepped) {
-                    level.sendParticles(player, dust, true, false, at.x, at.y + 0.15, at.z, 4, 0.12, 0.08, 0.12, 0);
+                    level.sendParticles(player, rune, true, false, at.x, at.y + 0.2, at.z, 3, 0.15, 0.08, 0.15, 0);
                 }
             }
         }

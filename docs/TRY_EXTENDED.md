@@ -46,7 +46,7 @@ Tell Claude what to change.
 - Before each boss the rune on its robe runs through the others and stops at that of the boss, and then it flies to pieces.
 - It goes back and forth between its bosses, with a move or two of its own in between. Each boss keeps the health it had left. The Founder itself takes a tenth of the damage until all six are beaten, and then all of it.
 - Its bosses hit 2.6 times as hard as wild ones, and its own moves 1.7 times.
-- It is always sunset. Nobody can build or break anything there outside creative.
+- It is always sunset under a black hole and the Milky Way. Nobody can build or break anything there outside creative.
 - Each island stands for one part of the world, and it falls apart as it loses that shape. `/spellbeasts colosseum explosion tnt` switches to a more ordinary explosion, and `explosion own` back.
 - If you die there, your things wait at the entrance.
 
@@ -54,4 +54,4 @@ Tell Claude what to change.
 
 - Nobody has fought the shapeshifters or The Founder by hand, so how hard they are is a guess.
 - Nobody has listened to the new sounds.
-- It hasn't been tried with shaders.
+- Shader packs are only tried on a machine without a graphics card. Solas and both Complementary packs look good there, and SHADER_PACKS.md lists the rest.

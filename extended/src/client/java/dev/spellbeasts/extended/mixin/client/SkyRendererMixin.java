@@ -3,6 +3,7 @@ package dev.spellbeasts.extended.mixin.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import dev.spellbeasts.client.colosseum.ColosseumSky;
+import dev.spellbeasts.client.colosseum.ShaderPacks;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import net.minecraft.client.Camera;
@@ -34,7 +35,10 @@ abstract class SkyRendererMixin {
     @Inject(method = "renderStars", at = @At("HEAD"), cancellable = true)
     private void spellbeasts$moreStars(RenderPass pass, float brightness, PoseStack poseStack, CallbackInfo info) {
         if (Minecraft.getInstance().level.dimension() == ColosseumModule.DIMENSION) {
-            ColosseumSky.render(pass);
+            // With a shader pack it is drawn later, see LevelRendererMixin.
+            if (!ShaderPacks.inUse()) {
+                ColosseumSky.render(pass);
+            }
             info.cancel();
         }
     }
