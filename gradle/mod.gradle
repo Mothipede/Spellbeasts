@@ -175,6 +175,7 @@ runGameTest {
     // and "-Pgear=runesilver" what one can have before The Founder in Extended.
     if (providers.gradleProperty('fights').isPresent()) { jvmArgs "-Dspellbeasts.fights=${providers.gradleProperty('fights').get() ?: 2400}" }
     providers.gradleProperty('of').getOrNull()?.with { jvmArgs "-Dspellbeasts.fights.of=$it" }
+    providers.gradleProperty('difficulty').getOrNull()?.with { jvmArgs "-Dspellbeasts.difficulty=$it" }
     providers.gradleProperty('gear').getOrNull()?.with { jvmArgs "-Dspellbeasts.fights.gear=$it" }
     // "-Preads" adds a player who also jumps waves and leaves marks. That one doesn't count for the number.
     if (providers.gradleProperty('reads').isPresent()) { jvmArgs '-Dspellbeasts.fights.reads=true' }

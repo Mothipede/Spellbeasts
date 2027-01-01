@@ -119,7 +119,7 @@ public final class RattlequillPowerTests {
     }
 
     /** An elytra protects from nothing by itself. */
-    @GameTest
+    @GameTest(environment = "spellbeasts_test:normal")
     public void theChestplateStopsArrowsAndOtherPiecesDoNot(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         LivingEntity archer = skeleton(helper, MIDDLE);

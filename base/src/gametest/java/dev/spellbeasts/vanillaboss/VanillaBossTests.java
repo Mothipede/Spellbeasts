@@ -154,7 +154,7 @@ public final class VanillaBossTests {
         });
     }
 
-    @GameTest(maxTicks = 600)
+    @GameTest(environment = "spellbeasts_test:normal", maxTicks = 600)
     public void theirOrdinaryBlowsHurtMore(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         onFloor(helper, 1, middle -> {
@@ -329,7 +329,7 @@ public final class VanillaBossTests {
         });
     }
 
-    @GameTest(maxTicks = 600)
+    @GameTest(environment = "spellbeasts_test:normal", maxTicks = 600)
     public void theSettingLeavesThemAsTheyWere(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         onFloor(helper, 9, middle -> {

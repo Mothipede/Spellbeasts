@@ -5,7 +5,7 @@ Companion to `SPEC.md` and `POWERS.md`. One short sheet for each creature. Anyth
 ## 1. Shared rules
 
 ### Numbers
-Health and damage on the sheets are for **level III**, in HP, on Normal, before armour. Other levels multiply them (round to 0.5):
+Health and damage on the sheets are for **level III**, in HP, on Hard, before armour. Other levels multiply them (round to 0.5):
 
 | | I | II | III | IV | V | VI | VII |
 |---|---|---|---|---|---|---|---|
@@ -13,7 +13,9 @@ Health and damage on the sheets are for **level III**, in HP, on Normal, before 
 | Damage | x0.75 | x0.85 | x1 | x1.15 | x1.35 | x1.55 | x1.75 |
 | Size | x0.95 | x0.97 | x1 | x1.03 | x1.06 | x1.1 | x1.15 |
 
-Timings, speeds and ranges are the same at every level: learn a beast once. Easy and Hard scale as for vanilla mobs.
+Timings, speeds and ranges are the same at every level: learn a beast once.
+
+**Difficulty** (moth, 1 January 2027): all numbers and the ladder below are for Hard. On Normal everything of ours does 80 % of its damage to players, on Easy 60 % (`DamageScale`). Health, attacks and timings stay the same. Our creatures don't follow the game's own rule, which halves blows on Easy and makes them half as strong again on Hard. It can be changed at any time, also in a fight.
 
 **Level of a wild beast:** always III, wherever it is (moth, 1 January 2027: all of them should be about equally hard). The other levels are for what isn't wild: beasts of the first nights in Extended (I), old foes, shapes and the kin of Elders.
 
@@ -38,7 +40,7 @@ Whole fights against shapeshifters and The Founder, in the gear that one can hav
 
     ./gradlew :extended:runGameTest -Ptests=shapeshifter_fight_report -Pfights=10000 -Pof=red_forest,founder -Pgear=runesilver
 
-`-Preads` adds a skilled player who also jumps waves and leaves marks. They don't count for the number, they only show what skill is worth. `-Ptests=dodge_report -Pfights -Pof=cinder` tries twelve ways out of every attack of a boss, each early and late.
+`-Pdifficulty=normal` or `easy` measures on that difficulty instead of on Hard. `-Preads` adds a skilled player who also jumps waves and leaves marks. They don't count for the number, they only show what skill is worth. `-Ptests=dodge_report -Pfights -Pof=cinder` tries twelve ways out of every attack of a boss, each early and late.
 
 After any change to an attack, measure again and set `health` in the module of the beast until it fits, and `rareHealth` for the rare one (1.5 times as much unless it says otherwise). If it would need far more health than suits its size, use `strength` too, which multiplies all its damage.
 
@@ -767,7 +769,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 ### Rules
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up, and once it has woken the Elder this lectern works without one, so dying with it costs nothing. When the Elder dies, the key begins to glow: any four glowing keys wake Hundredhide, which has no key of its own.
 - **One normal hitbox each.** None needs extra parts.
-- Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts. The game allows no more than 1024: a boss that should have more takes that much less damage instead.
+- Damage is in plain numbers on Hard. Health +50 % for each extra player in the arena when the fight starts. The game allows no more than 1024: a boss that should have more takes that much less damage instead.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
 - **Open means x1.5, for 100 t** unless its sheet says otherwise. Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
 - **Long charges, dives and stones aim ahead of a runner,** as for the beasts. Whoever stands still is aimed at directly, so luring works.

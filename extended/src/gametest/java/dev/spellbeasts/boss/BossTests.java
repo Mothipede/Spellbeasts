@@ -672,10 +672,10 @@ public final class BossTests {
         lectern.use(player, key);
         helper.assertTrue(lectern.boss() == null && isDoorOpen(lectern), "It doesn't wake in Peaceful");
         var server = helper.getLevel().getServer();
-        server.setDifficulty(Difficulty.NORMAL, true);
+        server.setDifficulty(Difficulty.HARD, true);
         lectern.use(player, key);
         Boss boss = lectern.boss();
-        helper.assertTrue(boss != null, "It wakes in Normal");
+        helper.assertTrue(boss != null, "It wakes again");
         server.setDifficulty(Difficulty.PEACEFUL, true);
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(lectern.boss() == null && boss.isRemoved() && isDoorOpen(lectern), "Peaceful sends it back to sleep");

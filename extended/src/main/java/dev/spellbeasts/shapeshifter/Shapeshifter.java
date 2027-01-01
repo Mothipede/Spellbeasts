@@ -145,11 +145,11 @@ public class Shapeshifter extends SpellBoss {
 
     /** Asked by {@link ExtendedBeast} for the beast in its place. */
     public float shapeHealth() {
-        return SHAPE_HEALTH;
+        return SHAPE_HEALTH * lands().shapeStrength();
     }
 
     public float shapeDamage() {
-        return SHAPE_DAMAGE;
+        return SHAPE_DAMAGE * lands().shapeStrength();
     }
 
     protected boolean isRareShape(int number) {
@@ -351,7 +351,7 @@ public class Shapeshifter extends SpellBoss {
         stopAttack();
         setTarget(null);
         setPos(middle);
-        setHealth(getMaxHealth());
+        forgetCrowd();
         enter(State.WAITING);
         onReset(level);
     }
@@ -445,6 +445,6 @@ public class Shapeshifter extends SpellBoss {
         input.read("Lands", Lands.CODEC).ifPresent(this::setLands);
         middle = input.read("Middle", Vec3.CODEC).orElse(null);
         enter(State.WAITING);
-        setHealth(getMaxHealth());
+        forgetCrowd();
     }
 }

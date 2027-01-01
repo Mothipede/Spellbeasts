@@ -217,7 +217,7 @@ public final class Founder extends Shapeshifter {
     }
 
     private void stone(ServerLevel level, Vec3 at) {
-        GroundMark.place(this, RAIN, GroundMark.Style.GOLD, at, STONE_RADIUS, STONE_FALLS);
+        GroundMark.place(this, null, GroundMark.Style.GOLD, at, STONE_RADIUS, STONE_FALLS);
         Show.of(this, Show.Kind.FALL, at, 0, STONE_FALLS).size(2.2).block(ground(at)).from(above(at, new Vec3(3, 16, 3))).appear();
         later(STONE_FALLS, () -> {
             level.playSound(null, net.minecraft.core.BlockPos.containing(at), ShapeshifterModule.CRASH, getSoundSource(), 2, 1.2F);

@@ -391,7 +391,7 @@ public final class NineBlades extends SpellBoss implements BladeCarrier {
     /** A blade that shoots up at a mark after a while. */
     private void bladeAt(Attack attack, Vec3 place, float yaw, int after) {
         Vec3 at = floor(place);
-        GroundMark.place(this, attack, GroundMark.Style.EARTH, at, TRACK_RADIUS, after);
+        GroundMark.place(this, null, GroundMark.Style.EARTH, at, TRACK_RADIUS, after);
         later(after, () -> {
             blade(at, yaw, 3 + random.nextFloat(), 34);
             strikeAround(at, TRACK_RADIUS, attack);

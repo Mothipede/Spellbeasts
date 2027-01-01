@@ -39,6 +39,9 @@ public enum Lands implements StringRepresentable {
     WHITE_GROVE("white_grove", BookwildModule.BLANK_PAGE, 0xD4D4E2, Island.MOUNTAINS, "rimehare", "ice_bear", "penguin", "hushmoth"),
     BLACK_SPIRES("black_spires", BookwildModule.BLACK_SPIRES, 0xFF7A1C, Island.NETHER, "goldwing", "kitefox", "emberwolf", "gravemare", "lava_lizard");
 
+    /** How strong the shapes of the golden plains are. With the health and damage of the others it was by far the hardest fight. */
+    private static final float GOLDEN_STRENGTH = 0.85F;
+
     public static final Codec<Lands> CODEC = StringRepresentable.fromEnum(Lands::values);
     /** All the pieces: {@code data/spellbeasts/tags/item/altar_pieces.json}. */
     public static final TagKey<Item> PIECES = TagKey.create(Registries.ITEM, Spellbeasts.id("altar_pieces"));
@@ -91,6 +94,11 @@ public enum Lands implements StringRepresentable {
     /** What its shapeshifter turns into. */
     public List<BeastType<?>> beasts() {
         return beasts.stream().<BeastType<?>>map(id -> BeastTypes.get(Spellbeasts.id(id))).toList();
+    }
+
+    /** How much health its shapes have and how hard they hit, compared with those of other lands. */
+    float shapeStrength() {
+        return this == GOLDEN_PLAINS ? GOLDEN_STRENGTH : 1;
     }
 
     /** As {@code 0xRRGGBB}. */
