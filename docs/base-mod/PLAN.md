@@ -57,7 +57,7 @@ An old book, written and drawn by hand in ink. It fills in as you play, for each
 - **Maps:** which item makes which map is known from the start, without boxes. Every land has a painted map, and shows only the beasts you have already seen there.
 - **The Archive:** the four lore pages. One you have not found is just its title, an outline and "Torn out.".
 - **The book** is deep red with black scratches. Your first find gives it to you. You can also make it from a book and a bone. What is in it belongs to the player, so losing it or dying costs nothing (my pick).
-- **Sharing:** use the book on another player. It only adds what they were missing, lore pages too.
+- **Sharing** (moth, 1 January 2027, 18:50): a bestiary can't be shared, only lore pages can. Each page is an item with its title for a name. Whoever takes it has it in their book at once, unless they know it already; then it stays an item that they can give away.
 - Spellbeasts: Extended adds one more chapter, the Old Portal. It shows what the portal looks like and tells where it led, and never which blocks it needs. The base mod does not mention it.
 - A new beast gets a page by itself. What it needs is in `art/README.md` under "The bestiary".
 
@@ -137,7 +137,7 @@ The players know them as Archivists. In the code and in ids they are still `bind
 - **Only a real fight counts,** by the same rule as in the lairs: lava, flint and steel, TNT and creepers give nothing, fire from your weapon counts as yours. The Keymaster comes back to his hold unharmed, or his key would be lost (my pick).
 - **Chests in camps and in the hold stay locked** as long as an Archivist of that place is alive.
 - **Some camps have a map to the Keymaster's hold:** 1 in 3 (my pick).
-- **Lore pages** (moth, 1 January 2027; they were books before): there are four. Half of the camps have one in a chest, and every hold has one (my pick). It is always one you are missing, in any order, and goes into your bestiary by itself. They are The Archive, Duties in Camp, The Other Side and The Black Hall. The third tells of brass, the metal that fell from the sky.
+- **Lore pages** (moth, 1 January 2027; they were books before): there are four. Half of the camps have one in a chest, and every hold has one (my pick). It is always one you are missing, in any order, and goes into your bestiary by itself. They are The Archive, Duties in Camp, The Other Side and The Black Hall. The third tells of brass, the metal that fell from the sky. Extended adds five: The Ruins and The Prayer in the chests of ruins, The Temple in a chest at the foot of the temple, and The Arenas and Those in White from shapeshifters. Until then their right pages are torn out.
 - **Advancements** like the ones of vanilla, in a tab of their own. They don't say where a beast lives or what it gives.
 
 ## Dying to a beast
