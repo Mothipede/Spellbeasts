@@ -6,7 +6,6 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.rimehare.RimePlate;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
@@ -62,8 +61,6 @@ final class HitRates {
     private static final int TICKS = 3000;
     /** With fewer tries than this at someone who heeds the warnings, that way goes on for as long again. Chance can keep a beast away. */
     private static final int TOO_FEW = 6;
-    /** Of the stag's hinds. Its duel only begins without them. */
-    private static final int HINDS_LEAVE = 1200;
     /** After the three careless ways comes the one who heeds the warnings. */
     private static final int HEEDS = Runner.Way.values().length;
     /** What that player sees is this many ticks old: a quarter of a second to react, and two ticks for the connection. */
@@ -258,7 +255,6 @@ final class HitRates {
 
     private void end() {
         beasts().forEach(Entity::discard);
-        hinds().forEach(Entity::discard);
         doing.clear();
         Fixtures.leave(player);
     }
@@ -282,10 +278,6 @@ final class HitRates {
         return helper.getLevel().getEntitiesOfClass(Fighter.class, reach(), beast -> beast.getType() == type);
     }
 
-    private List<MendingHind> hinds() {
-        return helper.getLevel().getEntitiesOfClass(MendingHind.class, reach());
-    }
-
     /** Also a little beside the ground, and as high up as a Leadtoad leaps. */
     private AABB reach() {
         return helper.getBounds().inflate(4, 30, 4);
@@ -307,9 +299,6 @@ final class HitRates {
                 beast.setTarget(player);
             }
             watch(beast);
-        }
-        if (ticks == HINDS_LEAVE) {
-            hinds().forEach(Entity::discard);
         }
         if (player.getHealth() < player.getMaxHealth()) {
             countHit(player.getLastDamageSource().getEntity());

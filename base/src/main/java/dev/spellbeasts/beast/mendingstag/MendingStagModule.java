@@ -1,27 +1,17 @@
 package dev.spellbeasts.beast.mendingstag;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Bramblehorn, whose id is still the one of the Mending Stag it was, and the hinds that went with it. */
+/** The Bramblehorn, whose id is still the one of the Mending Stag it was. */
 public final class MendingStagModule {
-    /** Its colour in text, and that of everything that heals. */
+    /** Its colour in text. */
     public static final int GREEN = 0x6FCB6A;
-    /** Blocks a second, for the stag and its hinds alike. */
+    /** Blocks a second. */
     static final float SPEED = 6;
-    /**
-     * How many hinds come with a stag. They heal it, and a horn scatters them. Now it is a loner and has none.
-     * Everything about the herd is kept, for a time when it has three again.
-     */
-    static final int HINDS = 0;
     private static final float WIDTH = 1.2F;
     private static final float HEIGHT = 2;
 
@@ -29,7 +19,7 @@ public final class MendingStagModule {
     static final SoundEvent GRAZE = ModSounds.register("beast.mending_stag.graze");
     static final SoundEvent HURT = ModSounds.register("beast.mending_stag.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.mending_stag.death");
-    /** Its hinds have been scattered, or a duel begins. */
+    /** A duel begins. */
     static final SoundEvent BELLOW = ModSounds.register("beast.mending_stag.bellow");
     /** It lowers its antlers: a toss or a tilt is coming. */
     static final SoundEvent LOWER = ModSounds.register("beast.mending_stag.lower");
@@ -37,9 +27,6 @@ public final class MendingStagModule {
     static final SoundEvent ROAR = ModSounds.register("beast.mending_stag.roar");
     static final SoundEvent LEAP = ModSounds.register("beast.mending_stag.leap");
     static final SoundEvent STRIKE = ModSounds.register("beast.mending_stag.strike");
-    static final SoundEvent KNEEL = ModSounds.register("beast.mending_hind.kneel");
-    /** The beast heals someone, in the wild or from an item. */
-    static final SoundEvent HEAL = ModSounds.register("beast.mending_stag.heal");
 
     public static final BeastType<MendingStag> TYPE = BeastType.builder("mending_stag", MendingStag::new)
             .size(WIDTH, HEIGHT).health(140).speed(SPEED)
@@ -50,18 +37,6 @@ public final class MendingStagModule {
             .rareAttacks(MendingStag.ROAR, MendingStag.BRIARS).rareScale(1.3F)
             .gives(BeastGroup.FOREST, Enchantments.POWER, Enchantments.PUNCH, Enchantments.INFINITY)
             .register();
-
-    public static final EntityType<MendingHind> HIND = registerHind();
-
-    private static EntityType<MendingHind> registerHind() {
-        // The hitbox of the stag, because she is a smaller stag; the scale attribute does the rest. In category MISC she
-        // takes no place in the mob limits.
-        EntityType<MendingHind> hind = ModEntities.register(Spellbeasts.id("mending_hind"),
-                EntityType.Builder.of(MendingHind::new, MobCategory.MISC).sized(WIDTH, HEIGHT).eyeHeight(HEIGHT * 0.85F)
-                        .clientTrackingRange(8).noLootTable());
-        FabricDefaultAttributeRegistry.register(hind, MendingHind.createAttributes());
-        return hind;
-    }
 
     /** Loads this class, which registers everything above. */
     public static void register() {

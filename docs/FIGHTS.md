@@ -137,7 +137,7 @@ The owner of a den only comes to what lies within 12 blocks of its home.
 
 
 ### Sleep
-A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare, the Kitefox and the Riptail never sleep, and nothing sleeps where there are no days. The hinds keep watch while their stag lies there, but don't warn it.
+A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare, the Kitefox and the Riptail never sleep, and nothing sleeps where there are no days.
 
 **On the way to its bait, eating or asleep** it notices you, if it can see you, at 4 blocks when you sneak, 10 when you walk and 16 when you run. The first blow does double damage, but at most a quarter of its health on top: a good start, no kill. Then it stays awake for at least 10 s.
 
@@ -395,8 +395,6 @@ With several players it goes for someone nobody is covering.
 After its tilts it comes close for two attacks, and then makes room again for the next run. At somebody 8 or more blocks away it tilts at once.
 
 **Trick: lock antlers with it.** A raised shield stops the tilt and holds it fast: **open 60 t**. **Extras:** leather, flowers.
-
-**The herd** is switched off in the base mod (`MendingStagModule.HINDS`) and kept for the add-on: three hinds heal it, it doesn't tilt while they are near, and a goat horn or a bell scatters them.
 
 ---
 
