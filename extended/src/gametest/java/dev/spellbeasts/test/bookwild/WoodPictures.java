@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.SaplingBlock;
 
 /**
  * Everything made of each of the three woods, whitewood beside the game's pale oak, golden trees grown from saplings, and the rune stone in a
- * crafting table. Only with "-Pbeast=wood".
+ * crafting table. Only with "-Pbeast=wood", or "-Pbeast=duskwood" for duskwood beside the game's dark oak and under red trees.
  */
 public final class WoodPictures implements FabricClientGameTest {
     /** The first layer of air of a flat world. */
@@ -33,7 +33,8 @@ public final class WoodPictures implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (!System.getProperty("spellbeasts.beast", "").equals("wood")) {
+        String wanted = System.getProperty("spellbeasts.beast", "");
+        if (!wanted.equals("wood") && !wanted.equals("duskwood")) {
             return;
         }
         context.runOnClient(client -> {
@@ -46,6 +47,14 @@ public final class WoodPictures implements FabricClientGameTest {
                 "weather clear", "time set 4000", "gamemode spectator @a")) {
                 world.getServer().runCommand(command);
             }
+            if (wanted.equals("duskwood")) {
+                beside(context, world, "spellbeasts:duskwood", "minecraft:dark_oak", "duskwood_and_dark_oak");
+                go(context, world, 7, 3.5, 173, 0);
+                doors(world, "spellbeasts:duskwood", 4, 160);
+                redTrees(world);
+                shoot(context, world, "duskwood_under_red_trees");
+                return;
+            }
             List<String> woods = List.of("spellbeasts:duskwood", "spellbeasts:whitewood", "spellbeasts:bleached", "minecraft:pale_oak");
             for (int i = 0; i < woods.size(); i++) {
                 go(context, world, i * 40 + 6.5, 3.4, 13.5, 14);
@@ -57,10 +66,7 @@ public final class WoodPictures implements FabricClientGameTest {
                 doors(world, woods.get(i), i * 8, 60);
             }
             shoot(context, world, "doors");
-            go(context, world, 7, 2.6, 131, 3);
-            doors(world, "spellbeasts:whitewood", 0, 120);
-            doors(world, "minecraft:pale_oak", 8, 120);
-            shoot(context, world, "whitewood_and_pale_oak");
+            beside(context, world, "spellbeasts:whitewood", "minecraft:pale_oak", "whitewood_and_pale_oak");
             saplings(context, world);
             runeStone(context, world);
         }
@@ -124,12 +130,32 @@ public final class WoodPictures implements FabricClientGameTest {
         }
     }
 
+    private static void beside(ClientGameTestContext context, TestSingleplayerContext world, String ours, String theirs, String name) {
+        go(context, world, 7, 2.6, 131, 3);
+        doors(world, ours, 0, 120);
+        doors(world, theirs, 8, 120);
+        shoot(context, world, name);
+    }
+
     private static void door(TestSingleplayerContext world, String wood, int x, int z, boolean open) {
         for (int y = 0; y < 2; y++) {
             String half = "facing=north,open=" + open + ",half=" + (y == 0 ? "lower" : "upper");
             set(world, x, y, z, wood + "_door[" + half + ",hinge=left]");
             set(world, x + 1, y, z, wood + "_door[" + half + ",hinge=right]");
         }
+    }
+
+    private static void redTrees(TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            for (int x : new int[] {-4, 18}) {
+                BlockPos foot = new BlockPos(x, FLOOR, 158);
+                level.setBlockAndUpdate(foot, BookwildBlocks.CRIMSON_SAPLING.defaultBlockState());
+                for (int i = 0; i < 20 && level.getBlockState(foot).is(BookwildBlocks.CRIMSON_SAPLING); i++) {
+                    ((SaplingBlock) BookwildBlocks.CRIMSON_SAPLING).advanceTree(level, foot, level.getBlockState(foot), level.getRandom());
+                }
+            }
+        });
     }
 
     private static void saplings(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -164,7 +190,7 @@ public final class WoodPictures implements FabricClientGameTest {
             player.level().setBlockAndUpdate(table, Blocks.CRAFTING_TABLE.defaultBlockState());
             player.openMenu(Blocks.CRAFTING_TABLE.defaultBlockState().getMenuProvider(player.level(), table));
             for (int slot = 1; slot <= 9; slot++) {
-                ItemStack stack = slot == 2 ? new ItemStack(Items.REDSTONE) : slot == 4 || slot == 6 ? ItemStack.EMPTY : new ItemStack(Items.STONE_BRICKS);
+                ItemStack stack = slot == 2 ? new ItemStack(Items.REDSTONE) : slot == 4 || slot == 6 ? ItemStack.EMPTY : new ItemStack(slot > 6 ? Items.POLISHED_BLACKSTONE_BRICK_SLAB : Items.POLISHED_BLACKSTONE_BRICKS);
                 player.containerMenu.getSlot(slot).set(stack);
             }
             player.containerMenu.broadcastChanges();

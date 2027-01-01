@@ -4,10 +4,11 @@
   "pattern": [
     "SRS",
     " S ",
-    "SSS"
+    "==="
   ],
   "key": {
-    "S": "minecraft:stone_bricks",
+    "S": "minecraft:polished_blackstone_bricks",
+    "=": "minecraft:polished_blackstone_brick_slab",
     "R": "minecraft:redstone"
   },
   "result": {
