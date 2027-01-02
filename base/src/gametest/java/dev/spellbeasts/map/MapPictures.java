@@ -156,7 +156,13 @@ public final class MapPictures implements FabricClientGameTest {
     private void drawn(int scale) {
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);
-            player.containerMenu.getSlot(MapTableMenu.MAP).set(MapItem.create(player.level(), player.getBlockX(), player.getBlockZ(), (byte) scale, true, false));
+            player.getInventory().setItem(20, MapItem.create(player.level(), player.getBlockX(), player.getBlockZ(), (byte) scale, true, false));
+        });
+        // The game only tells players about the maps that they carry.
+        context.waitTicks(10);
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            player.containerMenu.getSlot(MapTableMenu.MAP).set(player.getInventory().removeItemNoUpdate(20));
         });
         context.waitTicks(10);
     }
