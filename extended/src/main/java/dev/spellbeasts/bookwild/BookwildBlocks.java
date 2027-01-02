@@ -81,8 +81,8 @@ public final class BookwildBlocks {
 
     public static final Block PAGE_GRASS = ModBlocks.register("page_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block WAX_BLOOM = ModBlocks.register("wax_bloom", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
-    // Glows a little, so the fen has points of light over the black water.
-    public static final Block INKCAP = ModBlocks.register("inkcap", PaperPlantBlock::new, plant().lightLevel(state -> 6));
+    /** A burning mushroom of the red forest. It sets whoever touches it on fire. */
+    public static final Block FIRECAP = ModBlocks.register("firecap", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FIRE, p), plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block QUILL_REED = ModBlocks.register("quill_reed", DoublePlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
 
     // The land's own trees and plants. They have nothing to do with books.
@@ -108,6 +108,7 @@ public final class BookwildBlocks {
     // Glows between the spires, and burns whoever touches it.
     public static final Block EMBER_BLOOM = ModBlocks.register("ember_bloom", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FIRE, p), plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block BRAMBLE = ModBlocks.register("bramble", BrambleBlock::new, plant().sound(BlockSoundSets.SWEET_BERRY_BUSH));
+    /** Only in the caves. */
     public static final Block POISON_CAP = ModBlocks.register("poison_cap", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.POISON, p), plant().lightLevel(state -> 5).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block RED_LILY_PAD = ModBlocks.register("red_lily_pad", RedLilyPadBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).instabreak().sound(BlockSoundSets.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED));
@@ -130,7 +131,7 @@ public final class BookwildBlocks {
     /** Blocks that have an item, in the order of the creative tab. What is made of wood is in {@link WoodSet}. */
     static final List<Block> WITH_ITEMS = List.of(
         PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAGE_LEAVES,
-        PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED,
+        PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, FIRECAP, QUILL_REED,
         CRIMSON_MOSS, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
         TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_LITTER, GOLDEN_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
         CaveBlocks.RED_WAX, CaveBlocks.RED_SPIKE, CaveBlocks.BLACK_SPIKE, CaveBlocks.CRIMSON_VINE,
