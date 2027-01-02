@@ -1,5 +1,6 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.Recovery;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.bat.BatModule;
 import dev.spellbeasts.beast.cinder.CinderModule;
@@ -89,6 +90,7 @@ final class Modules {
             QuietOneModule::register,
             CinderModule::register,
             Bestiary::register,
+            Recovery::register,
     };
 
     static void registerAll() {

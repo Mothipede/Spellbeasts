@@ -124,6 +124,7 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 - Always hostile, and they attack on sight. They are not pets and not Pokémon.
 - Balanced for **diamond** gear. A very good player can manage in iron. If in doubt, too strong rather than too weak.
 - One simple trick for each ordinary beast makes the fight easier, but is never required. A trick must make sense without reading anything.
+- **If you die, the beast heals fully within 3 minutes** (moth, 2 January 2027), also while you are far away. If you are back sooner, it has healed only in part. Beasts never get stronger because they killed you.
 - Beasts live only in lairs and Archivist cages. They don't roam at night, not in the base mod and not in Extended either (moth, 1 January 2027). Only curse beasts roam, each in its own biomes of the Rune Wilds, and the Clinger only comes on a cursed night there.
 
 ## Everything follows the difficulty (moth, 1 January 2027, 23:52)
