@@ -15,7 +15,21 @@ Health and damage on the sheets are for **level III**, in HP, on Hard, before ar
 
 Timings, speeds and ranges are the same at every level: learn a beast once.
 
-**Difficulty** (moth, 1 January 2027): all numbers and the ladder below are for Hard. On Normal everything of ours does 80 % of its damage to players, on Easy 60 % (`DamageScale`). Health, attacks and timings stay the same. Our creatures don't follow the game's own rule, which halves blows on Easy and makes them half as strong again on Hard. It can be changed at any time, also in a fight.
+**Difficulty** (moth, 1 January 2027): all numbers and the ladder below are for Hard, and everything of ours is easier on Normal and on Easy (`DifficultyScale`). It can be changed at any time, also in a fight.
+
+| | Hard | Normal | Easy |
+|---|---|---|---|
+| Damage to players: every beast, rare one, boss, Archivist, curse beast, Shifter and The Founder | 100 % | 80 % | 60 % |
+| The fire, the poison and the fall after a blow, within six seconds of it | 100 % | 80 % | 60 % |
+| How long slowness, blindness and the like last | 100 % | 80 % | 60 % |
+| Each blow of a curse beast adds | 2.5 minutes | 2 minutes | 1.5 minutes |
+| Dying to a curse beast adds | 10 minutes | 8 minutes | 6 minutes |
+| Dying to any other beast: Heavy Limbs, slower by | 15 % | 12 % | 9 % |
+| Thin Blood, hearts fewer | 2 | 1.5 | 1 |
+| Hollow Gut, hungrier by | 100 % | 80 % | 60 % |
+| Toxic cave air, hearts a second | 1 | 0.8 | 0.6 |
+
+Health, attacks and timings stay the same. Our creatures don't follow the game's own rule, which halves blows on Easy and makes them half as strong again on Hard. The Ender Dragon and the Wither do, also with the attacks we gave them. The fall after the dragon's throw and the Wither effect of the graves go by our numbers. Curses and toxic air stay on Peaceful and are like on Easy there. Plants that hurt are the same on every difficulty, like the game's berry bushes and cacti. `DifficultyTests` goes through every creature there is, so a new one is checked by itself.
 
 **Level of a wild beast:** always III, wherever it is (moth, 1 January 2027: all of them should be about equally hard). The other levels are for what isn't wild: the shapes of the Shifters, and beasts from the command.
 
@@ -471,7 +485,7 @@ A stone lost in lava or the void is back after 60 t. It is part of the otter, no
 **Cursed night** (only with the add-on, and only in the Rune Wilds): every fifth night, by the clock of the Overworld, from dusk to dawn. It is for everybody there, whatever they have beaten. Three bells toll, the sun goes down, the stars come out and the sky turns green-black. About 20 seconds later a [Clinger](#clinger) comes for each player, 24 to 40 blocks away, and another every one and a half to two and a half minutes, in every land and in the caves. They come besides the beasts that roam there anyway. In the morning those that the night brought go up in smoke and the sun comes back. The Overworld has no cursed nights. `cursedNightEvery` in `config/spellbeasts_extended.json` sets how often, and 0 turns them off.
 
 ### The death curse
-**By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks. One curse for each kind, three at most. Curse beasts do it differently, see [their curses](#the-curse-beasts-of-the-rune-wilds).
+**By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). That is on Hard, the [easier difficulties](#numbers) weaken it. Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks. One curse for each kind, three at most. Curse beasts do it differently, see [their curses](#the-curse-beasts-of-the-rune-wilds).
 
 **By a Binder or the Keymaster.** Also a use of every rune, and one item that was worn or in the hotbar gets a curse of the game: Binding if it can be worn, otherwise Vanishing. It takes hold once the player has the item back, so Vanishing costs it only at the next death. Every such death curses one more item. Beating any Binder lifts it from all of them, even from what lay somewhere else.
 
@@ -528,7 +542,7 @@ Only curse beasts roam the Rune Wilds: the Omen Cat and the Glutton Hound from a
 
 To move one: its lands are in `tags/worldgen/biome/spawns/<id>.json`, and `inBookwildCaves()` in its module puts it in the caves.
 
-**Every blow adds two and a half minutes** of the beast's own curse to you, and the icon shows how much is left. The setting is `curseMinutesPerHit`. **Dying to one** costs a use of every rune and adds ten minutes more (`curseMinutesPerDeath`). Nothing ends a curse before its time is up: no milk, no death and no win.
+**Every blow adds two and a half minutes** of the beast's own curse to you, or less on the [easier difficulties](#numbers), and the icon shows how much is left. The setting is `curseMinutesPerHit`. **Dying to one** costs a use of every rune and adds ten minutes more (`curseMinutesPerDeath`). Nothing ends a curse before its time is up: no milk, no death and no win.
 
 To go back to how it was, set `winLiftsCurses` to true: then the curse of one that kills you stays until you beat any curse beast, and that win ends the curses of all of them.
 

@@ -467,7 +467,7 @@ public final class Penguin extends BeastEntity {
             toss(victim, aim().add(left.scale(away.dot(left) >= 0 ? 0.8 : -0.8)), 0.7);
         } else if (attack == BRAY) {
             toss(victim, away, 0.6);
-            victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0));
+            victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0), this);
         } else if (attack == TWIRL) {
             toss(victim, away, 0.6);
         } else if ((attack == RIFT || attack == HUNT) && victim.canFreeze()) {

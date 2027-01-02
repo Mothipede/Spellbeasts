@@ -1,6 +1,6 @@
 package dev.spellbeasts.vanillaboss;
 
-import dev.spellbeasts.beast.DamageScale;
+import dev.spellbeasts.beast.DifficultyScale;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
@@ -232,7 +232,7 @@ public final class DragonAttacks {
     private static void throwUp(ServerLevel level, ServerPlayer player, Vec3 out) {
         boolean isSafe = !Abyss.isOnTheWay(level, player.position(), out, GUST_OUT * Targets.THROW_LENGTH * 2);
         Vec3 flat = isSafe ? out.multiply(1, 0, 1).normalize().scale(GUST_OUT) : Vec3.ZERO;
-        double up = GUST_UP * (1 + DamageScale.of(level.getDifficulty())) / 2;
+        double up = GUST_UP * (1 + DifficultyScale.of(level.getDifficulty())) / 2;
         Targets.fling(player, flat.add(0, up, 0));
     }
 

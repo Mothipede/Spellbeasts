@@ -19,6 +19,7 @@ import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** What Extended adds to {@link DeathCurseTests}. */
@@ -74,6 +75,25 @@ public final class DeathCurseExtendedTests {
                     "It should pass by itself");
             DeathCurseTests.done(helper, last);
         });
+    }
+
+    /** On Normal a blow adds two minutes and a death eight, and on Easy one and a half and six. */
+    @GameTest
+    public void curseBeastsCurseForLessTimeOnEasierDifficulties(GameTestHelper helper) {
+        for (Difficulty difficulty : List.of(Difficulty.NORMAL, Difficulty.EASY)) {
+            ServerPlayer player = DeathCurseTests.victim(helper);
+            boolean normal = difficulty == Difficulty.NORMAL;
+            Fixtures.on(difficulty, helper.getLevel(), () -> blow(helper, GrudgeGoatModule.TYPE, player, 1));
+            assertLeft(helper, player, GrudgeGoatModule.CURSE, normal ? 2400 : 1800);
+            ServerPlayer[] again = new ServerPlayer[1];
+            Fixtures.on(difficulty, helper.getLevel(), () -> again[0] = DeathCurseTests.dieBy(helper, GluttonHoundModule.TYPE, player));
+            // The deadly blow doesn't count as one more.
+            assertLeft(helper, again[0], Affliction.GLUTTON_HOUND, normal ? 9600 : 7200);
+            Fixtures.run(again[0], "spellbeasts uncurse");
+            DeathCurseTests.clear(helper);
+            Fixtures.leave(again[0]);
+        }
+        helper.succeed();
     }
 
     /** One right after another has to be harder to get through. */
