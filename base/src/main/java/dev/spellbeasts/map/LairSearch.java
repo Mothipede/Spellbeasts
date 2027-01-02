@@ -188,13 +188,8 @@ final class LairSearch {
             return false;
         }
         ChunkAccess made = chunk.join().orElse(null);
-        if (made == null) {
-            // On a busy server the ticket can run out before the land is made. That says nothing about lairs, so it is asked for again.
-            chunk = null;
-            return false;
-        }
         for (Holder<Structure> lair : lairs) {
-            StructureStart start = made.getStartForStructure(lair.value());
+            StructureStart start = made == null ? null : made.getStartForStructure(lair.value());
             if (start != null && wanted.test(start)) {
                 nearest = start;
                 nearestDistance = distance;

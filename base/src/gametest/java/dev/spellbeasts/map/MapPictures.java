@@ -78,6 +78,8 @@ public final class MapPictures implements FabricClientGameTest {
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);
             BlockPos table = player.blockPosition().above(3);
+            // The player starts somewhere in a wood, and leaves between the table and a bookshelf would take its effect.
+            BlockPos.betweenClosed(table.offset(-2, 0, -2), table.offset(2, 1, 2)).forEach(pos -> player.level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()));
             player.level().setBlockAndUpdate(table, Blocks.ENCHANTING_TABLE.defaultBlockState());
             // Not all bookshelves yet.
             for (BlockPos offset : EnchantingTableBlock.BOOKSHELF_OFFSETS.subList(0, 14)) {
@@ -181,7 +183,8 @@ public final class MapPictures implements FabricClientGameTest {
         for (int tries = 0; !world.getServer().computeOnServer(server -> player(server).containerMenu.getSlot(MapTableMenu.RESULT).hasItem()); tries++) {
             if (tries > 300) {
                 throw new AssertionError("The table found no lair: " + world.getServer().computeOnServer(server -> player(server).position() + ", "
-                        + (player(server).containerMenu instanceof MapTableMenu menu ? "looking " + menu.isLooking() + ", none " + menu.hasNoLairs() : "the table is closed")));
+                        + (player(server).containerMenu instanceof MapTableMenu menu ? "looking " + menu.isLooking() + ", none " + menu.hasNoLairs() + ", with "
+                                + MapLevels.shelvesAround(player(server).level(), player(server).blockPosition().above(3)) + " bookshelves" : "the table is closed")));
             }
             context.waitTicks(5);
         }
