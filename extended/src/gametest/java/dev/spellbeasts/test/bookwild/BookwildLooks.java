@@ -17,18 +17,20 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import org.slf4j.LoggerFactory;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 
-/** Four views from the middle of each biome of the Bookwild, from the ground and from above. Only with "-Pbeast=bookwild_looks", "bookwild_plants" for the hurting plants up close, "bookwild_landmarks" for one of each landmark, or "bookwild_oil" for a look under the oil. */
+/** Four views from the middle of each biome of the Bookwild, from the ground and from above. Only with "-Pbeast=bookwild_looks", "bookwild_plants" for the hurting plants up close, "bookwild_growth" for the ferns of the White Grove and the brambles of the Golden Plains, "bookwild_landmarks" for one of each landmark, or "bookwild_oil" for a look under the oil. */
 public class BookwildLooks implements FabricClientGameTest {
     private static final List<ResourceKey<Biome>> BIOMES = List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.BLACK_SPIRES, BookwildModule.INK_FEN, BookwildModule.GOLDEN_PLAINS);
 
@@ -40,7 +42,7 @@ public class BookwildLooks implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         String wanted = System.getProperty("spellbeasts.beast", "").split(":")[0];
-        if (!wanted.equals("bookwild_looks") && !wanted.equals("bookwild_plants") && !wanted.equals("bookwild_landmarks") && !wanted.equals("bookwild_oil")) {
+        if (!wanted.equals("bookwild_looks") && !wanted.equals("bookwild_plants") && !wanted.equals("bookwild_growth") && !wanted.equals("bookwild_landmarks") && !wanted.equals("bookwild_oil")) {
             return;
         }
         context.runOnClient(client -> {
@@ -56,6 +58,10 @@ public class BookwildLooks implements FabricClientGameTest {
             world.getServer().runCommand("gamerule send_command_feedback false");
             if (wanted.equals("bookwild_plants")) {
                 plants(context, world);
+                return;
+            }
+            if (wanted.equals("bookwild_growth")) {
+                growth(context, world);
                 return;
             }
             if (wanted.equals("bookwild_oil")) {
@@ -253,23 +259,43 @@ public class BookwildLooks implements FabricClientGameTest {
             BookwildPictures.shoot(context, world, "firecap_" + i);
         }
         // And where they grow by themselves.
-        BlockPos grown = world.getServer().computeOnServer(server -> {
+        BlockPos grown = where(world, BookwildModule.PAPER_FOREST, BookwildBlocks.FIRECAP);
+        BookwildPictures.look(world, grown.getX() + 0.5, grown.getY() + 0.6, grown.getZ() - 2.5, 0, 20);
+        BookwildPictures.shoot(context, world, "firecap_forest");
+    }
+
+    /** In the middle of the thickest group of this plant, as the land grew it, with room to look at it from the north. */
+    private static BlockPos where(TestSingleplayerContext world, ResourceKey<Biome> biome, Block plant) {
+        return world.getServer().computeOnServer(server -> {
             ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
-            BlockPos forest = BookwildTour.middleOf(wild, BookwildModule.PAPER_FOREST);
-            BlockPos best = forest;
-            int most = 0;
-            for (BlockPos pos : BlockPos.betweenClosed(forest.offset(-60, -4, -60), forest.offset(60, 8, 60))) {
-                if (wild.getBlockState(pos).is(BookwildBlocks.FIRECAP)) {
-                    int near = (int) BlockPos.betweenClosedStream(pos.offset(-5, -2, 0), pos.offset(5, 2, 8)).filter(p -> wild.getBlockState(p).is(BookwildBlocks.FIRECAP)).count();
-                    if (near > most && wild.isEmptyBlock(pos.offset(0, 1, -2)) && wild.isEmptyBlock(pos.offset(0, 2, -3))) {
+            BlockPos middle = BookwildTour.middleOf(wild, biome), best = middle;
+            int most = 0, all = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-60, -6, -60), middle.offset(60, 8, 60))) {
+                if (wild.getBlockState(pos).is(plant)) {
+                    all++;
+                    int near = (int) BlockPos.betweenClosedStream(pos.offset(-5, -2, 0), pos.offset(5, 2, 8)).filter(p -> wild.getBlockState(p).is(plant)).count();
+                    if (near > most && BlockPos.betweenClosedStream(pos.offset(0, 1, -4), pos.offset(0, 2, -1)).allMatch(wild::isEmptyBlock)) {
                         most = near;
                         best = pos.immutable();
                     }
                 }
             }
+            System.out.println("BOOKWILD " + all + " of " + plant + " in 120 by 120 blocks");
             return best;
         });
-        BookwildPictures.look(world, grown.getX() + 0.5, grown.getY() + 0.6, grown.getZ() - 2.5, 0, 20);
-        BookwildPictures.shoot(context, world, "firecap_forest");
+    }
+
+    /** What grows by itself in the White Grove and on the Golden Plains: up close, and from a little above. */
+    private static void growth(ClientGameTestContext context, TestSingleplayerContext world) {
+        for (Block plant : List.of(BookwildBlocks.FROST_FERN, BookwildBlocks.BRAMBLE)) {
+            BlockPos grown = where(world, plant == BookwildBlocks.FROST_FERN ? BookwildModule.BLANK_PAGE : BookwildModule.GOLDEN_PLAINS, plant);
+            String name = "growth_" + BuiltInRegistries.BLOCK.getKey(plant).getPath();
+            BookwildPictures.look(world, grown.getX() + 0.5, grown.getY() + 0.6, grown.getZ() - 2.5, 0, 20);
+            BookwildPictures.shoot(context, world, name + "_group");
+            for (int turn = 0; turn < 360; turn += 90) {
+                BookwildPictures.look(world, grown.getX() + 0.5, grown.getY() + 6, grown.getZ() - 4, turn, 25);
+                BookwildPictures.shoot(context, world, name + "_" + turn);
+            }
+        }
     }
 }

@@ -97,6 +97,7 @@ public final class BookwildBlocks {
     public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block CRIMSON_FERN = ModBlocks.register("crimson_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block FROST_FERN = ModBlocks.register("frost_fern", FrostFernBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block WHITE_LILY = ModBlocks.register("white_lily", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FROST, p), plant().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block GOLDEN_BELL = ModBlocks.register("golden_bell", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
     // The game's own leaf litter in the colours of our leaves. The client gives them their colours.
@@ -133,7 +134,7 @@ public final class BookwildBlocks {
         PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAGE_LEAVES,
         PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, FIRECAP, QUILL_REED,
         CRIMSON_MOSS, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
-        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_LITTER, GOLDEN_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
+        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, FROST_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_LITTER, GOLDEN_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
         CaveBlocks.RED_WAX, CaveBlocks.RED_SPIKE, CaveBlocks.BLACK_SPIKE, CaveBlocks.CRIMSON_VINE, CaveBlocks.ROOTED_ROCK, CaveBlocks.RUNEROOT,
         RUNESILVER_ORE, RUNESILVER_BLOCK);
 

@@ -34,6 +34,8 @@ final class BookwildSurvey {
     final Map<String, List<Integer>> heights = new TreeMap<>();
     /** What the ground is made of in each biome, as "biome block". */
     final Map<String, Integer> grounds = new TreeMap<>();
+    /** How many Frost Ferns and brambles grow in each biome, as "biome plant". */
+    final Map<String, Integer> plants = new TreeMap<>();
     /** Where the two mushrooms that hurt grow, as "biome mushroom open", or "deep" for under the ground. */
     final Map<String, Integer> mushrooms = new TreeMap<>();
     /** Columns of the lakes biome that are oil. */
@@ -108,6 +110,9 @@ final class BookwildSurvey {
                         continue;
                     }
                     survey.blocks.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                    if (state.is(BookwildBlocks.FROST_FERN) || state.is(BookwildBlocks.BRAMBLE)) {
+                        survey.plants.merge(biome + " " + BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                    }
                     if (state.is(BookwildBlocks.FIRECAP) || state.is(BookwildBlocks.POISON_CAP)) {
                         boolean isOpen = y >= chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                         survey.mushrooms.merge(biome + " " + BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath() + (isOpen ? " open" : " deep"), 1, Integer::sum);
