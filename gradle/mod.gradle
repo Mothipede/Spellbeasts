@@ -185,7 +185,7 @@ runGameTest {
 runClientGameTest {
     // Fabric's test library sometimes locks up while the game starts, and would then wait for ever.
     // One beast takes a few minutes. The Bookwild and the places take longer because they make a lot of land.
-    timeout = Duration.ofMinutes(providers.gradleProperty('beast').getOrElse('').split(',').sum { [bookwild: 15, places: 15, shader_packs: 40, '': 25].getOrDefault(it, it.startsWith('lair_walks') ? 40 : it.startsWith('lair_') ? 10 : it.startsWith('heard_') ? 45 : 6) })
+    timeout = Duration.ofMinutes(providers.gradleProperty('beast').getOrElse('').split(',').sum { [whole_way: 20, bookwild: 15, places: 15, shader_packs: 40, '': 25].getOrDefault(it, it.startsWith('lair_walks') ? 40 : it.startsWith('lair_') ? 10 : it.startsWith('heard_') ? 45 : 6) })
     jvmArgs "-Dspellbeasts.pictures=${layout.buildDirectory.dir('pictures').get().asFile}",
             "-Dspellbeasts.beast=${providers.gradleProperty('beast').getOrElse('')}"
     // "-Pbeast=shader_packs -Pshaders=folder" looks at Extended's dimensions with shader packs: see ShaderPackPictures.

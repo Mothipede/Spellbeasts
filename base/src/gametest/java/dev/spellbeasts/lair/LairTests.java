@@ -510,7 +510,7 @@ public final class LairTests {
 
     private static void openChest(Built lair, ServerPlayer player) {
         BlockPos pos = chest(lair).getBlockPos();
-        player.gameMode.useItemOn(player, lair.level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+        player.gameMode.useItemOn(player, lair.level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
     private static RandomizableContainerBlockEntity chest(Built lair) {
