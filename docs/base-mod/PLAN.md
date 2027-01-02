@@ -222,6 +222,8 @@ Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConf
 
 **Mushrooms of the Rune Wilds** (moth, 2 January 2027): the black poison caps with green spots grow only in the caves, as one, two or three in a block at random, also when a player places one, and always drop one. The red and yellow mushroom is no poison cap: it is the Firecap, it drips magma, and it sets whoever touches it on fire. My picks: its name, two seconds of fire like the ember bloom, and that it grows only in the Red Forest, no longer at the Black Lakes, in the caves or in the cave arena.
 
+**Plants of the White Grove and the Golden Plains** (moth, 2 January 2027): the White Grove has a fern of its own that does nothing, and many more brambles grow on the Golden Plains. My picks: the name Frost Fern, its pale fronds on dusk red ribs, and how many there are. A puffball that bursts into white dust and a pod that rattles and calls beasts were tried, and moth wants neither.
+
 **White Ice** never melts, not beside light or lava, and is as slippery as blue ice (moth, 1 January 2027).
 
 **Cursed nights are only in the Rune Wilds** (moth, 1 January 2027: "Cursed nights are only once every 5 nights in the Rune Wilds", and not "in the overworld"). Every fifth night, by the clock of the Overworld, because the Rune Wilds have no days of their own. A bell tolls three times, the sun goes down and the sky turns green-black, for everybody who is there. My picks: Clingers come until the morning, one every one and a half to two and a half minutes for each player, and go up in smoke at dawn.

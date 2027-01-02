@@ -1,9 +1,9 @@
 {
-  "feature": "spellbeasts:few_brambles",
+  "feature": "spellbeasts:plains_brambles",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 4
+      "type": "minecraft:count",
+      "count": 2
     },
     {
       "type": "minecraft:in_square"
@@ -17,7 +17,7 @@
     },
     {
       "type": "minecraft:count",
-      "count": 12
+      "count": 24
     },
     {
       "type": "minecraft:offset",

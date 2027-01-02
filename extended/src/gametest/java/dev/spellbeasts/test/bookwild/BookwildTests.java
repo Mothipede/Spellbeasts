@@ -110,7 +110,7 @@ public class BookwildTests {
                 continue;
             }
             // Like the game's grass: whole only with shears. Without them they give nothing, or only now and then something.
-            if (name.endsWith("_strands") || List.of("bramble", "crimson_fern", "crimson_grass", "crimson_leaves", "crimson_vine", "golden_leaves", "page_grass", "page_leaves", "quill_reed", "tall_crimson_fern", "tall_golden_grass").contains(name)) {
+            if (name.endsWith("_strands") || List.of("bramble", "crimson_fern", "crimson_grass", "crimson_leaves", "crimson_vine", "frost_fern", "golden_leaves", "page_grass", "page_leaves", "quill_reed", "tall_crimson_fern", "tall_golden_grass").contains(name)) {
                 helper.assertTrue(drops(helper, block, new ItemStack(Items.SHEARS)).stream().anyMatch(stack -> stack.is(block.asItem())), "shears should take " + name);
                 helper.assertTrue(name.endsWith("_leaves") || drops(helper, block, pickaxe).stream().noneMatch(stack -> stack.is(block.asItem())), "a pickaxe should not take " + name);
                 continue;
@@ -305,6 +305,20 @@ public class BookwildTests {
             helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1, "drops " + drops);
         }
         helper.assertTrue(seen.equals(Set.of(1, 2, 3)), "only saw " + seen);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** The fern stands on snow like the bloom beside it, but it does nothing to you. */
+    @GameTest
+    public void frostFernIsHarmless(GameTestHelper helper) {
+        BlockPos plant = new BlockPos(3, 2, 3);
+        helper.setBlock(plant.below(), Blocks.SNOW_BLOCK);
+        helper.setBlock(plant, BookwildBlocks.FROST_FERN);
+        helper.assertTrue(BookwildBlocks.FROST_FERN.defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(plant)), "it should grow on snow");
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2.0, 3.5));
+        Fixtures.tick(player, 100);
+        helper.assertTrue(player.getTicksFrozen() == 0 && player.getLastDamageSource() == null && player.getActiveEffects().isEmpty(), "it should do nothing");
         Fixtures.leave(player);
         helper.succeed();
     }
