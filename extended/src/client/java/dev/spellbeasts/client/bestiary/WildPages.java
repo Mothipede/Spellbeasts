@@ -155,7 +155,7 @@ public final class WildPages {
         drawing(pen, lands.displayName(), pictureOf(lands), book.known.knows(WildFinds.been(lands)), "wilds." + lands.getSerializedName());
         int y = pen.heading(text("wilds.roams"), RIGHT, FIRST_LINE);
         y = boxes(pen, cursing.stream().filter(type -> lands.isHomeOf(type, registries)).map(type -> beast(type, WildFinds.livesIn(type, lands))).toList(), y);
-        y = pen.heading(text("wilds.turns_into"), RIGHT, y + 10);
+        y = pen.heading(lands.shifterName(), RIGHT, y + 10);
         boxes(pen, lands.beasts().stream().map(type -> beast(type, WildFinds.shape(lands, type))).toList(), y);
     }
 

@@ -17,6 +17,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -120,6 +121,12 @@ public class Shapeshifter extends SpellBoss {
 
     public final void setLands(Lands lands) {
         entityData.set(DATA_LANDS, lands.ordinal());
+    }
+
+    /** Each of the six has a name of its own, for the bar over the fight and for death messages. */
+    @Override
+    protected Component getTypeName() {
+        return lands() == null ? super.getTypeName() : lands().shifterName();
     }
 
     protected final State state() {

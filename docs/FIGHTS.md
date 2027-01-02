@@ -738,6 +738,7 @@ The spell bosses, which both mods have, are in the table near the top. The Keyma
 One waits in the middle of every open arena of the Rune Wilds. The groups of lands, their pieces and their islands are in
 `Lands.java`, the numbers at the top of `Shapeshifter.java`.
 
+* Each has a name of its own: Root (Red Forest), Dust (Golden Plains), Tide (Black Lakes), Hollow (caves) and Frost Shifter (White Grove). The one of the Black Spires is still plain Shifter.
 * Wakes when a player comes within 20 blocks on the arena floor. Its lands are those of the place that the arena stands in.
 * Turns into real beasts of its lands, one after another: 20% more health, 60% more damage, rare from the third on.
 * A beaten shape costs it a fifth of its health and leaves it helpless for five seconds: hit it then, and the fight is over sooner. Its shapes have no tricks either, and stagger like every boss.

@@ -7,6 +7,7 @@ import dev.spellbeasts.test.Fixtures;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent.BossBarColor;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -32,15 +33,29 @@ public final class ShapeshifterBarTests {
     public void aShapeshifterHasOneWhiteBar(GameTestHelper helper) {
         ServerPlayer player = enter(helper);
         Shapeshifter one = (Shapeshifter) Fixtures.beast(helper, ShapeshifterModule.SHAPESHIFTER, 3, MIDDLE);
+        one.setLands(Lands.WHITE_GROVE);
         helper.assertTrue(one.bar().shown().getPlayers().isEmpty(), "It still waits");
         helper.startSequence().thenWaitUntil(() -> helper.assertTrue(one.shape() != null, "It has no shape yet")).thenExecuteAfter(SOON, () -> {
             helper.assertValueEqual(one.bar().shown().getColor(), BossBarColor.WHITE, "colour");
-            helper.assertValueEqual(one.bar().shown().getName(), Rank.SHAPESHIFTER.paint(one.getName()), "name");
+            helper.assertValueEqual(one.bar().shown().getName(), Rank.SHAPESHIFTER.paint(Lands.WHITE_GROVE.shifterName()), "name");
             helper.assertTrue(one.bar().shown().getPlayers().contains(player), "It fights, so its bar shows");
             helper.assertTrue(one.shape().bar().shown().getPlayers().isEmpty(), "Its shape has no bar");
             one.discard();
             Fixtures.leave(player);
         }).thenSucceed();
+    }
+
+    @GameTest
+    public void everyShifterHasItsName(GameTestHelper helper) {
+        for (Lands lands : Lands.values()) {
+            String key = "entity.spellbeasts.shapeshifter." + lands.getSerializedName();
+            helper.assertTrue(Language.getInstance().has(key), "No text for " + key);
+        }
+        Founder founder = helper.spawn(ShapeshifterModule.FOUNDER.entity(), MIDDLE);
+        founder.setLands(Lands.WHITE_GROVE);
+        helper.assertValueEqual(founder.getName(), ShapeshifterModule.FOUNDER.entity().getDescription(), "name of The Founder");
+        founder.discard();
+        helper.succeed();
     }
 
     /** As it was before beasts had colours for how rare they are. */

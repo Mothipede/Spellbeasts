@@ -271,6 +271,12 @@ public final class Founder extends Shapeshifter {
         return null;
     }
 
+    /** It has the lands of the boss that it turns into, but not the name of their Shifter. */
+    @Override
+    protected Component getTypeName() {
+        return getType().getDescription();
+    }
+
     @Override
     protected Component barName() {
         return beastType().displayName();
