@@ -1,16 +1,7 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "spellbeasts:block/runeroot",
-      "x": 90,
-      "y": 90
-    },
-    "axis=y": {
+    "": {
       "model": "spellbeasts:block/runeroot"
-    },
-    "axis=z": {
-      "model": "spellbeasts:block/runeroot",
-      "x": 90
     }
   }
 }
