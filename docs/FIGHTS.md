@@ -271,7 +271,7 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 | Whirl (rare) | 14/10/18 | 2.6 all round | 13 | Winds itself up | Step back |
 | Falling blades (rare, every 15 s) | 20/48/24 | Two rows of 16 blades under its way, at 0.8 b/t, the second across the first | 10 | Hangs level in the air, a gold glint | One step to the side |
 
-It takes what you are holding, all of it: from your main hand, or from the other one if that is empty. It leaves a Totem of Undying alone. Then it flies off, one flight of about 20 blocks, and lets go of it where it lands. **Your things always drop from the bird.** If you hold nothing, it leaves you alone. In a lair it fights everybody.
+It takes what you are holding, all of it: from your main hand, or from the other one if that is empty. It can't take a Totem of Undying, and there is a sound when its beak slips off one. Then it flies off, one flight of about 20 blocks, and lets go of it where it lands. **Your things always drop from the bird.** If you hold nothing, it leaves you alone. In a lair it fights everybody.
 
 **Trick: the fishing rod.** Hook it in the air or on a perch and reel in: it drops what it holds and is grounded, **open 100 t**. One arrow for 8 HP or more grounds it for 30 t.
 **Low health:** a wing breaks and it can't fly any more. **Extras:** feathers, gold nuggets.
