@@ -45,8 +45,8 @@ public enum Lands implements StringRepresentable {
     /** Without the squid, because the arenas are dry. */
     BLACK_LAKES("black_lakes", BookwildModule.INK_FEN, 0x3FA7D6, Island.WATER, "riptail", "penguin", "newt", "gravemare"),
     /** Below all the others, so it has no biome. */
-    CAVES("caves", null, 0x8A6BEA, Island.CAVES, "quarrymole", "leadtoad", "web_spider", "rock_beetle", "bat"),
-    WHITE_GROVE("white_grove", BookwildModule.BLANK_PAGE, 0xD4D4E2, Island.MOUNTAINS, "rimehare", "ice_bear", "penguin", "hushmoth", "goldwing", "kitefox"),
+    CAVES("caves", null, 0x8A6BEA, Island.CAVES, "quarrymole", "leadtoad", "web_spider", "rock_beetle", "bat", "hushmoth"),
+    WHITE_GROVE("white_grove", BookwildModule.BLANK_PAGE, 0xD4D4E2, Island.MOUNTAINS, "rimehare", "ice_bear", "penguin", "goldwing", "kitefox"),
     BLACK_SPIRES("black_spires", BookwildModule.BLACK_SPIRES, 0xFF7A1C, Island.NETHER, "emberwolf", "gravemare", "lava_lizard");
 
     /** How strong the shapes of the golden plains are. With the health and damage of the others it was by far the hardest fight. */
