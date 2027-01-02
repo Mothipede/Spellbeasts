@@ -81,7 +81,7 @@ public final class BookwildBlocks {
 
     public static final Block PAGE_GRASS = ModBlocks.register("page_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block WAX_BLOOM = ModBlocks.register("wax_bloom", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
-    /** A burning mushroom of the red forest. It sets whoever touches it on fire. */
+    /** A mushroom of the red forest that drips magma. It sets whoever touches it on fire. */
     public static final Block FIRECAP = ModBlocks.register("firecap", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FIRE, p), plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block QUILL_REED = ModBlocks.register("quill_reed", DoublePlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
 
@@ -109,7 +109,7 @@ public final class BookwildBlocks {
     public static final Block EMBER_BLOOM = ModBlocks.register("ember_bloom", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.FIRE, p), plant().lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block BRAMBLE = ModBlocks.register("bramble", BrambleBlock::new, plant().sound(BlockSoundSets.SWEET_BERRY_BUSH));
     /** Only in the caves. */
-    public static final Block POISON_CAP = ModBlocks.register("poison_cap", p -> new HarmfulPlantBlock(HarmfulPlantBlock.Harm.POISON, p), plant().lightLevel(state -> 5).offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final PoisonCapBlock POISON_CAP = ModBlocks.register("poison_cap", PoisonCapBlock::new, plant().lightLevel(state -> 5).offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block RED_LILY_PAD = ModBlocks.register("red_lily_pad", RedLilyPadBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).instabreak().sound(BlockSoundSets.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED));
     public static final Block CRIMSON_STRANDS = ModBlocks.register("crimson_strands", StrandsBlock::new, plant());
