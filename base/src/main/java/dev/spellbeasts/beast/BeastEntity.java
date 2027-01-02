@@ -268,12 +268,6 @@ public abstract class BeastEntity extends Fighter {
         extra.disturb();
     }
 
-    /** Another one takes over for this one, as the last of its pack or because this one wasn't real. */
-    protected final void passOnTo(BeastEntity heir) {
-        passWorthTo(heir);
-        extra.passOnTo(heir);
-    }
-
     // What stands over the fight
 
     public final FightBar bar() {
@@ -315,16 +309,11 @@ public abstract class BeastEntity extends Fighter {
 
     // Eating and sleeping
 
-    // The animations for both are here, but only a mod built on this one makes a beast do so.
+    // The animations for both are here. Only a mod built on this one makes a beast sleep, and so far nothing makes one eat.
 
-    /** The food it is after, or null. */
-    protected final @Nullable ItemEntity bait() {
-        return extra.bait();
-    }
-
-    /** Whether it has only its bait or its sleep in mind, and nobody has disturbed it yet. */
+    /** Whether it has only its sleep in mind, and nobody has disturbed it yet. */
     protected final boolean isDistracted() {
-        return getTarget() == null && (calm() != Calm.NONE || bait() != null);
+        return getTarget() == null && calm() != Calm.NONE;
     }
 
     /** Whether it sleeps right now. Works on both sides. */
@@ -443,7 +432,6 @@ public abstract class BeastEntity extends Fighter {
     public final void liveInDen(BlockPos den, int within) {
         setHomeTo(den, within);
         hasPackInDen = true;
-        extra.onMovingIn();
     }
 
     // Prisoner of the Binders

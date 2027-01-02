@@ -14,11 +14,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * Something a player can do in this mod that an advancement can ask for, with the trigger {@code spellbeasts:deed}:
- * {@code {"deed": "tracked"}}.
+ * {@code {"deed": "founder_beaten"}}.
  */
 public enum Deed implements StringRepresentable {
-    /** Stepped on a beast's print. */
-    TRACKED("tracked"),
     /** Went into the Bookwild. */
     BOOKWILD_ENTERED("bookwild_entered"),
     /** Was in the fight when The Founder was beaten. */

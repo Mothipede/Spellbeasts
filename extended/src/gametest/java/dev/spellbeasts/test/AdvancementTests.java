@@ -14,7 +14,6 @@ public final class AdvancementTests {
     @GameTest
     public void everyDeedGivesItsAdvancement(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        expect(helper, player, "something_out_there", Deed.TRACKED);
         expect(helper, player, "between_the_lines", Deed.BOOKWILD_ENTERED);
         expect(helper, player, "founder", Deed.FOUNDER_BEATEN);
         Fixtures.leave(player);
@@ -24,7 +23,7 @@ public final class AdvancementTests {
     /** Each one the tab shows, so that a file with a mistake doesn't just go missing. */
     @GameTest
     public void everyAdvancementLoads(GameTestHelper helper) {
-        for (String name : new String[] {"something_out_there", "rune_key", "between_the_lines", "runesilver", "tablet", "all_tablets", "founder"}) {
+        for (String name : new String[] {"rune_key", "between_the_lines", "runesilver", "tablet", "all_tablets", "founder"}) {
             var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
             helper.assertTrue(advancement != null, "Didn't load: " + name);
             var tree = helper.getLevel().getServer().getAdvancements().tree();

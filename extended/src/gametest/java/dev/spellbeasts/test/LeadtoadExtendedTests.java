@@ -2,21 +2,10 @@ package dev.spellbeasts.test;
 
 import net.minecraft.world.phys.Vec3;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.Hunts;
-import dev.spellbeasts.beast.leadtoad.Leadtoad;
-import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
-import java.util.List;
-import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
@@ -33,44 +22,6 @@ public final class LeadtoadExtendedTests {
         helper.assertValueInBetween(1, Fixtures.count(helper, Items.MAGMA_CREAM), 2, "magma cream");
         Fixtures.leave(player);
         helper.succeed();
-    }
-
-    @GameTest(maxTicks = 200)
-    public void aHuntBringsItInTheNether(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-        // The Nether of the test server is flat: basalt deltas everywhere, with the ground at 4.
-        BlockPos at = new BlockPos(1000, 4, 1000);
-        // Beasts appear up to 40 blocks away, but only where creatures move. On the test server that is just the player's own chunk.
-        ChunkPos middle = ChunkPos.containing(at);
-        List<ChunkPos> land = ChunkPos.rangeClosed(middle, 3).toList();
-        land.forEach(chunk -> nether.setChunkForced(chunk.x(), chunk.z(), true));
-        // Stops the clock until it has loaded, however busy the computer is.
-        nether.waitForEntities(middle, 3);
-        // And it has no roof. Without one nothing counts as a cave, and in the Nether beasts only come in caves.
-        roof(nether, land, Blocks.NETHERRACK);
-        player.teleportTo(nether, at.getX(), at.getY(), at.getZ(), Set.of(), 0, 0, false);
-        helper.succeedWhen(() -> {
-            BeastEntity beast = Hunts.start(player);
-            helper.assertTrue(beast != null, "Nothing has come");
-            // Others live here too.
-            beast.discard();
-            helper.assertTrue(beast instanceof Leadtoad, "It was a " + beast.getType());
-            helper.assertTrue(nether.getBiome(beast.blockPosition()).is(LeadtoadModule.TYPE.biomes()), "It came where it doesn't live");
-            double distance = beast.position().subtract(player.position()).horizontalDistance();
-            helper.assertTrue(distance > 18 && distance < 42, "It came " + distance + " blocks away");
-            roof(nether, land, Blocks.AIR);
-            land.forEach(chunk -> nether.setChunkForced(chunk.x(), chunk.z(), false));
-            Fixtures.leave(player);
-        });
-    }
-
-    private static void roof(ServerLevel level, List<ChunkPos> land, Block block) {
-        for (ChunkPos chunk : land) {
-            for (BlockPos pos : BlockPos.betweenClosed(chunk.getMinBlockX(), 30, chunk.getMinBlockZ(), chunk.getMaxBlockX(), 30, chunk.getMaxBlockZ())) {
-                level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
-        }
     }
 
     @GameTest(maxTicks = 100, skyAccess = true)

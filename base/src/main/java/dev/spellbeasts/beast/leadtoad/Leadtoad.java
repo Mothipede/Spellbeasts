@@ -644,8 +644,8 @@ public class Leadtoad extends BeastEntity {
     }
 
     /**
-     * Whether it should be heard from afar. It is low, and the Nether keeps no tracks, so until a fight begins its voice is
-     * what gives it away.
+     * Whether it should be heard from afar. It is low and easily overlooked, so until a fight begins its voice is what gives
+     * it away.
      */
     private boolean isCalling() {
         return !isNoAi() && getTarget() == null;

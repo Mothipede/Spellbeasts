@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.hornsnail;
 
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.curse.Affliction;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
@@ -32,7 +33,7 @@ public final class HornSnailModule {
 
     /** Loads this class, which registers the beast. */
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().spawns((level, pos, hunter) -> true));
+        BeastTraits.add(TYPE, curse -> curse.curse().inBookwildCaves().spawns(SpawnRule.ANYWHERE));
         // Heavy limbs, slower.
         Affliction.CLINGER.alsoLeftBy(TYPE.id());
     }

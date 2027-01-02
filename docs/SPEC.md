@@ -17,26 +17,25 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 - **Works with shader packs.** Vanilla render types only: no own shaders, post effects or render targets.
 
 ## The core loop
-1. **Track.** At night, pawprints in its colour lead towards a beast nearby. Each beast also has a sound you learn to recognise.
+1. **Find a lair.** A map leads to one. No beast roams the Overworld or the Nether. Each beast also has a sound you learn to recognise.
 2. **Work out its trick and beat it.** Gear with a rune gets one of its enchantments, or a higher level of one it has, just as in a lair (`Rewards`).
-3. **Come back for the one that beat you.** A beast that kills you gets a name and returns for you, one level higher.
 
 **Levels.** Wild beasts are always level III. Higher level means tougher.
 
 ## Beasts of the normal world
-| Id | Lives in | The trick |
-|---|---|---|
-| `emberwolf` | plains, savanna, taiga; packs of 3-4 at night | The pack circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
-| `razorback` | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
-| `goldwing` | windswept hills and forests, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies off with it and drops it where it lands. Hooked with a fishing rod it drops to the ground. |
-| `stormheron` | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. It is a boss now, so it has no trick. |
-| `anvilback` | badlands, desert, stony shore | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
-| `quarrymole` | underground, stone layers, near players who mine | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |
-| `hushmoth` | lush caves, dripstone, deep dark edges | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
-| `mending_stag` | flower forest, birch, meadow | Heals its herd. A goat horn scatters the herd, so you can fight it alone. |
-| `leadtoad` | Nether: basalt deltas, nether wastes, crimson forest | Heavy on the ground, light in the air: hit it while it hops. |
-| `mockmonkey` | jungles; three in the trees | Copies you. Jump just after one has landed, and it misses its branch. |
-| `rimehare` | snowy land, ice caves | Lays ice round you and under you, and shatters it. Break a piece first and it falls. |
+| Id | The trick |
+|---|---|
+| `emberwolf` | A pack of 3 or 4. It circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
+| `razorback` | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
+| `goldwing` | Large magpie. Steals a gem or ingot, flies off with it and drops it where it lands. Hooked with a fishing rod it drops to the ground. |
+| `stormheron` | Marks the ground, then calls a bolt. It is a boss now, so it has no trick. |
+| `anvilback` | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
+| `quarrymole` | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |
+| `hushmoth` | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
+| `mending_stag` | Heals its herd. A goat horn scatters the herd, so you can fight it alone. |
+| `leadtoad` | Heavy on the ground, light in the air: hit it while it hops. |
+| `mockmonkey` | Three in the trees, which copy you. Jump just after one has landed, and it misses its branch. |
+| `rimehare` | Lays ice round you and under you, and shatters it. Break a piece first and it falls. |
 
 **The curses** (the mid-game Banemoor idea: random fights, a fright you didn't ask for). They roam the Rune Wilds. Every fifth night is cursed there: a bell tolls, the sky turns green-black, and Clingers come until the morning, which come at no other time. The Overworld has none of this.
 | Id | Fight |
@@ -66,7 +65,7 @@ Curses and the enchantments that a higher level would do nothing for stay at the
 **Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (every chain that hits snatches what you hold and throws it behind him), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
 
 ## Code contracts
-Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. What roams by night, the curses and the Rune Wilds are Extended.
+Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. The curses and the Rune Wilds are Extended.
 
 - **Feature modules.** Each feature registers itself through one class with `public static void register()` (`beast/emberwolf/EmberwolfModule`, and `client/beast/emberwolf/EmberwolfClientModule`). `Modules.java` and `ClientModules.java` hold the only shared lists, and only the lead edits them.
 - **Beasts.** `beast/BeastEntity` (extends `Monster`) holds level and the place it appeared. What Extended adds to it is in `ExtendedBeast`. What it shares with Binders and bosses is in its parent `beast/Fighter`: attacks, the open state (`isOpen()`) and synced animation. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
@@ -76,7 +75,7 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 - **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
 - **Config.** `config/spellbeasts.json`, read once at start, with safe defaults. Extended has its own, `config/spellbeasts_extended.json`.
-- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `tracks`, `kit`, `camp`, `cursednight`, and with the Rune Wilds also `rune_wilds`. This is the quick way to try things.
+- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `kit`, `camp`, `cursednight`, and with the Rune Wilds also `rune_wilds`. This is the quick way to try things.
 
 ## Done means
 1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.
@@ -89,7 +88,7 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 ## Build order
 1. Core: base beast, modules, lang merge, test command, test setup.
 2. The eight beasts and their art. **First playable jar.**
-3. Tracks, enchanting change.
+3. Enchanting change.
 4. Curses and cursed nights, Binders and camps.
 5. The Rune Wilds and runesilver.
 6. Shifters, the altar, the colosseum and The Founder.
