@@ -8,6 +8,7 @@ import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.bookwild.BrambleBlock;
+import dev.spellbeasts.bookwild.PoisonCapBlock;
 import dev.spellbeasts.bookwild.ThornyEndsDecorator;
 import dev.spellbeasts.gate.GateModule;
 import dev.spellbeasts.test.Fixtures;
@@ -24,14 +25,16 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -45,6 +48,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -279,6 +283,28 @@ public class BookwildTests {
         helper.getLevel().getBlockState(at).entityInside(helper.getLevel(), at, player, InsideBlockEffectApplier.NOOP, true);
         helper.assertValueEqual(player.getRemainingFireTicks(), 40, "ticks on fire from a firecap");
         helper.assertTrue(!player.hasEffect(MobEffects.POISON), "a firecap should not poison");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** One, two or three of them, whatever the player does, but never more than one to take along. */
+    @GameTest
+    public void poisonCapsStandLikeCandles(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2.0, 0.5));
+        ItemStack caps = new ItemStack(BookwildBlocks.POISON_CAP, 64);
+        player.setItemInHand(InteractionHand.MAIN_HAND, caps);
+        Set<Integer> seen = new HashSet<>();
+        for (int i = 0; i < 25; i++) {
+            BlockPos ground = helper.absolutePos(new BlockPos(1 + i % 5, 1, 1 + i / 5));
+            helper.getLevel().setBlockAndUpdate(ground, BookwildBlocks.CRIMSON_MOSS.defaultBlockState());
+            caps.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(ground).add(0, 0.5, 0), Direction.UP, ground, false)));
+            BlockState placed = helper.getLevel().getBlockState(ground.above());
+            helper.assertTrue(placed.is(BookwildBlocks.POISON_CAP), "nothing placed on " + ground);
+            seen.add(placed.getValue(PoisonCapBlock.MUSHROOMS));
+            List<ItemStack> drops = Block.getDrops(placed, helper.getLevel(), ground.above(), null, null, ItemStack.EMPTY);
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1, "drops " + drops);
+        }
+        helper.assertTrue(seen.equals(Set.of(1, 2, 3)), "only saw " + seen);
         Fixtures.leave(player);
         helper.succeed();
     }

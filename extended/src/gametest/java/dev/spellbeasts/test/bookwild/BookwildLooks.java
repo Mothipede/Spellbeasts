@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.BookwildTour;
+import dev.spellbeasts.bookwild.PoisonCapBlock;
 import dev.spellbeasts.bookwild.CaveBlocks;
 import dev.spellbeasts.bookwild.LandmarkFeature;
 import java.util.Comparator;
@@ -234,16 +235,20 @@ public class BookwildLooks implements FabricClientGameTest {
             BlockPos.betweenClosed(pos.offset(-4, 0, -1), pos.offset(4, 4, 6)).forEach(p -> wild.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()));
             BlockPos.betweenClosed(pos.offset(-4, -1, -1), pos.offset(4, -1, 6)).forEach(p -> wild.setBlockAndUpdate(p, BookwildBlocks.CRIMSON_MOSS.defaultBlockState()));
             wild.setBlockAndUpdate(pos.offset(1, 0, 3), BookwildBlocks.EMBER_BLOOM.defaultBlockState());
-            wild.setBlockAndUpdate(pos.offset(0, 0, 3), BookwildBlocks.POISON_CAP.defaultBlockState());
+            for (int i = 1; i <= 3; i++) {
+                wild.setBlockAndUpdate(pos.offset(3 - 2 * i, 0, 5), BookwildBlocks.POISON_CAP.defaultBlockState().setValue(PoisonCapBlock.MUSHROOMS, i));
+            }
             wild.setBlockAndUpdate(pos.offset(-1, 0, 3), BookwildBlocks.BRAMBLE.defaultBlockState());
             wild.setBlockAndUpdate(pos.offset(2, 0, 3), BookwildBlocks.FIRECAP.defaultBlockState());
             return pos;
         });
         BookwildPictures.look(world, middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0, 22);
         BookwildPictures.shoot(context, world, "look_plants");
-        // The flames of the firecap move.
-        for (int i = 0; i < 16; i++) {
-            context.waitTicks(2);
+        world.getServer().runOnServer(server -> server.getLevel(BookwildModule.DIMENSION).removeBlock(middle.offset(-1, 0, 3), false));
+        BookwildPictures.look(world, middle.getX() - 0.5, middle.getY() - 0.8, middle.getZ() + 2.9, 0, 15);
+        BookwildPictures.shoot(context, world, "poison_caps");
+        // The magma of the firecap drips.
+        for (int i = 0; i < 42; i++) {
             BookwildPictures.look(world, middle.getX() + 2.5, middle.getY() - 0.9, middle.getZ() + 2.0, 0, 10);
             BookwildPictures.shoot(context, world, "firecap_" + i);
         }
