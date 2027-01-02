@@ -114,7 +114,7 @@ public class BookwildTests {
             }
             List<ItemStack> drops = drops(helper, block, pickaxe);
             Item expected = block == BookwildBlocks.RUNESILVER_ORE ? BookwildItems.RAW_RUNESILVER
-                : block == CaveBlocks.RUNEROOT ? BookwildItems.RUNEROOT_STICK
+                : block == CaveBlocks.ROOTED_ROCK ? CaveBlocks.RUNEROOT.asItem()
                 : block == BookwildBlocks.PAPER_TURF || block == BookwildBlocks.CRIMSON_MOSS ? BookwildBlocks.PAPER_SOIL.asItem()
                 : block.asItem();
             helper.assertTrue(drops.size() == 1 && drops.getFirst().is(expected), name + " dropped " + drops);

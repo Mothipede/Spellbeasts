@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -39,16 +40,19 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -402,27 +406,33 @@ public final class RunesilverTests {
     }
 
     @GameTest
-    public void runerootNeedsAnAxeAsHardAsNetherite(GameTestHelper helper) {
+    public void rootedRockIsMinedLikeRunesilverOre(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BlockPos root = new BlockPos(5, 2, 5);
-        Item stick = BookwildItems.RUNEROOT_STICK, block = CaveBlocks.RUNEROOT.asItem();
-        for (ItemStack tool : List.of(new ItemStack(Items.DIAMOND_AXE), new ItemStack(Items.NETHERITE_PICKAXE), new ItemStack(Items.NETHERITE_AXE), new ItemStack(BookwildItems.RUNESILVER_AXE),
-                with(helper, Items.NETHERITE_AXE, Enchantments.SILK_TOUCH, 1))) {
-            helper.setBlock(root, CaveBlocks.RUNEROOT);
+        BlockPos rock = new BlockPos(5, 2, 5);
+        for (ItemStack tool : List.of(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.NETHERITE_AXE), new ItemStack(Items.NETHERITE_PICKAXE),
+                new ItemStack(BookwildItems.RUNESILVER_PICKAXE), with(helper, Items.NETHERITE_PICKAXE, Enchantments.SILK_TOUCH, 1))) {
+            helper.setBlock(rock, CaveBlocks.ROOTED_ROCK);
             player.setItemInHand(InteractionHand.MAIN_HAND, tool);
-            player.gameMode.destroyBlock(helper.absolutePos(root));
+            player.gameMode.destroyBlock(helper.absolutePos(rock));
         }
-        helper.assertValueEqual(Fixtures.count(helper, stick), 2, "sticks, one from netherite and one from runesilver");
-        helper.assertValueEqual(Fixtures.count(helper, block), 1, "blocks, only with Silk Touch");
+        helper.assertValueEqual(Fixtures.count(helper, CaveBlocks.RUNEROOT.asItem()), 2, "roots, one from netherite and one from runesilver");
+        helper.assertValueEqual(Fixtures.count(helper, CaveBlocks.ROOTED_ROCK.asItem()), 1, "blocks, only with Silk Touch");
+        for (int i = 0; i < 20; i++) {
+            helper.setBlock(rock, CaveBlocks.ROOTED_ROCK);
+            player.setItemInHand(InteractionHand.MAIN_HAND, with(helper, Items.NETHERITE_PICKAXE, Enchantments.FORTUNE, 3));
+            player.gameMode.destroyBlock(helper.absolutePos(rock));
+        }
+        int more = Fixtures.count(helper, CaveBlocks.RUNEROOT.asItem()) - 2;
+        helper.assertTrue(more > 20, "Fortune should give more than 20 roots from 20 blocks, not " + more);
         Fixtures.leave(player);
         helper.succeed();
     }
 
     @GameTest
-    public void runerootsOnTopOfEachOtherJoin(GameTestHelper helper) {
+    public void rootsInTheRockJoin(GameTestHelper helper) {
         BlockPos low = new BlockPos(5, 2, 5);
         for (int i = 0; i < 3; i++) {
-            helper.setBlock(low.above(i), CaveBlocks.RUNEROOT);
+            helper.setBlock(low.above(i), CaveBlocks.ROOTED_ROCK);
         }
         assertJoined(helper, low, true, false);
         assertJoined(helper, low.above(), true, true);
@@ -434,8 +444,45 @@ public final class RunesilverTests {
     }
 
     private static void assertJoined(GameTestHelper helper, BlockPos pos, boolean up, boolean down) {
-        helper.assertBlockProperty(pos, RunerootBlock.UP, up);
-        helper.assertBlockProperty(pos, RunerootBlock.DOWN, down);
+        helper.assertBlockProperty(pos, BlockStateProperties.UP, up);
+        helper.assertBlockProperty(pos, BlockStateProperties.DOWN, down);
+    }
+
+    /** Uses a runeroot on one side of a block, as a right click does. */
+    private static void put(GameTestHelper helper, ServerPlayer player, BlockPos on, Direction side) {
+        BlockPos pos = helper.absolutePos(on);
+        ItemStack root = new ItemStack(CaveBlocks.RUNEROOT);
+        player.setItemInHand(InteractionHand.MAIN_HAND, root);
+        root.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false)));
+    }
+
+    @GameTest
+    public void runerootHangsOnWalls(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        // A wall of two blocks that hangs in the air, and a root on each, and one more below where the wall has ended.
+        BlockPos wall = new BlockPos(5, 5, 5), root = wall.north();
+        helper.setBlock(wall, Blocks.STONE);
+        helper.setBlock(wall.below(), Blocks.STONE);
+        put(helper, player, wall, Direction.NORTH);
+        put(helper, player, wall.below(), Direction.NORTH);
+        put(helper, player, root.below(), Direction.DOWN);
+        for (int i = 0; i < 3; i++) {
+            helper.assertBlockPresent(CaveBlocks.RUNEROOT, root.below(i));
+            helper.assertBlockProperty(root.below(i), RunerootBlock.FACING, Direction.NORTH);
+            assertJoined(helper, root.below(i), i > 0, i < 2);
+        }
+        put(helper, player, wall, Direction.UP);
+        helper.assertBlockProperty(wall.above(), RunerootBlock.FACING, Direction.UP);
+        // Without the wall all of them drop.
+        helper.setBlock(wall, Blocks.AIR);
+        helper.setBlock(wall.below(), Blocks.AIR);
+        helper.runAfterDelay(5, () -> {
+            helper.assertBlockNotPresent(CaveBlocks.RUNEROOT, root);
+            helper.assertBlockNotPresent(CaveBlocks.RUNEROOT, root.below(2));
+            helper.assertValueEqual(Fixtures.count(helper, CaveBlocks.RUNEROOT.asItem()), 4, "roots that dropped");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
     }
 
     @GameTest

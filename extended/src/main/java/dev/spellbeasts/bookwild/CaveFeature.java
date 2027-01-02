@@ -226,7 +226,7 @@ public class CaveFeature implements Feature {
                 top++;
             }
             for (int at = y; at < top; at++) {
-                BlockState root = CaveBlocks.RUNEROOT.defaultBlockState().setValue(RunerootBlock.DOWN, at > y).setValue(RunerootBlock.UP, at < top - 1);
+                BlockState root = CaveBlocks.ROOTED_ROCK.defaultBlockState().setValue(RootedRockBlock.DOWN, at > y).setValue(RootedRockBlock.UP, at < top - 1);
                 level.setBlock(pos.set(x, at, z), root, Block.UPDATE_CLIENTS);
             }
         }

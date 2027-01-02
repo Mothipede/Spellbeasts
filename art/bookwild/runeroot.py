@@ -1,7 +1,8 @@
-"""Paints the runeroot into the wild rock and writes its models.   python3 art/bookwild/runeroot.py   (needs Pillow)
+"""Paints the runeroot and writes its models.   python3 art/bookwild/runeroot.py   (needs Pillow)
 
-Every side of the block has a root of its own. Blocks of runeroot on top of each other share one long root, so there is a
-picture for a block with no runeroot above and below it ("one"), and for the top, the middle and the bottom of a long root."""
+There are four drawings, and each is painted into the wild rock for the walls of the caves, and alone for the root that players put on
+walls. Blocks on top of each other share one long root, so each drawing has a part for a block with no other above and below it ("one"),
+and for the top, the middle and the bottom of a long root."""
 import json
 import math
 from pathlib import Path
@@ -34,8 +35,8 @@ SIDES += [{part: [[(16 - x, y, width) for x, y, width in strand] for strand in s
 
 
 def wood(strands):
-    """Which pixels are wood: how light each one is, and which of them are thick enough to stand out of the rock."""
-    light, thick = {}, set()
+    """Which pixels are wood, and how light each one is."""
+    light = {}
     for strand in reversed(strands):
         for (x0, y0, w0), (x1, y1, w1) in zip(strand, strand[1:]):
             length = math.hypot(x1 - x0, y1 - y0)
@@ -57,8 +58,7 @@ def wood(strands):
                         if abs(dy * across[0] - dx * across[1]) <= .5 and abs(side) <= width / 2:
                             shade = 3 if side < -width * .17 else 0 if side > width * .25 else 2
                             light[px, py] = shade if width > 2 else min(shade, 2) or 1
-                            thick.add((px, py))
-    return light, thick
+    return light
 
 
 def paint(light):
@@ -69,63 +69,59 @@ def paint(light):
             picture.putpixel((x, y), shade)
     for x, y in light:
         rock(x - 1, y, LIT_ROCK if y % 3 else SHADED_ROCK)
+    # The shadow that the root throws to the lower right, darker beside thick wood.
     for x, y in light:
-        rock(x, y + 1, SHADED_ROCK)
+        rock(x + 1, y + 2, SHADED_ROCK)
+        rock(x + 2, y + 1, SHADED_ROCK)
+    for x, y in light:
+        rock(x, y + 1, DEEP_ROCK)
         rock(x + 1, y, DEEP_ROCK)
     for pixel, shade in light.items():
         picture.putpixel(pixel, WOOD[shade])
     return picture
 
 
-def boxes(thick):
-    """The thick pixels as few boxes: (left, top, right, bottom)."""
-    left = set(thick)
-    while left:
-        x, y = min(left, key=lambda pixel: (pixel[1], pixel[0]))
-        right, low = x, y + 1
-        while (right, y) in left:
-            right += 1
-        while all((i, low) in left for i in range(x, right)) and (x - 1, low) not in left and (right, low) not in left:
-            low += 1
-        left -= {(i, j) for i in range(x, right) for j in range(y, low)}
-        yield x, y, right, low
+def flat(end, start, sheet, number, side, sides):
+    """One flat picture from the sheet. The sheet has a column for each of the four drawings and a row for each part."""
+    at = [side * 4, number * 4, side * 4 + 4, number * 4 + 4]
+    return {'from': start, 'to': end, 'faces': {face: {'uv': at if face == sides[0] else [at[2], at[1], at[0], at[3]], 'texture': sheet} for face in sides}}
 
 
-def model(number, drawn):
-    """A block of rock, with the thick wood of every side one pixel in front of it."""
-    def uv(side, x0, y0, x1, y1):
-        return [side * 4 + x0 / 4, number * 4 + y0 / 4, side * 4 + x1 / 4, number * 4 + y1 / 4]
-    names = ['north', 'east', 'south', 'west']
-    cube = {name: {'uv': uv(side, 0, 0, 16, 16), 'texture': '#root', 'cullface': name} for side, name in enumerate(names)}
-    cube |= {name: {'uv': [0, 0, 16, 16], 'texture': '#rock', 'cullface': name} for name in ('up', 'down')}
-    elements = [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': cube}]
-    for side, name in enumerate(names):
-        for x0, y0, x1, y1 in boxes(drawn[side][1]):
-            # Seen from outside, x runs to the west on the north side, to the north on the east side, and so on.
-            start, end = {
-                'north': ((16 - x1, -1), (16 - x0, 0)), 'south': ((x0, 16), (x1, 17)),
-                'east': ((16, 16 - x1), (17, 16 - x0)), 'west': ((-1, x0), (0, x1)),
-            }[name]
-            faces = {
-                name: uv(side, x0, y0, x1, y1), 'up': uv(side, x0, y0, x1, y0 + 1), 'down': uv(side, x0, y1 - 1, x1, y1),
-                names[side - 3]: uv(side, x0, y0, x0 + 1, y1), names[side - 1]: uv(side, x1 - 1, y0, x1, y1),
-            }
-            elements.append({'from': [start[0], 16 - y1, start[1]], 'to': [end[0], 16 - y0, end[1]], 'faces': {face: {'uv': at, 'texture': '#root'} for face, at in faces.items()}})
-    return {'parent': 'minecraft:block/block', 'textures': {'root': 'spellbeasts:block/runeroot', 'rock': 'spellbeasts:block/pressed_paper', 'particle': 'spellbeasts:block/pressed_paper'}, 'elements': elements}
+def write(kind, name, content):
+    (ASSETS / kind / f'{name}.json').write_text(json.dumps(content, indent=2) + '\n')
 
 
 def main():
-    sheet = Image.new('RGB', (64, 64))
-    variants = {}
+    in_rock, alone = Image.new('RGB', (64, 64)), Image.new('RGBA', (64, 64))
+    rock_states, root_states = {}, {}
     for number, (part, (above, below)) in enumerate(PARTS.items()):
-        drawn = [wood(side[part]) for side in SIDES]
-        for side, (light, _) in enumerate(drawn):
-            sheet.paste(paint(light), (side * 16, number * 16))
-        name = 'runeroot' if part == 'one' else f'runeroot_{part}'
-        (ASSETS / f'models/block/{name}.json').write_text(json.dumps(model(number, drawn)) + '\n')
-        variants[f'down={str(below).lower()},up={str(above).lower()}'] = {'model': f'spellbeasts:block/{name}'}
-    sheet.save(ASSETS / 'textures/block/runeroot.png')
-    (ASSETS / 'blockstates/runeroot.json').write_text(json.dumps({'variants': variants}, indent=2) + '\n')
+        suffix = '' if part == 'one' else f'_{part}'
+        joins = f'down={str(below).lower()},up={str(above).lower()}'
+        for side, strands in enumerate(SIDES):
+            light = wood(strands[part])
+            in_rock.paste(paint(light), (side * 16, number * 16))
+            for (x, y), shade in light.items():
+                alone.putpixel((side * 16 + x, number * 16 + y), WOOD[shade] + (255,))
+            write('models/block', f'runeroot{suffix}_{side + 1}', {
+                'ambientocclusion': False, 'textures': {'root': 'spellbeasts:block/runeroot', 'particle': 'spellbeasts:block/rooted_rock'},
+                'elements': [flat([16, 16, 15.2], [0, 0, 15.2], '#root', number, side, ['north', 'south'])]})
+        # Rock with the four drawings around it, which the game turns at random.
+        faces = {face: {'uv': [side * 4, number * 4, side * 4 + 4, number * 4 + 4], 'texture': '#root', 'cullface': face} for side, face in enumerate(['north', 'east', 'south', 'west'])}
+        faces |= {face: {'texture': '#rock', 'cullface': face} for face in ('up', 'down')}
+        write('models/block', f'rooted_rock{suffix}', {
+            'parent': 'minecraft:block/block', 'textures': {'root': 'spellbeasts:block/rooted_rock', 'rock': 'spellbeasts:block/pressed_paper', 'particle': 'spellbeasts:block/pressed_paper'},
+            'elements': [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': faces}]})
+        rock_states[joins] = [{'model': f'spellbeasts:block/rooted_rock{suffix}', 'y': turn} for turn in (0, 90, 180, 270)]
+        for turn, facing in enumerate(['north', 'east', 'south', 'west']):
+            root_states[f'{joins},facing={facing}'] = [{'model': f'spellbeasts:block/runeroot{suffix}_{side}', 'y': turn * 90} for side in (1, 2, 3, 4)]
+        for facing, tilt in (('up', 270), ('down', 90)):
+            # These never join, but every state needs a model.
+            root_states[f'{joins},facing={facing}'] = [{'model': f'spellbeasts:block/runeroot_{side}', 'x': tilt, 'y': turn} for side in (1, 2, 3, 4) for turn in (0, 90, 180, 270)]
+    in_rock.save(ASSETS / 'textures/block/rooted_rock.png')
+    alone.save(ASSETS / 'textures/block/runeroot.png')
+    alone.crop((0, 0, 16, 16)).save(ASSETS / 'textures/item/runeroot.png')
+    write('blockstates', 'rooted_rock', {'variants': rock_states})
+    write('blockstates', 'runeroot', {'variants': root_states})
 
 
 main()

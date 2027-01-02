@@ -34,13 +34,16 @@ public class RunerootPictures implements FabricClientGameTest {
             client.options.renderDistance().set(6);
             client.options.simulationDistance().set(5);
             client.options.vignette().set(false);
-            client.gui.hud.toggle();
+            if (!client.gui.hud.isHidden()) {
+                client.gui.hud.toggle();
+            }
         });
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(state -> {
             state.setSeed("paper");
             state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }).create()) {
             world.getServer().runCommand("gamerule send_command_feedback false");
+            decorate(context, world);
             List<View> views = new ArrayList<>();
             world.getServer().runOnServer(server -> find(server.getLevel(BookwildModule.DIMENSION), views));
             for (int i = 0; i < views.size(); i++) {
@@ -53,6 +56,29 @@ public class RunerootPictures implements FabricClientGameTest {
                 shoot(context, world, "runeroot_near_" + i);
             }
         }
+    }
+
+    /** What a player can do with the roots: on walls of different blocks, hanging on below them, on the floor and on a ceiling. */
+    private static void decorate(ClientGameTestContext context, TestSingleplayerContext world) {
+        List<String> commands = new ArrayList<>(List.of("time set 6000", "gamerule advance_time false", "gamemode creative @p", "tp @p 0.5 201 -6 0 0",
+            "fill -9 200 -8 9 200 8 minecraft:stone_bricks", "fill -9 201 4 -4 207 4 minecraft:deepslate_bricks", "fill -3 201 4 2 207 4 minecraft:white_concrete",
+            "fill 3 201 4 9 207 4 minecraft:dark_oak_planks", "fill 5 204 1 9 204 3 minecraft:dark_oak_planks"));
+        int[][] strings = {{-8, 206, 5}, {-6, 207, 3}, {-5, 203, 1}, {-2, 206, 4}, {0, 207, 2}, {1, 204, 3}, {3, 207, 6}};
+        for (int[] one : strings) {
+            commands.add("fill %d %d 3 %d %d 3 spellbeasts:runeroot[facing=north]".formatted(one[0], one[1] - one[2] + 1, one[0], one[1]));
+        }
+        // From the edge of the little roof, past where it ends, and below it.
+        for (int x : new int[] {5, 7, 8}) {
+            commands.add("setblock " + x + " 204 0 spellbeasts:runeroot[facing=north]");
+            commands.add("setblock " + x + " 203 0 spellbeasts:runeroot[facing=north,up=true]");
+        }
+        commands.addAll(List.of("setblock 6 203 2 spellbeasts:runeroot[facing=down]", "setblock 8 203 2 spellbeasts:runeroot[facing=down]",
+            "setblock -5 201 0 spellbeasts:runeroot[facing=up]", "setblock -3 201 1 spellbeasts:runeroot[facing=up]", "setblock 1 201 0 spellbeasts:runeroot[facing=up]",
+            "setblock -7 201 0 spellbeasts:rooted_rock", "setblock -7 202 0 spellbeasts:rooted_rock", "setblock -8 201 0 spellbeasts:runesilver_ore"));
+        commands.forEach(world.getServer()::runCommand);
+        shoot(context, world, "runeroot_placed");
+        world.getServer().runCommand("tp @p -4.5 201 -3 20 12");
+        shoot(context, world, "runeroot_placed_near");
     }
 
     private static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String name) {
@@ -68,7 +94,7 @@ public class RunerootPictures implements FabricClientGameTest {
         int walls = 0, roots = 0, ores = 0;
         for (BlockPos at : BlockPos.betweenClosed(-REACH, 5, -REACH, REACH - 1, 42, REACH - 1)) {
             BlockState state = level.getBlockState(at);
-            boolean root = state.is(CaveBlocks.RUNEROOT), ore = state.is(BookwildBlocks.RUNESILVER_ORE);
+            boolean root = state.is(CaveBlocks.ROOTED_ROCK), ore = state.is(BookwildBlocks.RUNESILVER_ORE);
             if (!root && !ore && !state.is(BookwildBlocks.PRESSED_PAPER)) {
                 continue;
             }
