@@ -194,5 +194,8 @@ runClientGameTest {
     }
 }
 
+// "-Pmods=folder" starts any of the two test runs together with the mod jars in that folder, to see whether we get along.
+providers.gradleProperty('mods').getOrNull()?.with { folder -> [runGameTest, runClientGameTest].each { it.jvmArgs "-Dfabric.addMods=$folder" } }
+
 tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }
 java { withSourcesJar() }
