@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
 /** Opens the bestiary, which is no item: with the small book in the inventory, or with a key. */
 public final class BestiaryClientModule {
-    private static final KeyMapping KEY = new KeyMapping("key.spellbeasts.bestiary", InputConstants.KEY_B, KeyMapping.Category.INVENTORY);
+    private static final KeyMapping KEY = new KeyMapping("key.spellbeasts.bestiary", InputConstants.KEY_J, KeyMapping.Category.INVENTORY);
 
     public static void register() {
         KeyMappingHelper.registerKeyMapping(KEY);

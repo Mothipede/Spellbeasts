@@ -15,7 +15,7 @@ Spellbeasts are wild beasts with magic in them. Beat one, and gear with a rune g
 2. **Find a lair.** A map leads to one. No beast roams outside them, except the curse beasts of the Rune Wilds. Every beast has a trick that leaves it **open**: sparks over its head, and it takes double damage.
 3. **Beat it.** Your gear with a rune gets one of its enchantments, or a higher level of one it has.
 
-The **Bestiary** writes itself with the first beast you fight. Open it with the small red book in your inventory, or press B.
+The **Bestiary** writes itself with the first beast you fight. Open it with the small red book in your inventory, or press J.
 
 ## 3. The first half hour
 
