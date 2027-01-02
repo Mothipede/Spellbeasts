@@ -368,7 +368,7 @@ public class BookwildWorldTests {
         helper.assertTrue(land.groundShare("blank_page", "crimson_moss") < 0.15 && land.groundShare("blank_page", "powder_snow") > 0.03
             && land.groundShare("blank_page", "white_ice") > 0.05 && land.groundShare("blank_page", "gravel") > 0.05, "the grove should be snow, ice and stone");
         assertBeachTreesAreDead(helper, wild);
-        for (String block : new String[] {"white_lily", "powder_snow", "runesilver_ore", "pale_stone", "paper_log", "page_leaves", "page_grass", "wax_bloom", "firecap", "quill_reed", "ink", "black_log", "bleached_log", "thorny_bleached_log", "crimson_leaves",
+        for (String block : new String[] {"white_lily", "frost_fern", "powder_snow", "runesilver_ore", "pale_stone", "paper_log", "page_leaves", "page_grass", "wax_bloom", "firecap", "quill_reed", "ink", "black_log", "bleached_log", "thorny_bleached_log", "crimson_leaves",
             "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "crimson_litter", "white_litter", "golden_litter", "leaf_litter", "bramble", "poison_cap",
             "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
@@ -384,6 +384,9 @@ public class BookwildWorldTests {
         }
         // A group at the edge of the forest reaches a few blocks past it.
         helper.assertTrue(forest > burning * 0.8, "firecaps outside the red forest: " + land.mushrooms);
+        System.out.println("BOOKWILD plants " + land.plants);
+        helper.assertTrue(land.plants.getOrDefault("blank_page frost_fern", 0) > land.count("frost_fern") * 0.8, "ferns outside the grove: " + land.plants);
+        helper.assertTrue(land.plants.getOrDefault("golden_plains bramble", 0) * 100 > land.biomes.getOrDefault("golden_plains", 0), "the plains should be full of brambles: " + land.plants);
         // The patches are far apart and only in the plains, of which there are few around the middle.
         BlockPos middle = BookwildSurvey.middleOf(wild, BookwildModule.GOLDEN_PLAINS);
         int chunkX = (middle.getX() >> 4) - 12, chunkZ = (middle.getZ() >> 4) - 12;

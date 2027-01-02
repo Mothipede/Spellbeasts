@@ -22,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
 public class HarmfulPlantBlock extends PaperPlantBlock {
     enum Harm { THORNS, POISON, FIRE, FROST }
 
-    /** What the White Ice Bloom grows on besides soil. */
-    private static final TagKey<Block> FROZEN_GROUND = TagKey.create(Registries.BLOCK, Spellbeasts.id("frozen_ground"));
+    /** What the White Ice Bloom and the Frost Fern grow on besides soil. */
+    static final TagKey<Block> FROZEN_GROUND = TagKey.create(Registries.BLOCK, Spellbeasts.id("frozen_ground"));
     private static final int POISON_TICKS = 70;
     /** Fire hurts once a second, so this is two hits. */
     private static final int FIRE_TICKS = 40;
