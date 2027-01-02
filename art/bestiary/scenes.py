@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 SIZE = 620
-BLOCKS = os.path.join(os.path.dirname(__file__), '../../extended/src/main/resources/assets/spellbeasts/textures/block')
+TEXTURES = os.path.join(os.path.dirname(__file__), '../../extended/src/main/resources/assets/spellbeasts/textures')
 
 
 def speckled(colour, seed, amount=18, cell=1):
@@ -131,14 +131,14 @@ def old_door(file):
 
 
 def texture(name):
-    return np.asarray(Image.open(f'{BLOCKS}/{name}.png').convert('RGBA'))
+    return np.asarray(Image.open(f'{TEXTURES}/{name}.png').convert('RGBA'))
 
 
 def keystone(x, z):
     """A keystone of Extended with its key turned. Its runes are the ones from the game, but larger, so that they can be read on a small drawing."""
     along = z in (0, 4)
     stone, band, plate = speckled((46, 35, 33), 21, 5), np.array((128, 114, 106)), np.array((98, 88, 84))
-    rune = texture('keystone_north_open' if along else 'keystone_west_open')[5:12, 5:10]
+    rune = texture('block/keystone_north_open' if along else 'block/keystone_west_open')[5:12, 5:10]
     red, cream, dark = np.array((232, 52, 32)), np.array((255, 228, 190)), np.array((44, 34, 33))
 
     def side(u, v):
@@ -164,7 +164,7 @@ def old_portal(file):
     """The ring around the portal of Extended, sunk into the ground, with a keystone in the middle of each side and something red in the corners."""
     red = set_apart(speckled((158, 34, 28), 13, 26, 2))
     stone, brick = set_apart(speckled((36, 31, 39), 11, 10)), broad_bricks((36, 31, 39), 11)
-    sky, shine = texture('bookwild_portal')[..., :3], speckled((196, 52, 36), 16, 40)
+    sky, shine = texture('block/bookwild_portal')[..., :3], speckled((196, 52, 36), 16, 40)
 
     def deep(u, v):
         size = sky.shape[1]

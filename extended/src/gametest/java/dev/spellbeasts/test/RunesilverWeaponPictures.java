@@ -13,6 +13,7 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
     private static final String[][] HELD = {
         {"trident", "runesilver_trident", "use"}, {"mace", "runesilver_mace", ""}, {"bow", "runeroot_bow", "use"}, {"crossbow", "runeroot_crossbow", "use"},
         {"crossbow_loaded", "runeroot_crossbow[" + LOADED + "]", ""},
+        {"root", "runeroot", ""}, {"stick", "runeroot_stick", ""},
     };
 
     @Override

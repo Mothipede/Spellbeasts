@@ -11,9 +11,11 @@ import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
+import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.shapeshifter.Lands;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,6 +25,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -64,9 +67,37 @@ public final class WildFindsTests {
         helper.succeed();
     }
 
+    /** Each of them opens its own page, and only that. */
+    @GameTest
+    public void whatIsInThePocketOpensItsPage(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Set<String> expected = new HashSet<>();
+        WildFinds.lookIntoPockets(player);
+        helper.assertValueEqual(Bestiary.of(player).finds(), expected, "what empty pockets tell");
+        // An ingot can come out of a chest, and says nothing about where the ore is.
+        for (var thing : Map.of(BookwildItems.RUNESILVER_INGOT, "", BookwildItems.RAW_RUNESILVER, WildFinds.RUNESILVER, BookwildItems.RUNEROOT_STICK, WildFinds.RUNEROOT,
+                BookwildItems.RUNESILVER_UPGRADE, WildFinds.UPGRADE, BookwildItems.RUNESILVER_AXE, WildFinds.gear(BookwildItems.RUNESILVER_AXE)).entrySet()) {
+            player.getInventory().setItem(0, new ItemStack(thing.getKey()));
+            WildFinds.lookIntoPockets(player);
+            if (!thing.getValue().isEmpty()) {
+                expected.add(thing.getValue());
+            }
+            helper.assertValueEqual(Bestiary.of(player).finds(), expected, "what one knows after having " + thing.getKey());
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
     @GameTest
     public void everyPageIsWritten(GameTestHelper helper) {
         List<String> needed = new ArrayList<>(List.of("chapter.wilds", "chapter.curses", "wilds.about", "curses.about", "wilds.prayer.places", "wilds.shapeshifter", "wilds.shapeshifter.rumour", "wilds.shapeshifter.known"));
+        needed.addAll(List.of("chapter.metal", "metal.where", "metal.use", "metal.holds", "metal.gear", "metal.gear.rumour", "metal.gear.known", "metal.gear.about",
+                "metal.runesilver.where", "metal.runesilver.use", "metal.runeroot.where", "metal.runeroot.use", "metal.upgrade.table", "metal.upgrade.1", "metal.upgrade.2", "metal.upgrade.3"));
+        for (String metal : List.of("runesilver", "runeroot", "upgrade")) {
+            for (String part : List.of("", ".heard", ".looks", ".rumour")) {
+                needed.add("metal." + metal + part);
+            }
+        }
         for (Lands lands : Lands.values()) {
             needed.add("wilds." + lands.getSerializedName() + ".heard");
             needed.add("wilds." + lands.getSerializedName() + ".looks");

@@ -13,6 +13,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+import metal
 import scenes
 import wilds
 from hand import FADED, INK, PAPER, RED, Pose, blend, inked, moved, noise, open_book, rough
@@ -143,11 +144,32 @@ def shapeshifters():
     return [sheet, alone]
 
 
+def metals():
+    """For the chapter about runesilver, with the same four places as the lands. fine is for the rough ones, and step for the finished ones."""
+    sheets = []
+    for draw, fine, step in zip(metal.DRAWINGS, (.35, .35, .5), (.1, .13, .1)):
+        name = draw.__name__
+        draw(f'{POSES}/{name}')
+        pose = sketch = Pose(f'{POSES}/{name}')
+        if draw in metal.SKETCHES:
+            metal.SKETCHES[draw](f'{POSES}/{name}_sketch')
+            sketch = Pose(f'{POSES}/{name}_sketch')
+        size = pose.size_within(*DRAWING)
+        sheet = Image.new('RGBA', (256, 200))
+        place(sheet, rough(sketch, size, 3, False, fine), 0, 0, DRAWING)
+        place(sheet, inked(pose, size, 3, False, step=step, shake=.3, clear=True), 128, 0, DRAWING)
+        place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=step * 4), 128, 100, SMALL)
+        save_extended(sheet, f'metal/{name}')
+        sheets.append(sheet)
+    return sheets
+
+
 def wilds_and_curses():
-    """The ribbons of both chapters lie in one picture, 16 apart."""
-    ribbon = Image.new('RGBA', (32, 96))
+    """The ribbons of all chapters of Extended but the portal lie in one picture, 16 apart."""
+    ribbon = Image.new('RGBA', (48, 96))
     ribbon_strips(ribbon, 0, ['..#....', '.##..#.', '.##.##.', '###.##.', '######.', '#######', '#######'], (142, 78, 38))
     ribbon_strips(ribbon, 16, ['.#####.', '#######', '#..#..#', '#######', '.##.##.', '.#####.', '.#.#.#.'], (52, 66, 54))
+    ribbon_strips(ribbon, 32, ['...#...', '..###..', '.##.##.', '.#...#.', '.##.##.', '..###..', '...#...'], (168, 164, 168), (142, 30, 34))
     save_extended(ribbon, 'ribbons_extended')
     return [wild_place(draw) for draw in wilds.LANDS + wilds.SITES] + shapeshifters()
 
@@ -179,12 +201,12 @@ def ribbon(sheet, x, y, length, icon, cloth, thread):
                 draw.point((x + 3 + i, y + 8 + j), fill=thread)
 
 
-def ribbon_strips(sheet, x, icon, cloth):
+def ribbon_strips(sheet, x, icon, cloth, thread=(240, 222, 182)):
     """One below the other: closed, closed and lit, and open, which lies on the page."""
     draw = ImageDraw.Draw(sheet)
-    ribbon(sheet, x, 0, 26, icon, cloth, (240, 222, 182))
-    ribbon(sheet, x, 27, 26, icon, blend(cloth, (255, 226, 170), .55), (255, 255, 255))
-    ribbon(sheet, x, 54, 39, icon, cloth, (240, 222, 182))
+    ribbon(sheet, x, 0, 26, icon, cloth, thread)
+    ribbon(sheet, x, 27, 26, icon, blend(cloth, (255, 226, 170), .55), (255, 255, 255) if sum(thread) > 400 else thread)
+    ribbon(sheet, x, 54, 39, icon, cloth, thread)
     # Cut off straight, with a shadow on the paper.
     draw.line((x, 92, x + 12, 92), fill=blend(cloth, (0, 0, 0), .45))
     draw.line((x + 1, 93, x + 13, 93), fill=(70, 45, 20, 90))
@@ -501,7 +523,7 @@ def main():
     handwriting()
     sheets = [maps(), *lore()]
     portal()
-    places = wilds_and_curses()
+    places = wilds_and_curses() + metals()
     if 'quick' not in sys.argv:
         sheets += [beast(name, seed, save_extended_beast if name in IN_EXTENDED else None) for seed, name in enumerate(names) if name not in IN_LORE]
     sheets += places
