@@ -147,14 +147,14 @@ def shapeshifters():
 def metals():
     """For the chapter about runesilver, with the same four places as the lands. fine is for the rough ones, and step for the finished ones."""
     sheets = []
-    for draw, fine, step in zip(metal.DRAWINGS, (.35, .35, .5), (.1, .1, .1)):
+    for draw, fine, step in zip(metal.DRAWINGS, (.35, .35, .5), (.1, .13, .1)):
         name = draw.__name__
         draw(f'{POSES}/{name}')
         pose = Pose(f'{POSES}/{name}')
         size = pose.size_within(*DRAWING)
         sheet = Image.new('RGBA', (256, 200))
         place(sheet, rough(pose, size, 3, False, fine), 0, 0, DRAWING)
-        place(sheet, inked(pose, size, 3, False, step=step, shake=.4), 128, 0, DRAWING)
+        place(sheet, inked(pose, size, 3, False, step=step, shake=.3, clear=True), 128, 0, DRAWING)
         place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=step * 4), 128, 100, SMALL)
         save_extended(sheet, f'metal/{name}')
         sheets.append(sheet)

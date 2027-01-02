@@ -13,35 +13,29 @@ def block(name, brighter=1.0):
     return paint
 
 
-def crystal(colour):
-    return colour.mean() > 125 or colour[0] - colour[2] > 60
-
-
-def bark(colour):
-    return colour[0] - colour[2] > 22 and colour.mean() > 60
-
-
-def in_the_wall(file, name, is_it, high, out, brighter=1.0):
-    """So many blocks of it above each other in a piece of cave wall. What isn't stone in the picture of the block stands out of the wall."""
-    picture = scenes.texture(f'block/{name}')[:16, :, :3].astype(float)
+def in_the_wall(file, picture, is_it, out, brighter=1.0):
+    """One or more blocks of it above each other in a piece of cave wall. What is_it says yes to stands out of the wall."""
+    high = len(picture) // 16
     wall = block('pressed_paper_1', 1.25)
     boxes = [((-.12, -.12, 0), (1.1, high + .06, .6), wall), ((-.3, -.12, .2), (1.3, high - .3, .7), wall), ((.72, -.12, -.16), (1.1, .08, 0), wall)]
     stone = len(boxes)
-    for row in range(16 * high):
-        for column in range(16):
-            colour = picture[row % 16, column]
-            if is_it(colour):
-                x, y = 1 - (column + 1) / 16, high - (row + 1) / 16
-                boxes.append(((x, y, -out), (x + 1 / 16, y + 1 / 16, 0), lambda u, v, colour=colour * brighter: np.broadcast_to(colour, (*np.shape(u), 3))))
+    for row, column in np.argwhere(is_it(picture.astype(float))):
+        colour = picture[row, column, :3] * brighter
+        x, y = 1 - (column + 1) / 16, high - (row + 1) / 16
+        boxes.append(((x, y, -out), (x + 1 / 16, y + 1 / 16, 0), lambda u, v, colour=colour: np.broadcast_to(colour, (*np.shape(u), 3))))
     scenes.draw(boxes, 24, 16, file, glowing=range(stone, len(boxes)))
 
 
 def runesilver(file):
-    in_the_wall(file, 'runesilver_ore', crystal, 1, .1)
+    def crystal(p):
+        return p[..., :3].mean(-1) > 100
+    in_the_wall(file, scenes.texture('block/runesilver_ore')[:16], crystal, .1)
 
 
 def runeroot(file):
-    in_the_wall(file, 'runeroot', bark, 2, .16, 1.25)
+    """One of two blocks. Its picture has one drawing in each column, and below the single block the top, the middle and the bottom of a long one."""
+    picture = scenes.texture('block/runeroot')[:, 32:48]
+    in_the_wall(file, np.concatenate([picture[16:32], picture[48:64]]), lambda p: p[..., 3] > 0, .16, 1.15)
 
 
 def upgrade(file):
