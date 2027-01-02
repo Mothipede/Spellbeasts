@@ -154,6 +154,8 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 
 **Dogs smell lairs** (Claude's small surprise, 31 December 2026). A tame wolf that walks with its owner stops within 48 blocks of a lair nobody has beaten, stares at the way in and growls. It doesn't say which beast lives there. A sitting one keeps quiet. `dogsSmellLairs` turns it off.
 
+**Dogs never go in** (moth, 2 January 2027: "they won't go in no matter what. They will stick around to the entrance"). As long as the beast lives, a tame wolf stays at the way in while its owner is in the lair or in front of it: it runs up, stops, growls into it, jumps back, runs away a bit and begins again. It doesn't follow, teleport, fight the beast or climb on the lair, and can't be pushed, pulled or carried in. Once the beast is beaten it follows as always. My picks: this begins when the owner is within 12 blocks of the way in, and in a pack of more than four only about four growl at a time. Above the sunken cave dogs wait on the water. `dogsStayOutsideLairs` turns it off. Other animals are as in the normal game: cats and parrots still follow inside, but don't fight.
+
 ## The Archivists (moth, 30 December 2026, 22:18)
 The players know them as Archivists. In the code and in ids they are still `binder`.
 - **Who they are:** something between villagers and pillagers. They take what they want, record it, save it and study it, with craft that came from another dimension.
@@ -176,8 +178,8 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 **Night hunters:** the Omen Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them. They roam the Rune Wilds and no longer come in the Overworld.
 
 ## The big vanilla bosses
-- **Ender Dragon:** a bit stronger, a few new attacks. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
-- **Wither:** a bit stronger, a few new attacks, normal drops. The first win gives +1 to every enchantment on your runed items. Later wins give 3 full runes instead.
+- **Ender Dragon:** twice its normal health (400), a few new attacks. The wind of its wings throws you 15 blocks into the sky on Hard, less on the easier difficulties. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
+- **Wither:** one and a half times its normal health (450), a few new attacks, normal drops. Below half health it calls three wither skeletons, and three more 30 seconds after the last of them is dead. The first win gives +1 to every enchantment on your runed items. Later wins give 3 full runes instead.
 
 ## Settings
 Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConfig`.

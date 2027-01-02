@@ -117,7 +117,8 @@ public final class Targets {
         return share * (1 - creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
     }
 
-    private static void fling(LivingEntity creature, Vec3 motion) {
+    /** Gives this creature exactly this motion, in blocks a tick, however much it resists being thrown. */
+    public static void fling(LivingEntity creature, Vec3 motion) {
         creature.setDeltaMovement(motion);
         // Players move themselves, so they have to be told.
         creature.syncVelocity = true;

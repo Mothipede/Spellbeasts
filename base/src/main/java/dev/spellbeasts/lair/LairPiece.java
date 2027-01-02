@@ -120,6 +120,24 @@ public abstract class LairPiece extends BuiltPiece {
         return null;
     }
 
+    /** In the world. See {@link Lairs#waitingPlace}. */
+    BlockPos waitingPlace() {
+        return inWorld(layout.entrance);
+    }
+
+    /** In the world: which way z grows. */
+    final Direction ahead() {
+        BlockPos step = world(0, 0, 1).subtract(world(0, 0, 0));
+        return Direction.getApproximateNearest(step.getX(), step.getY(), step.getZ());
+    }
+
+    /** Whether a place in the box of the first piece belongs to the lair, and not to the ground in front of it. */
+    boolean isPastTheWayIn(BlockPos pos) {
+        BlockPos from = pos.subtract(inWorld(layout.entrance));
+        Direction ahead = ahead();
+        return from.getX() * ahead.getStepX() + from.getZ() * ahead.getStepZ() > 1;
+    }
+
     /** From the coordinates of the piece to those of the world. */
     final BlockPos inWorld(BlockPos pos) {
         return world(pos.getX(), pos.getY(), pos.getZ());
