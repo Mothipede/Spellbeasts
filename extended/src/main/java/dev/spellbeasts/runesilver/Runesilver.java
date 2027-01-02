@@ -21,7 +21,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
  * gear goes one level further. So only runesilver ever gets two past the maximum.
  */
 public final class Runesilver {
-    private static final TagKey<Item> GEAR = TagKey.create(Registries.ITEM, Spellbeasts.id("runesilver_gear"));
+    public static final TagKey<Item> GEAR = TagKey.create(Registries.ITEM, Spellbeasts.id("runesilver_gear"));
     /** Those that a higher level would do nothing for, and curses. */
     private static final TagKey<Enchantment> STAYS_AT_MAXIMUM = TagKey.create(Registries.ENCHANTMENT, Spellbeasts.id("stays_at_maximum"));
 
