@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.cinder;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.DifficultyScale;
 import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.SpellBoss;
 import dev.spellbeasts.boss.Show;
@@ -13,6 +14,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -394,8 +396,9 @@ public final class Cinder extends SpellBoss {
             AABB spot = AABB.ofSize(flame.at, 1.2, 1, 1.2);
             near.stream().filter(victim -> victim.getBoundingBox().intersects(spot)).forEach(victim -> {
                 victim.igniteForSeconds(BURNS);
-                // So that it counts as its fire, although it was no blow.
-                victim.setLastHurtByMob(this);
+                if (victim instanceof Player player) {
+                    DifficultyScale.struck(player);
+                }
             });
         }
     }

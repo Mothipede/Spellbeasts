@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.lavalizard;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.DifficultyScale;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -432,8 +434,9 @@ public class LavaLizard extends BeastEntity {
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, this::mayStrike)) {
                 if (victim.position().subtract(at).horizontalDistance() <= patch.radius()) {
                     victim.igniteForSeconds(SCORCH_SECONDS);
-                    // So that it counts as its fire, although it was no blow.
-                    victim.setLastHurtByMob(this);
+                    if (victim instanceof Player player) {
+                        DifficultyScale.struck(player);
+                    }
                 }
             }
         }

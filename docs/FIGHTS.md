@@ -20,7 +20,7 @@ Timings, speeds and ranges are the same at every level: learn a beast once.
 | | Hard | Normal | Easy |
 |---|---|---|---|
 | Damage to players: every beast, rare one, boss, Archivist, curse beast, Shifter and The Founder | 100 % | 80 % | 60 % |
-| The fire, the poison and the fall after a blow, within five seconds of it | 100 % | 80 % | 60 % |
+| The fire, the poison and the fall after a blow, within six seconds of it | 100 % | 80 % | 60 % |
 | How long slowness, blindness and the like last | 100 % | 80 % | 60 % |
 | Each blow of a curse beast adds | 2.5 minutes | 2 minutes | 1.5 minutes |
 | Dying to a curse beast adds | 10 minutes | 8 minutes | 6 minutes |

@@ -64,7 +64,6 @@ public final class DifficultyTests {
         DamageSource blow = zombie.damageSources().mobAttack(zombie);
         assertTakes(helper, player, blow, Difficulty.HARD, 15, "a zombie");
         assertTakes(helper, player, blow, Difficulty.EASY, 6, "a zombie");
-        player.setLastHurtByMob(zombie);
         assertTakes(helper, player, player.damageSources().onFire(), Difficulty.EASY, 10, "fire after a zombie");
         Fixtures.leave(player);
         helper.succeed();
@@ -75,10 +74,12 @@ public final class DifficultyTests {
     public void whatFollowsABlowIsScaledToo(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
         BeastEntity wolf = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, Fixtures.MIDDLE.add(2, 0, 0));
-        for (DamageSource after : List.of(player.damageSources().onFire(), player.damageSources().magic(), player.damageSources().fall())) {
-            player.setLastHurtByMob(null);
-            assertTakes(helper, player, after, Difficulty.EASY, 10, after.getMsgId() + " by itself");
-            player.setLastHurtByMob(wolf);
+        List<DamageSource> following = List.of(player.damageSources().onFire(), player.damageSources().magic(), player.damageSources().fall());
+        following.forEach(after -> assertTakes(helper, player, after, Difficulty.EASY, 10, after.getMsgId() + " by itself"));
+        player.hurtServer(player.level(), wolf.damageSources().mobAttack(wolf), 1);
+        // Also when the beast is dead by then.
+        wolf.discard();
+        for (DamageSource after : following) {
             SCALE.forEach((difficulty, scale) -> assertTakes(helper, player, after, difficulty, 10 * scale, after.getMsgId() + " after a blow"));
         }
         Fixtures.leave(player);
