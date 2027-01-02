@@ -7,6 +7,7 @@ import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -26,6 +27,10 @@ public final class CaveBlocks {
     /** The bud at the end of each string glows. */
     public static final Block CRIMSON_VINE = ModBlocks.register("crimson_vine", HangingBlock::new, thin()
         .lightLevel(state -> state.getValue(HangingBlock.TIP) ? 14 : 0).sound(BlockSoundSets.WEEPING_VINES));
+
+    /** A root as hard as runesilver ore. Its sticks make bows and crossbows that hold as much as runesilver. */
+    public static final Block RUNEROOT = ModBlocks.register("runeroot", RotatedPillarBlock::new, BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_BLACK).requiresCorrectToolForDrops().strength(50.0F, 1200.0F).lightLevel(state -> 6).sound(BlockSoundSets.STEM));
 
     private CaveBlocks() {
     }
