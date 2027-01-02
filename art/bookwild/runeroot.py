@@ -124,4 +124,5 @@ def main():
     write('blockstates', 'runeroot', {'variants': root_states})
 
 
-main()
+if __name__ == '__main__':
+    main()

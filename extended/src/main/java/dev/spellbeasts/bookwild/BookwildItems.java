@@ -2,10 +2,11 @@ package dev.spellbeasts.bookwild;
 
 import com.google.common.collect.Iterables;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.runesilver.RunesilverTridentItem;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.runesilver.RunesilverTridentItem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
@@ -16,8 +17,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BowItem;
@@ -29,8 +32,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.equipment.ArmorMaterial;
@@ -114,6 +119,14 @@ public final class BookwildItems {
     public static final Item RUNEROOT_BOW = register("runeroot_bow", BowItem::new, new Item.Properties().durability(384).enchantable(18).repairable(CaveBlocks.RUNEROOT.asItem()));
     public static final Item RUNEROOT_CROSSBOW = register("runeroot_crossbow", CrossbowItem::new, new Item.Properties().durability(465)
         .component(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).enchantable(18).repairable(CaveBlocks.RUNEROOT.asItem()));
+
+    /** Blocks as the game's own shield does. It can't carry a banner, because it has its own picture. */
+    public static final Item RUNESILVER_SHIELD = register("runesilver_shield", ShieldItem::new, new Item.Properties().durability(336).enchantable(18)
+        .repairable(CaveBlocks.RUNEROOT.asItem()).equippableUnswappable(EquipmentSlot.OFFHAND).dispensed(DispenseBehaviorIds.EQUIPMENT)
+        .delayedComponent(DataComponents.BLOCKS_ATTACKS, lookup -> new BlocksAttacks(0.25F, 1, List.of(new BlocksAttacks.DamageReduction(90, Optional.empty(), 0, 1)),
+            new BlocksAttacks.ItemDamageFunction(3, 1, 1), Optional.of(lookup.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
+            Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK)))
+        .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK));
 
     public static final Item RUNESILVER_HELMET = armour("helmet", ArmorType.HELMET);
     public static final Item RUNESILVER_CHESTPLATE = armour("chestplate", ArmorType.CHESTPLATE);
