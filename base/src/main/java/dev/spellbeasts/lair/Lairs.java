@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -103,6 +104,26 @@ public final class Lairs {
     public static BlockPos entrance(StructureStart start) {
         StructurePiece first = start.getPieces().getFirst();
         return first instanceof LairPiece piece ? piece.inWorld(piece.entrance()) : first.getBoundingBox().getCenter();
+    }
+
+    /** Where somebody waits who doesn't dare to go in: at the {@link #entrance}, or on the water above it. */
+    static BlockPos waitingPlace(StructureStart start) {
+        return start.getPieces().getFirst() instanceof LairPiece piece ? piece.waitingPlace() : entrance(start);
+    }
+
+    /** The way one walks in. */
+    static Direction ahead(StructureStart start) {
+        return start.getPieces().getFirst() instanceof LairPiece piece ? piece.ahead() : Direction.NORTH;
+    }
+
+    /** Whether this is in, on or under the lair, and not in front of its way in. */
+    static boolean isInside(StructureStart start, BlockPos pos) {
+        for (StructurePiece piece : start.getPieces()) {
+            if (piece.getBoundingBox().isInside(pos) && (!(piece instanceof LairPiece part) || piece != start.getPieces().getFirst() || part.isPastTheWayIn(pos))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
