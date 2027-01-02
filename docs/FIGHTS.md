@@ -29,7 +29,7 @@ Timings, speeds and ranges are the same at every level: learn a beast once.
 | Hollow Gut, hungrier by | 100 % | 80 % | 60 % |
 | Toxic cave air, hearts a second | 1 | 0.8 | 0.6 |
 
-Health, attacks and timings stay the same. Our creatures don't follow the game's own rule, which halves blows on Easy and makes them half as strong again on Hard. The Ender Dragon and the Wither do, also with the attacks we gave them. Curses and toxic air stay on Peaceful and are like on Easy there. Plants that hurt are the same on every difficulty, like the game's berry bushes and cacti. `DifficultyTests` goes through every creature there is, so a new one is checked by itself.
+Health, attacks and timings stay the same. Our creatures don't follow the game's own rule, which halves blows on Easy and makes them half as strong again on Hard. The Ender Dragon and the Wither do, also with the attacks we gave them. The fall after the dragon's throw and the Wither effect of the graves go by our numbers. Curses and toxic air stay on Peaceful and are like on Easy there. Plants that hurt are the same on every difficulty, like the game's berry bushes and cacti. `DifficultyTests` goes through every creature there is, so a new one is checked by itself.
 
 **Level of a wild beast:** always III, wherever it is (moth, 1 January 2027: all of them should be about equally hard). The other levels are for what isn't wild: the shapes of the Shifters, and beasts from the command.
 

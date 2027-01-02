@@ -1,6 +1,6 @@
 package dev.spellbeasts.vanillaboss;
 
-import dev.spellbeasts.beast.DamageScale;
+import dev.spellbeasts.beast.DifficultyScale;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.HashSet;
@@ -208,7 +208,7 @@ public final class WitherAttacks {
                 }
             }
         }
-        int witherTicks = Math.round(GRAVE_WITHER_TICKS * DamageScale.of(level.getDifficulty()));
+        int witherTicks = Math.round(GRAVE_WITHER_TICKS * DifficultyScale.of(level.getDifficulty()));
         graves.tick(level, at -> {
             level.sendParticles(ParticleTypes.SOUL, true, false, at.x, at.y + 0.8, at.z, 25, 0.6, 0.6, 0.6, 0.06);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, true, false, at.x, at.y + 0.5, at.z, 25, 0.7, 0.4, 0.7, 0.02);
