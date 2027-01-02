@@ -3,7 +3,7 @@
   "show_notification": false,
   "category": "misc",
   "ingredients": [
-    "spellbeasts:inkcap"
+    "spellbeasts:firecap"
   ],
   "result": {
     "id": "minecraft:ink_sac"

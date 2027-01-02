@@ -1,5 +1,5 @@
 {
-  "feature": "spellbeasts:poison_caps",
+  "feature": "spellbeasts:firecap",
   "placement": [
     {
       "type": "minecraft:rarity_filter",
@@ -65,7 +65,7 @@
                     -1,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -74,7 +74,7 @@
                     -1,
                     0
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -83,7 +83,7 @@
                     -1,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -92,7 +92,7 @@
                     -1,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -101,7 +101,7 @@
                     -1,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -110,7 +110,7 @@
                     -1,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -119,7 +119,7 @@
                     -1,
                     0
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -128,7 +128,7 @@
                     -1,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -137,7 +137,7 @@
                     0,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -146,7 +146,7 @@
                     0,
                     0
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -155,7 +155,7 @@
                     0,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -164,7 +164,7 @@
                     0,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -173,7 +173,7 @@
                     0,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -182,7 +182,7 @@
                     0,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -191,7 +191,7 @@
                     0,
                     0
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -200,7 +200,7 @@
                     0,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -209,7 +209,7 @@
                     1,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -218,7 +218,7 @@
                     1,
                     0
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -227,7 +227,7 @@
                     1,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -236,7 +236,7 @@
                     1,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -245,7 +245,7 @@
                     1,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -254,7 +254,7 @@
                     1,
                     -1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -263,7 +263,7 @@
                     1,
                     0
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 },
                 {
                   "type": "minecraft:matching_blocks",
@@ -272,7 +272,7 @@
                     1,
                     1
                   ],
-                  "blocks": "spellbeasts:poison_cap"
+                  "blocks": "spellbeasts:firecap"
                 }
               ]
             }

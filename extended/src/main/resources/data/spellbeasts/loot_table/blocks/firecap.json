@@ -8,11 +8,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spellbeasts:inkcap"
+          "name": "spellbeasts:firecap"
         }
       ],
       "rolls": 1
     }
   ],
-  "random_sequence": "spellbeasts:blocks/inkcap"
+  "random_sequence": "spellbeasts:blocks/firecap"
 }
