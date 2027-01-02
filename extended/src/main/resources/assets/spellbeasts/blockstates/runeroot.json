@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "down=false,up=false": {
       "model": "spellbeasts:block/runeroot"
+    },
+    "down=true,up=false": {
+      "model": "spellbeasts:block/runeroot_top"
+    },
+    "down=true,up=true": {
+      "model": "spellbeasts:block/runeroot_middle"
+    },
+    "down=false,up=true": {
+      "model": "spellbeasts:block/runeroot_bottom"
     }
   }
 }

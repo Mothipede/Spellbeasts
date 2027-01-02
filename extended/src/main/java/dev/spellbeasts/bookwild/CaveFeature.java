@@ -221,8 +221,13 @@ public class CaveFeature implements Feature {
         for (int i = 0; i < RUNEROOT_PLACES; i++) {
             int x = origin.getX() + 1 + random.nextInt(14), y = DEEPEST_ORE + random.nextInt(ORE_HEIGHTS), z = origin.getZ() + 1 + random.nextInt(14);
             int length = 1 + random.nextInt(3);
-            for (int up = 0; up < length && isCaveWall(level, pos, x, y + up, z); up++) {
-                level.setBlock(pos.set(x, y + up, z), CaveBlocks.RUNEROOT.defaultBlockState(), Block.UPDATE_CLIENTS);
+            int top = y;
+            while (top < y + length && isCaveWall(level, pos, x, top, z)) {
+                top++;
+            }
+            for (int at = y; at < top; at++) {
+                BlockState root = CaveBlocks.RUNEROOT.defaultBlockState().setValue(RunerootBlock.DOWN, at > y).setValue(RunerootBlock.UP, at < top - 1);
+                level.setBlock(pos.set(x, at, z), root, Block.UPDATE_CLIENTS);
             }
         }
     }

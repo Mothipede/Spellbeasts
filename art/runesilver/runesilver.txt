@@ -3,25 +3,25 @@
 # ---- Colors of the blocks: silver from dark to light, then the reds
 pens a #120F0E b #1A1514 c #221C1A d #2A2220 e #3B302D f #4D3F3A g #7A716B h #A39A92 i #A5999B j #C6BEB4
 pens k #DFB2B5 l #E3B8BB m #D0C8C8 n #DCD6D5 o #E2DCD2 p #E6E1E0 q #EFECEA r #F7F6F4 s #FBF8F1 t #FFFFFF
-pens u #E8262A v #CA878D w #D9ABAF
+pens u #E8262A v #CA878D w #D9ABAF F #231B1A
 
 picture block/runesilver_ore 16 16
 ddededeedeeeddff
-dddaddddeeedeeed
-efaobdddeddabede
-ddaojcdefdasjcee
-dasjuceddbsjuadd
-eajuujadasjugcee
-edaujgadajugaeee
-ddfbhaddfchbeddd
-edddaeedeebedadd
-ddadfddefdddaoce
-daoaddabeddasubd
-ebojbasjbdeaugaf
-bsjubbosubddbbfe
-ajuuheajuuaddefe
-dajgbddajgaedddd
-eecadfedabeededd
+dddfddddeeedeeed
+effoddddeddffede
+ddfojddefdfsjdee
+dfsjudeddfsjuddd
+efjuujddfsjugdee
+edFujgddfjugFeee
+ddfFhFddfFhFeddd
+edddFeedeeFedfdd
+ddfdfddefdddfode
+dfodddfffeffsudd
+efojdfsjdeefugdf
+fsjudfosudddFFfe
+fjuuhdFjuudddefe
+dFjgFdeFjgdedddd
+eeFFdfeeFFdededd
 
 picture block/runesilver_block 16 16
 pppppppppppppppm
