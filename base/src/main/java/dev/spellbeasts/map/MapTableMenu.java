@@ -2,7 +2,12 @@ package dev.spellbeasts.map;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
+import java.util.Objects;
+import java.util.stream.StreamSupport;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -16,10 +21,19 @@ import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jspecify.annotations.Nullable;
 
-/** What an enchanting table does instead of enchanting: a blank map, lapis and something that stands for a land make a map to a lair there. */
+/**
+ * What an enchanting table does instead of enchanting: a map, lapis and something that stands for a land make a map to a lair there. It
+ * looks for the lair at once, so that it can refuse if there is none. Both empty maps and drawn ones will do, and a drawn one keeps its land.
+ */
 public final class MapTableMenu extends AbstractContainerMenu {
     public static final int MAP = 0;
     public static final int LAPIS = 1;
@@ -29,6 +43,13 @@ public final class MapTableMenu extends AbstractContainerMenu {
     public static final int RESULT = 3;
     private static final int INPUTS = 3;
     private static final int OWN_SLOTS = 4;
+    /** The time in each tick that the search may take. A tick has 50 million. */
+    private static final long SEARCH_NANOS = 10_000_000;
+
+    /** Why the table refuses a map. */
+    public enum Refusal {
+        NONE, NEEDS_MEDIUM, NEEDS_STRONG, NO_LAIRS
+    }
 
     private final Container inputs = new SimpleContainer(INPUTS) {
         @Override
@@ -40,11 +61,16 @@ public final class MapTableMenu extends AbstractContainerMenu {
     private final ResultContainer result = new ResultContainer();
     private final ContainerLevelAccess access;
     private final Player player;
-    /** Of the maps it makes. Only known on the server. */
+    /** The best maps it can enchant, and what empty ones become. Only known on the server. */
     private final MapStrength strength;
     /** How much lapis and how many of the thing one map takes, which the client is told. */
     private final DataSlot lapisCost = addDataSlot(DataSlot.standalone());
     private final DataSlot placeCost = addDataSlot(DataSlot.standalone());
+    private final DataSlot refusal = addDataSlot(DataSlot.standalone());
+    private final DataSlot looking = addDataSlot(DataSlot.standalone());
+    /** What is being looked for, or was. Null as long as the map or the land is missing. */
+    private @Nullable Wish wish;
+    private @Nullable LairSearch search;
     /** When it last made its sound, because a shift-click makes several maps at once. */
     private long lastSound;
 
@@ -65,7 +91,7 @@ public final class MapTableMenu extends AbstractContainerMenu {
         addSlot(new InputSlot(MAP, 80, 51, Spellbeasts.id("container/slot/map")) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(Items.MAP);
+                return LairMapItem.canEnchant(stack);
             }
         });
         addSlot(new InputSlot(LAPIS, 40, 22, Identifier.withDefaultNamespace("container/slot/lapis_lazuli")) {
@@ -127,21 +153,103 @@ public final class MapTableMenu extends AbstractContainerMenu {
         return group() != null && (inputs.getItem(PLACE).getCount() >= placeCost() || player.hasInfiniteMaterials());
     }
 
-    /** Lays the finished map out as soon as everything is there. Only on the server, which then tells the client. */
+    /** Whether the search for a lair is still going on. It can take some seconds. */
+    public boolean isLooking() {
+        return looking.get() != 0;
+    }
+
+    public Refusal refusal() {
+        return Refusal.values()[refusal.get()];
+    }
+
+    /** Starts to look for a lair as soon as the map and the land are known. Only on the server, which then tells the client. */
     @Override
     public void slotsChanged(Container container) {
         super.slotsChanged(container);
         access.execute((level, pos) -> {
-            boolean isReady = hasPlace() && hasLapis() && inputs.getItem(MAP).is(Items.MAP);
-            result.setItem(0, isReady ? LairMapItem.of(group(), strength) : ItemStack.EMPTY);
-            broadcastChanges();
+            if (level instanceof ServerLevel here) {
+                Wish now = wish(here, pos);
+                if (!Objects.equals(now, wish)) {
+                    wish = now;
+                    search = now == null || now.strength.compareTo(strength) > 0 ? null
+                            : MapTrail.searchFor(now.level, now.from, now.strength.range(), now.group, player);
+                }
+                layOut();
+                broadcastChanges();
+            }
         });
+    }
+
+    /** The game calls this every tick. */
+    @Override
+    public void broadcastChanges() {
+        if (search != null && !search.isDone()) {
+            search.step(SEARCH_NANOS);
+            if (search.isDone()) {
+                layOut();
+            }
+        }
+        super.broadcastChanges();
+    }
+
+    /** Lays out the finished map, or says why there is none. */
+    private void layOut() {
+        StructureStart lair = search != null && search.isDone() ? search.nearest() : null;
+        looking.set(search != null && !search.isDone() ? 1 : 0);
+        MapStrength needed = neededStrength();
+        refusal.set((needed.compareTo(strength) > 0 ? needed == MapStrength.STRONG ? Refusal.NEEDS_STRONG : Refusal.NEEDS_MEDIUM
+                : search != null && search.isDone() && lair == null ? Refusal.NO_LAIRS : Refusal.NONE).ordinal());
+        result.setItem(0, wish != null && lair != null && hasPlace() && hasLapis()
+                ? LairMapItem.enchant(inputs.getItem(MAP), wish.group, wish.strength, LairTarget.of(wish.level, lair)) : ItemStack.EMPTY);
+    }
+
+    /** What a map in the table takes at least. The client doesn't know how large it is. */
+    private MapStrength neededStrength() {
+        return access.evaluate((level, pos) -> {
+            MapItemSavedData land = land(level);
+            return land == null ? MapStrength.WEAK : MapStrength.ofScale(land.scale);
+        }, MapStrength.WEAK);
+    }
+
+    /** What is drawn on the map in the table, or null if it is empty. */
+    private @Nullable MapItemSavedData land(Level level) {
+        ItemStack map = inputs.getItem(MAP);
+        return map.has(DataComponents.MAP_ID) ? MapItem.getSavedData(map, level) : null;
+    }
+
+    /** What to look for with the things in the table, or null if there is nothing to look for yet. */
+    private @Nullable Wish wish(ServerLevel here, BlockPos table) {
+        BeastGroup group = group();
+        ItemStack map = inputs.getItem(MAP);
+        if (group == null || !LairMapItem.canEnchant(map)) {
+            return null;
+        }
+        MapItemSavedData land = land(here);
+        if (land != null) {
+            ServerLevel there = here.getServer().getLevel(land.dimension);
+            return there == null ? null : new Wish(there, new BlockPos(land.centerX, 0, land.centerZ), neededStrength(), group, map.get(DataComponents.MAP_ID));
+        }
+        if (!map.is(Items.MAP)) {
+            return null;
+        }
+        // For a land of another dimension an empty map looks around the place that belongs to this one over there, as a portal would.
+        ServerLevel there = hasLairs(here, group) ? here : StreamSupport.stream(here.getServer().getAllLevels().spliterator(), false)
+                .filter(level -> hasLairs(level, group)).findFirst().orElse(here);
+        double scale = DimensionType.getTeleportationScale(here.dimensionType(), there.dimensionType());
+        return new Wish(there, BlockPos.containing(table.getX() * scale, 0, table.getZ() * scale), strength, group, null);
+    }
+
+    private boolean hasLairs(ServerLevel level, BeastGroup group) {
+        return !MapTrail.searchFor(level, BlockPos.ZERO, 0, group, player).isDone();
     }
 
     private void pay(Player taker) {
         inputs.getItem(MAP).consume(1, taker);
         inputs.getItem(LAPIS).consume(lapisCost(), taker);
         inputs.getItem(PLACE).consume(placeCost(), taker);
+        // The next map leads to another lair.
+        wish = null;
+        search = null;
         inputs.setChanged();
         access.execute((level, pos) -> {
             if (lastSound != level.getGameTime()) {
@@ -186,6 +294,10 @@ public final class MapTableMenu extends AbstractContainerMenu {
         // The map that wasn't taken isn't paid for.
         result.removeItemNoUpdate(0);
         access.execute((level, pos) -> clearContainer(player, inputs));
+    }
+
+    /** A search for the lairs of a land around this place. Each drawn map has its own, because the land on it counts. */
+    private record Wish(ServerLevel level, BlockPos from, MapStrength strength, BeastGroup group, @Nullable MapId map) {
     }
 
     /** One of the three things that a map is made of. */

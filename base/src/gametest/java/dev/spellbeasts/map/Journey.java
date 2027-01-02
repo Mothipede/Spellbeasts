@@ -180,13 +180,9 @@ public final class Journey implements FabricClientGameTest {
             anvil.getSlot(2).onTake(player, sword);
             check(player.experienceLevel == 0 && Runes.uses(sword) == 3, "The sword has a rune for five levels");
             player.getInventory().setItem(0, sword);
-            player.getInventory().setItem(1, map(player));
             player.getInventory().setSelectedSlot(1);
         });
-        // The search goes on a little every tick.
-        for (int i = 0; i < 60 && !server.computeOnServer(running -> player(running).getInventory().getItem(1).has(MapsModule.TARGET)); i++) {
-            context.waitTicks(20);
-        }
+        map(context, server);
         BlockPos entrance = server.computeOnServer(running -> {
             LairTarget target = player(running).getInventory().getItem(1).get(MapsModule.TARGET);
             check(target != null, "The map has found a lair");
@@ -223,15 +219,29 @@ public final class Journey implements FabricClientGameTest {
     }
 
     /** From a real enchanting table's menu. The plains beasts are the ones that have something for every sword. */
-    private static ItemStack map(ServerPlayer player) {
-        MapTableMenu menu = new MapTableMenu(2, player.getInventory(), ContainerLevelAccess.create(player.level(), player.blockPosition()), MapStrength.ALL_SHELVES);
-        menu.getSlot(MapTableMenu.MAP).set(new ItemStack(Items.MAP));
-        menu.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI));
-        menu.getSlot(MapTableMenu.PLACE).set(new ItemStack(BeastGroup.PLAINS.mapItem()));
-        menu.clicked(MapTableMenu.RESULT, 0, ContainerInput.PICKUP, player);
-        ItemStack map = menu.getCarried().copy();
-        check(LairMapItem.groupOf(map) == BeastGroup.PLAINS, "The table has made a map: " + map);
-        return map;
+    private static void map(ClientGameTestContext context, TestServerContext server) {
+        MapTableMenu menu = server.computeOnServer(running -> {
+            ServerPlayer player = player(running);
+            MapTableMenu table = new MapTableMenu(2, player.getInventory(), ContainerLevelAccess.create(player.level(), player.blockPosition()), MapStrength.ALL_SHELVES);
+            table.getSlot(MapTableMenu.MAP).set(new ItemStack(Items.MAP));
+            table.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI));
+            table.getSlot(MapTableMenu.PLACE).set(new ItemStack(BeastGroup.PLAINS.mapItem()));
+            return table;
+        });
+        // The search goes on a little every tick.
+        for (int i = 0; i < 1200 && server.computeOnServer(running -> {
+            menu.broadcastChanges();
+            return menu.isLooking();
+        }); i++) {
+            context.waitTicks(1);
+        }
+        server.runOnServer(running -> {
+            ServerPlayer player = player(running);
+            menu.clicked(MapTableMenu.RESULT, 0, ContainerInput.PICKUP, player);
+            ItemStack map = menu.getCarried().copy();
+            check(LairMapItem.groupOf(map) == BeastGroup.PLAINS, "The table has made a map: " + map);
+            player.getInventory().setItem(1, map);
+        });
     }
 
     private static void use(ServerPlayer player, BlockPos at) {
