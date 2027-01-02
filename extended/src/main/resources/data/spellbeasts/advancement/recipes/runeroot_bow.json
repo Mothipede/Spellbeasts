@@ -17,7 +17,8 @@
   "rewards": {
     "recipes": [
       "spellbeasts:runeroot_bow",
-      "spellbeasts:runeroot_crossbow"
+      "spellbeasts:runeroot_crossbow",
+      "spellbeasts:runesilver_shield"
     ]
   }
 }

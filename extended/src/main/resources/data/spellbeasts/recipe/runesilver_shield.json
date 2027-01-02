@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "show_notification": false,
+  "template": "spellbeasts:runesilver_upgrade",
+  "base": "minecraft:shield",
+  "addition": "spellbeasts:runeroot",
+  "result": {
+    "id": "spellbeasts:runesilver_shield"
+  }
+}

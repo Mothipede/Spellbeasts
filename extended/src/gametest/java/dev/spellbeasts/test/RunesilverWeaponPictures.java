@@ -20,9 +20,10 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
     private static final String LOADED = "minecraft:charged_projectiles=[{id:'minecraft:arrow'}]";
     /** What is held, and whether it is also pictured while it is used. */
     private static final String[][] HELD = {
-        {"trident", "runesilver_trident", "use"}, {"mace", "runesilver_mace", ""}, {"bow", "runeroot_bow", "use"}, {"crossbow", "runeroot_crossbow", "use"},
-        {"crossbow_loaded", "runeroot_crossbow[" + LOADED + "]", ""},
-        {"root", "runeroot", ""},
+        {"trident", "spellbeasts:runesilver_trident", "use"}, {"trident_of_the_game", "minecraft:trident", ""}, {"mace", "spellbeasts:runesilver_mace", ""}, {"mace_of_the_game", "minecraft:mace", ""},
+        {"bow", "spellbeasts:runeroot_bow", "use"}, {"crossbow", "spellbeasts:runeroot_crossbow", "use"},
+        {"crossbow_loaded", "spellbeasts:runeroot_crossbow[" + LOADED + "]", ""},
+        {"root", "spellbeasts:runeroot", ""},
     };
 
     @Override
@@ -40,12 +41,19 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
             for (int i = 0; i < items.length; i++) {
                 run(world, "summon mannequin " + (i == 0 ? 3.9 : 2.9 - 1.55 * i) + " -60 4 {hide_description:1b,immovable:1b,Silent:1b,Rotation:[" + (i == 0 ? 75 : i == 4 ? 205 : 140) + "f,0f],equipment:{mainhand:" + items[i] + "}}");
             }
+            // In a second row, the game's own trident and mace to compare.
+            for (int i = 0; i < 4; i++) {
+                String item = new String[] {"minecraft:trident", "spellbeasts:runesilver_trident", "minecraft:mace", "spellbeasts:runesilver_mace"}[i];
+                run(world, "summon mannequin " + (19.9 - 1.9 * i) + " -60 4 {hide_description:1b,immovable:1b,Silent:1b,Rotation:[" + (i < 2 ? 90 : 120) + "f,0f],equipment:{mainhand:{id:'" + item + "'}}}");
+            }
             // In the air, and the one of the game to compare.
             for (int i = 0; i < 2; i++) {
                 run(world, "summon trident " + -11 + " " + (-58.8 + i * 0.9) + " 4 {NoGravity:1b,Motion:[0.0001d,0d,0d],Rotation:[90f,0f],item:{id:'" + (i == 0 ? "minecraft:trident" : "spellbeasts:runesilver_trident") + "'}}");
             }
             run(world, "tp @p 0 -60.5 -1.1 0 2");
             shoot(context, world, "held", 2200, 860);
+            run(world, "tp @p 16.6 -60.5 -1.1 0 2");
+            shoot(context, world, "next_to_the_games_own", 2200, 860);
             run(world, "tp @p -11 -60 -1 0 0");
             shoot(context, world, "thrown", 1280, 720);
             // The trident from near by.
@@ -63,7 +71,7 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
             // Until the smoke is gone.
             context.waitTicks(60);
             for (String[] one : HELD) {
-                run(world, "item replace entity @p weapon.mainhand with spellbeasts:" + one[1]);
+                run(world, "item replace entity @p weapon.mainhand with " + one[1]);
                 context.waitTicks(20);
                 shoot(context, world, one[0], 1280, 720);
                 if (!one[2].isEmpty()) {

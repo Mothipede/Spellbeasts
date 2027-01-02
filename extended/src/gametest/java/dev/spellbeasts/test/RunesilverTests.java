@@ -75,14 +75,15 @@ public final class RunesilverTests {
             Items.DIAMOND_HELMET, BookwildItems.RUNESILVER_HELMET, Items.DIAMOND_CHESTPLATE, BookwildItems.RUNESILVER_CHESTPLATE,
             Items.DIAMOND_LEGGINGS, BookwildItems.RUNESILVER_LEGGINGS, Items.DIAMOND_BOOTS, BookwildItems.RUNESILVER_BOOTS);
 
-    /** What each of these is made with, and what comes out. The handles of bows and crossbows are wood. */
+    /** What each of these is made with, and what comes out. Roots are for what is made of wood. */
     private record Upgrade(Item from, Item with, Item to) {
     }
 
     private static final List<Upgrade> WEAPONS = List.of(new Upgrade(Items.TRIDENT, BookwildItems.RUNESILVER_INGOT, BookwildItems.RUNESILVER_TRIDENT),
             new Upgrade(Items.MACE, BookwildItems.RUNESILVER_INGOT, BookwildItems.RUNESILVER_MACE),
             new Upgrade(Items.BOW, CaveBlocks.RUNEROOT.asItem(), BookwildItems.RUNEROOT_BOW),
-            new Upgrade(Items.CROSSBOW, CaveBlocks.RUNEROOT.asItem(), BookwildItems.RUNEROOT_CROSSBOW));
+            new Upgrade(Items.CROSSBOW, CaveBlocks.RUNEROOT.asItem(), BookwildItems.RUNEROOT_CROSSBOW),
+            new Upgrade(Items.SHIELD, CaveBlocks.RUNEROOT.asItem(), BookwildItems.RUNESILVER_SHIELD));
 
     private static Holder<Enchantment> holder(GameTestHelper helper, ResourceKey<Enchantment> key) {
         return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
@@ -341,7 +342,8 @@ public final class RunesilverTests {
             helper.assertValueEqual(upgraded.getDamageValue(), 50, "wear of " + one.to);
             Item other = one.with == CaveBlocks.RUNEROOT.asItem() ? BookwildItems.RUNESILVER_INGOT : CaveBlocks.RUNEROOT.asItem();
             helper.assertTrue(smith(helper, BookwildItems.RUNESILVER_UPGRADE, worn, other).isEmpty(), one.from + " needs " + one.with + ", not " + other);
-            for (DataComponentType<?> component : List.of(DataComponents.ATTRIBUTE_MODIFIERS, DataComponents.MAX_DAMAGE, DataComponents.TOOL, DataComponents.WEAPON)) {
+            for (DataComponentType<?> component : List.of(DataComponents.ATTRIBUTE_MODIFIERS, DataComponents.MAX_DAMAGE, DataComponents.TOOL, DataComponents.WEAPON,
+                    DataComponents.BLOCKS_ATTACKS, DataComponents.BREAK_SOUND, DataComponents.EQUIPPABLE)) {
                 helper.assertTrue(Objects.equals(new ItemStack(one.to).get(component), new ItemStack(one.from).get(component)), component + " of " + one.to);
             }
             // Every enchantment that the game allows on the old one goes on the new one.
@@ -366,7 +368,8 @@ public final class RunesilverTests {
     @GameTest
     public void weaponsGoPastTheMaximumToo(GameTestHelper helper) {
         Map<ResourceKey<Enchantment>, Item> weapons = Map.of(Enchantments.POWER, BookwildItems.RUNEROOT_BOW, Enchantments.QUICK_CHARGE, BookwildItems.RUNEROOT_CROSSBOW,
-                Enchantments.LOYALTY, BookwildItems.RUNESILVER_TRIDENT, Enchantments.DENSITY, BookwildItems.RUNESILVER_MACE);
+                Enchantments.LOYALTY, BookwildItems.RUNESILVER_TRIDENT, Enchantments.DENSITY, BookwildItems.RUNESILVER_MACE,
+                Enchantments.UNBREAKING, BookwildItems.RUNESILVER_SHIELD);
         weapons.forEach((key, item) -> helper.assertValueEqual(Runesilver.highest(new ItemStack(item), holder(helper, key)), holder(helper, key).value().getMaxLevel() + 2,
                 key + " on " + item));
         ServerPlayer player = Fixtures.player(helper, MIDDLE);

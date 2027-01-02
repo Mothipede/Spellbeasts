@@ -28,6 +28,11 @@ public final class RunesilverTridentModel {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("runesilver_trident"), "main");
     public static final Identifier TEXTURE = Spellbeasts.id("textures/entity/runesilver_trident.png");
 
+    /** Of the sizes below. The handle is a little thinner than that of the game's own trident, which is one pixel wide. */
+    private static final float SIZE = 0.85F;
+    /** How far down the hand is. It stays at the same place of the handle, whatever the size is. */
+    private static final float HAND = 20;
+
     private RunesilverTridentModel() {
     }
 
@@ -43,7 +48,8 @@ public final class RunesilverTridentModel {
      */
     private static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
-        PartDefinition trident = mesh.getRoot().addOrReplaceChild("trident", CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition trident = mesh.getRoot().addOrReplaceChild("trident", CubeListBuilder.create(),
+            PartPose.offset(0, HAND * (1 - SIZE), 0).withScale(SIZE));
         bar(trident, "wood", 0, 0, 0, 25, 0, 1, 23, 1, 0, 0, 0);
         bar(trident, "grip", 4, 0, 0, 17, 0, 1, 6, 1, 0.15, 0, 0.15);
         bar(trident, "pommel", 8, 0, 0, 27, 0, 1, 2, 1, 0.25, 0, 0.25);
