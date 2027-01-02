@@ -26,7 +26,7 @@ public final class LairFearGoal extends Goal {
     private static final int BACK_FROM = 6;
     private static final int BACK_TO = 10;
     /** Dogs swim slowly. */
-    private static final int SWIMS_BACK = 4;
+    private static final int SWIMS_BACK = 5;
     /** How many places it looks at for one that it can run back to. */
     private static final int TRIES = 10;
     /** Not up on a wall or on the bones in front of a lair, so many blocks above the way in. */

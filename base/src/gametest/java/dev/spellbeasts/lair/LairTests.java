@@ -475,8 +475,8 @@ public final class LairTests {
     private static final class DogWatch {
         private static final int CARRIED_IN = 200;
         private static final int PUSHED_IN = 300;
-        private static final int BEATEN = 700;
-        private static final int END = 1000;
+        private static final int BEATEN = 1400;
+        private static final int END = 1700;
 
         private final Built lair;
         private final List<String> failures = new ArrayList<>();
@@ -550,7 +550,7 @@ public final class LairTests {
                 states.beaten(states.getOrCreate(lair.design.group(), lair.start().getChunkPos()));
                 lair.beasts().forEach(Entity::discard);
                 for (int i = 0; i < visits.length; i++) {
-                    if (visits[i] < (lair.design.group() == BeastGroup.WATER ? 1 : 2)) {
+                    if (visits[i] < (lair.design.group() == BeastGroup.WATER ? 2 : 3)) {
                         failures.add(lair.design.id() + ": dog " + i + " came to the way in " + visits[i] + " times, now at " + dogs.get(i).blockPosition().subtract(place));
                     }
                 }
