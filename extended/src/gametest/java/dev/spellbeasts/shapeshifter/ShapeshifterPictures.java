@@ -43,8 +43,8 @@ public final class ShapeshifterPictures implements FabricClientGameTest {
         context.runOnClient(client -> {
             client.options.renderDistance().set(isFounder ? 12 : 8);
             client.options.chatVisibility().set(ChatVisiblity.HIDDEN);
-            // The films show the bars over the fight.
-            if (client.gui.hud.isHidden() == (isFilm || isEnd)) {
+            // The films and the pictures of a Shifter show the bars over the fight.
+            if (client.gui.hud.isHidden() == (isFilm || isEnd || !isFounder)) {
                 client.gui.hud.toggle();
             }
         });
