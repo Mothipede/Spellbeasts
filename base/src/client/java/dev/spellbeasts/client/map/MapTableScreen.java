@@ -39,7 +39,9 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     private static final int NAME_RIGHT = 72;
     private static final int NAME_TOP = 55;
 
-    private static final int NAME_WIDTH = NAME_RIGHT - 7;
+    /** A refusal takes all the room from the edge of the window to the map, so that it needs no more than three lines. */
+    private static final int REFUSAL_RIGHT = 76;
+    private static final int REFUSAL_WIDTH = REFUSAL_RIGHT - 5;
     /** The red of an anvil that asks too much. */
     private static final int REFUSAL = 0xFFFF6060;
 
@@ -102,17 +104,23 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         cost(graphics, MapTableMenu.LAPIS, menu.lapisCost());
         cost(graphics, MapTableMenu.PLACE, menu.placeCost());
         BeastGroup group = menu.group();
-        if (menu.hasNoLairs() || menu.neededLevel() > 0) {
-            Component refusal = menu.hasNoLairs() ? Component.translatable("container.spellbeasts.map_table.no_lairs")
-                    : Component.translatable("container.spellbeasts.map_table.needs_level", menu.neededLevel());
-            List<FormattedCharSequence> lines = font.split(refusal, NAME_WIDTH);
-            for (int i = 0; i < lines.size(); i++) {
-                int y = NAME_TOP + (2 * i + 1 - lines.size()) * font.lineHeight / 2;
-                graphics.text(font, lines.get(i), NAME_RIGHT - font.width(lines.get(i)), y, REFUSAL, true);
-            }
+        if (group != null && menu.hasNoLairs()) {
+            refuse(graphics, Component.translatable("container.spellbeasts.map_table.no_lairs." + group.getSerializedName()));
+        } else if (menu.neededLevel() > 0) {
+            refuse(graphics, Component.translatable("container.spellbeasts.map_table.needs_level", menu.neededLevel()));
         } else if (group != null) {
             Component name = name(group);
             graphics.text(font, name, NAME_RIGHT - font.width(name), NAME_TOP, LABEL, false);
+        }
+    }
+
+    private void refuse(GuiGraphicsExtractor graphics, Component why) {
+        List<FormattedCharSequence> lines = font.split(why, REFUSAL_WIDTH);
+        int height = lines.size() * font.lineHeight;
+        // Three lines just fit between the book and the word over the inventory.
+        int top = Math.min(NAME_TOP + (font.lineHeight - height) / 2, INVENTORY_TOP - height);
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.text(font, lines.get(i), REFUSAL_RIGHT - font.width(lines.get(i)), top + i * font.lineHeight, REFUSAL, true);
         }
     }
 
