@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -91,6 +92,8 @@ public final class MapPictures implements FabricClientGameTest {
         mouse(-20, -20);
         sheet.shoot("table, something is missing");
         put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI, 9)));
+        sheet.shoot("table, still looking");
+        untilReady();
         over(MapTableMenu.RESULT);
         sheet.shoot("table, ready");
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -109,8 +112,32 @@ public final class MapPictures implements FabricClientGameTest {
             player.openMenu(player.level().getBlockState(table).getMenuProvider(player.level(), table));
         });
         put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP), MapTableMenu.PLACE, new ItemStack(Items.BONE), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI)));
+        untilReady();
         mouse(-20, -20);
         sheet.shoot("table, all bookshelves");
+        // A drawn map keeps its land, and has no lair of the Nether on it. An empty one leads to the Nether from here.
+        drawn(3);
+        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.FEATHER)));
+        untilReady();
+        over(MapTableMenu.RESULT);
+        sheet.shoot("table, a drawn map again");
+        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.GLOWSTONE_DUST)));
+        mouse(-20, -20);
+        sheet.shoot("table, no lairs");
+        put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP)));
+        untilReady();
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            BlockPos table = player.blockPosition().above(3);
+            EnchantingTableBlock.BOOKSHELF_OFFSETS.forEach(offset -> player.level().setBlockAndUpdate(table.offset(offset), Blocks.AIR.defaultBlockState()));
+            player.openMenu(player.level().getBlockState(table).getMenuProvider(player.level(), table));
+        });
+        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.FEATHER)));
+        for (int scale = 2; scale <= 3; scale++) {
+            drawn(scale);
+            mouse(-20, -20);
+            sheet.shoot("table, too weak for a map of size " + scale);
+        }
         context.setScreen(() -> null);
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);
@@ -123,6 +150,28 @@ public final class MapPictures implements FabricClientGameTest {
         });
         context.waitTicks(30);
         sheet.shoot("maps in the hotbar");
+    }
+
+    /** Puts a map of the land here into the table. */
+    private void drawn(int scale) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            player.containerMenu.getSlot(MapTableMenu.MAP).set(MapItem.create(player.level(), player.getBlockX(), player.getBlockZ(), (byte) scale, true, false));
+        });
+        context.waitTicks(10);
+    }
+
+    /** Until the table has found a lair. */
+    private void untilReady() {
+        long begin = System.nanoTime();
+        for (int tries = 0; !world.getServer().computeOnServer(server -> player(server).containerMenu.getSlot(MapTableMenu.RESULT).hasItem()); tries++) {
+            if (tries > 300) {
+                throw new AssertionError("The table found no lair");
+            }
+            context.waitTicks(5);
+        }
+        Spellbeasts.LOGGER.info("MAPS the table took {} ms", (System.nanoTime() - begin) / 1_000_000);
+        context.waitTicks(3);
     }
 
     /** Follows a map from here, with pictures after so much of the way in percent. */
