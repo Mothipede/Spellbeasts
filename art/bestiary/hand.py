@@ -78,8 +78,8 @@ def ground(out, shape, seed, colour):
             out[y, x] = (*colour, 255)
 
 
-def rough(pose, size, seed=1, on_ground=True):
-    """A quick bare outline by somebody who only heard of the beast: shaky, broken, gone over twice, nothing filled in."""
+def rough(pose, size, seed=1, on_ground=True, fine=1.0):
+    """A quick bare outline by somebody who only heard of the beast: shaky, broken, gone over twice, nothing filled in. With a smaller fine, lower edges are drawn too."""
     out = None
     for stroke, (shake, step, gaps, colour) in enumerate(((2.7, 9, .60, (150, 122, 92)), (1.9, .16, .20, (84, 62, 46)))):
         q = pose.sample(size, shake, seed + stroke * 31)
@@ -90,7 +90,7 @@ def rough(pose, size, seed=1, on_ground=True):
         for dx, dy in SIDES:
             edge |= shape & ~moved(shape, dx, dy, False)
             behind = moved(q['away'], dx, dy, 0)
-            fold |= shape & (behind - q['away'] > step) & (behind < 90)
+            fold |= shape & (behind - q['away'] > step * fine) & (behind < 90)
         # Only folds of some length, one pixel wide.
         fold &= sum(moved(fold, a, b, False).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1)) >= 3
         fold &= ~(moved(fold, 1, 0, False) & moved(fold, 0, 1, False))

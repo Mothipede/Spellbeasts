@@ -41,6 +41,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WildPages {
     private static final Identifier RIBBONS = Spellbeasts.id("textures/gui/bestiary/ribbons_extended.png");
+    private static final int RIBBONS_WIDTH = 48;
     /** Below the ribbon, which lies on the right page in both chapters. */
     private static final int FIRST_LINE = 46;
     /** Four small drawings in a row. */
@@ -83,8 +84,9 @@ public final class WildPages {
     }
 
     public static void register() {
-        Chapter.add("wilds", RIBBONS, 0, 32, 96, (book, chapter) -> new WildPages(book, chapter).addWilds());
-        Chapter.add("curses", RIBBONS, 16, 32, 96, (book, chapter) -> new WildPages(book, chapter).addCurses());
+        Chapter.add("wilds", RIBBONS, 0, RIBBONS_WIDTH, 96, (book, chapter) -> new WildPages(book, chapter).addWilds());
+        Chapter.add("curses", RIBBONS, 16, RIBBONS_WIDTH, 96, (book, chapter) -> new WildPages(book, chapter).addCurses());
+        Chapter.add("metal", RIBBONS, 32, RIBBONS_WIDTH, 96, (book, chapter) -> new MetalPages(book, chapter).add());
     }
 
     /** What the list at the beginning of a chapter says about a page. */
