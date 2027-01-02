@@ -52,8 +52,11 @@ public class CaveFeature implements Feature {
     /** Everything open below this is full of the liquid of the black lakes. */
     private static final int POOL = 9;
     /** One chunk in so many looks for a place for ore. Most have no cave wall, and get none. */
-    private static final int ORE_CHUNKS = 3;
+    private static final int ORE_CHUNKS = 4;
     private static final int DEEPEST_ORE = 9;
+    private static final int ORE_HEIGHTS = 32;
+    /** How many places in each chunk are looked at for runeroot. Only few of them are in the wall of a cave. */
+    private static final int RUNEROOT_PLACES = 3;
     /** Every square of so many blocks has one big stalactite or stalagmite, or none. */
     private static final int CONES = 11;
     /** A way in never opens lower than this, or the lakes would run into it. */
@@ -137,6 +140,7 @@ public class CaveFeature implements Feature {
             }
         }
         ore(level, pos, random, origin);
+        runeroot(level, pos, random, origin);
         return true;
     }
 
@@ -192,7 +196,7 @@ public class CaveFeature implements Feature {
         }
         for (int tries = 0; tries < 60; tries++) {
             // One block from the border, so that everything looked at is in this chunk.
-            int x = origin.getX() + 1 + random.nextInt(14), y = DEEPEST_ORE + Math.min(random.nextInt(32), random.nextInt(32)), z = origin.getZ() + 1 + random.nextInt(14);
+            int x = origin.getX() + 1 + random.nextInt(14), y = DEEPEST_ORE + Math.min(random.nextInt(ORE_HEIGHTS), random.nextInt(ORE_HEIGHTS)), z = origin.getZ() + 1 + random.nextInt(14);
             if (!level.getBlockState(pos.set(x, y, z)).is(BookwildBlocks.PRESSED_PAPER)) {
                 continue;
             }
@@ -206,6 +210,38 @@ public class CaveFeature implements Feature {
                 }
             }
         }
+    }
+
+    /**
+     * Very rarely a piece of runeroot that looks out of a wall or a ceiling. A block of the walls is as likely to be one as a block of
+     * the Nether is to be ancient debris at the height where that is most common: about one in 1,400.
+     */
+    private static void runeroot(WorldGenLevel level, BlockPos.MutableBlockPos pos, RandomSource random, BlockPos origin) {
+        // Looks at a few places without caring whether there is a cave. So twice as much wall has twice as many roots.
+        for (int i = 0; i < RUNEROOT_PLACES; i++) {
+            int x = origin.getX() + 1 + random.nextInt(14), y = DEEPEST_ORE + random.nextInt(ORE_HEIGHTS), z = origin.getZ() + 1 + random.nextInt(14);
+            int length = 1 + random.nextInt(3);
+            int top = y;
+            while (top < y + length && isCaveWall(level, pos, x, top, z)) {
+                top++;
+            }
+            for (int at = y; at < top; at++) {
+                BlockState root = CaveBlocks.ROOTED_ROCK.defaultBlockState().setValue(RootedRockBlock.DOWN, at > y).setValue(RootedRockBlock.UP, at < top - 1);
+                level.setBlock(pos.set(x, at, z), root, Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    private static boolean isCaveWall(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z) {
+        if (!level.getBlockState(pos.set(x, y, z)).is(BookwildBlocks.PRESSED_PAPER)) {
+            return false;
+        }
+        for (Direction side : Direction.values()) {
+            if (side != Direction.UP && level.getBlockState(pos.set(x, y, z).move(side)).is(Blocks.CAVE_AIR)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void dig(WorldGenLevel level, BlockPos.MutableBlockPos pos) {

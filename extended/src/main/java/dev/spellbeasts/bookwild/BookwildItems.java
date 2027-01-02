@@ -2,6 +2,7 @@ package dev.spellbeasts.bookwild;
 
 import com.google.common.collect.Iterables;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.runesilver.RunesilverTridentItem;
 import dev.spellbeasts.item.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,13 +20,19 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -95,6 +103,19 @@ public final class BookwildItems {
     public static final Item RUNESILVER_PICKAXE = register("runesilver_pickaxe", Item::new, new Item.Properties().pickaxe(TOOLS, 1.0F, -2.8F));
     public static final Item RUNESILVER_SHOVEL = register("runesilver_shovel", Item::new, new Item.Properties().shovel(TOOLS, 1.5F, -3.0F));
     public static final Item RUNESILVER_HOE = register("runesilver_hoe", Item::new, new Item.Properties().hoe(TOOLS, -3.0F, 0.0F));
+
+    // As strong as the game's own, like the rest. A stick of runeroot takes the place of the ingot for what is made of wood.
+    public static final Item RUNESILVER_TRIDENT = register("runesilver_trident", RunesilverTridentItem::new, new Item.Properties().rarity(Rarity.RARE).durability(250)
+        .attributes(TridentItem.createAttributes()).component(DataComponents.TOOL, TridentItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1))
+        .enchantable(18).repairable(RUNESILVER_REPAIRS));
+    public static final Item RUNESILVER_MACE = register("runesilver_mace", MaceItem::new, new Item.Properties().rarity(Rarity.EPIC).durability(500)
+        .attributes(MaceItem.createAttributes()).component(DataComponents.TOOL, MaceItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1))
+        .enchantable(18).repairable(RUNESILVER_REPAIRS));
+    public static final Item RUNEROOT_STICK = register("runeroot_stick", Item::new, new Item.Properties());
+    public static final Item RUNEROOT_BOW = register("runeroot_bow", BowItem::new, new Item.Properties().durability(384).enchantable(18).repairable(RUNEROOT_STICK));
+    public static final Item RUNEROOT_CROSSBOW = register("runeroot_crossbow", CrossbowItem::new, new Item.Properties().durability(465)
+        .component(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).enchantable(18).repairable(RUNEROOT_STICK));
+
     public static final Item RUNESILVER_HELMET = armour("helmet", ArmorType.HELMET);
     public static final Item RUNESILVER_CHESTPLATE = armour("chestplate", ArmorType.CHESTPLATE);
     public static final Item RUNESILVER_LEGGINGS = armour("leggings", ArmorType.LEGGINGS);

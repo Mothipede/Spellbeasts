@@ -1,0 +1,72 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "root": "spellbeasts:block/rooted_rock",
+    "rock": "spellbeasts:block/pressed_paper",
+    "particle": "spellbeasts:block/pressed_paper"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            4,
+            4
+          ],
+          "texture": "#root",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ],
+          "texture": "#root",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ],
+          "texture": "#root",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ],
+          "texture": "#root",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#rock",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#rock",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

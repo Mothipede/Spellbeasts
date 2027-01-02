@@ -7,6 +7,7 @@ import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
+import dev.spellbeasts.bookwild.CaveBlocks;
 import dev.spellbeasts.bookwild.BrambleBlock;
 import dev.spellbeasts.bookwild.PoisonCapBlock;
 import dev.spellbeasts.bookwild.ThornyEndsDecorator;
@@ -117,6 +118,7 @@ public class BookwildTests {
             }
             List<ItemStack> drops = drops(helper, block, pickaxe);
             Item expected = block == BookwildBlocks.RUNESILVER_ORE ? BookwildItems.RAW_RUNESILVER
+                : block == CaveBlocks.ROOTED_ROCK ? CaveBlocks.RUNEROOT.asItem()
                 : block == BookwildBlocks.PAPER_TURF || block == BookwildBlocks.CRIMSON_MOSS ? BookwildBlocks.PAPER_SOIL.asItem()
                 : block.asItem();
             helper.assertTrue(drops.size() == 1 && drops.getFirst().is(expected), name + " dropped " + drops);

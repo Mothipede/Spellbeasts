@@ -6,17 +6,21 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.bookwild.BookwildItems;
+import dev.spellbeasts.bookwild.CaveBlocks;
+import dev.spellbeasts.bookwild.RunerootBlock;
 import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.rune.Rewards;
 import dev.spellbeasts.rune.Runes;
 import dev.spellbeasts.runesilver.EnchantmentStats;
 import dev.spellbeasts.runesilver.LastLevel;
 import dev.spellbeasts.runesilver.Runesilver;
+import dev.spellbeasts.runesilver.RunesilverTridentItem;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -29,22 +33,28 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Runesilver: how high its enchantments go, what they do there, and that other gear stays as it is. */
 public final class RunesilverTests {
@@ -62,6 +72,15 @@ public final class RunesilverTests {
             Items.DIAMOND_SHOVEL, BookwildItems.RUNESILVER_SHOVEL, Items.DIAMOND_HOE, BookwildItems.RUNESILVER_HOE,
             Items.DIAMOND_HELMET, BookwildItems.RUNESILVER_HELMET, Items.DIAMOND_CHESTPLATE, BookwildItems.RUNESILVER_CHESTPLATE,
             Items.DIAMOND_LEGGINGS, BookwildItems.RUNESILVER_LEGGINGS, Items.DIAMOND_BOOTS, BookwildItems.RUNESILVER_BOOTS);
+
+    /** What each of these is made with, and what comes out. The handles of bows and crossbows are wood. */
+    private record Upgrade(Item from, Item with, Item to) {
+    }
+
+    private static final List<Upgrade> WEAPONS = List.of(new Upgrade(Items.TRIDENT, BookwildItems.RUNESILVER_INGOT, BookwildItems.RUNESILVER_TRIDENT),
+            new Upgrade(Items.MACE, BookwildItems.RUNESILVER_INGOT, BookwildItems.RUNESILVER_MACE),
+            new Upgrade(Items.BOW, BookwildItems.RUNEROOT_STICK, BookwildItems.RUNEROOT_BOW),
+            new Upgrade(Items.CROSSBOW, BookwildItems.RUNEROOT_STICK, BookwildItems.RUNEROOT_CROSSBOW));
 
     private static Holder<Enchantment> holder(GameTestHelper helper, ResourceKey<Enchantment> key) {
         return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
@@ -307,6 +326,163 @@ public final class RunesilverTests {
         helper.assertValueEqual(new ItemStack(BookwildItems.RUNESILVER_UPGRADE).getHoverName().getString(), "Runesilver Upgrade", "name");
         helper.assertValueEqual(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE).getHoverName().getString(), "Netherite Upgrade", "the game's own name");
         helper.succeed();
+    }
+
+    @GameTest
+    public void weaponsAreUpgradedWithAnIngotOrARunerootStick(GameTestHelper helper) {
+        for (Upgrade one : WEAPONS) {
+            ItemStack worn = with(helper, one.from, Enchantments.UNBREAKING, 3);
+            worn.setDamageValue(50);
+            ItemStack upgraded = smith(helper, BookwildItems.RUNESILVER_UPGRADE, worn, one.with);
+            helper.assertTrue(upgraded.is(one.to), one.to + " from " + one.from + ", not " + upgraded);
+            helper.assertValueEqual(level(helper, upgraded, Enchantments.UNBREAKING), 3, "enchantment kept on " + one.to);
+            helper.assertValueEqual(upgraded.getDamageValue(), 50, "wear of " + one.to);
+            Item other = one.with == BookwildItems.RUNEROOT_STICK ? BookwildItems.RUNESILVER_INGOT : BookwildItems.RUNEROOT_STICK;
+            helper.assertTrue(smith(helper, BookwildItems.RUNESILVER_UPGRADE, worn, other).isEmpty(), one.from + " needs " + one.with + ", not " + other);
+            for (DataComponentType<?> component : List.of(DataComponents.ATTRIBUTE_MODIFIERS, DataComponents.MAX_DAMAGE, DataComponents.TOOL, DataComponents.WEAPON)) {
+                helper.assertTrue(Objects.equals(new ItemStack(one.to).get(component), new ItemStack(one.from).get(component)), component + " of " + one.to);
+            }
+            // Every enchantment that the game allows on the old one goes on the new one.
+            helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(enchantment -> enchantment.key().identifier().getNamespace().equals("minecraft"))
+                    .forEach(enchantment -> helper.assertValueEqual(enchantment.value().canEnchant(new ItemStack(one.to)), enchantment.value().canEnchant(new ItemStack(one.from)),
+                            enchantment.key() + " on " + one.to));
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void weaponsGoPastTheMaximumToo(GameTestHelper helper) {
+        Map<ResourceKey<Enchantment>, Item> weapons = Map.of(Enchantments.POWER, BookwildItems.RUNEROOT_BOW, Enchantments.QUICK_CHARGE, BookwildItems.RUNEROOT_CROSSBOW,
+                Enchantments.LOYALTY, BookwildItems.RUNESILVER_TRIDENT, Enchantments.DENSITY, BookwildItems.RUNESILVER_MACE);
+        weapons.forEach((key, item) -> helper.assertValueEqual(Runesilver.highest(new ItemStack(item), holder(helper, key)), holder(helper, key).value().getMaxLevel() + 2,
+                key + " on " + item));
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack bow = combine(player, with(helper, BookwildItems.RUNEROOT_BOW, Enchantments.INFINITY, 1), with(helper, Items.ENCHANTED_BOOK, Enchantments.MENDING, 1));
+        helper.assertValueEqual(level(helper, bow, Enchantments.MENDING), 1, "Mending beside Infinity");
+        helper.assertValueEqual(level(helper, bow, Enchantments.INFINITY), 1, "Infinity beside Mending");
+        // Quick Charge takes a quarter of a second off for each level, so the last one leaves nothing.
+        int[] ticks = {20, 15, 10, 5, 1};
+        for (int i = 0; i < ticks.length; i++) {
+            ItemStack crossbow = with(helper, BookwildItems.RUNEROOT_CROSSBOW, Enchantments.QUICK_CHARGE, i + 1);
+            helper.assertValueEqual(CrossbowItem.getChargeDuration(crossbow, player), ticks[i], "ticks with Quick Charge " + (i + 1));
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Holds the trident ready for a second and lets go. Returns whether it flies, or null if the player can't even raise it. */
+    private static @Nullable Boolean isThrown(GameTestHelper helper, ServerPlayer player, ItemStack trident) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, trident);
+        player.stopUsingItem();
+        trident.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        if (!player.isUsingItem()) {
+            return null;
+        }
+        trident.releaseUsing(helper.getLevel(), player, trident.getUseDuration(player) - 20);
+        player.stopUsingItem();
+        List<ThrownTrident> flying = helper.getLevel().getEntitiesOfClass(ThrownTrident.class, player.getBoundingBox().inflate(4));
+        flying.forEach(one -> helper.assertTrue(RunesilverTridentItem.isRunesilver(one), "It looks like runesilver in the air"));
+        flying.forEach(ThrownTrident::discard);
+        return !flying.isEmpty();
+    }
+
+    @GameTest
+    public void riptideGoesWithLoyalty(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack both = combine(player, with(helper, BookwildItems.RUNESILVER_TRIDENT, Enchantments.RIPTIDE, 3), with(helper, Items.ENCHANTED_BOOK, Enchantments.LOYALTY, 3));
+        helper.assertValueEqual(level(helper, both, Enchantments.LOYALTY), 3, "Loyalty beside Riptide");
+        ItemStack riptide = with(helper, BookwildItems.RUNESILVER_TRIDENT, Enchantments.RIPTIDE, 3);
+        helper.assertValueEqual(isThrown(helper, player, both.copy()), true, "With both, it is thrown where it is dry");
+        helper.assertTrue(isThrown(helper, player, riptide.copy()) == null, "With only Riptide it does nothing where it is dry, as in the game");
+        helper.setBlock(BlockPos.containing(MIDDLE), Blocks.WATER);
+        Fixtures.tick(player, 2);
+        helper.assertTrue(player.isInWater(), "The player should be in water");
+        helper.assertValueEqual(isThrown(helper, player, both.copy()), false, "In water it pulls the player along");
+        player.setShiftKeyDown(true);
+        helper.assertValueEqual(isThrown(helper, player, both.copy()), true, "but not while sneaking");
+        helper.assertValueEqual(isThrown(helper, player, riptide.copy()), false, "With only Riptide, sneaking changes nothing");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void rootedRockIsMinedLikeRunesilverOre(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BlockPos rock = new BlockPos(5, 2, 5);
+        for (ItemStack tool : List.of(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.NETHERITE_AXE), new ItemStack(Items.NETHERITE_PICKAXE),
+                new ItemStack(BookwildItems.RUNESILVER_PICKAXE), with(helper, Items.NETHERITE_PICKAXE, Enchantments.SILK_TOUCH, 1))) {
+            helper.setBlock(rock, CaveBlocks.ROOTED_ROCK);
+            player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+            player.gameMode.destroyBlock(helper.absolutePos(rock));
+        }
+        helper.assertValueEqual(Fixtures.count(helper, CaveBlocks.RUNEROOT.asItem()), 2, "roots, one from netherite and one from runesilver");
+        helper.assertValueEqual(Fixtures.count(helper, CaveBlocks.ROOTED_ROCK.asItem()), 1, "blocks, only with Silk Touch");
+        for (int i = 0; i < 20; i++) {
+            helper.setBlock(rock, CaveBlocks.ROOTED_ROCK);
+            player.setItemInHand(InteractionHand.MAIN_HAND, with(helper, Items.NETHERITE_PICKAXE, Enchantments.FORTUNE, 3));
+            player.gameMode.destroyBlock(helper.absolutePos(rock));
+        }
+        int more = Fixtures.count(helper, CaveBlocks.RUNEROOT.asItem()) - 2;
+        helper.assertTrue(more > 20, "Fortune should give more than 20 roots from 20 blocks, not " + more);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void rootsInTheRockJoin(GameTestHelper helper) {
+        BlockPos low = new BlockPos(5, 2, 5);
+        for (int i = 0; i < 3; i++) {
+            helper.setBlock(low.above(i), CaveBlocks.ROOTED_ROCK);
+        }
+        assertJoined(helper, low, true, false);
+        assertJoined(helper, low.above(), true, true);
+        assertJoined(helper, low.above(2), false, true);
+        helper.setBlock(low.above(), Blocks.AIR);
+        assertJoined(helper, low, false, false);
+        assertJoined(helper, low.above(2), false, false);
+        helper.succeed();
+    }
+
+    private static void assertJoined(GameTestHelper helper, BlockPos pos, boolean up, boolean down) {
+        helper.assertBlockProperty(pos, BlockStateProperties.UP, up);
+        helper.assertBlockProperty(pos, BlockStateProperties.DOWN, down);
+    }
+
+    /** Uses a runeroot on one side of a block, as a right click does. */
+    private static void put(GameTestHelper helper, ServerPlayer player, BlockPos on, Direction side) {
+        BlockPos pos = helper.absolutePos(on);
+        ItemStack root = new ItemStack(CaveBlocks.RUNEROOT);
+        player.setItemInHand(InteractionHand.MAIN_HAND, root);
+        root.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false)));
+    }
+
+    @GameTest
+    public void runerootHangsOnWalls(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        // A wall of two blocks that hangs in the air, and a root on each, and one more below where the wall has ended.
+        BlockPos wall = new BlockPos(5, 5, 5), root = wall.north();
+        helper.setBlock(wall, Blocks.STONE);
+        helper.setBlock(wall.below(), Blocks.STONE);
+        put(helper, player, wall, Direction.NORTH);
+        put(helper, player, wall.below(), Direction.NORTH);
+        put(helper, player, root.below(), Direction.DOWN);
+        for (int i = 0; i < 3; i++) {
+            helper.assertBlockPresent(CaveBlocks.RUNEROOT, root.below(i));
+            helper.assertBlockProperty(root.below(i), RunerootBlock.FACING, Direction.NORTH);
+            assertJoined(helper, root.below(i), i > 0, i < 2);
+        }
+        put(helper, player, wall, Direction.UP);
+        helper.assertBlockProperty(wall.above(), RunerootBlock.FACING, Direction.UP);
+        // Without the wall all of them drop.
+        helper.setBlock(wall, Blocks.AIR);
+        helper.setBlock(wall.below(), Blocks.AIR);
+        helper.runAfterDelay(5, () -> {
+            helper.assertBlockNotPresent(CaveBlocks.RUNEROOT, root);
+            helper.assertBlockNotPresent(CaveBlocks.RUNEROOT, root.below(2));
+            helper.assertValueEqual(Fixtures.count(helper, CaveBlocks.RUNEROOT.asItem()), 4, "roots that dropped");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
     }
 
     @GameTest
