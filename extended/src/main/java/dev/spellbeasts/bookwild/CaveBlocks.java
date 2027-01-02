@@ -27,7 +27,7 @@ public final class CaveBlocks {
     public static final Block CRIMSON_VINE = ModBlocks.register("crimson_vine", HangingBlock::new, thin()
         .lightLevel(state -> state.getValue(HangingBlock.TIP) ? 14 : 0).sound(BlockSoundSets.WEEPING_VINES));
 
-    /** A root in the rock, as hard as runesilver ore. Its sticks make bows and crossbows that hold as much as runesilver. */
+    /** A root in the rock, as hard as runesilver ore: it needs a netherite or runesilver axe. Its sticks make bows and crossbows that hold as much as runesilver. */
     public static final Block RUNEROOT = ModBlocks.register("runeroot", RunerootBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_BLACK).requiresCorrectToolForDrops().strength(50.0F, 1200.0F).sound(BlockSoundSets.STEM));
 

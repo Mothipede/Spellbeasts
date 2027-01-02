@@ -40,6 +40,7 @@ public final class Runesilver {
 
     public static void register() {
         LastLevel.register();
+        RunesilverTridentItem.register();
         EnchantmentRules.use(new Rules());
     }
 

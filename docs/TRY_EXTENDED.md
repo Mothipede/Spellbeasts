@@ -35,7 +35,8 @@ Tell Claude what to change.
 **Runesilver gear**
 - Runesilver upgrades lie in about every second chest of the dungeons below the ruins.
 - Seven diamonds and a block of Wild Rock turn one upgrade into two.
-- Only diamond gear can become runesilver.
+- Diamond gear, tridents and maces become runesilver with an ingot. Bows and crossbows need a runeroot stick instead.
+- Runeroot grows in the walls of the caves and is as rare as ancient debris. Cut it with a netherite or runesilver axe.
 
 **Shifters**
 - Their beasts are level III with 120 % of the health and 1.6 times the damage, and rare from the third on.
