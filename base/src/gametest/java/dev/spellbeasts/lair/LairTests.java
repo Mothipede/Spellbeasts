@@ -17,6 +17,7 @@ import dev.spellbeasts.rune.Prize;
 import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -118,6 +119,17 @@ public final class LairTests {
                 });
             }
         }
+        helper.succeed();
+    }
+
+    /** Above ground a biome belongs to one kind of land at most, those of other mods too. */
+    @GameTest
+    public void noBiomeIsTwoKindsOfLand(GameTestHelper helper) {
+        List<BeastGroup> lands = Arrays.stream(BeastGroup.values()).filter(land -> land != BeastGroup.CAVES && land != BeastGroup.DEEP_CAVES).toList();
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(biome -> {
+            List<BeastGroup> found = lands.stream().filter(land -> biome.is(land.biomes())).toList();
+            helper.assertTrue(found.size() <= 1, biome.getRegisteredName() + " is " + found);
+        });
         helper.succeed();
     }
 
@@ -414,6 +426,7 @@ public final class LairTests {
                     helper.assertTrue(level.getBlockState(player[0].blockPosition()).is(Blocks.WATER), "Water can be poured out in a lair");
                     helper.assertTrue(player[0].getMainHandItem().is(Items.BUCKET), "The bucket should be empty");
                     helper.assertFalse(chest(lair).canOpen(player[0]), "The chest should be locked");
+                    helper.assertTrue(Fixtures.lookInto(player[0], chest(lair).getBlockPos()) == null, "Nothing should open");
                     helper.assertFalse(player[0].gameMode.destroyBlock(chest(lair).getBlockPos()), "The chest should hold");
                     chest(lair).unpackLootTable(null);
                     helper.assertTrue(chest(lair).getLootTable() != null, "A hopper should find nothing");
@@ -427,7 +440,7 @@ public final class LairTests {
                     second.hurtServer(level, second.damageSources().lava(), 10000);
                     helper.assertTrue(second.isDeadOrDying(), "Lava should kill it");
                     helper.assertFalse(Lairs.isBeaten(level, lair.start()), "Lava is no win");
-                    helper.assertFalse(chest(lair).canOpen(player[0]), "The chest should stay locked");
+                    helper.assertTrue(Fixtures.lookInto(player[0], chest(lair).getBlockPos()) == null, "The chest should stay locked");
                 })
                 .thenWaitUntil(() -> helper.assertTrue(lair.beasts().stream().anyMatch(Entity::isAlive), "It should come back"))
                 .thenExecute(() -> {
@@ -440,8 +453,8 @@ public final class LairTests {
                     Fixtures.kill(player[0], mate);
                     RandomizableContainerBlockEntity chest = chest(lair);
                     helper.assertTrue(chest.canOpen(player[0]), "The chest should open now");
-                    chest.unpackLootTable(player[0]);
-                    helper.assertFalse(chest.isEmpty(), "Something should be in it");
+                    List<ItemStack> found = Fixtures.lookInto(player[0], chest.getBlockPos());
+                    helper.assertTrue(found != null && !found.isEmpty(), "Something should be in it");
                     helper.assertTrue(Lairs.isBeaten(level, lair.start()), "Now it is beaten");
                     helper.assertTrue(Bestiary.of(player[0]).knows(Bestiary.livesIn(third.beastType(), BeastGroup.DESERT)), "The bestiary should know where it lived");
                     helper.assertFalse(dogSmells(lair, player[0]), "A dog should smell nothing any more");

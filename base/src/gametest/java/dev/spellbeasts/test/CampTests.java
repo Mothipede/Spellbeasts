@@ -1,5 +1,8 @@
 package dev.spellbeasts.test;
 
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.util.RandomSource;
+import java.lang.reflect.Proxy;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTypes;
@@ -42,7 +45,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -83,6 +86,13 @@ public final class CampTests {
                 .map(BlockPos::immutable).toList();
     }
 
+    /** The barrel of the camp, or what a mod like Lootr has put in its place. */
+    private static RandomizableContainerBlockEntity stores(ServerLevel level) {
+        return BlockPos.betweenClosedStream(CAMP, CAMP.offset(38, 20, 38)).map(level::getBlockEntity)
+                .filter(RandomizableContainerBlockEntity.class::isInstance).map(RandomizableContainerBlockEntity.class::cast)
+                .filter(stores -> stores.getLootTable() != null).findFirst().orElseThrow();
+    }
+
     @GameTest(maxTicks = 200)
     public void campHasItsPeopleAndABeastThatFightsThem(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -105,26 +115,18 @@ public final class CampTests {
                 helper.assertTrue(binder.isPersistenceRequired() && binder.hasHome(), binder + " should live here");
             }
 
-            BlockPos barrel = find(level, CAMP, state -> state.is(Blocks.BARREL)).getFirst();
-            BarrelBlockEntity stores = (BarrelBlockEntity) level.getBlockEntity(barrel);
+            RandomizableContainerBlockEntity stores = stores(level);
             stores.unpackLootTable(null);
-            helper.assertTrue(stores.getLootTable() != null && !stores.canOpen(opener), "It should be locked as long as they live");
+            helper.assertTrue(stores.getLootTable() != null && !stores.canOpen(opener)
+                    && Fixtures.lookInto(opener, stores.getBlockPos()) == null, "It should be locked as long as they live");
         });
         helper.runAfterDelay(LOADING + 95, () -> {
             at(level, CAMP, Binder.class).forEach(Entity::discard);
-            BarrelBlockEntity stores = (BarrelBlockEntity) level.getBlockEntity(find(level, CAMP, state -> state.is(Blocks.BARREL)).getFirst());
-            helper.assertTrue(stores.canOpen(opener), "With nobody left it should open");
-            stores.unpackLootTable(null);
-            int stacks = 0;
-            int treasure = 0;
-            for (int slot = 0; slot < stores.getContainerSize(); slot++) {
-                ItemStack stack = stores.getItem(slot);
-                stacks += stack.isEmpty() ? 0 : 1;
-                treasure += stack.is(TREASURE) ? 1 : 0;
-            }
-            helper.assertTrue(stacks >= 4, "Only " + stacks + " stacks in the barrel");
-            helper.assertTrue(treasure >= 1, "No treasure in the barrel");
-            helper.assertTrue(stores.hasAnyMatching(stack -> stack.is(RuneItems.FRAGMENT)), "No rune fragments in the barrel");
+            List<ItemStack> found = Fixtures.lookInto(opener, stores(level).getBlockPos());
+            helper.assertTrue(found != null, "With nobody left it should open");
+            helper.assertTrue(found.size() >= 4, "Only " + found.size() + " stacks in the barrel");
+            helper.assertTrue(found.stream().anyMatch(stack -> stack.is(TREASURE)), "No treasure in the barrel");
+            helper.assertTrue(found.stream().anyMatch(stack -> stack.is(RuneItems.FRAGMENT)), "No rune fragments in the barrel");
             helper.assertTrue(find(level, CAMP, state -> state.getBlock() instanceof DoorBlock).isEmpty(), "That side should be down");
             Fixtures.leave(opener);
             clear(level, CAMP);
@@ -260,6 +262,10 @@ public final class CampTests {
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(Fixtures.middleBlock());
         DifficultyInstance difficulty = level.getCurrentDifficultyAt(pos);
+        // Land that is being made has chance of its own, and that of the world belongs to the server's thread.
+        RandomSource chance = RandomSource.create();
+        var land = (ServerLevelAccessor) Proxy.newProxyInstance(ServerLevelAccessor.class.getClassLoader(), new Class<?>[] {ServerLevelAccessor.class},
+                (proxy, method, args) -> method.getName().equals("getRandom") ? chance : method.invoke(level, args));
         List<EntityType<? extends Fighter>> types = new ArrayList<>(List.of(BinderModule.CATCHER, BinderModule.GUARD,
                 BinderModule.SCRIBE, BinderModule.KEYMASTER));
         BeastTypes.all().forEach(type -> types.add(type.entity()));
@@ -269,7 +275,7 @@ public final class CampTests {
                 Fighter mob = type.create(level, EntitySpawnReason.STRUCTURE);
                 mob.setBeastLevel(2);
                 mob.snapTo(Vec3.atBottomCenterOf(pos), 90, 0);
-                mob.finalizeSpawn(level, difficulty, EntitySpawnReason.REINFORCEMENT, null);
+                mob.finalizeSpawn(land, difficulty, EntitySpawnReason.REINFORCEMENT, null);
                 mob.setPersistenceRequired();
                 mob.setHomeTo(pos, 14);
                 if (mob instanceof BeastEntity beast) {

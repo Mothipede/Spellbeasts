@@ -3,7 +3,7 @@
   "id": "spellbeasts_extended",
   "version": "${version}",
   "name": "Spellbeasts Extended",
-  "description": "Beasts that roam by night, cursed nights, the Rune Wilds, the shapeshifters and The Founder. Needs Spellbeasts.",
+  "description": "A way into the Rune Wilds, with its curse beasts, cursed nights, the Shifters and The Founder. Needs Spellbeasts.",
   "icon": "assets/spellbeasts_extended/icon.png",
   "environment": "*",
   "mixins": [

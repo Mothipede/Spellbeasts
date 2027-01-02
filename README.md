@@ -50,7 +50,8 @@ On a server, the server and every player need the same ones.
 - Settings are in `config/spellbeasts.json`, those of Extended in `config/spellbeasts_extended.json`. Restart the game after a change.
 - Lairs, camps and the other places only appear in newly made land.
 - In Peaceful, wild beasts vanish.
-- Shader packs haven't been tested yet.
+- It runs together with about 60 popular mods, such as Sodium, Iris, JEI, Lootr and Xaero's maps. Lairs also appear in the biomes of Terralith and Biomes O' Plenty.
+- Which shader packs go well with it is in [docs/SHADER_PACKS.md](docs/SHADER_PACKS.md).
 
 ## Build it yourself
 

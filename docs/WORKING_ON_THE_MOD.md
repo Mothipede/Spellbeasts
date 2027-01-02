@@ -19,6 +19,7 @@ You need Java 25. On Windows, write `.\gradlew.bat` instead of `./gradlew`.
 | `./gradlew :extended:runGameTest` | Runs the tests of both mods together |
 | `./gradlew :base:runGameTest -Ptests=<name>` | Runs only the tests of one thing, such as `razorback` |
 | `./gradlew :base:runClientGameTest -Pbeast=<id>` | Takes pictures of one beast, into `base/build/pictures` |
+| `-Pmods=<folder>` after a test command, `runClient` or `runServer` | Starts it together with the mod jars in that folder, to see whether we get along |
 
 In a test, never call `runAfterDelay` or `onEachTick` from inside another one of them: that can crash the whole test server by chance. `helper.startSequence().thenExecuteAfter(...)` does the same safely.
 

@@ -133,7 +133,7 @@ moth: "literally everything does scale with the difficulty, right? [...] If it d
 - **My picks:** health stays the same, as in the game itself. Plants that hurt are the same everywhere, like berry bushes. Runes lost at death cost the same everywhere.
 
 ## Rare versions
-About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 2 items**.
+About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 3 items**.
 
 ## Looks
 Dangerous, not cute. moth's favourite is the boss Nine Swords.

@@ -57,14 +57,14 @@ public final class BookwildModule {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("page_scrap"), PAGE_SCRAP);
         BookwildSounds.register();
         BookwildBlocks.register();
-        // Its name in version 33.
-        BuiltInRegistries.BLOCK.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
-        BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
         CaveBlocks.register();
         WoodSet.register();
         RuinBlocks.register();
         CaveSpores.register();
         BookwildItems.register();
+        // Its name in version 33.
+        BuiltInRegistries.BLOCK.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
+        BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("caves"), CaveFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("small_find"), SmallFindFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("living_or_dead_tree"), LivingOrDeadTreeFeature.CODEC);

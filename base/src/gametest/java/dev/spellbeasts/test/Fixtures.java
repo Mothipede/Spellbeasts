@@ -1,5 +1,8 @@
 package dev.spellbeasts.test;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.Direction;
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
@@ -224,5 +227,18 @@ public final class Fixtures {
     public static void assertTook(GameTestHelper helper, LivingEntity player, BeastType<?> by, float damage, String what) {
         float expected = 20 - damage * by.strength();
         helper.assertTrue(Math.abs(player.getHealth() - expected) < 0.01, what + ": expected " + expected + ", got " + player.getHealth());
+    }
+
+    /** Clicks on a chest or barrel and gives what the player sees in it, or null if it stays shut. Works the same with mods like Lootr. */
+    public static @Nullable List<ItemStack> lookInto(ServerPlayer player, BlockPos pos) {
+        player.gameMode.useItemOn(player, player.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        if (!player.hasContainerOpen()) {
+            return null;
+        }
+        List<ItemStack> found = player.containerMenu.slots.stream().filter(slot -> slot.container != player.getInventory())
+                .map(slot -> slot.getItem().copy()).filter(stack -> !stack.isEmpty()).toList();
+        player.closeContainer();
+        return found;
     }
 }
