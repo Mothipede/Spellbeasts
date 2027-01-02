@@ -273,7 +273,7 @@ final class BestiaryPages {
         Component fights = text(words + (isMet ? ".fights" : ".rumour"));
         // All of it moves closer together if there is much to say. The lands take two lines at most.
         int lines = Math.min(lands.size(), 2) + giftsOf(type).size();
-        int tooMuch = Math.max(0, FIRST_LINE + 3 * Hand.HEADING.line + pen.height(fights, WIDTH) + 2 * GAP + lines * BOX_LINE - LAST_LINE);
+        int tooMuch = Math.max(0, FIRST_LINE + 3 * Hand.HEADING.line + pen.height(fights, WIDTH) + 2 * GAP + lines * BOX_LINE - LAST_LINE - 4);
         int higher = Math.min(tooMuch, GAP);
         int gap = GAP - Math.min((tooMuch - higher + 1) / 2, GAP - 1);
         int y = pen.heading(text("fights"), RIGHT, FIRST_LINE - higher);

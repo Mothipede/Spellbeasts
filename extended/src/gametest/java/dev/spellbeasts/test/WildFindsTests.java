@@ -92,7 +92,7 @@ public final class WildFindsTests {
     public void everyPageIsWritten(GameTestHelper helper) {
         List<String> needed = new ArrayList<>(List.of("chapter.wilds", "chapter.curses", "wilds.about", "curses.about", "wilds.prayer.places", "wilds.shapeshifter", "wilds.shapeshifter.rumour", "wilds.shapeshifter.known"));
         needed.addAll(List.of("chapter.metal", "metal.where", "metal.use", "metal.holds", "metal.gear", "metal.gear.rumour", "metal.gear.known", "metal.gear.about",
-                "metal.runesilver.where", "metal.runesilver.use", "metal.runeroot.where", "metal.runeroot.use", "metal.upgrade.1", "metal.upgrade.2", "metal.upgrade.3"));
+                "metal.runesilver.where", "metal.runesilver.use", "metal.runeroot.where", "metal.runeroot.use", "metal.upgrade.table", "metal.upgrade.1", "metal.upgrade.2", "metal.upgrade.3"));
         for (String metal : List.of("runesilver", "runeroot", "upgrade")) {
             for (String part : List.of("", ".heard", ".looks", ".rumour")) {
                 needed.add("metal." + metal + part);

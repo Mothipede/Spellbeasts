@@ -87,7 +87,7 @@ final class MetalPages {
         List<ItemLike> with = List.of(BookwildItems.RUNESILVER_INGOT, BookwildItems.RUNEROOT_STICK, Items.DIAMOND);
         for (int i = 0; i < with.size(); i++) {
             pen.item(new ItemStack(with.get(i)), RIGHT, y);
-            y = pen.text(text(words + "." + (i + 1)), RIGHT + WORDS, y, WIDTH - WORDS, INK) + 8;
+            y = pen.text(text(words + "." + (i + 1)), RIGHT + WORDS, y, WIDTH - WORDS, INK) + 4;
         }
     }
 
@@ -109,6 +109,6 @@ final class MetalPages {
             pen.text(text("metal.gear.about"), LEFT, BELOW_DRAWING, WIDTH, INK);
         }
         int y = pen.heading(text("metal.holds"), RIGHT, FIRST_LINE);
-        pen.text(text(isAny ? "metal.gear.known" : "metal.gear.rumour"), RIGHT, y, WIDTH, isAny ? INK : HEARD);
+        pen.longText(text(isAny ? "metal.gear.known" : "metal.gear.rumour"), RIGHT, y, WIDTH, isAny ? INK : HEARD);
     }
 }

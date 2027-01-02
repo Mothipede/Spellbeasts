@@ -118,9 +118,9 @@
   "spellbeasts.bestiary.metal.upgrade.table": "At a smithing table, use it with:",
   "spellbeasts.bestiary.metal.upgrade.1": "With an ingot: diamond gear, a trident or a mace.",
   "spellbeasts.bestiary.metal.upgrade.2": "With a runeroot stick: a bow or a crossbow.",
-  "spellbeasts.bestiary.metal.upgrade.3": "At a crafting table, seven diamonds and a Wild Rock turn one upgrade into two.",
+  "spellbeasts.bestiary.metal.upgrade.3": "Seven diamonds and a Wild Rock turn one upgrade into two.",
   "spellbeasts.bestiary.metal.gear": "Runesilver Gear",
   "spellbeasts.bestiary.metal.gear.rumour": "They say enchantments grow stronger on it than on anything else.",
-  "spellbeasts.bestiary.metal.gear.known": "Spellbeasts can raise its enchantments one level higher than on other gear. Sharpness goes up to VI instead of V.\n\nIt can also hold enchantments that usually can't be on the same item, like Sharpness and Smite.\n\nWith both Fortune and Silk Touch, I get Silk Touch when I sneak, and Fortune when I don't.",
+  "spellbeasts.bestiary.metal.gear.known": "Spellbeasts can raise its enchantments one level past the usual maximum, like Sharpness VI.\n\nIt also takes enchantments that usually can't go together, like Sharpness and Smite.\n\nWith Fortune and Silk Touch, I get Silk Touch only when I sneak.",
   "spellbeasts.bestiary.metal.gear.about": "All the runesilver gear I've had so far."
 }
