@@ -2,6 +2,7 @@ package dev.spellbeasts.extended.mixin.client;
 
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.client.CursedSky;
+import dev.spellbeasts.client.bookwild.SnowDust;
 import dev.spellbeasts.client.bookwild.ToxicFog;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.colosseum.Sunset;
@@ -41,6 +42,12 @@ abstract class ClientLevelMixin {
             builder.addTimeBasedLayer(EnvironmentAttributes.FOG_END_DISTANCE, (distance, tick) -> ToxicFog.end(distance));
             builder.addTimeBasedLayer(EnvironmentAttributes.SKY_FOG_END_DISTANCE, (distance, tick) -> ToxicFog.end(distance));
         }
+        // A Snow Puff bursts anywhere.
+        builder.addTimeBasedLayer(EnvironmentAttributes.FOG_COLOR, (color, tick) -> SnowDust.color(color));
+        builder.addTimeBasedLayer(EnvironmentAttributes.SUNRISE_SUNSET_COLOR, (color, tick) -> SnowDust.glow(color));
+        builder.addTimeBasedLayer(EnvironmentAttributes.FOG_START_DISTANCE, (distance, tick) -> SnowDust.start(distance));
+        builder.addTimeBasedLayer(EnvironmentAttributes.FOG_END_DISTANCE, (distance, tick) -> SnowDust.end(distance));
+        builder.addTimeBasedLayer(EnvironmentAttributes.SKY_FOG_END_DISTANCE, (distance, tick) -> SnowDust.end(distance));
     }
 
     @Inject(method = "cardinalLighting", at = @At("HEAD"), cancellable = true)

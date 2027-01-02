@@ -110,6 +110,10 @@ public final class BookwildBlocks {
     public static final Block BRAMBLE = ModBlocks.register("bramble", BrambleBlock::new, plant().sound(BlockSoundSets.SWEET_BERRY_BUSH));
     /** Only in the caves. */
     public static final PoisonCapBlock POISON_CAP = ModBlocks.register("poison_cap", PoisonCapBlock::new, plant().lightLevel(state -> 5).offsetType(BlockBehaviour.OffsetType.XZ));
+    /** In the snow of the white grove. */
+    public static final Block SNOW_PUFF = ModBlocks.register("snow_puff", SnowPuffBlock::new, plant().sound(BlockSoundSets.SNOW).randomTicks());
+    /** In the grass of the golden plains. */
+    public static final Block RATTLE_POD = ModBlocks.register("rattle_pod", RattlePodBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
     public static final Block RED_LILY_PAD = ModBlocks.register("red_lily_pad", RedLilyPadBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).instabreak().sound(BlockSoundSets.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED));
     public static final Block CRIMSON_STRANDS = ModBlocks.register("crimson_strands", StrandsBlock::new, plant());
@@ -133,7 +137,7 @@ public final class BookwildBlocks {
         PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAGE_LEAVES,
         PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, FIRECAP, QUILL_REED,
         CRIMSON_MOSS, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
-        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER, WHITE_LITTER, GOLDEN_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
+        TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, SNOW_PUFF, RATTLE_POD, RED_LILY_PAD, CRIMSON_LITTER, WHITE_LITTER, GOLDEN_LITTER, WHITE_ICE, WHITE_ICE_SPIKE,
         CaveBlocks.RED_WAX, CaveBlocks.RED_SPIKE, CaveBlocks.BLACK_SPIKE, CaveBlocks.CRIMSON_VINE,
         RUNESILVER_ORE, RUNESILVER_BLOCK);
 

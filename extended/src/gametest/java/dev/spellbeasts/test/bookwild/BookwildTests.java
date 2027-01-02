@@ -9,6 +9,8 @@ import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.bookwild.BrambleBlock;
 import dev.spellbeasts.bookwild.PoisonCapBlock;
+import dev.spellbeasts.bookwild.RattlePodBlock;
+import dev.spellbeasts.bookwild.SnowPuffBlock;
 import dev.spellbeasts.bookwild.ThornyEndsDecorator;
 import dev.spellbeasts.gate.GateModule;
 import dev.spellbeasts.test.Fixtures;
@@ -285,6 +287,52 @@ public class BookwildTests {
         helper.assertTrue(!player.hasEffect(MobEffects.POISON), "a firecap should not poison");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    @GameTest
+    public void snowPuffBurstsInYourFace(GameTestHelper helper) {
+        BlockPos plant = new BlockPos(3, 2, 3), at = helper.absolutePos(plant);
+        helper.setBlock(plant.below(), Blocks.SNOW_BLOCK);
+        helper.setBlock(plant, BookwildBlocks.SNOW_PUFF);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2.0, 3.5));
+        helper.getBlockState(plant).entityInside(helper.getLevel(), at, player, InsideBlockEffectApplier.NOOP, true);
+        helper.assertTrue(helper.getBlockState(plant).getValue(SnowPuffBlock.BURST) && SnowPuffBlock.dustLeft(player) == 50, "should burst and blind");
+        helper.assertTrue(Block.getDrops(helper.getBlockState(plant), helper.getLevel(), at, null, null, ItemStack.EMPTY).isEmpty(), "an empty one drops nothing");
+        ServerPlayer next = Fixtures.player(helper, new Vec3(3.5, 2.0, 3.5));
+        helper.getBlockState(plant).entityInside(helper.getLevel(), at, next, InsideBlockEffectApplier.NOOP, true);
+        helper.assertTrue(SnowPuffBlock.dustLeft(next) == 0, "an empty one has no dust");
+        Fixtures.leave(next);
+        for (int i = 0; i < 100 && helper.getBlockState(plant).getValue(SnowPuffBlock.BURST); i++) {
+            helper.getBlockState(plant).randomTick(helper.getLevel(), at, helper.getLevel().getRandom());
+        }
+        helper.assertTrue(!helper.getBlockState(plant).getValue(SnowPuffBlock.BURST), "should grow back");
+        helper.assertTrue(Block.getDrops(helper.getBlockState(plant), helper.getLevel(), at, null, null, ItemStack.EMPTY).size() == 1, "a full one drops itself");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Beasts that stand far off and haven't noticed anybody come, but not for somebody who sneaks. */
+    @GameTest(maxTicks = 60)
+    public void rattlePodGivesYouAway(GameTestHelper helper) {
+        BlockPos plant = new BlockPos(3, 2, 3), at = helper.absolutePos(plant);
+        helper.setBlock(plant.below(), BookwildBlocks.PAPER_TURF);
+        helper.setBlock(plant, BookwildBlocks.RATTLE_POD);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2.0, 3.5));
+        BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 1, new Vec3(6.5, 2.0, 6.5));
+        beast.setNoAi(true);
+        player.setKnownMovement(new Vec3(0.1, 0, 0));
+        player.setShiftKeyDown(true);
+        helper.getBlockState(plant).entityInside(helper.getLevel(), at, player, InsideBlockEffectApplier.NOOP, true);
+        helper.assertTrue(beast.getTarget() == null && !helper.getBlockState(plant).getValue(RattlePodBlock.SHAKING), "nobody should hear who sneaks");
+        player.setShiftKeyDown(false);
+        helper.getBlockState(plant).entityInside(helper.getLevel(), at, player, InsideBlockEffectApplier.NOOP, true);
+        helper.assertTrue(beast.getTarget() == player && helper.getBlockState(plant).getValue(RattlePodBlock.SHAKING), "the beast should come");
+        beast.discard();
+        Fixtures.leave(player);
+        helper.runAfterDelay(35, () -> {
+            helper.assertTrue(!helper.getBlockState(plant).getValue(RattlePodBlock.SHAKING), "should be still again");
+            helper.succeed();
+        });
     }
 
     /** One, two or three of them, whatever the player does, but never more than one to take along. */

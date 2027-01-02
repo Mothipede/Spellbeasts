@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "burst=false": {
+      "model": "spellbeasts:block/snow_puff"
+    },
+    "burst=true": {
+      "model": "spellbeasts:block/snow_puff_burst"
+    }
+  }
+}

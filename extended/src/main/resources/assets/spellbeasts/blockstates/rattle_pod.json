@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "shaking=false": {
+      "model": "spellbeasts:block/rattle_pod"
+    },
+    "shaking=true": {
+      "model": "spellbeasts:block/rattle_pod_shaking"
+    }
+  }
+}
