@@ -215,8 +215,17 @@ public final class VanillaBossTests {
     /** Armour doesn't help against the fall, Feather Falling does. */
     @GameTest(maxTicks = 600)
     public void theFallAfterTheGustHurts(GameTestHelper helper) {
+        fallAfterTheGust(helper, 11, 15, 12);
+    }
+
+    @GameTest(environment = "spellbeasts_test:normal", maxTicks = 600)
+    public void theFallAfterTheGustHurtsLessOnNormal(GameTestHelper helper) {
+        fallAfterTheGust(helper, 13, 12.5, 9);
+    }
+
+    private static void fallAfterTheGust(GameTestHelper helper, int number, double height, float damage) {
         ServerLevel level = helper.getLevel();
-        onFloor(helper, 11, middle -> {
+        onFloor(helper, number, middle -> {
             EnderDragon dragon = dragon(level, middle);
             ServerPlayer plain = player(level, middle.add(0, 0, 12));
             ServerPlayer feather = player(level, middle.add(0, 0, -12));
@@ -245,9 +254,9 @@ public final class VanillaBossTests {
                 }
             });
             helper.runAfterDelay(120, () -> {
-                check(helper, top[0] > 13 && top[0] < 17, "It should throw them about 15 blocks up, not " + top[0]);
-                check(helper, fall[0] >= 10 && fall[0] <= 14, "The fall should take about 12, not " + fall[0]);
-                check(helper, fall[1] > 0 && fall[1] <= 7, "With Feather Falling it should take about half, not " + fall[1]);
+                check(helper, Math.abs(top[0] - height) < 1, "It should throw them about " + height + " blocks up, not " + top[0]);
+                check(helper, Math.abs(fall[0] - damage) <= 1, "The fall should take about " + damage + ", not " + fall[0]);
+                check(helper, fall[1] > 0 && fall[1] < damage * 0.6, "With Feather Falling it should take about half, not " + fall[1]);
                 end(helper, dragon, plain, feather);
             });
         });

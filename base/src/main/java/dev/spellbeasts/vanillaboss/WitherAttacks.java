@@ -1,5 +1,6 @@
 package dev.spellbeasts.vanillaboss;
 
+import dev.spellbeasts.beast.DamageScale;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.HashSet;
@@ -55,6 +56,7 @@ public final class WitherAttacks {
     private static final int BETWEEN_GRAVES = 14;
     private static final float GRAVE_RADIUS = 1.8F;
     private static final float GRAVE_DAMAGE = 5;
+    /** On Hard. Shorter on the easier difficulties. */
     private static final int GRAVE_WITHER_TICKS = 100;
 
     private static final int SKELETONS = 3;
@@ -206,6 +208,7 @@ public final class WitherAttacks {
                 }
             }
         }
+        int witherTicks = Math.round(GRAVE_WITHER_TICKS * DamageScale.of(level.getDifficulty()));
         graves.tick(level, at -> {
             level.sendParticles(ParticleTypes.SOUL, true, false, at.x, at.y + 0.8, at.z, 25, 0.6, 0.6, 0.6, 0.06);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, true, false, at.x, at.y + 0.5, at.z, 25, 0.7, 0.4, 0.7, 0.02);
@@ -213,7 +216,7 @@ public final class WitherAttacks {
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, wither.getBoundingBox().inflate(SIGHT * 2),
                     entity -> isPrey(entity) && VanillaBosses.isInside(entity, at, GRAVE_RADIUS))) {
                 if (victim.hurtServer(level, wither.damageSources().indirectMagic(wither, wither), GRAVE_DAMAGE)) {
-                    victim.addEffect(new MobEffectInstance(MobEffects.WITHER, GRAVE_WITHER_TICKS, 1), wither);
+                    victim.addEffect(new MobEffectInstance(MobEffects.WITHER, witherTicks, 1), wither);
                 }
             }
         });

@@ -1,5 +1,6 @@
 package dev.spellbeasts.vanillaboss;
 
+import dev.spellbeasts.beast.DamageScale;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
@@ -54,7 +55,10 @@ public final class DragonAttacks {
     private static final double GUST_TO = 18;
     private static final double GUST_SPEED = 0.6;
     private static final float GUST_DAMAGE = 6;
-    /** Carries a player about 15 blocks up, whatever they wear. The fall from there takes 12, past all armour but Feather Falling. */
+    /**
+     * Carries a player about 15 blocks up on Hard, whatever they wear. The fall from there takes 12, past all armour but
+     * Feather Falling.
+     */
     private static final double GUST_UP = 1.7;
     /** They come down about four blocks further out. */
     private static final double GUST_OUT = 0.4;
@@ -221,11 +225,15 @@ public final class DragonAttacks {
         return radius < GUST_TO;
     }
 
-    /** Straight up where the way out leads over lava or the void. */
+    /**
+     * Straight up where the way out leads over lava or the void. The game's falls are the same on every difficulty, so this
+     * throws less high on the easier ones: about 12 blocks on Normal and 10 on Easy.
+     */
     private static void throwUp(ServerLevel level, ServerPlayer player, Vec3 out) {
         boolean isSafe = !Abyss.isOnTheWay(level, player.position(), out, GUST_OUT * Targets.THROW_LENGTH * 2);
         Vec3 flat = isSafe ? out.multiply(1, 0, 1).normalize().scale(GUST_OUT) : Vec3.ZERO;
-        Targets.fling(player, flat.add(0, GUST_UP, 0));
+        double up = GUST_UP * (1 + DamageScale.of(level.getDifficulty())) / 2;
+        Targets.fling(player, flat.add(0, up, 0));
     }
 
     private boolean isAngry() {

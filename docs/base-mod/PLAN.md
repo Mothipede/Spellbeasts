@@ -170,7 +170,7 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 **Night hunters:** the Omen Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them. They roam the Rune Wilds and no longer come in the Overworld.
 
 ## The big vanilla bosses
-- **Ender Dragon:** twice its normal health (400), a few new attacks. The wind of its wings throws you 15 blocks into the sky. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
+- **Ender Dragon:** twice its normal health (400), a few new attacks. The wind of its wings throws you 15 blocks into the sky on Hard, less on the easier difficulties. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
 - **Wither:** one and a half times its normal health (450), a few new attacks, normal drops. Below half health it calls three wither skeletons, and three more 30 seconds after the last of them is dead. The first win gives +1 to every enchantment on your runed items. Later wins give 3 full runes instead.
 
 ## Settings
