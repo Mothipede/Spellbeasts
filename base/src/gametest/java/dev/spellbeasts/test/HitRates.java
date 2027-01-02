@@ -31,6 +31,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -250,8 +251,6 @@ final class HitRates {
         // Some blows would kill a player without armour, and one who has died once is hardly ever hit again.
         player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
         player.setHealth(player.getMaxHealth());
-        // For the Goldwing.
-        player.getInventory().setItem(20, new ItemStack(Items.GOLD_INGOT, 64));
         runner = new Runner(player, way == HEEDS ? Runner.Way.CIRCLES : Runner.Way.values()[way], helper.absoluteVec(MIDDLE), RADIUS);
         spawn();
     }
@@ -264,6 +263,8 @@ final class HitRates {
 
     /** As with a command, so that a pack brings the others. */
     private void spawn() {
+        // For the Goldwing, which takes it.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
         ServerLevel level = helper.getLevel();
         Fighter beast = type.create(level, EntitySpawnReason.COMMAND);
         Vec3 at = helper.absoluteVec(MIDDLE.add(8, 0, 0));

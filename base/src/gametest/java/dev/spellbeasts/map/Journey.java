@@ -222,7 +222,7 @@ public final class Journey implements FabricClientGameTest {
     private static void map(ClientGameTestContext context, TestServerContext server) {
         MapTableMenu menu = server.computeOnServer(running -> {
             ServerPlayer player = player(running);
-            MapTableMenu table = new MapTableMenu(2, player.getInventory(), ContainerLevelAccess.create(player.level(), player.blockPosition()), MapStrength.ALL_SHELVES);
+            MapTableMenu table = new MapTableMenu(2, player.getInventory(), ContainerLevelAccess.create(player.level(), player.blockPosition()), MapLevels.ALL_SHELVES);
             table.getSlot(MapTableMenu.MAP).set(new ItemStack(Items.MAP));
             table.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI));
             table.getSlot(MapTableMenu.PLACE).set(new ItemStack(BeastGroup.PLAINS.mapItem()));

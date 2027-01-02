@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** A plant you'd rather walk around: thorns that scratch, a mushroom that is poisonous to touch, or a flower that burns or freezes. Beasts don't mind them. */
+/** A plant you'd rather walk around: thorns that scratch, a mushroom that is poisonous or burns, or a flower that burns or freezes. Beasts don't mind them. */
 public class HarmfulPlantBlock extends PaperPlantBlock {
     enum Harm { THORNS, POISON, FIRE, FROST }
 

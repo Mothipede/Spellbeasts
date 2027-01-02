@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,10 +22,10 @@ public final class BaseGoldwingTests {
     /** What it does only to someone next to it. */
     private static final Set<String> CLOSE = Set.of("peck", "whirl");
 
-    /** Against someone with empty pockets, who also comes near when it sits on the ground. */
+    /** Against someone with empty hands, who also comes near when it sits on the ground. */
     @GameTest(structure = HitRates.GROUND, maxTicks = 9000)
     public void aRareOneUsesAllItKnowsAgainstAnyone(GameTestHelper helper) {
-        fight(helper, true, new ItemStack(Items.STICK));
+        fight(helper, true, ItemStack.EMPTY);
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = 3000)
@@ -41,14 +42,16 @@ public final class BaseGoldwingTests {
         Attack reap = RareGoldwingTests.REAP;
         BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         ServerPlayer player = Fixtures.player(helper, new Vec3(22, 2, 22));
-        player.getInventory().setItem(20, new ItemStack(Items.DIAMOND, 10));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 10));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.EMERALD));
         Goldwing bird = RareGoldwingTests.rare(helper, new Vec3(22, 5, 18));
         bird.setTarget(player);
         Poses.attack(bird, reap);
         int[] hits = RareGoldwingTests.countHits(helper, player);
         helper.runAfterDelay(reap.length() - 2, () -> {
             helper.assertValueEqual(hits[0], 3, "hits on someone who stands still");
-            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 8, "diamonds left");
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "It should have taken the diamonds");
+            helper.assertFalse(player.getOffhandItem().isEmpty(), "It should steal only once");
             bird.discard();
             Fixtures.leave(player);
             helper.succeed();
@@ -56,18 +59,18 @@ public final class BaseGoldwingTests {
     }
 
     /** Until it has used every attack it has, and, if there is something to steal, has it in its beak. */
-    private static void fight(GameTestHelper helper, boolean isRare, ItemStack pocket) {
+    private static void fight(GameTestHelper helper, boolean isRare, ItemStack held) {
         if (!Fixtures.isAlone()) {
             helper.succeed();
             return;
         }
         BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         ServerPlayer player = Fixtures.player(helper, new Vec3(22, 2, 22));
-        player.getInventory().setItem(20, pocket);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
         Goldwing bird = helper.spawn(GoldwingModule.TYPE.entity(), new Vec3(28, 2, 22));
         bird.setBeastLevel(3);
         bird.setRare(isRare);
-        boolean steals = pocket.is(Items.DIAMOND);
+        boolean steals = !held.isEmpty();
         Set<Attack> used = new HashSet<>();
         Vec3 stand = player.position();
         helper.onEachTick(() -> {
