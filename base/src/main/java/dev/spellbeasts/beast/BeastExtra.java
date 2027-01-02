@@ -6,11 +6,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
 
 /**
  * What a mod built on this one can change about every beast. Each beast has one of these for itself, made as it comes into the
@@ -51,11 +49,6 @@ public class BeastExtra {
         return ON_SIGHT;
     }
 
-    /** How many others come with one that brings {@code usual} of them. */
-    public int packmates(int usual) {
-        return usual;
-    }
-
     /** Whether it guards its lair, and doesn't roam and steal. */
     public boolean keepsToLair() {
         return true;
@@ -64,15 +57,6 @@ public class BeastExtra {
     /** Whether it uses all its attacks at every level. */
     public boolean knowsEverything() {
         return true;
-    }
-
-    /** It lives in a lair or den from now on. */
-    protected void onMovingIn() {
-    }
-
-    /** The food it is after, or null. */
-    protected @Nullable ItemEntity bait() {
-        return null;
     }
 
     /** Something has startled it: a blow, a splash or a fishing rod. */
@@ -138,14 +122,6 @@ public class BeastExtra {
 
     /** It is taken out of the world for good, dead or not. */
     protected void onLost(ServerLevel level) {
-    }
-
-    /** It has turned out not to be the real one: that is this one of its pack. */
-    protected void passOnTo(BeastEntity heir) {
-    }
-
-    /** It is dead, and this one leads its pack now. */
-    public void followedBy(BeastEntity heir) {
     }
 
     /** This player has killed one of a pack, and not the one that counts. */

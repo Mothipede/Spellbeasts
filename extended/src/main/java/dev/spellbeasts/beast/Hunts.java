@@ -1,29 +1,15 @@
 package dev.spellbeasts.beast;
 
-import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.ExtendedConfig;
-import dev.spellbeasts.util.Daytime;
-import dev.spellbeasts.util.Later;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -32,8 +18,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,182 +27,74 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Brings beasts into the world. Not through the game's own spawning, because that fills an area with mobs: here one beast
- * at a time appears for one player, somewhere they can track it down.
+ * Brings the curse beasts that roam the Bookwild. No other beast roams, and none does in any other world. Not through the game's
+ * own spawning, because that fills an area with mobs: here one beast at a time appears for one player.
  */
 public final class Hunts {
     private static final int INTERVAL = 3 * 60 * 20;
-    private static final double CHANCE = 0.35;
-    /** How much likelier a hunt is in the Bookwild. Nobody goes there for a quiet walk. */
-    private static final int BOOKWILD_CHANCE = 2;
-    /** Higher, because it is the only roll of the night for a player who goes to bed at once. */
-    private static final double CHANCE_AT_DUSK = 0.5;
-    /** A beast this close to a player is that player's hunt: no other one comes, and its tracks lead to it. */
-    static final int NEARBY = 128;
-    /** The brightest block light a beast appears in, where the game's own limit isn't higher, as it is in the Nether. */
+    private static final double CHANCE = 0.7;
+    /** While a beast is this close to a player, no other one comes for them. */
+    private static final int NEARBY = 128;
+    /** The brightest block light a beast appears in, where the game's own limit isn't higher. */
     private static final int BRIGHTEST = 7;
     /** Spots looked at for one hunt. Several, so that a lake or a field of leaves nearby doesn't spoil it. */
     private static final int SPOTS = 10;
     private static final int TRIES_PER_SPOT = 16;
     /** Ground that looks fine but is no place for a hunt. */
     private static final TagKey<Block> NEVER_ON = TagKey.create(Registries.BLOCK, Spellbeasts.id("beasts_never_appear_on"));
-    /** Until a player has beaten a beast, this many nights surely bring one. */
-    private static final int FIRST_NIGHTS = 3;
-    /** The days in whose night a sure beast has come for this player. */
-    private static final AttachmentType<List<Long>> FIRST_BEASTS = AttachmentRegistry.create(Spellbeasts.id("first_beasts"),
-            builder -> builder.persistent(Codec.LONG.listOf()).copyOnDeath());
-    /** On such a beast. Not saved, because only what happens as it appears depends on it. */
-    private static final AttachmentType<Boolean> IS_FIRST = AttachmentRegistry.create(Spellbeasts.id("is_first_beast"));
-    /** Whether it was night in the last tick. The clock can stand still, run fast or jump, so only the change counts. */
-    private static final AttachmentType<Boolean> WAS_NIGHT = AttachmentRegistry.create(Spellbeasts.id("was_night"));
 
     public static void register() {
-        Bait.register();
-        OldFoes.register();
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
-            boolean night = Daytime.hasDays(level) && SpawnRule.isNight(level);
-            // Null right after the start: opening a world at night is no dusk.
-            boolean dusk = Boolean.FALSE.equals(level.setAttached(WAS_NIGHT, night)) && night;
             // While the game is frozen, its time stands still too.
-            if (dusk || level.getGameTime() % INTERVAL == 0 && level.tickRateManager().runsNormally()) {
-                roll(level, dusk ? CHANCE_AT_DUSK : CHANCE);
+            if (level.dimension() == BookwildModule.DIMENSION && level.getGameTime() % INTERVAL == 0 && level.tickRateManager().runsNormally()) {
+                roll(level);
             }
         });
     }
 
-    private static void roll(ServerLevel level, double chance) {
-        if (!level.isSpawningMonsters() || level.getDifficulty() == Difficulty.PEACEFUL) {
+    private static void roll(ServerLevel wilds) {
+        if (!wilds.isSpawningMonsters() || wilds.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
-        for (ServerPlayer player : level.players()) {
-            boolean first = isFirstNight(level, player);
-            boolean hunts = !player.isSpectator() && player.isAlive()
-                    && (first || level.getRandom().nextDouble() < chance * ExtendedConfig.get().spawnRate
-                    * (isBookwild(level) ? BOOKWILD_CHANCE : 1));
-            boolean inCave = isInCave(level, player.blockPosition());
-            // In a first night only the player's own counts, or of two who begin together one would get nothing.
-            if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(NEARBY),
-                    beast -> isHunt(beast, inCave) && (!first || Tracks.leadTo(beast, player))).isEmpty()) {
-                BeastEntity beast = start(player);
-                if (first && beast != null) {
-                    List<Long> nights = new ArrayList<>(player.getAttachedOrElse(FIRST_BEASTS, List.of()));
-                    nights.add(day(level));
-                    player.setAttached(FIRST_BEASTS, nights);
-                    beast.setBeastLevel(1);
-                    beast.setAttached(IS_FIRST, true);
-                    // The sun is down by then. Twice, because the first time nobody knows yet where to listen.
-                    Later.run(60 * 20, () -> call(beast, player.getUUID()));
-                    Later.run(63 * 20, () -> call(beast, player.getUUID()));
-                } else if (beast != null) {
-                    OldFoes.mayBe(beast, player);
-                }
+        for (ServerPlayer player : wilds.players()) {
+            boolean inCave = isInCave(wilds, player.blockPosition());
+            if (!player.isSpectator() && player.isAlive() && wilds.getRandom().nextDouble() < CHANCE * ExtendedConfig.get().spawnRate
+                    && wilds.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(NEARBY), beast -> isHunt(beast, inCave)).isEmpty()) {
+                start(player);
             }
         }
     }
 
     /**
-     * Whether this wild beast is enough for a player here. One that never leaves by itself isn't, or there would be no more
-     * hunts around it, and one in the caves is nothing to somebody on the surface.
+     * Whether this beast is enough for a player here. One that never leaves by itself isn't, or there would be no more hunts
+     * around it, and one in the caves is nothing to somebody on the surface.
      */
     private static boolean isHunt(BeastEntity beast, boolean inCave) {
         return !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
                 // The Clingers of a cursed night come besides the others.
                 && !CursedNight.hasBrought(beast)
-                && (isBookwild(beast.level()) ? isInBookwildCave(beast.level(), beast.blockPosition()) == inCave
-                : beast.level().dimensionType().hasCeiling() || isAtHome(beast.beastType(), inCave, beast.level().getBiome(beast.blockPosition())));
-    }
-
-    /** Whether this kind roams such a place. */
-    private static boolean roams(ServerLevel level, BlockPos pos, BeastType<?> type, boolean inCave) {
-        BeastTraits traits = BeastTraits.of(type);
-        if (isBookwild(level)) {
-            // Nothing but curses. The other beasts there have their arenas.
-            return traits.curse() && (inCave ? traits.inBookwildCaves() : level.getBiome(pos).is(type.biomes()));
-        }
-        // The Nether is one big cave, where those of the caves and of the surface live side by side.
-        return level.getBiome(pos).is(type.biomes()) && (level.dimensionType().hasCeiling() || isAtHome(type, inCave, level.getBiome(pos)));
+                && isInCave(beast.level(), beast.blockPosition()) == inCave;
     }
 
     /** Only the caves are full of this air. For someone in a room there, down in a dungeon too, the beasts wait outside. */
-    private static boolean isInBookwildCave(Level level, BlockPos pos) {
+    private static boolean isInCave(Level level, BlockPos pos) {
         return level.getBlockState(pos).is(Blocks.CAVE_AIR) || level.getBlockState(pos.above()).is(Blocks.CAVE_AIR);
     }
 
-    private static boolean isInCave(ServerLevel level, BlockPos pos) {
-        return isBookwild(level) ? isInBookwildCave(level, pos) : isDeep(level, pos);
-    }
-
-    private static boolean isBookwild(Level level) {
-        return level.dimension() == BookwildModule.DIMENSION;
-    }
-
-    /** Whether a beast has to come for this player tonight. If no place fits, that is tried again until the morning. */
-    private static boolean isFirstNight(ServerLevel level, ServerPlayer player) {
-        List<Long> nights = player.getAttachedOrElse(FIRST_BEASTS, List.of());
-        return Daytime.hasDays(level) && SpawnRule.isNight(level) && ExtendedConfig.get().spawnRate > 0
-                && nights.size() < FIRST_NIGHTS && !nights.contains(day(level)) && !player.isCreative()
-                && beaten(player) == 0
-                // Down there is no trail to it, and nothing easy.
-                && !isDeep(level, player.blockPosition());
-    }
-
-    /** Lets the player hear the beast from its direction, though it is too far away for that. */
-    private static void call(BeastEntity beast, UUID hunter) {
-        // Looked up again, because the player may have died or left meanwhile.
-        ServerPlayer player = beast.level().getServer().getPlayerList().getPlayer(hunter);
-        SoundEvent voice = beast.voice();
-        if (player != null && player.level() == beast.level() && beast.isAlive() && beast.getTarget() == null && voice != null) {
-            Vec3 way = beast.position().subtract(player.position());
-            Vec3 from = player.getEyePosition().add(way.normalize().scale(Math.min(way.length(), 12)));
-            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(voice), SoundSource.HOSTILE,
-                    from.x, from.y, from.z, 2, beast.getVoicePitch(), player.getRandom().nextLong()));
-        }
-    }
-
-    /** How many beasts the player has killed, by the game's own statistics. */
-    private static int beaten(ServerPlayer player) {
-        return BeastTypes.all().stream().mapToInt(type -> player.getStats().getValue(Stats.ENTITY_KILLED.get(type.entity()))).sum();
-    }
-
-    static long day(ServerLevel level) {
-        return level.getDefaultClockTime() / 24000;
-    }
-
-    /** Whether this is one of the sure beasts for a new player. It comes with a smaller pack. Known one tick after it is made. */
-    public static boolean isFirst(BeastEntity beast) {
-        return beast.hasAttached(IS_FIRST);
-    }
-
-    /** Lets a beast that fits the place and time appear near the player. Null if none fits. */
+    /** Lets a curse beast that fits the place appear near the player. Null if none fits, as in any world but the Bookwild. */
     public static @Nullable BeastEntity start(ServerPlayer player) {
-        return start(player, BeastTypes.all(), 80, false);
-    }
-
-    /** The same for one kind that the player has put out bait for. A little nearer, because it still has to come. */
-    static @Nullable BeastEntity lure(ServerPlayer player, BeastType<?> type) {
         ServerLevel level = player.level();
-        boolean mayCome = level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL && ExtendedConfig.get().spawnRate > 0;
-        BeastEntity beast = mayCome ? start(player, List.of(type), 60, true) : null;
-        if (beast != null) {
-            OldFoes.mayBe(beast, player);
+        if (level.dimension() != BookwildModule.DIMENSION) {
+            return null;
         }
-        return beast;
-    }
-
-    /** @param farthest how far away it may appear on the surface, in blocks */
-    private static @Nullable BeastEntity start(ServerPlayer player, Collection<BeastType<?>> types, int farthest, boolean lured) {
-        ServerLevel level = player.level();
-        boolean inCave = level.dimensionType().hasCeiling() || isInCave(level, player.blockPosition());
+        boolean inCave = isInCave(level, player.blockPosition());
         BeastType<?> chosen = null;
         for (int i = 0; i < SPOTS; i++) {
-            BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, farthest, true);
+            BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, 80, true);
             if (pos == null) {
                 continue;
             }
-            List<BeastType<?>> fitting = types.stream().filter(type -> BeastTraits.of(type).spawns() != null
-                    && roams(level, pos, type, inCave)
-                    && (BeastTraits.of(type).swims() || !isWater(level, pos.below()))
-                    && BeastTraits.of(type).spawns().fits(level, pos, lured ? null : player)).toList();
+            List<BeastType<?>> fitting = BeastTypes.all().stream().filter(type -> roams(level, pos, type, inCave)).toList();
             if (fitting.isEmpty()) {
                 continue;
             }
@@ -227,19 +103,19 @@ public final class Hunts {
                 chosen = Util.getRandom(fitting, level.getRandom());
             }
             if (level.noCollision(chosen.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))) {
-                BeastEntity beast = chosen.entity().spawn(level, pos, EntitySpawnReason.NATURAL);
-                if (beast != null && !inCave) {
-                    Tracks.lay(beast, player);
-                }
-                return beast;
+                return chosen.entity().spawn(level, pos, EntitySpawnReason.NATURAL);
             }
         }
         return null;
     }
 
-    /** Whether it lives in caves or on the surface, wherever this is. Beasts of the snow are also at home in the ice caves. */
-    static boolean isAtHome(BeastType<?> type, boolean inCave, Holder<Biome> biome) {
-        return BeastTraits.of(type).underground() == inCave || inCave && biome.is(Biomes.ICE_CAVES);
+    /** Whether this kind roams such a place. */
+    private static boolean roams(ServerLevel level, BlockPos pos, BeastType<?> type, boolean inCave) {
+        BeastTraits traits = BeastTraits.of(type);
+        return traits.curse() && traits.spawns() != null
+                && (inCave ? traits.inBookwildCaves() : level.getBiome(pos).is(type.biomes()))
+                && (traits.swims() || !isWater(level, pos.below()))
+                && traits.spawns().fits(level, pos);
     }
 
     /** A free place on the ground, this many blocks away: in the caves for a player who is there, and otherwise under the open sky. */

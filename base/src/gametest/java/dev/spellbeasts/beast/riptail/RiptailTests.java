@@ -6,14 +6,10 @@ import dev.spellbeasts.power.Wet;
 import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.test.Legs;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
@@ -23,8 +19,6 @@ import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -479,17 +473,6 @@ public final class RiptailTests {
         helper.succeed();
     }
 
-    @GameTest
-    public void livesWhereTheWaterIsOpen(GameTestHelper helper) {
-        for (ResourceKey<Biome> key : List.of(Biomes.OCEAN, Biomes.WARM_OCEAN, Biomes.RIVER, Biomes.BEACH)) {
-            helper.assertTrue(biome(helper, key).is(RiptailModule.TYPE.biomes()), "Missing in " + key.identifier());
-        }
-        for (ResourceKey<Biome> key : List.of(Biomes.FROZEN_OCEAN, Biomes.FROZEN_RIVER, Biomes.PLAINS)) {
-            helper.assertFalse(biome(helper, key).is(RiptailModule.TYPE.biomes()), "It shouldn't live in " + key.identifier());
-        }
-        helper.succeed();
-    }
-
     // Helpers
 
     /** Stone, and in the northern half of it water. The ground and the bank are at height 3. */
@@ -514,10 +497,6 @@ public final class RiptailTests {
 
     private static RiptailStone stone(GameTestHelper helper) {
         return helper.getEntities(RiptailModule.STONE).stream().findFirst().orElse(null);
-    }
-
-    private static Holder<Biome> biome(GameTestHelper helper, ResourceKey<Biome> key) {
-        return helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
     }
 
     /** A player on foot who tells the server how fast they go, as a client does. */

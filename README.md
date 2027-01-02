@@ -3,7 +3,7 @@
 Two Fabric mods for Minecraft 26.4.1, made from one project:
 
 - **Spellbeasts** (`base/`): beasts replace enchanting. Make a map, follow it to a lair, beat what lives there, and your gear gets a normal enchantment.
-- **Spellbeasts Extended** (`extended/`): needs the first one and adds much more to it. Beasts roam by night, curses hunt you, and a portal leads to the Rune Wilds and its bosses.
+- **Spellbeasts Extended** (`extended/`): needs the first one and adds much more to it. A portal leads to the Rune Wilds, where curse beasts roam and the biggest bosses wait.
 
 **Early version.** Automatic tests check the rules, but hardly anyone has played it. Expect rough balance, and back up your world.
 
@@ -22,19 +22,17 @@ Two Fabric mods for Minecraft 26.4.1, made from one project:
 
 ## Spellbeasts Extended
 
-Beasts don't only wait in their lairs: some nights one comes near you, and glowing pawprints lead to it. Beating it raises the enchantments of gear with a rune, like a win in a lair. And there is a second world to find.
+There is a second world to find, and there not every beast waits in a lair.
 
-- **Beasts that roam** the Overworld and the Nether by night, each in its own places and with one trick that beats it
-- **Cursed nights**: every fifth night in the Rune Wilds, more curse beasts come until the morning
-- **Curse beasts**, whose curses stay on you until you beat one of them
+- **Cursed nights**: every fifth night in the Rune Wilds, Clingers come until the morning
+- **Curse beasts**, which roam only there, each in its own lands. Every hit keeps their curse on you for longer
 - **The Rune Wilds**, a world of red forests, black spires, golden plains and lakes of black oil, with its own metal, runesilver
 - **Shifters** in the arenas there, and The Founder, the boss of the bosses, in its colosseum
-- **Bait**, and beasts that remember whom they have beaten
 
 ### Your first hunt
 
 1. Put a rune on your gear, so that a win counts for it.
-2. Go outside at night and follow the glowing pawprints.
+2. Follow a map to a lair.
 3. Find the beast's trick. When sparks fly over its head, it takes double damage.
 4. Beat it, and it gives your gear one of its enchantments.
 

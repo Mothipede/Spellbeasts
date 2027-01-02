@@ -340,7 +340,7 @@ public final class Mockmonkey extends BeastEntity {
         mates().stream().min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(heir -> {
             if (carriesPower) {
                 heir.carriesPower = true;
-                passOnTo(heir);
+                passWorthTo(heir);
                 carriesPower = false;
             }
         });

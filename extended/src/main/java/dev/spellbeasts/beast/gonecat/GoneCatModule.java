@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.gonecat;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.curse.Affliction;
 import dev.spellbeasts.util.ModSounds;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -47,7 +48,7 @@ public final class GoneCatModule {
     public static final Affliction CURSE = Affliction.leftOnlyBy(TYPE.id(), "black_cat", BLACK, (effect, id) -> { });
 
     public static void register() {
-        BeastTraits.add(TYPE, curse -> curse.curse().spawns((level, pos, hunter) -> true));
+        BeastTraits.add(TYPE, curse -> curse.curse().spawns(SpawnRule.ANYWHERE));
     }
 
     private GoneCatModule() {
