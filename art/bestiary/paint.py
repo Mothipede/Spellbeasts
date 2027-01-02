@@ -96,8 +96,11 @@ def save_extended(image, name):
 def portal():
     scenes.old_portal(f'{POSES}/old_portal')
     pose = Pose(f'{POSES}/old_portal')
-    sheet = Image.new('RGBA', (144, PERSON[1]))
-    place(sheet, inked(pose, pose.size_within(126, 130), 9, False, .2, clear=True), 0, 8, (128, 130))
+    size = pose.size_within(126, 130)
+    sheet = Image.new('RGBA', (144, 2 * PERSON[1]))
+    place(sheet, inked(pose, size, 9, False, .2, clear=True), 0, 8, (128, 130))
+    # Below it what stands there until the page is found.
+    place(sheet, rough(pose, size, 9, False), 0, PERSON[1] + 8, (128, 130))
     ribbon_strips(sheet, PERSON[0], ['.#####.', '#.....#', '#.#.#.#', '#..#..#', '#.#.#.#', '#.....#', '.#####.'], (112, 52, 84))
     save_extended(sheet, 'portal')
     return sheet
@@ -115,10 +118,12 @@ def wild_place(draw):
     sheet = Image.new('RGBA', (256, 200))
     size = pose.size_within(*DRAWING)
     # The ruin is the largest of them, and so the steps in it are larger too.
-    step = 1.6 if draw == wilds.ruins else .5
+    step = {'ruins': 1.6, 'prayer': .09}.get(name, .5)
+    # The altar is small, and its runes have to be read.
+    hand = dict(clear=True, shake=.3, thick=.97) if name == 'prayer' else {}
     place(sheet, rough(pose, size, 3, False), 0, 0, DRAWING)
-    place(sheet, inked(pose, size, 3, False, step=step), 128, 0, DRAWING)
-    place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=step * 4), 128, 100, SMALL)
+    place(sheet, inked(pose, size, 3, False, step=step, **hand), 128, 0, DRAWING)
+    place(sheet, inked(pose, pose.size_within(*SMALL), 3, False, step=step * 4, **hand), 128, 100, SMALL)
     save_extended(sheet, f'wilds/{name}')
     return sheet
 

@@ -101,10 +101,11 @@ def rough(pose, size, seed=1, on_ground=True):
     return Image.fromarray(out)
 
 
-def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False, shake=1.0):
+def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False, shake=1.0, thick=.80):
     """
     A finished drawing: ink lines, hatching on the sides that the sun doesn't reach, whatever their colour, and a wash of its own colours that runs over the lines a little.
     With clear, what glows gets no lines inside, so that signs on it can be read. What is small and straight, like a table, needs a hand that doesn't shake.
+    The thicker the colour, the less paper shows through: black stays black.
     """
     q = pose.sample(size, shake, seed)
     shape, colour, h, w = q['shape'], q['colour'], q['h'], q['w']
@@ -126,7 +127,7 @@ def inked(pose, size, seed=1, on_ground=True, step=.07, clear=False, shake=1.0):
     lines = (edge | fold | side & (press > .35)) & ~((press > .86) & ~edge) | hatching & shape & ~q['glow']
 
     bright = (colour + (colour - colour.mean(-1, keepdims=True)) * .25).clip(0, 255)
-    strength = .80 + .22 * (noise(w, h, 7, seed + 3)[..., None] - .5)
+    strength = thick + .22 * (noise(w, h, 7, seed + 3)[..., None] - .5)
     wash = ((PAPER * (1 - strength) + bright * strength * 1.10) / 14).round() * 14
     spill = moved(shape, 1, 1, False)
     out[spill, :3] = moved(wash, 1, 1, 0)[spill].clip(0, 255)

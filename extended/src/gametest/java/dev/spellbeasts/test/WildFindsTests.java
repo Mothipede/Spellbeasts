@@ -13,7 +13,9 @@ import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.shapeshifter.Lands;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.Registries;
@@ -22,8 +24,10 @@ import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 
 /** What the bestiary learns about the Rune Wilds and the curses, and that all its pages about them are written. */
 public final class WildFindsTests {
@@ -94,6 +98,22 @@ public final class WildFindsTests {
         helper.assertValueEqual(Bestiary.of(player).finds(), Set.of(Bestiary.lorePage(WildFinds.RUINS_PAGE), Bestiary.lorePage(WildFinds.PRAYER_PAGE),
                 Bestiary.lorePage(WildFinds.TEMPLE_PAGE)), "pages from two chests in ruins and one at a temple");
         Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** In camps the page about the old portal is the most common one, and the four others are equally rare. */
+    @GameTest
+    public void campsMostlyHaveThePageAboutTheOldPortal(GameTestHelper helper) {
+        LootParams opened = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+        LootTable camp = helper.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/binder_camp")));
+        Map<String, Integer> found = new HashMap<>();
+        for (int i = 0; i < 1000; i++) {
+            camp.getRandomItems(opened).stream().filter(stack -> stack.is(LorePageItem.ITEM)).forEach(stack -> found.merge(stack.get(LorePageItem.PAGE), 1, Integer::sum));
+        }
+        helper.assertTrue(Math.abs(found.get(WildFinds.PORTAL_PAGE) - 750) < 80, "pages about the portal: " + found);
+        for (String page : LorePageItem.PAGES) {
+            helper.assertTrue(Math.abs(found.get(page) - 125) < 60, "pages " + page + ": " + found);
+        }
         helper.succeed();
     }
 

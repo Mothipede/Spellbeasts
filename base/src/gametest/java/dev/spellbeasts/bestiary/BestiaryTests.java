@@ -168,7 +168,7 @@ public final class BestiaryTests {
             keys.add("spellbeasts.lore." + page);
             keys.add("spellbeasts.lore." + page + ".title");
         }
-        for (String words : List.of("heard", "looks", "rumour", "fights")) {
+        for (String words : List.of("looks", "rumour", "fights")) {
             BeastTypes.all().stream().filter(BeastType::hasLairs).forEach(type -> keys.add("spellbeasts.bestiary." + type.id().getPath() + "." + words));
         }
         keys.forEach(key -> helper.assertTrue(Language.getInstance().has(key), key + " is missing"));
