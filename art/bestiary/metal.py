@@ -32,10 +32,20 @@ def runesilver(file):
     in_the_wall(file, scenes.texture('block/runesilver_ore')[:16], crystal, .1)
 
 
+def long_root(name):
+    """The top and the bottom of a long root. The pictures of roots have one drawing in each column, and below the single block the top, the middle and the bottom of a long one."""
+    picture = scenes.texture(f'block/{name}')[:, 32:48]
+    return np.concatenate([picture[16:32], picture[48:64]])
+
+
 def runeroot(file):
-    """One of two blocks. Its picture has one drawing in each column, and below the single block the top, the middle and the bottom of a long one."""
-    picture = scenes.texture('block/runeroot')[:, 32:48]
-    in_the_wall(file, np.concatenate([picture[16:32], picture[48:64]]), lambda p: p[..., 3] > 0, .16, 1.15)
+    """Painted flat in the rock, as in the game."""
+    in_the_wall(file, long_root('rooted_rock'), lambda p: np.full(p.shape[:2], True), .01, 1.05)
+
+
+def runeroot_for_sketch(file):
+    """A sketch has only lines, so here it stands out of the rock."""
+    in_the_wall(file, long_root('runeroot'), lambda p: p[..., 3] > 0, .16)
 
 
 def upgrade(file):
@@ -56,3 +66,5 @@ def upgrade(file):
 
 
 DRAWINGS = [runesilver, runeroot, upgrade]
+# What the sketch of an undiscovered one is made from, where it isn't the same.
+SKETCHES = {runeroot: runeroot_for_sketch}
