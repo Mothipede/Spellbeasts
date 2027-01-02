@@ -16,6 +16,8 @@ public final class GoldwingModule {
     static final SoundEvent WINGS = ModSounds.register("beast.goldwing.wings");
     static final SoundEvent GLINT = ModSounds.register("beast.goldwing.glint");
     static final SoundEvent STEAL = ModSounds.register("beast.goldwing.steal");
+    /** Its beak slips off a totem. */
+    static final SoundEvent DENIED = ModSounds.register("beast.goldwing.denied");
     static final SoundEvent FEATHERS = ModSounds.register("beast.goldwing.feathers");
     /** Of a rare one, when it spins. */
     static final SoundEvent BLADES = ModSounds.register("beast.goldwing.blades");

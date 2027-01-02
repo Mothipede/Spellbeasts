@@ -180,8 +180,11 @@ public final class Goldwing extends BeastEntity {
      * the loot would be gone with it.
      */
     private boolean wantsToRob(Player player) {
-        return !isBorrowed() && canFly() && loot().isEmpty() && level().getGameTime() >= nextTheft && !player.hasInfiniteMaterials()
-                && handToRob(player) != null;
+        return canRob(player) && handToRob(player) != null;
+    }
+
+    private boolean canRob(Player player) {
+        return !isBorrowed() && canFly() && loot().isEmpty() && level().getGameTime() >= nextTheft && !player.hasInfiniteMaterials();
     }
 
     /**
@@ -191,11 +194,15 @@ public final class Goldwing extends BeastEntity {
     private static @Nullable InteractionHand handToRob(Player player) {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack held = player.getItemInHand(hand);
-            if (!held.isEmpty() && !held.has(DataComponents.DEATH_PROTECTION)) {
+            if (!held.isEmpty() && !isTotem(held)) {
                 return hand;
             }
         }
         return null;
+    }
+
+    private static boolean isTotem(ItemStack held) {
+        return held.has(DataComponents.DEATH_PROTECTION);
     }
 
     @Override
@@ -459,7 +466,7 @@ public final class Goldwing extends BeastEntity {
                     one -> one instanceof Player || one == getTarget())) {
                 if (strike(victim, attack)) {
                     stealing = false;
-                    if (victim instanceof ServerPlayer player && player.isAlive() && wantsToRob(player)) {
+                    if (victim instanceof ServerPlayer player && player.isAlive() && canRob(player)) {
                         rob(player);
                     }
                     break;
@@ -471,9 +478,15 @@ public final class Goldwing extends BeastEntity {
         }
     }
 
-    /** Takes all that the player has in that hand into its beak. */
+    /** Takes all that the player has in one hand into its beak. Everyone can hear it if there is only a totem. */
     private void rob(ServerPlayer player) {
         InteractionHand hand = handToRob(player);
+        if (hand == null) {
+            if (isTotem(player.getMainHandItem()) || isTotem(player.getOffhandItem())) {
+                playSound(GoldwingModule.DENIED, 1, 1);
+            }
+            return;
+        }
         setItemSlot(EquipmentSlot.MAINHAND, player.getItemInHand(hand).copy());
         player.setItemInHand(hand, ItemStack.EMPTY);
         robbed = player.getUUID();

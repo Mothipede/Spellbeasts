@@ -271,7 +271,7 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 | Whirl (rare) | 14/10/18 | 2.6 all round | 13 | Winds itself up | Step back |
 | Falling blades (rare, every 15 s) | 20/48/24 | Two rows of 16 blades under its way, at 0.8 b/t, the second across the first | 10 | Hangs level in the air, a gold glint | One step to the side |
 
-It takes what you are holding, all of it: from your main hand, or from the other one if that is empty. It leaves a Totem of Undying alone. Then it flies off, one flight of about 20 blocks, and lets go of it where it lands. **Your things always drop from the bird.** If you hold nothing, it leaves you alone. In a lair it fights everybody.
+It takes what you are holding, all of it: from your main hand, or from the other one if that is empty. It can't take a Totem of Undying, and there is a sound when its beak slips off one. Then it flies off, one flight of about 20 blocks, and lets go of it where it lands. **Your things always drop from the bird.** If you hold nothing, it leaves you alone. In a lair it fights everybody.
 
 **Trick: the fishing rod.** Hook it in the air or on a perch and reel in: it drops what it holds and is grounded, **open 100 t**. One arrow for 8 HP or more grounds it for 30 t.
 **Low health:** a wing breaks and it can't fly any more. **Extras:** feathers, gold nuggets.
@@ -740,7 +740,7 @@ One waits in the middle of every open arena of the Rune Wilds. The groups of lan
 
 * Each has a name of its own: Root (Red Forest), Dust (Golden Plains), Tide (Black Lakes), Hollow (caves), Frost (White Grove) and Nether Shifter (Black Spires).
 * Wakes when a player comes within 20 blocks on the arena floor. Its lands are those of the place that the arena stands in.
-* Turns into real beasts of its lands, one after another: 20% more health, 60% more damage. Each has a chance of 30% to be a rare one. A win usually takes four of them. The Nether has only three beasts, so the first one comes back.
+* Turns into real beasts of its lands, one after another: 20% more health, 60% more damage. About 30% of its beasts are rare ones: 1 of 3 or 4, 2 of 5 or 6. Which ones is chance, but each Shifter keeps its own. A win usually takes four of them. The Nether has only three beasts, so the first one comes back.
 * A beaten shape costs it a fifth of its health and leaves it helpless for five seconds: hit it then, and the fight is over sooner. Its shapes have no tricks either, and stagger like every boss.
 * Leaves the piece of its lands for the altar and nothing else. Five seconds after the last player died or left, it waits again, unhurt.
 

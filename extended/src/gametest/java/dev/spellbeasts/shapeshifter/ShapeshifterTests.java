@@ -20,7 +20,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -283,13 +282,22 @@ public final class ShapeshifterTests {
     }
 
     /** No shape just stands there: each of them attacks on dry, flat ground, without its pack and its lair. */
+    /** Each Shifter has rare beasts of its own, three in ten of its list, and keeps them. */
     @GameTest
-    public void aboutThreeInTenShapesAreRare(GameTestHelper helper) {
-        Shapeshifter shifter = place(helper, ShapeshifterModule.SHAPESHIFTER);
-        int tries = 4000;
-        long rare = IntStream.range(0, tries).filter(i -> shifter.isNextShapeRare()).count();
-        helper.assertTrue(rare > tries * 0.26 && rare < tries * 0.34, rare + " of " + tries + " are rare");
-        shifter.discard();
+    public void eachShifterHasItsOwnRareBeasts(GameTestHelper helper) {
+        for (Lands lands : Lands.values()) {
+            Set<BeastType<?>> rareForAny = new HashSet<>();
+            int wanted = lands.beasts().size() < 5 ? 1 : 2;
+            for (int i = 0; i < 100; i++) {
+                Shapeshifter one = ShapeshifterModule.SHAPESHIFTER.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
+                one.setLands(lands);
+                List<BeastType<?>> rare = List.copyOf(one.rareShapes());
+                helper.assertValueEqual(rare.size(), wanted, "rare beasts of " + lands);
+                helper.assertTrue(rare.equals(one.rareShapes()), "It should keep its rare beasts");
+                rareForAny.addAll(rare);
+            }
+            helper.assertValueEqual(rareForAny.size(), lands.beasts().size(), "beasts of " + lands + " that can be rare");
+        }
         helper.succeed();
     }
 

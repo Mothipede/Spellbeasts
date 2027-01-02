@@ -4,7 +4,17 @@
   "container.spellbeasts.map_table": "Lair Maps",
   "container.spellbeasts.map_table.level": "%s - %s",
   "container.spellbeasts.map_table.needs_level": "Needs a level %s table",
-  "container.spellbeasts.map_table.no_lairs": "No lairs on this map",
+  "container.spellbeasts.map_table.no_lairs.water": "No Water lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.plains": "No Grassland lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.forest": "No Forest lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.swamp": "No Wetland lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.snow": "No Cold Land lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.mountain": "No Highland lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.desert": "No Dry Land lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.jungle": "No Jungle lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.caves": "No Cave lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.deep_caves": "No Deep Cave lairs in range on this map",
+  "container.spellbeasts.map_table.no_lairs.nether": "No Nether lairs in range on this map",
   "subtitles.spellbeasts.map.near": "Something is near",
   "subtitles.spellbeasts.map.fade": "Map loses its magic"
 }
