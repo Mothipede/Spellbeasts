@@ -12,14 +12,19 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import org.jspecify.annotations.Nullable;
 
 /** What the {@link Bestiary} can know besides the beasts of the base mod: the Rune Wilds and the curse beasts. */
@@ -31,13 +36,22 @@ public final class WildFinds {
     /** That one of them has turned into a beast before their eyes. */
     public static final String SHAPESHIFTER = "been/shapeshifter";
 
-    /** The lore pages of Extended, all in the chapter about the Rune Wilds. */
+    /** The one about the old portal, which is a chapter of its own. Camps in the overworld have it, and far more often than any other page. */
+    public static final String PORTAL_PAGE = "portal";
+    /** The other lore pages of Extended, all in the chapter about the Rune Wilds. */
     public static final String THOSE_IN_WHITE = "those_in_white", RUINS_PAGE = "ruins", ARENAS_PAGE = "arenas", TEMPLE_PAGE = "temple", PRAYER_PAGE = "prayer";
+
+    private static final ResourceKey<LootTable> CAMP = table("chests/binder_camp"), PAGE_IN_CAMP = table("old_portal_page");
 
     private static final int LOOKS_EVERY = 20;
 
     public static void register() {
-        List.of(THOSE_IN_WHITE, RUINS_PAGE, ARENAS_PAGE, TEMPLE_PAGE, PRAYER_PAGE).forEach(LorePageItem::add);
+        List.of(PORTAL_PAGE, THOSE_IN_WHITE, RUINS_PAGE, ARENAS_PAGE, TEMPLE_PAGE, PRAYER_PAGE).forEach(LorePageItem::add);
+        LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
+            if (key.equals(CAMP)) {
+                builder.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(registries.lookupOrThrow(Registries.LOOT_TABLE).getOrThrow(PAGE_IN_CAMP))));
+            }
+        });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
             blow(victim, source.getEntity());
             if (victim instanceof ServerPlayer player && taken > 0 && source.getEntity() instanceof BeastEntity beast && isWildCurseBeast(beast)) {
@@ -50,6 +64,10 @@ public final class WildFinds {
                 List.copyOf(level.players()).forEach(player -> lookAround(level, player));
             }
         });
+    }
+
+    private static ResourceKey<LootTable> table(String path) {
+        return ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id(path));
     }
 
     // The things one can know

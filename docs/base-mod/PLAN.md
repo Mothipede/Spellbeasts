@@ -85,14 +85,14 @@ The bar over a fight and the name on it say how rare something is: **ordinary gr
 An old book, written and drawn by hand in ink. It fills in as you play, for each player on their own. moth picked every part of it, unless it says my pick.
 - **Ribbons** at the top are the chapters: Beasts, Legends, Enchantments, the Archive, Maps and How it works. They go into the book behind one bent paper edge. The open one lies on the page. A ribbon pulses twice and pauses when its chapter has news, until you open it.
 - **Nothing else moves**, except that the ink writes itself the first time you look at a page, and once more after you have met that beast.
-- **Beasts you have not met:** the name, a rough outline, what people say about it ("They say...") and a rough idea of how it fights. All boxes are empty.
+- **Beasts you have not met:** the name, a rough outline, the same description as later (moth, 2 January 2027) and a rough idea of how it fights ("They say..."). All boxes are empty.
 - **Beasts you have met:** an ink drawing in colour, a full description and how it really fights. "Lives in" and "Can give" are ticked one by one, once you fought it in its lair and once a win gave it to you. The rare one is drawn once you met a rare one.
 - **Contents** of a chapter: small drawings on the left, question marks until you have met them, and all names with their page on the right.
 - **Maps:** which item makes which map is known from the start, without boxes. Every land has a painted map, and shows only the beasts you have already seen there.
 - **The Archive:** the four lore pages. One you have not found has "Torn out." where its text would be. Each drawing of an Archivist gets its colours once you have exchanged a blow with that one, and the Archive's mask after any of them (moth, 1 January 2027).
 - **The book** is deep red with black scratches. It is no item (moth, 1 January 2027, 19:09): a button beside the one of the recipe book opens it, or the key J (my pick; it was B until 2 January 2027, which is also the waypoint key of Xaero's Minimap), and Escape leads back. What is in it belongs to the player, so dying costs nothing. The Beast Journal of Extended is gone; the advancements still count what one has done.
 - **Sharing** (moth, 1 January 2027, 18:50): a bestiary can't be shared, only lore pages can. Each page is an item with its title for a name. Whoever takes it has it in their book at once, unless they know it already; then it stays an item that they can give away.
-- Spellbeasts: Extended adds one more chapter, the Old Portal. It shows what the portal looks like and tells where it led, and never which blocks it needs. The base mod does not mention it.
+- Spellbeasts: Extended adds one more chapter, the Old Portal. It is a lore page too (moth, 2 January 2027): three out of four camps have it, which makes it the most common one, and until then it is an outline beside a torn out page. It shows what the portal looks like and tells where it led, and never which blocks it needs. The base mod does not mention it.
 - A new beast gets a page by itself. What it needs is in `art/README.md` under "The bestiary".
 
 ## Groups, beasts and enchantments
@@ -180,7 +180,7 @@ The players know them as Archivists. In the code and in ids they are still `bind
 - **Only a real fight counts,** by the same rule as in the lairs: lava, flint and steel, TNT and creepers give nothing, fire from your weapon counts as yours. The Keymaster comes back to his hold unharmed, or his key would be lost (my pick).
 - **Chests in camps and in the hold stay locked** as long as an Archivist of that place is alive.
 - **Some camps have a map to the Keymaster's hold:** 1 in 3 (my pick).
-- **Lore pages** (moth, 1 January 2027; they were books before): there are four. Half of the camps have one in a chest, and every hold has one (my pick). It is always one you are missing, in any order, and goes into your bestiary by itself. They are The Archive, Duties in Camp, The Other Side and The Black Hall. The third tells of brass, the metal that fell from the sky. Extended adds five: The Ruins and The Prayer in the chests of ruins, The Temple in a chest at the foot of the temple, and The Arenas and Those in White from Shifters. Until then their right pages are torn out.
+- **Lore pages** (moth, 1 January 2027; they were books before): there are four. Half of the camps have one in a chest, and every hold has one (my pick). It is always one you are missing, in any order, and goes into your bestiary by itself. They are The Archive, Duties in Camp, The Other Side and The Black Hall. The third tells of brass, the metal that fell from the sky. Extended adds six: The Old Portal, which is the most common of all and also lies in camps, The Ruins and The Prayer in the chests of ruins, The Temple in a chest at the foot of the temple, and The Arenas and Those in White from Shifters. Until then their right pages are torn out.
 - **Advancements** like the ones of vanilla, in a tab of their own. Extended adds its own to the same tab, up to The Founder (moth, 1 January 2027). They don't say where a beast lives or what it gives.
 
 ## Dying to a beast

@@ -1,6 +1,8 @@
 package dev.spellbeasts.client.bestiary;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bestiary.Bestiary;
+import dev.spellbeasts.bestiary.LorePageItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -42,13 +44,13 @@ public record Chapter(String name, Identifier ribbons, int u, int ribbonsWidth, 
     }
 
     /**
-     * Puts one more chapter at the end of the book, for a mod that adds to this one: two pages with one large drawing. Everything
-     * about it goes by its name: the picture {@code textures/gui/bestiary/<name>.png}, with the drawing and the ribbon, and the texts
-     * {@code spellbeasts.bestiary.<name>} and {@code spellbeasts.bestiary.<name>.title}.
+     * Puts one more chapter at the end of the book, for a mod that adds to this one: one large drawing and the
+     * {@link LorePageItem lore page} of the same name. Everything about it goes by that name: the picture
+     * {@code textures/gui/bestiary/<name>.png} has the drawing, below it the outline for those who haven't found the page, and on the right the ribbon.
      */
     public static void add(String name) {
-        add(name, Spellbeasts.id("textures/gui/bestiary/" + name + ".png"), PAINTING, 144, 150, (book, chapter) ->
-                book.add(chapter, name, Set.of(), pen -> book.painting(pen, ALL.get(chapter))));
+        add(name, Spellbeasts.id("textures/gui/bestiary/" + name + ".png"), PAINTING, 144, 300, (book, chapter) ->
+                book.add(chapter, () -> name + (book.known.knows(Bestiary.lorePage(name)) ? "" : "/torn"), Set.of(Bestiary.lorePage(name)), pen -> book.painting(pen, ALL.get(chapter))));
     }
 
     /** The same for a chapter with pages of its own. */

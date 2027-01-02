@@ -49,13 +49,31 @@ def set_apart(paint):
     return lined
 
 
+class Lean:
+    """Tips a box up at the back by so many degrees, round a line from left to right at this height and depth."""
+
+    def __init__(self, angle, y, z):
+        a = np.radians(angle)
+        self.pivot = np.array([0, y, z])
+        self.turned = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+
+    def place(self, points):
+        return (points - self.pivot) @ self.turned + self.pivot
+
+    def undo(self, points):
+        return (points - self.pivot) @ self.turned.T + self.pivot
+
+
 def draw(boxes, turn, tip, file, glowing=(), shaded=()):
-    """boxes: (low corner, high corner, paint), in blocks, with y up. turn and tip in degrees, as in poses.txt. The boxes of these numbers glow, or lie in the shadow of others."""
+    """boxes: (low corner, high corner, paint), in blocks, with y up, and a Lean for those that don't stand straight. turn and tip in degrees, as in poses.txt. The boxes of these numbers glow, or lie in the shadow of others."""
     t, p = np.radians(turn), np.radians(tip)
     right = np.array([-np.cos(t), 0, np.sin(t)])
     up = np.array([np.sin(t) * np.sin(p), np.cos(p), np.cos(t) * np.sin(p)])
     ahead = np.array([np.sin(t) * np.cos(p), -np.sin(p), np.cos(t) * np.cos(p)])
     corners = np.array([[(b[i >> k & 1][k]) for k in range(3)] for b in boxes for i in range(8)], float)
+    for n, box in enumerate(boxes):
+        if len(box) > 3:
+            corners[n * 8:n * 8 + 8] = box[3].place(corners[n * 8:n * 8 + 8])
     xs, ys = corners @ right, corners @ up
     scale = SIZE / max(np.ptp(xs), np.ptp(ys))
     w, h = int(np.ptp(xs) * scale) + 20, int(np.ptp(ys) * scale) + 20
@@ -64,12 +82,15 @@ def draw(boxes, turn, tip, file, glowing=(), shaded=()):
     start = x[..., None] * right + y[..., None] * up - 40 * ahead
     nearest = np.full((h, w), 1e9)
     colour, faces, depth = np.zeros((h, w, 4), 'u1'), np.zeros((h, w, 3), 'u1'), np.zeros((h, w, 3), 'u1')
-    for n, (low, high, paint) in enumerate(boxes):
+    straight_ahead = ahead
+    for n, (low, high, paint, *lean) in enumerate(boxes):
         # Only the part of the picture that the box can be in.
         own = corners[n * 8:n * 8 + 8]
         own_x, own_y = (own @ right - xs.min()) * scale + 10, (ys.max() - own @ up) * scale + 10
         part = slice(max(0, int(own_y.min()) - 1), int(own_y.max()) + 2), slice(max(0, int(own_x.min()) - 1), int(own_x.max()) + 2)
-        box_start, box_nearest = start[part], nearest[part]
+        box_start, box_nearest, ahead = start[part], nearest[part], straight_ahead
+        if lean:
+            box_start, ahead = lean[0].undo(box_start), ahead @ lean[0].turned.T
         for axis in range(3):
             plane = low[axis] if ahead[axis] > 0 else high[axis]
             far = (plane - box_start[..., axis]) / ahead[axis]

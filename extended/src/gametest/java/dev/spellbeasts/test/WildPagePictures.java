@@ -36,7 +36,7 @@ public final class WildPagePictures implements FabricClientGameTest {
             context.waitTicks(25);
             sheet.shoot("being written");
             context.waitTicks(40);
-            sheet.shoot("the old portal");
+            sheet.shoot("the old portal, before its page is found");
             context.clickScreenButton("spellbeasts.bestiary.chapter.help");
             context.waitTicks(65);
             sheet.shoot("how it works, with the key fragments");
@@ -68,6 +68,7 @@ public final class WildPagePictures implements FabricClientGameTest {
             curses.save();
             Sheet lore = new Sheet(context, "bestiary_lore", 1280, 960);
             leaf(context, lore, "lore", 4);
+            leaf(context, lore, "portal", 1);
             lore.save();
             context.setScreen(() -> null);
             pagesAsItems(context, world);
@@ -75,9 +76,9 @@ public final class WildPagePictures implements FabricClientGameTest {
         }
     }
 
-    /** Every lore page in the hotbar, each with the cursor on it. The player knows them all, so they stay items. */
+    /** The lore pages in the hotbar, all but the first, each with the cursor on it. The player knows them all, so they stay items. */
     private static void pagesAsItems(ClientGameTestContext context, TestSingleplayerContext world) {
-        List<String> pages = LorePageItem.all();
+        List<String> pages = LorePageItem.all().subList(LorePageItem.all().size() - 9, LorePageItem.all().size());
         world.getServer().runOnServer(server -> {
             for (int i = 0; i < pages.size(); i++) {
                 server.getPlayerList().getPlayers().getFirst().getInventory().setItem(i, LorePageItem.of(pages.get(i)));

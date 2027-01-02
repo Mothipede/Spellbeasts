@@ -50,7 +50,7 @@ public final class ExtendedClient implements ClientModInitializer {
         PortalRuneParticle.register();
         TrailRuneParticles.register();
         CursedSky.register();
-        // The old portal. What it is made of, one has to find out from the drawing.
+        // The page about the old portal. What it is made of, one has to find out from the drawing.
         Chapter.add("portal");
         WildPages.register();
         HowItWorks.add(GateModule.KEY_FRAGMENT, "key_fragment");
