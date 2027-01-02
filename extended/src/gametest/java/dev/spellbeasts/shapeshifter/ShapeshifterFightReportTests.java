@@ -168,6 +168,8 @@ public final class ShapeshifterFightReportTests {
             // The first win over The Founder changes what one wears.
             LastLevel.take(player);
             dress();
+            // Where the last fight ended may be too far away to wake it.
+            player.snapTo(helper.absoluteVec(FightReportTests.MIDDLE));
             one = (lands == null ? ShapeshifterModule.FOUNDER : ShapeshifterModule.SHAPESHIFTER).entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
             one.setBeastLevel(Fighter.WILD_LEVEL);
             one.snapTo(helper.absoluteVec(FightReportTests.MIDDLE));
