@@ -4,18 +4,8 @@
     {
       "entries": [
         {
-          "type": "minecraft:alternatives",
-          "children": [
-            {
-              "type": "minecraft:item",
-              "condition": "minecraft:tool/can_silk_touch",
-              "name": "spellbeasts:runeroot"
-            },
-            {
-              "type": "minecraft:item",
-              "name": "spellbeasts:runeroot_stick"
-            }
-          ]
+          "type": "minecraft:item",
+          "name": "spellbeasts:runeroot"
         }
       ],
       "rolls": 1

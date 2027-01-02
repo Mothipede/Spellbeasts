@@ -7,6 +7,7 @@ import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
+import dev.spellbeasts.bookwild.CaveBlocks;
 import dev.spellbeasts.bookwild.BrambleBlock;
 import dev.spellbeasts.bookwild.ThornyEndsDecorator;
 import dev.spellbeasts.gate.GateModule;
@@ -113,6 +114,7 @@ public class BookwildTests {
             }
             List<ItemStack> drops = drops(helper, block, pickaxe);
             Item expected = block == BookwildBlocks.RUNESILVER_ORE ? BookwildItems.RAW_RUNESILVER
+                : block == CaveBlocks.ROOTED_ROCK ? CaveBlocks.RUNEROOT.asItem()
                 : block == BookwildBlocks.PAPER_TURF || block == BookwildBlocks.CRIMSON_MOSS ? BookwildBlocks.PAPER_SOIL.asItem()
                 : block.asItem();
             helper.assertTrue(drops.size() == 1 && drops.getFirst().is(expected), name + " dropped " + drops);
@@ -148,7 +150,7 @@ public class BookwildTests {
             assertRecipe(helper, "runesilver_" + name);
         }
         for (String name : new String[] {"shelf_planks", "shelf_stairs", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
-            "orange_dye_from_ember_bloom", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
+            "orange_dye_from_ember_bloom", "red_dye_from_wax_bloom", "ink_sac_from_firecap", "feather_from_quill_reed"}) {
             assertRecipe(helper, name);
         }
         helper.succeed();
@@ -273,6 +275,12 @@ public class BookwildTests {
         }
         helper.assertValueEqual(player.getRemainingFireTicks(), 40, "ticks on fire from an ember bloom");
         helper.assertTrue(player.hasEffect(MobEffects.POISON), "a poison cap should poison");
+        player.removeAllEffects();
+        player.clearFire();
+        helper.setBlock(plant, BookwildBlocks.FIRECAP);
+        helper.getLevel().getBlockState(at).entityInside(helper.getLevel(), at, player, InsideBlockEffectApplier.NOOP, true);
+        helper.assertValueEqual(player.getRemainingFireTicks(), 40, "ticks on fire from a firecap");
+        helper.assertTrue(!player.hasEffect(MobEffects.POISON), "a firecap should not poison");
         Fixtures.leave(player);
         helper.succeed();
     }

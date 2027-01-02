@@ -7,7 +7,7 @@
         "items": [
           {
             "items": [
-              "spellbeasts:inkcap"
+              "spellbeasts:runeroot_stick"
             ]
           }
         ]
@@ -16,7 +16,8 @@
   },
   "rewards": {
     "recipes": [
-      "spellbeasts:ink_sac_from_inkcap"
+      "spellbeasts:runeroot_bow",
+      "spellbeasts:runeroot_crossbow"
     ]
   }
 }

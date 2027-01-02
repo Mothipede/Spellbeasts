@@ -3,7 +3,6 @@ package dev.spellbeasts.client.map;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.map.MapTableMenu;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -103,9 +102,10 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         cost(graphics, MapTableMenu.LAPIS, menu.lapisCost());
         cost(graphics, MapTableMenu.PLACE, menu.placeCost());
         BeastGroup group = menu.group();
-        MapTableMenu.Refusal refusal = menu.refusal();
-        if (refusal != MapTableMenu.Refusal.NONE) {
-            List<FormattedCharSequence> lines = font.split(Component.translatable("container.spellbeasts.map_table." + refusal.name().toLowerCase(Locale.ROOT)), NAME_WIDTH);
+        if (menu.hasNoLairs() || menu.neededLevel() > 0) {
+            Component refusal = menu.hasNoLairs() ? Component.translatable("container.spellbeasts.map_table.no_lairs")
+                    : Component.translatable("container.spellbeasts.map_table.needs_level", menu.neededLevel());
+            List<FormattedCharSequence> lines = font.split(refusal, NAME_WIDTH);
             for (int i = 0; i < lines.size(); i++) {
                 int y = NAME_TOP + (2 * i + 1 - lines.size()) * font.lineHeight / 2;
                 graphics.text(font, lines.get(i), NAME_RIGHT - font.width(lines.get(i)), y, REFUSAL, true);

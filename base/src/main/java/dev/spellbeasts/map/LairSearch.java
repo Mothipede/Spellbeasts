@@ -1,5 +1,7 @@
 package dev.spellbeasts.map;
 
+import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.lair.Lairs;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.ChunkResult;
 import net.minecraft.server.level.ServerChunkCache;
@@ -18,6 +21,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.Ticket;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -37,6 +42,8 @@ import org.jspecify.annotations.Nullable;
 final class LairSearch {
     /** How far away a lair may be at most, in blocks. */
     static final int FARTHEST = 10000;
+    /** How far the entrance of a lair may be from its chunk, in blocks. */
+    private static final int LONGEST = 120;
 
     /** Where in a chunk the biome is asked for, and how far above or below the sea. */
     private static final int[][] SPOTS = {{8, 8}, {0, 0}, {15, 0}, {0, 15}, {15, 15}};
@@ -77,6 +84,37 @@ final class LairSearch {
             }
         }
         sets = new ArrayList<>(found.entrySet());
+    }
+
+    /** On a map of this level with this middle: its closest lair that isn't beaten and that no other map of the player leads to. */
+    static LairSearch onLand(ServerLevel level, BlockPos middle, int mapLevel, BeastGroup group, Player player) {
+        int reach = MapLevels.reach(mapLevel);
+        // To its corners, and a lair can have its entrance some way from the chunk it is counted in.
+        return new LairSearch(level, middle, (int) (reach * Math.sqrt(2)) + LONGEST, lairs(level, group), start -> {
+            BlockPos entrance = Lairs.entrance(start);
+            int across = entrance.getX() - middle.getX();
+            int in = entrance.getZ() - middle.getZ();
+            return across >= -reach && across < reach && in >= -reach && in < reach && isFree(level, player, start);
+        });
+    }
+
+    /** Anywhere around this place, for maps that have no land on them yet. */
+    static LairSearch around(ServerLevel level, BlockPos from, BeastGroup group, Player player) {
+        return new LairSearch(level, from, FARTHEST, lairs(level, group), start -> isFree(level, player, start));
+    }
+
+    private static HolderSet<Structure> lairs(ServerLevel level, BeastGroup group) {
+        return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(group.lairs()).<HolderSet<Structure>>map(tag -> tag).orElse(HolderSet.empty());
+    }
+
+    /** Two maps are meant for two lairs. */
+    private static boolean isFree(ServerLevel level, Player player, StructureStart lair) {
+        Predicate<ItemStack> leadsThere = map -> {
+            LairTarget target = map.get(MapsModule.TARGET);
+            return target != null && target.dimension() == level.dimension() && target.chunk().equals(lair.getChunkPos());
+        };
+        // At the enchanting table the last one may still hang on the mouse.
+        return !Lairs.isBeaten(level, lair) && !player.getInventory().contains(leadsThere) && !leadsThere.test(player.containerMenu.getCarried());
     }
 
     /** Whether there is nothing left to look at. At the very start this means that this dimension has no such lairs at all. */

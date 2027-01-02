@@ -2,6 +2,7 @@ package dev.spellbeasts.bookwild;
 
 import com.google.common.collect.Iterables;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.runesilver.RunesilverTridentItem;
 import dev.spellbeasts.item.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -104,7 +105,7 @@ public final class BookwildItems {
     public static final Item RUNESILVER_HOE = register("runesilver_hoe", Item::new, new Item.Properties().hoe(TOOLS, -3.0F, 0.0F));
 
     // As strong as the game's own, like the rest. A stick of runeroot takes the place of the ingot for what is made of wood.
-    public static final Item RUNESILVER_TRIDENT = register("runesilver_trident", TridentItem::new, new Item.Properties().rarity(Rarity.RARE).durability(250)
+    public static final Item RUNESILVER_TRIDENT = register("runesilver_trident", RunesilverTridentItem::new, new Item.Properties().rarity(Rarity.RARE).durability(250)
         .attributes(TridentItem.createAttributes()).component(DataComponents.TOOL, TridentItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1))
         .enchantable(18).repairable(RUNESILVER_REPAIRS));
     public static final Item RUNESILVER_MACE = register("runesilver_mace", MaceItem::new, new Item.Properties().rarity(Rarity.EPIC).durability(500)

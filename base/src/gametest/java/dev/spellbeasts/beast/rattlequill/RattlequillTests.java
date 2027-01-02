@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -158,7 +159,8 @@ public final class RattlequillTests {
             } else if (tick[0] == 0) {
                 heal(player);
             } else {
-                helper.assertValueEqual(player.getHealth(), 6F, "health after they flew back");
+                helper.assertTrue(player.getHealth() <= 6, "They should have hurt by 14 and then the poison, health is " + player.getHealth());
+                helper.assertTrue(player.hasEffect(MobEffects.POISON), "They should poison");
                 helper.assertFalse(beast.isOpen(), "It has its quills again");
                 helper.assertValueEqual(beast.rows(), Rattlequill.ROWS, "rows of quills");
                 helper.assertTrue(quills(helper).isEmpty(), "None should be left on the ground");

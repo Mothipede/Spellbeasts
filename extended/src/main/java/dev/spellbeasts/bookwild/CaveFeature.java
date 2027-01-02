@@ -221,8 +221,13 @@ public class CaveFeature implements Feature {
         for (int i = 0; i < RUNEROOT_PLACES; i++) {
             int x = origin.getX() + 1 + random.nextInt(14), y = DEEPEST_ORE + random.nextInt(ORE_HEIGHTS), z = origin.getZ() + 1 + random.nextInt(14);
             int length = 1 + random.nextInt(3);
-            for (int up = 0; up < length && isCaveWall(level, pos, x, y + up, z); up++) {
-                level.setBlock(pos.set(x, y + up, z), CaveBlocks.RUNEROOT.defaultBlockState(), Block.UPDATE_CLIENTS);
+            int top = y;
+            while (top < y + length && isCaveWall(level, pos, x, top, z)) {
+                top++;
+            }
+            for (int at = y; at < top; at++) {
+                BlockState root = CaveBlocks.ROOTED_ROCK.defaultBlockState().setValue(RootedRockBlock.DOWN, at > y).setValue(RootedRockBlock.UP, at < top - 1);
+                level.setBlock(pos.set(x, at, z), root, Block.UPDATE_CLIENTS);
             }
         }
     }
@@ -260,7 +265,8 @@ public class CaveFeature implements Feature {
             } else if (!here && ceiling >= 0) {
                 int top = ceiling, floor = y;
                 ceiling = -1;
-                if (top < land - 1) {
+                // Wax takes the block above, and that must not be the ground that plants stand on.
+                if (top < land - 2) {
                     ceiling(level, pos, seed, x, top, z, wax);
                 }
                 if (top - floor >= 2) {
@@ -343,7 +349,6 @@ public class CaveFeature implements Feature {
         } else if (moss > -0.04) {
             level.setBlock(pos.set(x, y, z), BookwildBlocks.CRIMSON_MOSS.defaultBlockState(), Block.UPDATE_CLIENTS);
             plant = roll < 0.13 ? BookwildBlocks.CRIMSON_GRASS.defaultBlockState() : roll < 0.17 ? BookwildBlocks.CRIMSON_FERN.defaultBlockState()
-                : roll > 0.985 ? BookwildBlocks.INKCAP.defaultBlockState()
                 // These hurt.
                 : !outside && roll > 0.965 ? BookwildBlocks.POISON_CAP.defaultBlockState() : !outside && roll > 0.95 ? BookwildBlocks.BRAMBLE.defaultBlockState() : null;
         } else if (roll < 0.028 && !outside) {

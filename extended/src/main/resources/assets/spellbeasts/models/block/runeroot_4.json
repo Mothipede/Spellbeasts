@@ -1,0 +1,41 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "root": "spellbeasts:block/runeroot",
+    "particle": "spellbeasts:block/rooted_rock"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        15.2
+      ],
+      "to": [
+        16,
+        16,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ],
+          "texture": "#root"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            12,
+            4
+          ],
+          "texture": "#root"
+        }
+      }
+    }
+  ]
+}

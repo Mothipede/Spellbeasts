@@ -1,21 +1,22 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.beast.goldwing.Goldwing;
 import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-import dev.spellbeasts.beast.goldwing.Goldwing;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Items;
 
 /** What Extended adds to {@link GoldwingTests}. */
 public final class GoldwingExtendedTests {
@@ -23,7 +24,7 @@ public final class GoldwingExtendedTests {
     @GameTest(maxTicks = 60)
     public void aBorrowedBirdFightsButNeverSteals(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = GoldwingTests.rich(helper, Items.DIAMOND, 5);
+        ServerPlayer player = GoldwingTests.holding(helper, Items.DIAMOND, 5);
         Goldwing bird = GoldwingTests.bird(helper, 3, GoldwingTests.IN_THE_AIR);
         ExtendedFixtures.borrow(bird);
         // A shape hits harder than the beast itself, and a dead player would lose the diamonds too.
@@ -40,13 +41,14 @@ public final class GoldwingExtendedTests {
     // Whom it bothers
 
     @GameTest
-    public void leavesThoseAloneWhoHaveNothing(GameTestHelper helper) {
+    public void leavesThoseAloneWhoHoldNothing(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = GoldwingTests.rich(helper, Items.STICK, 5);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 6.5));
+        player.getInventory().setItem(20, new ItemStack(Items.DIAMOND));
         Goldwing bird = GoldwingTests.bird(helper, 3, GoldwingTests.IN_THE_AIR);
-        helper.assertFalse(bird.canAttack(player), "It attacks someone without gems or ingots");
-        player.getInventory().setItem(GoldwingTests.POCKET, new ItemStack(Items.IRON_INGOT));
-        helper.assertTrue(bird.canAttack(player), "It should want the ingot");
+        helper.assertFalse(bird.canAttack(player), "It attacks someone with empty hands");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        helper.assertTrue(bird.canAttack(player), "It should want the stick");
         bird.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_INGOT));
         helper.assertFalse(bird.canAttack(player), "It wants more while its beak is full");
         GoldwingTests.hit(helper, bird, player, 1);
@@ -57,7 +59,7 @@ public final class GoldwingExtendedTests {
     @GameTest
     public void waitsAfterATheftAlsoWhenReloaded(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = GoldwingTests.rich(helper, Items.DIAMOND, 5);
+        ServerPlayer player = GoldwingTests.holding(helper, Items.DIAMOND, 5);
         Goldwing bird = GoldwingTests.carrier(helper, GoldwingTests.IN_THE_AIR);
         bird.open(40);
         helper.assertFalse(bird.canAttack(player), "It steals again at once");

@@ -7,7 +7,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
@@ -31,20 +30,12 @@ public final class LairMapItem extends MapItem {
         return stack;
     }
 
-    /** As an enchanting table makes them. */
-    public static ItemStack of(BeastGroup group, MapStrength strength) {
-        ItemStack stack = of(group);
-        stack.set(MapsModule.STRENGTH, strength);
-        return stack;
-    }
-
-    /** Maps that weren't made at a table are as good as the best. */
-    public static MapStrength strengthOf(ItemStack stack) {
-        return stack.getOrDefault(MapsModule.STRENGTH, MapStrength.STRONG);
+    public static int levelOf(ItemStack stack) {
+        return stack.getOrDefault(MapsModule.LEVEL, MapLevels.FROM_CHESTS);
     }
 
     /** Whether it can be enchanted: an empty map or any that was drawn, but none that leads somewhere already, such as a treasure map. */
-    static boolean canEnchant(ItemStack stack) {
+    public static boolean canEnchant(ItemStack stack) {
         return stack.is(Items.MAP) || stack.is(Items.FILLED_MAP) && stack.has(DataComponents.MAP_ID)
                 && stack.getOrDefault(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY).decorations().isEmpty()
                 // Those of villagers and treasures have a name of their own, and not one that a player gave them.
@@ -52,23 +43,19 @@ public final class LairMapItem extends MapItem {
     }
 
     /** One of these maps, enchanted. Everything that it is besides stays. */
-    static ItemStack enchant(ItemStack map, BeastGroup group, MapStrength strength, LairTarget target) {
+    static ItemStack enchant(ItemStack map, BeastGroup group, int level, LairTarget target) {
         ItemStack stack = map.is(Items.MAP) ? of(group) : map.transmuteCopy(MapsModule.LAIR_MAP, 1);
         stack.set(MapsModule.GROUP, group);
-        stack.set(MapsModule.STRENGTH, strength);
+        stack.set(MapsModule.LEVEL, level);
         stack.set(MapsModule.TARGET, target);
         return stack;
     }
 
-    /** How far away a lair may be for this map to find it, in blocks. */
-    static int range(ItemStack stack) {
-        return strengthOf(stack).range();
-    }
-
-    /** Gives it the land around the player, if it has none yet. A better map shows more. */
-    static void draw(ServerLevel level, Player player, ItemStack stack) {
-        if (!stack.has(DataComponents.MAP_ID)) {
-            applyNewSavedData(level, stack, player.getBlockX(), player.getBlockZ(), strengthOf(stack).mapScale(), true, false);
+    /** Gives it the land that its lair is in, if it has none yet. One from a chest may show a land far away, so it always tells where its owner is. */
+    static void draw(ServerLevel level, ItemStack stack) {
+        LairTarget target = stack.get(MapsModule.TARGET);
+        if (!stack.has(DataComponents.MAP_ID) && target != null) {
+            applyNewSavedData(level, stack, target.at().getX(), target.at().getZ(), (byte) levelOf(stack), true, !stack.has(MapsModule.LEVEL));
         }
     }
 
@@ -76,7 +63,7 @@ public final class LairMapItem extends MapItem {
     static ItemStack withoutMagic(ItemStack stack) {
         ItemStack map = stack.transmuteCopy(Items.FILLED_MAP);
         map.remove(MapsModule.GROUP);
-        map.remove(MapsModule.STRENGTH);
+        map.remove(MapsModule.LEVEL);
         map.remove(MapsModule.TARGET);
         return map;
     }
@@ -99,7 +86,7 @@ public final class LairMapItem extends MapItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         if (groupOf(stack) != null) {
-            lines.accept(Component.translatable("item.spellbeasts.lair_map.level", strengthOf(stack).displayName()).withStyle(ChatFormatting.GRAY));
+            lines.accept(MapLevels.name(levelOf(stack)).copy().withStyle(ChatFormatting.GRAY));
         }
         super.appendHoverText(stack, context, display, lines, flag);
     }

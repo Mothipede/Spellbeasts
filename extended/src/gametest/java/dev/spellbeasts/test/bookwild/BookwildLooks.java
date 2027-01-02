@@ -226,7 +226,7 @@ public class BookwildLooks implements FabricClientGameTest {
         BookwildPictures.shoot(context, world, "landmark_under_oil");
     }
 
-    /** The three hurting plants side by side on the moss of the white grove. */
+    /** The four hurting plants side by side on the moss of the white grove. */
     private static void plants(ClientGameTestContext context, TestSingleplayerContext world) {
         BlockPos middle = world.getServer().computeOnServer(server -> {
             ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
@@ -236,9 +236,35 @@ public class BookwildLooks implements FabricClientGameTest {
             wild.setBlockAndUpdate(pos.offset(1, 0, 3), BookwildBlocks.EMBER_BLOOM.defaultBlockState());
             wild.setBlockAndUpdate(pos.offset(0, 0, 3), BookwildBlocks.POISON_CAP.defaultBlockState());
             wild.setBlockAndUpdate(pos.offset(-1, 0, 3), BookwildBlocks.BRAMBLE.defaultBlockState());
+            wild.setBlockAndUpdate(pos.offset(2, 0, 3), BookwildBlocks.FIRECAP.defaultBlockState());
             return pos;
         });
         BookwildPictures.look(world, middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0, 22);
         BookwildPictures.shoot(context, world, "look_plants");
+        // The flames of the firecap move.
+        for (int i = 0; i < 16; i++) {
+            context.waitTicks(2);
+            BookwildPictures.look(world, middle.getX() + 2.5, middle.getY() - 0.9, middle.getZ() + 2.0, 0, 10);
+            BookwildPictures.shoot(context, world, "firecap_" + i);
+        }
+        // And where they grow by themselves.
+        BlockPos grown = world.getServer().computeOnServer(server -> {
+            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            BlockPos forest = BookwildTour.middleOf(wild, BookwildModule.PAPER_FOREST);
+            BlockPos best = forest;
+            int most = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(forest.offset(-60, -4, -60), forest.offset(60, 8, 60))) {
+                if (wild.getBlockState(pos).is(BookwildBlocks.FIRECAP)) {
+                    int near = (int) BlockPos.betweenClosedStream(pos.offset(-5, -2, 0), pos.offset(5, 2, 8)).filter(p -> wild.getBlockState(p).is(BookwildBlocks.FIRECAP)).count();
+                    if (near > most && wild.isEmptyBlock(pos.offset(0, 1, -2)) && wild.isEmptyBlock(pos.offset(0, 2, -3))) {
+                        most = near;
+                        best = pos.immutable();
+                    }
+                }
+            }
+            return best;
+        });
+        BookwildPictures.look(world, grown.getX() + 0.5, grown.getY() + 0.6, grown.getZ() - 2.5, 0, 20);
+        BookwildPictures.shoot(context, world, "firecap_forest");
     }
 }

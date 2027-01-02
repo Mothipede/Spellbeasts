@@ -271,7 +271,7 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 | Whirl (rare) | 14/10/18 | 2.6 all round | 13 | Winds itself up | Step back |
 | Falling blades (rare, every 15 s) | 20/48/24 | Two rows of 16 blades under its way, at 0.8 b/t, the second across the first | 10 | Hangs level in the air, a gold glint | One step to the side |
 
-It takes one gem or ingot from your inventory, 2 from level III. Then it flies off, one flight of about 20 blocks, and lets go of it where it lands. **Your things always drop from the bird.** If you carry nothing it wants, it leaves you alone. In a lair it fights everybody.
+It takes what you are holding, all of it: from your main hand, or from the other one if that is empty. It leaves a Totem of Undying alone. Then it flies off, one flight of about 20 blocks, and lets go of it where it lands. **Your things always drop from the bird.** If you hold nothing, it leaves you alone. In a lair it fights everybody.
 
 **Trick: the fishing rod.** Hook it in the air or on a perch and reel in: it drops what it holds and is grounded, **open 100 t**. One arrow for 8 HP or more grounds it for 30 t.
 **Low health:** a wing breaks and it can't fly any more. **Extras:** feathers, gold nuggets.
@@ -738,9 +738,9 @@ The spell bosses, which both mods have, are in the table near the top. The Keyma
 One waits in the middle of every open arena of the Rune Wilds. The groups of lands, their pieces and their islands are in
 `Lands.java`, the numbers at the top of `Shapeshifter.java`.
 
-* Each has a name of its own: Root (Red Forest), Dust (Golden Plains), Tide (Black Lakes), Hollow (caves) and Frost Shifter (White Grove). The one of the Black Spires is still plain Shifter.
+* Each has a name of its own: Root (Red Forest), Dust (Golden Plains), Tide (Black Lakes), Hollow (caves), Frost (White Grove) and Nether Shifter (Black Spires).
 * Wakes when a player comes within 20 blocks on the arena floor. Its lands are those of the place that the arena stands in.
-* Turns into real beasts of its lands, one after another: 20% more health, 60% more damage, rare from the third on. A win usually takes four of them. The Nether has only three beasts, so the first one comes back as a rare one.
+* Turns into real beasts of its lands, one after another: 20% more health, 60% more damage. Each has a chance of 30% to be a rare one. A win usually takes four of them. The Nether has only three beasts, so the first one comes back.
 * A beaten shape costs it a fifth of its health and leaves it helpless for five seconds: hit it then, and the fight is over sooner. Its shapes have no tricks either, and stagger like every boss.
 * Leaves the piece of its lands for the altar and nothing else. Five seconds after the last player died or left, it waits again, unhurt.
 
@@ -855,7 +855,7 @@ Each of them catches one arrow in its life, the first that comes while it has it
 | Volley (first two rows) | 22/11/14 | 12, a fan of 5 quills, 20 degrees apart, and 10 t later 4 into the gaps | 4.5 | Turns its back, quills up, rattles | Turn round when it has aimed, or stand in a gap and step into the next one |
 | Rain (last two rows, from level III; below that a second volley) | 20/32/14 | A row of 7 across your way, 20 t in the air, and 10 t later 3 on top of you | 5.5 | Makes itself round, every quill on end. Pink dust where they come down | Stop in front of the row, then go on |
 | Rush (within 4, hardly ever twice in a row) | 14/10/14 | 6 at 0.6 b/t, backwards | 6.5, throws you | Turns its back and ducks, quills flat towards you, stamps twice | Step aside |
-| Recall (no row left) | 28/24/16 | From every quill in a straight line to the beast | 5, once | It is bald, throws its head back, shakes itself and wails. The quills tremble, and sparks run along their ways | Pull them out, or stand where no line goes through |
+| Recall (no row left) | 28/24/16 | From every quill in a straight line to the beast | 5, once | It is bald, throws its head back, shakes itself and wails. The quills tremble, and sparks run along their ways. Each one that hits also poisons for 5 seconds | Pull them out, or stand where no line goes through |
 | Burst (only a rare one) | 22/14/14 | 12, a ring of 8 quills, and 10 t later 8 into the gaps | 12 | Stands up tall with every quill spread, and shakes | Stand in a gap and step into the next one |
 | Lances (only a rare one) | 20/32/14 | 14 at 0.45 b/t, backwards, turns 1.5 degrees a tick | 15, throws you | Turns its back, stamps its hind feet, then drops its seven long quills level towards you | Step aside late. If it misses, it shoots almost at once |
 
