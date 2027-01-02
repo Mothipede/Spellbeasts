@@ -440,7 +440,7 @@ public final class LairTests {
                     second.hurtServer(level, second.damageSources().lava(), 10000);
                     helper.assertTrue(second.isDeadOrDying(), "Lava should kill it");
                     helper.assertFalse(Lairs.isBeaten(level, lair.start()), "Lava is no win");
-                    helper.assertFalse(chest(lair).canOpen(player[0]), "The chest should stay locked");
+                    helper.assertTrue(Fixtures.lookInto(player[0], chest(lair).getBlockPos()) == null, "The chest should stay locked");
                 })
                 .thenWaitUntil(() -> helper.assertTrue(lair.beasts().stream().anyMatch(Entity::isAlive), "It should come back"))
                 .thenExecute(() -> {
