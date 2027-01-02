@@ -48,7 +48,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
                                                List<ResourceKey<Enchantment>> gives, List<ResourceKey<Enchantment>> givesInNether,
                                                Prize prize, List<Attack> rareAttacks, float strength, float rareHealth, float scale, float rareScale, Item spawnEgg) {
 
-    /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
+    /** The biomes a curse beast roams: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
         return TagKey.create(Registries.BIOME, id.withPrefix("spawns/"));
     }

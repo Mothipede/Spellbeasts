@@ -5,8 +5,7 @@ import dev.spellbeasts.beast.CursedNight;
 import dev.spellbeasts.beast.CursingBlows;
 import dev.spellbeasts.beast.ExtendedBeast;
 import dev.spellbeasts.beast.Hunts;
-import dev.spellbeasts.beast.Tracks;
-import dev.spellbeasts.beast.WildBeasts;
+import dev.spellbeasts.beast.LairBeasts;
 import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
 import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
@@ -34,7 +33,7 @@ import dev.spellbeasts.util.ExtendedSounds;
 import net.fabricmc.api.ModInitializer;
 
 /**
- * Where Spellbeasts Extended starts: hunts at night, curse beasts, the Shifters, The Founder and the Bookwild.
+ * Where Spellbeasts Extended starts: curse beasts, the Shifters, The Founder and the Bookwild.
  * The base mod calls this at the end of its own start, and knows nothing else about it.
  */
 public final class SpellbeastsExtended implements ModInitializer {
@@ -48,9 +47,8 @@ public final class SpellbeastsExtended implements ModInitializer {
         BeastTrophies.register();
         BeastExtra.makeWith(ExtendedBeast::new);
         BinderModule.KEYMASTERS.use(RuneKeymaster::new);
-        WildBeasts.register();
+        LairBeasts.register();
         Hunts.register();
-        Tracks.register();
         ExtendedCommand.register();
         Deed.register();
         BookwildModule.register();

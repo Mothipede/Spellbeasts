@@ -31,7 +31,7 @@ Timings, speeds and ranges are the same at every level: learn a beast once.
 
 Health, attacks and timings stay the same. Our creatures don't follow the game's own rule, which halves blows on Easy and makes them half as strong again on Hard. The Ender Dragon and the Wither do, also with the attacks we gave them. Curses and toxic air stay on Peaceful and are like on Easy there. Plants that hurt are the same on every difficulty, like the game's berry bushes and cacti. `DifficultyTests` goes through every creature there is, so a new one is checked by itself.
 
-**Level of a wild beast:** always III, wherever it is (moth, 1 January 2027: all of them should be about equally hard). The other levels are for what isn't wild: beasts of the first nights in Extended (I), old foes and shapes.
+**Level of a wild beast:** always III, wherever it is (moth, 1 January 2027: all of them should be about equally hard). The other levels are for what isn't wild: the shapes of the Shifters, and beasts from the command.
 
 ### How hard they are
 moth's ladder (1 January 2027). The number is for the whole fight: health, damage, speed, size and how hard it is to get out of the way all count.
@@ -131,39 +131,14 @@ The one thing on top is the **stagger**. Take a fifth of a boss's health within 
 At a quarter of its health a beast limps and sheds scraps of paper.
 
 ### Where they come from
-- **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count, nor those in the caves for a player on the surface. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. Everyone near them sees them. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
-- Underground beasts roll the same way, day and night.
-- **First nights.** Until a player has beaten a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
-- **Without a day cycle** (Nether, Rune Wilds) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Rune Wilds the roll is 70 %.
-- A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things stays.
+No beast roams in the Overworld or the Nether (moth, 1 January 2027: "no roaming, not for extended, not for normal"). Beasts live in lairs and in the cages of camps.
 
-### Bait
-Every beast has one food it can't resist. Throw it on the ground and step back. After 5 s:
-- **Beasts of that kind within 64 blocks** that aren't fighting come and eat for 100 t, head down. The whole pack comes. One item for each of them, and then they want no more for 5 minutes.
-- **If there is none,** but place, time and weather fit, one appears 40 to 60 blocks away (20 to 40 in a cave) and comes. Tracks lead to it as usual. Once every 5 minutes for each player, and not in Peaceful or without monsters.
-
-| Emberwolf | Razorback | Goldwing | Storm Heron | Anvilback | Quarrymole |
-|---|---|---|---|---|---|
-| raw mutton | apple | gold nugget | raw cod | cactus | potato, also without mining first |
-
-| Hushmoth | Bramblehorn | Leadtoad | Mockmonkey | Rimehare | Riptail | Gravemare | Kitefox |
-|---|---|---|---|---|---|---|---|
-| sugar | sweet berries | magma cream | melon slice | carrot | raw salmon | wheat | raw rabbit |
-
-The owner of a den only comes to what lies within 12 blocks of its home.
-
+Only curse beasts roam, and only in the Rune Wilds, each in its own lands or caves. Every 3 minutes each player there without one near them has a chance of 70 %. It appears 40 to 80 blocks away in loaded chunks, as far from every other player too, and not in block light above 7. In a cave it is 20 to 40 blocks, because caves farther away rarely connect. The time of day doesn't matter there. It leaves after 10 minutes, or after 60 s with nobody within 128 blocks. Clingers are the exception: they only come on a cursed night.
 
 ### Sleep
-A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare, the Kitefox and the Riptail never sleep, and nothing sleeps where there are no days.
+With the add-on, the owner of a lair lies down every morning and sleeps until noon. Its glow goes out. The Emberwolf, the Razorback, the Goldwing, the Storm Heron, the Anvilback, the Bramblehorn and the Rimehare do so. The others never sleep, and nothing sleeps where there are no days.
 
-**On the way to its bait, eating or asleep** it notices you, if it can see you, at 4 blocks when you sneak, 10 when you walk and 16 when you run. The first blow does double damage, but at most a quarter of its health on top: a good start, no kill. Then it stays awake for at least 10 s.
-
-### The one that got away
-A wild beast that kills a player gets a name, and that player will meet it again: when the next beast to appear for them is of its kind, half the time it is this one, one level higher (up to the highest in the wild, V). At most three wait for one player; if it wins again, it only grows. The sure beasts of the first nights are never old foes.
-- **You know it** by the name over its head.
-- **Beat it, and you are even,** however it dies.
-- Beasts that never leave by themselves (from an egg, in a den, a boss's helpers) and curses don't count.
-- Names: Old Ashjaw, Split-Ear, Mother Thorn, Grey Widow, Half-Tail, The Miller, Crooked Nell, Nobody's Friend, Tatter, Hollow Jack.
+**While it sleeps** it notices you, if it can see you, at 4 blocks when you sneak, 10 when you walk and 16 when you run. The first blow does double damage, but at most a quarter of its health on top: a good start, no kill. Then it stays awake for at least 10 s.
 
 ### Always
 - Beasts don't open doors and never break or place blocks.
@@ -180,7 +155,7 @@ A wild beast that kills a player gets a name, and that player will meet it again
 - They stand out by silhouette, movement and light, **not by size**. Only rare ones are bigger. No other beast is heavier than a horse, no boss much bigger than a ravager.
 - Model parts are in pixels, width x height x length. Sizes in blocks are the hitbox (width x height), then the length.
 - Glow is a second texture in the vanilla eyes layer. No shaders of our own, no post effects, no custom render targets, so Iris shader packs work. Screen effects are plain images drawn with the HUD.
-- Every creature needs `idle`, `walk`, `open`, `death` and one animation for each attack. With bait it also needs one for eating, and one for sleeping if it sleeps.
+- Every creature needs `idle`, `walk`, `open`, `death` and one animation for each attack. If it sleeps, it also needs one for that.
 - Sounds are vanilla ones with the pitch in brackets.
 
 ---
@@ -228,7 +203,7 @@ The usual Shriekwing is also a third bigger than its model.
 
 **Look:** a lean wolf, 0.9 x 1.1, 1.6 long, charred, with embers in the cracks of its coat and a low mane of fire. Body 8x8x15, ruff 10x9x7, head 7x6x6, snout 3x3x5, legs 3x9x3, tail 3x3x10, three flame planes 8x6 along the neck. Coat `#2B2320` `#3D302A` `#54413A`, glow `#FF7A1F`, eyes `#FFE08A`. **The leader's mane is white** `#FFF3C4`.
 **Sound:** `entity.wolf.growl` (0.7), `block.fire.ambient`.
-**Lives in** plains, savanna, taiga, groves and snowy plains. Night, dry weather. A leader and 2 others, 3 from level III.
+**Lives in** the lairs of the Nether. A leader and 2 others, 3 from level III.
 **Health** 58, others 42. **Speed** 5.0.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -253,7 +228,7 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 **Look:** a wild boar, 1.3 x 1.4, 2.1 long, heavy in the shoulder, with a ridge of steel-edged bristles. Shoulders 17x15x12, rump 13x12x11, head 10x10x10 carried low, snout 6x5x3, two curved tusks, legs 5x7x5, five ridge plates getting smaller. Bristle `#4A3528` `#5E4433` `#7A5A42`, tusks `#EFE6CF`, steel `#B9C0C4`, eyes `#D9412E`.
 **Sound:** `entity.pig.ambient` (0.5), charge `entity.hoglin.angry` (0.7).
-**Lives in** forest, birch and dark forest, swamp, old growth taiga, jungles, mushroom fields. Night. Leaves you alone until you come within 10.
+**Lives in** the lairs of plains. Leaves you alone until you come within 10.
 **Health** 115. **Speed** 2.1, charge 0.6 b/t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -282,7 +257,7 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 
 **Look:** a large magpie, 0.8 x 1.1, 1.9 long with its tail, wings 3 across. Body 8x8x12, head 6x6x6, beak 2x2x5, legs 1x6x1, wings in two sections 10x1x9 and 10x1x7, a tail fan of three blades 5x1x14. Black `#17181C` with a blue shine `#2F4A78`, white belly `#EDEBE2`, gold feather tips `#F5C63C`. You can see your item in its beak.
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
-**Lives in** windswept hills and forests, savanna plateau, cherry grove, snowy slopes and all peaks. Night to noon.
+**Lives in** the lairs of the mountains.
 **Health** 145. **Speed** flying 5.2, a little slower than your sprint.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -327,7 +302,7 @@ Bolts need open sky. Under a roof it comes in with the spear. On a ladder or the
 
 **Look:** a heavy tortoise, 1.6 x 1.4, 2.1 long, with a shell worn flat like an anvil. Shell base 25x8x28, top 20x7x22, flat crown 13x3x15 with a small horn, head 8x7x9, neck 5x5x6, legs 7x7x7. Iron `#3E4347` `#575E62` `#737C80`, moss `#8E9A78`, skin `#6B6A4F`, belly `#E8C98F`, eyes `#F2B84B`.
 **Sound:** steps `entity.ravager.step` (0.8), a hit on the shell `block.anvil.land` (1.6, quiet).
-**Lives in** badlands, desert, stony shore, windswept savanna. Night. Leaves you alone until you come within 5.
+**Lives in** the lairs of dry areas. Leaves you alone until you come within 5.
 **Health** 170. **Speed** 1.2, and it can't be pushed.
 **Armour:** hits do 10 % and wear your weapon 4 extra, except from its front, on the head: 50 %.
 
@@ -421,8 +396,8 @@ After its tilts it comes close for two attacks, and then makes room again for th
 **Heavy as an anvil on the ground, light as a ball in the air.**
 
 **Look:** a broad toad as heavy as an anvil, 1.05 x 0.75, in grey lead plates, with heavy lids over its eyes. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`: that is when it can be hurt. A blow counts in a box a tenth of a block larger all round.
-**Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target, because the Nether has no tracks. Landing `item.mace.smash_ground` (0.8).
-**Lives in** basalt deltas, nether wastes, crimson forest.
+**Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target. Landing `item.mace.smash_ground` (0.8).
+**Lives in** the lairs of the deep caves.
 **Health** 160. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
 
 On the ground it takes **40 %** of the damage, and nothing pushes it.
@@ -452,7 +427,7 @@ The high hop and the heavy only come after a small attack. At a target more than
 **Look:** a big, muscular mountain hare in its winter coat, crouched to jump, ears laid back, with amber eyes and black ear tips. Its ice does the work: boots and spurs of ice on its hind feet thump, kick and lay the track, and grow with every thump. The frozen crest on its back swells up, grows back when it is spent. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
 **A rare one** is nearly black, with antlers of ice, which it gores with and rams into the ground. Its ice is deep blue.
 **Sound:** it snarls, its paws drum, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
-**Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
+**Lives in** the lairs of the snow.
 **Health** 110. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
 
 It runs round you and in under your feet, and leaves a track of ice plates. Then it hops off and thumps three times, and the ice shatters. You slide on the plates as on any ice, and standing on them freezes you slowly, like powder snow.
@@ -483,7 +458,7 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 **Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, a broad blunt muzzle, and a tail that ends in a saw. The teeth of the saw lie flat and dull; for the roll and the tail slap they spread and light up. Its hackles stand up before it bites. Fur `#2E231D`, saw `#2F9E9A` `#A6F2EA`, eyes amber. Its stone is under its left arm.
 **A rare one** is nearly black, is blind in one eye, and has a snapped trident in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. In those three the trident whirls along, so they hit 0.4 blocks wider than its usual roll. (Measured with `HitRates`: 61 of 69 hit someone who only runs about, 0 of 22 someone who heeds the warning. With the usual roll just as wide, 6 of 13 hit even the latter, so that one stays narrow.)
 **Sound:** a wet growl, teeth, and three taps on a stone.
-**Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
+**Lives in** the lairs of the water. It never sleeps.
 **Health** 170. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
 
 It swims round you, 4 to 8 blocks off, and after about every second attack it comes straight for you, on land too. After the others it goes back to the water first. It never dives and never pulls you under.
@@ -845,7 +820,7 @@ Each of them catches one arrow in its life, the first that comes while it has it
 **Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`, low at rest. **They flare up for every attack**, white at the root, and the fire shows between its ribs and in its nostrils; most of all where the attack comes from, like the front hooves for the stamp and the hind ones for the kick. After the stamp they burn down to almost nothing: then it is tired. It is undead.
 **Rare:** it is burning up from inside. The fire always shows between its ribs, stands along its croup and is higher behind the hooves, and it feeds its ghosts and its threefold stamp. It still wears a saddle, with empty stirrups that swing: a hint at the trick.
 **Sound:** the skeleton horse, lower (0.7). Before a pass a hoof tears at the ground twice. When it rears, it neighs.
-**Lives in** plains, savanna, dark forest and swamp, where horses once lived. Night.
+**Lives in** the lairs of the swamps, and in the soul sand valleys.
 **Health** 130. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -870,7 +845,7 @@ Each of them catches one arrow in its life, the first that comes while it has it
 
 **Look:** a crested porcupine, 1.1 x 1.1, wider than high. Nearly black coat, a pale mane, and four rows of quills in ivory and dark rings. The tips glow like cactus flowers `#E86A8C`. A row that it has shot is gone from its back, so you see how many are left.
 **Sound:** grumbles through its nose. Its quills rattle like dry reeds before it shoots, and it wails when it calls them back.
-**Lives in** savanna, savanna plateau, wooded badlands, sparse and bamboo jungle. Night. Leaves you alone until you come within 12 blocks.
+**Lives in** the lairs of plains. Leaves you alone until you come within 12 blocks.
 **Health** 95. **Speed** 3.4.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -895,7 +870,7 @@ The long quills of a rare one also fly with the others and stand in the ground l
 **Look:** a starved fox the size of a wolf, rust red with black legs, a pale snarling muzzle, slit green eyes, spines along its back and torn skins between its legs (hitbox 1 x 1). While it glides, the veins in the skins glow `#B4E07A`.
 **A rare one** is black, with long tusks and blades of bone along its back.
 **Sound:** it screams like a fox at night. Before a gust the air is drawn in, before a dive it whistles, higher and higher.
-**Lives in** windswept hills, forest and savanna, savanna plateaus, stony peaks. Night.
+**Lives in** the lairs of the mountains.
 **Health** 105. **Speed** 4.2 on foot, 6.6 in the air. It rests 28 t.
 
 On foot it is an ordinary fox. In a fight it takes off and circles you, 6.5 away and 3 up. No fall hurts it.

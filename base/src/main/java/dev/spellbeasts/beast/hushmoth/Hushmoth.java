@@ -303,7 +303,7 @@ public final class Hushmoth extends BeastEntity {
         return !isImage() && (currentAttack() == null || currentAttack() == DUST_KISS);
     }
 
-    /** Not while it eats, or nobody could ever watch it come to its bait. */
+    /** A look freezes it, unless it is calm. */
     private void tickWatched(ServerLevel level) {
         boolean seen = isSeen(level);
         if (wasFrozen && isOpen()) {
