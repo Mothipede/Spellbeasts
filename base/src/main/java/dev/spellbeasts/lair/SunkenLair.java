@@ -128,6 +128,17 @@ final class SunkenLair extends LairDesign {
             depth = tag.getIntOr("Depth", SHALLOWEST);
         }
 
+        /** Nobody who can't dive waits on the bed of the sea. */
+        @Override
+        BlockPos waitingPlace() {
+            return inWorld(entrance()).atY(inWorld(BlockPos.ZERO).getY() + depth - 1);
+        }
+
+        @Override
+        boolean isPastTheWayIn(BlockPos pos) {
+            return pos.getY() < waitingPlace().getY() - 2;
+        }
+
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);

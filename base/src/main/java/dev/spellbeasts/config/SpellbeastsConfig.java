@@ -29,6 +29,8 @@ public final class SpellbeastsConfig implements ConfigFile.Settings {
     public boolean trophies = true;
     /** Whether a tame wolf stops, stares and growls when it smells a lair that nobody has beaten. */
     public boolean dogsSmellLairs = true;
+    /** Whether tame wolves stay at the way into a lair whose beast lives, and never go in or fight it. */
+    public boolean dogsStayOutsideLairs = true;
     /** Whether the Ender Dragon and the Wither are stronger, fight in new ways and raise enchantments. */
     public boolean strongerDragon = true;
     public boolean strongerWither = true;

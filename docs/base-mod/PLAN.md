@@ -148,6 +148,8 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 
 **Dogs smell lairs** (Claude's small surprise, 31 December 2026). A tame wolf that walks with its owner stops within 48 blocks of a lair nobody has beaten, stares at the way in and growls. It doesn't say which beast lives there. A sitting one keeps quiet. `dogsSmellLairs` turns it off.
 
+**Dogs never go in** (moth, 2 January 2027: "they won't go in no matter what. They will stick around to the entrance"). As long as the beast lives, a tame wolf stays at the way in while its owner is in the lair or in front of it: it runs up, stops, growls into it, jumps back, runs away a bit and begins again. It doesn't follow, teleport, fight the beast or climb on the lair, and can't be pushed, pulled or carried in. Once the beast is beaten it follows as always. My picks: this begins when the owner is within 12 blocks of the way in, and in a pack of more than four only about four growl at a time. Above the sunken cave dogs wait on the water. `dogsStayOutsideLairs` turns it off. Other animals are as in the normal game: cats and parrots still follow inside, but don't fight.
+
 ## The Archivists (moth, 30 December 2026, 22:18)
 The players know them as Archivists. In the code and in ids they are still `binder`.
 - **Who they are:** something between villagers and pillagers. They take what they want, record it, save it and study it, with craft that came from another dimension.
