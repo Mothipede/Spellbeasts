@@ -50,6 +50,9 @@ final class BestiaryPages {
     static final int BELOW_TITLE = 60;
     private static final int BELOW_LOW_TITLE = 65;
     private static final int LAST_LINE = 206;
+    /** Above each heading. */
+    private static final int GAP = 6;
+    private static final int ROOM_FOR_LOOKS = 4 * Hand.BODY.line;
     static final int TICK_BOX = 15;
     private static final int BOX_LINE = 12;
     private static final Identifier MAPS = Spellbeasts.id("textures/gui/bestiary/maps.png");
@@ -245,19 +248,20 @@ final class BestiaryPages {
         pen.title(rare == type && !type.isBoss() ? type.rareName() : nameOf(type), type.isBoss() ? Chapter.LEGENDS : Chapter.BEASTS);
         int x = LEFT + (WIDTH - DRAWING_WIDTH) / 2;
         boolean isRare = rare == type;
-        pen.picture(pictureOf(type), x, BELOW_TITLE - 2, isMet && !isRare ? 128 : 0, isRare ? 100 : 0, DRAWING_WIDTH, DRAWING_HEIGHT, 256, 200);
+        Component looks = text(words + ".looks");
+        // A long description would run into the number of the page.
+        int up = Math.max(0, pen.height(looks, WIDTH) - ROOM_FOR_LOOKS);
+        pen.picture(pictureOf(type), x, BELOW_TITLE - 2 - up, isMet && !isRare ? 128 : 0, isRare ? 100 : 0, DRAWING_WIDTH, DRAWING_HEIGHT, 256, 200);
         if (known.knows(Bestiary.metRare(type))) {
             Component name = text(isRare ? "usual" : type.isBoss() ? "golden" : "rare");
-            pen.area(name, name, x, BELOW_TITLE - 2, DRAWING_WIDTH, DRAWING_HEIGHT, false, () -> {
+            pen.area(name, name, x, BELOW_TITLE - 2 - up, DRAWING_WIDTH, DRAWING_HEIGHT, false, () -> {
                 rare = isRare ? null : type;
                 reader.again();
             });
         }
-        pen.text(text(words + (isMet ? ".looks" : ".heard")), LEFT, 159, WIDTH, color);
+        // How it looks is no secret. Only how it fights has to be found out.
+        pen.text(looks, LEFT, 159 - up, WIDTH, color);
 
-        int y = pen.heading(text("fights"), RIGHT, FIRST_LINE);
-        y = pen.text(text(words + (isMet ? ".fights" : ".rumour")), RIGHT, y, WIDTH, color);
-        y = pen.heading(text("lives"), RIGHT, Math.max(y + 6, giftsOf(type).size() > 3 ? 104 : 116));
         List<Entry> lands = new ArrayList<>();
         for (BeastGroup land : BeastGroup.values()) {
             boolean isKnown = known.knows(Bestiary.livesIn(type, land));
@@ -266,8 +270,17 @@ final class BestiaryPages {
                 lands.add(new Entry(isKnown ? land.displayName() : null, () -> reader.open(startOf(Chapter.MAPS) + 1 + land.ordinal() / 2)));
             }
         }
-        y = pen.heading(text("gives"), RIGHT, boxes(pen, lands, y) + 6);
-        boxes(pen, giftsOf(type).stream().map(gift -> new Entry(known.knows(Bestiary.gives(type, gift)) ? nameOf(gift) : null, () -> reader.open(spreadOf(gift)))).toList(), y);
+        Component fights = text(words + (isMet ? ".fights" : ".rumour"));
+        // All of it moves closer together if there is much to say. The lands take two lines at most.
+        int lines = Math.min(lands.size(), 2) + giftsOf(type).size();
+        int tooMuch = Math.max(0, FIRST_LINE + 3 * Hand.HEADING.line + pen.height(fights, WIDTH) + 2 * GAP + lines * BOX_LINE - LAST_LINE);
+        int higher = Math.min(tooMuch, GAP);
+        int gap = GAP - Math.min((tooMuch - higher + 1) / 2, GAP - 1);
+        int y = pen.heading(text("fights"), RIGHT, FIRST_LINE - higher);
+        y = pen.text(fights, RIGHT, y, WIDTH, color);
+        y = pen.heading(text("lives"), RIGHT, Math.max(y + gap, giftsOf(type).size() > 3 ? 104 : 116));
+        y = pen.heading(text("gives"), RIGHT, boxes(pen, lands, y) + gap);
+        boxes(pen, giftsOf(type).stream().map(gift -> new Entry(known.knows(Bestiary.gives(type, gift)) ? nameOf(gift) : null, () -> reader.open(spreadOf(gift)))).toList(), y, 1);
     }
 
     /**
@@ -277,19 +290,25 @@ final class BestiaryPages {
     record Entry(@Nullable Component name, @Nullable Runnable open) {
     }
 
+    /** A box for each of them, two in a line if there is room. */
+    static int boxes(Pen pen, List<Entry> entries, int y) {
+        return boxes(pen, entries, y, 2);
+    }
+
     /**
-     * A box for each of them, two in a line if there is room.
+     * A box for each of them.
      *
+     * @param inALine 1, or 2 where there is room for it
      * @return the height below
      */
-    static int boxes(Pen pen, List<Entry> entries, int y) {
+    private static int boxes(Pen pen, List<Entry> entries, int y, int inALine) {
         // The known ones first, or their place would tell which the others are.
         List<Entry> sorted = entries.stream().sorted(Comparator.comparing(entry -> entry.name == null)).toList();
         int x = RIGHT + 2;
         for (Entry entry : sorted) {
             Component name = entry.name == null ? text("not_known") : entry.name;
             int width = pen.width(Hand.BODY, name) + TICK_BOX;
-            if (x > RIGHT + 2 && x + width > RIGHT + WIDTH + 2) {
+            if (x > RIGHT + 2 && (inALine == 1 || x + width > RIGHT + WIDTH + 2)) {
                 x = RIGHT + 2;
                 y += BOX_LINE;
             }
@@ -494,9 +513,15 @@ final class BestiaryPages {
 
     // What other mods add
 
+    /** The lore page that a whole chapter consists of. Until it is found, its drawing is only an outline, which lies below the other in the picture. */
     void painting(Pen pen, Chapter chapter) {
-        pen.title(text(chapter.name() + ".title"), Chapter.ALL.indexOf(chapter));
-        pen.picture(chapter.ribbons(), LEFT + 3, BELOW_TITLE - 2, 0, 0, ArchivistDrawing.WIDTH, ArchivistDrawing.HEIGHT, chapter.ribbonsWidth(), chapter.ribbonsHeight());
-        pen.text(text(chapter.name()), RIGHT, 48, WIDTH, INK);
+        boolean isFound = known.knows(Bestiary.lorePage(chapter.name()));
+        pen.title(LorePageItem.title(chapter.name()), Chapter.ALL.indexOf(chapter));
+        pen.picture(chapter.ribbons(), LEFT + 3, BELOW_TITLE - 2, 0, isFound ? 0 : ArchivistDrawing.HEIGHT, ArchivistDrawing.WIDTH, ArchivistDrawing.HEIGHT, chapter.ribbonsWidth(), chapter.ribbonsHeight());
+        if (isFound) {
+            pen.text(Component.translatable("spellbeasts.lore." + chapter.name()), RIGHT, 48, WIDTH, INK);
+        } else {
+            tornOut(pen);
+        }
     }
 }

@@ -138,6 +138,11 @@ final class Pen {
         return text(text, x, y, width, color, Hand.BODY.line, 6);
     }
 
+    /** How high a text without paragraphs gets. */
+    int height(Component text, int width) {
+        return font.split(Hand.BODY.write(Component.literal(text.getString())), width).size() * Hand.BODY.line;
+    }
+
     /** A long text, for which the lines have to move closer together. @return the height below it */
     int longText(Component text, int x, int y, int width, int color) {
         return text(text, x, y, width, color, Hand.BODY.line - 1, 4);
