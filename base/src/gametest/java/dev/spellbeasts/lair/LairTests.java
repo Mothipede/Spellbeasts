@@ -48,6 +48,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
@@ -130,6 +131,17 @@ public final class LairTests {
             List<BeastGroup> found = lands.stream().filter(land -> biome.is(land.biomes())).toList();
             helper.assertTrue(found.size() <= 1, biome.getRegisteredName() + " is " + found);
         });
+        helper.succeed();
+    }
+
+    /** A lair that searches beyond its chunk needs more room to the next one of its land. Beside Biomes O' Plenty that goes for the swamps too. */
+    @GameTest
+    public void lairsThatSearchFarHaveRoom(GameTestHelper helper) {
+        var sets = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        for (LairDesign design : Lairs.all()) {
+            var placement = (RandomSpreadStructurePlacement) sets.getValue(Spellbeasts.id("lair_" + design.group().getSerializedName())).placement();
+            helper.assertTrue(design.reach() == 0 || placement.separation() * 16 >= 80 + 2 * design.reach(), design.getClass().getSimpleName() + " searches too far");
+        }
         helper.succeed();
     }
 

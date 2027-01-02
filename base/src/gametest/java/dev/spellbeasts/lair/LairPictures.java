@@ -135,7 +135,7 @@ public final class LairPictures implements FabricClientGameTest {
         BlockPos near = from;
         Spellbeasts.LOGGER.info("LAIRS looking for {} {}", group.getSerializedName(), biome);
         if (!biome.isEmpty()) {
-            var found = level.findClosestBiome3d(candidate -> candidate.is(Identifier.withDefaultNamespace(biome)), from, 6400, 32, 64);
+            var found = level.findClosestBiome3d(candidate -> candidate.is(Identifier.parse(biome)), from, 6400, 32, 64);
             near = found == null ? from : found.getFirst();
         }
         Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id("lair_" + group.getSerializedName()));
@@ -166,7 +166,7 @@ public final class LairPictures implements FabricClientGameTest {
                         count++;
                         BlockPos in = Lairs.entrance(start);
                         boolean isWanted = biome.isEmpty()
-                                || level.getUncachedBiome(in.getX(), in.getY(), in.getZ()).is(Identifier.withDefaultNamespace(biome));
+                                || level.getUncachedBiome(in.getX(), in.getY(), in.getZ()).is(Identifier.parse(biome));
                         nearest = nearest == null && isWanted ? start : nearest;
                     }
                 }

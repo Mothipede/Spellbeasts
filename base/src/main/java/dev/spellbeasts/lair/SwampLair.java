@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastGroup;
 import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -28,6 +29,11 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
  */
 final class SwampLair extends LairDesign {
     private static final StructurePieceType PIECE = Lairs.piece("lair_swamp", Piece::new);
+    /**
+     * Biomes O' Plenty has only small swamps, mostly between hills or deep under water, so there it searches a wider area. Then its
+     * structure set is another one too, in {@code with_biomes_o_plenty}, which leaves room for that.
+     */
+    private static final boolean SWAMPS_ARE_SMALL = FabricLoader.getInstance().isModLoaded("biomesoplenty");
 
     SwampLair() {
         super("swamp", BeastGroup.SWAMP);
@@ -51,7 +57,12 @@ final class SwampLair extends LairDesign {
 
     @Override
     protected int tries() {
-        return 8;
+        return SWAMPS_ARE_SMALL ? 20 : 8;
+    }
+
+    @Override
+    protected int reach() {
+        return SWAMPS_ARE_SMALL ? 24 : 0;
     }
 
     @Override
