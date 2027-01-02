@@ -51,6 +51,8 @@ public enum Lands implements StringRepresentable {
 
     /** How strong the shapes of the golden plains are. With the health and damage of the others it was by far the hardest fight. */
     private static final float GOLDEN_STRENGTH = 0.9F;
+    /** The Nether has only three beasts, and one of them is the Emberwolf, which has the least health of all. */
+    private static final float NETHER_STRENGTH = 1.15F;
 
     public static final Codec<Lands> CODEC = StringRepresentable.fromEnum(Lands::values);
     /** All the pieces: {@code data/spellbeasts/tags/item/altar_pieces.json}. */
@@ -132,7 +134,11 @@ public enum Lands implements StringRepresentable {
 
     /** How much health its shapes have and how hard they hit, compared with those of other lands. */
     float shapeStrength() {
-        return this == GOLDEN_PLAINS ? GOLDEN_STRENGTH : 1;
+        return switch (this) {
+            case GOLDEN_PLAINS -> GOLDEN_STRENGTH;
+            case BLACK_SPIRES -> NETHER_STRENGTH;
+            default -> 1;
+        };
     }
 
     /** As {@code 0xRRGGBB}. */

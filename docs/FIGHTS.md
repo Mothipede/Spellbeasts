@@ -740,7 +740,7 @@ One waits in the middle of every open arena of the Rune Wilds. The groups of lan
 
 * Each has a name of its own: Root (Red Forest), Dust (Golden Plains), Tide (Black Lakes), Hollow (caves), Frost (White Grove) and Nether Shifter (Black Spires).
 * Wakes when a player comes within 20 blocks on the arena floor. Its lands are those of the place that the arena stands in.
-* Turns into real beasts of its lands, one after another: 20% more health, 60% more damage. About 30% of its beasts are rare ones: 1 of 3 or 4, 2 of 5 or 6. Which ones is chance, but each Shifter keeps its own. A win usually takes four of them. The Nether has only three beasts, so the first one comes back.
+* Turns into real beasts of its lands, one after another: 20% more health, 60% more damage. About 30% of its beasts are rare ones: 1 of 3 or 4, 2 of 5 or 6. Which ones is chance, but each Shifter keeps its own. A win usually takes four of them. The Nether has only three beasts, so the first one comes back. Its beasts are 15% stronger than those of other lands, and those of the Golden Plains 10% weaker, so that all Shifters are about equally hard.
 * A beaten shape costs it a fifth of its health and leaves it helpless for five seconds: hit it then, and the fight is over sooner. Its shapes have no tricks either, and stagger like every boss.
 * Leaves the piece of its lands for the altar and nothing else. Five seconds after the last player died or left, it waits again, unhurt.
 
