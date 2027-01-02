@@ -470,6 +470,20 @@ public final class RunesilverTests {
     }
 
     @GameTest
+    public void placedRunerootBreaksLikePlanks(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BlockPos pos = helper.absolutePos(new BlockPos(5, 2, 5));
+        for (Item tool : List.of(Items.AIR, Items.DIAMOND_AXE, Items.DIAMOND_PICKAXE, Items.SHEARS)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool));
+            float root = CaveBlocks.RUNEROOT.defaultBlockState().getDestroyProgress(player, helper.getLevel(), pos);
+            helper.assertValueEqual(root, Blocks.OAK_PLANKS.defaultBlockState().getDestroyProgress(player, helper.getLevel(), pos), "part broken in a tick with " + tool);
+            helper.assertTrue(player.hasCorrectToolForDrops(CaveBlocks.RUNEROOT.defaultBlockState()), "It drops with " + tool);
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
     public void runerootHangsOnWalls(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         // A wall of two blocks that hangs in the air, and a root on each, and one more below where the wall has ended.
