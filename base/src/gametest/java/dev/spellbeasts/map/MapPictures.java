@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -121,9 +122,14 @@ public final class MapPictures implements FabricClientGameTest {
         untilReady();
         over(MapTableMenu.RESULT);
         sheet.shoot("table, a drawn map again");
-        put(Map.of(MapTableMenu.PLACE, new ItemStack(BeastGroup.NETHER.mapItem())));
+        // On a map of the End there are no lairs at all.
+        world.getServer().runOnServer(server -> player(server).containerMenu.getSlot(MapTableMenu.MAP)
+                .set(MapItem.create(server.getLevel(Level.END), 0, 0, (byte) 3, true, false)));
         mouse(-20, -20);
-        sheet.shoot("table, no lairs");
+        for (BeastGroup group : BeastGroup.values()) {
+            put(Map.of(MapTableMenu.PLACE, new ItemStack(group.mapItem())));
+            sheet.shoot("table, no lairs of " + group.getSerializedName());
+        }
         put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP)));
         untilReady();
         world.getServer().runOnServer(server -> {
@@ -174,7 +180,8 @@ public final class MapPictures implements FabricClientGameTest {
         long begin = System.nanoTime();
         for (int tries = 0; !world.getServer().computeOnServer(server -> player(server).containerMenu.getSlot(MapTableMenu.RESULT).hasItem()); tries++) {
             if (tries > 300) {
-                throw new AssertionError("The table found no lair");
+                throw new AssertionError("The table found no lair: " + world.getServer().computeOnServer(server -> player(server).position() + ", "
+                        + (player(server).containerMenu instanceof MapTableMenu menu ? "looking " + menu.isLooking() + ", none " + menu.hasNoLairs() : "the table is closed")));
             }
             context.waitTicks(5);
         }
