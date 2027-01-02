@@ -148,7 +148,7 @@ public class BookwildTests {
             assertRecipe(helper, "runesilver_" + name);
         }
         for (String name : new String[] {"shelf_planks", "shelf_stairs", "white_dye_from_white_lily", "yellow_dye_from_golden_bell",
-            "orange_dye_from_ember_bloom", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
+            "orange_dye_from_ember_bloom", "red_dye_from_wax_bloom", "ink_sac_from_firecap", "feather_from_quill_reed"}) {
             assertRecipe(helper, name);
         }
         helper.succeed();
@@ -273,6 +273,12 @@ public class BookwildTests {
         }
         helper.assertValueEqual(player.getRemainingFireTicks(), 40, "ticks on fire from an ember bloom");
         helper.assertTrue(player.hasEffect(MobEffects.POISON), "a poison cap should poison");
+        player.removeAllEffects();
+        player.clearFire();
+        helper.setBlock(plant, BookwildBlocks.FIRECAP);
+        helper.getLevel().getBlockState(at).entityInside(helper.getLevel(), at, player, InsideBlockEffectApplier.NOOP, true);
+        helper.assertValueEqual(player.getRemainingFireTicks(), 40, "ticks on fire from a firecap");
+        helper.assertTrue(!player.hasEffect(MobEffects.POISON), "a firecap should not poison");
         Fixtures.leave(player);
         helper.succeed();
     }
