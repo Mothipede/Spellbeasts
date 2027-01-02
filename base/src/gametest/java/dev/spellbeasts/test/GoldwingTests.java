@@ -94,6 +94,8 @@ public final class GoldwingTests {
         Fixtures.floor(helper);
         ServerPlayer player = holding(helper, Items.TOTEM_OF_UNDYING, 1);
         Goldwing bird = bird(helper, 3, IN_THE_AIR);
+        // Outside of a lair it only dives at someone without loot who has hurt it.
+        hit(helper, bird, player, 1);
         begin(bird, player, "swoop");
         helper.runAfterDelay(35, () -> {
             helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The dive should have hurt");
