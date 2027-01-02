@@ -1,0 +1,42 @@
+{
+  "min_y": 0,
+  "height": 192,
+  "logical_height": 192,
+  "coordinate_scale": 1.0,
+  "ambient_light": 0.0,
+  "has_skylight": true,
+  "has_ceiling": false,
+  "has_fixed_time": false,
+  "has_ender_dragon_fight": false,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "monster_spawn_block_light_limit": 0,
+  "monster_spawn_light_level": 0,
+  "default_clock": "spellbeasts:colosseum",
+  "attributes": {
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never"
+    },
+    "minecraft:gameplay/straw_bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never"
+    },
+    "minecraft:gameplay/respawn_anchor_works": false,
+    "minecraft:gameplay/can_start_raid": false,
+    "minecraft:gameplay/can_pillager_patrol_spawn": false,
+    "minecraft:visual/ambient_light_color": "#42264c",
+    "minecraft:visual/sky_light_color": "#ff8c34",
+    "minecraft:visual/sky_light_factor": 1.0,
+    "minecraft:visual/block_light_tint": "#ffb469",
+    "minecraft:visual/sky_color": "#b08a96",
+    "minecraft:visual/fog_color": "#000000",
+    "minecraft:visual/fog_start_distance": 400.0,
+    "minecraft:visual/fog_end_distance": 600.0,
+    "minecraft:visual/cloud_color": "#00000000",
+    "minecraft:visual/sunrise_sunset_color": "#00000000",
+    "minecraft:visual/star_brightness": 1.0,
+    "minecraft:visual/has_sky_occluder": false,
+    "minecraft:visual/sun_angle": 74.5,
+    "minecraft:visual/moon_angle": 254.5
+  }
+}

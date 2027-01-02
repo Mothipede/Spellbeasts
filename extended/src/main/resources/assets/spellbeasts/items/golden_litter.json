@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "spellbeasts:item/litter",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -870084
+      }
+    ]
+  }
+}

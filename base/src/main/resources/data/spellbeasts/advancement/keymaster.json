@@ -1,0 +1,34 @@
+{
+  "parent": "spellbeasts:hold",
+  "criteria": {
+    "keymaster": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spellbeasts:keymaster"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "keymaster"
+    ]
+  ],
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "title": {
+      "translate": "advancements.spellbeasts.keymaster.title"
+    },
+    "description": "",
+    "icon": {
+      "id": "spellbeasts:cage_key"
+    },
+    "frame": "goal"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "entity.spellbeasts.lure_angler": "Lure Angler",
+  "effect.spellbeasts.curse_of_the_lure_angler": "Short Breath",
+  "subtitles.spellbeasts.beast.lure_angler.gurgle": "Lure Angler gurgles",
+  "subtitles.spellbeasts.beast.lure_angler.bite": "Lure Angler bites",
+  "subtitles.spellbeasts.beast.lure_angler.rush": "Lure Angler shoots forward",
+  "subtitles.spellbeasts.beast.lure_angler.stare": "Lure Angler stares",
+  "subtitles.spellbeasts.beast.lure_angler.flop": "Lure Angler flops",
+  "subtitles.spellbeasts.beast.lure_angler.hurt": "Lure Angler hurts",
+  "subtitles.spellbeasts.beast.lure_angler.death": "Lure Angler dies"
+}

@@ -1,0 +1,253 @@
+# Spindlespider: a cave spider as big as a boar, long in the leg, with a warning mark on its raised abdomen that lights up while
+# there is silk in it. It throws its thread with its front legs. A rare one is an old mother: hooks have grown on her front legs,
+# fold out like clasp knives, and stab; she has five spinnerets for a whole net; and she carries her eggs under her.
+model web_spider
+class WebSpider dev.spellbeasts.client.beast.webspider
+texture 128 128
+
+part whole 0 0 0
+  part body 0 10 0
+    box thorax -5 7 -6 10 6 10
+    box carapace -4 12.4 -5 8 2 8
+    box crest -2 13.8 -4 4 2 5
+    box waist -2 8 4 4 3 3
+    part head 0 10 -6 6 0 0
+      box head -4 7.4 -11 8 6 5
+      box brow -4.5 11.8 -11.6 9 2 4
+      box eye_l 0.6 9 -11.8 3 3 1
+      box eye_r -3.6 9 -11.8 3 3 1 like=eye_l flip
+      part jaw_l 2 8.4 -10 -10 0 0
+        box jaw_l 0.4 4.8 -13 3 4 4
+        part fang_l 2 5.2 -12 14 0 6
+          box fang_l 1.4 0.6 -12.8 1 5 2
+      mirror jaw_l
+      part palp_l 4 8 -9.6 24 -14 0
+        box palp_l 3.4 7.2 -15.6 2 2 6
+        part palp_tip_l 4.4 8 -15 62 0 0
+          box palp_tip_l 3.4 7.2 -19 2 2 4 grow=-0.2
+      mirror palp_l
+    part abdomen 0 10 6 16 0 0
+      box abdomen -6.5 4.6 6 13 11 13
+      box hump -5 15.2 7.4 10 2 9
+      box tail -4.5 6 18.6 9 8 3
+      box bristle_1 -5 17 9 10 3 0
+      box bristle_2 -5 17 13 10 3 0
+      part spinner 0 9 21.4 -20 0 0
+        box spinner -1.5 7.4 21.2 3 3 3
+        box spigot_l 0.6 8 23.8 1 1 2
+        box spigot_r -1.6 8 23.8 1 1 2 like=spigot_l flip
+        # Four more, that spread like fingers when all five throw at once.
+        part rare_1 1.4 9.6 23 0 0 0
+          box finger_l 0.9 9.1 22.6 1 1 5
+        part rare_2 -1.4 9.6 23 0 0 0
+          box finger_r -1.9 9.1 22.6 1 1 5 like=finger_l flip
+        part rare_3 1.6 8 23 0 0 0
+          box finger_low_l 1.2 7.2 22.6 1 1 4
+        part rare_4 -1.6 8 23 0 0 0
+          box finger_low_r -2.2 7.2 22.6 1 1 4 like=finger_low_l flip
+      # Tied under her with silk. The game leaves it out from when they hatch until she has spun another.
+      part rare_5 0 5.4 13 14 0 0
+        box egg_1 -3.6 1.6 9 4 4 4
+        box egg_2 0.2 1.2 10 4 4 4 like=egg_1
+        box egg_3 -2.2 0.8 13.4 4 4 4 like=egg_1
+        box egg_4 1.8 2 14 3 3 3
+        box egg_5 -4.6 2.4 13 3 3 3 like=egg_4
+        box egg_6 -1 2 6.8 3 3 3 like=egg_4
+    part leg_a_l 4.4 10 -4.4 -44 -32 0
+      box thigh_a_l 3.4 9 -16.4 2 2 12 grow=0.25
+      part shin_a_l 4.4 10 -16.4 100 0 0
+        box knee_a_l 3.4 9.2 -18.4 2 2 3 grow=0.35
+        box shin_a_l 3.4 9 -32.4 2 2 15
+        # Folded back along the shin.
+        part rare_6 4.4 11.4 -31.4
+          box hook_l 3.9 10.9 -33 1 4 11
+          part scythe_l 4.4 12.4 -22.4 -20 0 0
+            box hook_mid_l 3.9 11.4 -22.4 1 4 8 grow=-0.04
+            part scythe_tip_l 4.4 13 -14.8 -24 0 0
+              box hook_tip_l 3.9 12.4 -14.8 1 3 6 grow=-0.08
+              box hook_point_l 3.9 13.4 -9 1 1 4 grow=-0.12
+        part toe_a_l 4.4 10 -32.4 29 0 0
+          box toe_a_l 3.9 9.5 -37.4 1 1 5
+    mirror leg_a_l
+    part leg_b_l 4.6 10 -2 -48 -68 0
+      box thigh_b_l 3.6 9 -12 2 2 10 grow=0.15
+      part shin_b_l 4.6 10 -12 118 0 0
+        box knee_b_l 3.6 9.2 -14 2 2 3 grow=0.3 like=knee_a_l
+        box shin_b_l 3.6 9 -25 2 2 12
+        part rare_7 4.6 11 -23.6
+          box hook_b_l 4.1 10.8 -24 1 2 5
+          part scythe_b_l 4.6 11.4 -19.2 -22 0 0
+            box hook_b_tip_l 4.1 11.4 -19.2 1 1 4 grow=-0.06
+        part toe_b_l 4.6 10 -25 14 0 0
+          box toe_b_l 4.1 9.5 -30 1 1 5 like=toe_a_l
+    mirror leg_b_l
+    part leg_c_l 4.6 10 0.6 -48 -106 0
+      box thigh_c_l 3.6 9 -9.4 2 2 10 grow=0.14 like=thigh_b_l
+      part shin_c_l 4.6 10 -9.4 118 0 0
+        box knee_c_l 3.6 9.2 -11.4 2 2 3 grow=0.3 like=knee_a_l
+        box shin_c_l 3.6 9 -22.4 2 2 12 like=shin_b_l
+        part rare_8 4.6 11 -21
+          box hook_c_l 4.1 10.8 -21.4 1 2 5
+          part scythe_c_l 4.6 11.4 -16.6 -22 0 0
+            box hook_c_tip_l 4.1 11.4 -16.6 1 1 4 grow=-0.06
+        part toe_c_l 4.6 10 -22.4 14 0 0
+          box toe_c_l 4.1 9.5 -27.4 1 1 5 like=toe_a_l
+    mirror leg_c_l
+    part leg_d_l 4.4 10 3 -44 -146 0
+      box thigh_d_l 3.4 9 -9 2 2 12 grow=0.2 like=thigh_a_l
+      part shin_d_l 4.4 10 -9 100 0 0
+        box knee_d_l 3.4 9.2 -11 2 2 3 grow=0.35 like=knee_a_l
+        box shin_d_l 3.4 9 -25 2 2 15 like=shin_a_l
+        part rare_9 4.4 11 -23.6
+          box hook_d_l 3.9 10.8 -24 1 2 5
+          part scythe_d_l 4.4 11.4 -19.2 -22 0 0
+            box hook_d_tip_l 3.9 11.4 -19.2 1 1 4 grow=-0.06
+        part toe_d_l 4.4 10 -25 29 0 0
+          box toe_d_l 3.9 9.5 -30 1 1 5 like=toe_a_l
+    mirror leg_d_l
+
+leg a_l leg_a_l shin_a_l toe_a_l splay
+leg b_l leg_b_l shin_b_l toe_b_l splay
+leg c_l leg_c_l shin_c_l toe_c_l splay
+leg d_l leg_d_l shin_d_l toe_d_l splay
+leg a_r leg_a_r shin_a_r toe_a_r splay
+leg b_r leg_b_r shin_b_r toe_b_r splay
+leg c_r leg_c_r shin_c_r toe_c_r splay
+leg d_r leg_d_r shin_d_r toe_d_r splay
+
+# Hangs between its legs and breathes. One front leg feels the ground, as if a thread lay there.
+anim idle 80 loop
+  body wave pos 0,0.5,0 times=2
+  abdomen wave rot 2.5,0,0 phase=0.2 times=2
+  palp_l wave rot 10,0,0 times=4
+  palp_r wave rot 10,0,0 times=4 phase=0.5
+  fang_l wave rot 6,0,0 times=2
+  fang_r wave rot 6,0,0 times=2
+  head rot 0:0,0,0 30:0,0,0 36:0,12,0 52:0,12,0 58:0,0,0 80:0,0,0
+  foot a_l path 0:0,0,0 34:0,0,0 38:1,4,-3 42:1,0,-4/l 46:1,2,-3 50:0,0,-4/l 60:0,3,-2 64:0,0,0 80:0,0,0
+  foot a_r,b_l,b_r,c_l,c_r,d_l,d_r stay
+
+# Four feet down, four in the air.
+anim walk 12 loop
+  body wave pos 0,0.6,0 bias=0,-0.6,0 times=2
+  body wave rot 0,3,1.5
+  abdomen wave rot 2,4,0 phase=0.3
+  palp_l,palp_r wave rot 8,0,0 times=2
+  foot a_l,c_l,b_r,d_r step stride=14 lift=5 phase=0 duty=0.55
+  foot b_l,d_l,a_r,c_r step stride=14 lift=5 phase=0.5 duty=0.55
+
+# On its back, legs folded over its belly, rocking and kicking to get up.
+anim open 40 loop
+  whole pos 0:0,17,0 10:0,17.6,0 20:0,17,0 30:0,17.6,0 40:0,17,0
+  whole rot 0:0,0,170 20:0,0,190 40:0,0,170
+  abdomen rot 0:-14,0,0
+  head wave rot 6,8,0 times=2
+  jaw_l wave rot 14,0,0 bias=-14,0,0 times=4
+  jaw_r wave rot 14,0,0 bias=-14,0,0 times=4 phase=0.5
+  leg_a_l,leg_a_r wave rot 14,0,0 bias=62,0,0 times=3
+  leg_b_l,leg_b_r wave rot 16,0,0 bias=66,0,0 times=3 phase=0.3
+  leg_c_l,leg_c_r wave rot 16,0,0 bias=66,0,0 times=3 phase=0.6
+  leg_d_l,leg_d_r wave rot 14,0,0 bias=62,0,0 times=3 phase=0.8
+  shin_a_l,shin_b_r,shin_c_l,shin_d_r wave rot 20,0,0 bias=6,0,0 times=4
+  shin_a_r,shin_b_l,shin_c_r,shin_d_l wave rot 20,0,0 bias=6,0,0 times=4 phase=0.5
+
+# Sinks, turns over and folds up like a hand.
+anim death 20
+  whole pos 0:0,0,0 5:0,3,0 12:0,16.5,0 14:0,15.6,0/l 20:0,15.4,0
+  whole rot 0:0,0,0 4:0,0,14 12:0,0,170 15:0,0,184 20:0,0,180
+  abdomen rot 0:0,0,0 12:-14,0,0 20:-16,0,0
+  leg_a_l,leg_a_r rot 0:0,0,0 8:-10,0,0 20:78,0,0
+  leg_b_l,leg_b_r rot 0:0,0,0 8:-10,0,0 20:84,0,0
+  leg_c_l,leg_c_r rot 0:0,0,0 8:-10,0,0 20:84,0,0
+  leg_d_l,leg_d_r rot 0:0,0,0 8:-10,0,0 20:78,0,0
+  shin_a_l,shin_a_r,shin_b_l,shin_b_r,shin_c_l,shin_c_r,shin_d_l,shin_d_r rot 0:0,0,0 10:-20,0,0 20:34,0,0
+
+# Rises in front with its fangs apart, then strikes down with them.
+anim bite 28 marks=12,3,13
+  body pos 0:0,0,0 10:0,2,4 12:0,2.4,4.4 14:0,-1.5,-6/l 17:0,-1.5,-6 28:0,0,0
+  body rot 0:0,0,0 10:-22,0,0 12:-24,0,0 14:16,0,0/l 17:14,0,0 28:0,0,0
+  jaw_l rot 0:0,0,0 8:-34,0,20 12:-40,0,24 14:16,0,-4/l 20:10,0,0 28:0,0,0
+  jaw_r same jaw_l
+  fang_l rot 0:0,0,0 8:-40,0,0 12:-48,0,0 14:24,0,0/l 28:0,0,0
+  fang_r same fang_l
+  foot a_l path 0:0,0,0 8:3,9,2 12:3,11,2 14:-3,0,-5/l 18:-3,0,-5 24:0,3,-2 28:0,0,0
+  foot a_r path 0:0,0,0 8:-3,9,2 12:-3,11,2 14:3,0,-5/l 18:3,0,-5 24:0,3,-2 28:0,0,0
+  foot b_l,b_r,c_l,c_r,d_l,d_r stay
+
+# Presses itself flat with its knees up, and springs with all legs thrown forwards.
+anim pounce 44 marks=16,10,18
+  body pos 0:0,0,0 12:0,-5,4 16:0,-5.4,5 18:0,2,-3/l 25:0,1,0 27:0,-4,0/l 34:0,-2,0 44:0,0,0
+  body rot 0:0,0,0 12:6,0,0 16:8,0,0 18:-24,0,0/l 25:10,0,0 27:8,0,0/l 44:0,0,0
+  abdomen rot 0:0,0,0 12:12,0,0 16:14,0,0 18:-20,0,0/l 26:8,0,0 44:0,0,0
+  abdomen wave rot 0,5,0 from=4 to=16 times=3
+  jaw_l rot 0:0,0,0 14:-10,0,8 18:-40,0,24/l 25:-40,0,24 27:10,0,0/l 44:0,0,0
+  jaw_r same jaw_l
+  foot a_l path 0:0,0,0 16:0,0,0 19:-5,10,-6/l 24:-5,6,-6 26:0,0,0/l 44:0,0,0
+  foot a_r path 0:0,0,0 16:0,0,0 19:5,10,-6/l 24:5,6,-6 26:0,0,0/l 44:0,0,0
+  foot b_l path 0:0,0,0 16:0,0,0 19:-3,8,-10/l 24:-3,5,-8 26:0,0,0/l 44:0,0,0
+  foot b_r path 0:0,0,0 16:0,0,0 19:3,8,-10/l 24:3,5,-8 26:0,0,0/l 44:0,0,0
+  foot c_l,c_r path 0:0,0,0 16:0,0,0 19:0,4,8/l 24:0,4,4 26:0,0,0/l 44:0,0,0
+  foot d_l,d_r path 0:0,0,0 16:0,0,0 19:0,3,8/l 24:0,4,3 26:0,0,0/l 44:0,0,0
+
+# Stands up on its hind legs with the front ones wide open, throws, and then leans back and hauls the thread in, leg over leg.
+anim snare 104 marks=18,70,16
+  body pos 0:0,0,0 12:0,3,4 18:0,3.4,5 20:0,2,-3/l 25:0,2,5 86:0,2,6 88:0,-1,-6/l 92:0,-1,-6 104:0,0,0
+  body rot 0:0,0,0 12:-30,0,0 18:-34,0,0 20:-10,0,0/l 25:-22,0,0 86:-24,0,0 88:16,0,0/l 92:14,0,0 104:0,0,0
+  body wave pos 0,0.4,1.2 from=26 to=84 times=8
+  head rot 0:0,0,0 18:24,0,0 20:0,0,0/l 26:16,0,0 86:16,0,0 88:0,0,0/l 104:0,0,0
+  abdomen rot 0:0,0,0 18:14,0,0 24:6,0,0 86:6,0,0 104:0,0,0
+  jaw_l rot 0:0,0,0 70:0,0,0 84:-38,0,22 88:14,0,-4/l 96:6,0,0 104:0,0,0
+  jaw_r same jaw_l
+  foot a_l path 0:0,0,0 10:4,20,4 18:7,26,6 20:-8,12,-6/l 26:-11,13,2 32:-11,11,-6 38:-11,13,4 44:-11,11,-6 50:-11,13,4 56:-11,11,-6 62:-11,13,4 68:-11,11,-6 74:-11,13,4 80:-11,11,-6 86:-6,16,2 88:-4,0,-6/l 96:-2,2,-3 104:0,0,0
+  foot a_r path 0:0,0,0 10:-4,20,4 18:-7,26,6 20:8,12,-6/l 26:11,11,-6 32:11,13,4 38:11,11,-6 44:11,13,4 50:11,11,-6 56:11,13,4 62:11,11,-6 68:11,13,4 74:11,11,-6 80:11,13,4 86:6,16,2 88:4,0,-6/l 96:2,2,-3 104:0,0,0
+  foot b_l path 0:0,0,0 12:3,10,-4 18:4,14,-5 21:0,0,-3/l 88:0,0,-3 96:0,2,-1 104:0,0,0
+  foot b_r path 0:0,0,0 12:-3,10,-4 18:-4,14,-5 21:0,0,-3/l 88:0,0,-3 96:0,2,-1 104:0,0,0
+  foot c_l,c_r,d_l,d_r stay
+
+# Lifts its abdomen over its head like a scorpion and flings a ball of silk off the end.
+anim web 30 marks=14,2,14
+  body pos 0:0,0,0 12:0,-3,1 14:0,-3,1.4 16:0,-1,-2/l 30:0,0,0
+  body rot 0:0,0,0 12:16,0,0 14:18,0,0 16:22,0,0/l 30:0,0,0
+  abdomen rot 0:0,0,0 11:54,0,0 14:46,0,0 16:98,0,0/l 19:90,0,0 30:0,0,0
+  spinner rot 0:0,0,0 12:-30,0,0 16:30,0,0/l 30:0,0,0
+  head rot 0:0,0,0 12:-14,0,0 30:0,0,0
+  foot a_l,a_r,b_l,b_r,c_l,c_r,d_l,d_r stay
+
+# Both front legs high like two blades. Then they come down in turn, five times, while it walks into you.
+anim flurry 64 marks=16,30,18 look=rare
+  body pos 0:0,0,0 14:0,4,3 16:0,4,3 18:0,2,-2/l 44:0,2,-2 50:0,-1,0 64:0,0,0
+  body rot 0:0,0,0 14:-28,0,0 16:-30,0,0 18:-14,0,0/l 44:-14,0,0 50:6,0,0 64:0,0,0
+  body wave rot 0,9,0 from=16 to=46 times=2.5
+  head rot 0:0,0,0 14:20,0,0 44:10,0,0 64:0,0,0
+  jaw_l rot 0:0,0,0 14:-36,0,20 46:-36,0,20 64:0,0,0
+  jaw_r same jaw_l
+  foot a_l path 0:0,0,0 13:-5,28,-2 16:-5,30,0 18:-9,0,-9/l 20:-9,0,-9 24:-6,22,-2 28:-6,24,0 30:-9,0,-9/l 32:-9,0,-9 36:-6,22,-2 40:-6,24,0 42:-9,0,-9/l 48:-9,0,-9 56:-3,4,-3 64:0,0,0
+  foot a_r path 0:0,0,0 13:5,28,-2 16:5,30,0 22:6,24,0 24:9,0,-9/l 26:9,0,-9 30:6,22,-2 34:6,24,0 36:9,0,-9/l 48:9,0,-9 56:3,4,-3 64:0,0,0
+  rare_6 rot 0:0,0,0 4:0,0,0 10:-196,0,0/l 13:-180,0,0 48:-180,0,0 58:0,0,0/l 64:0,0,0
+  rare_18 rot 0:0,0,0 7:0,0,0 13:-196,0,0/l 16:-180,0,0 50:-180,0,0 60:0,0,0/l 64:0,0,0
+  foot b_l,c_r,d_l step stride=9 lift=4 phase=0 duty=0.55 from=16 to=46 times=4
+  foot b_r,c_l,d_r step stride=9 lift=4 phase=0.5 duty=0.55 from=16 to=46 times=4
+
+# Up on the tips of its toes with the abdomen straight up, shaking, and five balls fly.
+anim net 40 marks=20,4,16
+  body pos 0:0,0,0 14:0,5,0 20:0,6,0 23:0,-2,0/l 40:0,0,0
+  body wave rot 0,0,4 from=6 to=20 times=5
+  abdomen rot 0:0,0,0 14:72,0,0 20:76,0,0 22:104,0,0/l 26:96,0,0 40:0,0,0
+  abdomen wave scale 0.08,0.08,0.05 from=6 to=20 times=4
+  head rot 0:0,0,0 14:16,0,0 40:0,0,0
+  spinner rot 0:0,0,0 14:-24,0,0 20:-30,0,0 22:24,0,0/l 40:0,0,0
+  rare_1 rot 0:0,0,0 6:0,0,0 14:-18,-34,0 20:-22,-40,0 23:-6,-14,0/l 40:0,0,0
+  rare_2 rot 0:0,0,0 6:0,0,0 14:-18,34,0 20:-22,40,0 23:-6,14,0/l 40:0,0,0
+  rare_3 rot 0:0,0,0 6:0,0,0 14:18,-44,0 20:22,-52,0 23:6,-16,0/l 40:0,0,0
+  rare_4 rot 0:0,0,0 6:0,0,0 14:18,44,0 20:22,52,0 23:6,16,0/l 40:0,0,0
+  foot a_l,a_r,b_l,b_r,c_l,c_r,d_l,d_r stay
+
+# Lies down over its eggs, which stir and swell, and breaks them open. What was in them comes out, and only shreds are left.
+anim brood 50 marks=26,4,20 look=rare
+  body pos 0:0,0,0 12:0,-5,0 26:0,-6,0 28:0,3,0/l 34:0,1,0 50:0,0,0
+  body rot 0:0,0,0 12:-10,0,0 26:-14,0,0 28:-20,0,0/l 50:0,0,0
+  abdomen rot 0:0,0,0 26:-6,0,0 28:30,0,0/l 50:0,0,0
+  rare_5 scale 0:1,1,1 6:1.1,1.08,1.06 10:1,1,1 14:1.18,1.14,1.08 18:1.04,1,1 22:1.28,1.22,1.12 26:1.36,1.3,1.16 28:1.3,0.3,1.2/l 36:0.9,0.14,0.9 50:0,0,0
+  rare_5 wave rot 0,0,7 from=6 to=27 times=6
+  palp_l,palp_r wave rot 20,0,0 times=10
+  foot a_l,a_r,b_l,b_r,c_l,c_r,d_l,d_r stay

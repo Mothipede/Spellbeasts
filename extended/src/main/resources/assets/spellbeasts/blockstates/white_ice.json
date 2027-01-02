@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/white_ice"
+      },
+      {
+        "model": "spellbeasts:block/white_ice",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/white_ice_2"
+      },
+      {
+        "model": "spellbeasts:block/white_ice_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/white_ice_3"
+      },
+      {
+        "model": "spellbeasts:block/white_ice_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/white_ice_4"
+      },
+      {
+        "model": "spellbeasts:block/white_ice_4",
+        "y": 180
+      }
+    ]
+  }
+}

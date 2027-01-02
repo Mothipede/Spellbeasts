@@ -1,0 +1,18 @@
+{
+  "entity.spellbeasts.rock_beetle": "Gravelgut",
+  "entity.spellbeasts.rock_beetle_stone": "Gravelgut's Stone",
+  "subtitles.spellbeasts.beast.rock_beetle.ambient": "Gravelgut rasps",
+  "subtitles.spellbeasts.beast.rock_beetle.hurt": "Gravelgut hurts",
+  "subtitles.spellbeasts.beast.rock_beetle.death": "Gravelgut dies",
+  "subtitles.spellbeasts.beast.rock_beetle.snap": "Jaws snap shut",
+  "subtitles.spellbeasts.beast.rock_beetle.chew": "Gravelgut chews stone",
+  "subtitles.spellbeasts.beast.rock_beetle.spew": "Gravelgut spits stones",
+  "subtitles.spellbeasts.beast.rock_beetle.choke": "Gravelgut chokes",
+  "subtitles.spellbeasts.beast.rock_beetle.wings": "Gravelgut whirrs",
+  "subtitles.spellbeasts.beast.rock_beetle.strain": "Stone creaks",
+  "subtitles.spellbeasts.beast.rock_beetle.step": "Gravelgut walks",
+  "subtitles.spellbeasts.beast.rock_beetle.tear": "Gravelgut bites into the floor",
+  "subtitles.spellbeasts.beast.rock_beetle.crack": "A stone shatters",
+  "subtitles.spellbeasts.beast.rock_beetle.pound": "Gravelgut beats the ground",
+  "subtitles.spellbeasts.beast.rock_beetle.shatter": "Crystals burst"
+}

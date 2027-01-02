@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "category": "redstone",
+  "ingredients": [
+    "spellbeasts:pressed_paper"
+  ],
+  "result": {
+    "id": "spellbeasts:wild_rock_button"
+  }
+}

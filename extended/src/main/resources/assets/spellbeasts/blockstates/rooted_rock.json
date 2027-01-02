@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "down=false,up=false": [
+      {
+        "model": "spellbeasts:block/rooted_rock",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock",
+        "y": 270
+      }
+    ],
+    "down=true,up=false": [
+      {
+        "model": "spellbeasts:block/rooted_rock_top",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_top",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_top",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_top",
+        "y": 270
+      }
+    ],
+    "down=true,up=true": [
+      {
+        "model": "spellbeasts:block/rooted_rock_middle",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_middle",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_middle",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_middle",
+        "y": 270
+      }
+    ],
+    "down=false,up=true": [
+      {
+        "model": "spellbeasts:block/rooted_rock_bottom",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_bottom",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_bottom",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/rooted_rock_bottom",
+        "y": 270
+      }
+    ]
+  }
+}

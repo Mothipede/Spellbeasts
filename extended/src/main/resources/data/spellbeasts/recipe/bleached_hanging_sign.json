@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "group": "wooden_hanging_sign",
+  "key": {
+    "#": "spellbeasts:stripped_bleached_log",
+    "X": "minecraft:iron_chain"
+  },
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "spellbeasts:bleached_hanging_sign"
+  }
+}

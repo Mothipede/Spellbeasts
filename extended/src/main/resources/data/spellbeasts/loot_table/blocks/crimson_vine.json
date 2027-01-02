@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:crimson_vine",
+          "condition": "minecraft:tool/can_shear"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "spellbeasts:blocks/crimson_vine"
+}

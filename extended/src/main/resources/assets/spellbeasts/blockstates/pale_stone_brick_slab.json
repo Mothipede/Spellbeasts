@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "spellbeasts:block/pale_stone_brick_slab"
+    },
+    "type=double": {
+      "model": "spellbeasts:block/pale_stone_bricks"
+    },
+    "type=top": {
+      "model": "spellbeasts:block/pale_stone_brick_slab_top"
+    }
+  }
+}

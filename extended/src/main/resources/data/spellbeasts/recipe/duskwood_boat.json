@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "group": "boat",
+  "key": {
+    "#": "spellbeasts:shelf_planks"
+  },
+  "pattern": [
+    "# #",
+    "###"
+  ],
+  "result": {
+    "id": "spellbeasts:duskwood_boat"
+  }
+}

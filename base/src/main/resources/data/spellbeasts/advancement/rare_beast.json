@@ -1,0 +1,125 @@
+{
+  "parent": "spellbeasts:beast",
+  "criteria": {
+    "riptail": {
+      "trigger": "minecraft:impossible"
+    },
+    "squid": {
+      "trigger": "minecraft:impossible"
+    },
+    "rattlequill": {
+      "trigger": "minecraft:impossible"
+    },
+    "razorback": {
+      "trigger": "minecraft:impossible"
+    },
+    "owl": {
+      "trigger": "minecraft:impossible"
+    },
+    "mending_stag": {
+      "trigger": "minecraft:impossible"
+    },
+    "gravemare": {
+      "trigger": "minecraft:impossible"
+    },
+    "newt": {
+      "trigger": "minecraft:impossible"
+    },
+    "rimehare": {
+      "trigger": "minecraft:impossible"
+    },
+    "ice_bear": {
+      "trigger": "minecraft:impossible"
+    },
+    "penguin": {
+      "trigger": "minecraft:impossible"
+    },
+    "goldwing": {
+      "trigger": "minecraft:impossible"
+    },
+    "kitefox": {
+      "trigger": "minecraft:impossible"
+    },
+    "anvilback": {
+      "trigger": "minecraft:impossible"
+    },
+    "scorpion": {
+      "trigger": "minecraft:impossible"
+    },
+    "mockmonkey": {
+      "trigger": "minecraft:impossible"
+    },
+    "switchtail": {
+      "trigger": "minecraft:impossible"
+    },
+    "dart_frog": {
+      "trigger": "minecraft:impossible"
+    },
+    "hushmoth": {
+      "trigger": "minecraft:impossible"
+    },
+    "quarrymole": {
+      "trigger": "minecraft:impossible"
+    },
+    "leadtoad": {
+      "trigger": "minecraft:impossible"
+    },
+    "web_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "rock_beetle": {
+      "trigger": "minecraft:impossible"
+    },
+    "bat": {
+      "trigger": "minecraft:impossible"
+    },
+    "emberwolf": {
+      "trigger": "minecraft:impossible"
+    },
+    "lava_lizard": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "riptail",
+      "squid",
+      "rattlequill",
+      "razorback",
+      "owl",
+      "mending_stag",
+      "gravemare",
+      "newt",
+      "rimehare",
+      "ice_bear",
+      "penguin",
+      "goldwing",
+      "kitefox",
+      "anvilback",
+      "scorpion",
+      "mockmonkey",
+      "switchtail",
+      "dart_frog",
+      "hushmoth",
+      "quarrymole",
+      "leadtoad",
+      "web_spider",
+      "rock_beetle",
+      "bat",
+      "emberwolf",
+      "lava_lizard"
+    ]
+  ],
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "title": {
+      "translate": "advancements.spellbeasts.rare_beast.title"
+    },
+    "description": "",
+    "icon": {
+      "id": "minecraft:diamond_sword"
+    },
+    "frame": "goal"
+  }
+}

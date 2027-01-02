@@ -1,0 +1,93 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "spellbeasts:block/bramble_3",
+    "cross": "spellbeasts:block/bramble_3"
+  },
+  "elements": [
+    {
+      "from": [
+        -1,
+        0,
+        6
+      ],
+      "to": [
+        23,
+        24,
+        6
+      ],
+      "rotation": {
+        "origin": [
+          11,
+          8,
+          6
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade_direction_override": "up",
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            12,
+            16
+          ],
+          "texture": "#cross"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            12,
+            16
+          ],
+          "texture": "#cross"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        0,
+        -6
+      ],
+      "to": [
+        11,
+        24,
+        18
+      ],
+      "rotation": {
+        "origin": [
+          11,
+          8,
+          6
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade_direction_override": "up",
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            4,
+            12,
+            16
+          ],
+          "texture": "#cross"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            12,
+            16
+          ],
+          "texture": "#cross"
+        }
+      }
+    }
+  ]
+}

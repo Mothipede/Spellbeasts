@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "spellbeasts_test_extended",
+  "version": "1.0.0",
+  "name": "Spellbeasts Extended tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.spellbeasts.test.ExtendedTestMod"],
+    "fabric-gametest": [$tests],
+    "fabric-client-gametest": [
+      "dev.spellbeasts.colosseum.ColosseumPictures",
+      "dev.spellbeasts.gate.GatePictures",
+      "dev.spellbeasts.gate.SoundGallery",
+      "dev.spellbeasts.gate.TabletPictures",
+      "dev.spellbeasts.gate.TempleTrailFilm",
+      "dev.spellbeasts.shapeshifter.ShapeshifterPictures",
+      "dev.spellbeasts.shapeshifter.ShifterFilm",
+      "dev.spellbeasts.test.BlockPictures",
+      "dev.spellbeasts.test.BeastTrophyPictures",
+      "dev.spellbeasts.test.FightBarPictures",
+      "dev.spellbeasts.test.NightHunterScenes",
+      "dev.spellbeasts.test.NightPictures",
+      "dev.spellbeasts.test.WildPagePictures",
+      "dev.spellbeasts.test.MetalPagePictures",
+      "dev.spellbeasts.test.RunesilverGearPictures",
+      "dev.spellbeasts.test.RunesilverWeaponPictures",
+      "dev.spellbeasts.test.ShieldPictures",
+      "dev.spellbeasts.test.RunesilverPictures",
+      "dev.spellbeasts.test.ShaderPackPictures",
+      "dev.spellbeasts.shapeshifter.WholeWay",
+      "dev.spellbeasts.test.bookwild.TourPictures",
+      "dev.spellbeasts.test.bookwild.WoodPictures",
+      "dev.spellbeasts.test.bookwild.BookwildLooks",
+      "dev.spellbeasts.test.bookwild.CavePictures",
+      "dev.spellbeasts.test.bookwild.RunerootPictures",
+      "dev.spellbeasts.test.bookwild.ToxicAirPictures",
+      "dev.spellbeasts.test.bookwild.RuinPictures",
+      "dev.spellbeasts.test.bookwild.CurseBeastPictures",
+      "dev.spellbeasts.test.bookwild.BookwildPictures"
+    ]
+  },
+  "depends": {
+    "spellbeasts_extended": "*",
+    "spellbeasts_test": "*"
+  },
+  "custom": {
+    "fabric:resource_load_order": {
+      "after": "spellbeasts_test"
+    }
+  }
+}

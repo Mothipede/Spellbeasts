@@ -1,0 +1,222 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "minecraft:flat",
+        "settings": {
+          "biome": "minecraft:plains",
+          "features": false,
+          "lakes": false,
+          "layers": [
+            {
+              "block": "minecraft:stone",
+              "height": 68
+            }
+          ]
+        }
+      }
+    },
+    "spellbeasts:bookwild": {
+      "type": "spellbeasts:bookwild",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "spellbeasts:bookwild",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "spellbeasts:golden_plains",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0,
+                "continentalness": [
+                  0.1,
+                  2
+                ],
+                "erosion": [
+                  -2,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "spellbeasts:ink_fen",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0,
+                "continentalness": [
+                  -2,
+                  0.1
+                ],
+                "erosion": [
+                  -2,
+                  -0.13
+                ]
+              }
+            },
+            {
+              "biome": "spellbeasts:paper_forest",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0,
+                "continentalness": [
+                  -2,
+                  0.1
+                ],
+                "erosion": [
+                  -0.13,
+                  0.13
+                ]
+              }
+            },
+            {
+              "biome": "spellbeasts:paper_forest",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -0.2,
+                  2
+                ],
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0,
+                "continentalness": [
+                  -2,
+                  0.1
+                ],
+                "erosion": [
+                  0.13,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "spellbeasts:black_spires",
+              "parameters": {
+                "temperature": [
+                  0.0,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  -0.2
+                ],
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0,
+                "continentalness": [
+                  -2,
+                  0.1
+                ],
+                "erosion": [
+                  0.13,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "spellbeasts:blank_page",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  0.0
+                ],
+                "humidity": [
+                  -2,
+                  -0.2
+                ],
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0,
+                "continentalness": [
+                  -2,
+                  0.1
+                ],
+                "erosion": [
+                  0.13,
+                  2
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:flat",
+        "settings": {
+          "biome": "minecraft:nether_wastes",
+          "features": false,
+          "lakes": false,
+          "layers": [
+            {
+              "block": "minecraft:netherrack",
+              "height": 4
+            }
+          ]
+        }
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:flat",
+        "settings": {
+          "biome": "minecraft:the_end",
+          "features": false,
+          "lakes": false,
+          "layers": [
+            {
+              "block": "minecraft:end_stone",
+              "height": 4
+            }
+          ]
+        }
+      }
+    },
+    "spellbeasts:colosseum": {
+      "type": "spellbeasts:colosseum",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "spellbeasts:colosseum",
+        "biome_source": {
+          "type": "minecraft:fixed",
+          "biome": "spellbeasts:colosseum"
+        }
+      }
+    }
+  }
+}

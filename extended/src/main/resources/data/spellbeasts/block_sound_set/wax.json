@@ -1,0 +1,7 @@
+{
+  "break_sound": "spellbeasts:block.wax.break",
+  "fall_sound": "spellbeasts:block.wax.fall",
+  "hit_sound": "spellbeasts:block.wax.hit",
+  "place_sound": "spellbeasts:block.wax.place",
+  "step_sound": "spellbeasts:block.wax.step"
+}

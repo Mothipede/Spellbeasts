@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "spellbeasts:block/crimson_leaves_2"
+  }
+}

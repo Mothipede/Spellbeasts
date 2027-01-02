@@ -1,8 +1,0 @@
-{
-  "parent": "spellbeasts:block/template_book",
-  "textures": {
-    "spine": "spellbeasts:block/ochre_book_top",
-    "cover": "spellbeasts:block/ochre_book_cover",
-    "up": "spellbeasts:block/book_pages"
-  }
-}

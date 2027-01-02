@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "group": "chest_boat",
+  "ingredients": [
+    "minecraft:chest",
+    "spellbeasts:duskwood_boat"
+  ],
+  "result": {
+    "id": "spellbeasts:duskwood_chest_boat"
+  }
+}

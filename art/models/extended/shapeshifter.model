@@ -1,0 +1,106 @@
+# The Shifters: a tall hooded robe that hangs in the air, with nothing in the hood but two eyes.
+model shapeshifter
+class Shapeshifter dev.spellbeasts.client.shapeshifter
+texture 128 64
+
+part whole 0 0 0
+  part hips 0 19 0
+    box skirt -4 10 -3 8 10 6 grow=-0.15
+    part robe_front 0 19 -2.6 -7 0 0
+      box robe_front -3.5 2 -3.4 7 17 1
+    part robe_back 0 19 2.6 12 0 0
+      box robe_back -4 0 2.4 8 19 1 grow=-0.05
+    part robe_l 3.6 19 0 0 0 -9
+      box robe_l 3 1.4 -3.2 1 17 6
+    mirror robe_l
+  part torso 0 19 0
+    box body -3.5 18.5 -2.4 7 12 5
+    box sash -4 18 -3 8 2 6 grow=0.1
+    box cowl -6 28.4 -4.4 12 4 8
+    box stole_l 1 20 -3 2 9 1
+    box stole_r -3 20 -3 2 9 1 like=stole_l flip
+    part head 0 32 0
+      box hood -4 31.6 -4 8 10 8
+      box rim_top -4 40.6 -5.2 8 1 2 grow=0.2
+      box rim_peak -2 41.5 -5.6 4 1 5
+      box rim_l 3 31.4 -5 1 9 2 grow=0.1
+      box rim_r -4 31.4 -5 1 9 2 grow=0.1 like=rim_l flip
+      box rim_corner_l 2 39.4 -4.9 1 1 1
+      box rim_corner_r -3 39.4 -4.9 1 1 1 like=rim_corner_l flip
+      part hood_tip 0 41 2.6 -30 0 0
+        box hood_tip -3 37.4 2 6 4 5
+        box hood_end -1.5 38.6 6.6 3 2 4
+    part arm_l 5 30.4 0 0 0 -6
+      box arm_l 3.5 21 -2 3 10 4
+      part fore_l 5 21.6 0
+        box fore_l 4 13 -1 2 9 2
+        box sleeve_l 3 13.6 -2.5 4 8 5
+        part hand_l 5 13.4 0
+          box hand_l 4 10.4 -1 2 3 2 grow=0.05
+          box fingers_l 4 7.4 -0.9 2 3 1 grow=-0.05
+    part arm_r -5 30.4 0 0 0 6
+      box arm_r -6.5 21 -2 3 10 4 like=arm_l flip
+      part fore_r -5 21.6 0
+        box fore_r -6 13 -1 2 9 2 like=fore_l flip
+        box sleeve_r -7 13.6 -2.5 4 8 5 like=sleeve_l flip
+        part hand_r -5 13.4 0
+          box hand_r -6 10.4 -1 2 3 2 grow=0.05 like=hand_l flip
+          box fingers_r -6 7.4 -0.9 2 3 1 grow=-0.05 like=fingers_l flip
+
+# It hangs in the air, and its robe never lies still.
+anim idle 80 loop
+  whole wave pos 0,0.8,0 bias=0,1.5,0
+  torso wave rot 1.5,0,0 bias=3,0,0
+  head wave rot 2,6,0 phase=0.2
+  hood_tip wave rot 4,0,4 phase=0.1
+  arm_l wave rot 3,0,2 bias=-6,0,-8 phase=0.2
+  arm_r same arm_l
+  fore_l wave rot 3,0,0 bias=-24,0,0 phase=0.3
+  fore_r same fore_l
+  robe_front wave rot 3,0,0
+  robe_back wave rot 4,0,0 phase=0.3
+  robe_l wave rot 0,0,3 phase=0.15
+  robe_r same robe_l
+
+# It leans forward and glides, the robe streaming behind.
+anim walk 24 loop
+  whole wave pos 0,0.5,0 bias=0,1.5,0 times=2
+  hips rot 0:12,0,0
+  torso wave rot 2,0,0 bias=18,0,0 times=2
+  head rot 0:-14,0,0
+  hood_tip wave rot 5,0,0 bias=10,0,0 times=2
+  arm_l wave rot 5,0,2 bias=22,0,-10 phase=0.2
+  arm_r same arm_l
+  fore_l wave rot 4,0,0 bias=-30,0,0 phase=0.3
+  fore_r same fore_l
+  robe_front wave rot 4,0,0 bias=14,0,0 times=2
+  robe_back wave rot 5,0,0 bias=18,0,0 times=2 phase=0.3
+  robe_l wave rot 0,0,3 bias=10,0,0 times=2
+  robe_r same robe_l
+
+# It has sunk to the floor and holds itself up on both arms.
+anim open 40 loop
+  whole wave pos 0,0.3,0 bias=0,-7,2
+  torso wave rot 3,0,0 bias=34,0,6 phase=0.2
+  head wave rot 5,0,8 bias=18,0,0 phase=0.35
+  arm_l wave rot 3,0,0 bias=-44,0,-14
+  fore_l rot 0:-20,0,0
+  arm_r wave rot 4,0,0 bias=-56,0,14 phase=0.1
+  fore_r rot 0:-6,0,0
+  robe_front rot 0:-54,0,0
+  robe_back rot 0:50,0,0
+  robe_l rot 0:0,0,-34
+  robe_r rot 0:0,0,34
+
+# It rears up with its arms thrown wide, and the empty robe falls in on itself.
+anim death 20
+  whole pos 0:0,0,0 6:0,5,0 10:0,4,0 15:0,-8,0 20:0,-15,0
+  torso rot 0:0,0,0 6:-22,0,0 10:-26,0,0 15:40,0,0 20:74,0,0
+  head rot 0:0,0,0 6:-34,0,0 10:-38,0,0 15:20,0,0 20:10,24,0
+  arm_l rot 0:0,0,0 6:-20,0,-80 10:-24,0,-86 15:-60,0,-30 20:-76,0,-44
+  arm_r rot 0:0,0,0 6:-20,0,80 10:-24,0,86 15:-60,0,30 20:-80,0,36
+  fore_l,fore_r rot 0:0,0,0 6:-30,0,0 15:-10,0,0 20:0,0,0
+  robe_front rot 0:0,0,0 10:-10,0,0 20:-74,0,0
+  robe_back rot 0:0,0,0 10:10,0,0 20:70,0,0
+  robe_l rot 0:0,0,0 10:0,0,-14 20:0,0,-74
+  robe_r rot 0:0,0,0 10:0,0,14 20:0,0,74

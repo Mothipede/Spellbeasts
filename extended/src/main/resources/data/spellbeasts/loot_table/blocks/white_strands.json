@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:white_strands",
+          "condition": "minecraft:tool/can_shear"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "spellbeasts:blocks/white_strands"
+}

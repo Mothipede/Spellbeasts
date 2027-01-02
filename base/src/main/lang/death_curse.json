@@ -1,0 +1,8 @@
+{
+  "effect.spellbeasts.curse_of_the_clinger": "Heavy Limbs",
+  "effect.spellbeasts.curse_of_the_gone_cat": "Thin Blood",
+  "effect.spellbeasts.curse_of_the_glutton_hound": "Hollow Gut",
+  "commands.spellbeasts.uncurse.done": "Lifted every curse from %s",
+  "commands.spellbeasts.uncurse.none": "%s isn't cursed",
+  "subtitles.spellbeasts.death_curse.lifted": "A curse is lifted"
+}

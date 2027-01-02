@@ -1,0 +1,77 @@
+{
+  "parent": "spellbeasts:tablet",
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "icon": {
+      "id": "spellbeasts:altar_piece_golden_plains"
+    },
+    "title": {
+      "translate": "advancements.spellbeasts.all_tablets.title"
+    },
+    "description": "",
+    "frame": "goal"
+  },
+  "criteria": {
+    "red_forest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:altar_piece_red_forest"
+          }
+        ]
+      }
+    },
+    "golden_plains": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:altar_piece_golden_plains"
+          }
+        ]
+      }
+    },
+    "white_grove": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:altar_piece_white_grove"
+          }
+        ]
+      }
+    },
+    "black_spires": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:altar_piece_black_spires"
+          }
+        ]
+      }
+    },
+    "black_lakes": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:altar_piece_black_lakes"
+          }
+        ]
+      }
+    },
+    "caves": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:altar_piece_caves"
+          }
+        ]
+      }
+    }
+  }
+}

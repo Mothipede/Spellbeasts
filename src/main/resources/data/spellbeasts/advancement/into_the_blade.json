@@ -1,9 +1,0 @@
-{
-  "parent": "spellbeasts:red_hot",
-  "display": {
-    "icon": {"id": "minecraft:iron_sword"},
-    "title": {"translate": "advancements.spellbeasts.into_the_blade.title"},
-    "description": {"translate": "advancements.spellbeasts.into_the_blade.description"}
-  },
-  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "bound"}}}
-}

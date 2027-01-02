@@ -1,0 +1,27 @@
+package dev.spellbeasts.mixin;
+
+import dev.spellbeasts.beast.BeastEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(FishingHook.class)
+abstract class FishingHookMixin {
+    @Shadow
+    private Entity hookedIn;
+
+    /** A rod has pulled a creature in. */
+    @Inject(method = "retrieve", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+            target = "Lnet/minecraft/world/entity/projectile/FishingHook;pullEntity(Lnet/minecraft/world/entity/Entity;)V"))
+    private void spellbeasts$onReel(ItemStack rod, CallbackInfoReturnable<Integer> info) {
+        if (hookedIn instanceof BeastEntity beast && ((FishingHook) (Object) this).getOwner() instanceof ServerPlayer player) {
+            beast.onReeled(player);
+        }
+    }
+}

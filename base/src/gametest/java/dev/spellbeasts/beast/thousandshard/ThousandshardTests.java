@@ -1,0 +1,95 @@
+package dev.spellbeasts.beast.thousandshard;
+
+import dev.spellbeasts.beast.BossChecks;
+import dev.spellbeasts.beast.Poses;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** Crystal Jaw and the crystals it leaves in the ground. */
+public final class ThousandshardTests {
+    private static final String GROUND = "spellbeasts_test:running_ground";
+    private static final Vec3 PLACE = new Vec3(22, 2, 16);
+
+    private static Thousandshard onAField(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        Thousandshard beast = helper.spawn(ThousandshardModule.TYPE.entity(), PLACE);
+        beast.removeFreeWill();
+        return beast;
+    }
+
+    private static LivingEntity prey(GameTestHelper helper, Thousandshard beast, double far) {
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, PLACE.add(0, 0, far));
+        beast.setTarget(golem);
+        return golem;
+    }
+
+    @GameTest(structure = GROUND, maxTicks = 200, skyAccess = true)
+    public void itsCrystalsStandInTheGroundUntilItSings(GameTestHelper helper) {
+        Thousandshard beast = onAField(helper);
+        LivingEntity golem = prey(helper, beast, 7);
+        Poses.attack(beast, Thousandshard.VOLLEY);
+        helper.runAtTickTime(62, () -> {
+            helper.assertTrue(beast.isBare(), "Its back should be bare");
+            helper.assertValueEqual(beast.shards().size(), Thousandshard.SHOTS, "crystals in the ground");
+            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "The first one falls on its prey");
+            golem.setHealth(golem.getMaxHealth());
+            Poses.attack(beast, Thousandshard.SING);
+        });
+        helper.runAtTickTime(100, () -> {
+            helper.assertTrue(beast.shards().isEmpty() && !beast.isBare(), "They should have burst, and grown again on its back");
+            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "One stood beside its prey");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = GROUND, maxTicks = 100, skyAccess = true)
+    public void itComesUpUnderItsPrey(GameTestHelper helper) {
+        Thousandshard beast = onAField(helper);
+        LivingEntity golem = prey(helper, beast, 12);
+        ServerLevel level = helper.getLevel();
+        Poses.attack(beast, Thousandshard.BURROW);
+        helper.runAtTickTime(30, () -> {
+            float health = beast.getHealth();
+            beast.hurtServer(level, level.damageSources().generic(), 10);
+            helper.assertValueEqual(beast.getHealth(), health, "health under the ground");
+        });
+        helper.runAtTickTime(36, () -> {
+            float gone = beast.distanceTo(golem);
+            helper.assertTrue(gone > 1.5 && gone < 11, "It should be on its way under the ground, not " + gone + " away");
+        });
+        helper.runAtTickTime(76, () -> {
+            helper.assertTrue(beast.distanceTo(golem) < 3, "It should be where its prey is, not " + beast.distanceTo(golem) + " away");
+            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "It should have hit it");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = GROUND, maxTicks = 60, skyAccess = true)
+    public void aBlowOnItsLongBackHurtsIt(GameTestHelper helper) {
+        Thousandshard beast = onAField(helper);
+        ServerLevel level = helper.getLevel();
+        helper.runAtTickTime(10, () -> {
+            List<TailPiece> tail = level.getEntitiesOfClass(TailPiece.class, beast.getBoundingBox().inflate(6));
+            helper.assertValueEqual(tail.size(), 3, "pieces that can be hit");
+            tail.getFirst().hurtServer(level, level.damageSources().generic(), 10);
+            helper.assertTrue(beast.getHealth() < beast.getMaxHealth(), "It should have felt that");
+            beast.discard();
+        });
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(level.getEntitiesOfClass(TailPiece.class, helper.getBounds()).isEmpty(), "Its back should be gone with it");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = GROUND, maxTicks = 5000, skyAccess = true)
+    public void itUsesAllItsAttacks(GameTestHelper helper) {
+        BossChecks.usesAllItsAttacks(helper, ThousandshardModule.TYPE, new Vec3(22, 2, 22));
+    }
+}

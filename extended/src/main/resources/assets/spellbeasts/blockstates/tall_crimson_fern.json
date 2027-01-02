@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "spellbeasts:block/tall_crimson_fern_bottom"
+    },
+    "half=upper": {
+      "model": "spellbeasts:block/tall_crimson_fern_top"
+    }
+  }
+}

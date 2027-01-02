@@ -5,11 +5,20 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
-/** Wild boar in coarse grizzled bristle, dirty to the knees, with horn blades down its back that end in a steel edge. */
+/**
+ * Wild boar in coarse grizzled bristle, brown or grey, dirty to the knees, with horn blades down its back that end in
+ * a steel edge. A rare one is black or dark red, scarred, with burning eyes, and three of its blades have grown into razors.
+ */
 public final class Razorback implements Creature {
-    private static final Ramp BRISTLE = Ramp.of("#33241C", "#4A3528", "#5E4433", "#7A5A42", "#977455");
+    private static final Ramp BRISTLE = Ramp.blend(6, "#35251B", "#5A4030", "#8A6A4C");
+    private static final Ramp OLD_BRISTLE = Ramp.blend(6, "#0E0B0B", "#1C1716", "#3A302C");
+    private static final Ramp SILVER = Ramp.blend(6, "#2A2320", "#4D443D", "#7B6E61");
+    private static final Ramp FROSTED_RUST = Ramp.blend(6, "#120807", "#2A1310", "#4E2620");
+    private static final Ramp DARK_SKIN = Ramp.of("#1D191B", "#2F2A2C", "#453E40", "#5E5556");
+    private static final Ramp OLD_HORN = Ramp.of("#6E5330", "#A88650", "#D8BC82", "#F1DFB4");
     private static final Ramp SKIN = Ramp.of("#4B332B", "#6B4A3E", "#8C6555", "#A87F6A");
     private static final Ramp HORN = Ramp.of("#8E7C62", "#C9B79A", "#EFE6CF", "#FBF6E8");
     private static final Ramp BLADE = Ramp.of("#2E241F", "#47392F", "#665446", "#857261");
@@ -17,20 +26,29 @@ public final class Razorback implements Creature {
     @Override public String id() { return "razorback"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("razorback", "razorback", "razorback_glow", 1), new Look("asleep", "razorback_asleep", null, 1));
+        return List.of(new Look("razorback", "razorback", "razorback_glow", 1), new Look("asleep", "razorback_asleep", null, 1),
+            new Look("asleep_b", "razorback_b_asleep", null, 1), new Look("rare_asleep", "razorback_rare_asleep", null, 1), new Look("rare_asleep_b", "razorback_rare_b_asleep", null, 1),
+            new Look("rare", "razorback_rare", "razorback_rare_glow", 1),
+            new Look("b", "razorback_b", "razorback_b_glow", 1), new Look("rare_b", "razorback_rare_b", "razorback_rare_b_glow", 1));
     }
 
+    @Override public List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of("razor_*"); }
+
     @Override public void paint(Tex t, Look look, int frame) {
+        boolean rare = look.name().startsWith("rare"), second = look.name().endsWith("b");
+        Ramp coat = second ? rare ? FROSTED_RUST : SILVER : rare ? OLD_BRISTLE : BRISTLE;
         // Lightest on the shoulders, darker towards the legs and the rump, a black line along the spine, pale hairs low on the belly.
-        t.fill("*", p -> p.box.plane() ? 0 : BRISTLE.at(p.tone() + 0.12 * hair(p) + 0.022 * (p.y - 13) - 0.008 * Math.max(0, p.z)
+        t.fill("*", p -> p.box.plane() ? 0 : coat.at(p.tone() + 0.12 * hair(p) + 0.022 * (p.y - 13) - 0.008 * Math.max(0, p.z)
             + (p.side() && p.y < 8.5 ? 0.1 : 0) - (p.up > 0.5 && p.y > 16 && Math.abs(p.x) < 2.6 ? 0.3 : 0)));
-        t.fringe("mantle_l:left", BRISTLE, true, 0.6);
-        t.fringe("belly_fur:left,flank_fur_l:left,beard:left,tail_tuft:left", BRISTLE, true, 0.62);
-        t.fringe("cheek_l:left", BRISTLE, false, 0.78);
-        head(t, look.name().equals("asleep"));
+        
+        t.fringe("mantle_l:left", coat, true, 0.6);
+        t.fringe("belly_fur:left,flank_fur_l:left,beard:left,tail_tuft:left", coat, true, 0.62);
+        t.fringe("cheek_l:left", coat, false, 0.78);
+        head(t, look.name().contains("asleep"), second, rare);
         blades(t);
-        t.fill("hoof_*", p -> p.up > 0.5 ? BRISTLE.step(0) : Ramp.hex(p.face == Face.FRONT && (p.fx == 1 || p.fx == 2) ? "#17110F" : p.fy == 0 ? "#4A3F38" : "#2C2420"));
-        t.fill("forearm_l,hock_l,shank_l", p -> p.side() && p.y < 4.5 + Pattern.hash(p.u, 3, 8) * 2 ? BRISTLE.at(p.tone() - 0.3) : Tex.KEEP);
+        if (rare) scars(t, second, look.name().contains("asleep"));
+        t.fill("hoof_*", p -> p.up > 0.5 ? coat.step(0) : Ramp.hex(p.face == Face.FRONT && (p.fx == 1 || p.fx == 2) ? "#17110F" : p.fy == 0 ? "#4A3F38" : "#2C2420"));
+        t.fill("forearm_l,hock_l,shank_l", p -> p.side() && p.y < 4.5 + Pattern.hash(p.u, 3, 8) * 2 ? coat.at(p.tone() - 0.3) : Tex.KEEP);
     }
 
     /** Long streaks of bristle. On the flanks they hang steeper than other coats, in tufts two wide, so that the big sides stay calm. */
@@ -40,26 +58,45 @@ public final class Razorback implements Creature {
     }
 
     /** Bare snout, small red eyes under the brow, tusks and torn ears. Asleep, a lid with a dark lash line lies over each eye. */
-    private static void head(Tex t, boolean asleep) {
-        t.fill("disc", p -> SKIN.at(p.tone() + 0.12));
-        t.fill("muzzle:sides,bridge,jaw:front", p -> p.z < -16 ? SKIN.at(p.tone() - 0.02 + 0.2 * Pattern.coat(p, 0.4, 5)) : Tex.KEEP);
-        t.pens("k", "#1B1210", "d", "#5A3B32", "e", asleep ? "#6B4A3E" : "#D9412E/#F0523A", "p", "#C08B76", "s", "#B5907C");
+    private static void head(Tex t, boolean asleep, boolean second, boolean rare) {
+        Ramp skin = second || rare ? DARK_SKIN : SKIN, horn = second ? OLD_HORN : HORN;
+        t.fill("disc", p -> skin.at(p.tone() + 0.12));
+        t.fill("muzzle:sides,bridge,jaw:front", p -> p.z < -16 ? skin.at(p.tone() - 0.02 + 0.2 * Pattern.coat(p, 0.4, 5)) : Tex.KEEP);
+        t.pens("k", "#1B1210", "d", second ? "#2A2426" : "#5A3B32", "e", asleep ? "#6B4A3E" : rare ? "#FF3A24/#FF3A24" : "#D9962E/#D9962E", "p", second ? "#776C6B" : "#C08B76", "s", second ? "#8C8281" : "#B5907C");
         t.stamp("disc", Face.FRONT, 0, 0, ".pppp.", "p....p", ".kddk.", ".kddk.", "d....d");
         t.flanks("skull", 0, 1, "kkkk", "ek", "kk");
         t.stamp("skull", Face.FRONT, 0, 1, "kk......kk", "ek......ke", "k........k");
+        // Those of a rare one burn, and are twice as large.
+        if (rare) {
+            t.flanks("skull", 0, 1, "kkkk", "eeek", "eek", "kk");
+            t.stamp("skull", Face.FRONT, 0, 1, "kkk....kkk", "eek....kee", "ekk....kke", "k........k");
+        }
         t.flanks("muzzle", 1, 1, "s", ".s", "..s");
         t.fill("jaw:left+right", p -> p.fy == 0 ? Ramp.hex("#2A1917") : Tex.KEEP);
-        t.fill("tusk_*", p -> HORN.at(p.box.name.equals("tusk_l") ? 0.2 + p.tone() * 0.4 : 0.4 + 0.07 * (p.y - 8) + (p.up > 0.5 ? 0.3 : 0) - (p.face == Face.BACK ? 0.2 : 0)));
-        t.fill("ear_*:front", p -> p.fx > 0 && p.fx < p.fw - 1 ? SKIN.at(0.3) : Tex.KEEP);
+        t.fill("tusk_*", p -> horn.at(p.box.name.equals("tusk_l") ? 0.2 + p.tone() * 0.4 : 0.4 + 0.07 * (p.y - 8) + (p.up > 0.5 ? 0.3 : 0) - (p.face == Face.BACK ? 0.2 : 0)));
+        t.fill("ear_*:front", p -> p.fx > 0 && p.fx < p.fw - 1 ? skin.at(0.3) : Tex.KEEP);
     }
 
     /** Horn plates, lighter towards the top, with a worn steel edge above and behind. */
     private static void blades(Tex t) {
-        t.fill("blade_*", p -> {
+        t.fill("blade_*,razor_*", p -> {
             boolean flank = p.face == Face.LEFT || p.face == Face.RIGHT, tip = p.box.name.endsWith("tip");
             if (p.up > 0.5) return Ramp.hex(p.fx == 0 ? "#DCE3E6" : "#B9C0C4");
             if (p.face == Face.BACK || flank && p.back == p.fw - 1) return Ramp.hex(p.fy == 0 ? "#DCE3E6" : "#A3ABB0");
             return tip ? Ramp.hex("#B9C0C4") : BLADE.at((p.box.name.endsWith("mid") ? 0.95 : 0.7) - 0.13 * p.fy - (p.back == 0 ? 0.2 : 0));
         });
+    }
+
+    /** Bald pale lines where the hide has healed. */
+    private static void scars(Tex t, boolean second, boolean asleep) {
+        // In the second skin the wounds round the razors have never closed.
+        if (second) Rare.gashes(t, "shoulders", 3, 2, 9, Ramp.hex("#D8301E"), asleep ? 0 : Ramp.hex("#B0241A"));
+        else Rare.gashes(t, "shoulders", 3, 2, 9, Ramp.hex("#8E7468"), 0);
+        t.pens("s", "#A58A7C", "d", "#6E5348");
+        t.flanks("haunch_l", 1, 2, "s...", "ds..", ".ds.", "..ds");
+        t.flanks("rump", 2, 1, "s..s", "ds.d", ".s..", ".ds.");
+        t.stamp("skull", Face.TOP, 1, 1, "s....", "ds...", ".ds..", "..ds.");
+        t.stamp("bridge", Face.TOP, 0, 1, "..s..", ".sd..", "sd...");
+        t.stamp("rump", Face.BACK, 2, 2, "s.....", "ds....", ".dss..", "...ds.");
     }
 }

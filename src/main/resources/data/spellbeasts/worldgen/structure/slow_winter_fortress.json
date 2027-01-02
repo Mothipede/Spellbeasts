@@ -1,7 +1,0 @@
-{
-  "type": "spellbeasts:fortress",
-  "elder": "slow_winter",
-  "biomes": "#spellbeasts:has_structure/slow_winter_fortress",
-  "spawn_overrides": {},
-  "step": "top_layer_modification"
-}

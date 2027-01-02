@@ -1,0 +1,41 @@
+{
+  "temperature": 0.7,
+  "downfall": 0.0,
+  "has_precipitation": false,
+  "effects": {
+    "water_color": "#1d1513",
+    "dry_foliage_color": "#8A5A34"
+  },
+  "carvers": [],
+  "attributes": {
+    "minecraft:visual/sky_color": "#a68d83",
+    "minecraft:visual/fog_color": "#cfb3a4",
+    "minecraft:visual/fog_end_distance": 130.0
+  },
+  "features": [
+    [],
+    [
+      "spellbeasts:caves"
+    ],
+    [],
+    [],
+    [
+      "spellbeasts:frozen_pools"
+    ],
+    [],
+    [
+      "spellbeasts:pale_stone_deep"
+    ],
+    [],
+    [],
+    [
+      "spellbeasts:white_grove_trees",
+      "spellbeasts:fallen_white_trees",
+      "spellbeasts:white_strands",
+      "spellbeasts:white_lilies",
+      "spellbeasts:frost_ferns",
+      "spellbeasts:ice_clumps",
+      "spellbeasts:snow_patches"
+    ]
+  ]
+}

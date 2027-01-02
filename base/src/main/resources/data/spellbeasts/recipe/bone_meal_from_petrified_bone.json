@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "category": "misc",
+  "ingredients": [
+    "spellbeasts:petrified_bone"
+  ],
+  "result": {
+    "id": "minecraft:bone_meal",
+    "count": 2
+  }
+}

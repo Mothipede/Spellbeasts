@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "category": "redstone",
+  "group": "wooden_door",
+  "key": {
+    "#": "spellbeasts:bleached_planks"
+  },
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "result": {
+    "count": 3,
+    "id": "spellbeasts:bleached_door"
+  }
+}

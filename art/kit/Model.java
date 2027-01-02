@@ -132,6 +132,7 @@ public final class Model {
                         if (b.shares != null && b.shares.shares != null) b.shares = b.shares.shares;
                         model.add(b);
                     }
+                    case "halo" -> Halo.add(need(model.parts, t[1]), t[2], Integer.parseInt(t[3]), num(t[4]), num(t[5]), num(t[6]), num(t[7]), Integer.parseInt(t[8]), model::add, model::add);
                     case "mirror" -> {
                         Part s = need(model.parts, t[1]);
                         model.mirror(s, s.parent);
@@ -194,6 +195,8 @@ public final class Model {
     private static String other(String name) {
         if (name.endsWith("_l")) return name.substring(0, name.length() - 2) + "_r";
         if (name.contains("_l_")) return name.replace("_l_", "_r_");
+        // The game shows such parts only on a rare beast, and knows them by their numbers.
+        if (name.matches("rare_\\d+")) return "rare_" + (Integer.parseInt(name.substring(5)) + 12);
         throw new IllegalArgumentException(name + " must contain _l to be mirrored");
     }
 

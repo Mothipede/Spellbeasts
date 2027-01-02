@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/paper_turf"
+      },
+      {
+        "model": "spellbeasts:block/paper_turf",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/paper_turf",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/paper_turf",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_2"
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_3"
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_4"
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_4",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_4",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/paper_turf_4",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "spellbeasts:block/crimson_moss_top_4",
+    "side": "spellbeasts:block/crimson_moss_side_4",
+    "bottom": "spellbeasts:block/paper_soil_4"
+  }
+}

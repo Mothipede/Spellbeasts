@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=1": {
+      "model": "spellbeasts:block/bookwild_portal_1"
+    },
+    "part=2": {
+      "model": "spellbeasts:block/bookwild_portal_2"
+    },
+    "part=3": {
+      "model": "spellbeasts:block/bookwild_portal_3"
+    },
+    "part=4": {
+      "model": "spellbeasts:block/bookwild_portal_4"
+    },
+    "part=5": {
+      "model": "spellbeasts:block/bookwild_portal_5"
+    },
+    "part=6": {
+      "model": "spellbeasts:block/bookwild_portal_6"
+    },
+    "part=7": {
+      "model": "spellbeasts:block/bookwild_portal_7"
+    },
+    "part=8": {
+      "model": "spellbeasts:block/bookwild_portal_8"
+    },
+    "part=9": {
+      "model": "spellbeasts:block/bookwild_portal_9"
+    }
+  }
+}

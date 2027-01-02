@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          "minecraft:tool/can_shear",
+          {
+            "type": "minecraft:match_block",
+            "blocks": "spellbeasts:tall_crimson_fern",
+            "state": {
+              "half": "lower"
+            }
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:tall_crimson_fern"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "spellbeasts:blocks/tall_crimson_fern"
+}

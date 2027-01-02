@@ -15,13 +15,15 @@ import java.util.Map;
  *                                                     it starts; from, to and times as for waves)
  * foot front_l path 0:0,0,0 88:0,0,2 from=20 to=80 times=4 stride=12   (the path, but steps between two ticks)
  * </pre>
+ * A leg that ends in the word {@code splay} is one of a spider, scorpion or beetle: at rest it is drawn pointing forwards and
+ * turned to its side with the {@code ry} of its upper part. It swings about its hip like an oar and not like a pendulum.
  * The result is written as ordinary turns of the three parts, thinned out to the keys that matter.
  */
 final class Legs {
     private Legs() { }
 
     /** The three parts of a leg from hip to foot. */
-    record Leg(Model.Part upper, Model.Part lower, Model.Part foot) { }
+    record Leg(Model.Part upper, Model.Part lower, Model.Part foot, boolean splayed) { }
 
     /** What one foot does in one animation: the words after the leg's name. */
     record Order(Leg leg, String[] words) { }
@@ -31,7 +33,7 @@ final class Legs {
 
     /** Parts that belong to a leg, checked to hang on each other. */
     static Leg leg(Model m, String[] t) {
-        Leg l = new Leg(Model.need(m.parts, t[2]), Model.need(m.parts, t[3]), Model.need(m.parts, t[4]));
+        Leg l = new Leg(Model.need(m.parts, t[2]), Model.need(m.parts, t[3]), Model.need(m.parts, t[4]), t.length > 5 && t[5].equals("splay"));
         if (l.lower.parent != l.upper || l.foot.parent != l.lower || l.upper.parent == null) throw new IllegalArgumentException("a leg is three parts, each inside the last");
         return l;
     }
@@ -121,23 +123,40 @@ final class Legs {
         double[] d = parent.inverse().point(goal), shift = pose.getOrDefault(up.name, new double[9]);
         d[0] -= up.ox() + shift[3]; d[1] -= up.oy() - shift[4]; d[2] -= up.oz() + shift[5];
 
+        if (leg.splayed) return splay(d, up, low, foot);
+
         // Sideways first: swing the whole leg about z until the goal lies in the plane the knee bends in.
         double side = low.ox() + foot.ox(), across = Math.hypot(d[0], d[1]), y = Math.sqrt(Math.max(0, across * across - side * side)), z = d[2];
         double swing = Math.atan2(d[1], d[0]) - Math.atan2(y, side);
 
-        // Then the two bones in that plane; of the two ways a knee can bend, the one it has at rest.
-        double y1 = low.oy(), z1 = low.oz(), y2 = foot.oy(), z2 = foot.oz(), a = Math.hypot(y1, z1), b = Math.hypot(y2, z2);
-        double reach = Math.clamp(Math.hypot(y, z), Math.abs(a - b) + 0.01, a + b - 0.01);
-        double open = Math.acos((reach * reach - a * a - b * b) / (2 * a * b)), base = Math.atan2(z1, y1) - Math.atan2(z2, y2);
-        double knee = wrap(wrap(Math.toRadians(low.rx) - base) >= 0 ? base + open : base - open);
-        double ey = y1 + y2 * Math.cos(knee) - z2 * Math.sin(knee), ez = z1 + y2 * Math.sin(knee) + z2 * Math.cos(knee);
-        double hip = wrap(Math.atan2(z, y) - Math.atan2(ez, ey));
+        double[] turns = plane(y, z, up, low, foot);
+        double hip = turns[0], knee = turns[1];
 
         // The foot stays level, however the body is tipped.
         double[] nose = parent.dir(0, 0, -1);
         double level = Math.toRadians(up.rx + low.rx + foot.rx + to.tip) - hip - knee - Math.atan2(-nose[1], -nose[2]);
         return new double[][] {{Math.toDegrees(hip) - up.rx, 0, Math.toDegrees(swing)}, {Math.toDegrees(knee) - low.rx, 0, 0},
             {Math.toDegrees(wrap(level)) - foot.rx, 0, -Math.toDegrees(swing)}};
+    }
+
+    /** The same for a splayed leg: it turns about the upright line through its hip, and its last piece keeps its slope. */
+    private static double[][] splay(double[] d, Model.Part up, Model.Part low, Model.Part foot) {
+        double yaw = Math.atan2(-d[0], -d[2]);
+        double[] turns = plane(d[1], -Math.hypot(d[0], d[2]), up, low, foot);
+        double level = Math.toRadians(up.rx + low.rx) - turns[0] - turns[1];
+        return new double[][] {{Math.toDegrees(turns[0]) - up.rx, Math.toDegrees(wrap(yaw - Math.toRadians(up.ry))), 0},
+            {Math.toDegrees(turns[1]) - low.rx, 0, 0}, {Math.toDegrees(wrap(level)), 0, 0}};
+    }
+
+    /** How far hip and knee turn so that the two bones between them reach a place in their plane. */
+    private static double[] plane(double y, double z, Model.Part up, Model.Part low, Model.Part foot) {
+        // Of the two ways a knee can bend, the one it has at rest.
+        double y1 = low.oy(), z1 = low.oz(), y2 = foot.oy(), z2 = foot.oz(), a = Math.hypot(y1, z1), b = Math.hypot(y2, z2);
+        double reach = Math.clamp(Math.hypot(y, z), Math.abs(a - b) + 0.01, a + b - 0.01);
+        double open = Math.acos((reach * reach - a * a - b * b) / (2 * a * b)), base = Math.atan2(z1, y1) - Math.atan2(z2, y2);
+        double knee = wrap(wrap(Math.toRadians(low.rx) - base) >= 0 ? base + open : base - open);
+        double ey = y1 + y2 * Math.cos(knee) - z2 * Math.sin(knee), ez = z1 + y2 * Math.sin(knee) + z2 * Math.cos(knee);
+        return new double[] {wrap(Math.atan2(z, y) - Math.atan2(ez, ey)), knee};
     }
 
     /** Brings an angle between minus and plus half a turn. */

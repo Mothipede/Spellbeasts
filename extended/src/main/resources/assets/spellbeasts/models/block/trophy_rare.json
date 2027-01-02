@@ -1,0 +1,9 @@
+{
+  "parent": "spellbeasts:block/trophy",
+  "textures": {
+    "particle": "minecraft:block/gilded_blackstone",
+    "foot": "minecraft:block/gold_block",
+    "side": "minecraft:block/polished_blackstone",
+    "top": "minecraft:block/gold_block"
+  }
+}

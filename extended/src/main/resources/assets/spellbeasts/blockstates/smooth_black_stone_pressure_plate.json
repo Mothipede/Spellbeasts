@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "spellbeasts:block/smooth_black_stone_pressure_plate"
+    },
+    "powered=true": {
+      "model": "spellbeasts:block/smooth_black_stone_pressure_plate_down"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "spellbeasts:binder_site",
+  "site": "camp",
+  "biomes": "#spellbeasts:has_structure/binder_camp",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

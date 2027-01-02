@@ -1,0 +1,13 @@
+{
+  "entity.spellbeasts.riptail": "Riptail",
+  "entity.spellbeasts.riptail_stone": "Riptail's Stone",
+  "subtitles.spellbeasts.beast.riptail.ambient": "Riptail growls",
+  "subtitles.spellbeasts.beast.riptail.hurt": "Riptail hurts",
+  "subtitles.spellbeasts.beast.riptail.death": "Riptail dies",
+  "subtitles.spellbeasts.beast.riptail.tap": "Riptail taps its stone",
+  "subtitles.spellbeasts.beast.riptail.skip": "Stone skips",
+  "subtitles.spellbeasts.beast.riptail.spin": "Riptail spins",
+  "subtitles.spellbeasts.beast.riptail.slap": "Tail slaps",
+  "subtitles.spellbeasts.beast.riptail.bite": "Riptail bites",
+  "subtitles.spellbeasts.beast.riptail.snarl": "Riptail snarls"
+}

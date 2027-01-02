@@ -9,6 +9,18 @@ public record Ramp(int[] colors) {
         return new Ramp(c);
     }
 
+    /** A row of so many colours that runs evenly through the named ones, dark first. For calm surfaces of one colour. */
+    public static Ramp blend(int steps, String... hex) {
+        int[] c = new int[steps];
+        for (int i = 0; i < steps; i++) {
+            double at = i * (hex.length - 1) / (double) (steps - 1);
+            int from = Math.min((int) at, hex.length - 2), a = hex(hex[from]), b = hex(hex[from + 1]);
+            for (int shift = 0; shift <= 16; shift += 8) c[i] |= (int) Math.round((a >> shift & 255) * (1 - at + from) + (b >> shift & 255) * (at - from)) << shift;
+            c[i] |= 0xFF000000;
+        }
+        return new Ramp(c);
+    }
+
     /** "#RRGGBB" as a solid colour. */
     public static int hex(String s) { return 0xFF000000 | Integer.parseInt(s.substring(1), 16); }
 

@@ -1,0 +1,14 @@
+{
+  "entity.spellbeasts.rattlequill": "Rattlequill",
+  "entity.spellbeasts.rattlequill_spine": "Rattlequill Spine",
+  "subtitles.spellbeasts.beast.rattlequill.ambient": "Rattlequill grumbles",
+  "subtitles.spellbeasts.beast.rattlequill.hurt": "Rattlequill hurts",
+  "subtitles.spellbeasts.beast.rattlequill.death": "Rattlequill dies",
+  "subtitles.spellbeasts.beast.rattlequill.rattle": "Quills rattle",
+  "subtitles.spellbeasts.beast.rattlequill.call": "Rattlequill calls its quills",
+  "subtitles.spellbeasts.beast.rattlequill.shoot": "Quills fly",
+  "subtitles.spellbeasts.beast.rattlequill.stamp": "Rattlequill stamps",
+  "subtitles.spellbeasts.beast.rattlequill.gallop": "Rattlequill gallops",
+  "subtitles.spellbeasts.beast.rattlequill.stick": "Quill sticks",
+  "subtitles.spellbeasts.beast.rattlequill.pull": "Quill comes loose"
+}

@@ -1,9 +1,0 @@
-{
-  "beast.glutton_hound.belly": {"subtitle": "subtitles.spellbeasts.beast.glutton_hound.belly", "sounds": ["spellbeasts:glutton_hound/belly1", "spellbeasts:glutton_hound/belly2", "spellbeasts:glutton_hound/belly3", "spellbeasts:glutton_hound/belly4"]},
-  "beast.glutton_hound.bite": {"subtitle": "subtitles.spellbeasts.beast.glutton_hound.bite", "sounds": ["spellbeasts:glutton_hound/bite1", "spellbeasts:glutton_hound/bite2"]},
-  "beast.glutton_hound.flop": {"subtitle": "subtitles.spellbeasts.beast.glutton_hound.flop", "sounds": [{"name": "minecraft:entity.generic.big_fall", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.glutton_hound.inhale": {"subtitle": "subtitles.spellbeasts.beast.glutton_hound.inhale", "sounds": ["spellbeasts:glutton_hound/inhale"]},
-  "beast.glutton_hound.hurt": {"subtitle": "subtitles.spellbeasts.beast.glutton_hound.hurt", "sounds": ["spellbeasts:glutton_hound/hurt1", "spellbeasts:glutton_hound/hurt2", "spellbeasts:glutton_hound/hurt3"]},
-  "beast.glutton_hound.death": {"subtitle": "subtitles.spellbeasts.beast.glutton_hound.death", "sounds": ["spellbeasts:glutton_hound/death"]},
-  "power.glutton_hound.feed": {"subtitle": "subtitles.spellbeasts.power.glutton_hound.feed", "sounds": [{"name": "minecraft:entity.generic.eat", "type": "event", "pitch": 0.7, "volume": 0.4}]}
-}

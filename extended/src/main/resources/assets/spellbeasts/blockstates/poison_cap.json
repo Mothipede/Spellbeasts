@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "mushrooms=1": {
+      "model": "spellbeasts:block/poison_cap"
+    },
+    "mushrooms=2": {
+      "model": "spellbeasts:block/poison_cap_2"
+    },
+    "mushrooms=3": {
+      "model": "spellbeasts:block/poison_cap_3"
+    }
+  }
+}

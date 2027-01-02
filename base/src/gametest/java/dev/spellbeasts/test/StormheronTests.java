@@ -1,0 +1,407 @@
+package dev.spellbeasts.test;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.stormheron.Stormheron;
+import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.beast.GroundMark;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+/** The Storm Heron's fight and its powers, with the numbers of docs/FIGHTS.md and docs/POWERS.md at level III. */
+public final class StormheronTests {
+    static final Vec3 PERCH = new Vec3(4, 2, 0.5);
+    static final Vec3 PREY = new Vec3(4, 2, 5);
+
+    private static Attack attack(String name) {
+        return StormheronModule.TYPE.attacks().stream().filter(attack -> attack.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    /** A heron that only does what the test tells it to, with a target. */
+    static Stormheron heron(GameTestHelper helper, Vec3 at, LivingEntity target) {
+        Stormheron heron = helper.spawn(StormheronModule.TYPE.entity(), at);
+        heron.removeFreeWill();
+        heron.setBeastLevel(3);
+        heron.setTarget(target);
+        return heron;
+    }
+
+    private static List<GroundMark> rings(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(GroundMark.class, helper.getBounds().inflate(4));
+    }
+
+    // The fight
+
+    @GameTest(maxTicks = 60, skyAccess = true)
+    public void boltHitsWhoeverStaysAndDoesNothingElse(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, PREY);
+        Creeper creeper = helper.spawnWithNoFreeWill(EntityTypes.CREEPER, PREY.add(1, 0, 0));
+        LivingEntity villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, PREY.add(-1, 0, 0));
+        Poses.attack(heron(helper, PERCH, player), attack("call"));
+        helper.runAtTickTime(28, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before the bolt"));
+        helper.runAtTickTime(45, () -> {
+            helper.assertValueEqual(player.getHealth(), 1F, "health after the bolt");
+            helper.assertFalse(player.isOnFire() || creeper.isOnFire(), "The bolt must not burn anyone");
+            helper.assertTrue(creeper.getHealth() < creeper.getMaxHealth() && !creeper.isPowered(), "It hurts a creeper but doesn't charge it");
+            helper.assertTrue(villager.isAlive() && villager.getHealth() == villager.getMaxHealth(), "A villager beside the prey must be spared");
+            helper.assertBlockNotPresent(Blocks.FIRE, new BlockPos(0, 2, 0), new BlockPos(7, 3, 7));
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 50, skyAccess = true)
+    public void onLandYouGetOutByWalking(GameTestHelper helper) {
+        // The ring stands still 15 ticks after the start.
+        walksOut(helper, 15);
+    }
+
+    @GameTest(maxTicks = 50, skyAccess = true)
+    public void inShallowWaterYouGetOutByWading(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                helper.setBlock(x, 2, z, Blocks.WATER);
+            }
+        }
+        // Here it stands still at once.
+        walksOut(helper, 0);
+    }
+
+    /** Someone who waits until the ring stands still, sees it 150 ms late, and then walks away without sprinting. */
+    private static void walksOut(GameTestHelper helper, int standsAt) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, PREY.add(0, 0, -1));
+        // Until it knows whether it stands in water.
+        player.doTick();
+        Poses.attack(heron(helper, PERCH, player), attack("call"));
+        helper.onEachTick(() -> {
+            player.doTick();
+            if (helper.getTick() >= standsAt + 3) {
+                // What the player's own client does while W is held down.
+                player.setSpeed((float) player.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                player.travel(new Vec3(0, 0, 0.98));
+            }
+        });
+        helper.runAtTickTime(28, () -> helper.assertFalse(rings(helper).isEmpty(), "The bolt should still be to come"));
+        helper.runAtTickTime(40, () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health of someone who walked out of the ring");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 50, skyAccess = true)
+    public void shieldDoesNotStopABoltFromAbove(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, PREY);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        // It looks at the heron.
+        player.snapTo(player.position(), 180, 0);
+        player.setYHeadRot(180);
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        helper.onEachTick(player::doTick);
+        Poses.attack(heron(helper, PERCH, player), attack("call"));
+        helper.runAtTickTime(28, () -> helper.assertTrue(player.isBlocking(), "The shield should be up"));
+        // Right after the bolt, before a well-fed player heals.
+        helper.runAtTickTime(34, () -> {
+            helper.assertValueEqual(player.getHealth(), 1F, "health behind a shield");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 170, skyAccess = true)
+    public void neverCallsOnSomeoneHighAboveTheGround(GameTestHelper helper) {
+        List<String> seen = new ArrayList<>();
+        // The column below its middle is the floor, as for someone who leans over the edge of a pillar.
+        LivingEntity golem = fight(helper, 3, PREY.add(0, 6, 2), seen);
+        golem.setNoGravity(true);
+        helper.runAtTickTime(160, () -> {
+            helper.assertTrue(seen.isEmpty(), "It attacked someone out of reach: " + seen);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60, skyAccess = true)
+    public void ringFollowsThenStandsStill(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, PREY);
+        Poses.attack(heron(helper, PERCH, player), attack("call"));
+        helper.runAtTickTime(4, () -> player.snapTo(helper.absoluteVec(PREY.add(-2, 0, 0))));
+        Vec3[] stopped = new Vec3[1];
+        GroundMark[] ring = new GroundMark[1];
+        helper.runAtTickTime(18, () -> {
+            // Its own, because a Storm Heron in the test next to this one has one as well.
+            ring[0] = rings(helper).stream().min(Comparator.comparingDouble(mark -> mark.distanceToSqr(player))).orElseThrow();
+            stopped[0] = ring[0].position();
+            helper.assertTrue(stopped[0].distanceTo(player.position()) < 0.2, "The ring should have followed");
+            player.snapTo(helper.absoluteVec(PREY));
+        });
+        helper.runAtTickTime(26, () -> helper.assertValueEqual(ring[0].position(), stopped[0], "place of the full ring"));
+        helper.runAtTickTime(40, () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health outside the ring");
+            helper.assertTrue(ring[0].isRemoved(), "The ring should be gone");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, skyAccess = true)
+    public void threeStepsLieAheadOfARunner(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        // At one side, or the aim would end at the wall in front of them.
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 5));
+        player.setKnownMovement(new Vec3(0.2, 0, 0));
+        Stormheron heron = heron(helper, PERCH, player);
+        // It needs a moment to see how fast they run.
+        helper.runAtTickTime(10, () -> Poses.attack(heron, attack("call_triple")));
+        helper.runAtTickTime(32, () -> {
+            List<Double> ahead = rings(helper).stream().map(ring -> ring.getX() - player.getX()).sorted().toList();
+            helper.assertValueEqual(ahead.size(), 3, "rings");
+            // 20, 24 and 28 ticks of running.
+            helper.assertTrue(Math.abs(ahead.get(0) - 4) < 0.1 && Math.abs(ahead.get(2) - 5.6) < 0.1, "Rings at " + ahead);
+        });
+        helper.runAtTickTime(70, () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health of someone who stopped");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, skyAccess = true)
+    public void threeStepsHitThreeTimes(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, PREY);
+        Poses.attack(heron(helper, PERCH, golem), attack("call_triple"));
+        float[] health = {golem.getHealth()};
+        int[] hits = {0};
+        helper.onEachTick(() -> {
+            if (golem.getHealth() < health[0]) {
+                helper.assertValueEqual(health[0] - golem.getHealth(), 14F, "damage of one step");
+                health[0] = golem.getHealth();
+                hits[0]++;
+            }
+        });
+        helper.runAtTickTime(65, () -> {
+            helper.assertValueEqual(hits[0], 3, "hits");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60, skyAccess = true)
+    public void spearHitsOnlyInFront(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        LivingEntity front = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, MIDDLE);
+        LivingEntity side = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, PERCH.add(-2.5, 0, 1));
+        Poses.attack(heron(helper, PERCH, front), attack("spear"));
+        helper.runAtTickTime(12, () -> helper.assertValueEqual(front.getHealth(), front.getMaxHealth(), "health before the stab"));
+        helper.runAtTickTime(30, () -> {
+            helper.assertValueEqual(front.getMaxHealth() - front.getHealth(), 15F, "damage of the stab");
+            helper.assertValueEqual(side.getHealth(), side.getMaxHealth(), "health of the one beside it");
+            helper.succeed();
+        });
+    }
+
+    /** Many a lair has a roof, and there its bolts come down on the floor of the room. */
+    @GameTest(maxTicks = 60, skyAccess = true)
+    public void underARoofItsBoltsHitTheFloor(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        roof(helper);
+        ServerPlayer player = Fixtures.player(helper, PREY);
+        Poses.attack(heron(helper, PERCH, player), attack("call"));
+        helper.runAtTickTime(20, () -> helper.assertValueEqual(rings(helper).getFirst().getBlockY(), helper.absolutePos(new BlockPos(0, 2, 0)).getY(), "height of the ring"));
+        helper.runAtTickTime(40, () -> {
+            helper.assertValueEqual(player.getHealth(), 1F, "health after the bolt");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** On wide ground, because such a big bird needs room to get away again after its dive. Its first call is the simple one. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 1500, skyAccess = true)
+    public void itUsesAllItsAttacks(GameTestHelper helper) {
+        List<String> seen = new ArrayList<>();
+        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new Vec3(22, 2, 22));
+        Stormheron heron = helper.spawn(StormheronModule.TYPE.entity(), new Vec3(22, 2, 12));
+        heron.setBeastLevel(3);
+        List<String> all = StormheronModule.TYPE.attacks().stream().map(Attack::name).toList();
+        helper.onEachTick(() -> {
+            golem.setHealth(golem.getMaxHealth());
+            heron.setTarget(golem);
+            // It keeps its distance, so somebody has to run up to its beak.
+            if (seen.size() > 5 && !seen.contains("spear") && heron.currentAttack() == null) {
+                golem.snapTo(heron.position().add(Vec3.directionFromRotation(0, heron.yBodyRot).scale(2.5)));
+            }
+            String now = heron.currentAttack() == null ? null : heron.currentAttack().name();
+            if (now != null && (seen.isEmpty() || !seen.getLast().equals(now))) {
+                seen.add(now);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(seen.containsAll(all), "So far only " + seen);
+            helper.assertValueEqual(seen.stream().filter(name -> name.startsWith("call")).findFirst().orElseThrow(), "call", "first call");
+        });
+    }
+
+    @GameTest(maxTicks = 330, skyAccess = true)
+    public void healthyItCallsEvery70TicksAndWeakEvery45(GameTestHelper helper) {
+        List<Long> healthy = callTimes(helper, new Vec3(0.5, 2, 0.5), 1);
+        List<Long> weak = callTimes(helper, new Vec3(7.5, 2, 0.5), 0.2F);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(healthy.size() >= 2 && weak.size() >= 2, "Still waiting for the second call");
+            helper.assertTrue(Math.abs(healthy.get(1) - healthy.get(0) - 70) <= 2, "Healthy: " + healthy);
+            helper.assertTrue(Math.abs(weak.get(1) - weak.get(0) - 45) <= 2, "Weak: " + weak);
+        });
+    }
+
+    /** When a level II heron with this part of its health starts its calls, against a golem it can't kill. */
+    private static List<Long> callTimes(GameTestHelper helper, Vec3 at, float health) {
+        Fixtures.floor(helper);
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, at.add(0, 0, 7));
+        Stormheron heron = helper.spawn(StormheronModule.TYPE.entity(), at);
+        heron.setBeastLevel(2);
+        heron.setHealth(heron.getMaxHealth() * health);
+        List<Long> times = new ArrayList<>();
+        Attack[] last = {null};
+        helper.onEachTick(() -> {
+            // It must neither die nor walk into its spear range.
+            golem.setHealth(golem.getMaxHealth());
+            heron.snapTo(helper.absoluteVec(at));
+            heron.setTarget(golem);
+            Attack now = heron.currentAttack();
+            if (now != null && now != last[0]) {
+                times.add(helper.getTick());
+            }
+            last[0] = now;
+        });
+        return times;
+    }
+
+    static void roof(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                helper.setBlock(x, 6, z, Blocks.STONE);
+            }
+        }
+    }
+
+    /** Lets it fight a golem that doesn't die, and writes down every attack it starts. Returns the golem. */
+    private static LivingEntity fight(GameTestHelper helper, int level, Vec3 at, List<String> seen) {
+        Fixtures.floor(helper);
+        return fight(helper, level, PERCH, at, seen);
+    }
+
+    /** The same on whatever floor there is. */
+    private static LivingEntity fight(GameTestHelper helper, int level, Vec3 perch, Vec3 at, List<String> seen) {
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, at);
+        Stormheron heron = helper.spawn(StormheronModule.TYPE.entity(), perch);
+        heron.setBeastLevel(level);
+        Attack[] last = new Attack[1];
+        helper.onEachTick(() -> {
+            golem.setHealth(golem.getMaxHealth());
+            heron.setTarget(golem);
+            if (heron.currentAttack() != last[0]) {
+                last[0] = heron.currentAttack();
+                if (last[0] != null) {
+                    seen.add(last[0].name());
+                }
+            }
+        });
+        return golem;
+    }
+
+    /** Nobody in the middle is hurt by the circle, and the last bolt falls there. */
+    @GameTest(maxTicks = 80, skyAccess = true)
+    public void theCageSparesTheMiddleUntilTheEnd(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Poses.attack(heron(helper, PERCH, player), attack("call_cage"));
+        helper.runAtTickTime(20, () -> helper.assertValueEqual(rings(helper).size(), 6, "rings"));
+        helper.runAtTickTime(45, () -> helper.assertValueEqual(player.getHealth(), 20F, "health inside the circle"));
+        helper.runAtTickTime(54, () -> {
+            helper.assertTrue(player.getHealth() < 6, "The last bolt should have hit, and left " + player.getHealth());
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, skyAccess = true)
+    public void theMarchWalksThroughItsPreyOnce(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, PERCH.add(0, 0, 6));
+        LivingEntity side = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, PERCH.add(-3, 0, 4));
+        Poses.attack(heron(helper, PERCH, golem), attack("call_march"));
+        helper.runAtTickTime(29, () -> helper.assertValueEqual(golem.getHealth(), golem.getMaxHealth(), "health before the bolts"));
+        helper.runAtTickTime(66, () -> {
+            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "The bolts should have come by");
+            helper.assertValueEqual(side.getHealth(), side.getMaxHealth(), "health of the one beside them");
+            helper.assertTrue(rings(helper).isEmpty(), "No ring should be left");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80, skyAccess = true)
+    public void theDiveComesDownOnWhoeverStays(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, PERCH.add(0, 0, 6));
+        Stormheron heron = helper.spawn(StormheronModule.TYPE.entity(), PERCH);
+        heron.setBeastLevel(3);
+        heron.setTarget(golem);
+        Poses.attack(heron, attack("dive"));
+        double[] highest = {0};
+        helper.onEachTick(() -> highest[0] = Math.max(highest[0], helper.relativeVec(heron.position()).y));
+        helper.runAtTickTime(45, () -> {
+            helper.assertTrue(highest[0] > 4, "It should fly, not only reach " + highest[0]);
+            helper.assertTrue(heron.distanceTo(golem) < 3, "It came down " + heron.distanceTo(golem) + " away");
+            helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "It should have hit");
+            helper.succeed();
+        });
+    }
+
+    /** 40 herons each: far more than chance needs to show the difference. */
+    @GameTest
+    public void dropsFeathersAndCopperAndMoreWithLooting(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD);
+        killMany(helper, player);
+        int feathers = Fixtures.count(helper, Items.FEATHER);
+        int copper = Fixtures.count(helper, Items.RAW_COPPER);
+        helper.assertTrue(feathers > 60 && feathers < 100, "About 80 feathers, not " + feathers);
+        helper.assertTrue(copper > 20 && copper < 60, "About 40 raw copper, not " + copper);
+        sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 3);
+        killMany(helper, player);
+        int moreFeathers = Fixtures.count(helper, Items.FEATHER) - feathers;
+        int moreCopper = Fixtures.count(helper, Items.RAW_COPPER) - copper;
+        helper.assertTrue(moreFeathers > 110 && moreFeathers < 170, "About 140 feathers with Looting III, not " + moreFeathers);
+        helper.assertTrue(moreCopper > 70 && moreCopper < 130, "About 100 raw copper with Looting III, not " + moreCopper);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    private static void killMany(GameTestHelper helper, ServerPlayer player) {
+        for (int i = 0; i < 40; i++) {
+            Fixtures.kill(player, Fixtures.beast(helper, StormheronModule.TYPE, 1, MIDDLE));
+        }
+    }
+}

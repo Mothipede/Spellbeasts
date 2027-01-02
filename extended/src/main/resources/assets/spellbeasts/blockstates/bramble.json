@@ -1,0 +1,92 @@
+{
+  "variants": {
+    "facing=up,on_wood=false": [
+      {
+        "model": "spellbeasts:block/bramble"
+      },
+      {
+        "model": "spellbeasts:block/bramble",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/bramble",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/bramble",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/bramble_2"
+      },
+      {
+        "model": "spellbeasts:block/bramble_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/bramble_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/bramble_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/bramble_3"
+      },
+      {
+        "model": "spellbeasts:block/bramble_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/bramble_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/bramble_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/bramble_4"
+      },
+      {
+        "model": "spellbeasts:block/bramble_4",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/bramble_4",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/bramble_4",
+        "y": 270
+      }
+    ],
+    "facing=up,on_wood=true": {
+      "model": "spellbeasts:block/thorns"
+    },
+    "facing=down": {
+      "model": "spellbeasts:block/thorns",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "spellbeasts:block/thorns",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "spellbeasts:block/thorns",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "spellbeasts:block/thorns",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spellbeasts:block/thorns",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

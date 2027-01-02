@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:brewing",
+  "show_notification": false,
+  "input": {
+    "item": "spellbeasts:splash_dragon_breath"
+  },
+  "reagent": {
+    "item": "minecraft:dragon_breath"
+  },
+  "output": {
+    "id": "spellbeasts:lingering_dragon_breath"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "parent": "spellbeasts:spell_boss",
+  "criteria": {
+    "stormheron": {
+      "trigger": "minecraft:impossible"
+    },
+    "nine_blades": {
+      "trigger": "minecraft:impossible"
+    },
+    "thousandshard": {
+      "trigger": "minecraft:impossible"
+    },
+    "cinder": {
+      "trigger": "minecraft:impossible"
+    },
+    "quiet_one": {
+      "trigger": "minecraft:impossible"
+    },
+    "mother_shell": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "stormheron",
+      "nine_blades",
+      "thousandshard",
+      "cinder",
+      "quiet_one",
+      "mother_shell"
+    ]
+  ],
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "title": {
+      "translate": "advancements.spellbeasts.rare_spell_boss.title"
+    },
+    "description": "",
+    "icon": {
+      "id": "minecraft:golden_sword",
+      "components": {
+        "minecraft:enchantment_glint_override": true
+      }
+    },
+    "frame": "challenge",
+    "hidden": true
+  }
+}

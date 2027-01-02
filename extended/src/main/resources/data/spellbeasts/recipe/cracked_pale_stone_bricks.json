@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "show_notification": false,
+  "category": "blocks",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "spellbeasts:pale_stone_bricks",
+  "result": {
+    "id": "spellbeasts:cracked_pale_stone_bricks"
+  }
+}

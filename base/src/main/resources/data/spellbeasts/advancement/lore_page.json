@@ -1,0 +1,36 @@
+{
+  "parent": "spellbeasts:camp",
+  "criteria": {
+    "page_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "page_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "page_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "page_4": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "page_1",
+      "page_2",
+      "page_3",
+      "page_4"
+    ]
+  ],
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "title": {
+      "translate": "advancements.spellbeasts.lore_page.title"
+    },
+    "description": "",
+    "icon": {
+      "id": "spellbeasts:lore_page"
+    }
+  }
+}

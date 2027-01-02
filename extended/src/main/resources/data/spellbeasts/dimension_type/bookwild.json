@@ -1,0 +1,47 @@
+{
+  "min_y": 0,
+  "height": 128,
+  "logical_height": 128,
+  "coordinate_scale": 1.0,
+  "ambient_light": 0.08,
+  "has_skylight": true,
+  "has_ceiling": false,
+  "has_fixed_time": true,
+  "has_ender_dragon_fight": false,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "monster_spawn_block_light_limit": 0,
+  "monster_spawn_light_level": 7,
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "always",
+      "can_sleep": "never"
+    },
+    "minecraft:gameplay/straw_bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never"
+    },
+    "minecraft:gameplay/respawn_anchor_works": false,
+    "minecraft:gameplay/can_start_raid": false,
+    "minecraft:gameplay/can_pillager_patrol_spawn": false,
+    "minecraft:visual/ambient_light_color": "#66544a",
+    "minecraft:visual/sky_light_color": "#ffe6c8",
+    "minecraft:visual/sky_color": "#a5836f",
+    "minecraft:visual/fog_color": "#d6a878",
+    "minecraft:visual/cloud_color": "#d9fff4dc",
+    "minecraft:visual/cloud_height": 150.0,
+    "minecraft:visual/sun_angle": 62.0,
+    "minecraft:visual/moon_angle": 242.0,
+    "minecraft:visual/sunrise_sunset_color": "#80ff9a55",
+    "minecraft:visual/water_fog_color": "#0a0706",
+    "minecraft:visual/water_fog_start_distance": 0.0,
+    "minecraft:visual/water_fog_end_distance": 2.4
+  }
+}

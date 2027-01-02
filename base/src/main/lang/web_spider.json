@@ -1,0 +1,22 @@
+{
+  "entity.spellbeasts.web_spider": "Spindlespider",
+  "entity.spellbeasts.silk_thread": "Silk Thread",
+  "entity.spellbeasts.silk_web": "Web",
+  "subtitles.spellbeasts.beast.web_spider.ambient": "Spindlespider clicks",
+  "subtitles.spellbeasts.beast.web_spider.hurt": "Spindlespider hurts",
+  "subtitles.spellbeasts.beast.web_spider.death": "Spindlespider dies",
+  "subtitles.spellbeasts.beast.web_spider.step": "Many legs scuttle",
+  "subtitles.spellbeasts.beast.web_spider.hiss": "Spindlespider hisses",
+  "subtitles.spellbeasts.beast.web_spider.bite": "Spindlespider bites",
+  "subtitles.spellbeasts.beast.web_spider.crouch": "Spindlespider crouches",
+  "subtitles.spellbeasts.beast.web_spider.leap": "Spindlespider leaps",
+  "subtitles.spellbeasts.beast.web_spider.rear": "Spindlespider rears up",
+  "subtitles.spellbeasts.beast.web_spider.thread": "Silk flies",
+  "subtitles.spellbeasts.beast.web_spider.taut": "Thread strains",
+  "subtitles.spellbeasts.beast.web_spider.snap": "Thread snaps",
+  "subtitles.spellbeasts.beast.web_spider.spin": "Spindlespider spins silk",
+  "subtitles.spellbeasts.beast.web_spider.web": "Web spreads",
+  "subtitles.spellbeasts.beast.web_spider.tear": "Web tears",
+  "subtitles.spellbeasts.beast.web_spider.stab": "Leg stabs",
+  "subtitles.spellbeasts.beast.web_spider.brood": "Something stirs in the silk"
+}

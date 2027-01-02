@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/crimson_moss"
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_2"
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_3"
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_4"
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_4",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_4",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss_4",
+        "y": 270
+      }
+    ]
+  }
+}

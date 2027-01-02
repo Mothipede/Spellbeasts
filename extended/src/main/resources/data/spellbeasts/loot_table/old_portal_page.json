@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.75
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:lore_page",
+          "modifier": [
+            {
+              "type": "spellbeasts:lore_page",
+              "pages": ["portal"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

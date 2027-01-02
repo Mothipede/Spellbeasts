@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "key": {
+    "#": "minecraft:diamond",
+    "C": "spellbeasts:pressed_paper",
+    "S": "spellbeasts:runesilver_upgrade"
+  },
+  "pattern": [
+    "#S#",
+    "#C#",
+    "###"
+  ],
+  "result": {
+    "id": "spellbeasts:runesilver_upgrade",
+    "count": 2
+  }
+}

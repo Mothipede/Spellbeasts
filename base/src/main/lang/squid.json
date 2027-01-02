@@ -1,0 +1,16 @@
+{
+  "entity.spellbeasts.squid": "Inkhook",
+  "entity.spellbeasts.squid_club": "Inkhook's Tentacle",
+  "subtitles.spellbeasts.beast.squid.ambient": "Inkhook gurgles",
+  "subtitles.spellbeasts.beast.squid.hurt": "Inkhook hurts",
+  "subtitles.spellbeasts.beast.squid.death": "Inkhook dies",
+  "subtitles.spellbeasts.beast.squid.warn": "Inkhook clicks its beak",
+  "subtitles.spellbeasts.beast.squid.swell": "Inkhook swells up",
+  "subtitles.spellbeasts.beast.squid.jet": "Ink sprays",
+  "subtitles.spellbeasts.beast.squid.shriek": "Inkhook shrieks",
+  "subtitles.spellbeasts.beast.squid.slam": "Tentacle slams",
+  "subtitles.spellbeasts.beast.squid.swing": "Tentacles swing",
+  "subtitles.spellbeasts.beast.squid.splat": "Ink splats",
+  "subtitles.spellbeasts.beast.squid.bite": "Inkhook's beak snaps",
+  "subtitles.spellbeasts.beast.squid.anchor": "Anchor slams"
+}

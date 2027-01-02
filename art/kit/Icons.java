@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Turns letter drawings into item, block, particle and journal textures or the picture of the mod, and into one preview sheet. */
+/** Turns letter drawings into item, block and particle textures or the picture of the mod, and into one preview sheet. */
 final class Icons {
     /** Size of a preview; smaller drawings are blown up to it. */
     private static final int SIZE = 16;
@@ -22,7 +22,7 @@ final class Icons {
     private Icons() { }
 
     /** Writes every drawing into the folder of its kind and returns the preview. */
-    static BufferedImage make(Path source, Path textures) throws IOException {
+    static BufferedImage make(Path source) throws IOException {
         Map<Character, Integer> pens = new HashMap<>();
         Map<String, Drawing> icons = new LinkedHashMap<>();
         List<BufferedImage> tiles = new ArrayList<>();
@@ -31,7 +31,7 @@ final class Icons {
             String[] w = lines.get(i).trim().split("\\s+");
             switch (w[0]) {
                 case "pens" -> mix(pens, w, 1);
-                case "icon", "block", "particle", "gui", "mod" -> {
+                case "icon", "block", "particle", "mod", "mob_effect" -> {
                     Drawing drawing;
                     if (w.length > 2) {
                         Drawing other = icons.get(w[3]);
@@ -42,12 +42,11 @@ final class Icons {
                         i += size;
                     }
                     icons.put(w[1], drawing);
-                    if (w[0].equals("mod")) Main.save(enlarged(image(w[1], drawing)), textures.resolveSibling(w[1] + ".png"));
-                    else Main.save(image(w[1], drawing), textures.resolve(switch (w[0]) {
-                        case "icon" -> "item";
-                        case "gui" -> Journal.FOLDER;
-                        default -> w[0];
-                    }).resolve(w[1] + ".png"));
+                    if (w[0].equals("mod")) Main.save(enlarged(image(w[1], drawing)), Mods.asset(w[1] + ".png"));
+                    else Main.save(image(w[1], drawing), Mods.asset(switch (w[0]) {
+                        case "icon" -> "textures/item/";
+                        default -> "textures/" + w[0] + "/";
+                    } + w[1] + ".png"));
                 }
                 case "show" -> {
                     BufferedImage stack = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "category": "redstone",
+  "ingredients": [
+    "spellbeasts:pale_stone"
+  ],
+  "result": {
+    "id": "spellbeasts:pale_stone_button"
+  }
+}

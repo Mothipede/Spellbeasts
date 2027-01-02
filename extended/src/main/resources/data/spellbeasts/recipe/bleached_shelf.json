@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "group": "shelf",
+  "key": {
+    "#": "spellbeasts:stripped_bleached_log"
+  },
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "spellbeasts:bleached_shelf"
+  }
+}

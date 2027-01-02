@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/pale_stone_bricks"
+      },
+      {
+        "model": "spellbeasts:block/pale_stone_bricks_2"
+      },
+      {
+        "model": "spellbeasts:block/pale_stone_bricks_3"
+      }
+    ]
+  }
+}

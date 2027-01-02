@@ -1,0 +1,599 @@
+package dev.spellbeasts.beast;
+
+import dev.spellbeasts.rune.Prize;
+import dev.spellbeasts.util.Abyss;
+import dev.spellbeasts.util.Daytime;
+import dev.spellbeasts.util.Later;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.BinaryAnimator;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * What all beasts share on top of the fight: living in the wild, being rare, and sitting in a Binders' cage.
+ *
+ * <p>See {@link Fighter} for what a beast's own class usually overrides, and {@link BeastExtra} for what a mod built on this one
+ * can add to all of them.
+ */
+public abstract class BeastEntity extends Fighter {
+    private static final int LEAVE_AFTER = 60 * 20;
+    private static final double LONELY_RANGE = 128;
+    private static final int CALM_DOWN_TICKS = 12;
+
+    private static final EntityDataAccessor<Integer> DATA_CALM =
+            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
+
+    private static final EntityDataAccessor<Boolean> DATA_RARE =
+            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.BOOLEAN);
+    /** What a rare one has more of than others of its level, besides {@link BeastType#rareHealth}. */
+    private static final float RARE_DAMAGE = 1.15F;
+    /** A spell boss has less to gain, because a rare one has no attacks that others don't have. */
+    private static final float RARE_BOSS_HEALTH = 1.25F;
+
+    /** Client: how far it has settled down to eat or to sleep. */
+    public final BinaryAnimator eating = new BinaryAnimator(CALM_DOWN_TICKS);
+    public final BinaryAnimator sleeping = new BinaryAnimator(CALM_DOWN_TICKS);
+
+    private @Nullable BlockPos appearedAt;
+    private int lonelyTicks;
+    private final BeastExtra extra = BeastExtra.of(this);
+    /** The middle of the Binders' cage it sits in, or null. */
+    private @Nullable BlockPos cage;
+    /** Whether that cage stays shut until somebody comes with its key. */
+    private boolean isLockedIn;
+    /** Its pack lies in its den, and comes out when the fight begins. */
+    private boolean hasPackInDen;
+
+    private FightBar bar = new FightBar(BossEvent.BossBarOverlay.PROGRESS);
+
+    /** Whether it has taken over from a rare one, so that beating it is worth as much. */
+    private boolean heirOfRare;
+
+    /** Where its loot goes if it would be lost where the beast dies. Null otherwise, and as long as it lives. */
+    private @Nullable Vec3 lootGoesTo;
+
+    protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
+        super(entityType, level);
+        // Not in registerGoals, because that runs before this class has any fields.
+        extra.addGoals(goalSelector);
+    }
+
+    /** What a mod built on this one has added to it. */
+    public final BeastExtra extra() {
+        return extra;
+    }
+
+    public final BeastType<?> beastType() {
+        return BeastTypes.of(getType());
+    }
+
+    @Override
+    protected final FighterSounds sounds() {
+        return beastType().sounds();
+    }
+
+    @Override
+    public final List<Attack> attacks() {
+        return beastType().attacks();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CALM, Calm.NONE.ordinal());
+        builder.define(DATA_RARE, false);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1));
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, BeastEntity.class));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
+                (target, level) -> !isDistracted() && target.distanceToSqr(this) < Mth.square(extra.noticeRange())).setUnseenMemoryTicks(REMEMBERS));
+    }
+
+    // Level
+
+    @Override
+    protected final float maxHealthAt(int beastLevel) {
+        return extra.maxHealthAt(beastLevel, super.maxHealthAt(beastLevel) * (!isRare() ? 1 : beastType().isBoss() ? RARE_BOSS_HEALTH : beastType().rareHealth()));
+    }
+
+    @Override
+    protected final float sizeAt(int beastLevel) {
+        return super.sizeAt(beastLevel) * beastType().scale() * (isRare() ? beastType().rareScale() : 1);
+    }
+
+    /** Whether it is one of the scarier few. Its fight may only use {@link BeastType#rareAttacks} if so. Works on both sides. */
+    public final boolean isRare() {
+        return entityData.get(DATA_RARE);
+    }
+
+    /** What it is called in a death message, for example. A super rare boss keeps its name. */
+    @Override
+    protected Component getTypeName() {
+        return isRare() && !beastType().isBoss() ? beastType().rareName() : super.getTypeName();
+    }
+
+    /** Whether a win over it counts as one over a rare beast. */
+    public final boolean countsAsRare() {
+        return isRare() || heirOfRare;
+    }
+
+    public final Prize prize() {
+        return countsAsRare() && !beastType().isBoss() ? Prize.RARE : beastType().prize();
+    }
+
+    /** The last of a pack stands for all of it: killing the rare one first must not cost the winner anything. */
+    protected final void passWorthTo(BeastEntity heir) {
+        heir.heirOfRare |= countsAsRare();
+        // The fight goes on, and with it what stands over it.
+        FightBar mine = bar;
+        bar = heir.bar;
+        heir.bar = mine;
+    }
+
+    /** Makes it rare, or not, with full health and the size that goes with it. For when it comes into the world. */
+    public final void setRare(boolean rare) {
+        entityData.set(DATA_RARE, rare);
+        // Its health and its size depend on it.
+        setBeastLevel(beastLevel());
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                                  EntitySpawnReason reason, @Nullable SpawnGroupData group) {
+        if (hasNoLevel()) {
+            setBeastLevel(WILD_LEVEL);
+        }
+        if (reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND) {
+            // Someone put it here on purpose, so it doesn't leave at noon.
+            setPersistenceRequired();
+        }
+        if (reason != EntitySpawnReason.REINFORCEMENT) {
+            // It is only added to the world after this.
+            ServerLevel world = level.getLevel();
+            Later.run(1, () -> {
+                if (isAlive()) {
+                    onAppear(world);
+                }
+            });
+        }
+        appearedAt = blockPosition();
+        return super.finalizeSpawn(level, difficulty, reason, group);
+    }
+
+    /** Where it came into the world. */
+    public final BlockPos appearedAt() {
+        if (appearedAt == null) {
+            // It came without finalizeSpawn, for example from /summon with data. Then the first question counts.
+            appearedAt = blockPosition();
+        }
+        return appearedAt;
+    }
+
+    /** Takes this for the place where it came into the world. */
+    final void appearHere() {
+        appearedAt = blockPosition();
+    }
+
+    /**
+     * Called once when it appears in the wild, by itself, from an egg or by a command. A pack brings its other members
+     * here. Spawn those with {@link EntitySpawnReason#REINFORCEMENT}, or each would bring its own pack, and give them the
+     * same level with {@link #setBeastLevel}.
+     */
+    protected void onAppear(ServerLevel level) {
+    }
+
+    /** What it sounds like when it isn't fighting. Null if it makes no sound. */
+    final @Nullable SoundEvent voice() {
+        return getAmbientSound();
+    }
+
+    /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */
+    public void onReeled(ServerPlayer player) {
+        extra.disturb();
+    }
+
+    // Fighting
+
+    @Override
+    protected float damageOf(Attack attack) {
+        return extra.damageOf(super.damageOf(attack) * beastType().strength() * (isRare() ? RARE_DAMAGE : 1));
+    }
+
+    @Override
+    protected final DamageSource strikeSource() {
+        return extra.strikeSource(super.strikeSource());
+    }
+
+    @Override
+    protected final boolean canStrike(LivingEntity victim) {
+        // Beasts leave each other alone.
+        return !(victim instanceof BeastEntity);
+    }
+
+    @Override
+    public boolean isBoss() {
+        return extra.isBoss();
+    }
+
+    /** At a quarter of its health it limps and fights differently. */
+    public final boolean isWeak() {
+        return isAlive() && getHealth() <= getMaxHealth() / 4;
+    }
+
+    @Override
+    public void onSplash(PotionContents potion) {
+        extra.disturb();
+    }
+
+    // What stands over the fight
+
+    public final FightBar bar() {
+        return bar;
+    }
+
+    /** How rare it is, or null if it has no colour for that, like the curse beasts of a mod built on this one. */
+    protected @Nullable Rank rank() {
+        if (beastType().isBoss()) {
+            return isRare() ? Rank.SUPER_RARE : Rank.BOSS;
+        }
+        return !beastType().hasLairs() ? null : countsAsRare() ? Rank.RARE : Rank.ORDINARY;
+    }
+
+    /** Whether its name and its health stand over the fight. Only one of a pack has them. */
+    protected boolean hasBar() {
+        return rank() != null && holdsPower() && !isBorrowed();
+    }
+
+    protected BossEvent.BossBarColor barColor() {
+        return rank().bar();
+    }
+
+    /** Only there in its colour: a name over its head would tell too early how rare it is. */
+    protected Component barName() {
+        boolean isHeir = countsAsRare() && !isRare() && !beastType().isBoss() && !hasCustomName();
+        return rank().paint(isHeir ? beastType().rareName() : getName());
+    }
+
+    /** Whether everyone near the fight sees the bar, and not only those who are in it. */
+    protected boolean showsBarToAll() {
+        return false;
+    }
+
+    /** Itself and the others that have to be beaten with it. */
+    protected List<? extends BeastEntity> wholePack() {
+        return List.of(this);
+    }
+
+    // Eating and sleeping
+
+    // The animations for both are here. Only a mod built on this one makes a beast sleep, and so far nothing makes one eat.
+
+    /** Whether it has only its sleep in mind, and nobody has disturbed it yet. */
+    protected final boolean isDistracted() {
+        return getTarget() == null && calm() != Calm.NONE;
+    }
+
+    /** Whether it sleeps right now. Works on both sides. */
+    public final boolean isAsleep() {
+        return calm() == Calm.ASLEEP;
+    }
+
+    final Calm calm() {
+        return Calm.values()[entityData.get(DATA_CALM)];
+    }
+
+    final void setCalm(Calm calm) {
+        entityData.set(DATA_CALM, calm.ordinal());
+    }
+
+    /** The first blow by a player, while it eats or sleeps, does double damage. */
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        boolean surprised = calm() != Calm.NONE && !isOpen() && source.getEntity() instanceof Player;
+        // But never more than a quarter of its health on top, or a good sword would win a small beast without a fight.
+        return super.damageTaken(source, surprised ? amount + Math.min(amount, getMaxHealth() / 4) : amount);
+    }
+
+    @Override
+    protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+        super.actuallyHurt(level, source, amount);
+        if (source.getEntity() instanceof ServerPlayer player) {
+            wholePack().forEach(one -> one.bar().hitBy(player));
+        }
+        // Here and not after the whole hit, because what a power adds in the end is no first blow any more.
+        extra.disturb();
+    }
+
+    /** It keeps quiet in its sleep. */
+    @Override
+    public void playAmbientSound() {
+        if (!isAsleep()) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level().isClientSide()) {
+            eating.tick(calm() == Calm.EATING);
+            sleeping.tick(isAsleep());
+        }
+        if (level() instanceof ServerLevel level && isAlive()) {
+            if (isWeak() && tickCount % 10 == 0) {
+                level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.PAPER),
+                        getX(), getY(0.6), getZ(), 2, 0.2, 0.2, 0.2, 0.02);
+            }
+            extra.tick(level);
+            if (hasBar()) {
+                bar.tick(level, wholePack(), this::barName, barColor(), showsBarToAll());
+            } else {
+                bar.hide();
+            }
+            if (cage != null && tickCount % 10 == 0) {
+                // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
+                setOnGround(true);
+                // In Peaceful it would vanish the moment it is out, so the cage holds until that is over.
+                if (!isLockedIn && level.getDifficulty() != Difficulty.PEACEFUL && Cage.breakOpen(level, cage)) {
+                    comeOut(level);
+                }
+            }
+            if (hasPackInDen && getTarget() != null) {
+                hasPackInDen = false;
+                onAppear(level);
+            }
+        }
+    }
+
+    // Leaving
+
+    @Override
+    public void checkDespawn() {
+        // A caged one waits for whoever opens the cage, in Peaceful too, like the Binders around it.
+        if (isBorrowed() || cage != null) {
+            return;
+        }
+        if (level().getDifficulty() == Difficulty.PEACEFUL) {
+            if (!extra.staysInPeaceful()) {
+                discard();
+            } else {
+                setTarget(null);
+            }
+            return;
+        }
+        boolean lonely = level().getNearestPlayer(this, LONELY_RANGE) == null;
+        if (!lonely) {
+            // As the game does it for its own mobs. Without this it would stroll only for the first five seconds.
+            noActionTime = 0;
+        }
+        if (isPersistenceRequired() || requiresCustomPersistence() || getTarget() != null) {
+            return;
+        }
+        lonelyTicks = lonely ? lonelyTicks + 1 : 0;
+        if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
+            discard();
+        }
+    }
+
+    /** At noon. Where the sun never rises, after 10 minutes. */
+    private boolean isTimeToLeave(ServerLevel level) {
+        return Daytime.hasDays(level) ? Daytime.isBetween(level, 6000, 6100) : tickCount > 10 * 60 * 20;
+    }
+
+    /**
+     * Makes this the owner of a den, who doesn't stray far from it. Its pack comes with its first target, not at
+     * once: this is called while the world is being made. Without a pack some beasts have no trick to beat them by.
+     *
+     * @param within how far it goes, in blocks
+     */
+    public final void liveInDen(BlockPos den, int within) {
+        setHomeTo(den, within);
+        hasPackInDen = true;
+    }
+
+    // Prisoner of the Binders
+
+    /**
+     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage. Called while the
+     * world is being made, so nothing in here may ask the world for a block: the game would wait for that for ever.
+     *
+     * @param middle the middle of the room, at the height of its feet
+     */
+    public final void shutIn(BlockPos middle) {
+        cage = middle;
+        setNoAi(true);
+        setPermanentlyInvulnerable(true);
+        setPersistenceRequired();
+    }
+
+    /** As {@link #shutIn}, but neither the door nor a hole lets it out, only {@link #unlock}. */
+    public final void lockIn(BlockPos middle) {
+        shutIn(middle);
+        isLockedIn = true;
+    }
+
+    /** Opens the lock and the door. */
+    public final void unlock(ServerLevel level) {
+        isLockedIn = false;
+        Cage.openDoor(level, cage);
+    }
+
+    /** The beast whose locked cage this block belongs to, or null. */
+    public static @Nullable BeastEntity lockedBehind(ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(BeastEntity.class, new AABB(pos).inflate(4), beast -> beast.isLockedIn && Cage.holds(beast.cage, pos))
+                .stream().findFirst().orElse(null);
+    }
+
+    /** It is free, and goes for the nearest Binder first. */
+    private void comeOut(ServerLevel level) {
+        cage = null;
+        setNoAi(false);
+        setPermanentlyInvulnerable(false);
+        // As if he had hurt it: that goal comes before the one for the nearest player, who is the one at the door.
+        level.getEntitiesOfClass(Fighter.class, getBoundingBox().inflate(24), other -> !(other instanceof BeastEntity)).stream()
+                .min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(this::setLastHurtByMob);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return super.hurtServer(level, source, extra.damageBy(source, damage));
+    }
+
+    /**
+     * Whether it is only here for a while and has its real place somewhere else. It is never saved, or there would be two of it.
+     */
+    public final boolean isBorrowed() {
+        return extra.isBorrowed();
+    }
+
+    // The end
+
+    /** Whether a win over it counts. Packmates that are only there for the fight return false. */
+    public boolean holdsPower() {
+        return true;
+    }
+
+    /**
+     * Called once when it is beaten while it {@link #holdsPower}. A pack reacts here.
+     *
+     * @param taken whether all of them are beaten with it. Never so in this mod, but one built on it may catch beasts alive
+     * @return whether another beast stands for the pack now, so that this win doesn't count yet
+     */
+    protected boolean onPowerLeaves(ServerLevel level, boolean taken) {
+        return false;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (extra.onDying()) {
+            return;
+        }
+        if (level() instanceof ServerLevel level && !dead && !isRemoved()) {
+            // Whoever has gone through a portal since stands at a place that means nothing here.
+            if (getKillCredit() instanceof ServerPlayer killer && killer.level() == level && Abyss.isBelow(level, position())) {
+                lootGoesTo = killer.position();
+            }
+            extra.onDeath(level, source);
+        }
+        super.die(source);
+        if (isDeadOrDying()) {
+            bar.hide();
+        }
+    }
+
+    /** Everything it leaves comes through here. Over lava or the void it appears at the feet of its killer instead. */
+    @Override
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack, Vec3 offset) {
+        if (lootGoesTo == null) {
+            return super.spawnAtLocation(level, stack, offset);
+        }
+        ItemEntity item = super.spawnAtLocation(level, stack, lootGoesTo.subtract(position()));
+        if (item != null) {
+            // The killer may be standing on a narrow ledge, from where it would slide off.
+            item.setNoPickUpDelay();
+        }
+        return item;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && level() instanceof ServerLevel level && !isRemoved()) {
+            extra.onLost(level);
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        bar.hide();
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (extra.onTouch(player)) {
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !isBorrowed() && super.shouldBeSaved();
+    }
+
+    @Override
+    public boolean canUsePortal(boolean ignorePassenger) {
+        return !isBorrowed() && super.canUsePortal(ignorePassenger);
+    }
+
+    // Saving
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("AppearedAt", BlockPos.CODEC, appearedAt());
+        output.putBoolean("Rare", isRare());
+        output.putBoolean("HeirOfRare", heirOfRare);
+        output.storeNullable("Cage", BlockPos.CODEC, cage);
+        output.putBoolean("LockedIn", isLockedIn);
+        output.putBoolean("PackInDen", hasPackInDen);
+        extra.save(output);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(null);
+        // Its health and its size were saved with the attributes.
+        entityData.set(DATA_RARE, input.getBooleanOr("Rare", false));
+        heirOfRare = input.getBooleanOr("HeirOfRare", false);
+        cage = input.read("Cage", BlockPos.CODEC).orElse(null);
+        isLockedIn = input.getBooleanOr("LockedIn", false);
+        hasPackInDen = input.getBooleanOr("PackInDen", false);
+        extra.read(input);
+    }
+}

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "spellbeasts:block/plum_book_cover"
-  }
-}

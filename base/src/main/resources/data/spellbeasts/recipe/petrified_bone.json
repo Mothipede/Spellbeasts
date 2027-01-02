@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "category": "building",
+  "key": {
+    "#": "minecraft:bone"
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "id": "spellbeasts:petrified_bone"
+  }
+}

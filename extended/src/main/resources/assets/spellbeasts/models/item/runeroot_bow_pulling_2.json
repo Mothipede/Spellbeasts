@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "spellbeasts:item/runeroot_bow_pulling_2"
+  }
+}

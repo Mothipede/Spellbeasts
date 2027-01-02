@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#spellbeasts:bleached_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "spellbeasts:bleached_planks"
+  }
+}

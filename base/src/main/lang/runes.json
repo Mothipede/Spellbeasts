@@ -1,0 +1,10 @@
+{
+  "item.spellbeasts.rune_fragment": "Rune Fragment",
+  "item.spellbeasts.rune": "Rune",
+  "spellbeasts.rune.uses": "Has a rune: %1$s/%2$s uses",
+  "block.spellbeasts.rune_stone": "Rune Stone",
+  "subtitles.spellbeasts.rune_stone.place": "Fragment placed",
+  "subtitles.spellbeasts.rune_stone.take": "Fragment taken",
+  "subtitles.spellbeasts.rune_stone.combine": "Rune hums",
+  "subtitles.spellbeasts.rune_stone.done": "Rune made"
+}

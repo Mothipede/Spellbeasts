@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:block_column",
+  "direction": "down",
+  "allowed_placement": {
+    "type": "minecraft:matching_block_tag",
+    "tag": "minecraft:air"
+  },
+  "prioritize_tip": true,
+  "layers": [
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 0,
+        "max_inclusive": 4
+      },
+      "provider": {
+        "id": "spellbeasts:white_strands",
+        "properties": {
+          "tip": "false"
+        }
+      }
+    },
+    {
+      "height": 1,
+      "provider": {
+        "id": "spellbeasts:white_strands",
+        "properties": {
+          "tip": "true"
+        }
+      }
+    }
+  ]
+}

@@ -12,13 +12,11 @@ import javax.imageio.ImageIO;
 
 /**
  * Runs the kit from the project folder. See art/README.md.
- * {@code Main <beast>} paints, writes the Java and draws the preview sheets;
- * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet;
- * {@code Main voices} makes the sounds, which take a minute and so are not part of "all".
+ * {@code Main <beast>} paints and draws the preview sheets;
+ * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet.
  */
 public final class Main {
-    private static final Path PREVIEW = Path.of("build/art"), ASSETS = Path.of("src/main/resources/assets/spellbeasts/textures"),
-        JOURNAL = ASSETS.resolve(Journal.FOLDER);
+    private static final Path PREVIEW = Path.of("build/art");
 
     /** Where the camera of the frame strips stands, see {@link Render.Camera}. */
     private static double yaw = 62;
@@ -53,10 +51,19 @@ public final class Main {
             for (String n : names) captions.add(n + ", night");
             save(Render.grid(columns, tiles, captions), Path.of("art/contact_sheet.png"));
             items();
+            Marks.all();
+            Auras.all();
+            Shows.all();
+            Shine.all();
         } else if (args[0].equals("items")) {
             items();
-        } else if (args[0].equals("voices")) {
-            voices.Main.main(java.util.Arrays.copyOfRange(args, 1, args.length));
+        } else if (args[0].equals("marks")) {
+            Marks.all();
+            Auras.all();
+            Shows.all();
+            Shine.all();
+        } else if (args[0].equals("choose")) {
+            Choose.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else {
             List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
             Ready r = make(args[0]);
@@ -68,37 +75,30 @@ public final class Main {
     }
 
     private static void items() throws IOException {
-        save(Journal.book(false), JOURNAL.resolve("book.png"));
-        save(Journal.book(true), JOURNAL.resolve("book_gold.png"));
-        for (String file : new String[] {"items", "mod"}) save(Icons.make(Path.of("art/" + file + ".icons"), ASSETS), PREVIEW.resolve(file + ".png"));
+        for (String file : new String[] {"items", "mod", "curse"}) save(Icons.make(Path.of("art/" + file + ".icons")), PREVIEW.resolve(file + ".png"));
     }
 
     /** Loads, checks, paints and saves one creature. */
     private static Ready make(String name) throws Exception {
         Creature c = (Creature) Class.forName("beasts." + name).getDeclaredConstructor().newInstance();
-        Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
+        Model m = Model.load(Mods.model(c.id()));
         c.looks().stream().flatMap(look -> Check.flicker(m, c.hidden(look)).stream()).distinct().forEach(s -> System.out.println("FLICKER " + s));
         Map<Creature.Look, List<Tex>> looks = new java.util.LinkedHashMap<>();
-        Path dir = ASSETS.resolve("entity/" + c.id());
+        String folder = "textures/entity/" + c.folder() + "/";
         for (Creature.Look look : c.looks()) {
             List<Tex> frames = new ArrayList<>();
             for (int i = 0; i < look.frames(); i++) {
                 Tex t = new Tex(m);
                 c.paint(t, look, i);
+                if (m.parts.containsKey("halo") && look.name().startsWith("rare")) Halo.paint(t);
                 t.finish();
                 frames.add(t);
-                if (look.glow() != null) save(t.image(t.glow), dir.resolve(look.glow() + (look.frames() > 1 ? "_" + i : "") + ".png"));
+                if (look.glow() != null) save(t.image(t.glow), Mods.asset(folder + look.glow() + (look.frames() > 1 ? "_" + i : "") + ".png"));
                 else if (t.glows()) throw new IllegalStateException(look.name() + " glows but has no glow file");
             }
-            save(frames.getFirst().image(frames.getFirst().base), dir.resolve(look.base() + ".png"));
+            save(frames.getFirst().image(frames.getFirst().base), Mods.asset(folder + look.base() + ".png"));
             looks.put(look, frames);
         }
-        BufferedImage head = Journal.head(c, looks.get(c.looks().getFirst()).getFirst());
-        if (head != null) save(head, JOURNAL.resolve(c.id() + ".png"));
-        Path java = Path.of("src/client/java").resolve(m.pkg.replace('.', '/'));
-        Files.createDirectories(java);
-        if (!m.borrowed) Files.writeString(java.resolve(m.className + "Shape.java"), JavaGen.shape(m));
-        Files.writeString(java.resolve(m.className + "Animations.java"), JavaGen.animations(m));
         return new Ready(c, m, looks);
     }
 
@@ -195,7 +195,7 @@ public final class Main {
     }
 
     /** Width, height and length in blocks at rest. Upright flat boxes are left out, wings count. */
-    private static double[] bounds(Model m) {
+    static double[] bounds(Model m) {
         double[] lo = {9, 9, 9}, hi = {-9, -9, -9};
         Map<Model.Part, Xf> at = m.transforms(Map.of());
         for (Model.Box b : m.boxes.values()) if (!b.plane() || b.h == 0) for (Model.Face f : Model.Face.values()) for (double[] c : Model.corners(b, f)) {

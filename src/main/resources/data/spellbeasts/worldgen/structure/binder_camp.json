@@ -1,9 +1,0 @@
-{
-  "type": "spellbeasts:place",
-  "place": "binder_camp",
-  "cell": 40,
-  "biomes": "#spellbeasts:has_structure/binder_camp",
-  "spawn_overrides": {},
-  "step": "surface_structures",
-  "terrain_adaptation": "beard_thin"
-}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#spellbeasts:whitewood_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "spellbeasts:whitewood_planks"
+  }
+}

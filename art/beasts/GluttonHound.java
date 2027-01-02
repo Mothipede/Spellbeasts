@@ -7,27 +7,37 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** Bald, liver-red hound that is mostly mouth. Hunger glows in its throat and its little eyes; spoiled food turns skin and glow green. */
+/**
+ * Bald, liver-red hound that is mostly mouth. Hunger glows in its throat and its little eyes. The second skin is slate grey
+ * with an ember-yellow hunger. */
 public final class GluttonHound implements Creature {
     private static final Ramp HIDE = Ramp.of("#4A2322", "#602D2B", "#7A3B38", "#96504A", "#AE685E", "#C48476");
-    private static final Ramp SICK = Ramp.of("#3D3B2A", "#545238", "#6C6D47", "#848757", "#9CA26C", "#B5BB88");
+    private static final Ramp SLATE = Ramp.of("#1E2126", "#2B3037", "#3B424A", "#505962", "#69737C", "#869099");
+    private static final Ramp SLATE_BELLY = Ramp.of("#5F5E60", "#7B7878", "#989391", "#B4ADA8", "#CFC8C1");
     private static final Ramp BELLY = Ramp.of("#8A5A50", "#A87166", "#C28B7E", "#D9A79A", "#E8C2B4");
-    private static final Ramp SICK_BELLY = Ramp.of("#77784F", "#92955F", "#AAB075", "#C3C98E", "#D6DBA8");
     private static final Ramp MOUTH = Ramp.of("#2B0F12", "#4E1C1D", "#7E302E", "#C4574E", "#DD7D70");
     private static final Ramp HUNGER = Ramp.of("#5A1A18", "#A8332B", "#E8604A", "#FFA07A");
-    private static final Ramp NAUSEA = Ramp.of("#33401A", "#62782E", "#9DBB4F", "#D4E88A");
+    private static final Ramp EMBER = Ramp.of("#5A3310", "#A8651B", "#E8A33A", "#FFDC8A");
 
     @Override public String id() { return "glutton_hound"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("usual", "glutton_hound", "glutton_hound_glow", 1), new Look("sick", "glutton_hound_sick", "glutton_hound_sick_glow", 1));
+        return List.of(new Look("usual", "glutton_hound", "glutton_hound_glow", 1),
+            new Look("hungry", "glutton_hound", "glutton_hound_hungry_glow", 1), new Look("whirl", "glutton_hound", "glutton_hound_glow", 1),
+            new Look("b", "glutton_hound_b", "glutton_hound_b_glow", 1), new Look("b, hungry", "glutton_hound_b", "glutton_hound_b_hungry_glow", 1));
+    }
+
+    /** All of the chain is only there in one attack, instead of its short end. */
+    @Override public List<String> hidden(Look look) {
+        return look.name().equals("whirl") ? List.of("link_*") : List.of("whip_*");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean sick = look.name().equals("sick");
-        hide(t, sick ? SICK : HIDE, sick ? SICK_BELLY : BELLY);
-        mouth(t, sick ? NAUSEA : HUNGER);
-        face(t, sick ? NAUSEA : HUNGER);
+        boolean second = look.name().startsWith("b");
+        Ramp light = second ? EMBER : HUNGER;
+        hide(t, second ? SLATE : HIDE, second ? SLATE_BELLY : BELLY);
+        mouth(t, light, look.name().endsWith("hungry"));
+        face(t, light, second);
         collar(t);
     }
 
@@ -63,12 +73,14 @@ public final class GluttonHound implements Creature {
         return line ? 0.18 : 0;
     }
 
-    /** Wet red inside, lit from the throat, with yellow teeth all round. */
-    private static void mouth(Tex t, Ramp light) {
+    /** Wet red inside, lit from the throat, with yellow teeth all round. When it opens wide to bite, the light comes all the way out. */
+    private static void mouth(Tex t, Ramp light, boolean hungry) {
         t.fill("skull:bottom,snout:bottom,jaw:top", p -> MOUTH.at(0.72 - 0.05 * p.back));
         t.fill("neck:front", p -> MOUTH.at(0.1));
-        t.light("jaw:top", p -> p.back > 4 && p.fx > 0 && p.fx < 10 ? light.at((p.back - 4) / 7.0) : 0);
-        t.light("skull:bottom", p -> light.at(0.2 + p.back / 9.0));
+        int out = hungry ? 0 : 4;
+        t.light("jaw:top", p -> p.back > out && p.fx > 0 && p.fx < 10 ? light.at((p.back - out) / (hungry ? 8.0 : 7.0)) : 0);
+        t.light("skull:bottom", p -> light.at((hungry ? 0.5 : 0.2) + p.back / 9.0));
+        if (hungry) t.light("neck:front", p -> light.at(0.9));
         t.fill("tongue,tongue_tip", p -> MOUTH.at(p.tone() + (p.fx == 1 || p.fx == 2 ? 0.2 : 0.32)));
         Ramp ivory = Ramp.of("#9C8A62", "#C9B684", "#E6D7A8");
         t.fill("teeth", p -> p.side() && p.face != Face.BACK && (p.fx % 2 == 0 ? p.fy < 2 : p.fy < 1 && p.fx % 4 == 1) ? ivory.at(0.8 - 0.3 * p.fy) : 0);
@@ -77,13 +89,13 @@ public final class GluttonHound implements Creature {
     }
 
     /** Small mean eyes under a heavy brow, a wet nose, and lips that never quite shut. */
-    private static void face(Tex t, Ramp light) {
+    private static void face(Tex t, Ramp light, boolean second) {
         t.fill("eye_l", p -> light.step(3));
         t.light("eye_l", p -> light.step(3));
         t.pens("k", "#2A1718", "n", "#53393A");
         t.stamp("skull", Face.FRONT, 0, 0, "", "kkkkkkkkk", "kkkk.kkkk");
         t.fill("nose", p -> Ramp.hex(p.up > 0.5 ? "#53393A" : "#2A1718"));
-        t.fill("snout:left+right+front", p -> p.fy == 3 ? Ramp.hex("#4A2322") : Tex.KEEP);
+        t.fill("snout:left+right+front", p -> p.fy == 3 ? Ramp.hex(second ? "#1E2126" : "#4A2322") : Tex.KEEP);
         t.fill("jaw:left+right+front", p -> p.fy == 0 ? Ramp.hex("#8E3834") : Tex.KEEP);
     }
 

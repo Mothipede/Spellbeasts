@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "show_notification": false,
+  "template": "spellbeasts:runesilver_upgrade",
+  "base": "minecraft:bow",
+  "addition": "spellbeasts:runeroot",
+  "result": {
+    "id": "spellbeasts:runeroot_bow"
+  }
+}

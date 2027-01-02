@@ -1,0 +1,75 @@
+package dev.spellbeasts;
+
+import dev.spellbeasts.beast.BeastExtra;
+import dev.spellbeasts.beast.CursedNight;
+import dev.spellbeasts.beast.CursingBlows;
+import dev.spellbeasts.beast.ExtendedBeast;
+import dev.spellbeasts.beast.Hunts;
+import dev.spellbeasts.beast.LairBeasts;
+import dev.spellbeasts.beast.bloatleech.BloatLeechModule;
+import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
+import dev.spellbeasts.beast.clinger.ClingerModule;
+import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
+import dev.spellbeasts.beast.gonecat.GoneCatModule;
+import dev.spellbeasts.beast.graverat.GraveRatModule;
+import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
+import dev.spellbeasts.beast.hornsnail.HornSnailModule;
+import dev.spellbeasts.beast.lureangler.LureAnglerModule;
+import dev.spellbeasts.beast.paleadder.PaleAdderModule;
+import dev.spellbeasts.beast.spit.SpitModule;
+import dev.spellbeasts.bestiary.WildFinds;
+import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.RuneKeymaster;
+import dev.spellbeasts.binder.WildSites;
+import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.colosseum.ColosseumModule;
+import dev.spellbeasts.config.ExtendedConfig;
+import dev.spellbeasts.gate.GateModule;
+import dev.spellbeasts.item.BeastTrophies;
+import dev.spellbeasts.journal.Deed;
+import dev.spellbeasts.runesilver.Runesilver;
+import dev.spellbeasts.shapeshifter.ShapeshifterModule;
+import dev.spellbeasts.util.ExtendedSounds;
+import net.fabricmc.api.ModInitializer;
+
+/**
+ * Where Spellbeasts Extended starts: curse beasts, the Shifters, The Founder and the Bookwild.
+ * The base mod calls this at the end of its own start, and knows nothing else about it.
+ */
+public final class SpellbeastsExtended implements ModInitializer {
+    /** Only names the mod and its settings. All its ids begin with {@code spellbeasts:}, as those of the base mod do. */
+    public static final String MOD_ID = "spellbeasts_extended";
+
+    @Override
+    public void onInitialize() {
+        ExtendedConfig.load();
+        ExtendedSounds.register();
+        BeastTrophies.register();
+        BeastExtra.makeWith(ExtendedBeast::new);
+        BinderModule.KEYMASTERS.use(RuneKeymaster::new);
+        LairBeasts.register();
+        Hunts.register();
+        ExtendedCommand.register();
+        Deed.register();
+        BookwildModule.register();
+        ShapeshifterModule.register();
+        Runesilver.register();
+        ColosseumModule.register();
+        GateModule.register();
+        WildSites.register();
+        GoneCatModule.register();
+        ClingerModule.register();
+        GluttonHoundModule.register();
+        SpitModule.register();
+        GrudgeGoatModule.register();
+        PaleAdderModule.register();
+        BoneVultureModule.register();
+        BloatLeechModule.register();
+        GraveRatModule.register();
+        HornSnailModule.register();
+        LureAnglerModule.register();
+        CursingBlows.register();
+        CursedNight.register();
+        WildFinds.register();
+    }
+}

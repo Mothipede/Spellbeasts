@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "show_notification": false,
+  "template": "spellbeasts:runesilver_upgrade",
+  "base": "minecraft:diamond_chestplate",
+  "addition": "spellbeasts:runesilver_ingot",
+  "result": {
+    "id": "spellbeasts:runesilver_chestplate"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "category": "building",
+  "key": {
+    "#": "spellbeasts:shelf_planks"
+  },
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "result": {
+    "id": "spellbeasts:shelf_stairs",
+    "count": 4
+  },
+  "group": "wooden_stairs"
+}

@@ -1,0 +1,11 @@
+{
+  "block.spellbeasts.red_wax": "Dusk Rock",
+  "block.spellbeasts.red_spike": "Pointed Dusk Rock",
+  "block.spellbeasts.black_spike": "Pointed Wild Rock",
+  "block.spellbeasts.crimson_vine": "Dusk Vine",
+  "subtitles.spellbeasts.wax.break": "Dusk Rock broken",
+  "subtitles.spellbeasts.wax.place": "Dusk Rock placed",
+  "subtitles.spellbeasts.wax.step": "Footsteps on Dusk Rock",
+  "subtitles.spellbeasts.wax.hit": "Dusk Rock breaking",
+  "subtitles.spellbeasts.wax.fall": "Something falls on Dusk Rock"
+}

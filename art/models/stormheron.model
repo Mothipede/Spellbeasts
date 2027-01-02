@@ -1,124 +1,32 @@
-# Stormheron: a grey heron, all legs and neck. Three quills on its head rise and light up when it calls the lightning.
+uses long_thunder
+# The Storm Heron. It has the shape of Long Thunder, and stands, wades, lies and dies like it; what it does in a fight, and how it eats
+# and sleeps, is here. The game draws it a little smaller.
 model stormheron
 class Stormheron dev.spellbeasts.client.beast.stormheron
-texture 128 64
-
-part whole 0 17 0
-  part body 0 18 0 -18 0 0
-    box torso -4 15.5 -6.5 8 8 13
-    box breast -3 16 -8 6 6 2
-    box rump -3 17 5.5 6 5 3
-    box plume 0 10.5 -7.4 0 6 5
-    part tail 0 20.5 8 10 0 0
-      box tail -2.5 20 7.5 5 1 6 grow=-0.1
-    part wing_l 3.9 22.8 -4.4 -96 -94 0
-      box wing_arm_l 3.9 22.3 -5.4 10 1 5
-      box wing_feathers_l 3.9 22.7 -0.6 10 0 6
-      part hand_l 13.4 22.8 -4.4 0 0 0
-        box hand_l 13.4 22.3 -5.4 8 1 4 grow=-0.05
-        box primaries_l 13.4 22.6 -1.6 13 0 8
-    mirror wing_l
-    part neck_1 0 21.5 -5 68 0 0
-      box neck_1 -2 20.5 -7 4 7 4
-      part neck_2 0 26.5 -5 -82 0 0
-        box neck_2 -1.5 25.5 -6.5 3 7 3
-        part neck_3 0 31.5 -5 38 0 0
-          box neck_3 -1.5 30.5 -6.5 3 6 3 grow=-0.05
-          part head 0 36 -5 -6 0 0
-            box skull -2 35 -9 4 4 6
-            box cap -1.5 38.7 -8.5 3 1 5
-            box beak_base -1 35.6 -11.5 2 2 3 grow=-0.05
-            box beak -0.5 36 -19 1 1 8
-            part jaw 0 35.8 -9 0 0 0
-              box jaw -0.5 35.1 -17.5 1 1 9 grow=-0.05
-            part crest 0 39 -4.5 -24 0 0
-              box quill -0.5 38.6 -5 1 1 8 grow=-0.1
-              part quill_l 0.8 38.6 -4.5 -8 12 0
-                box quill_l 0.5 38 -5 1 1 7 grow=-0.15
-              mirror quill_l
-  part thigh_l 2 17 0 12 0 0
-    box thigh_l 0.5 11.5 -1.5 3 6 3
-    box drumstick_l 1 8 -1 2 4 2
-    part shin_l 2 8.5 0 -22 0 0
-      box knee_l 0.9 7.4 -1.1 2 2 2 grow=0.05
-      box shin_l 1.5 0.4 -0.5 1 8 1
-      part foot_l 2 0.6 0 10 0 0
-        box toe_l 1.5 -0.3 -4.5 1 1 5 grow=-0.04
-        box spur_l 1.5 -0.3 0.3 1 1 3 grow=-0.1
-        part toe_out_l 2 0.2 0 0 -34 0
-          box toe_out_l 1.5 -0.3 -4 1 1 4 grow=-0.08
-        part toe_in_l 2 0.2 0 0 34 0
-          box toe_in_l 1.5 -0.3 -3 1 1 3 grow=-0.12
-  mirror thigh_l
-
-leg l thigh_l shin_l foot_l
-leg r thigh_r shin_r foot_r
-
-# On one leg, still as a post. Only the head turns, all at once.
-anim idle 100 loop
-  whole pos 0:1,0,0 100:1,0,0
-  whole rot 0:0,0,-2 100:0,0,-2
-  body wave rot 0.6,0,0 times=2
-  neck_2 wave rot 1.5,0,0 times=2 phase=0.2
-  head rot 0:0,0,0 30:0,0,0 33:4,32,0/l 58:4,32,0 61:-3,-18,0/l 84:-3,-18,0 88:0,0,0 100:0,0,0
-  quill_l wave rot 2,0,0 times=2
-  quill_r same quill_l
-  crest wave rot 3,0,0 times=2 phase=0.3
-  foot l stay
-  foot r path 0:-0.5,7.5,1 100:-0.5,7.5,1
-
-# Wading: each foot is lifted high and set down with care; the head is thrown forward and then waits.
-anim walk 24 loop
-  whole wave pos 0,0.6,0 times=2
-  whole wave rot 0,0,2
-  body wave rot 1.5,0,0 times=2 phase=0.2
-  neck_1 rot 0:-8,0,0 4:10,0,0 12:-8,0,0 16:10,0,0 24:-8,0,0
-  neck_2 rot 0:-6,0,0 4:8,0,0 12:-6,0,0 16:8,0,0 24:-6,0,0
-  neck_3 rot 0:10,0,0 4:-14,0,0 12:10,0,0 16:-14,0,0 24:10,0,0
-  head rot 0:4,0,0 4:-4,0,0 12:4,0,0 16:-4,0,0 24:4,0,0
-  foot l step stride=12 lift=6 phase=0 duty=0.6
-  foot r step stride=12 lift=6 phase=0.5 duty=0.6
-
-# Struck by its own bolt: folded flat on the ground, neck out, twitching.
-anim open 40 loop
-  whole pos 0:0,-13.6,0 40:0,-13.6,0
-  body rot 0:19,0,0 40:19,0,0
-  body wave pos 0,0.4,0 times=2
-  neck_1 rot 0:42,14,0 18:42,14,0 20:36,10,0 23:42,14,0 40:42,14,0
-  neck_2 rot 0:66,0,8 40:66,0,8
-  neck_3 rot 0:-40,-16,0 40:-40,-16,0
-  head rot 0:-76,0,16 18:-76,0,16 20:-70,8,4 23:-76,0,16 40:-76,0,16
-  jaw rot 0:10,0,0 18:10,0,0 20:20,0,0 24:10,0,0 40:10,0,0
-  crest rot 0:-6,0,0 8:20,0,0/l 11:-6,0,0 26:-6,0,0 28:14,0,0/l 31:-6,0,0 40:-6,0,0
-  wing_l rot 0:90,60,26 7:90,64,18/l 10:90,60,26 40:90,60,26
-  wing_r rot 0:92,-46,-28 27:92,-46,-28 29:92,-52,-20/l 32:92,-46,-28 40:92,-46,-28
-  hand_l rot 0:0,-10,6 40:0,-10,6
-  hand_r rot 0:0,16,-6 40:0,16,-6
-  foot l,r path 0:0,0,-1 40:0,0,-1
 
 # Picks at the fish with the tip of its beak, three short stabs, and works it round with the jaw.
 anim eat 40 loop
-  whole pos 0:0,-4.4,1 40:0,-4.4,1
+  whole pos 0:0,-9,2
   body rot 0:26,0,0 4:30,0,0/l 9:26,0,0 13:30,0,0/l 18:26,0,0 22:31,0,0/l 28:25,0,0 40:26,0,0
-  neck_1 rot 0:38,0,0 40:38,0,0
+  neck_1 rot 0:36,0,0
   neck_2 rot 0:40,0,0 4:50,0,0/l 9:40,0,0 13:50,0,0/l 18:40,0,0 22:52,0,0/l 28:34,0,0 40:40,0,0
-  neck_3 rot 0:-8,0,0 40:-8,0,0
+  neck_3 rot 0:-8,0,0
   head rot 0:-10,0,0 22:-10,0,0 28:-18,0,12 33:-18,0,-10 40:-10,0,0
   jaw rot 0:8,0,0 4:2,0,0/l 9:8,0,0 13:2,0,0/l 18:8,0,0 22:2,0,0/l 26:10,0,0 29:2,0,0 32:10,0,0 35:2,0,0 40:8,0,0
-  crest rot 0:10,0,0 22:4,0,0 28:18,0,0 40:10,0,0
-  foot l path 0:0,0,-3
-  foot r path 0:0,0,2
+  comb_a,comb_b,comb_c rot 0:-10,0,0 22:-14,0,0 28:0,0,0 40:-10,0,0
+  foot l path 0:0,0,-5
+  foot r path 0:0,0,3
 
-# Folded up like a camp chair: sits on its shins, the neck in a tight S, the head turned right round and the beak along its back.
+# Folded up like a camp chair, wrapped in its wings: the neck in a tight S and the beak on its breast.
 anim sleep 100 loop look=asleep
-  whole pos 0:0,-13.4,0 100:0,-13.4,0
-  body rot 0:14,0,0 100:14,0,0
+  whole pos 0:0,-24.6,0
+  body rot 0:14,0,0
   body wave scale 0.018,0.02,0 bias=1.03,1,1
   neck_1 rot 0:11,0,0
   neck_2 rot 0:-73,0,0
   neck_3 rot 0:62,0,0
-  head rot 0:50,168,0 50:52,168,0 100:50,168,0
-  crest rot 0:-6,0,0
+  head rot 0:44,0,0 50:47,0,0 100:44,0,0
+  comb_a,comb_b,comb_c rot 0:-34,0,0
   thigh_l rot 0:-80,0,0
   shin_l rot 0:150,0,0
   foot_l rot 0:-150,0,0
@@ -126,67 +34,100 @@ anim sleep 100 loop look=asleep
   shin_r same shin_l
   foot_r same foot_l
 
-# The legs give way, then the neck falls after the body.
-anim death 20
-  whole pos 0:0,0,0 5:0,-4,1 11:5,-9,0 15:9,-13.4,0/l 20:9,-13.4,0
-  whole rot 0:0,0,0 5:-6,0,-6 11:0,0,-50 15:0,0,-84/l 17:0,0,-80 20:0,0,-84
-  neck_1 rot 0:0,0,0 6:-30,0,0 12:-10,0,-20 18:20,0,14/l 20:18,0,14
-  neck_2 rot 0:0,0,0 6:40,0,0 12:60,0,0 18:50,0,0 20:50,0,0
-  neck_3 rot 0:0,0,0 6:-20,0,0 14:-40,0,0 20:-30,0,0
-  head rot 0:0,0,0 6:-30,0,0 14:-20,0,0 20:-50,0,0
-  jaw rot 0:0,0,0 6:20,0,0 20:12,0,0
-  crest rot 0:0,0,0 5:50,0,0 14:0,0,0 20:-10,0,0
-  wing_l rot 0:0,0,0 6:97,80,-30 13:80,60,-10 20:40,30,0
-  wing_r rot 0:0,0,0 6:97,-80,30 13:97,-80,30 20:92,-70,6
-  thigh_l rot 0:0,0,0 6:-20,0,0 20:-30,0,0
-  shin_l rot 0:0,0,0 6:44,0,0 20:70,0,0
-  thigh_r rot 0:0,0,0 6:-24,0,0 20:6,0,0
-  shin_r rot 0:0,0,0 6:50,0,0 20:26,0,0
-
-# Calls the bolt: the beak climbs to the sky, crest and wings open; at 30 it stabs down and the lightning follows.
-anim call 51 marks=30,1,20
-  whole pos 0:0,0,0 24:0,0.6,1 29:0,0.8,1.5 31:0,-1.5,-1.5/l 36:0,-1.2,-1 51:0,0,0
-  body rot 0:0,0,0 22:-20,0,0 29:-24,0,0 31:14,0,0/l 37:10,0,0 51:0,0,0
-  neck_1 rot 0:0,0,0 22:-18,0,0 29:-22,0,0 31:-10,0,0/l 37:-6,0,0 51:0,0,0
-  neck_2 rot 0:0,0,0 22:64,0,0 29:68,0,0 31:60,0,0/l 37:50,0,0 51:0,0,0
-  neck_3 rot 0:0,0,0 22:-44,0,0 29:-50,0,0 31:-10,0,0/l 37:-14,0,0 51:0,0,0
-  head rot 0:0,0,0 22:-36,0,0 29:-42,0,0 31:-6,0,0/l 37:-14,0,0 51:0,0,0
-  jaw rot 0:0,0,0 20:0,0,0 25:16,0,0 29:18,0,0 31:0,0,0/l 51:0,0,0
-  crest rot 0:0,0,0 6:0,0,0 22:78,0,0 29:88,0,0 32:20,0,0 51:0,0,0
-  quill_l rot 0:0,0,0 6:0,0,0 22:0,16,0 29:0,22,0 33:0,0,0 51:0,0,0
-  quill_r same quill_l
-  wing_l rot 0:0,0,0 8:60,44,-10 22:97,92,-30 29:97,96,-40 31:97,96,24/l 38:80,70,20 51:0,0,0
+# Calls the bolt: the beak climbs to the sky, comb and wings open; at 30 it stabs down and the lightning follows.
+anim call 51 marks=30,1,20 look=calling
+  whole pos 0:0,0,0 24:0,0.8,1 29:0,1,1.5 31:0,-3,-2/l 37:0,-2.4,-1.5 51:0,0,0
+  body rot 0:0,0,0 22:-20,0,0 29:-24,0,0 31:16,0,0/l 37:12,0,0 51:0,0,0
+  neck_1 rot 0:0,0,0 22:-20,0,0 29:-24,0,0 31:-6,0,0/l 37:-4,0,0 51:0,0,0
+  neck_2 rot 0:0,0,0 22:64,0,0 29:68,0,0 31:58,0,0/l 37:48,0,0 51:0,0,0
+  neck_3 rot 0:0,0,0 22:-42,0,0 29:-48,0,0 31:-12,0,0/l 37:-14,0,0 51:0,0,0
+  head rot 0:0,0,0 22:-34,0,0 29:-40,0,0 31:-6,0,0/l 37:-14,0,0 51:0,0,0
+  jaw rot 0:0,0,0 20:0,0,0 25:18,0,0 29:20,0,0 31:0,0,0/l 51:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 8:-10,0,0 22:46,0,0 29:54,0,0 31:-20,0,0/l 51:0,0,0
+  comb_a,comb_b,comb_c wave rot 7,0,0 from=15 to=29 times=4
+  wing_l rot 0:0,0,0 10:60,44,-10 22:98,92,-34 29:98,92,-46 31:98,92,22/l 38:80,70,16 51:0,0,0
   wing_r same wing_l
-  hand_l rot 0:0,0,0 22:0,-14,8 29:0,-10,6 31:0,-6,20/l 51:0,0,0
+  hand_l rot 0:0,0,0 22:0,50,-10 29:0,58,-8 31:0,58,20/l 38:0,46,10 51:0,0,0
   hand_r same hand_l
   foot l,r stay
 
-# Three steps: the crest jerks up three times, then the beak stabs three times, once for each ring.
-anim call_triple 73 marks=24,25,24
-  whole pos 0:0,0,0 20:0,0.5,1 24:0,0.5,1.5 26:0,-1,-1/l 33:0,0,0.5 38:0,-1,-1/l 45:0,0,0.5 50:0,-1.4,-1.5/l 56:0,-1,-1 73:0,0,0
+# Three steps: the comb jerks up three times, then the beak stabs three times, once for each ring.
+anim call_triple 73 marks=24,25,24 look=calling
+  whole pos 0:0,0,0 20:0,0.9,1.5 24:0,0.9,2.5 26:0,-2,-2/l 33:0,0,1 38:0,-2,-2/l 45:0,0,1 50:0,-2.8,-2.8/l 56:0,-2,-2 73:0,0,0
   body rot 0:0,0,0 20:-12,0,0 24:-14,0,0 26:8,0,0/l 34:-6,0,0 36:-6,0,0 38:8,0,0/l 46:-6,0,0 48:-6,0,0 50:12,0,0/l 57:8,0,0 73:0,0,0
   neck_1 rot 0:0,0,0 20:-20,0,0 24:-24,0,0 26:-6,0,0/l 35:-20,0,0 38:-6,0,0/l 47:-20,0,0 50:-8,0,0/l 57:-6,0,0 73:0,0,0
   neck_2 rot 0:0,0,0 20:44,0,0 24:46,0,0 26:50,0,0/l 35:44,0,0 38:50,0,0/l 47:44,0,0 50:58,0,0/l 57:44,0,0 73:0,0,0
   neck_3 rot 0:0,0,0 20:-20,0,0 24:-22,0,0 26:-14,0,0/l 35:-20,0,0 38:-14,0,0/l 47:-20,0,0 50:-10,0,0/l 57:-12,0,0 73:0,0,0
   head rot 0:0,0,0 20:-8,0,0 24:-16,0,0 26:4,0,0/l 35:-14,0,0 38:4,0,0/l 47:-14,0,0 50:6,0,0/l 73:0,0,0
-  crest rot 0:0,0,0 1:0,0,0 4:80,0,0/l 7:12,0,0 9:12,0,0 12:84,0,0/l 15:12,0,0 17:12,0,0 20:90,0,0/l 26:30,0,0 35:84,0,0 38:30,0,0/l 47:84,0,0 50:20,0,0/l 73:0,0,0
-  quill_l rot 0:0,0,0 4:0,14,0 7:0,0,0 12:0,18,0 15:0,0,0 20:0,22,0 50:0,16,0 73:0,0,0
-  quill_r same quill_l
-  wing_l rot 0:0,0,0 20:60,40,-8 24:70,48,-14 26:80,56,10/l 35:70,48,-14 38:80,56,10/l 47:70,48,-14 50:86,64,16/l 73:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 1:0,0,0 4:40,0,0/l 7:0,0,0 9:0,0,0 12:44,0,0/l 15:0,0,0 17:0,0,0 20:50,0,0/l 26:0,0,0 35:46,0,0 38:0,0,0/l 47:46,0,0 50:-10,0,0/l 73:0,0,0
+  wing_l rot 0:0,0,0 20:70,52,-16 24:80,60,-24 26:88,66,16/l 35:80,60,-24 38:88,66,16/l 47:80,60,-24 50:98,80,20/l 73:0,0,0
   wing_r same wing_l
+  hand_l rot 0:0,0,0 20:0,30,0 24:0,34,0 26:0,44,10/l 47:0,34,0 50:0,54,16/l 73:0,0,0
+  hand_r same hand_l
   foot l,r stay
 
 # The neck folds into a tight S, then shoots out like a spring.
 anim spear 38 marks=14,4,20
-  whole pos 0:0,0,0 11:0,-2,2.5 14:0,-2.4,3 16:0,-3,-5/l 20:0,-2.6,-4.5 38:0,0,0
+  whole pos 0:0,0,0 11:0,-3.6,4 14:0,-4.4,5 16:0,-5.4,-8/l 20:0,-4.8,-7 38:0,0,0
   body rot 0:0,0,0 11:6,0,0 14:6,0,0 16:28,0,0/l 20:26,0,0 38:0,0,0
   neck_1 rot 0:0,0,0 11:16,0,0 14:18,0,0 16:4,0,0/l 20:2,0,0 38:0,0,0
-  neck_2 rot 0:0,0,0 11:-52,0,0 14:-58,0,0 16:86,0,0/l 20:80,0,0 38:0,0,0
-  neck_3 rot 0:0,0,0 11:44,0,0 14:50,0,0 16:-42,0,0/l 20:-40,0,0 38:0,0,0
-  head rot 0:0,0,0 11:-6,0,0 14:-8,0,0 16:-72,0,0/l 20:-66,0,0 38:0,0,0
-  crest rot 0:0,0,0 11:30,0,0 16:-6,0,0/l 38:0,0,0
+  neck_2 rot 0:0,0,0 11:-52,0,0 14:-58,0,0 16:84,0,0/l 20:78,0,0 38:0,0,0
+  neck_3 rot 0:0,0,0 11:44,0,0 14:50,0,0 16:-40,0,0/l 20:-38,0,0 38:0,0,0
+  head rot 0:0,0,0 11:-6,0,0 14:-8,0,0 16:-62,0,0/l 20:-58,0,0 38:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 11:30,0,0 16:-26,0,0/l 38:0,0,0
   tail rot 0:0,0,0 14:-10,0,0 17:20,0,0 38:0,0,0
-  wing_l rot 0:0,0,0 11:14,14,-10 14:16,16,-12 17:34,26,0 38:0,0,0
+  wing_l rot 0:0,0,0 11:24,20,-14 14:28,24,-16 17:60,40,0 38:0,0,0
   wing_r same wing_l
-  foot l path 0:0,0,0 13:0,0,0 14:0,2,-1/l 16:0,0,-6/l 28:0,0,-6 33:0,3,-3 38:0,0,0/l
+  foot l path 0:0,0,0 13:0,0,0 14:0,3.6,-2/l 16:0,0,-10/l 28:0,0,-10 33:0,5,-5 38:0,0,0/l
   foot r stay
+
+# Fences you in: wings and beak go up and stay there while the circle strikes at 30, and at 50 the beak comes down.
+anim call_cage 71 marks=30,21,20 look=calling
+  whole pos 0:0,0,0 24:0,1,1.8 30:0,0.2,1.8 46:0,1.4,2.6 50:0,-3,-2.6/l 57:0,-2.2,-1.8 71:0,0,0
+  body rot 0:0,0,0 22:-22,0,0 30:-18,0,0/l 34:-24,0,0 46:-26,0,0 50:14,0,0/l 57:10,0,0 71:0,0,0
+  neck_1 rot 0:0,0,0 22:-18,0,0 46:-22,0,0 50:-10,0,0/l 57:-6,0,0 71:0,0,0
+  neck_2 rot 0:0,0,0 22:50,0,0 46:56,0,0 50:60,0,0/l 57:50,0,0 71:0,0,0
+  neck_3 rot 0:0,0,0 22:-34,0,0 46:-40,0,0 50:-10,0,0/l 71:0,0,0
+  head rot 0:0,0,0 22:-26,0,0 46:-30,0,0 50:-6,0,0/l 57:-14,0,0 71:0,0,0
+  jaw rot 0:0,0,0 18:0,0,0 24:18,0,0 46:20,0,0 50:0,0,0/l 71:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 8:-10,0,0 14:44,0,0/l 22:48,0,0 46:54,0,0 50:-20,0,0/l 71:0,0,0
+  comb_a,comb_b,comb_c wave rot 7,0,0 from=15 to=48 times=10
+  wing_l rot 0:0,0,0 8:60,44,-10 22:98,92,-34 30:98,92,4/l 36:98,92,-38 46:98,92,-48 50:98,92,22/l 57:80,70,20 71:0,0,0
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 22:0,50,-10 46:0,58,-8 50:0,58,20/l 57:0,46,10 71:0,0,0
+  hand_r same hand_l
+  foot l,r stay
+
+# Lets the bolts walk: the neck goes straight out along their way and nods with every one of them, from 30 to 58.
+anim call_march 75 marks=30,29,16 look=calling
+  whole pos 0:0,0,0 26:0,-1.8,3.6 31:0,-3.6,-3.6/l 60:0,-3.6,-3.6 75:0,0,0
+  body rot 0:0,0,0 26:-10,0,0 31:16,0,0/l 60:16,0,0 75:0,0,0
+  neck_1 rot 0:0,0,0 26:-10,0,0 31:6,0,0/l 60:6,0,0 75:0,0,0
+  neck_2 rot 0:0,0,0 26:-20,0,0 31:60,0,0/l 60:60,0,0 75:0,0,0
+  neck_2 wave rot 7,0,0 from=31 to=59 times=7
+  neck_3 rot 0:0,0,0 26:20,0,0 31:-30,0,0/l 60:-30,0,0 75:0,0,0
+  head rot 0:0,0,0 26:0,0,0 31:-46,0,0/l 60:-46,0,0 75:0,0,0
+  jaw rot 0:0,0,0 28:0,0,0 31:18,0,0/l 58:18,0,0 64:0,0,0 75:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 10:-10,0,0 15:40,0,0/l 58:46,0,0 75:0,0,0
+  comb_a,comb_b,comb_c wave rot 7,0,0 from=15 to=58 times=14
+  wing_l rot 0:0,0,0 26:50,36,-14 31:98,64,-12/l 60:98,64,-12 75:0,0,0
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 26:0,20,0 31:0,40,-4/l 60:0,40,-4 75:0,0,0
+  hand_r same hand_l
+  foot l,r stay
+
+# Crouches with its wings up, beats them once, sails over with its legs trailing and comes down beak first. It takes a while to pull it out.
+anim dive 62 marks=22,14,26 look=calling
+  whole pos 0:0,0,0 16:0,-10,3.6 22:0,-11,3.6 25:0,0,0/l 36:0,-5,-3.6/l 40:0,-12,-5/l 52:0,-12,-5 62:0,0,0
+  body rot 0:0,0,0 16:8,0,0 22:10,0,0 25:-26,0,0/l 30:10,0,0 35:58,0,0 40:46,0,0/l 52:44,0,0 62:0,0,0
+  neck_1 rot 0:0,0,0 16:16,0,0 22:18,0,0 26:0,0,0/l 35:10,0,0 40:16,0,0 52:16,0,0 62:0,0,0
+  neck_2 rot 0:0,0,0 16:-40,0,0 22:-46,0,0 26:30,0,0/l 34:80,0,0 52:78,0,0 56:60,0,0 62:0,0,0
+  neck_3 rot 0:0,0,0 16:36,0,0 22:40,0,0 26:-10,0,0/l 34:-38,0,0 52:-38,0,0 62:0,0,0
+  head rot 0:0,0,0 16:-4,0,0 26:-20,0,0 34:-24,0,0 40:-20,0,0 44:-20,0,8 48:-20,0,-8 52:-20,0,0 62:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 16:36,0,0 22:44,0,0 36:-34,0,0/l 62:0,0,0
+  comb_a,comb_b,comb_c wave rot 7,0,0 from=14 to=22 times=3
+  wing_l rot 0:0,0,0 14:98,92,-46 22:98,92,-58 25:98,92,36/l 30:98,92,-20 36:80,60,-24/l 44:80,60,6 52:60,40,0 62:0,0,0
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 14:0,58,-10 22:0,58,-4 25:0,58,24/l 30:0,58,-10 36:0,30,0 52:0,24,0 62:0,0,0
+  hand_r same hand_l
+  foot l,r stay from=0 to=22

@@ -1,0 +1,26 @@
+{
+  "parent": "spellbeasts:keymaster",
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "icon": {
+      "id": "spellbeasts:rune_key"
+    },
+    "title": {
+      "translate": "advancements.spellbeasts.rune_key.title"
+    },
+    "description": ""
+  },
+  "criteria": {
+    "key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:rune_key"
+          }
+        ]
+      }
+    }
+  }
+}

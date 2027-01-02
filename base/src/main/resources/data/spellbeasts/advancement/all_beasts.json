@@ -1,0 +1,282 @@
+{
+  "parent": "spellbeasts:beast",
+  "criteria": {
+    "riptail": {
+      "trigger": "minecraft:impossible"
+    },
+    "riptail_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "squid": {
+      "trigger": "minecraft:impossible"
+    },
+    "squid_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "rattlequill": {
+      "trigger": "minecraft:impossible"
+    },
+    "rattlequill_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "razorback": {
+      "trigger": "minecraft:impossible"
+    },
+    "razorback_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "owl": {
+      "trigger": "minecraft:impossible"
+    },
+    "owl_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "mending_stag": {
+      "trigger": "minecraft:impossible"
+    },
+    "mending_stag_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "gravemare": {
+      "trigger": "minecraft:impossible"
+    },
+    "gravemare_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "newt": {
+      "trigger": "minecraft:impossible"
+    },
+    "newt_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "rimehare": {
+      "trigger": "minecraft:impossible"
+    },
+    "rimehare_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "ice_bear": {
+      "trigger": "minecraft:impossible"
+    },
+    "ice_bear_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "penguin": {
+      "trigger": "minecraft:impossible"
+    },
+    "penguin_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "goldwing": {
+      "trigger": "minecraft:impossible"
+    },
+    "goldwing_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "kitefox": {
+      "trigger": "minecraft:impossible"
+    },
+    "kitefox_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "anvilback": {
+      "trigger": "minecraft:impossible"
+    },
+    "anvilback_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "scorpion": {
+      "trigger": "minecraft:impossible"
+    },
+    "scorpion_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "mockmonkey": {
+      "trigger": "minecraft:impossible"
+    },
+    "mockmonkey_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "switchtail": {
+      "trigger": "minecraft:impossible"
+    },
+    "switchtail_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "dart_frog": {
+      "trigger": "minecraft:impossible"
+    },
+    "dart_frog_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "hushmoth": {
+      "trigger": "minecraft:impossible"
+    },
+    "hushmoth_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "quarrymole": {
+      "trigger": "minecraft:impossible"
+    },
+    "quarrymole_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "leadtoad": {
+      "trigger": "minecraft:impossible"
+    },
+    "leadtoad_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "web_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "web_spider_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "rock_beetle": {
+      "trigger": "minecraft:impossible"
+    },
+    "rock_beetle_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "bat": {
+      "trigger": "minecraft:impossible"
+    },
+    "bat_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "emberwolf": {
+      "trigger": "minecraft:impossible"
+    },
+    "emberwolf_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "lava_lizard": {
+      "trigger": "minecraft:impossible"
+    },
+    "lava_lizard_rare": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "riptail",
+      "riptail_rare"
+    ],
+    [
+      "squid",
+      "squid_rare"
+    ],
+    [
+      "rattlequill",
+      "rattlequill_rare"
+    ],
+    [
+      "razorback",
+      "razorback_rare"
+    ],
+    [
+      "owl",
+      "owl_rare"
+    ],
+    [
+      "mending_stag",
+      "mending_stag_rare"
+    ],
+    [
+      "gravemare",
+      "gravemare_rare"
+    ],
+    [
+      "newt",
+      "newt_rare"
+    ],
+    [
+      "rimehare",
+      "rimehare_rare"
+    ],
+    [
+      "ice_bear",
+      "ice_bear_rare"
+    ],
+    [
+      "penguin",
+      "penguin_rare"
+    ],
+    [
+      "goldwing",
+      "goldwing_rare"
+    ],
+    [
+      "kitefox",
+      "kitefox_rare"
+    ],
+    [
+      "anvilback",
+      "anvilback_rare"
+    ],
+    [
+      "scorpion",
+      "scorpion_rare"
+    ],
+    [
+      "mockmonkey",
+      "mockmonkey_rare"
+    ],
+    [
+      "switchtail",
+      "switchtail_rare"
+    ],
+    [
+      "dart_frog",
+      "dart_frog_rare"
+    ],
+    [
+      "hushmoth",
+      "hushmoth_rare"
+    ],
+    [
+      "quarrymole",
+      "quarrymole_rare"
+    ],
+    [
+      "leadtoad",
+      "leadtoad_rare"
+    ],
+    [
+      "web_spider",
+      "web_spider_rare"
+    ],
+    [
+      "rock_beetle",
+      "rock_beetle_rare"
+    ],
+    [
+      "bat",
+      "bat_rare"
+    ],
+    [
+      "emberwolf",
+      "emberwolf_rare"
+    ],
+    [
+      "lava_lizard",
+      "lava_lizard_rare"
+    ]
+  ],
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "title": {
+      "translate": "advancements.spellbeasts.all_beasts.title"
+    },
+    "description": "",
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "frame": "challenge"
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

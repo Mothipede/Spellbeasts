@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "group": "shelf",
+  "key": {
+    "#": "spellbeasts:stripped_duskwood_log"
+  },
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "spellbeasts:duskwood_shelf"
+  }
+}

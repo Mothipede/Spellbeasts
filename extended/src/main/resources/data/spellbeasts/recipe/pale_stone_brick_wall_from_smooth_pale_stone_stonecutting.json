@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "show_notification": false,
+  "ingredient": "spellbeasts:smooth_pale_stone",
+  "result": {
+    "id": "spellbeasts:pale_stone_brick_wall",
+    "count": 1
+  }
+}

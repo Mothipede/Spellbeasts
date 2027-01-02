@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_left",
+  "textures": {
+    "all": "spellbeasts:block/bleached_shelf",
+    "particle": "spellbeasts:block/stripped_bleached_log"
+  }
+}

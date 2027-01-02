@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "spellbeasts:block/bleached_slab"
+    },
+    "type=double": {
+      "model": "spellbeasts:block/bleached_planks"
+    },
+    "type=top": {
+      "model": "spellbeasts:block/bleached_slab_top"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "category": "misc",
+  "group": "red_dye",
+  "ingredients": [
+    "spellbeasts:wax_bloom"
+  ],
+  "result": {
+    "id": "minecraft:red_dye"
+  }
+}

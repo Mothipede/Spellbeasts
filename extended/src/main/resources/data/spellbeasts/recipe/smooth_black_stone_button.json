@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "category": "redstone",
+  "ingredients": [
+    "spellbeasts:smooth_black_stone"
+  ],
+  "result": {
+    "id": "spellbeasts:smooth_black_stone_button"
+  }
+}

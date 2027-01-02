@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "spellbeasts:item/old_cinder_key"
-  }
-}

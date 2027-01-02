@@ -1,0 +1,30 @@
+package dev.spellbeasts.client.beast.mendingstag;
+
+import dev.spellbeasts.beast.mendingstag.MendingStag;
+import dev.spellbeasts.beast.mendingstag.MendingStagModule;
+import dev.spellbeasts.client.beast.BeastRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+
+/** Puts the stag's shape, animations and textures together. */
+final class MendingStagRenderer extends BeastRenderer<MendingStag, MendingStagRenderState> {
+    private static final float SHADOW = 0.7F;
+
+    MendingStagRenderer(EntityRendererProvider.Context context) {
+        super(context, MendingStagModule.TYPE, new MendingStagModel(context.bakeLayer(MendingStagClientModule.LAYER)), SHADOW);
+    }
+
+    @Override
+    public MendingStagRenderState createRenderState() {
+        return new MendingStagRenderState();
+    }
+
+    @Override
+    public void extractRenderState(MendingStag stag, MendingStagRenderState state, float partialTicks) {
+        super.extractRenderState(stag, state, partialTicks);
+        state.velvet = stag.velvet();
+        // A head in the grass doesn't also turn to look at something.
+        state.grazing = stag.grazing.getFactor(partialTicks);
+        state.xRot *= 1 - state.grazing;
+        state.yRot *= 1 - state.grazing;
+    }
+}

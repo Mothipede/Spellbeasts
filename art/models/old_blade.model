@@ -1,11 +1,12 @@
 # One of the blades that hunters have left in Nine Swords: a rusty sword with a bent guard. Point down, as it sticks in the ground.
 model old_blade
-class OldBlade dev.spellbeasts.client.boss.nineswords
+class OldBlade dev.spellbeasts.client.beast.nineblades
 texture 32 32
 
 part whole 0 9 0
   part sword 0 9 0
-    box blade -1.5 -4 -0.5 3 17 1
+    box blade -1.5 -3 -0.5 3 16 1
+    box tip -0.5 -4 -0.5 1 1 1
     part guard 0 14 0 0 0 5
       box guard -4 13 -1 8 2 2
     box grip -0.5 15 -0.5 1 5 1

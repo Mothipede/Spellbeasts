@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:blasting",
+  "show_notification": false,
+  "category": "misc",
+  "group": "runesilver_ingot",
+  "cookingtime": 100,
+  "experience": 1.2,
+  "ingredient": [
+    "spellbeasts:raw_runesilver",
+    "spellbeasts:runesilver_ore"
+  ],
+  "result": {
+    "id": "spellbeasts:runesilver_ingot"
+  }
+}

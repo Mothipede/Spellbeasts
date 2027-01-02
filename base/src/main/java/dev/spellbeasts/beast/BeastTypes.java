@@ -1,0 +1,38 @@
+package dev.spellbeasts.beast;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import org.jspecify.annotations.Nullable;
+
+/** Every beast there is, in the order they were registered. */
+public final class BeastTypes {
+    private static final Map<Identifier, BeastType<?>> BY_ID = new LinkedHashMap<>();
+    private static final Map<EntityType<?>, BeastType<?>> BY_ENTITY = new LinkedHashMap<>();
+
+    static void add(BeastType<?> type) {
+        if (BY_ID.putIfAbsent(type.id(), type) != null) {
+            throw new IllegalStateException("Beast registered twice: " + type.id());
+        }
+        BY_ENTITY.put(type.entity(), type);
+    }
+
+    /** The beast with this id, or null if nothing by that name is installed. */
+    public static @Nullable BeastType<?> get(Identifier id) {
+        return BY_ID.get(id);
+    }
+
+    static BeastType<?> of(EntityType<?> entity) {
+        return BY_ENTITY.get(entity);
+    }
+
+    public static Collection<BeastType<?>> all() {
+        return Collections.unmodifiableCollection(BY_ID.values());
+    }
+
+    private BeastTypes() {
+    }
+}

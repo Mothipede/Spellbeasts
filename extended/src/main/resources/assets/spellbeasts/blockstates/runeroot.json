@@ -1,0 +1,948 @@
+{
+  "variants": {
+    "down=false,up=false,facing=north": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "y": 0
+      }
+    ],
+    "down=false,up=false,facing=east": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "y": 90
+      }
+    ],
+    "down=false,up=false,facing=south": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "y": 180
+      }
+    ],
+    "down=false,up=false,facing=west": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "y": 270
+      }
+    ],
+    "down=false,up=false,facing=up": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 270
+      }
+    ],
+    "down=false,up=false,facing=down": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 270
+      }
+    ],
+    "down=true,up=false,facing=north": [
+      {
+        "model": "spellbeasts:block/runeroot_top_1",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_2",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_3",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_4",
+        "y": 0
+      }
+    ],
+    "down=true,up=false,facing=east": [
+      {
+        "model": "spellbeasts:block/runeroot_top_1",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_4",
+        "y": 90
+      }
+    ],
+    "down=true,up=false,facing=south": [
+      {
+        "model": "spellbeasts:block/runeroot_top_1",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_4",
+        "y": 180
+      }
+    ],
+    "down=true,up=false,facing=west": [
+      {
+        "model": "spellbeasts:block/runeroot_top_1",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_top_4",
+        "y": 270
+      }
+    ],
+    "down=true,up=false,facing=up": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 270
+      }
+    ],
+    "down=true,up=false,facing=down": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 270
+      }
+    ],
+    "down=true,up=true,facing=north": [
+      {
+        "model": "spellbeasts:block/runeroot_middle_1",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_2",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_3",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_4",
+        "y": 0
+      }
+    ],
+    "down=true,up=true,facing=east": [
+      {
+        "model": "spellbeasts:block/runeroot_middle_1",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_4",
+        "y": 90
+      }
+    ],
+    "down=true,up=true,facing=south": [
+      {
+        "model": "spellbeasts:block/runeroot_middle_1",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_4",
+        "y": 180
+      }
+    ],
+    "down=true,up=true,facing=west": [
+      {
+        "model": "spellbeasts:block/runeroot_middle_1",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_middle_4",
+        "y": 270
+      }
+    ],
+    "down=true,up=true,facing=up": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 270
+      }
+    ],
+    "down=true,up=true,facing=down": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 270
+      }
+    ],
+    "down=false,up=true,facing=north": [
+      {
+        "model": "spellbeasts:block/runeroot_bottom_1",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_2",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_3",
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_4",
+        "y": 0
+      }
+    ],
+    "down=false,up=true,facing=east": [
+      {
+        "model": "spellbeasts:block/runeroot_bottom_1",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_2",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_3",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_4",
+        "y": 90
+      }
+    ],
+    "down=false,up=true,facing=south": [
+      {
+        "model": "spellbeasts:block/runeroot_bottom_1",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_2",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_3",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_4",
+        "y": 180
+      }
+    ],
+    "down=false,up=true,facing=west": [
+      {
+        "model": "spellbeasts:block/runeroot_bottom_1",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_2",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_3",
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_bottom_4",
+        "y": 270
+      }
+    ],
+    "down=false,up=true,facing=up": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 270,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 270,
+        "y": 270
+      }
+    ],
+    "down=false,up=true,facing=down": [
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_2",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_3",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 0
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/runeroot_4",
+        "x": 90,
+        "y": 270
+      }
+    ]
+  }
+}

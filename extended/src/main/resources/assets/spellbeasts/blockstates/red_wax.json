@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/red_wax"
+      },
+      {
+        "model": "spellbeasts:block/red_wax_1"
+      },
+      {
+        "model": "spellbeasts:block/red_wax_2"
+      },
+      {
+        "model": "spellbeasts:block/red_wax_3"
+      },
+      {
+        "model": "spellbeasts:block/red_wax_4"
+      },
+      {
+        "model": "spellbeasts:block/red_wax_5"
+      },
+      {
+        "model": "spellbeasts:block/red_wax_6"
+      },
+      {
+        "model": "spellbeasts:block/red_wax_7"
+      }
+    ]
+  }
+}

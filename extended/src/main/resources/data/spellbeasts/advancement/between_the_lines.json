@@ -1,0 +1,22 @@
+{
+  "parent": "spellbeasts:rune_key",
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "icon": {
+      "id": "spellbeasts:keystone"
+    },
+    "title": {
+      "translate": "advancements.spellbeasts.between_the_lines.title"
+    },
+    "description": ""
+  },
+  "criteria": {
+    "done": {
+      "trigger": "spellbeasts:deed",
+      "conditions": {
+        "deed": "bookwild_entered"
+      }
+    }
+  }
+}

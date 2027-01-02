@@ -1,84 +1,35 @@
 package beasts;
 
 import java.util.List;
-import kit.Creature;
-import kit.Model.Face;
-import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** Heron the colour of rain clouds. Blue light sits in the tips of its quills, and fills them down to the neck while it calls. */
-public final class Stormheron implements Creature {
-    private static final Ramp SLATE = Ramp.of("#2F3D50", "#3D4F66", "#4B5F78", "#5A718C", "#6A829C", "#8199B0");
-    private static final Ramp DARK = Ramp.of("#161C27", "#212A39", "#2D394B", "#3B4A5F");
-    private static final Ramp PALE = Ramp.of("#8E9DAA", "#B3C1CB", "#D9E4EA", "#F1F6F8");
-    private static final Ramp BEAK = Ramp.of("#8A6423", "#BB8C2C", "#E3B23C", "#F3D272");
-    private static final Ramp LEG = Ramp.of("#4E4A37", "#6D6748", "#8B8359", "#A89F70");
+/**
+ * The Storm Heron has the shape and the colours of the first one, Long Thunder: ragged wings that hang behind it like a coat, and
+ * seven long quills on its nape. The second skin is black as night. A rare one is white as a flash, with black flight feathers, and
+ * the lightning that has struck it never went out: its burns and quills glow gold all the time.
+ */
+public final class Stormheron extends LongThunder {
+    private static final Colours NIGHT = new Colours(Ramp.blend(7, "#07080B", "#14171D", "#2F3540"), Ramp.blend(4, "#050608", "#1B1F27"),
+        Ramp.blend(5, "#1B1F27", "#343B47", "#566070"), Ramp.of("#26262C", "#3A3A42", "#50505A", "#6A6A75"), Ramp.of("#17171B", "#26262C", "#34343C", "#45454E"));
+    private static final Colours FLASH = new Colours(Ramp.of("#A9A5A6", "#C6C3C2", "#DBD8D5", "#EAE8E4", "#F4F2EE", "#FBFAF7", "#FFFFFF"),
+        Ramp.of("#0C0B10", "#1A181F", "#2A2731", "#3D3946"), Ramp.of("#C9AE72", "#E3D2A6", "#F3EACF", "#FCF8EA", "#FFFFFF"),
+        Ramp.of("#1A1416", "#2C2226", "#43343A", "#5E4A50"), Ramp.of("#1A1618", "#2A2428", "#3B3338", "#51464C"),
+        Ramp.of("#7A4300", "#C27A08", "#FFC02E", "#FFE48A", "#FFFBE6"), true);
 
     @Override public String id() { return "stormheron"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("stormheron", "stormheron", "stormheron_glow", 1), new Look("calling", "stormheron", "stormheron_calling_glow", 1),
-            new Look("asleep", "stormheron_asleep", "stormheron_asleep_glow", 1));
+        return List.of(new Look("stormheron", "stormheron", "stormheron_glow", 4), new Look("calling", "stormheron", "stormheron_calling_glow", 4),
+            new Look("asleep", "stormheron_asleep", "stormheron_asleep_glow", 1),
+            new Look("b", "stormheron_b", "stormheron_b_glow", 4), new Look("b_calling", "stormheron_b", "stormheron_b_calling_glow", 4),
+            new Look("b_asleep", "stormheron_b_asleep", "stormheron_b_asleep_glow", 1),
+            new Look("rare", "stormheron_rare", "stormheron_rare_glow", 4), new Look("rare_calling", "stormheron_rare", "stormheron_rare_calling_glow", 4),
+            new Look("rare_asleep", "stormheron_rare_asleep", "stormheron_rare_asleep_glow", 1));
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        t.fill("*", p -> p.box.plane() ? 0 : SLATE.at(p.tone() + 0.18 * Pattern.scales(p.u, p.v, 3, 3)));
-        // Pale below and in front.
-        t.fill("torso,breast,rump", p -> p.face == Face.BOTTOM || p.side() && p.fy >= p.fh - (p.box.name.equals("breast") ? 6 : 2) - (p.fx % 3 == 1 ? 1 : 0)
-            ? PALE.at(p.tone() + 0.12 + 0.2 * Pattern.scales(p.u, p.v, 2, 3)) : Tex.KEEP);
-        t.fill("breast:front", p -> p.fx % 3 == 1 && Pattern.hash(p.fx, p.fy / 2, 4) > 0.35 ? SLATE.at(0.55) : Tex.KEEP);
-        t.fringe("plume:left", PALE, true, 0.75);
-        wings(t);
-        boolean asleep = look.name().equals("asleep");
-        neckAndHead(t, asleep);
-        legs(t);
-        crest(t, look.name().equals("calling"), asleep);
-    }
-
-    /** Slate shoulders over black flight feathers, with a pale line between them. */
-    private static void wings(Tex t) {
-        t.fill("wing_arm_l:top+bottom,hand_l:top+bottom", p -> p.back == p.fh - 1 && p.fx % 3 != 2 ? PALE.at(0.35) : SLATE.at(0.58 + 0.22 * Pattern.scales(p.fx, p.back, 3, 2)));
-        t.fill("wing_feathers_l:left+right+top+bottom", p -> feather(p.fx, p.back, 5.2));
-        t.fill("primaries_l:top+bottom", p -> p.back > 3 + p.fx * 0.5 || p.fx + p.back * 0.6 > p.fw + 1 ? 0 : feather(p.fx + p.back / 2, p.back, 7.6));
-        t.fill("tail:top+bottom", p -> p.back > p.fh - 2 && p.fx % 2 == 1 ? DARK.at(0.1) : p.back > p.fh - 3 ? DARK.at(0.5) : SLATE.at(p.fx % 2 == 1 ? 0.3 : 0.6));
-    }
-
-    /** One pixel of a row of dark feathers three wide: a shaft, a vane and a gap that deepens at the end. */
-    private static int feather(int across, int along, double length) {
-        int x = Math.floorMod(across, 3);
-        return along > length - (x == 2 ? 1 : 0) ? 0 : DARK.at((x == 0 ? 0.85 : x == 1 ? 0.55 : 0.05) - 0.04 * along);
-    }
-
-    /** Pale throat with two rows of dark dashes, a black stripe through the eye, a dagger of a beak. Asleep, a pale lid covers the eye. */
-    private static void neckAndHead(Tex t, boolean asleep) {
-        t.fill("neck_*", p -> {
-            if (p.face == Face.FRONT) return (p.fx == 0 || p.fx == p.fw - 1) && p.v % 4 < 2 ? DARK.at(0.5) : PALE.at(0.62 + (p.fx == 1 ? 0.15 : 0));
-            if ((p.face == Face.LEFT || p.face == Face.RIGHT) && p.back == 0) return PALE.at(0.4);
-            return SLATE.at(p.tone() + 0.12 + 0.18 * Pattern.scales(p.u, p.v, 2, 3));
-        });
-        t.fill("skull", p -> p.up < -0.5 || p.side() && p.fy >= 2 ? PALE.at(p.tone() + 0.25) : PALE.at(p.tone() + 0.35));
-        t.fill("cap", p -> DARK.at(p.tone()));
-        t.pens("k", "#161C27", "w", "#F1F6F8", "e", asleep ? "#5A718C" : "#6FC7F2/#8AD6FF", "y", "#BB8C2C");
-        t.flanks("skull", 0, 0, "kkkkkk", "ekkkkk", "yww.kk");
-        t.stamp("skull", Face.FRONT, 0, 0, "kkkk", "e..e", "y..y");
-        t.fill("beak,beak_base", p -> BEAK.at(p.z < -17 ? 0.1 : p.tone() + 0.42 - (p.side() && p.fy == p.fh - 1 ? 0.15 : 0)));
-        t.fill("jaw", p -> BEAK.at(p.z < -16 ? 0.1 : p.tone() + 0.15));
-    }
-
-    private static void legs(Tex t) {
-        t.fill("thigh_l,drumstick_l", p -> SLATE.at(p.tone() + 0.1 + 0.2 * Pattern.scales(p.u, p.v, 2, 3)));
-        t.fill("knee_l,shin_l,toe_*,spur_l", p -> LEG.at(p.tone() + (p.box.name.equals("shin_l") && p.fy % 3 == 0 ? -0.25 : 0.05)));
-    }
-
-    /** Black quills with a blue tip; while calling they glow over their whole length and so do the dashes on the neck. Asleep, only the last bit of each tip is lit, and dimly. */
-    private static void crest(Tex t, boolean calling, boolean asleep) {
-        t.fill("quill*", p -> p.z > 0 ? Ramp.hex(asleep ? "#2F5F80" : p.z > 1 ? "#6FC7F2" : "#3F86B4") : DARK.at(0.3));
-        if (asleep) {
-            t.light("quill*", p -> p.z > 1 ? Ramp.hex("#1F4C69") : 0);
-            return;
-        }
-        t.light("quill*", p -> p.z > 1 ? Ramp.hex("#6FC7F2") : p.z > 0 ? Ramp.hex("#2C6E98") : calling ? Ramp.hex("#5BB4E2") : 0);
-        if (calling) t.light("neck_*:front", p -> (p.fx == 0 || p.fx == p.fw - 1) && p.v % 4 < 2 ? Ramp.hex("#4FA6D6") : 0);
+        Colours colours = look.name().startsWith("b") ? NIGHT : look.name().startsWith("rare") ? FLASH : STORM;
+        paint(t, colours, look.name().endsWith("calling"), look.name().endsWith("asleep"), frame);
     }
 }

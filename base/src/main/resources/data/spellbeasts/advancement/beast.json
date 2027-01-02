@@ -1,0 +1,24 @@
+{
+  "parent": "spellbeasts:map",
+  "criteria": {
+    "any": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "any"
+    ]
+  ],
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "title": {
+      "translate": "advancements.spellbeasts.beast.title"
+    },
+    "description": "",
+    "icon": {
+      "id": "minecraft:iron_sword"
+    }
+  }
+}

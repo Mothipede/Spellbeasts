@@ -1,0 +1,6 @@
+{
+  "keymaster.stab": {"subtitle": "subtitles.spellbeasts.keymaster.stab", "sounds": [{"name": "minecraft:item.trident.hit_ground", "type": "event", "pitch": 0.576}, {"name": "minecraft:item.trident.hit_ground", "type": "event", "pitch": 0.6}, {"name": "minecraft:item.trident.hit_ground", "type": "event", "pitch": 0.624}],
+    "layers": [{"name": "minecraft:item.mace.smash_ground", "pitch": 0.75, "volume": 0.7}, {"name": "minecraft:entity.iron_golem.damage", "pitch": 0.6, "volume": 0.5}, {"name": "ground", "pitch": 0.55}, {"name": "ground", "pitch": 0.7, "volume": 0.7, "after": 4}]},
+  "keymaster.shut": {"subtitle": "subtitles.spellbeasts.keymaster.shut", "sounds": [{"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.576, "volume": 0.85}, {"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.6, "volume": 0.85}, {"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.624, "volume": 0.85}],
+    "layers": [{"name": "minecraft:entity.iron_golem.damage", "pitch": 0.65, "volume": 0.51}, {"name": "minecraft:block.chain.break", "pitch": 0.7, "volume": 0.85}, {"name": "minecraft:entity.ravager.step", "pitch": 0.9, "volume": 0.38}, {"name": "minecraft:block.chain.fall", "pitch": 0.8, "volume": 0.68, "after": 4}]}
+}

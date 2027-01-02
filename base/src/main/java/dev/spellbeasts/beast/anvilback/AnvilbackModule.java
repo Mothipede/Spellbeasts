@@ -1,0 +1,53 @@
+package dev.spellbeasts.beast.anvilback;
+
+import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.util.ModEntities;
+import dev.spellbeasts.util.ModSounds;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.enchantment.Enchantments;
+
+/** The Anvilback: an iron-shelled tortoise that can only be hurt from the front, best when it rears up. */
+public final class AnvilbackModule {
+    static final SoundEvent AMBIENT = sound("ambient");
+    static final SoundEvent STEP = sound("step");
+    static final SoundEvent HURT = sound("hurt");
+    static final SoundEvent DEATH = sound("death");
+    /** A hit on the shell, which does almost nothing. */
+    static final SoundEvent CLANG = sound("clang");
+    static final SoundEvent REAR = sound("rear");
+    static final SoundEvent SLAM = sound("slam");
+    static final SoundEvent BUTT = sound("butt");
+    static final SoundEvent RAKE = sound("rake");
+    /** A rare one, when its shell rushes over the ground. */
+    static final SoundEvent SPIN = sound("spin");
+    /** A rare one, when a stamp drives the hammer deeper into its crown. */
+    static final SoundEvent HAMMER = sound("hammer");
+
+    public static final BeastType<Anvilback> TYPE = BeastType.builder("anvilback", Anvilback::new)
+            .size(1.6F, 1.4F).health(170).strength(0.85F).rareHealth(1.1F).speed(2.2F)
+            .sounds(AMBIENT, HURT, DEATH)
+            .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1))
+            .color(0x8E9A78)
+            .attacks(Anvilback.STAMP, Anvilback.BUTT, Anvilback.BOULDER, Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE)
+            .rareAttacks(Anvilback.SPIN, Anvilback.QUAKE).rareScale(1.15F)
+            .gives(BeastGroup.DESERT, Enchantments.UNBREAKING, Enchantments.BLAST_PROTECTION)
+            .register();
+
+    /** The stone it rolls. It only lives for two seconds, so it is never saved. */
+    // Rolls on by itself on the client, like a falling block, so it needs few updates.
+    public static final EntityType<Boulder> BOULDER = ModEntities.fleeting("anvilback_boulder", Boulder::new, Boulder.SIZE, Boulder.SIZE, 8, 20);
+
+    private static SoundEvent sound(String name) {
+        return ModSounds.register("beast.anvilback." + name);
+    }
+
+    /** Loads this class, which registers all of this. */
+    public static void register() {
+    }
+
+    private AnvilbackModule() {
+    }
+}

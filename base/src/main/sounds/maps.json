@@ -1,0 +1,6 @@
+{
+  "map.near": {"subtitle": "subtitles.spellbeasts.map.near", "sounds": [{"name": "minecraft:block.respawn_anchor.ambient", "type": "event", "pitch": 0.576, "volume": 0.8}, {"name": "minecraft:block.respawn_anchor.ambient", "type": "event", "pitch": 0.6, "volume": 0.8}, {"name": "minecraft:block.respawn_anchor.ambient", "type": "event", "pitch": 0.624, "volume": 0.8}],
+    "layers": [{"name": "minecraft:entity.ravager.step", "pitch": 0.5, "volume": 0.12, "after": 6}]},
+  "map.fade": {"subtitle": "subtitles.spellbeasts.map.fade", "sounds": [{"name": "minecraft:block.beacon.deactivate", "type": "event", "pitch": 1.5, "volume": 0.5}],
+    "layers": [{"name": "minecraft:block.enchantment_table.use", "pitch": 0.6, "volume": 0.6}, {"name": "minecraft:item.book.page_turn", "pitch": 0.8, "volume": 0.8, "after": 4}]}
+}

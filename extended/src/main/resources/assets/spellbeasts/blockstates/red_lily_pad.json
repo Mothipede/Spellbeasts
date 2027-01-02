@@ -1,0 +1,44 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/red_lily_pad",
+        "weight": 7
+      },
+      {
+        "model": "spellbeasts:block/red_lily_pad",
+        "weight": 7,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/red_lily_pad",
+        "weight": 7,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/red_lily_pad",
+        "weight": 7,
+        "y": 270
+      },
+      {
+        "model": "spellbeasts:block/red_lily_pad_blossom",
+        "weight": 1
+      },
+      {
+        "model": "spellbeasts:block/red_lily_pad_blossom",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/red_lily_pad_blossom",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/red_lily_pad_blossom",
+        "weight": 1,
+        "y": 270
+      }
+    ]
+  }
+}

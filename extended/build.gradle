@@ -1,0 +1,34 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+evaluationDependsOn(':base')
+def mod = project(':base').sourceSets
+
+base { archivesName = 'spellbeasts-extended' }
+ext {
+    modId = 'spellbeasts_extended'
+    mixinPackage = 'dev.spellbeasts.extended.mixin'
+    models = 'art/models/extended'
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        spellbeasts {
+            sourceSet mod.main
+            sourceSet mod.client
+        }
+        spellbeasts_extended {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+apply from: rootProject.file('gradle/mod.gradle')
+
+// Built on Spellbeasts: the game can only start this mod together with it. The tests use the helpers of its tests.
+dependencies {
+    implementation mod.main.output
+    clientImplementation mod.client.output
+    gametestImplementation mod.gametest.output
+}

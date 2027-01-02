@@ -1,0 +1,49 @@
+{
+  "temperature": 0.7,
+  "downfall": 0.0,
+  "has_precipitation": false,
+  "effects": {
+    "water_color": "#1d1513",
+    "dry_foliage_color": "#8A5A34"
+  },
+  "carvers": [],
+  "attributes": {
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "minecraft:music.overworld.cherry_grove",
+        "min_delay": 12000,
+        "max_delay": 24000
+      }
+    },
+    "minecraft:visual/sky_color": "#b58d74",
+    "minecraft:visual/fog_color": "#dbad80"
+  },
+  "features": [
+    [],
+    [
+      "spellbeasts:caves"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "spellbeasts:pale_stone_deep"
+    ],
+    [],
+    [],
+    [
+      "spellbeasts:giant_trees",
+      "spellbeasts:forest_trees",
+      "spellbeasts:fallen_black_trees",
+      "spellbeasts:crimson_bushes",
+      "spellbeasts:crimson_strands",
+      "spellbeasts:red_flowers",
+      "spellbeasts:tall_ferns",
+      "spellbeasts:forest_ferns",
+      "spellbeasts:firecaps",
+      "spellbeasts:brambles",
+      "spellbeasts:crimson_grass"
+    ]
+  ]
+}

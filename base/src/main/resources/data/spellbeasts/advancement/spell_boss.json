@@ -1,0 +1,70 @@
+{
+  "parent": "spellbeasts:beast",
+  "criteria": {
+    "stormheron": {
+      "trigger": "minecraft:impossible"
+    },
+    "stormheron_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "nine_blades": {
+      "trigger": "minecraft:impossible"
+    },
+    "nine_blades_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "thousandshard": {
+      "trigger": "minecraft:impossible"
+    },
+    "thousandshard_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "cinder": {
+      "trigger": "minecraft:impossible"
+    },
+    "cinder_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "quiet_one": {
+      "trigger": "minecraft:impossible"
+    },
+    "quiet_one_rare": {
+      "trigger": "minecraft:impossible"
+    },
+    "mother_shell": {
+      "trigger": "minecraft:impossible"
+    },
+    "mother_shell_rare": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "stormheron",
+      "stormheron_rare",
+      "nine_blades",
+      "nine_blades_rare",
+      "thousandshard",
+      "thousandshard_rare",
+      "cinder",
+      "cinder_rare",
+      "quiet_one",
+      "quiet_one_rare",
+      "mother_shell",
+      "mother_shell_rare"
+    ]
+  ],
+  "display": {
+    "show_toast": false,
+    "announce_to_chat": false,
+    "title": {
+      "translate": "advancements.spellbeasts.spell_boss.title"
+    },
+    "description": "",
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "frame": "goal",
+    "hidden": true
+  }
+}

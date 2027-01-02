@@ -1,0 +1,4 @@
+{
+  "cursed_night.bell": {"subtitle": "subtitles.spellbeasts.cursed_night.bell", "sounds": [{"name": "minecraft:block.bell.use", "type": "event", "pitch": 0.48}, {"name": "minecraft:block.bell.use", "type": "event", "pitch": 0.5}, {"name": "minecraft:block.bell.use", "type": "event", "pitch": 0.52}],
+    "layers": [{"name": "minecraft:block.bell.use", "pitch": 0.5}, {"name": "minecraft:block.bell.resonate", "pitch": 0.5, "volume": 0.3, "after": 4}]}
+}

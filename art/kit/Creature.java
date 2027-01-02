@@ -14,8 +14,11 @@ public interface Creature {
      */
     record Look(String name, String base, String glow, int frames) { }
 
-    /** Name of the model file and of the texture folder. */
+    /** Name of the model file. */
     String id();
+
+    /** Name of the texture folder. Another one than its id if it is only another shape of that creature. */
+    default String folder() { return id(); }
 
     /** All looks, the usual one first. */
     List<Look> looks();
@@ -24,13 +27,7 @@ public interface Creature {
     void paint(Tex t, Look look, int frame);
 
     /** Boxes hidden by the game in this look, for the preview. "guard_*" stands for every box that starts that way. */
-    default List<String> hidden(Look look) { return List.of(); }
-
-    /** The part that stands for the creature in the journal. No picture is made when the model has no part of this name. */
-    default String head() { return "head"; }
-
-    /** How far that part is turned to the side and tipped towards the reader, in degrees. */
-    default double[] headTurn() { return new double[] {-32, 14}; }
+    default List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of(Halo.BOXES + "*"); }
 
     /** Whether a box is on such a list. */
     static boolean hides(List<String> hidden, Model.Box b) {

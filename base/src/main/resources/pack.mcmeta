@@ -1,0 +1,11 @@
+{
+  "pack": {"description": "Spellbeasts", "min_format": 104, "max_format": 129},
+  "fabric:overlays": {
+    "entries": [
+      {
+        "directory": "with_biomes_o_plenty",
+        "condition": {"condition": "fabric:all_mods_loaded", "values": ["biomesoplenty"]}
+      }
+    ]
+  }
+}

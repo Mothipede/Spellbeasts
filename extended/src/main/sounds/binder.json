@@ -1,0 +1,6 @@
+{
+  "keymaster.pull": {"subtitle": "subtitles.spellbeasts.keymaster.pull", "sounds": [{"name": "minecraft:entity.breeze.inhale", "type": "event", "pitch": 0.768, "volume": 0.8}, {"name": "minecraft:entity.breeze.inhale", "type": "event", "pitch": 0.8, "volume": 0.8}, {"name": "minecraft:entity.breeze.inhale", "type": "event", "pitch": 0.832, "volume": 0.8}],
+    "layers": [{"name": "minecraft:block.chain.break", "pitch": 0.7, "volume": 0.8, "after": 4}, {"name": "minecraft:entity.horse.step", "pitch": 0.6, "volume": 0.8, "after": 10}, {"name": "ground", "pitch": 0.7, "after": 10}]},
+  "keymaster.return": {"subtitle": "subtitles.spellbeasts.keymaster.return", "sounds": [{"name": "minecraft:block.chain.break", "type": "event", "pitch": 0.768, "volume": 0.8}, {"name": "minecraft:block.chain.break", "type": "event", "pitch": 0.8, "volume": 0.8}, {"name": "minecraft:block.chain.break", "type": "event", "pitch": 0.832, "volume": 0.8}],
+    "layers": [{"name": "minecraft:entity.breeze.jump", "pitch": 0.7, "volume": 0.7}, {"name": "minecraft:item.armor.equip_netherite", "pitch": 0.7, "volume": 0.8, "after": 8}]}
+}

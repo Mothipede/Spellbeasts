@@ -1,4 +1,0 @@
-{
-  "placement": {"type": "minecraft:random_spread", "salt": 316402977, "spacing": 16, "separation": 6},
-  "structures": [{"structure": "spellbeasts:hundredhide_arena", "weight": 1}]
-}

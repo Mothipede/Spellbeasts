@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "spellbeasts:block/petrified_bone",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "spellbeasts:block/petrified_bone"
+    },
+    "axis=z": {
+      "model": "spellbeasts:block/petrified_bone",
+      "x": 90
+    }
+  }
+}

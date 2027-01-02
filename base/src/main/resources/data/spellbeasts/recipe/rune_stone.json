@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    " S ",
+    "==="
+  ],
+  "key": {
+    "S": "minecraft:polished_blackstone_bricks",
+    "=": "minecraft:polished_blackstone_brick_slab",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "spellbeasts:rune_stone"
+  }
+}

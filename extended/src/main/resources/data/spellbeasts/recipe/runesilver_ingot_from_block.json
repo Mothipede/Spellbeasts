@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "show_notification": false,
+  "category": "misc",
+  "group": "runesilver_ingot",
+  "ingredients": [
+    "spellbeasts:runesilver_block"
+  ],
+  "result": {
+    "id": "spellbeasts:runesilver_ingot",
+    "count": 9
+  }
+}

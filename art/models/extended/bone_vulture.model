@@ -1,0 +1,294 @@
+# Bone Vulture: a bearded vulture, the bird that lives on bones and lets them fall from high up to break them. It stands hunched with its
+# wings folded like a coat. The parts in `bone` are the one it carries: it is only there while its claws are full.
+model bone_vulture
+class BoneVulture dev.spellbeasts.client.beast.bonevulture
+texture 128 128
+
+part whole 0 10 0
+  part body 0 12 1 -34 0 0
+    box torso -5 7 -7 10 10 11
+    box breast -4.5 7.6 -8.6 9 8 2
+    box rump -4 8 3.5 8 7 6
+    box vent 0 5 0 0 3 8
+    part tail 0 12.5 8.5 10 0 0
+      box tail_mid -2.5 12 8 5 1 15 grow=-0.2
+      part tail_l 1.6 12 8.5 -3 9 0
+        box tail_l -0.6 11.5 8.5 4 1 11 grow=-0.2
+      mirror tail_l
+    part wing_l 5 15.8 -4.6 -97 -95 0
+      box wing_arm_l 5 15.2 -6 13 2 5
+      box wing_cover_l 5.6 14.3 -5 10 1 5
+      part feathers_l 9 15.8 -1 -13 0 0
+        box second_a_l 5 15.20 -2 3 1 9 grow=-0.12
+        box second_b_l 7.9 15.34 -2 3 1 10 grow=-0.12
+        box second_c_l 10.8 15.20 -2 3 1 11 grow=-0.12
+        box second_d_l 13.7 15.34 -2 3 1 11 grow=-0.12
+        box second_e_l 16.6 15.20 -2 3 1 10 grow=-0.12
+      part hand_l 17.6 15.8 -4.6 0 2 0
+        box hand_l 17.6 15.3 -5.8 9 1 5 grow=-0.05
+        part prim_a_l 25 15.6 -5.4
+          box prim_a_l 25 15.00 -6.4 13 1 2 grow=-0.12
+        part prim_b_l 24 15.6 -3.6
+          box prim_b_l 24 15.13 -4.6 14 1 2 grow=-0.10
+        part prim_c_l 22.6 15.6 -1.8
+          box prim_c_l 22.6 15.00 -2.8 14 1 2 grow=-0.12
+        part prim_d_l 20.6 15.6 0
+          box prim_d_l 20.6 15.13 -1 13 1 2 grow=-0.10
+        part prim_e_l 18.6 15.6 1.8
+          box prim_e_l 18.6 15.00 0.8 12 1 2 grow=-0.12
+    mirror wing_l
+    part collar 0 14 -7 20 0 0
+      box ruff -4.5 11 -10 9 7 4 grow=0.06
+      box ruff_low -3.5 9.6 -9.6 7 3 3 grow=-0.1
+    part neck 0 14.6 -8 -26 0 0
+      box neck -1.5 13.2 -15.6 3 3 8
+      box spine_a -0.5 15.8 -11.4 1 1 1
+      box spine_b -0.5 15.8 -13.8 1 1 1 like=spine_a
+      part neck_up 0 14.8 -15 64 0 0
+        box neck_up -1.5 13.2 -21 3 3 7 grow=-0.12
+        box spine_c -0.5 15.8 -17 1 1 1 like=spine_a
+        box spine_d -0.5 15.8 -19.4 1 1 1 like=spine_a
+        part head 0 14.8 -20.6 26 0 0
+          box skull -2.5 12.6 -25 5 5 5
+          box cheek -2 11.6 -24 4 1 3
+          box beak -1.5 13 -29 3 3 4
+          box hook -1 10.4 -30.4 2 5 2
+          part jaw 0 13 -24.6 6 0 0
+            box jaw -1 11.8 -28 2 1 4
+  part thigh_l 2.8 9 0.6 22 0 0
+    box thigh_l 0.5 3.4 -1.9 5 6 5
+    part shin_l 2.8 4.6 0.6 -40 0 0
+      box shin_l 1.8 0.6 -0.5 2 5 2 grow=0.05
+      part foot_l 2.8 0.8 0.5 18 0 0
+        box toe_l 2.2 -0.3 -4 1 1 6 grow=0.1
+        box talon_l 2.2 -1.1 -6 1 2 2 grow=0.02
+        box spur_l 2.2 -0.3 1.6 1 1 3
+        part toe_out_l 2.9 0.3 0.3 0 -36 0
+          box toe_out_l 2.4 -0.3 -3.7 1 1 5 grow=0.04
+          box talon_out_l 2.4 -1.1 -5.6 1 2 2 grow=-0.06
+        part toe_in_l 2.9 0.3 0.3 0 20 0
+          box toe_in_l 2.3 -0.3 -3.4 1 1 4
+          box talon_in_l 2.3 -1 -4.9 1 2 2 grow=-0.1
+  mirror thigh_l
+  part bone 0 0 0
+    box bone_shaft -6 -2.5 -1 12 2 2
+    box bone_end_a 5.4 -3.4 -1.9 3 2 2
+    box bone_end_b 5.25 -1.7 -0.2 3 2 2
+    box bone_end_c -8.4 -3.4 -0.2 3 2 2
+    box bone_end_d -8.25 -1.7 -1.9 3 2 2
+
+leg l thigh_l shin_l foot_l
+leg r thigh_r shin_r foot_r
+
+# It has all the time in the world: hunched, and only the head turns after you.
+anim idle 80 loop
+  body wave rot 0.8,0,0 times=2
+  neck rot 0:0,0,0 20:0,0,0 26:-10,16,0 50:-10,16,0 56:6,-10,0 74:6,-10,0 80:0,0,0
+  head rot 0:0,0,0 20:0,0,0 24:0,20,-10 50:0,20,-10 53:0,-20,14/l 74:0,-20,14 78:0,0,0 80:0,0,0
+  jaw rot 0:0,0,0 60:0,0,0 62:14,0,0 64:0,0,0/l 66:14,0,0 68:0,0,0/l 80:0,0,0
+  tail rot 0:0,0,0 30:0,0,0 34:8,0,0 38:0,0,0 80:0,0,0
+  wing_l rot 0:0,0,0 40:0,0,0 44:0,10,-9 49:0,0,0 80:0,0,0
+  wing_r same wing_l
+  bone scale 0:0.01,0.01,0.01
+
+# A rolling, bow-legged walk.
+anim walk 16 loop
+  whole wave pos 0,0.5,0 bias=0,-0.6,0 times=2
+  whole wave rot 0,5,5
+  neck wave rot 5,0,0 times=2 phase=0.2
+  head wave rot -4,-4,-4 times=1
+  wing_l wave rot 0,3,-4 bias=0,4,-4 times=2
+  wing_r same wing_l
+  bone scale 0:0.01,0.01,0.01
+  foot l step stride=8 lift=3 phase=0 duty=0.6
+  foot r step stride=8 lift=3 phase=0.5 duty=0.6
+
+# Slow deep strokes, then a long glide.
+anim fly 32 loop
+  whole wave pos 0,1.2,0 phase=0.6
+  whole rot 0:24,0,0
+  neck rot 0:-26,0,0
+  head wave rot 0,8,0 bias=0,0,0
+  wing_l rot 0:97,95,-40 4:97,97,-10 8:95,92,30 11:93,88,12 15:97,95,-24 20:97,95,-12 28:97,95,-14 32:97,95,-40
+  wing_r same wing_l
+  hand_l rot 0:0,-2,-4 4:0,-2,-26 8:0,-2,8 11:0,-10,36 15:0,-2,-6 20:0,-2,-10 28:0,-2,-10 32:0,-2,-4
+  hand_r same hand_l
+  tail wave rot 4,0,0 bias=10,0,0
+  tail_l rot 0:0,12,0
+  tail_r same tail_l
+  thigh_l,thigh_r rot 0:40,0,0
+  shin_l,shin_r rot 0:20,0,0
+  foot_l,foot_r rot 0:36,0,0
+  bone scale 0:0.01,0.01,0.01
+  prim_a_l rot 0:0,-8,0
+  prim_b_l rot 0:0,-23,0
+  prim_c_l rot 0:0,-38,0
+  prim_d_l rot 0:0,-53,0
+  prim_e_l rot 0:0,-68,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
+
+# On the ground with its beak round the bone, too greedy to let go. One wing drags, the other one beats.
+anim open 40 loop
+  whole pos 0:0,-3,0
+  whole wave rot 0,3,0 bias=26,0,-8 times=2
+  neck wave rot 4,6,0 bias=22,0,0 times=2
+  head wave rot 4,0,8 bias=6,0,0 times=4
+  jaw wave rot 6,0,0 bias=16,0,0 times=4
+  wing_l rot 0:97,78,20 10:97,84,16 20:97,78,20 30:97,84,16 40:97,78,20
+  hand_l rot 0:0,-20,6
+  wing_r rot 0:97,-90,-24 5:97,-96,14 9:97,-88,-30 14:97,-96,14 19:97,-88,-30 26:97,-90,-24 40:97,-90,-24
+  hand_r rot 0:0,10,-6 5:0,4,-24 9:0,8,10 14:0,4,-24 19:0,8,10 26:0,10,-6 40:0,10,-6
+  bone scale 0:1,1,1
+  bone pos 0:0,3.4,-13
+  bone wave rot 0,10,4 times=2
+  foot l path 0:1.4,3,-1
+  foot r path 0:-1.4,3,1.5
+  prim_a_l rot 0:0,-7,0
+  prim_b_l rot 0:0,-21,0
+  prim_c_l rot 0:0,-34,0
+  prim_d_l rot 0:0,-48,0
+  prim_e_l rot 0:0,-61,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
+
+anim death 20
+  whole pos 0:0,0,0 4:0,1,1 10:0,-2,2 13:0,-4,2/l 15:0,-3.2,2 20:0,-4,2
+  whole rot 0:0,0,0 4:-16,0,8 10:-80,0,16 13:-126,0,8/l 20:-126,0,8
+  neck rot 0:0,0,0 6:-40,0,0 13:-20,24,0 20:-26,30,0
+  jaw rot 0:0,0,0 6:30,0,0 20:20,0,0
+  wing_l rot 0:0,0,0 5:80,70,-40 12:92,84,-8 20:92,80,2
+  wing_r rot 0:0,0,0 5:80,-70,40 12:92,-84,8 20:92,-72,-4
+  tail rot 0:0,0,0 8:30,0,0 14:-24,0,0 20:-22,0,0
+  thigh_l rot 0:0,0,0 12:-20,0,0 20:-6,0,0
+  thigh_r rot 0:0,0,0 12:-10,0,0 20:10,0,0
+  foot_l,foot_r rot 0:0,0,0 12:40,0,0 20:60,0,0
+  bone scale 0:0.01,0.01,0.01
+  prim_a_l rot 0:0,0,0 5:0,-8,0 20:0,-6,0
+  prim_b_l rot 0:0,0,0 5:0,-23,0 20:0,-18,0
+  prim_c_l rot 0:0,0,0 5:0,-38,0 20:0,-30,0
+  prim_d_l rot 0:0,0,0 5:0,-53,0 20:0,-42,0
+  prim_e_l rot 0:0,0,0 5:0,-68,0 20:0,-54,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
+
+# In the air: hangs with its wings high and its claws open, folds up, comes down and throws its prey into the air.
+anim swoop 62 marks=20,12,30
+  whole pos 0:0,0,0 10:0,3,2 18:0,1,2 24:0,0,-2 32:0,0,-1 40:0,2,0 62:0,0,0
+  whole rot 0:24,0,0 10:-14,0,0 15:10,0,0 20:54,0,0 27:40,0,0 31:-26,0,0 40:-10,0,0 62:24,0,0
+  neck rot 0:-26,0,0 10:10,0,0 20:-40,0,0 27:-30,0,0 31:10,0,0 62:-26,0,0
+  jaw rot 0:0,0,0 8:20,0,0 26:26,0,0 32:0,0,0 62:0,0,0
+  wing_l rot 0:97,95,-16 5:97,95,30 10:97,97,-62 14:97,97,-64 19:60,48,-26 26:56,44,-22 30:100,100,-58 35:94,90,40 40:97,95,-52 46:94,90,34 52:97,95,-46 57:94,90,20 62:97,95,-16
+  wing_r same wing_l
+  hand_l rot 0:0,-2,0 10:0,2,-10 19:0,-44,0 26:0,-44,0 30:0,2,-8 35:0,-6,16 40:0,-2,-20 46:0,-6,16 52:0,-2,-20 57:0,-6,10 62:0,-2,0
+  hand_r same hand_l
+  tail rot 0:10,0,0 10:34,0,0 20:0,0,0 27:0,0,0 31:-36,0,0 40:0,0,0 62:10,0,0
+  tail_l rot 0:0,12,0 10:0,24,0 20:0,-4,0 27:0,-4,0 31:0,26,0 62:0,12,0
+  tail_r same tail_l
+  thigh_l,thigh_r rot 0:40,0,0 8:-20,0,0 16:-20,0,0 20:20,0,0 26:-50,0,0 31:-60,0,0 38:-10,0,0 48:40,0,0 62:40,0,0
+  shin_l,shin_r rot 0:20,0,0 62:20,0,0
+  foot_l,foot_r rot 0:36,0,0 8:-10,0,0 20:36,0,0 27:-30,0,0 33:40,0,0 62:36,0,0
+  bone scale 0:0.01,0.01,0.01
+  prim_a_l rot 0:0,-8,0 14:0,-8,0 19:0,-1,0 26:0,-1,0 30:0,-8,0 62:0,-8,0
+  prim_b_l rot 0:0,-23,0 14:0,-23,0 19:0,-3,0 26:0,-3,0 30:0,-23,0 62:0,-23,0
+  prim_c_l rot 0:0,-38,0 14:0,-38,0 19:0,-6,0 26:0,-6,0 30:0,-38,0 62:0,-38,0
+  prim_d_l rot 0:0,-53,0 14:0,-53,0 19:0,-8,0 26:0,-8,0 30:0,-53,0 62:0,-53,0
+  prim_e_l rot 0:0,-68,0 14:0,-68,0 19:0,-10,0 26:0,-10,0 30:0,-68,0 62:0,-68,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
+
+# In the air: brings up a great bone in its claws, rises with it, and lets it go.
+anim drop 48 marks=24,2,22
+  whole pos 0:0,0,0 10:0,-1,0 20:0,2,0 24:0,2,0 27:0,4,0 48:0,0,0
+  whole rot 0:24,0,0 12:-6,0,0 22:-14,0,0 26:-4,0,0 48:24,0,0
+  neck rot 0:-26,0,0 12:20,0,0 24:30,0,0 30:30,0,0 48:-26,0,0
+  jaw rot 0:0,0,0 22:0,0,0 26:28,0,0 34:0,0,0 48:0,0,0
+  wing_l rot 0:97,95,-30 4:94,90,34 8:97,95,-56 12:94,90,40 16:97,95,-58 20:94,90,40 24:97,95,-58 30:94,90,20 38:97,95,-20 48:97,95,-30
+  wing_r same wing_l
+  hand_l rot 0:0,-2,-4 4:0,-6,16 8:0,-2,-22 12:0,-6,18 16:0,-2,-22 20:0,-6,18 24:0,-2,-22 30:0,-6,14 38:0,-2,-10 48:0,-2,-4
+  hand_r same hand_l
+  tail rot 0:10,0,0 14:-20,0,0 26:-24,0,0 48:10,0,0
+  tail_l rot 0:0,12,0 14:0,24,0 26:0,24,0 48:0,12,0
+  tail_r same tail_l
+  thigh_l,thigh_r rot 0:40,0,0 10:-8,0,0 24:-8,0,0 27:-20,0,0 48:40,0,0
+  foot_l,foot_r rot 0:36,0,0 8:0,0,0 10:30,0,0 24:30,0,0 26:-20,0,0/l 40:36,0,0 48:36,0,0
+  bone scale 0:0.01,0.01,0.01 6:0.01,0.01,0.01 7:1,1,1/l 24:1,1,1 25:0.01,0.01,0.01/l 48:0.01,0.01,0.01
+  prim_a_l rot 0:0,-8,0
+  prim_b_l rot 0:0,-23,0
+  prim_c_l rot 0:0,-38,0
+  prim_d_l rot 0:0,-53,0
+  prim_e_l rot 0:0,-68,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
+
+# On the ground: stretches up with half-open wings, and hacks down with its hooked beak.
+anim peck 27 marks=12,3,12
+  whole pos 0:0,0,0 9:0,0.6,1.5 12:0,0.8,2 14:0,-1.5,-4.5/l 19:0,-1,-3 27:0,0,0
+  whole rot 0:0,0,0 9:-12,0,0 12:-15,0,0 14:28,0,0/l 19:20,0,0 27:0,0,0
+  neck rot 0:0,0,0 9:-34,0,0 12:-40,0,0 14:16,0,0/l 19:10,0,0 27:0,0,0
+  head rot 0:0,0,0 9:14,0,0 12:18,0,0 14:10,0,0/l 27:0,0,0
+  jaw rot 0:0,0,0 10:26,0,0 13:30,0,0 14:0,0,0/l 27:0,0,0
+  wing_l rot 0:0,0,0 10:60,50,-30 14:70,60,10/l 20:40,34,0 27:0,0,0
+  wing_r same wing_l
+  tail rot 0:0,0,0 11:-12,0,0 15:24,0,0 27:0,0,0
+  bone scale 0:0.01,0.01,0.01
+  foot l,r stay
+  prim_a_l rot 0:0,0,0 10:0,-6,0 14:0,-8,0 20:0,-5,0 27:0,0,0
+  prim_b_l rot 0:0,0,0 10:0,-16,0 14:0,-23,0 20:0,-14,0 27:0,0,0
+  prim_c_l rot 0:0,0,0 10:0,-27,0 14:0,-38,0 20:0,-23,0 27:0,0,0
+  prim_d_l rot 0:0,0,0 10:0,-37,0 14:0,-53,0 20:0,-32,0 27:0,0,0
+  prim_e_l rot 0:0,0,0 10:0,-48,0 14:0,-68,0 20:0,-41,0 27:0,0,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
+
+# Beats its wings where it is and shakes itself, and bones fall out of its feathers.
+anim bones 85 marks=20,45,20
+  whole pos 0:0,0,0 16:0,2,0 65:0,2,0 85:0,0,0
+  whole rot 0:24,0,0 14:-20,0,0 20:-20,0,0 65:-20,0,0 85:24,0,0
+  whole wave rot 0,0,9 from=14 to=65 times=9
+  neck rot 0:-26,0,0 14:16,0,0 65:16,0,0 85:-26,0,0
+  head wave rot 0,26,0 from=14 to=65 times=8
+  jaw rot 0:0,0,0 6:24,0,0 14:0,0,0 65:0,0,0 85:0,0,0
+  wing_l rot 0:97,95,-52 4:94,90,36 8:97,95,-52 12:94,90,36 16:97,95,-52 20:94,90,36 24:97,95,-52 28:94,90,36 32:97,95,-52 36:94,90,36 40:97,95,-52 44:94,90,36 48:97,95,-52 52:94,90,36 56:97,95,-52 60:94,90,36 64:97,95,-52 68:94,90,36 72:97,95,-52 76:94,90,36 80:97,95,-52 84:94,90,36 85:97,95,-30
+  wing_r same wing_l
+  hand_l rot 0:0,-2,-20 4:0,-6,16 8:0,-2,-20 12:0,-6,16 16:0,-2,-20 20:0,-6,16 24:0,-2,-20 28:0,-6,16 32:0,-2,-20 36:0,-6,16 40:0,-2,-20 44:0,-6,16 48:0,-2,-20 52:0,-6,16 56:0,-2,-20 60:0,-6,16 64:0,-2,-20 68:0,-6,16 72:0,-2,-20 76:0,-6,16 80:0,-2,-20 84:0,-6,16 85:0,-2,-4
+  hand_r same hand_l
+  tail rot 0:10,0,0 14:-16,0,0 65:-16,0,0 85:10,0,0
+  tail_l rot 0:0,12,0 14:0,24,0 65:0,24,0 85:0,12,0
+  tail_r same tail_l
+  thigh_l,thigh_r rot 0:40,0,0 12:0,0,0 65:0,0,0 85:40,0,0
+  foot_l,foot_r rot 0:36,0,0 12:0,0,0 65:0,0,0 85:36,0,0
+  bone scale 0:0.01,0.01,0.01
+  prim_a_l rot 0:0,-8,0
+  prim_b_l rot 0:0,-23,0
+  prim_c_l rot 0:0,-38,0
+  prim_d_l rot 0:0,-53,0
+  prim_e_l rot 0:0,-68,0
+  prim_a_r same prim_a_l
+  prim_b_r same prim_b_l
+  prim_c_r same prim_c_l
+  prim_d_r same prim_d_l
+  prim_e_r same prim_e_l
