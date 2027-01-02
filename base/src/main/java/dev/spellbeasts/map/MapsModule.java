@@ -14,13 +14,14 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 /** Maps to lairs: the enchanting table that makes them, and the trail they show. */
 public final class MapsModule {
     /** Whose lairs a map leads to. */
     static final DataComponentType<BeastGroup> GROUP = component("map_group", BeastGroup.CODEC);
-    /** Its level. Maps that weren't made at a table have none and are as good as the best. */
-    static final DataComponentType<MapStrength> STRENGTH = component("map_strength", MapStrength.CODEC);
+    /** Its level, see {@link MapLevels}. Maps that weren't made at a table have none. */
+    static final DataComponentType<Integer> LEVEL = component("map_level", Codec.intRange(0, MapItemSavedData.MAX_SCALE));
     /** The one lair. A map from a chest has none until somebody holds it for the first time. */
     static final DataComponentType<LairTarget> TARGET = component("map_target", LairTarget.CODEC);
 

@@ -201,7 +201,7 @@ public final class Founder extends Shapeshifter {
     }
 
     @Override
-    protected boolean isRareShape(int number) {
+    protected boolean isNextShapeRare() {
         return false;
     }
 

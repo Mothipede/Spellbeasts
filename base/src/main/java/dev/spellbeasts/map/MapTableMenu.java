@@ -45,11 +45,8 @@ public final class MapTableMenu extends AbstractContainerMenu {
     private static final int OWN_SLOTS = 4;
     /** The time in each tick that the search may take. A tick has 50 million. */
     private static final long SEARCH_NANOS = 10_000_000;
-
-    /** Why the table refuses a map. */
-    public enum Refusal {
-        NONE, NEEDS_MEDIUM, NEEDS_STRONG, NO_LAIRS
-    }
+    /** What {@link #neededLevel} says if there is no lair. */
+    private static final int NO_LAIRS = -1;
 
     private final Container inputs = new SimpleContainer(INPUTS) {
         @Override
@@ -61,8 +58,8 @@ public final class MapTableMenu extends AbstractContainerMenu {
     private final ResultContainer result = new ResultContainer();
     private final ContainerLevelAccess access;
     private final Player player;
-    /** The best maps it can enchant, and what empty ones become. Only known on the server. */
-    private final MapStrength strength;
+    /** The largest maps it can enchant, and what empty ones become. Only known on the server. */
+    private final int level;
     /** How much lapis and how many of the thing one map takes, which the client is told. */
     private final DataSlot lapisCost = addDataSlot(DataSlot.standalone());
     private final DataSlot placeCost = addDataSlot(DataSlot.standalone());
@@ -82,8 +79,8 @@ public final class MapTableMenu extends AbstractContainerMenu {
     public MapTableMenu(int containerId, Inventory inventory, ContainerLevelAccess access, int shelves) {
         super(MapsModule.MAP_TABLE, containerId);
         this.access = access;
-        strength = MapStrength.of(shelves);
-        boolean isMax = shelves >= MapStrength.ALL_SHELVES;
+        level = MapLevels.ofTable(shelves);
+        boolean isMax = shelves >= MapLevels.ALL_SHELVES;
         lapisCost.set(isMax ? 1 : 3);
         placeCost.set(isMax ? 1 : 2);
         player = inventory.player;
@@ -158,8 +155,14 @@ public final class MapTableMenu extends AbstractContainerMenu {
         return looking.get() != 0;
     }
 
-    public Refusal refusal() {
-        return Refusal.values()[refusal.get()];
+    /** Whether there is no lair of this land on the map. */
+    public boolean hasNoLairs() {
+        return refusal.get() == NO_LAIRS;
+    }
+
+    /** The level that the table would have to have for this map, or 0 if it has it. */
+    public int neededLevel() {
+        return Math.max(0, refusal.get());
     }
 
     /** Starts to look for a lair as soon as the map and the land are known. Only on the server, which then tells the client. */
@@ -171,8 +174,7 @@ public final class MapTableMenu extends AbstractContainerMenu {
                 Wish now = wish(here, pos);
                 if (!Objects.equals(now, wish)) {
                     wish = now;
-                    search = now == null || now.strength.compareTo(strength) > 0 ? null
-                            : MapTrail.searchFor(now.level, now.from, now.strength.range(), now.group, player);
+                    search = now == null || now.mapLevel > this.level ? null : LairSearch.onLand(now.there, now.middle, now.mapLevel, now.group, player);
                 }
                 layOut();
                 broadcastChanges();
@@ -196,19 +198,13 @@ public final class MapTableMenu extends AbstractContainerMenu {
     private void layOut() {
         StructureStart lair = search != null && search.isDone() ? search.nearest() : null;
         looking.set(search != null && !search.isDone() ? 1 : 0);
-        MapStrength needed = neededStrength();
-        refusal.set((needed.compareTo(strength) > 0 ? needed == MapStrength.STRONG ? Refusal.NEEDS_STRONG : Refusal.NEEDS_MEDIUM
-                : search != null && search.isDone() && lair == null ? Refusal.NO_LAIRS : Refusal.NONE).ordinal());
-        result.setItem(0, wish != null && lair != null && hasPlace() && hasLapis()
-                ? LairMapItem.enchant(inputs.getItem(MAP), wish.group, wish.strength, LairTarget.of(wish.level, lair)) : ItemStack.EMPTY);
-    }
-
-    /** What a map in the table takes at least. The client doesn't know how large it is. */
-    private MapStrength neededStrength() {
-        return access.evaluate((level, pos) -> {
+        int mapLevel = access.evaluate((level, pos) -> {
             MapItemSavedData land = land(level);
-            return land == null ? MapStrength.WEAK : MapStrength.ofScale(land.scale);
-        }, MapStrength.WEAK);
+            return land == null ? 0 : (int) land.scale;
+        }, 0);
+        refusal.set(mapLevel > level ? mapLevel : search != null && search.isDone() && lair == null ? NO_LAIRS : 0);
+        result.setItem(0, wish != null && lair != null && hasPlace() && hasLapis()
+                ? LairMapItem.enchant(inputs.getItem(MAP), wish.group, wish.mapLevel, LairTarget.of(wish.there, lair)) : ItemStack.EMPTY);
     }
 
     /** What is drawn on the map in the table, or null if it is empty. */
@@ -227,7 +223,7 @@ public final class MapTableMenu extends AbstractContainerMenu {
         MapItemSavedData land = land(here);
         if (land != null) {
             ServerLevel there = here.getServer().getLevel(land.dimension);
-            return there == null ? null : new Wish(there, new BlockPos(land.centerX, 0, land.centerZ), neededStrength(), group, map.get(DataComponents.MAP_ID));
+            return there == null ? null : new Wish(there, new BlockPos(land.centerX, 0, land.centerZ), land.scale, group, map.get(DataComponents.MAP_ID));
         }
         if (!map.is(Items.MAP)) {
             return null;
@@ -236,11 +232,13 @@ public final class MapTableMenu extends AbstractContainerMenu {
         ServerLevel there = hasLairs(here, group) ? here : StreamSupport.stream(here.getServer().getAllLevels().spliterator(), false)
                 .filter(level -> hasLairs(level, group)).findFirst().orElse(here);
         double scale = DimensionType.getTeleportationScale(here.dimensionType(), there.dimensionType());
-        return new Wish(there, BlockPos.containing(table.getX() * scale, 0, table.getZ() * scale), strength, group, null);
+        // The same piece of land that the game would draw there.
+        MapItemSavedData fresh = MapItemSavedData.createFresh(table.getX() * scale, table.getZ() * scale, (byte) this.level, true, false, there.dimension());
+        return new Wish(there, new BlockPos(fresh.centerX, 0, fresh.centerZ), this.level, group, null);
     }
 
     private boolean hasLairs(ServerLevel level, BeastGroup group) {
-        return !MapTrail.searchFor(level, BlockPos.ZERO, 0, group, player).isDone();
+        return !LairSearch.onLand(level, BlockPos.ZERO, 0, group, player).isDone();
     }
 
     private void pay(Player taker) {
@@ -296,8 +294,8 @@ public final class MapTableMenu extends AbstractContainerMenu {
         access.execute((level, pos) -> clearContainer(player, inputs));
     }
 
-    /** A search for the lairs of a land around this place. Each drawn map has its own, because the land on it counts. */
-    private record Wish(ServerLevel level, BlockPos from, MapStrength strength, BeastGroup group, @Nullable MapId map) {
+    /** A search for the lairs of a group on the land of a map, which has this middle. */
+    private record Wish(ServerLevel there, BlockPos middle, int mapLevel, BeastGroup group, @Nullable MapId map) {
     }
 
     /** One of the three things that a map is made of. */

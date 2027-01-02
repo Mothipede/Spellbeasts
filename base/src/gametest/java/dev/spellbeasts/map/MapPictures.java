@@ -88,11 +88,11 @@ public final class MapPictures implements FabricClientGameTest {
         sheet.shoot("table, empty");
         over(MapTableMenu.PLACE);
         sheet.shoot("table, pointing at an empty slot");
-        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.BONE, 5), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI, 2)));
+        // Every map of this size has caves below it, and lairs in them.
+        put(Map.of(MapTableMenu.PLACE, new ItemStack(BeastGroup.CAVES.mapItem(), 5), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI, 2)));
         mouse(-20, -20);
         sheet.shoot("table, something is missing");
         put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI, 9)));
-        sheet.shoot("table, still looking");
         untilReady();
         over(MapTableMenu.RESULT);
         sheet.shoot("table, ready");
@@ -100,7 +100,7 @@ public final class MapPictures implements FabricClientGameTest {
         context.waitTicks(5);
         sheet.shoot("table, the map in hand");
         boolean isMade = world.getServer().computeOnServer(server ->
-                LairMapItem.groupOf(player(server).containerMenu.getCarried()) == BeastGroup.DESERT);
+                LairMapItem.groupOf(player(server).containerMenu.getCarried()) == BeastGroup.CAVES);
         if (!isMade) {
             throw new AssertionError("The click made no map");
         }
@@ -111,17 +111,17 @@ public final class MapPictures implements FabricClientGameTest {
             player.containerMenu.setCarried(ItemStack.EMPTY);
             player.openMenu(player.level().getBlockState(table).getMenuProvider(player.level(), table));
         });
-        put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP), MapTableMenu.PLACE, new ItemStack(Items.BONE), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI)));
+        put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP), MapTableMenu.PLACE, new ItemStack(BeastGroup.PLAINS.mapItem()), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI)));
         untilReady();
         mouse(-20, -20);
         sheet.shoot("table, all bookshelves");
         // A drawn map keeps its land, and has no lair of the Nether on it. An empty one leads to the Nether from here.
         drawn(3);
-        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.FEATHER)));
+        put(Map.of(MapTableMenu.PLACE, new ItemStack(BeastGroup.DEEP_CAVES.mapItem())));
         untilReady();
         over(MapTableMenu.RESULT);
         sheet.shoot("table, a drawn map again");
-        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.GLOWSTONE_DUST)));
+        put(Map.of(MapTableMenu.PLACE, new ItemStack(BeastGroup.NETHER.mapItem())));
         mouse(-20, -20);
         sheet.shoot("table, no lairs");
         put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP)));
@@ -132,12 +132,14 @@ public final class MapPictures implements FabricClientGameTest {
             EnchantingTableBlock.BOOKSHELF_OFFSETS.forEach(offset -> player.level().setBlockAndUpdate(table.offset(offset), Blocks.AIR.defaultBlockState()));
             player.openMenu(player.level().getBlockState(table).getMenuProvider(player.level(), table));
         });
-        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.FEATHER)));
+        put(Map.of(MapTableMenu.PLACE, new ItemStack(BeastGroup.DEEP_CAVES.mapItem())));
         for (int scale = 2; scale <= 3; scale++) {
             drawn(scale);
             mouse(-20, -20);
-            sheet.shoot("table, too weak for a map of size " + scale);
+            sheet.shoot("table, too few bookshelves for a map of level " + scale);
         }
+        over(MapTableMenu.MAP);
+        sheet.shoot("table, pointing at a drawn map");
         context.setScreen(() -> null);
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);

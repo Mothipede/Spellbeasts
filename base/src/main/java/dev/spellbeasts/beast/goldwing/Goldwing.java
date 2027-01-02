@@ -1,23 +1,20 @@
 package dev.spellbeasts.beast.goldwing;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.WingControl;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -31,7 +28,6 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -43,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A magpie that dives at players, takes a gem or ingot and flies off with it to the next perch, where it loses it.
+ * A magpie that dives at players, takes what they are holding and flies off with it to the next perch, where it loses it.
  * In the base mod it guards a lair instead: it attacks on sight, and goes on fighting with the loot in its beak until somebody
  * takes that from it. A rare one, armed with blades from its hoard, dives three times in a row with a steel spur on each foot,
  * throws feathers and the blades of its wings three times, through the gaps between the first ones, and spins with wings and tail
@@ -64,9 +60,6 @@ public final class Goldwing extends BeastEntity {
     static final Attack WHIRL = new Attack("whirl", 14, 10, 18, 2.6F, 13);
     /** Rare: it flies over its target and lets a row of blades fall, turns round and lays a second row across the first. */
     static final Attack BOMBS = new Attack("bombs", 20, 48, 24, 13, 10);
-
-    /** What it likes to steal. */
-    static final TagKey<Item> LOOT = TagKey.create(Registries.ITEM, Spellbeasts.id("goldwing_loot"));
 
     /** Blocks a tick, a little slower than a sprinting player. */
     private static final double FLIGHT_SPEED = 5.2 / 20;
@@ -110,7 +103,7 @@ public final class Goldwing extends BeastEntity {
     /** How far it carries what it stole. */
     private static final int ESCAPE = 20;
     private static final int PERCH_TICKS = 50;
-    /** How long it leaves everyone's pockets alone after a theft. */
+    /** How long it leaves everyone's hands alone after a theft. */
     private static final int NEXT_THEFT = 60 * 20;
 
     private final PathNavigation wings = navigation;
@@ -175,7 +168,7 @@ public final class Goldwing extends BeastEntity {
         return extra().keepsToLair();
     }
 
-    /** Outside of a lair it leaves everyone in peace who has nothing to steal and didn't hurt it. */
+    /** Outside of a lair it leaves everyone in peace who holds nothing and didn't hurt it. */
     @Override
     public boolean canAttack(LivingEntity target) {
         return super.canAttack(target) && (isBorrowed() || guardsLair() || !(target instanceof Player player)
@@ -188,13 +181,21 @@ public final class Goldwing extends BeastEntity {
      */
     private boolean wantsToRob(Player player) {
         return !isBorrowed() && canFly() && loot().isEmpty() && level().getGameTime() >= nextTheft && !player.hasInfiniteMaterials()
-                && !lootOf(player).isEmpty();
+                && handToRob(player) != null;
     }
 
-    /** Every stack it could steal from: the whole inventory and the off hand, but nothing that is worn. */
-    private static List<ItemStack> lootOf(Player player) {
-        return Stream.concat(player.getInventory().getNonEquipmentItems().stream(), Stream.of(player.getOffhandItem()))
-                .filter(stack -> stack.is(LOOT)).toList();
+    /**
+     * The hand it takes from, or null: the main hand, and the other one only if that has nothing for it. It leaves a Totem of Undying
+     * alone, because in its beak the totem would save the bird.
+     */
+    private static @Nullable InteractionHand handToRob(Player player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack held = player.getItemInHand(hand);
+            if (!held.isEmpty() && !held.has(DataComponents.DEATH_PROTECTION)) {
+                return hand;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -470,11 +471,11 @@ public final class Goldwing extends BeastEntity {
         }
     }
 
-    /** Takes one gem or ingot, two of the same from level III, out of the inventory and into its beak. */
+    /** Takes all that the player has in that hand into its beak. */
     private void rob(ServerPlayer player) {
-        List<ItemStack> wanted = lootOf(player);
-        ItemStack loot = wanted.get(random.nextInt(wanted.size())).split(beastLevel() < 3 ? 1 : 2);
-        setItemSlot(EquipmentSlot.MAINHAND, loot);
+        InteractionHand hand = handToRob(player);
+        setItemSlot(EquipmentSlot.MAINHAND, player.getItemInHand(hand).copy());
+        player.setItemInHand(hand, ItemStack.EMPTY);
         robbed = player.getUUID();
         playSound(GoldwingModule.STEAL, 1, 1);
     }
@@ -564,6 +565,12 @@ public final class Goldwing extends BeastEntity {
     }
 
     // What it carries
+
+    /** It only carries what it stole. A stolen axe must not break shields, nor a stolen mace go through armour. */
+    @Override
+    public ItemStack getWeaponItem() {
+        return ItemStack.EMPTY;
+    }
 
     /** What it stole and still has, or nothing. */
     private ItemStack loot() {

@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -282,6 +283,16 @@ public final class ShapeshifterTests {
     }
 
     /** No shape just stands there: each of them attacks on dry, flat ground, without its pack and its lair. */
+    @GameTest
+    public void aboutThreeInTenShapesAreRare(GameTestHelper helper) {
+        Shapeshifter shifter = place(helper, ShapeshifterModule.SHAPESHIFTER);
+        int tries = 4000;
+        long rare = IntStream.range(0, tries).filter(i -> shifter.isNextShapeRare()).count();
+        helper.assertTrue(rare > tries * 0.26 && rare < tries * 0.34, rare + " of " + tries + " are rare");
+        shifter.discard();
+        helper.succeed();
+    }
+
     /** A shape is a boss as well. The Goldwing also has to come down when it staggers. */
     @GameTest
     public void noTrickOpensAShapeButItStaggers(GameTestHelper helper) {

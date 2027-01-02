@@ -4,12 +4,12 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.lair.Lairs;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Objects;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,19 +18,22 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The trail that a held map shows: {@link Pawprints} in the colour of its place that lead straight towards the lair. Where each of
- * them is, {@link TrailCourse} knows. The enchanting table has found the lair already. A map from a chest looks for the closest one that
- * isn't beaten when it is held for the first time, and stays with that one. It loses its magic when its owner gets there, in the hand or not.
+ * them is, {@link TrailCourse} knows. The enchanting table has found the lair already. A map from a chest has no land on it yet
+ * and looks for the closest one when it is held for the first time. A map loses its magic when its owner gets there, in the hand or not.
  */
 final class MapTrail {
     /** So close to the lair the trail grows uneasy: the runes over the prints tremble, the ground smokes and something can be heard. */
@@ -62,22 +65,22 @@ final class MapTrail {
             return;
         }
         useUpWhereItLeads(level, player);
-        ItemStack map = heldMap(player);
-        if (map == null) {
+        InteractionHand hand = handWithMap(player);
+        if (hand == null) {
             player.removeAttached(TRAIL);
             return;
         }
-        LairMapItem.draw(level, player, map);
+        ItemStack map = player.getItemInHand(hand);
         BeastGroup group = LairMapItem.groupOf(map);
         Trail trail = player.getAttached(TRAIL);
         // Another map, or the same one in another dimension.
-        if (trail == null || trail.group != group || trail.range != LairMapItem.range(map) || trail.level != level) {
-            trail = new Trail(level, group, LairMapItem.range(map));
+        if (trail == null || trail.group != group || !Objects.equals(trail.map, map.get(DataComponents.MAP_ID)) || trail.level != level) {
+            trail = new Trail(level, group, map.get(DataComponents.MAP_ID));
             player.setAttached(TRAIL, trail);
         }
         LairTarget target = map.get(MapsModule.TARGET);
         if (target == null) {
-            search(level, player, map, trail);
+            search(level, player, hand, trail);
         } else if (target.dimension() != level.dimension()) {
             trail.leadsNowhere(player);
         } else {
@@ -85,30 +88,42 @@ final class MapTrail {
         }
     }
 
-    /** The map in either hand. */
-    private static @Nullable ItemStack heldMap(ServerPlayer player) {
-        for (ItemStack held : List.of(player.getMainHandItem(), player.getOffhandItem())) {
-            if (LairMapItem.groupOf(held) != null) {
-                return held;
+    private static @Nullable InteractionHand handWithMap(ServerPlayer player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (LairMapItem.groupOf(player.getItemInHand(hand)) != null) {
+                return hand;
             }
         }
         return null;
     }
 
     /** Starts the search for a lair, or takes what it has found. */
-    private static void search(ServerLevel level, ServerPlayer player, ItemStack map, Trail trail) {
-        if (trail.hasLairs && trail.search != null && trail.search.isDone() && trail.search.nearest() == null && trail.search.isFarFrom(player.blockPosition())) {
+    private static void search(ServerLevel level, ServerPlayer player, InteractionHand hand, Trail trail) {
+        ItemStack map = player.getItemInHand(hand);
+        // Somebody else was faster at the lair of a drawn map, so it looks for another one on its land.
+        MapItemSavedData land = trail.map == null ? null : MapItem.getSavedData(trail.map, level);
+        if (land != null && land.dimension != level.dimension()) {
+            trail.leadsNowhere(player);
+            return;
+        }
+        if (land == null && trail.hasLairs && trail.search != null && trail.search.isDone() && trail.search.nearest() == null && trail.search.isFarFrom(player.blockPosition())) {
             trail.search = null;
             trail.isNew = true;
         }
         if (trail.search == null) {
-            trail.search = searchFor(level, player.blockPosition(), trail.range, trail.group, player);
+            trail.search = land == null ? LairSearch.around(level, player.blockPosition(), trail.group, player)
+                    : LairSearch.onLand(level, new BlockPos(land.centerX, 0, land.centerZ), land.scale, trail.group, player);
             trail.hasLairs = !trail.search.isDone();
         }
         if (!trail.search.isDone()) {
             return;
         }
         StructureStart found = trail.search.nearest();
+        if (found == null && land != null) {
+            player.setItemInHand(hand, LairMapItem.withoutMagic(map));
+            fade(level, player);
+            return;
+        }
         if (found == null) {
             // The finished search stays, so that it isn't done again until the player is somewhere else.
             trail.leadsNowhere(player);
@@ -116,23 +131,6 @@ final class MapTrail {
         }
         trail.search = null;
         map.set(MapsModule.TARGET, LairTarget.of(level, found));
-    }
-
-    /** Looks for the closest lair of this land that isn't beaten and that no other map of the player leads to. */
-    static LairSearch searchFor(ServerLevel level, BlockPos from, int range, BeastGroup group, Player player) {
-        HolderSet<Structure> lairs = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(group.lairs())
-                .<HolderSet<Structure>>map(tag -> tag).orElse(HolderSet.empty());
-        return new LairSearch(level, from, range, lairs, start -> !Lairs.isBeaten(level, start) && !hasMapTo(level, player, start));
-    }
-
-    /** Whether another map of the player leads there already. Two maps are meant for two lairs. */
-    private static boolean hasMapTo(ServerLevel level, Player player, StructureStart lair) {
-        Predicate<ItemStack> leadsThere = map -> {
-            LairTarget target = map.get(MapsModule.TARGET);
-            return target != null && target.dimension() == level.dimension() && target.chunk().equals(lair.getChunkPos());
-        };
-        // At the enchanting table the last one may still hang on the mouse.
-        return player.getInventory().contains(leadsThere) || leadsThere.test(player.containerMenu.getCarried());
     }
 
     /** Shows the prints near the player. */
@@ -163,7 +161,7 @@ final class MapTrail {
                 continue;
             }
             // Fresh from the table it has no land on it yet.
-            LairMapItem.draw(level, player, map);
+            LairMapItem.draw(level, map);
             LevelChunk chunk = level.getChunkSource().getChunkNow(target.chunk().x(), target.chunk().z());
             if (chunk == null) {
                 continue;
@@ -183,6 +181,10 @@ final class MapTrail {
     private static void arrive(ServerLevel level, ServerPlayer player, int slot) {
         Inventory inventory = player.getInventory();
         inventory.setItem(slot, LairMapItem.withoutMagic(inventory.getItem(slot)));
+        fade(level, player);
+    }
+
+    private static void fade(ServerLevel level, ServerPlayer player) {
         level.playSound(null, player.blockPosition(), MapsModule.FADE_SOUND, SoundSource.PLAYERS, 1, 1);
         level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(0.6), player.getZ(), 20, 0.3, 0.3, 0.3, 0.5);
     }
@@ -191,7 +193,8 @@ final class MapTrail {
     private static final class Trail {
         private final ServerLevel level;
         private final BeastGroup group;
-        private final int range;
+        /** Null if it has no land on it yet. */
+        private final @Nullable MapId map;
         /** While it looks for a lair, and afterwards if there was none. */
         private @Nullable LairSearch search;
         /** Whether there is any chance to find a lair in this dimension. */
@@ -201,10 +204,10 @@ final class MapTrail {
         /** Whether it still has to sound, or to click because it leads nowhere. */
         private boolean isNew = true;
 
-        private Trail(ServerLevel level, BeastGroup group, int range) {
+        private Trail(ServerLevel level, BeastGroup group, @Nullable MapId map) {
             this.level = level;
             this.group = group;
-            this.range = range;
+            this.map = map;
         }
 
         /** It clicks once, like a locked chest. */
