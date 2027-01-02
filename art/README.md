@@ -7,7 +7,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 | `art/models/<id>.model` | Parts, boxes, legs and animations. Those of Extended are in `art/models/extended` |
 | `art/beasts/<Name>.java` | The painter: colours, markings and looks |
 | `art/items.icons` | Item icons, block and particle textures, drawn with letters |
-| `art/runesilver/` | The blocks, items and armor of runesilver, and the netherite upgrade to match, drawn with letters in `runesilver.txt`. `python3 art/runesilver/paint.py` makes the textures; it needs Pillow. The trident, mace, bow and crossbow are made of shapes in `weapons.py`, and runeroot in `art/bookwild/runeroot.py` |
+| `art/runesilver/` | The blocks, items and armor of runesilver, and the netherite upgrade to match, drawn with letters in `runesilver.txt`. `python3 art/runesilver/paint.py` makes the textures; it needs Pillow. The trident, mace, bow and crossbow are made of shapes in `weapons.py`, `trident.py` paints the model of the trident, and runeroot in `art/bookwild/runeroot.py` |
 | `art/bestiary/` | The drawings, maps, paper, ribbons and handwriting of the bestiary. They are drawn after the models: see below |
 | `art/mod.icons` | The picture of the mod for lists, drawn the same way; `run.ps1 items` makes it too |
 | `art/kit/` | The tools |

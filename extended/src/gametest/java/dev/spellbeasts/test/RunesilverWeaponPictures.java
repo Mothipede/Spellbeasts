@@ -28,7 +28,7 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
             String[] items = {"{id:'spellbeasts:runesilver_trident'}", "{id:'spellbeasts:runesilver_mace'}", "{id:'spellbeasts:runeroot_bow'}", "{id:'spellbeasts:runeroot_crossbow'}",
                 "{id:'spellbeasts:runeroot_crossbow',components:{'minecraft:charged_projectiles':[{id:'minecraft:arrow'}]}}"};
             for (int i = 0; i < items.length; i++) {
-                run(world, "summon mannequin " + (3.5 - 1.6 * i) + " -60 4 {hide_description:1b,immovable:1b,Silent:1b,Rotation:[" + (i == 0 ? 75 : i == 4 ? 205 : 140) + "f,0f],equipment:{mainhand:" + items[i] + "}}");
+                run(world, "summon mannequin " + (i == 0 ? 3.9 : 2.9 - 1.55 * i) + " -60 4 {hide_description:1b,immovable:1b,Silent:1b,Rotation:[" + (i == 0 ? 75 : i == 4 ? 205 : 140) + "f,0f],equipment:{mainhand:" + items[i] + "}}");
             }
             // In the air, and the one of the game to compare.
             for (int i = 0; i < 2; i++) {
@@ -38,6 +38,10 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
             shoot(context, world, "held", 2200, 860);
             run(world, "tp @p -11 -60 -1 0 0");
             shoot(context, world, "thrown", 1280, 720);
+            // The trident from near by.
+            context.runOnClient(client -> client.options.fov().set(30));
+            run(world, "tp @p 2.9 -60.3 1.3 0 12");
+            shoot(context, world, "trident_near", 1280, 720);
             // The own hand is only there together with the hotbar.
             context.runOnClient(client -> {
                 client.options.fov().set(70);
@@ -46,6 +50,8 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
                 }
             });
             run(world, "kill @e[type=!player]", "gamemode survival @p", "tp @p 0 -60 2 0 0", "item replace entity @p inventory.0 with minecraft:arrow 64");
+            // Until the smoke is gone.
+            context.waitTicks(60);
             for (String[] one : HELD) {
                 run(world, "item replace entity @p weapon.mainhand with spellbeasts:" + one[1]);
                 context.waitTicks(20);

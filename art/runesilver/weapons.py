@@ -1,6 +1,6 @@
 """Paints the runesilver trident and mace, and the runeroot stick, bow and crossbow.   python3 art/runesilver/weapons.py   (needs Pillow)
 
-Every weapon is made of shapes that are the same on both sides, with light from the top left."""
+The model of the trident has its own painter, trident.py. Every weapon is made of shapes that are the same on both sides, with light from the top left."""
 from pathlib import Path
 from PIL import Image
 
@@ -149,34 +149,11 @@ def crossbow(nock=None, loaded=''):
     return picture
 
 
-def trident_on_its_model():
-    """The picture for RunesilverTridentModel. Each part is a box that is unfolded as the game does it."""
-    picture = Image.new('RGBA', (32, 32))
-
-    def box(left, top, width, height, depth, material, shade=lambda x, y: None):
-        for y in range(depth + height):
-            for x in range(2 * (depth + width)):
-                if y < depth and not depth <= x < depth + 2 * width:
-                    continue
-                # Top and bottom, then the sides in the order left, front, right, back.
-                side = -1 if y < depth else 0 if x < depth else 1 if x < depth + width else 2 if x < 2 * depth + width else 3
-                code = shade(x, y - depth) or COLORS[material][{-1: 0, 0: 1, 1: 0, 2: 2, 3: 1}[side]]
-                picture.putpixel((left + x, top + y), color(code))
-    box(0, 0, 1, 25, 1, 'wood')
-    box(4, 0, 5, 2, 1, 'metal')
-    box(4, 4, 1, 5, 1, 'metal')
-    box(9, 4, 1, 6, 1, 'metal')
-    box(14, 4, 3, 1, 1, 'metal')
-    box(14, 8, 2, 2, 2, 'red')
-    return picture
-
-
 def main():
     pictures = {
         'item/runesilver_trident': trident(), 'item/runesilver_mace': mace(), 'item/runeroot_stick': stick(),
         'item/runeroot_bow': bow(), 'item/runeroot_crossbow': crossbow(),
         'item/runeroot_crossbow_arrow': crossbow(12, ARROW), 'item/runeroot_crossbow_firework': crossbow(12, FIREWORK),
-        'entity/runesilver_trident': trident_on_its_model(),
     }
     for step in range(3):
         pictures[f'item/runeroot_bow_pulling_{step}'] = bow(step)
