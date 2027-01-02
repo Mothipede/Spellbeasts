@@ -19,9 +19,9 @@ import net.minecraft.world.item.Item;
 public final class MapsModule {
     /** Whose lairs a map leads to. */
     static final DataComponentType<BeastGroup> GROUP = component("map_group", BeastGroup.CODEC);
-    /** How far it looks. Maps that weren't made at a table have none and look as far as the best. */
+    /** Its level. Maps that weren't made at a table have none and are as good as the best. */
     static final DataComponentType<MapStrength> STRENGTH = component("map_strength", MapStrength.CODEC);
-    /** The one lair, from the moment somebody holds the map for the first time. */
+    /** The one lair. A map from a chest has none until somebody holds it for the first time. */
     static final DataComponentType<LairTarget> TARGET = component("map_target", LairTarget.CODEC);
 
     public static final Item LAIR_MAP = ModItems.register("lair_map", LairMapItem::new, new Item.Properties().stacksTo(1).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
@@ -29,6 +29,8 @@ public final class MapsModule {
             new MenuType<>(MapTableMenu::new, FeatureFlags.VANILLA_SET));
 
     static final SoundEvent NEAR_SOUND = ModSounds.register("map.near");
+    /** When a map has led to its lair and becomes a normal one. */
+    static final SoundEvent FADE_SOUND = ModSounds.register("map.fade");
 
     private static <T> DataComponentType<T> component(String path, Codec<T> codec) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Spellbeasts.id(path), DataComponentType.<T>builder().persistent(codec).build());

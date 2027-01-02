@@ -2,6 +2,8 @@ package dev.spellbeasts.client.map;
 
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.map.MapTableMenu;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -9,14 +11,15 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * The enchanting table that makes maps: lapis, a natural thing and an empty map around the book, and the finished map next to them. It
- * names the land, but never what lives there or what that gives, because players find that out themselves. No text says what belongs
- * into the slots. The empty ones only show how much, if it is more than one.
+ * The enchanting table that makes maps: lapis, a natural thing and a map around the book, and the finished map next to them. It
+ * names the land, but never what lives there or what that gives, because players find that out themselves. In the place of that name it
+ * says in red why it refuses a map. No text says what belongs into the slots. The empty ones only show how much, if it is more than one.
  *
  * <p>It is drawn only from the game's own pictures and in the game's own colours, so resource packs that change those, such as dark
  * ones, change this screen too.
@@ -33,14 +36,23 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     private static final int INVENTORY_TOP = 72;
 
     private static final int LABEL = 0xFF404040;
-    /** The right end and the top of the name of the land, left of the empty map. */
+    /** The right end and the top of the name of the land, left of the map. */
     private static final int NAME_RIGHT = 72;
     private static final int NAME_TOP = 55;
+
+    private static final int NAME_WIDTH = NAME_RIGHT - 7;
+    /** The red of an anvil that asks too much. */
+    private static final int REFUSAL = 0xFFFF6060;
+
+    private static final float PAGE_PER_TICK = 0.1F;
 
     private BookModel book;
     /** How far the book is open, now and a tick ago. */
     private float open;
     private float wasOpen;
+    /** How far its pages have turned. They turn as long as the table looks for a lair. */
+    private float turned;
+    private float wasTurned;
 
     MapTableScreen(MapTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -56,6 +68,9 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     protected void containerTick() {
         super.containerTick();
         wasOpen = open;
+        wasTurned = turned;
+        // Always up to a whole page, so that none stays standing.
+        turned = menu.isLooking() ? turned + PAGE_PER_TICK : Math.min(turned + PAGE_PER_TICK, Mth.ceil(turned));
         open = Math.clamp(open + (menu.group() == null ? -0.2F : 0.2F), 0, 1);
     }
 
@@ -69,7 +84,7 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         }
         graphics.blit(GuiPipeline.TEXTURED, ARROW, leftPos + 108, topPos + 52, 37, 34, 26, 15, 256, 256);
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        graphics.book(book, BOOK, 52, Mth.lerp(partialTick, wasOpen, open), 0, leftPos + 62, topPos + 14, leftPos + 114, topPos + 52);
+        graphics.book(book, BOOK, 52, Mth.lerp(partialTick, wasOpen, open), Mth.lerp(partialTick, wasTurned, turned), leftPos + 62, topPos + 14, leftPos + 114, topPos + 52);
     }
 
     /** The window of the game's enchanting table, with its plain strip repeated over the slots and offers that don't belong here. */
@@ -88,7 +103,14 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         cost(graphics, MapTableMenu.LAPIS, menu.lapisCost());
         cost(graphics, MapTableMenu.PLACE, menu.placeCost());
         BeastGroup group = menu.group();
-        if (group != null) {
+        MapTableMenu.Refusal refusal = menu.refusal();
+        if (refusal != MapTableMenu.Refusal.NONE) {
+            List<FormattedCharSequence> lines = font.split(Component.translatable("container.spellbeasts.map_table." + refusal.name().toLowerCase(Locale.ROOT)), NAME_WIDTH);
+            for (int i = 0; i < lines.size(); i++) {
+                int y = NAME_TOP + (2 * i + 1 - lines.size()) * font.lineHeight / 2;
+                graphics.text(font, lines.get(i), NAME_RIGHT - font.width(lines.get(i)), y, REFUSAL, true);
+            }
+        } else if (group != null) {
             Component name = name(group);
             graphics.text(font, name, NAME_RIGHT - font.width(name), NAME_TOP, LABEL, false);
         }
