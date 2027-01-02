@@ -12,7 +12,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -53,11 +52,11 @@ public class CaveFeature implements Feature {
     /** Everything open below this is full of the liquid of the black lakes. */
     private static final int POOL = 9;
     /** One chunk in so many looks for a place for ore. Most have no cave wall, and get none. */
-    private static final int ORE_CHUNKS = 3;
+    private static final int ORE_CHUNKS = 4;
     private static final int DEEPEST_ORE = 9;
-    /** One side hall in so many has a runeroot, which goes this far up from below its floor into its ceiling. */
-    private static final int RUNEROOT_HALLS = 3;
-    private static final int RUNEROOT_HEIGHT = 17;
+    private static final int ORE_HEIGHTS = 32;
+    /** How many places in each chunk are looked at for runeroot. Only few of them are in the wall of a cave. */
+    private static final int RUNEROOT_PLACES = 3;
     /** Every square of so many blocks has one big stalactite or stalagmite, or none. */
     private static final int CONES = 11;
     /** A way in never opens lower than this, or the lakes would run into it. */
@@ -137,18 +136,11 @@ public class CaveFeature implements Feature {
                 for (Cave cave : caves) {
                     column(level, pos, seed, cave, x, z, land);
                 }
-            }
-        }
-        for (Cave cave : caves) {
-            runeroot(level, seed, cave, origin);
-        }
-        for (int x = origin.getX(); x < origin.getX() + 16; x++) {
-            for (int z = origin.getZ(); z < origin.getZ() + 16; z++) {
-                int land = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                 dress(level, pos, seed, x, z, land);
             }
         }
         ore(level, pos, random, origin);
+        runeroot(level, pos, random, origin);
         return true;
     }
 
@@ -204,7 +196,7 @@ public class CaveFeature implements Feature {
         }
         for (int tries = 0; tries < 60; tries++) {
             // One block from the border, so that everything looked at is in this chunk.
-            int x = origin.getX() + 1 + random.nextInt(14), y = DEEPEST_ORE + Math.min(random.nextInt(32), random.nextInt(32)), z = origin.getZ() + 1 + random.nextInt(14);
+            int x = origin.getX() + 1 + random.nextInt(14), y = DEEPEST_ORE + Math.min(random.nextInt(ORE_HEIGHTS), random.nextInt(ORE_HEIGHTS)), z = origin.getZ() + 1 + random.nextInt(14);
             if (!level.getBlockState(pos.set(x, y, z)).is(BookwildBlocks.PRESSED_PAPER)) {
                 continue;
             }
@@ -220,17 +212,31 @@ public class CaveFeature implements Feature {
         }
     }
 
-    /** The blocks of this cave's runeroot that lie in this chunk, if it has one. */
-    private static void runeroot(WorldGenLevel level, int seed, Cave cave, BlockPos chunk) {
-        BlockPos bottom = cave.runeroot();
-        if (bottom == null) {
-            return;
-        }
-        RunerootShape.blocks(bottom, RUNEROOT_HEIGHT, random(seed + 41, bottom.getX(), 0, bottom.getZ()) * Math.PI * 2).forEach((pos, axis) -> {
-            if (pos.getX() >> 4 == chunk.getX() >> 4 && pos.getZ() >> 4 == chunk.getZ() >> 4 && level.getBlockState(pos).is(Blocks.CAVE_AIR)) {
-                level.setBlock(pos, CaveBlocks.RUNEROOT.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis), Block.UPDATE_CLIENTS);
+    /**
+     * Very rarely a piece of runeroot that looks out of a wall or a ceiling. A block of the walls is as likely to be one as a block of
+     * the Nether is to be ancient debris at the height where that is most common: about one in 1,400.
+     */
+    private static void runeroot(WorldGenLevel level, BlockPos.MutableBlockPos pos, RandomSource random, BlockPos origin) {
+        // Looks at a few places without caring whether there is a cave. So twice as much wall has twice as many roots.
+        for (int i = 0; i < RUNEROOT_PLACES; i++) {
+            int x = origin.getX() + 1 + random.nextInt(14), y = DEEPEST_ORE + random.nextInt(ORE_HEIGHTS), z = origin.getZ() + 1 + random.nextInt(14);
+            int length = 1 + random.nextInt(3);
+            for (int up = 0; up < length && isCaveWall(level, pos, x, y + up, z); up++) {
+                level.setBlock(pos.set(x, y + up, z), CaveBlocks.RUNEROOT.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-        });
+        }
+    }
+
+    private static boolean isCaveWall(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z) {
+        if (!level.getBlockState(pos.set(x, y, z)).is(BookwildBlocks.PRESSED_PAPER)) {
+            return false;
+        }
+        for (Direction side : Direction.values()) {
+            if (side != Direction.UP && level.getBlockState(pos.set(x, y, z).move(side)).is(Blocks.CAVE_AIR)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void dig(WorldGenLevel level, BlockPos.MutableBlockPos pos) {
@@ -275,9 +281,6 @@ public class CaveFeature implements Feature {
     }
 
     private static void ceiling(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int y, int z, double wax) {
-        if (level.getBlockState(pos.set(x, y + 1, z)).is(CaveBlocks.RUNEROOT)) {
-            return;
-        }
         double roll = random(seed + 20, x, y, z);
         int free = Math.min(free(level, pos, x, y, z, -1), 14);
         if (cone(level, pos, seed, x, y, z, free, true)) {
@@ -308,9 +311,6 @@ public class CaveFeature implements Feature {
     }
 
     private static void floor(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int y, int z, int room, double wax, double moss, boolean outside) {
-        if (level.getBlockState(pos.set(x, y, z)).is(CaveBlocks.RUNEROOT)) {
-            return;
-        }
         if (y < POOL - 1) {
             for (int i = y + 1; i < POOL; i++) {
                 level.setBlock(pos.set(x, i, z), BookwildBlocks.INK.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -515,15 +515,6 @@ public class CaveFeature implements Feature {
                 BlockPos middle = unbent(seed, hall.x, hall.z);
                 return middle.atY(Mth.floor(floor(middle.getX(), middle.getZ())));
             }).toList();
-        }
-
-        /** The lowest point of the runeroot in the side hall, a little below the floor. Null where there is none. */
-        public @Nullable BlockPos runeroot() {
-            if (side == null || random(seed + 40, Mth.floor(side.x), 0, Mth.floor(side.z)) * RUNEROOT_HALLS >= 1) {
-                return null;
-            }
-            BlockPos middle = unbent(seed, side.x, side.z);
-            return middle.atY(Mth.floor(floor(middle.getX(), middle.getZ())) - 3);
         }
 
         /** The direction in which one comes into the last hall. */

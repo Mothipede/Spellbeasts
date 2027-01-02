@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "show_notification": false,
+  "template": "spellbeasts:runesilver_upgrade",
+  "base": "minecraft:crossbow",
+  "addition": "spellbeasts:runeroot_stick",
+  "result": {
+    "id": "spellbeasts:runeroot_crossbow"
+  }
+}

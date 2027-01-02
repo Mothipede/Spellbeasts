@@ -1,4 +1,4 @@
-"""Paints the blocks, items and armor of runesilver from runesilver.txt, and the netherite upgrade to match.   python3 art/runesilver/paint.py   (needs Pillow)"""
+"""Paints the blocks, items and armor of runesilver, and what is made of runeroot, from runesilver.txt, and the netherite upgrade to match.   python3 art/runesilver/paint.py   (needs Pillow)"""
 from pathlib import Path
 from PIL import Image
 
