@@ -30,9 +30,9 @@ public final class CaveBlocks {
     /** Wild rock with runeroot in it, as hard as runesilver ore: it needs a netherite or runesilver pickaxe. */
     public static final Block ROOTED_ROCK = ModBlocks.register("rooted_rock", RootedRockBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_BLACK).requiresCorrectToolForDrops().strength(50.0F, 1200.0F).sound(BlockSoundSets.STEM));
-    /** What comes out of the rooted rock. It can be put on walls, and its sticks make bows and crossbows that hold as much as runesilver. */
+    /** What comes out of the rooted rock. It can be put on walls, and it makes bows and crossbows that hold as much as runesilver. It breaks like planks: quickly with an axe, slowly with anything else. */
     public static final Block RUNEROOT = ModBlocks.register("runeroot", RunerootBlock::new, BlockBehaviour.Properties.of()
-        .mapColor(MapColor.COLOR_BROWN).noCollision().noOcclusion().strength(0.2F).sound(BlockSoundSets.STEM).pushReaction(PushReaction.POPPED));
+        .mapColor(MapColor.COLOR_BROWN).noCollision().noOcclusion().strength(2.0F, 3.0F).sound(BlockSoundSets.STEM).pushReaction(PushReaction.POPPED));
 
     private CaveBlocks() {
     }

@@ -2,6 +2,8 @@ package dev.spellbeasts.test;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
@@ -79,8 +81,8 @@ public final class RunesilverTests {
 
     private static final List<Upgrade> WEAPONS = List.of(new Upgrade(Items.TRIDENT, BookwildItems.RUNESILVER_INGOT, BookwildItems.RUNESILVER_TRIDENT),
             new Upgrade(Items.MACE, BookwildItems.RUNESILVER_INGOT, BookwildItems.RUNESILVER_MACE),
-            new Upgrade(Items.BOW, BookwildItems.RUNEROOT_STICK, BookwildItems.RUNEROOT_BOW),
-            new Upgrade(Items.CROSSBOW, BookwildItems.RUNEROOT_STICK, BookwildItems.RUNEROOT_CROSSBOW));
+            new Upgrade(Items.BOW, CaveBlocks.RUNEROOT.asItem(), BookwildItems.RUNEROOT_BOW),
+            new Upgrade(Items.CROSSBOW, CaveBlocks.RUNEROOT.asItem(), BookwildItems.RUNEROOT_CROSSBOW));
 
     private static Holder<Enchantment> holder(GameTestHelper helper, ResourceKey<Enchantment> key) {
         return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
@@ -329,7 +331,7 @@ public final class RunesilverTests {
     }
 
     @GameTest
-    public void weaponsAreUpgradedWithAnIngotOrARunerootStick(GameTestHelper helper) {
+    public void weaponsAreUpgradedWithAnIngotOrARuneroot(GameTestHelper helper) {
         for (Upgrade one : WEAPONS) {
             ItemStack worn = with(helper, one.from, Enchantments.UNBREAKING, 3);
             worn.setDamageValue(50);
@@ -337,7 +339,7 @@ public final class RunesilverTests {
             helper.assertTrue(upgraded.is(one.to), one.to + " from " + one.from + ", not " + upgraded);
             helper.assertValueEqual(level(helper, upgraded, Enchantments.UNBREAKING), 3, "enchantment kept on " + one.to);
             helper.assertValueEqual(upgraded.getDamageValue(), 50, "wear of " + one.to);
-            Item other = one.with == BookwildItems.RUNEROOT_STICK ? BookwildItems.RUNESILVER_INGOT : BookwildItems.RUNEROOT_STICK;
+            Item other = one.with == CaveBlocks.RUNEROOT.asItem() ? BookwildItems.RUNESILVER_INGOT : CaveBlocks.RUNEROOT.asItem();
             helper.assertTrue(smith(helper, BookwildItems.RUNESILVER_UPGRADE, worn, other).isEmpty(), one.from + " needs " + one.with + ", not " + other);
             for (DataComponentType<?> component : List.of(DataComponents.ATTRIBUTE_MODIFIERS, DataComponents.MAX_DAMAGE, DataComponents.TOOL, DataComponents.WEAPON)) {
                 helper.assertTrue(Objects.equals(new ItemStack(one.to).get(component), new ItemStack(one.from).get(component)), component + " of " + one.to);
@@ -347,6 +349,17 @@ public final class RunesilverTests {
                     .forEach(enchantment -> helper.assertValueEqual(enchantment.value().canEnchant(new ItemStack(one.to)), enchantment.value().canEnchant(new ItemStack(one.from)),
                             enchantment.key() + " on " + one.to));
         }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void runerootSticksOfOlderVersionsAreRuneroots(GameTestHelper helper) {
+        JsonObject saved = new JsonObject();
+        saved.addProperty("id", "spellbeasts:runeroot_stick");
+        saved.addProperty("count", 5);
+        ItemStack loaded = ItemStack.CODEC.parse(helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE), saved).getOrThrow();
+        helper.assertTrue(loaded.is(CaveBlocks.RUNEROOT.asItem()) && loaded.getCount() == 5, "5 roots, not " + loaded);
+        helper.assertTrue(new ItemStack(BookwildItems.RUNEROOT_BOW).isValidRepairItem(loaded), "They repair a bow");
         helper.succeed();
     }
 
@@ -454,6 +467,20 @@ public final class RunesilverTests {
         ItemStack root = new ItemStack(CaveBlocks.RUNEROOT);
         player.setItemInHand(InteractionHand.MAIN_HAND, root);
         root.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false)));
+    }
+
+    @GameTest
+    public void placedRunerootBreaksLikePlanks(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BlockPos pos = helper.absolutePos(new BlockPos(5, 2, 5));
+        for (Item tool : List.of(Items.AIR, Items.DIAMOND_AXE, Items.DIAMOND_PICKAXE, Items.SHEARS)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool));
+            float root = CaveBlocks.RUNEROOT.defaultBlockState().getDestroyProgress(player, helper.getLevel(), pos);
+            helper.assertValueEqual(root, Blocks.OAK_PLANKS.defaultBlockState().getDestroyProgress(player, helper.getLevel(), pos), "part broken in a tick with " + tool);
+            helper.assertTrue(player.hasCorrectToolForDrops(CaveBlocks.RUNEROOT.defaultBlockState()), "It drops with " + tool);
+        }
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     @GameTest

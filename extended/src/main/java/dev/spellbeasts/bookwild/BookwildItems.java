@@ -104,17 +104,16 @@ public final class BookwildItems {
     public static final Item RUNESILVER_SHOVEL = register("runesilver_shovel", Item::new, new Item.Properties().shovel(TOOLS, 1.5F, -3.0F));
     public static final Item RUNESILVER_HOE = register("runesilver_hoe", Item::new, new Item.Properties().hoe(TOOLS, -3.0F, 0.0F));
 
-    // As strong as the game's own, like the rest. A stick of runeroot takes the place of the ingot for what is made of wood.
+    // As strong as the game's own, like the rest. Runeroot takes the place of the ingot for what is made of wood.
     public static final Item RUNESILVER_TRIDENT = register("runesilver_trident", RunesilverTridentItem::new, new Item.Properties().rarity(Rarity.RARE).durability(250)
         .attributes(TridentItem.createAttributes()).component(DataComponents.TOOL, TridentItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1))
         .enchantable(18).repairable(RUNESILVER_REPAIRS));
     public static final Item RUNESILVER_MACE = register("runesilver_mace", MaceItem::new, new Item.Properties().rarity(Rarity.EPIC).durability(500)
         .attributes(MaceItem.createAttributes()).component(DataComponents.TOOL, MaceItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1))
         .enchantable(18).repairable(RUNESILVER_REPAIRS));
-    public static final Item RUNEROOT_STICK = register("runeroot_stick", Item::new, new Item.Properties());
-    public static final Item RUNEROOT_BOW = register("runeroot_bow", BowItem::new, new Item.Properties().durability(384).enchantable(18).repairable(RUNEROOT_STICK));
+    public static final Item RUNEROOT_BOW = register("runeroot_bow", BowItem::new, new Item.Properties().durability(384).enchantable(18).repairable(CaveBlocks.RUNEROOT.asItem()));
     public static final Item RUNEROOT_CROSSBOW = register("runeroot_crossbow", CrossbowItem::new, new Item.Properties().durability(465)
-        .component(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).enchantable(18).repairable(RUNEROOT_STICK));
+        .component(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).enchantable(18).repairable(CaveBlocks.RUNEROOT.asItem()));
 
     public static final Item RUNESILVER_HELMET = armour("helmet", ArmorType.HELMET);
     public static final Item RUNESILVER_CHESTPLATE = armour("chestplate", ArmorType.CHESTPLATE);

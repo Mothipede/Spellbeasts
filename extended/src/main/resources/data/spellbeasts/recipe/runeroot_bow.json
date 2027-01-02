@@ -3,7 +3,7 @@
   "show_notification": false,
   "template": "spellbeasts:runesilver_upgrade",
   "base": "minecraft:bow",
-  "addition": "spellbeasts:runeroot_stick",
+  "addition": "spellbeasts:runeroot",
   "result": {
     "id": "spellbeasts:runeroot_bow"
   }
