@@ -109,7 +109,7 @@ public final class LairTour implements FabricClientGameTest {
                     Spellbeasts.LOGGER.warn("LAIRS none for {}", name);
                     continue;
                 }
-                show(group, name.replace('@', '_'), start);
+                show(group, name.replace('@', '_').replace(':', '_'), start);
             }
         }
     }
