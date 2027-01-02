@@ -88,6 +88,23 @@ public final class GoldwingTests {
         });
     }
 
+    /** It hits, but goes without, and says so. */
+    @GameTest(maxTicks = 60)
+    public void swoopCannotTakeATotem(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = holding(helper, Items.TOTEM_OF_UNDYING, 1);
+        Goldwing bird = bird(helper, 3, IN_THE_AIR);
+        // Outside of a lair it only dives at someone without loot who has hurt it.
+        hit(helper, bird, player, 1);
+        begin(bird, player, "swoop");
+        helper.runAfterDelay(35, () -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The dive should have hurt");
+            helper.assertTrue(bird.getMainHandItem().isEmpty(), "Its beak should be empty");
+            helper.assertTrue(player.getMainHandItem().is(Items.TOTEM_OF_UNDYING), "The totem should still be there");
+            finish(helper, player, bird);
+        });
+    }
+
     @GameTest(maxTicks = 60)
     public void swoopMissesWhoStepsAside(GameTestHelper helper) {
         Fixtures.floor(helper);
