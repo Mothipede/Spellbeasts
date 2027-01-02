@@ -29,7 +29,7 @@ public final class WildPagePictures implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
             context.getInput().resizeWindow(1280, 960);
-            context.getInput().pressKey(InputConstants.KEY_B);
+            context.getInput().pressKey(InputConstants.KEY_J);
             context.waitTicks(5);
             context.clickScreenButton("spellbeasts.bestiary.chapter.portal");
             Sheet sheet = new Sheet(context, "bestiary_portal", 1280, 960);

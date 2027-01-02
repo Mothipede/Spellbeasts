@@ -77,7 +77,7 @@ public final class BestiaryPictures implements FabricClientGameTest {
             where.save();
             // A screen has no less room than this, whatever the size of the window.
             context.getInput().resizeWindow(1280, 960);
-            context.getInput().pressKey(InputConstants.KEY_B);
+            context.getInput().pressKey(InputConstants.KEY_J);
             context.waitTicks(3);
 
             Sheet first = new Sheet(context, "bestiary_first_look", 1280, 960);
