@@ -124,13 +124,14 @@ mkjiho..........
 
 
 def crossbow(nock=None, loaded=''):
+    """The corner at the top left is free, so that the head of what is loaded sticks out. The handle gets thinner before its end, as on the game's own."""
     def middle(q):
-        return 6 + q * q / 18
-    line = string(13, 2, nock) if nock else ('string', bowed(lambda p, q: p == 15 and q <= 11))
+        return 8 + q * q / 18
+    line = string(14, 3, nock) if nock else ('string', bowed(lambda p, q: p == 17 and q <= 11))
     parts = [
-        ('wood', bowed(lambda p, q: q <= 2 and 7 <= p <= 27)),
-        ('metal', bowed(lambda p, q: middle(q) - 1 <= p <= middle(q) + 2.5 - q * .1 and q <= 12 or q == 0 and 10 <= p <= 25 or q <= 2 and 26 <= p <= 28)),
-        ('red', bowed(lambda p, q: middle(q) <= p <= middle(q) + 1 and 5 <= q <= 8 or q <= 1 and 6 <= p <= 7))]
+        ('wood', bowed(lambda p, q: q <= (2 if p <= 20 else 1) and 8 <= p <= 27)),
+        ('metal', bowed(lambda p, q: middle(q) - 1 <= p <= middle(q) + 2.5 - q * .1 and q <= 12 or q == 0 and 12 <= p <= 25 or q <= 2 and 26 <= p <= 27 or q <= 1 and p == 28)),
+        ('red', bowed(lambda p, q: middle(q) <= p <= middle(q) + 1 and 5 <= q <= 8 or q <= 1 and 8 <= p <= 9))]
     picture = render([line] + parts)
     if nock:
         for pixel in line[1]:
@@ -151,7 +152,7 @@ def main():
     }
     for step in range(3):
         pictures[f'item/runeroot_bow_pulling_{step}'] = bow(step)
-        pictures[f'item/runeroot_crossbow_pulling_{step}'] = crossbow(9 + step * 3 // 2)
+        pictures[f'item/runeroot_crossbow_pulling_{step}'] = crossbow(10 + step)
     for name, picture in pictures.items():
         picture.save(TEXTURES / f'{name}.png')
 
