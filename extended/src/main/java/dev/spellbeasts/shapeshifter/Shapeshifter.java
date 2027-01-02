@@ -65,6 +65,8 @@ public class Shapeshifter extends SpellBoss {
 
     /** Ticks between two shapes, while the old one is gone and the new one isn't there yet. */
     private static final int CHANGES_FOR = 30;
+    /** Ticks until most of the dust of a change is gone. */
+    private static final int DUST_LASTS = 30;
     /** So long after the last player has died or left, it goes back to its place and is unhurt again. */
     private static final int GIVES_UP_AFTER = 100;
 
@@ -93,6 +95,8 @@ public class Shapeshifter extends SpellBoss {
     /** How many shapes have been beaten in this fight. */
     private int beaten;
     private int inState;
+    /** Client: ticks until its runes rise again, below 0 once they do. */
+    private int runesRestFor = Integer.MIN_VALUE / 2;
     private int aloneFor;
 
     protected Shapeshifter(EntityType<? extends Shapeshifter> type, Level level) {
@@ -189,6 +193,28 @@ public class Shapeshifter extends SpellBoss {
     @Override
     public int auraFlecks() {
         return 6;
+    }
+
+    @Override
+    public float auraRisesFor(float partialTicks) {
+        return partialTicks - runesRestFor;
+    }
+
+    /** Client: no runes while the dust of a change flies about. */
+    private void restRunes() {
+        if (state() == State.CHANGING || inState++ == 0 && (state() == State.SHAPED || state() == State.DAZED)) {
+            runesRestFor = DUST_LASTS;
+        } else if (runesRestFor > Integer.MIN_VALUE / 2) {
+            runesRestFor--;
+        }
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
+        super.onSyncedDataUpdated(data);
+        if (DATA_STATE.equals(data) && level().isClientSide()) {
+            inState = 0;
+        }
     }
 
     @Override
@@ -292,6 +318,9 @@ public class Shapeshifter extends SpellBoss {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level().isClientSide()) {
+            restRunes();
+        }
         if (!(level() instanceof ServerLevel level) || !isAlive()) {
             return;
         }
@@ -464,11 +493,11 @@ public class Shapeshifter extends SpellBoss {
         }
     }
 
-    /** What flies about while it changes, in the colour of its lands. So little of it that one still sees the Shifter. */
+    /** What flies about while it changes, in the colour of its lands. Its runes stop for as long. */
     protected void glitter(ServerLevel level, int count) {
         double y = getY() + 1.2;
         level.sendParticles(ParticleTypes.ENCHANT, getX(), y, getZ(), count, 0.8, 1, 0.8, 1);
-        level.sendParticles(new DustParticleOptions(lands().color(), 1.6F), getX(), y, getZ(), count / 6, 0.6, 0.8, 0.6, 0);
+        level.sendParticles(new DustParticleOptions(lands().color(), 1.6F), getX(), y, getZ(), count / 2, 0.6, 0.8, 0.6, 0);
     }
 
     // It fights through others

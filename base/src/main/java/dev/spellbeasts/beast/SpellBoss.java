@@ -66,6 +66,11 @@ public abstract class SpellBoss extends BeastEntity {
         return 12;
     }
 
+    /** Client: for how many ticks flecks have been rising since there were none. Those that would be older aren't there. */
+    public float auraRisesFor(float partialTicks) {
+        return Float.MAX_VALUE;
+    }
+
     /** Works on the client, for its halo. */
     public final float turned(float partialTicks) {
         return Mth.lerp(partialTicks, turnedBefore, turned);

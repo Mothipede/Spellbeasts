@@ -45,6 +45,7 @@ public final class Aura {
     private boolean isThere;
     private int flecks;
     private float width;
+    private float risesFor;
     private float height;
     private float turned;
     private float blaze;
@@ -53,6 +54,7 @@ public final class Aura {
         width = boss.auraWidth();
         isThere = width > 0;
         flecks = boss.isRare() ? GOLDEN_FLECKS : boss.auraFlecks();
+        risesFor = boss.auraRisesFor(partialTicks);
         height = boss.getBbHeight();
         turned = boss.turned(partialTicks);
         blaze = boss.blaze.getFactor(partialTicks);
@@ -93,6 +95,9 @@ public final class Aura {
             float age = state.ageInTicks * (state.isRare ? 1 + blaze : 1) + chance(i, 1) * FLECK_LIVES;
             int round = Mth.floor(age / FLECK_LIVES);
             float done = age / FLECK_LIVES - round;
+            if (done * FLECK_LIVES > risesFor) {
+                continue;
+            }
             float angle = Mth.TWO_PI * chance(i, round) + done * 1.8F;
             float far = width * (0.6F + 0.6F * chance(i, round + 7));
             Vector3f at = new Vector3f(Mth.cos(angle) * far, 0.1F + done * height * (0.7F + 0.8F * chance(i, round + 3)), Mth.sin(angle) * far);
