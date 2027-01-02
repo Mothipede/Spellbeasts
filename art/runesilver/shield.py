@@ -3,12 +3,8 @@
 The shield is as big as the game's own, so that it covers the same when it is raised. Its left half is drawn below with letters, the right
 half is the same the other way round, and the light comes from the top left. Capital letters stand out from the shield by a pixel."""
 import json
-import sys
 from pathlib import Path
 from PIL import Image
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bookwild'))
-import runeroot  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parents[2] / 'extended/src/main/resources/assets/spellbeasts'
 # m runesilver, w dark wood, o root, r red. Light, middle and shadow.
@@ -18,54 +14,7 @@ COLORS = {
     'o': ('A98468', '8A684F', '5E4033'),
     'r': ('E99BA1', 'C65B66', '96333F'),
 }
-LOOKS = {
-    'root on planks': '''
-mmmmmm
-mrmmmm
-mmwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mwwwww
-mmwwww
-mrmmmm
-mmmmmm''',
-    'silver in a frame of root': '''
-.ooooo
-oommmm
-ommmmm
-ommrrr
-ommrmm
-ommrmm
-ommrmm
-ommrmm
-ommrmm
-ommrmR
-ommrRR
-ommrRR
-ommrmR
-ommrmm
-ommrmm
-ommrmm
-oommrm
-.ommmr
-.oommm
-..oomm
-...oom
-....oo''',
-    'roots from a boss': '''
+HALF = '''
 ..mmmm
 .mmwwm
 mmwowm
@@ -87,12 +36,7 @@ mwoowm
 mwwowm
 mmwowm
 .mmwwm
-..mmmm''',
-}
-# Roots that don't fit in letters: lines of (x, y, width), as in runeroot.py.
-STRANDS = {'root on planks': [[(6, 21, 3), (5.2, 17, 3.4), (6.8, 12, 3.2), (5.6, 7.5, 2.4), (6.4, 4.5, 1.6), (6, 2.5, .9)], [(5.4, 16.5, 2), (3, 14.5, 1.3), (2.5, 11.5, .9)],
-                              [(6.8, 12.5, 2), (9.2, 10, 1.3), (9.5, 7, .9)], [(5.8, 8.5, 1.6), (3.4, 6.5, 1.1), (3.2, 4, .9)], [(5.4, 18, 1.8), (8.6, 16.5, 1.1), (9.5, 14, .9)]]}
-LOOK = 'root on planks'
+..mmmm'''
 WIDTH, HEIGHT, SHEET = 12, 22, 32
 
 
@@ -100,21 +44,13 @@ def color(code):
     return tuple(bytes.fromhex(code)) + (255,)
 
 
-def letters(look):
-    return {(x, y): letter for y, half in enumerate(LOOKS[look].split()) for x, letter in enumerate(half + half[::-1]) if letter != '.'}
+def letters():
+    return {(x, y): letter for y, half in enumerate(HALF.split()) for x, letter in enumerate(half + half[::-1]) if letter != '.'}
 
 
-def root(look):
-    """The painter of the runeroot only does 16 rows, so this is the upper part and the lower part."""
-    light = {}
-    for down in (0, HEIGHT - 16):
-        light |= {(x, y + down): shade for (x, y), shade in runeroot.wood([[(x, y - down, width) for x, y, width in strand] for strand in STRANDS.get(look, [])]).items()}
-    return light
-
-
-def paint(look):
+def paint():
     """The front lies at the top left of the sheet, the back beside it, and the handle beside that."""
-    front = letters(look)
+    front = letters()
     sheet = Image.new('RGBA', (SHEET, SHEET))
     for (x, y), letter in front.items():
         material = letter.lower()
@@ -130,10 +66,6 @@ def paint(look):
         sheet.putpixel((x, y), color(COLORS[material][shade]))
         rim = any((x + dx, y + dy) not in front for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)))
         sheet.putpixel((WIDTH * 2 - 1 - x, y), color(COLORS['m'][2] if rim else COLORS['w'][1 + (x % 3 == 2)]))
-    for (x, y), shade in root(look).items():
-        sheet.putpixel((x, y), runeroot.WOOD[shade] + (255,))
-        if (x + 1, y) not in root(look) and front[x + 1, y] == 'w':
-            sheet.putpixel((x + 1, y), color('231012'))
     for x in range(8):
         for y in range(6):
             sheet.putpixel((WIDTH * 2 + x, y), color(COLORS['o'][2 if y in (0, 5) else 1]))
@@ -163,8 +95,8 @@ def boxes(pixels, back, front, sides):
     return made
 
 
-def model(look, texture):
-    front = letters(look)
+def model(texture):
+    front = letters()
     handle = {'from': [-1, -3, -5], 'to': [1, 3, 1], 'faces': {face: {'uv': uv(24, 0, 24 + width, height), 'texture': '#shield'}
               for face, width, height in (('north', 2, 6), ('east', 6, 6), ('west', 6, 6), ('up', 2, 6), ('down', 2, 6))}}
     everywhere = ('south', 'north', 'west', 'east', 'up', 'down')
@@ -172,11 +104,11 @@ def model(look, texture):
             'elements': boxes(front, 1, 2, everywhere) + boxes({at for at, letter in front.items() if letter.isupper()}, 2, 3, everywhere[:1] + everywhere[2:]) + [handle]}
 
 
-def write(look, name):
-    paint(look).save(ASSETS / f'textures/item/{name}.png')
+def write(name):
+    paint().save(ASSETS / f'textures/item/{name}.png')
     for suffix in ('', '_blocking'):
-        (ASSETS / f'models/item/{name}{suffix}.json').write_text(json.dumps(model(look, f'spellbeasts:item/{name}') | {'parent': f'minecraft:item/shield{suffix}'}, indent=2) + '\n')
+        (ASSETS / f'models/item/{name}{suffix}.json').write_text(json.dumps(model(f'spellbeasts:item/{name}') | {'parent': f'minecraft:item/shield{suffix}'}, indent=2) + '\n')
 
 
 if __name__ == '__main__':
-    write(LOOK, 'runesilver_shield')
+    write('runesilver_shield')
