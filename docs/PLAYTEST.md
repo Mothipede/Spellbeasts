@@ -40,7 +40,7 @@ Which of them lives where is for you to find out.
 |---|---|---|
 | **Emberwolf** | A burning pack circles you | Water puts it out: slow, no leaps. Its leap bounces off a raised shield: open |
 | **Razorback** | A big boar scrapes the ground three times | Step aside so that it runs into a full, solid block, also one you just placed |
-| **Goldwing** | A big magpie rattles and steals a gem or ingot, if you carry one | Hook it with a fishing rod and reel it in, or hit it as it dives |
+| **Goldwing** | A big magpie rattles and steals what you are holding | Hook it with a fishing rod and reel it in, or hit it as it dives |
 | **Storm Heron** | A blue ring on the ground follows you, then fills | None: it is a boss. Get to it and hit hard |
 | **Anvilback** | An iron tortoise with heavy steps; leaves you alone until you are close | When it rears up, hit its belly from the front until it topples. Hits on the shell do little and wear out your weapon |
 | **Quarrymole** | Scratching, cracks and dust for 5 seconds | Hold a lantern and look at it when it comes out. A torch is too dim |

@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Shoots its four rows of {@link RattlequillSpine quills} one after the other. They stay in the ground, and when it has none
- * left it calls them back, through whoever is in between. Where players have pulled out at least as many as are left, nothing
+ * left it calls them back, through whoever is in between, which poisons them. Where players have pulled out at least as many as are left, nothing
  * comes: it sits there bald and open. A rare one also shoots all round, and runs at its
  * target backwards with its long quills levelled like lances.
  */
@@ -86,6 +88,8 @@ public final class Rattlequill extends BeastEntity {
     /** One in so many of the quills that a rare one shoots is one of its long ones. */
     private static final int LONG_EVERY = 4;
     private static final int OPEN = 80;
+    /** Ticks, from a quill that it calls back. */
+    private static final int POISON = 100;
     /** Health points for whoever hits it in the quills by hand. */
     private static final float PRICK = 5;
 
@@ -366,6 +370,8 @@ public final class Rattlequill extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == LANCES || attack == RUSH) {
             toss(victim, aim(), 0.6);
+        } else if (attack == RECALL) {
+            victim.addEffect(new MobEffectInstance(MobEffects.POISON, POISON), this);
         }
     }
 

@@ -27,7 +27,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 |---|---|
 | `emberwolf` | A pack of 3 or 4. It circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
 | `razorback` | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
-| `goldwing` | Large magpie. Steals a gem or ingot, flies off with it and drops it where it lands. Hooked with a fishing rod it drops to the ground. |
+| `goldwing` | Large magpie. Steals what you are holding, flies off with it and drops it where it lands. Hooked with a fishing rod it drops to the ground. |
 | `stormheron` | Marks the ground, then calls a bolt. It is a boss now, so it has no trick. |
 | `anvilback` | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
 | `quarrymole` | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |

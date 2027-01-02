@@ -51,8 +51,8 @@ public class Shapeshifter extends SpellBoss {
     /** How much health the beasts have that it turns into, compared with wild ones, and how hard they hit. */
     private static final float SHAPE_HEALTH = 1.2F;
     private static final float SHAPE_DAMAGE = 1.6F;
-    /** From this shape on they are the rare ones, counted from 0. */
-    private static final int RARE_FROM = 2;
+    /** How many of the beasts that it turns into are rare ones. */
+    private static final float RARE_SHARE = 0.3F;
     /** A beaten shape costs it one of so many parts of its health. So after this many shapes it has hardly any left. */
     private static final int PARTS = 5;
     private static final int DAZED_FOR = 100;
@@ -188,8 +188,9 @@ public class Shapeshifter extends SpellBoss {
         return SHAPE_DAMAGE * lands().shapeStrength();
     }
 
-    protected boolean isRareShape(int number) {
-        return number >= RARE_FROM;
+    /** Asked once for each new shape. */
+    protected boolean isNextShapeRare() {
+        return random.nextFloat() < RARE_SHARE;
     }
 
     @Override
@@ -419,7 +420,7 @@ public class Shapeshifter extends SpellBoss {
         // First of all, because its health and its strength depend on it.
         ExtendedBeast.of(next).standFor(this);
         next.setBeastLevel(WILD_LEVEL);
-        next.setRare(isRareShape(beaten));
+        next.setRare(isNextShapeRare());
         next.setSecondSkin(random.nextBoolean());
         next.setHealth(next.getMaxHealth() * nextHealth());
         next.snapTo(position(), getYRot(), 0);

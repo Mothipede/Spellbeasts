@@ -48,46 +48,41 @@ import net.minecraft.world.phys.Vec3;
 public final class GoldwingTests {
     private static final Vec3 PLAYER = new Vec3(4.5, 2, 6.5);
     static final Vec3 IN_THE_AIR = new Vec3(4.5, 6, 1.5);
-    static final int POCKET = 20;
 
     // Attacks
 
-    @GameTest(maxTicks = 80)
-    public void swoopTakesOneThingAndTwoFromLevelThree(GameTestHelper helper) {
+    /** All of it, and nothing out of the pockets. Once it has it, its blows are still its own. */
+    @GameTest(maxTicks = 60)
+    public void swoopTakesWhatIsHeld(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.DIAMOND, 10);
-        Goldwing bird = bird(helper, 2, IN_THE_AIR);
+        ServerPlayer player = holding(helper, Items.DIAMOND_AXE, 1);
+        player.getInventory().setItem(20, new ItemStack(Items.DIAMOND, 10));
+        Goldwing bird = bird(helper, 3, IN_THE_AIR);
         begin(bird, player, "swoop");
         helper.runAfterDelay(35, () -> {
-            assertCarries(helper, bird, Items.DIAMOND, 1);
-            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 9, "diamonds left");
+            assertCarries(helper, bird, Items.DIAMOND_AXE, 1);
+            helper.assertTrue(bird.getWeaponItem().isEmpty(), "It should not fight with the axe");
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "The hand should be empty");
+            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 10, "diamonds in the pocket");
             helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The dive should have hurt");
             helper.assertFalse(bird.isOpen(), "It is open after a dive that worked");
-        });
-        Goldwing stronger = bird(helper, 3, IN_THE_AIR.add(0, 0, -0.5));
-        helper.runAfterDelay(36, () -> {
-            player.setHealth(player.getMaxHealth());
-            begin(stronger, player, "swoop");
-        });
-        helper.runAfterDelay(71, () -> {
-            assertCarries(helper, stronger, Items.DIAMOND, 2);
-            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 7, "diamonds left");
-            finish(helper, player, bird, stronger);
+            finish(helper, player, bird);
         });
     }
 
-    /** An animal beside you is no shield, and your other hand is no safe place. */
+    /** An animal beside you is no shield, and your other hand is no safe place. Only a totem is, or it would save the bird. */
     @GameTest(maxTicks = 60)
     public void swoopPassesACowAndTakesFromTheOffHand(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.STICK, 1);
+        ServerPlayer player = holding(helper, Items.TOTEM_OF_UNDYING, 1);
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.EMERALD, 3));
         Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(4.5, 2, 5.6));
         Goldwing bird = bird(helper, 3, IN_THE_AIR);
         begin(bird, player, "swoop");
         helper.runAfterDelay(35, () -> {
-            assertCarries(helper, bird, Items.EMERALD, 2);
-            helper.assertValueEqual(player.getOffhandItem().getCount(), 1, "emeralds left in the off hand");
+            assertCarries(helper, bird, Items.EMERALD, 3);
+            helper.assertTrue(player.getOffhandItem().isEmpty(), "The off hand should be empty");
+            helper.assertTrue(player.getMainHandItem().is(Items.TOTEM_OF_UNDYING), "The totem should still be there");
             helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "health of the cow");
             finish(helper, player, bird);
         });
@@ -96,7 +91,7 @@ public final class GoldwingTests {
     @GameTest(maxTicks = 60)
     public void swoopMissesWhoStepsAside(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.EMERALD, 5);
+        ServerPlayer player = holding(helper, Items.EMERALD, 5);
         Goldwing bird = bird(helper, 3, IN_THE_AIR);
         begin(bird, player, "swoop");
         // The aim is fixed 6 ticks before the dive.
@@ -111,7 +106,7 @@ public final class GoldwingTests {
     @GameTest(maxTicks = 60)
     public void shieldSavesTheLootAndOpensIt(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.EMERALD, 5);
+        ServerPlayer player = holding(helper, Items.EMERALD, 5);
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
         player.snapTo(player.getX(), player.getY(), player.getZ(), 180, 0);
         player.setYHeadRot(180);
@@ -130,7 +125,7 @@ public final class GoldwingTests {
     @GameTest
     public void onlyAHitDuringTheSwoopOrAHardShotOpensIt(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.EMERALD, 5);
+        ServerPlayer player = holding(helper, Items.EMERALD, 5);
         Goldwing calm = bird(helper, 7, IN_THE_AIR);
         hit(helper, calm, player, 2);
         helper.assertFalse(calm.isOpen(), "A hit outside of the swoop opened it");
@@ -151,7 +146,7 @@ public final class GoldwingTests {
     @GameTest(maxTicks = 60)
     public void onlyWhoStandsBetweenTwoFeathersIsSafe(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer still = rich(helper, Items.EMERALD, 1);
+        ServerPlayer still = holding(helper, Items.EMERALD, 1);
         ServerPlayer between = Fixtures.player(helper, PLAYER);
         Goldwing bird = bird(helper, 3, new Vec3(4.5, 2, 0.5));
         begin(bird, still, "feathers");
@@ -206,7 +201,7 @@ public final class GoldwingTests {
     @GameTest
     public void leavesCreativePlayersAlone(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.DIAMOND, 5);
+        ServerPlayer player = holding(helper, Items.DIAMOND, 5);
         player.setGameMode(GameType.CREATIVE);
         Goldwing bird = bird(helper, 3, IN_THE_AIR);
         bird.setTarget(player);
@@ -220,7 +215,7 @@ public final class GoldwingTests {
     @GameTest(maxTicks = 140)
     public void rodTearsTheLootAwayAndGroundsIt(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.STICK, 1);
+        ServerPlayer player = holding(helper, Items.STICK, 1);
         ItemStack rod = new ItemStack(Items.FISHING_ROD);
         player.setItemInHand(InteractionHand.MAIN_HAND, rod);
         Goldwing bird = carrier(helper, IN_THE_AIR);
@@ -247,7 +242,7 @@ public final class GoldwingTests {
     @GameTest(maxTicks = 60)
     public void weakBirdLetsGoAndStaysOnTheGround(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.DIAMOND, 1);
+        ServerPlayer player = holding(helper, Items.DIAMOND, 1);
         Goldwing bird = carrier(helper, IN_THE_AIR);
         // First the target: the players of other tests add to its health when its fight begins.
         bird.setTarget(player);
@@ -265,7 +260,7 @@ public final class GoldwingTests {
     @GameTest
     public void lootDropsHoweverItEnds(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.STICK, 1);
+        ServerPlayer player = holding(helper, Items.STICK, 1);
         List<Consumer<Goldwing>> ends = List.of(
                 bird -> bird.kill(helper.getLevel()),
                 Entity::discard,
@@ -324,7 +319,7 @@ public final class GoldwingTests {
     @GameTest
     public void lootComesBackFromTheVoid(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.STICK, 1);
+        ServerPlayer player = holding(helper, Items.STICK, 1);
         Vec3 stood = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
         for (boolean isHere : new boolean[] {true, false}) {
             Goldwing bird = carrier(helper, IN_THE_AIR);
@@ -369,7 +364,7 @@ public final class GoldwingTests {
     @GameTest
     public void dropsFeathersAndNuggets(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.STICK, 1);
+        ServerPlayer player = holding(helper, Items.STICK, 1);
         for (int i = 0; i < 40; i++) {
             Goldwing bird = bird(helper, 1, PLAYER);
             bird.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
@@ -383,10 +378,10 @@ public final class GoldwingTests {
     }
     // Helpers
 
-    /** A player with this in the pocket, who can be robbed. */
-    static ServerPlayer rich(GameTestHelper helper, Item item, int count) {
+    /** A player with this in the hand, who can be robbed. */
+    static ServerPlayer holding(GameTestHelper helper, Item item, int count) {
         ServerPlayer player = Fixtures.player(helper, PLAYER);
-        player.getInventory().setItem(POCKET, new ItemStack(item, count));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, count));
         return player;
     }
 

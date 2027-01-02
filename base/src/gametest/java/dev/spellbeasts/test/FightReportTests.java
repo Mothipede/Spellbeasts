@@ -455,6 +455,10 @@ public final class FightReportTests {
         /** In a long fight armor would break and hunger would hurt. The report is about one life after another, so neither may. */
         private void mend() {
             player.getFoodData().setFoodLevel(20);
+            if (player.getMainHandItem().isEmpty()) {
+                // A Goldwing has it. This player has brought a second one.
+                dress();
+            }
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 player.getItemBySlot(slot).setDamageValue(0);
             }
