@@ -9,6 +9,8 @@ TEXTURES = Path(__file__).resolve().parents[2] / 'extended/src/main/resources/as
 COLORS = {
     'metal': ('FFFFFF', 'E7E2E0', 'C4BBBB', '8E8084', '4F4448'),
     'wood': ('734543', '603432', '452525', '2F2122', '1D0E10'),
+    # The colours of the runeroot itself. Only the stick has them, the handles are darker.
+    'root': ('927056', '927056', '74503F', '74503F', '3D2822'),
     'red': ('E99BA1', 'C65B66', '96333F', '6B2530', '4A1820'),
     'string': ('96333F',) * 5,
 }
@@ -70,7 +72,7 @@ def mace():
 
 def stick():
     return render([
-        ('wood', staff(lambda u, v: v == 0 and 4 <= u <= 26)),
+        ('root', staff(lambda u, v: v == 0 and 4 <= u <= 26)),
         ('red', staff(lambda u, v: v == 0 and u in (9, 10, 15, 16, 21, 22)))])
 
 
