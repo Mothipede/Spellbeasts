@@ -432,6 +432,8 @@ public class LavaLizard extends BeastEntity {
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, this::mayStrike)) {
                 if (victim.position().subtract(at).horizontalDistance() <= patch.radius()) {
                     victim.igniteForSeconds(SCORCH_SECONDS);
+                    // So that it counts as its fire, although it was no blow.
+                    victim.setLastHurtByMob(this);
                 }
             }
         }

@@ -2,6 +2,7 @@ package dev.spellbeasts.bookwild;
 
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.DifficultyScale;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -43,7 +44,7 @@ public final class CaveSpores {
 
     /** Seconds until the meter is empty. */
     public static final int HARMLESS = 90;
-    /** With an empty meter it hurts once in so many seconds, by so many half hearts. Nothing makes it less, see the damage type's tags. */
+    /** With an empty meter it hurts once in so many seconds, by so many half hearts on Hard. Only an easier difficulty makes it less, see the damage type's tags. */
     private static final int HURTS_EVERY = 1;
     private static final float HARM = 2;
     /** The part of their speed that someone with an empty meter has lost. */
@@ -138,7 +139,7 @@ public final class CaveSpores {
         }
         if (breathed >= HARMLESS + HURTS_EVERY) {
             setBreathed(player, HARMLESS);
-            player.hurtServer(level, level.damageSources().source(DAMAGE), HARM);
+            player.hurtServer(level, level.damageSources().source(DAMAGE), HARM * DifficultyScale.ofLasting(level.getDifficulty()));
         }
     }
 

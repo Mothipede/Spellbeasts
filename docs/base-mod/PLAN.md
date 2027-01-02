@@ -126,6 +126,12 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 - One simple trick for each ordinary beast makes the fight easier, but is never required. A trick must make sense without reading anything.
 - Beasts live only in lairs and Archivist cages. They no longer roam at night.
 
+## Everything follows the difficulty (moth, 1 January 2027, 23:52)
+moth: "literally everything does scale with the difficulty, right? [...] If it doesn't, just let it scale." And earlier that day: the numbers of today are Hard, Normal and Easy go down a little, but Easy should still be dangerous.
+- **Hard is 100%, Normal 80% and Easy 60%**, for every beast, rare one, spell boss, Archivist, curse beast, Shifter and The Founder.
+- **The same goes for what a hit leaves behind** (fire, poison, falls, slowness, blindness), **for all curses and for the toxic cave air**. On Easy a curse of a curse beast lasts 1.5 minutes per hit instead of 2.5. All numbers are in `docs/FIGHTS.md`.
+- **My picks:** health stays the same, as in the game itself, so that an easier fight isn't just a shorter one. Plants that hurt are the same everywhere, like berry bushes. Runes lost at death cost the same everywhere.
+
 ## Rare versions
 About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 2 items**.
 

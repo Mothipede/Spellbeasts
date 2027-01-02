@@ -392,7 +392,11 @@ public final class Cinder extends SpellBoss {
         for (Flame flame : fire) {
             WarningParticles.send(level, flame(), flame.at.x, flame.at.y + 0.4, flame.at.z, 1, 0.3, 0.3, 0.3, 0.01);
             AABB spot = AABB.ofSize(flame.at, 1.2, 1, 1.2);
-            near.stream().filter(victim -> victim.getBoundingBox().intersects(spot)).forEach(victim -> victim.igniteForSeconds(BURNS));
+            near.stream().filter(victim -> victim.getBoundingBox().intersects(spot)).forEach(victim -> {
+                victim.igniteForSeconds(BURNS);
+                // So that it counts as its fire, although it was no blow.
+                victim.setLastHurtByMob(this);
+            });
         }
     }
 }

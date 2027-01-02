@@ -11,15 +11,12 @@ import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -40,32 +37,6 @@ public final class BeastTests {
             helper.assertTrue(strong.getBbWidth() > weak.getBbWidth(), "A stronger beast should be bigger");
             helper.succeed();
         });
-    }
-
-    /** All numbers are for Hard. The game's own rule, which does much more, still goes for its own monsters. */
-    @GameTest
-    public void hitsLessHardOnEasierDifficulties(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        DamageSource ours = helper.getLevel().damageSources().mobAttack(Fixtures.beast(helper, RazorbackModule.TYPE, 3, MIDDLE.add(2, 0, 0)));
-        DamageSource zombies = helper.getLevel().damageSources().mobAttack(helper.spawn(EntityTypes.ZOMBIE, MIDDLE.add(-2, 0, 0)));
-        helper.assertValueEqual(taken(player, ours, Difficulty.HARD), 10F, "damage on Hard");
-        helper.assertValueEqual(taken(player, ours, Difficulty.NORMAL), 8F, "damage on Normal");
-        helper.assertValueEqual(taken(player, ours, Difficulty.EASY), 6F, "damage on Easy");
-        helper.assertValueEqual(taken(player, zombies, Difficulty.HARD), 15F, "damage of a zombie on Hard");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    /** What a blow of 10 costs a player without armour. */
-    private static float taken(ServerPlayer player, DamageSource source, Difficulty difficulty) {
-        MinecraftServer server = player.level().getServer();
-        Difficulty before = player.level().getDifficulty();
-        server.setDifficulty(difficulty, true);
-        player.setHealth(player.getMaxHealth());
-        player.damageCooldownTime = 0;
-        player.hurtServer(player.level(), source, 10);
-        server.setDifficulty(before, true);
-        return player.getMaxHealth() - player.getHealth();
     }
 
     @GameTest

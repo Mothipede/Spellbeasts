@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -139,6 +140,17 @@ public final class Fixtures {
         beast.setNoAi(true);
         beast.setBeastLevel(level);
         return beast;
+    }
+
+    /** Does this on another difficulty, all within one tick, so that no other test notices. */
+    public static void on(Difficulty difficulty, ServerLevel level, Runnable what) {
+        Difficulty before = level.getDifficulty();
+        level.getServer().setDifficulty(difficulty, true);
+        try {
+            what.run();
+        } finally {
+            level.getServer().setDifficulty(before, true);
+        }
     }
 
     /** Kills it with a blow from the player's main hand. */

@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.DifficultyScale;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.config.SpellbeastsConfig;
@@ -83,7 +84,7 @@ public final class DeathCurse {
     private static final List<EquipmentSlot> WORN =
             List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND);
 
-    private static final AttachmentType<List<Curse>> CURSES = AttachmentRegistry.create(Spellbeasts.id("death_curses"),
+    static final AttachmentType<List<Curse>> CURSES = AttachmentRegistry.create(Spellbeasts.id("death_curses"),
             builder -> builder.persistent(Curse.CODEC.listOf()).copyOnDeath());
     private static final Identifier AFTER_THE_COPY = Spellbeasts.id("after_the_copy");
     private static final SoundEvent LIFTED = ModSounds.register("death_curse.lifted");
@@ -217,8 +218,11 @@ public final class DeathCurse {
     /**
      * Gives a player the affliction that this beast leaves for a while, or adds that time to what is left of it. Nothing
      * happens to someone who suffers from it until they win. Milk and death don't end it. A win does, unless it {@link #runsOut}.
+     *
+     * @param ticksOnHard less of them on the easier difficulties
      */
-    public static void prolong(ServerPlayer player, BeastType<?> type, int ticks) {
+    public static void prolong(ServerPlayer player, BeastType<?> type, int ticksOnHard) {
+        int ticks = Math.round(ticksOnHard * DifficultyScale.ofLasting(player.level().getDifficulty()));
         Affliction own = Affliction.of(type.id());
         if (!SpellbeastsConfig.get().deathCurse || own == null || ticks <= 0) {
             return;
@@ -326,7 +330,11 @@ public final class DeathCurse {
 
     /** How much hunger a player really gets from something tiring. */
     public static float exhaustion(ServerPlayer player, float amount) {
-        return player.hasEffect(Affliction.GLUTTON_HOUND.effect()) ? amount * 2 : amount;
+        if (!player.hasEffect(Affliction.GLUTTON_HOUND.effect())) {
+            return amount;
+        }
+        boolean stays = of(player).stream().anyMatch(curse -> curse.stays() && curse.affliction().equals(Optional.of(Affliction.GLUTTON_HOUND)));
+        return amount * (1 + (stays ? DifficultyScale.ofLasting(player.level().getDifficulty()) : 1));
     }
 
     // Getting rid of it
