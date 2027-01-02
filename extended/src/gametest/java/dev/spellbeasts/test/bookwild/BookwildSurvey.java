@@ -18,6 +18,7 @@ import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 
 /** Makes a square of Bookwild chunks and measures it: biomes, blocks and heights. */
@@ -33,6 +34,8 @@ final class BookwildSurvey {
     final Map<String, List<Integer>> heights = new TreeMap<>();
     /** What the ground is made of in each biome, as "biome block". */
     final Map<String, Integer> grounds = new TreeMap<>();
+    /** Where the two mushrooms that hurt grow, as "biome mushroom open", or "deep" for under the ground. */
+    final Map<String, Integer> mushrooms = new TreeMap<>();
     /** Columns of the lakes biome that are oil. */
     int lakeColumns;
     /** Generates the chunks one by one and returns the milliseconds each took on average. */
@@ -105,6 +108,10 @@ final class BookwildSurvey {
                         continue;
                     }
                     survey.blocks.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                    if (state.is(BookwildBlocks.FIRECAP) || state.is(BookwildBlocks.POISON_CAP)) {
+                        boolean isOpen = y >= chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                        survey.mushrooms.merge(biome + " " + BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath() + (isOpen ? " open" : " deep"), 1, Integer::sum);
+                    }
                     if (isGround(state)) {
                         ground = y;
                         groundBlock = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();

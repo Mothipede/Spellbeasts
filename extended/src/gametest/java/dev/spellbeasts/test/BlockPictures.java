@@ -197,7 +197,7 @@ public final class BlockPictures implements FabricClientGameTest {
             tile(name, "both halves").put(0, 0, 0, state(name, "type=double"));
         }
 
-        for (String name : List.of("page_grass", "crimson_grass", "crimson_fern", "wax_bloom", "white_lily", "golden_bell", "inkcap", "ember_bloom", "poison_cap",
+        for (String name : List.of("page_grass", "crimson_grass", "crimson_fern", "wax_bloom", "white_lily", "golden_bell", "firecap", "ember_bloom", "poison_cap",
             "paper_sapling", "crimson_sapling", "golden_sapling")) {
             tile(name, "one").put(0, 0, 0, state(name, ""));
             if (!name.endsWith("sapling")) {

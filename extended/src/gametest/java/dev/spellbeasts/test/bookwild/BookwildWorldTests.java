@@ -165,7 +165,14 @@ public class BookwildWorldTests {
             int around = cell / 2 + 24;
             BoundingBox box = new BoundingBox(middle.getX() - around, 1, middle.getZ() - around, middle.getX() + around, 90, middle.getZ() + around);
             ChunkPos.rangeClosed(ChunkPos.containing(middle), (around + 15) / 16).forEach(chunk -> wild.getChunk(chunk.x(), chunk.z()));
-            Set<BlockPos> ways = LairTests.walk(wild, box, mouth);
+            // A tree may stand right at the mouth, and nobody can start in its leaves or on its crown.
+            Set<BlockPos> ways = Set.of();
+            for (BlockPos start : BlockPos.withinManhattan(mouth, 10)) {
+                ways = LairTests.walk(wild, box, start.immutable());
+                if (ways.size() > 500) {
+                    break;
+                }
+            }
             List<BlockPos> under = ways.stream().filter(pos -> pos.getY() < wild.getHeight(Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ()) - 5
                 && wild.getBlockState(pos).is(Blocks.CAVE_AIR)).toList();
             System.out.println("CAVE from " + mouth + " down to " + halls + ", places to walk " + under.size() + ", the deepest at " + under.stream().mapToInt(BlockPos::getY).min().orElse(0));
@@ -361,11 +368,22 @@ public class BookwildWorldTests {
         helper.assertTrue(land.groundShare("blank_page", "crimson_moss") < 0.15 && land.groundShare("blank_page", "powder_snow") > 0.03
             && land.groundShare("blank_page", "white_ice") > 0.05 && land.groundShare("blank_page", "gravel") > 0.05, "the grove should be snow, ice and stone");
         assertBeachTreesAreDead(helper, wild);
-        for (String block : new String[] {"white_lily", "powder_snow", "runesilver_ore", "pale_stone", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "bleached_log", "thorny_bleached_log", "crimson_leaves",
+        for (String block : new String[] {"white_lily", "powder_snow", "runesilver_ore", "pale_stone", "paper_log", "page_leaves", "page_grass", "wax_bloom", "firecap", "quill_reed", "ink", "black_log", "bleached_log", "thorny_bleached_log", "crimson_leaves",
             "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "crimson_litter", "white_litter", "golden_litter", "leaf_litter", "bramble", "poison_cap",
             "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
         }
+        System.out.println("BOOKWILD mushrooms " + land.mushrooms);
+        int burning = 0, forest = 0;
+        for (Map.Entry<String, Integer> found : land.mushrooms.entrySet()) {
+            helper.assertTrue(!found.getKey().endsWith("poison_cap open"), "poison caps in the open: " + found);
+            if (found.getKey().contains("firecap")) {
+                burning += found.getValue();
+                forest += found.getKey().startsWith("paper_forest") ? found.getValue() : 0;
+            }
+        }
+        // A group at the edge of the forest reaches a few blocks past it.
+        helper.assertTrue(forest > burning * 0.8, "firecaps outside the red forest: " + land.mushrooms);
         // The patches are far apart and only in the plains, of which there are few around the middle.
         BlockPos middle = BookwildSurvey.middleOf(wild, BookwildModule.GOLDEN_PLAINS);
         int chunkX = (middle.getX() >> 4) - 12, chunkZ = (middle.getZ() >> 4) - 12;
