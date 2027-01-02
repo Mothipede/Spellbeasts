@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "spellbeasts:block/firecap",
+    "cross_emissive": "spellbeasts:block/firecap_glow"
+  }
+}

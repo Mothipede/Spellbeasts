@@ -150,7 +150,7 @@ final class CaveArenaPiece extends RuneArena {
         }
         int roll = chance(x, 1, z, 100);
         if (isMoss && roll < 22) {
-            put(level, chunk, roll < 16 ? BookwildBlocks.CRIMSON_GRASS : roll < 20 ? BookwildBlocks.CRIMSON_FERN : BookwildBlocks.INKCAP, x, floor, z);
+            put(level, chunk, roll < 16 ? BookwildBlocks.CRIMSON_GRASS : BookwildBlocks.CRIMSON_FERN, x, floor, z);
         } else if (!isMoss && !isWay && roll < 5 && out > STONES + 3) {
             candles(level, chunk, Blocks.DYED_CANDLE.red(), x, floor, z, 2 + roll % 3);
         }
