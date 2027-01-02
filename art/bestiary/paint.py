@@ -142,7 +142,7 @@ def shapeshifters():
 def metals():
     """For the chapter about runesilver, with the same four places as the lands. fine is for the rough ones, and step for the finished ones."""
     sheets = []
-    for draw, fine, step in zip(metal.DRAWINGS, (.35, 1.5, .5), (.1, .3, .1)):
+    for draw, fine, step in zip(metal.DRAWINGS, (.35, .35, .5), (.1, .1, .1)):
         name = draw.__name__
         draw(f'{POSES}/{name}')
         pose = Pose(f'{POSES}/{name}')

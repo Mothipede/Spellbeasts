@@ -12,7 +12,6 @@ import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.bestiary.LorePageItem;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.bookwild.BookwildItems;
-import dev.spellbeasts.bookwild.CaveBlocks;
 import dev.spellbeasts.shapeshifter.Lands;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -73,7 +72,7 @@ public final class WildFindsTests {
         WildFinds.lookIntoPockets(player);
         helper.assertValueEqual(Bestiary.of(player).finds(), expected, "what empty pockets tell");
         // An ingot can come out of a chest, and says nothing about where the ore is.
-        for (var thing : Map.of(BookwildItems.RUNESILVER_INGOT, "", BookwildItems.RAW_RUNESILVER, WildFinds.RUNESILVER, CaveBlocks.RUNEROOT.asItem(), WildFinds.RUNEROOT,
+        for (var thing : Map.of(BookwildItems.RUNESILVER_INGOT, "", BookwildItems.RAW_RUNESILVER, WildFinds.RUNESILVER, BookwildItems.RUNEROOT_STICK, WildFinds.RUNEROOT,
                 BookwildItems.RUNESILVER_UPGRADE, WildFinds.UPGRADE, BookwildItems.RUNESILVER_AXE, WildFinds.gear(BookwildItems.RUNESILVER_AXE)).entrySet()) {
             player.getInventory().setItem(0, new ItemStack(thing.getKey()));
             WildFinds.lookIntoPockets(player);

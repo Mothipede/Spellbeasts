@@ -156,7 +156,7 @@ public final class WildFinds {
         for (ItemStack stack : player.getInventory()) {
             if (stack.is(BookwildItems.RAW_RUNESILVER) || stack.is(BookwildBlocks.RUNESILVER_ORE.asItem())) {
                 news.add(RUNESILVER);
-            } else if (stack.is(CaveBlocks.RUNEROOT.asItem())) {
+            } else if (stack.is(BookwildItems.RUNEROOT_STICK) || stack.is(CaveBlocks.RUNEROOT.asItem())) {
                 news.add(RUNEROOT);
             } else if (stack.is(BookwildItems.RUNESILVER_UPGRADE)) {
                 news.add(UPGRADE);

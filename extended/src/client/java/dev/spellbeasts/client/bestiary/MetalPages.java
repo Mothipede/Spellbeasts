@@ -13,7 +13,6 @@ import static dev.spellbeasts.client.bestiary.Pen.WIDTH;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bestiary.WildFinds;
 import dev.spellbeasts.bookwild.BookwildItems;
-import dev.spellbeasts.bookwild.CaveBlocks;
 import dev.spellbeasts.runesilver.Runesilver;
 import java.util.List;
 import java.util.Set;
@@ -84,7 +83,7 @@ final class MetalPages {
             return;
         }
         int y = pen.heading(text("metal.use"), RIGHT, FIRST_LINE);
-        List<ItemLike> with = List.of(BookwildItems.RUNESILVER_INGOT, CaveBlocks.RUNEROOT, Items.DIAMOND);
+        List<ItemLike> with = List.of(BookwildItems.RUNESILVER_INGOT, BookwildItems.RUNEROOT_STICK, Items.DIAMOND);
         for (int i = 0; i < with.size(); i++) {
             pen.item(new ItemStack(with.get(i)), RIGHT, y);
             y = pen.text(text(words + "." + (i + 1)), RIGHT + WORDS, y, WIDTH - WORDS, INK) + 8;
