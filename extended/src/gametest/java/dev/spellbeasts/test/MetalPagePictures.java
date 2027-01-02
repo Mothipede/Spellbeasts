@@ -30,7 +30,7 @@ public final class MetalPagePictures implements FabricClientGameTest {
             world.getServer().runOnServer(server -> {
                 var player = server.getPlayerList().getPlayers().getFirst();
                 Bestiary.note(player, Set.of(WildFinds.RUNESILVER, WildFinds.RUNEROOT, WildFinds.UPGRADE));
-                for (Item gear : List.of(BookwildItems.RUNESILVER_SWORD, BookwildItems.RUNESILVER_PICKAXE, BookwildItems.RUNESILVER_CHESTPLATE)) {
+                for (Item gear : List.of(BookwildItems.RUNESILVER_SWORD, BookwildItems.RUNESILVER_PICKAXE, BookwildItems.RUNESILVER_CHESTPLATE, BookwildItems.RUNESILVER_SHIELD)) {
                     Bestiary.note(player, Set.of(WildFinds.gear(gear)));
                 }
             });
