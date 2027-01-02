@@ -216,7 +216,10 @@ public final class ShapeshifterTests {
         });
     }
 
-    /** Every part of the Bookwild has lands of its own, all of about the same size, and their beasts exist. */
+    /**
+     * Every part of the Bookwild has lands of its own, and their beasts exist. The Nether has only three, so its Shifter
+     * turns into the first of them twice.
+     */
     @GameTest
     public void everyPlaceHasItsBeasts(GameTestHelper helper) {
         var bookwild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
@@ -227,7 +230,7 @@ public final class ShapeshifterTests {
         }
         helper.assertValueEqual(found.size(), Lands.values().length - 1, "places above the caves");
         for (Lands lands : Lands.values()) {
-            helper.assertTrue(!lands.beasts().contains(null) && lands.beasts().size() >= 4 && lands.beasts().size() <= 5, lands + " has " + lands.beasts());
+            helper.assertTrue(!lands.beasts().contains(null) && lands.beasts().size() >= 3 && lands.beasts().size() <= 6, lands + " has " + lands.beasts());
         }
         helper.succeed();
     }

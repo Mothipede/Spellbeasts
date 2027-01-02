@@ -46,8 +46,8 @@ public enum Lands implements StringRepresentable {
     BLACK_LAKES("black_lakes", BookwildModule.INK_FEN, 0x3FA7D6, Island.WATER, "riptail", "penguin", "newt", "gravemare"),
     /** Below all the others, so it has no biome. */
     CAVES("caves", null, 0x8A6BEA, Island.CAVES, "quarrymole", "leadtoad", "web_spider", "rock_beetle", "bat"),
-    WHITE_GROVE("white_grove", BookwildModule.BLANK_PAGE, 0xD4D4E2, Island.MOUNTAINS, "rimehare", "ice_bear", "penguin", "hushmoth"),
-    BLACK_SPIRES("black_spires", BookwildModule.BLACK_SPIRES, 0xFF7A1C, Island.NETHER, "goldwing", "kitefox", "emberwolf", "gravemare", "lava_lizard");
+    WHITE_GROVE("white_grove", BookwildModule.BLANK_PAGE, 0xD4D4E2, Island.MOUNTAINS, "rimehare", "ice_bear", "penguin", "hushmoth", "goldwing", "kitefox"),
+    BLACK_SPIRES("black_spires", BookwildModule.BLACK_SPIRES, 0xFF7A1C, Island.NETHER, "emberwolf", "gravemare", "lava_lizard");
 
     /** How strong the shapes of the golden plains are. With the health and damage of the others it was by far the hardest fight. */
     private static final float GOLDEN_STRENGTH = 0.9F;
@@ -110,7 +110,7 @@ public enum Lands implements StringRepresentable {
         return Arrays.stream(values()).filter(lands -> stack.is(lands.piece)).findAny().orElse(null);
     }
 
-    /** What its shapeshifter leaves, for the altar: {@code altar_piece_<name>}. */
+    /** What its Shifter leaves, for the altar: {@code altar_piece_<name>}. */
     public Item piece() {
         return piece;
     }
@@ -143,6 +143,11 @@ public enum Lands implements StringRepresentable {
     /** {@code lands.spellbeasts.<name>} */
     public Component displayName() {
         return Component.translatable("lands.spellbeasts." + name).withColor(color());
+    }
+
+    /** What its Shifter is called: {@code entity.spellbeasts.shapeshifter.<name>}. */
+    public Component shifterName() {
+        return Component.translatable("entity.spellbeasts.shapeshifter." + name);
     }
 
     @Override

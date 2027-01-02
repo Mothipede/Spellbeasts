@@ -7,7 +7,10 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 
-/** How good the maps of an enchanting table are. The bookshelves around it decide, as they do for enchanting in the game itself. */
+/**
+ * The level of a map, which is how much land it shows, and how far it finds lairs. An enchanting table can enchant maps up to its own
+ * level. That one the bookshelves around it decide, as they do for enchanting in the game itself.
+ */
 public enum MapStrength implements StringRepresentable {
     WEAK("weak", 0, 1000),
     MEDIUM("medium", 5, 3000),
@@ -42,6 +45,11 @@ public enum MapStrength implements StringRepresentable {
     /** Of the maps from a table with so many bookshelves. */
     public static MapStrength of(int shelves) {
         return shelves >= STRONG.shelves ? STRONG : shelves >= MEDIUM.shelves ? MEDIUM : WEAK;
+    }
+
+    /** Of a map that shows so much land, in the steps in which the game enlarges maps. Its smallest and its largest have no level of their own. */
+    static MapStrength ofScale(int scale) {
+        return values()[Math.clamp(scale - 1, 0, values().length - 1)];
     }
 
     /** What the table itself is called, which is one step more than its maps have. */

@@ -1,12 +1,15 @@
 {
-  "item.spellbeasts.lair_map": "Lair Map",
-  "item.spellbeasts.lair_map.of": "%s Map",
-  "item.spellbeasts.lair_map.strength": "%s - %s",
+  "item.spellbeasts.lair_map": "Enchanted Map",
+  "item.spellbeasts.lair_map.level": "Level: %s",
   "map_strength.spellbeasts.weak": "Weak",
   "map_strength.spellbeasts.medium": "Medium",
   "map_strength.spellbeasts.strong": "Strong",
   "map_strength.spellbeasts.max": "Max",
   "container.spellbeasts.map_table": "Lair Maps",
   "container.spellbeasts.map_table.strength": "%s - %s",
-  "subtitles.spellbeasts.map.near": "Something is near"
+  "container.spellbeasts.map_table.needs_medium": "Needs a Medium table",
+  "container.spellbeasts.map_table.needs_strong": "Needs a Strong table",
+  "container.spellbeasts.map_table.no_lairs": "No lairs in reach",
+  "subtitles.spellbeasts.map.near": "Something is near",
+  "subtitles.spellbeasts.map.fade": "Map loses its magic"
 }
