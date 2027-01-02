@@ -22,6 +22,8 @@ DRAWINGS = {
         '4': ['........', '.###....', '#yyy####', '#y#yyyyy', '#yyy#y#y', '.###.#.#', '........'],
     },
     'extended': {
+        # The ring of the portal with its light, and a lock on each side.
+        'portal': ['###ii###', '#rrrrrr#', '#ryyyyr#', 'iryyyyri', '#ryyyyr#', '#rrrrrr#', '###ii###'],
         'those_in_white': ['..####..', '.#wwww#.', '.#w##w#.', '.#wwww#.', '#wwwwww#', '#wwwwww#', '#wwwwww#'],
         'ruins': ['###.....', '.ss.....', '.##..#..', '.ss.###.', '.##..ss#', '.ss#.##.', '########'],
         'arenas': ['.#.##.#.', '#......#', '...rr...', '#.rrrr.#', '...rr...', '#......#', '.#.##.#.'],
@@ -32,7 +34,7 @@ DRAWINGS = {
 
 
 def main():
-    look = Image.new('RGBA', (9 * 18, 18), (139, 139, 139, 255))
+    look = Image.new('RGBA', (10 * 18, 18), (139, 139, 139, 255))
     at = 0
     for mod, drawings in DRAWINGS.items():
         assets = f'{ROOT}/{mod}/src/main/resources/assets/spellbeasts'

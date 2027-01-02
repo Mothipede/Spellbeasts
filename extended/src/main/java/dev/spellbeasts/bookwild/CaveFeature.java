@@ -314,7 +314,7 @@ public class CaveFeature implements Feature {
             level.setBlock(pos.set(x, y, z), BookwildBlocks.CRIMSON_MOSS.defaultBlockState(), Block.UPDATE_CLIENTS);
             plant = roll < 0.13 ? BookwildBlocks.CRIMSON_GRASS.defaultBlockState() : roll < 0.17 ? BookwildBlocks.CRIMSON_FERN.defaultBlockState()
                 // These hurt.
-                : !outside && roll > 0.965 ? BookwildBlocks.POISON_CAP.defaultBlockState() : !outside && roll > 0.95 ? BookwildBlocks.BRAMBLE.defaultBlockState() : null;
+                : !outside && roll > 0.965 ? BookwildBlocks.POISON_CAP.at(new BlockPos(x, y + 1, z)) : !outside && roll > 0.95 ? BookwildBlocks.BRAMBLE.defaultBlockState() : null;
         } else if (roll < 0.028 && !outside) {
             plant = candles(Blocks.DYED_CANDLE.red(), 2 + (int) (roll * 107));
         }

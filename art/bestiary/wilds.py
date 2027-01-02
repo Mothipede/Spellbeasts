@@ -1,5 +1,9 @@
 """The Rune Wilds of Extended, each place as a small piece of land built from boxes, like the things in scenes.py."""
+import json
+import os
+
 import numpy as np
+from PIL import Image
 
 import scenes
 from scenes import speckled
@@ -138,7 +142,7 @@ def caves(file):
 
 def white_grove(file):
     place = Place(5)
-    place.land(lambda x, z: 0, lambda x, z: (164, 40, 36) if (x - 4) ** 2 + (z - 4) ** 2 < 9 else (240, 236, 230) if (x * 3 + z * 7) % 9 < 6 else (176, 164, 154), (150, 138, 130))
+    place.land(lambda x, z: 0, lambda x, z: (240, 236, 230) if (x * 3 + z * 7) % 9 < 6 else (176, 164, 154), (150, 138, 130))
     for x, z, high in ((10, 11, 7), (3, 12, 6), (11, 3, 6)):
         place.tree(x, z, (172, 150, 130), (232, 226, 218), high)
         for k, (a, b) in enumerate(((-1.2, -1.2), (1.6, -1.4), (-1.4, 1.2))):
@@ -147,6 +151,9 @@ def white_grove(file):
         for k, (a, b, high) in enumerate(((0, 0, 2.4), (.8, .2, 1.5), (-.7, .3, 1.2), (.2, .9, 1.7))):
             place.box(x + a, 0, z + b, .6, high * .6, .6, (206, 220, 230), 8)
             place.box(x + a + .15, high * .6, z + b + .15, .3, high * .4, .3, (232, 242, 248), 6)
+    # One of the great ice spikes, a little thinner with every step.
+    for k, (wide, high) in enumerate(((3, 1.6), (2.4, 1.8), (1.8, 1.8), (1.2, 1.6), (.6, 1.4))):
+        place.box(4.5 - wide / 2, sum((1.6, 1.8, 1.8, 1.6, 1.4)[:k]), 4.5 - wide / 2, wide, high, wide, (186 + k * 11, 210 + k * 8, 232 + k * 4), 10, seed=k)
     place.tufts(10, (246, 222, 212), .7)
     place.draw(file)
 
@@ -297,31 +304,45 @@ def temple(file):
 
 
 def prayer(file):
-    """The altar on the temple, with the six tablets in it, in the colours of their lands."""
-    place = Place(10)
-    place.box(0, 0, 0, 15, 1, 14, BLACK, 8)
-    place.box(1, 1, 1, 13, 1, 12, PALE, 9)
-    place.box(3, 2, 3, 9, 5, 8, PALE, 9)
-    for x in (2, 11.4):
-        place.box(x, 2, 2.4, 1.6, 5, 9, BLACK, 8)
-    # Boxes can't lean, so the top climbs in thin steps.
-    for k in range(20):
-        place.box(.2, 6.8 + k * .13, 1 + k * .6, 14.6, .55, .62, BLACK, 6)
-        place.box(.6, 7.3 + k * .13, 1 + k * .6, 13.8, .5, .62, PALE, 9)
-    colours = [(214, 40, 40), (232, 180, 40), (63, 150, 214), (138, 107, 234), (150, 156, 190), (240, 110, 26)]
-    runes = [(0, 0, 1, 4), (1, 0, 2, 1), (2, 1, 3, 2), (1, 2, 2, 3), (2, 3, 3, 4)], [(1, 0, 2, 4), (0, 1, 1, 2), (2, 2, 3, 3)], [(0, 0, 3, 1), (1, 1, 2, 3), (0, 3, 3, 4)]
-    for i, colour in enumerate(colours):
-        left, near = 10.1 - i % 3 * 4.5, 7.3 - i // 3 * 5.4
-        mark = runes[(i * 2 + i // 3) % 3]
-        for k in range(8):
-            z = near + k * .6
-            y = 7.7 + (z - 1) / .6 * .13
-            # A corner has broken off each of them.
-            place.box(left, y, z, 3.7 - (.7 if k < 2 else 0), .75, .62, (236, 230, 218), 5)
-            for a, top, b, low in mark:
-                if top <= 5 - k < low:
-                    place.box(left + .5 + (3 - b) * .85, y + .1, z, (b - a) * .85, .72, .62, colour, 6, glows=True)
-    place.draw(file, 28, 33)
+    """The altar on the temple with all six tablets: the model and the pictures of the game itself, so that its stone and runes are the same."""
+    assets = os.path.join(scenes.BLOCKS, '../..')
+    with open(f'{assets}/models/block/altar.json') as model:
+        elements = json.load(model)['elements']
+
+    def picture(name):
+        return np.asarray(Image.open(f'{assets}/textures/{name}.png').convert('RGBA')).astype(float)
+
+    def painted(name):
+        # The pictures are three blocks wide, and the block in the middle begins at 16.
+        dots = picture(f'block/{name}')[..., :3]
+        return lambda u, v: dots[np.floor(32 - v * 16).astype(int) % 48, np.floor(32 - u * 16).astype(int) % 48]
+
+    def turned(low, high):
+        """Whoever reads it stands on the south side in the game, and at low z here."""
+        return tuple((16 - high[k] if k != 1 else low[k]) / 16 for k in range(3)), tuple((16 - low[k] if k != 1 else high[k]) / 16 for k in range(3))
+
+    slant = next(element['rotation'] for element in elements if 'rotation' in element)
+    lean = scenes.Lean(slant['angle'], slant['origin'][1] / 16, 1 - slant['origin'][2] / 16)
+    boxes, glowing = [], []
+    for element in elements:
+        low, high = element['from'], element['to']
+        own = (lean,) if 'rotation' in element else ()
+        top = element['faces']['up']['texture'][1:]
+        boxes.append((*turned(low, high), painted('altar_' + element['faces']['north']['texture'][1:]), *own))
+        if top == 'top':
+            boxes.append((*turned((low[0], high[1], low[2]), (high[0], high[1] + .02, high[2])), painted('altar_top'), *own))
+            plate = high[1]
+    for i, land in enumerate(('red_forest', 'golden_plains', 'black_lakes', 'caves', 'white_grove', 'black_spires')):
+        stone, runes = picture(f'item/altar/tablet_{land}'), picture(f'item/altar/runes_{land}')
+        # How far a tablet lies from the middle, as in AltarRenderer.java.
+        x, z = -16 + (i % 3 - 1) * 4, -16 + (-3 if i < 3 else 3)
+        for v, u in zip(*np.nonzero(stone[..., 3])):
+            is_rune = runes[v, u, 3] > 0
+            colour = np.array((232, 40, 30)) if is_rune else stone[v, u, :3]
+            if is_rune:
+                glowing.append(len(boxes))
+            boxes.append((*turned((x + u, plate, z + v), (x + u + 1, plate + 1 + .12 * is_rune, z + v + 1)), lambda a, b, c=colour: np.broadcast_to(c, (*a.shape, 3)), lean))
+    scenes.draw(boxes, 24, 29, file, glowing)
 
 
 LANDS = [red_forest, golden_plains, black_lakes, caves, white_grove, black_spires]
