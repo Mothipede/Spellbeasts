@@ -24,7 +24,7 @@ Make a new world: Survival, cheats allowed, difficulty Normal. Stay in Survival 
 1. **Get ready.** `/spellbeasts kit` gives armour, weapons and food. Put the shield in your other hand. Then `/time set 14000` and `/locate biome minecraft:plains`, and click the coordinates to go there. Do that in `/gamemode spectator`, because they may lie inside a hill or high in the air, and go back to `/gamemode survival` on the ground.
 2. **First win.** `/spellbeasts summon razorback 1`. Stand in front of a tree or a wall, let it charge from a few blocks away and step aside. It gets stuck: hit it.
 3. **A lair.** Follow a map to one, as [WHAT_TO_TRY_FIRST.md](base-mod/WHAT_TO_TRY_FIRST.md) shows, and beat who lives there.
-4. **Binders.** Stand on flat, open ground: `/spellbeasts camp`. The camp appears right beside you. Open the cage.
+4. **Archivists.** Stand on flat, open ground: `/spellbeasts camp`. The camp appears right beside you. Open the cage.
 5. **A cursed night.** In the Rune Wilds: `/spellbeasts rune_wilds`, then `/spellbeasts cursednight`. After about 20 seconds the first Clinger comes.
 6. **The Rune Wilds.** `/spellbeasts rune_wilds`, and the same again to go home. For the real way in see section 5.
 
@@ -60,7 +60,7 @@ Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 ## 5. What else is in the jar
 
-- **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** throws a chain. Each time it hits, he snatches what you hold and throws it behind him, and you have to go and get it. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
+- **Archivists** camp in forests, taiga, savanna, plains and meadows. The **Catcher** throws a chain. Each time it hits, he snatches what you hold and throws it behind him, and you have to go and get it. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
 - **Advancements** show the way, up to The Founder.
 
 ### Sleep
@@ -120,7 +120,7 @@ Another world: a red forest, a white grove, black spires, golden plains and lake
 
 | Place | Command | What is there |
 |---|---|---|
-| Binders' camp | `/locate structure spellbeasts:binder_camp` | A red flag or the red roof of a look-out shows above the trees. Others have the Scribe's desk or a yard to practise in |
+| Archivists' camp | `/locate structure spellbeasts:binder_camp` | A red flag or the red roof of a look-out shows above the trees. Others have the Scribe's desk or a yard to practise in |
 
 - [ ] Do you see each from far enough away to want to go there?
 - [ ] Do you meet camps too often or too rarely?
@@ -132,7 +132,6 @@ No test can judge these.
 
 - [ ] Are the fights fair in iron and in diamond? Which beast is too hard, too easy or just annoying?
 - [ ] Do you find out each trick by yourself, without the table above?
-- [ ] Do hunts come too often or too rarely? The chance is one in two at dusk and about one in three every 3 minutes, while no beast is near.
 - [ ] A new world without commands: does the first night bring a beast, and do you find it?
 - [ ] After your first beasts: do the advancements lead you to the Rune Wilds without this guide?
 - [ ] The bosses aim at where you run to: does that feel fair, and do you see in time that you have to stop or turn?
@@ -149,7 +148,7 @@ No test can judge these.
 - [ ] The Gravemare: can you see from the saddle to which side its head turns, and is there time to answer? Do you find out by yourself that you can get on? Is a pass fair when you run?
 - [ ] The Rattlequill: do you find out that its quills can be pulled out, and can you see them in tall grass? Can you get half of them while it shoots? Do you slip through the gaps of a volley, and stop in time for the rain?
 - [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
-- [ ] Binders and curses do the same. Run from a Guard: do you see the dust where he will land, and can you still turn round? Is the Scribe's ink still slow enough, now that he throws two drops at runners? Can you get between them?
+- [ ] Archivists and curse beasts do the same. Run from a Guard: do you see the dust where he will land, and can you still turn round? Is the Scribe's ink still slow enough, now that he throws two drops at runners? Can you get between them?
 - [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? And can you sidestep his chain, and get your sword back before the next one?
 - [ ] When a curse beast comes, just run. The Glutton Hound keeps up, and the Omen Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
@@ -174,7 +173,7 @@ Except for the voices of the Archivists and the Shifters, every sound is made of
 
 | Creature | Names after `spellbeasts:` |
 |---|---|
-| Binders | `binder.catcher.`, `binder.guard.`, `binder.scribe.` ambient, hurt, death; `binder.` ink_shot, blot |
+| Archivists | `binder.catcher.`, `binder.guard.`, `binder.scribe.` ambient, hurt, death; `binder.` ink_shot, blot |
 | Keymaster | `keymaster.` ambient, hurt, death |
 | Emberwolf | `beast.emberwolf.` ambient, hurt, death, yelp, snap, **growl**, **howl** |
 | Razorback | `beast.razorback.` ambient, hurt, death, attack, **charge** |
@@ -195,7 +194,7 @@ Except for the voices of the Archivists and the Shifters, every sound is made of
 | Nine Swords | `boss.nine_swords.` grunt, hurt, death, **bellow**, **snort**, **roar** |
 | Every beast | `beast.open` (it is open now) |
 
-Bold ones are warnings or tell you that something has changed. Please ask yourself: does it fit the body? Would you know who it is with your eyes shut? Do you hear the bold ones in the middle of a fight? Is anything so loud, shrill or frequent that it gets on your nerves? Start with the Binders, `beast.open` and the Emberwolf, which you will hear most.
+Bold ones are warnings or tell you that something has changed. Please ask yourself: does it fit the body? Would you know who it is with your eyes shut? Do you hear the bold ones in the middle of a fight? Is anything so loud, shrill or frequent that it gets on your nerves? Start with the Archivists, `beast.open` and the Emberwolf, which you will hear most.
 
 **With shaders.** Look at the ring of a Storm Heron on snow at noon: it should be a bright line with a dark edge. Two things may look different, depending on the shader pack, and are no fault of a fight. The Rune Wilds and a cursed night may get the pack's own sky and fog. Ink may look clear from inside, but it still blinds you.
 
@@ -203,7 +202,7 @@ Bold ones are warnings or tell you that something has changed. Please ask yourse
 
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
-- Shaders are untested, and the sounds were measured, not listened to.
+- Shader packs were only tried on a machine without a graphics card, see [SHADER_PACKS.md](SHADER_PACKS.md). The sounds were measured, not listened to.
 - Camps and the other places only appear in land that is newly made. `/locate` and the maps can point to one that was left out because a ravine runs through its ground. Then look for the next one.
 - In Peaceful, wild beasts vanish.
 

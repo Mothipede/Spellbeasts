@@ -127,7 +127,7 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 - Beasts live only in lairs and Archivist cages. They don't roam at night, not in the base mod and not in Extended either (moth, 1 January 2027). Only curse beasts roam, each in its own biomes of the Rune Wilds, and the Clinger only comes on a cursed night there.
 
 ## Rare versions
-About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 2 items**.
+About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 3 items**.
 
 ## Looks
 Dangerous, not cute. moth's favourite is the boss Nine Swords.
