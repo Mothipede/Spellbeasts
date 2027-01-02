@@ -747,7 +747,7 @@ One waits in the middle of every open arena of the Rune Wilds. The groups of lan
 The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around it). It is a Shifter
 and no archivist: the same white robe with red runes, about two players tall, but in pain and hardly holding together. Its right side crumbles
 away without end and that arm is gone. Its own model is `art/models/extended/founder.model`. The Shifters wear their robe in the colour
-of their lands, and their aura is of red runes and stays round their shapes too.
+of their lands, and their aura is of red runes and stays round their shapes too. It rests while the dust of a change flies about.
 
 White is for those who become a beast, black and red for those who only take its power.
 
