@@ -51,7 +51,7 @@ public class Shapeshifter extends SpellBoss {
     /** How much health the beasts have that it turns into, compared with wild ones, and how hard they hit. */
     private static final float SHAPE_HEALTH = 1.2F;
     private static final float SHAPE_DAMAGE = 1.6F;
-    /** How many of the beasts that it turns into are rare ones. */
+    /** How many of the beasts of its lands are rare ones, rounded: 1 of 3 or 4, 2 of 5 or 6. */
     private static final float RARE_SHARE = 0.3F;
     /** A beaten shape costs it one of so many parts of its health. So after this many shapes it has hardly any left. */
     private static final int PARTS = 5;
@@ -188,9 +188,15 @@ public class Shapeshifter extends SpellBoss {
         return SHAPE_DAMAGE * lands().shapeStrength();
     }
 
-    /** Asked once for each new shape. */
     protected boolean isNextShapeRare() {
-        return random.nextFloat() < RARE_SHARE;
+        return rareShapes().contains(nextShape());
+    }
+
+    /** Which of its beasts are rare ones. By chance, but always the same for this one Shifter, because its id decides. */
+    final List<BeastType<?>> rareShapes() {
+        List<BeastType<?>> all = new ArrayList<>(lands().beasts());
+        Collections.shuffle(all, new java.util.Random(getUUID().hashCode()));
+        return all.subList(0, Math.round(all.size() * RARE_SHARE));
     }
 
     @Override
