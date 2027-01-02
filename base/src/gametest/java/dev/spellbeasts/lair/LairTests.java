@@ -469,6 +469,135 @@ public final class LairTests {
                 .thenSucceed();
     }
 
+    /** At every kind of lair: they wait at the way in and run back and forth, whatever their owner does inside, and come along again after the win. */
+    @GameTest(maxTicks = 3000)
+    public void dogsNeverGoIn(GameTestHelper helper) {
+        List<DogWatch> watches = new ArrayList<>();
+        for (LairDesign design : Lairs.all()) {
+            watches.add(new DogWatch(helper.getLevel(), design, new BlockPos(110007 + 400 * watches.size(), GROUND, 5)));
+        }
+        helper.onEachTick(() -> watches.forEach(DogWatch::tick));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(watches.stream().allMatch(DogWatch::isOver), "Still watching");
+            List<String> failures = watches.stream().flatMap(watch -> watch.failures.stream()).toList();
+            helper.assertTrue(failures.isEmpty(), String.join("; ", failures));
+        });
+    }
+
+    /** Four dogs of one player at one lair. */
+    private static final class DogWatch {
+        private static final int CARRIED_IN = 200;
+        private static final int PUSHED_IN = 300;
+        private static final int BEATEN = 1400;
+        private static final int END = 1700;
+
+        private final Built lair;
+        private final List<String> failures = new ArrayList<>();
+        private final List<Wolf> dogs = new ArrayList<>();
+        /** How often each has come up to the way in after it had run away from it. */
+        private final int[] visits = new int[4];
+        private final boolean[] isBack = new boolean[4];
+        private ServerPlayer owner;
+        private BeastEntity beast;
+        private int ticks;
+
+        DogWatch(ServerLevel level, LairDesign design, BlockPos door) {
+            lair = new Built(level, design, door, Direction.SOUTH);
+            lair.keepLoaded(true);
+        }
+
+        boolean isOver() {
+            return ticks > END;
+        }
+
+        void tick() {
+            if (isOver() || owner == null && !lair.isLoaded()) {
+                return;
+            }
+            BlockPos place = Lairs.waitingPlace(lair.start());
+            if (owner == null) {
+                lair.land();
+                lair.build(List.of(lair.land));
+                lair.enter();
+                owner = Fixtures.player(lair.level, Vec3.atBottomCenterOf(place.north(3)), new GameProfile(UUID.randomUUID(), "walker"));
+                owner.setPermanentlyInvulnerable(true);
+                for (int i = 0; i < visits.length; i++) {
+                    Wolf dog = EntityTypes.WOLF.create(lair.level, EntitySpawnReason.COMMAND);
+                    dog.snapTo(Vec3.atBottomCenterOf(place.offset(i - 1, 0, -1)));
+                    dog.tame(owner);
+                    // What matters here is where they are, and some beasts have long arms.
+                    dog.setPermanentlyInvulnerable(true);
+                    lair.level.addFreshEntity(dog);
+                    dogs.add(dog);
+                }
+            }
+            ticks++;
+            BlockPos home = lair.home();
+            owner.snapTo(Vec3.atBottomCenterOf(ticks < 20 ? place.north(3) : home.north(4)));
+            if (ticks > 40 && beast == null && !lair.beasts().isEmpty()) {
+                beast = lair.beasts().getFirst();
+                beast.setPermanentlyInvulnerable(true);
+            }
+            if (beast != null && ticks < BEATEN) {
+                // Both are what makes a dog fight for its owner.
+                owner.setLastHurtMob(beast);
+                owner.setLastHurtByMob(beast);
+            }
+            if (ticks == CARRIED_IN) {
+                dogs.get(0).snapTo(Vec3.atBottomCenterOf(home));
+            }
+            if (ticks >= PUSHED_IN && ticks < PUSHED_IN + 60) {
+                // Into the sunken one it is down.
+                boolean isBelow = lair.design instanceof SunkenLair;
+                dogs.get(1).setDeltaMovement(0, isBelow ? -0.6 : dogs.get(1).getDeltaMovement().y, isBelow ? 0 : 0.6);
+            }
+            for (int i = 0; i < dogs.size() && ticks < BEATEN; i++) {
+                watch(i, place);
+            }
+            if (ticks == BEATEN) {
+                if (beast == null) {
+                    failures.add(lair.design.id() + " has no beast");
+                }
+                // As if it had been. What a win takes is for other tests.
+                LairStates states = LairStates.of(lair.level);
+                states.beaten(states.getOrCreate(lair.design.group(), lair.start().getChunkPos()));
+                lair.beasts().forEach(Entity::discard);
+                for (int i = 0; i < visits.length; i++) {
+                    if (visits[i] < (lair.design.group() == BeastGroup.WATER ? 2 : 3)) {
+                        failures.add(lair.design.id() + ": dog " + i + " came to the way in " + visits[i] + " times, now at " + dogs.get(i).blockPosition().subtract(place));
+                    }
+                }
+            }
+            if (ticks == END) {
+                // Dogs can't come to somebody who swims.
+                if (lair.design.group() != BeastGroup.WATER && dogs.stream().noneMatch(dog -> dog.closerThan(owner, 14))) {
+                    failures.add(lair.design.id() + ": no dog came in after the win, the first is at " + dogs.getFirst().blockPosition().subtract(home));
+                }
+                dogs.forEach(Entity::discard);
+                Fixtures.leave(owner);
+                lair.keepLoaded(false);
+            }
+        }
+
+        private void watch(int i, BlockPos place) {
+            Wolf dog = dogs.get(i);
+            BlockPos from = dog.blockPosition().subtract(place);
+            boolean isJustCarried = i == 0 && ticks >= CARRIED_IN && ticks <= CARRIED_IN + 1;
+            if (failures.size() < 5 && !isJustCarried && (Lairs.isInside(lair.start(), dog.blockPosition()) || from.distSqr(BlockPos.ZERO) > 400 || dog.getTarget() != null)) {
+                failures.add(lair.design.id() + ": dog " + i + " is at " + from + " from the way in after " + ticks + ", and is after " + dog.getTarget());
+            }
+            double away = Math.hypot(from.getX(), from.getZ());
+            // Dogs swim slowly, and turn round sooner.
+            boolean isAtSea = lair.design.group() == BeastGroup.WATER;
+            if (away >= (isAtSea ? 3 : 5.5)) {
+                isBack[i] = true;
+            } else if (away <= (isAtSea ? 2.5 : 3.5) && isBack[i]) {
+                isBack[i] = false;
+                visits[i]++;
+            }
+        }
+    }
+
     /** Whether a dog of this player would, from a place high above the way in. */
     private static boolean dogSmells(Built lair, ServerPlayer owner) {
         Wolf dog = EntityTypes.WOLF.create(lair.level, EntitySpawnReason.COMMAND);

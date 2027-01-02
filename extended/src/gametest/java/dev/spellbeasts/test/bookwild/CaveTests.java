@@ -17,6 +17,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -49,6 +50,20 @@ public class CaveTests {
         for (int i = 0; i < seconds; i++) {
             CaveSpores.second(player.level(), player);
         }
+    }
+
+    /** A whole heart on Hard, and never nothing, or Peaceful would be a way to stay in the caves. */
+    @GameTest
+    public void toxicAirHurtsLessOnEasierDifficulties(GameTestHelper helper) {
+        for (var harm : Map.of(Difficulty.HARD, 2F, Difficulty.NORMAL, 1.6F, Difficulty.EASY, 1.2F, Difficulty.PEACEFUL, 1.2F).entrySet()) {
+            ServerPlayer player = playerAt(helper, 4208, true);
+            CaveSpores.setBreathed(player, CaveSpores.HARMLESS);
+            Fixtures.on(harm.getKey(), player.level(), () -> breathe(player, 1));
+            helper.assertTrue(Math.abs(player.getMaxHealth() - player.getHealth() - harm.getValue()) < 0.01,
+                    "On " + harm.getKey() + " it should cost " + harm.getValue() + ", has " + player.getHealth());
+            Fixtures.leave(player);
+        }
+        helper.succeed();
     }
 
     @GameTest

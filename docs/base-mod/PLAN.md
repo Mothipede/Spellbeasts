@@ -126,6 +126,12 @@ Found like any other beast, but rarer than the rare ones. A win gives **2 levels
 - One simple trick for each ordinary beast makes the fight easier, but is never required. A trick must make sense without reading anything.
 - Beasts live only in lairs and Archivist cages. They don't roam at night, not in the base mod and not in Extended either (moth, 1 January 2027). Only curse beasts roam, each in its own biomes of the Rune Wilds, and the Clinger only comes on a cursed night there.
 
+## Everything follows the difficulty (moth, 1 January 2027, 23:52)
+moth: "literally everything does scale with the difficulty, right? [...] If it doesn't, just let it scale." And earlier that day: the numbers of today are Hard, Normal and Easy go down a little, but Easy should still be dangerous.
+- **Hard is 100%, Normal 80% and Easy 60%**, for every beast, rare one, spell boss, Archivist, curse beast, Shifter and The Founder.
+- **The same goes for what a hit leaves behind** (fire, poison, falls, slowness, blindness), **for all curses and for the toxic cave air**. On Easy a curse of a curse beast lasts 1.5 minutes per hit instead of 2.5. All numbers are in `docs/FIGHTS.md`.
+- **My picks:** health stays the same, as in the game itself. Plants that hurt are the same everywhere, like berry bushes. Runes lost at death cost the same everywhere.
+
 ## Rare versions
 About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 3 items**.
 
@@ -147,6 +153,8 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 - Librarians sell rune fragments at normal book price, and no enchanted books. Enchanted books in chests stay a rare treat.
 
 **Dogs smell lairs** (Claude's small surprise, 31 December 2026). A tame wolf that walks with its owner stops within 48 blocks of a lair nobody has beaten, stares at the way in and growls. It doesn't say which beast lives there. A sitting one keeps quiet. `dogsSmellLairs` turns it off.
+
+**Dogs never go in** (moth, 2 January 2027: "they won't go in no matter what. They will stick around to the entrance"). As long as the beast lives, a tame wolf stays at the way in while its owner is in the lair or in front of it: it runs up, stops, growls into it, jumps back, runs away a bit and begins again. It doesn't follow, teleport, fight the beast or climb on the lair, and can't be pushed, pulled or carried in. Once the beast is beaten it follows as always. My picks: this begins when the owner is within 12 blocks of the way in, and in a pack of more than four only about four growl at a time. Above the sunken cave dogs wait on the water. `dogsStayOutsideLairs` turns it off. Other animals are as in the normal game: cats and parrots still follow inside, but don't fight.
 
 ## The Archivists (moth, 30 December 2026, 22:18)
 The players know them as Archivists. In the code and in ids they are still `binder`.
@@ -170,8 +178,8 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 **Night hunters:** the Omen Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them. They roam the Rune Wilds and no longer come in the Overworld.
 
 ## The big vanilla bosses
-- **Ender Dragon:** a bit stronger, a few new attacks. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
-- **Wither:** a bit stronger, a few new attacks, normal drops. The first win gives +1 to every enchantment on your runed items. Later wins give 3 full runes instead.
+- **Ender Dragon:** twice its normal health (400), a few new attacks. The wind of its wings throws you 15 blocks into the sky on Hard, less on the easier difficulties. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
+- **Wither:** one and a half times its normal health (450), a few new attacks, normal drops. Below half health it calls three wither skeletons, and three more 30 seconds after the last of them is dead. The first win gives +1 to every enchantment on your runed items. Later wins give 3 full runes instead.
 
 ## Settings
 Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConfig`.

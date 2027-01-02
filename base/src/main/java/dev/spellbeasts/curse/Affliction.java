@@ -3,6 +3,7 @@ package dev.spellbeasts.curse;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.DifficultyScale;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -91,6 +92,8 @@ public final class Affliction {
 
     /**
      * Gives the player the effect if they don't have it for this long, and all of it: milk leaves the effect alone, but not what it changes.
+     * One that lasts until they win is weaker on the easier difficulties, also when the difficulty changes later. One that runs out
+     * is shorter there instead, see {@link DeathCurse#prolong}.
      *
      * @param ticks how long it still lasts, or {@link MobEffectInstance#INFINITE_DURATION}
      */
@@ -100,12 +103,21 @@ public final class Affliction {
         if (now == null || !now.isInfiniteDuration() && (ticks == MobEffectInstance.INFINITE_DURATION || ticks > now.getDuration())) {
             player.addEffect(new MobEffectInstance(effect, ticks, 0, false, false, true));
         }
-        effect.value().createModifiers(0, (attribute, modifier) -> {
+        float strength = ticks == MobEffectInstance.INFINITE_DURATION ? DifficultyScale.ofLasting(player.level().getDifficulty()) : 1;
+        effect.value().createModifiers(0, (attribute, onHard) -> {
             AttributeInstance changed = player.getAttribute(attribute);
-            if (changed != null && !changed.hasModifier(modifier.id())) {
-                changed.addPermanentModifier(modifier);
+            AttributeModifier modifier = weakened(onHard, strength);
+            if (changed != null && !modifier.equals(changed.getModifier(modifier.id()))) {
+                changed.addOrReplacePermanentModifier(modifier);
             }
         });
+    }
+
+    private static AttributeModifier weakened(AttributeModifier modifier, float strength) {
+        double amount = modifier.amount() * strength;
+        // Hearts come in halves.
+        return new AttributeModifier(modifier.id(), modifier.operation() == AttributeModifier.Operation.ADD_VALUE ? Math.round(amount) : amount,
+                modifier.operation());
     }
 
     /** The word in the ids of its effect and its texts. Mostly the same as in the id of the beast. */

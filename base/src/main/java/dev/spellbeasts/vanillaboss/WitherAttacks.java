@@ -1,5 +1,6 @@
 package dev.spellbeasts.vanillaboss;
 
+import dev.spellbeasts.beast.DifficultyScale;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.HashSet;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -26,7 +28,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * What the Wither does besides its vanilla fight: a dash through its target, a fan of skulls to slip between, and, once its
- * armour is up at half health, a trail of graves that open underfoot. At that moment it also calls three wither skeletons.
+ * armour is up at half health, a trail of graves that open underfoot. At that moment it also calls three wither skeletons, and
+ * three more each time it has been without them for a while.
  */
 public final class WitherAttacks {
     /** One of its new attacks. */
@@ -53,9 +56,15 @@ public final class WitherAttacks {
     private static final int BETWEEN_GRAVES = 14;
     private static final float GRAVE_RADIUS = 1.8F;
     private static final float GRAVE_DAMAGE = 5;
+    /** On Hard. Shorter on the easier difficulties. */
     private static final int GRAVE_WITHER_TICKS = 100;
 
     private static final int SKELETONS = 3;
+    /** Between the end of the last skeleton and the next call. */
+    private static final int CALL_PAUSE = 600;
+    private static final int LOOKS_EVERY = 20;
+    /** A skeleton further away is lost. It no longer keeps the Wither from calling new ones. */
+    private static final double LOST = 40;
 
     private final WitherBoss wither;
     private final GroundMarks graves = new GroundMarks(GRAVE_RADIUS, ParticleTypes.SOUL_FIRE_FLAME);
@@ -90,11 +99,10 @@ public final class WitherAttacks {
             }
             return;
         }
-        if (wither.isPowered() && !wither.getAttachedOrElse(VanillaBossModule.HAS_CALLED, false)) {
-            wither.setAttached(VanillaBossModule.HAS_CALLED, true);
-            callSkeletons(level);
-        }
         LivingEntity target = wither.getTarget();
+        if (wither.isPowered() && wither.tickCount % LOOKS_EVERY == 0) {
+            thinkOfSkeletons(level, target);
+        }
         if (current == null) {
             if (--pause <= 0 && target != null && wither.distanceTo(target) < SIGHT) {
                 int kinds = wither.isPowered() ? 3 : 2;
@@ -200,6 +208,7 @@ public final class WitherAttacks {
                 }
             }
         }
+        int witherTicks = Math.round(GRAVE_WITHER_TICKS * DifficultyScale.of(level.getDifficulty()));
         graves.tick(level, at -> {
             level.sendParticles(ParticleTypes.SOUL, true, false, at.x, at.y + 0.8, at.z, 25, 0.6, 0.6, 0.6, 0.06);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, true, false, at.x, at.y + 0.5, at.z, 25, 0.7, 0.4, 0.7, 0.02);
@@ -207,11 +216,30 @@ public final class WitherAttacks {
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, wither.getBoundingBox().inflate(SIGHT * 2),
                     entity -> isPrey(entity) && VanillaBosses.isInside(entity, at, GRAVE_RADIUS))) {
                 if (victim.hurtServer(level, wither.damageSources().indirectMagic(wither, wither), GRAVE_DAMAGE)) {
-                    victim.addEffect(new MobEffectInstance(MobEffects.WITHER, GRAVE_WITHER_TICKS, 1), wither);
+                    victim.addEffect(new MobEffectInstance(MobEffects.WITHER, witherTicks, 1), wither);
                 }
             }
         });
         return grave < GRAVES || !graves.isEmpty();
+    }
+
+    /** The pause only runs while none of its skeletons is left. The first call needs no pause. */
+    private void thinkOfSkeletons(ServerLevel level, @Nullable LivingEntity target) {
+        int left = wither.getAttachedOrElse(VanillaBossModule.NEXT_CALL, 0);
+        if (hasSkeletons(level)) {
+            left = CALL_PAUSE;
+        } else if (left > 0) {
+            left -= LOOKS_EVERY;
+        } else if (target != null) {
+            callSkeletons(level);
+            left = CALL_PAUSE;
+        }
+        wither.setAttached(VanillaBossModule.NEXT_CALL, left);
+    }
+
+    private boolean hasSkeletons(ServerLevel level) {
+        return !level.getEntitiesOfClass(WitherSkeleton.class, wither.getBoundingBox().inflate(LOST),
+                skeleton -> skeleton.isAlive() && wither.getUUID().equals(skeleton.getAttached(VanillaBossModule.CALLED_BY))).isEmpty();
     }
 
     private void callSkeletons(ServerLevel level) {
@@ -224,6 +252,7 @@ public final class WitherAttacks {
                     .makeBoundingBox(ground)) ? wither.position() : ground);
             var skeleton = EntityTypes.WITHER_SKELETON.spawn(level, pos, EntitySpawnReason.MOB_SUMMONED);
             if (skeleton != null) {
+                skeleton.setAttached(VanillaBossModule.CALLED_BY, wither.getUUID());
                 skeleton.setTarget(wither.getTarget());
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, skeleton.getX(), skeleton.getY() + 1, skeleton.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
             }

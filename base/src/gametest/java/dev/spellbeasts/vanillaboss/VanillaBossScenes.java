@@ -2,6 +2,7 @@ package dev.spellbeasts.vanillaboss;
 
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import dev.spellbeasts.test.Sheet;
 import java.util.Locale;
 import java.util.UUID;
@@ -139,7 +140,7 @@ public final class VanillaBossScenes implements FabricClientGameTest {
             command("execute in minecraft:the_end run tp @p 0 80 24");
             context.waitTicks(200);
             filmDragon("rain", DragonAttacks.Kind.RAIN, 62);
-            filmDragon("gust", DragonAttacks.Kind.GUST, 60);
+            filmDragon("gust", DragonAttacks.Kind.GUST, 110);
             filmDragon("dive", DragonAttacks.Kind.DIVE, 120);
         }
     }
@@ -169,7 +170,7 @@ public final class VanillaBossScenes implements FabricClientGameTest {
         int ground = world.getServer().computeOnServer(server -> server.getLevel(Level.END).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, z));
         switch (kind) {
             case RAIN -> look("the_end", 8, ground + 2, z + 8, 0, ground + 4, z - 6);
-            case GUST -> look("the_end", 11, ground + 4, z + 5, 0, ground + 1, 6);
+            case GUST -> look("the_end", 14, ground + 6, z + 5, 0, ground + 7.5, z - 4);
             case DIVE -> look("the_end", 7, ground + 2, z + 9, 0, ground + 5, z - 8);
         }
         context.waitTicks(60);
@@ -183,6 +184,10 @@ public final class VanillaBossScenes implements FabricClientGameTest {
                 case RAIN -> dragon.snapTo(0.5, ground + 14, z - 20, 180, 0);
                 case GUST -> dragon.snapTo(0.5, ground, 0.5, 180, 0);
                 case DIVE -> dragon.snapTo(0.5, ground + 30, z - 75, 180, 0);
+            }
+            if (kind == DragonAttacks.Kind.GUST) {
+                // The fall is meant to be seen and heard.
+                prey.removeAllEffects();
             }
             VanillaBossModule.attacks(dragon).start(kind);
             return prey;
@@ -209,7 +214,12 @@ public final class VanillaBossScenes implements FabricClientGameTest {
     /** @param begin starts the attack and says whom it is for */
     private void shoot(String name, int ticks, Function<MinecraftServer, ServerPlayer> begin) {
         ServerPlayer prey = world.getServer().computeOnServer(begin::apply);
+        Legs legs = new Legs(prey);
         for (int tick = 0; tick < ticks; tick++) {
+            world.getServer().runOnServer(server -> {
+                legs.drift();
+                legs.walkTo(prey.position(), 0, false);
+            });
             context.waitTicks(1);
             context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, "vanilla_%s_%03d", name, tick)).withSize(854, 480).disableCounterPrefix());
         }
