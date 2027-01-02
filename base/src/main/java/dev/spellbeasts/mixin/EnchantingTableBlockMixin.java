@@ -2,7 +2,7 @@ package dev.spellbeasts.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.spellbeasts.config.SpellbeastsConfig;
-import dev.spellbeasts.map.MapStrength;
+import dev.spellbeasts.map.MapLevels;
 import dev.spellbeasts.map.MapTableMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -28,8 +28,8 @@ abstract class EnchantingTableBlockMixin {
         // A table with a name of its own keeps it.
         Component title = level.getBlockEntity(pos) instanceof Nameable table && table.hasCustomName()
                 ? table.getCustomName() : Component.translatable("container.spellbeasts.map_table");
-        int shelves = MapStrength.shelvesAround(level, pos);
+        int shelves = MapLevels.shelvesAround(level, pos);
         return new SimpleMenuProvider((id, inventory, player) -> new MapTableMenu(id, inventory, ContainerLevelAccess.create(level, pos), shelves),
-                Component.translatable("container.spellbeasts.map_table.strength", title, MapStrength.tableName(shelves)));
+                Component.translatable("container.spellbeasts.map_table.level", title, MapLevels.name(MapLevels.ofTable(shelves))));
     }
 }
