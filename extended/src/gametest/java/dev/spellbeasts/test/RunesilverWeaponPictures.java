@@ -1,10 +1,19 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.bookwild.BookwildItems;
+import dev.spellbeasts.bookwild.CaveBlocks;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.SmithingScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Pictures of the runesilver trident and mace and the runeroot bow and crossbow: held by others, in the own hand, in the air and as icons. {@code -Pbeast=runesilver_weapons} runs only this. */
 public final class RunesilverWeaponPictures implements FabricClientGameTest {
@@ -13,7 +22,7 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
     private static final String[][] HELD = {
         {"trident", "runesilver_trident", "use"}, {"mace", "runesilver_mace", ""}, {"bow", "runeroot_bow", "use"}, {"crossbow", "runeroot_crossbow", "use"},
         {"crossbow_loaded", "runeroot_crossbow[" + LOADED + "]", ""},
-        {"root", "runeroot", ""}, {"stick", "runeroot_stick", ""},
+        {"root", "runeroot", ""},
     };
 
     @Override
@@ -66,7 +75,7 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
                     context.getInput().releaseKey(options -> options.keyUse);
                 }
             }
-            for (String item : new String[] {"runeroot", "runeroot_stick", "runesilver_ore", "runesilver_trident", "runesilver_mace", "runeroot_bow", "runeroot_crossbow", "runeroot_crossbow[" + LOADED + "]",
+            for (String item : new String[] {"runeroot", "runesilver_ore", "runesilver_trident", "runesilver_mace", "runeroot_bow", "runeroot_crossbow", "runeroot_crossbow[" + LOADED + "]",
                 "runeroot_crossbow[minecraft:charged_projectiles=[{id:'minecraft:firework_rocket'}]]"}) {
                 run(world, "give @p spellbeasts:" + item);
             }
@@ -75,6 +84,18 @@ public final class RunesilverWeaponPictures implements FabricClientGameTest {
             context.waitForScreen(InventoryScreen.class);
             context.waitTicks(5);
             context.takeScreenshot(TestScreenshotOptions.of("runesilver_weapons_inventory").disableCounterPrefix().withSize(1280, 800));
+            context.setScreen(() -> null);
+            // A bow and a root in the smithing table.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new SmithingMenu(id, inventory), Component.translatable("container.upgrade")));
+                player.containerMenu.getSlot(SmithingMenu.TEMPLATE_SLOT).set(new ItemStack(BookwildItems.RUNESILVER_UPGRADE));
+                player.containerMenu.getSlot(SmithingMenu.BASE_SLOT).set(new ItemStack(Items.BOW));
+                player.containerMenu.getSlot(SmithingMenu.ADDITIONAL_SLOT).set(new ItemStack(CaveBlocks.RUNEROOT));
+            });
+            context.waitForScreen(SmithingScreen.class);
+            context.waitTicks(10);
+            context.takeScreenshot(TestScreenshotOptions.of("runesilver_weapons_smithing").disableCounterPrefix().withSize(1280, 800));
             context.setScreen(() -> null);
         }
     }

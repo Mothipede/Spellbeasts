@@ -67,6 +67,8 @@ public final class BookwildModule {
         BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("thorny_black_log"), Spellbeasts.id("thorny_bleached_log"));
         BuiltInRegistries.BLOCK.addAlias(Spellbeasts.id("inkcap"), Spellbeasts.id("firecap"));
         BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("inkcap"), Spellbeasts.id("firecap"));
+        // One root made one stick, so nobody loses anything.
+        BuiltInRegistries.ITEM.addAlias(Spellbeasts.id("runeroot_stick"), Spellbeasts.id("runeroot"));
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("caves"), CaveFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("small_find"), SmallFindFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("living_or_dead_tree"), LivingOrDeadTreeFeature.CODEC);

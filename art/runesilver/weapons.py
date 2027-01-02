@@ -1,4 +1,4 @@
-"""Paints the runesilver trident and mace, and the runeroot stick, bow and crossbow.   python3 art/runesilver/weapons.py   (needs Pillow)
+"""Paints the runesilver trident and mace, and the runeroot bow and crossbow.   python3 art/runesilver/weapons.py   (needs Pillow)
 
 The model of the trident has its own painter, trident.py. Every weapon is made of shapes that are the same on both sides, with light from the top left."""
 from pathlib import Path
@@ -9,8 +9,6 @@ TEXTURES = Path(__file__).resolve().parents[2] / 'extended/src/main/resources/as
 COLORS = {
     'metal': ('FFFFFF', 'E7E2E0', 'C4BBBB', '8E8084', '4F4448'),
     'wood': ('734543', '603432', '452525', '2F2122', '1D0E10'),
-    # The colours of the runeroot itself. Only the stick has them, the handles are darker.
-    'root': ('927056', '927056', '74503F', '74503F', '3D2822'),
     'red': ('E99BA1', 'C65B66', '96333F', '6B2530', '4A1820'),
     'string': ('96333F',) * 5,
 }
@@ -68,12 +66,6 @@ def mace():
         ('metal', staff(lambda u, v: v <= 1 and u <= 3)),
         ('metal', staff(lambda u, v: v <= 8 and abs(u - 19) <= 4)),
         ('red', staff(lambda u, v: 4 <= v <= 5 and abs(u - 19) <= 4))])
-
-
-def stick():
-    return render([
-        ('root', staff(lambda u, v: v == 0 and 4 <= u <= 26)),
-        ('red', staff(lambda u, v: v == 0 and u in (9, 10, 15, 16, 21, 22)))])
 
 
 def bow(pulled=None):
@@ -153,7 +145,7 @@ def crossbow(nock=None, loaded=''):
 
 def main():
     pictures = {
-        'item/runesilver_trident': trident(), 'item/runesilver_mace': mace(), 'item/runeroot_stick': stick(),
+        'item/runesilver_trident': trident(), 'item/runesilver_mace': mace(),
         'item/runeroot_bow': bow(), 'item/runeroot_crossbow': crossbow(),
         'item/runeroot_crossbow_arrow': crossbow(12, ARROW), 'item/runeroot_crossbow_firework': crossbow(12, FIREWORK),
     }
