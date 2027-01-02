@@ -146,6 +146,7 @@ With the add-on, the owner of a lair lies down every morning and sleeps until no
 - Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
 - No throw or pull sends a player into lava or the void. The damage still counts.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
+- **If you die,** whoever you fought heals fully within 3 minutes (moth, 2 January 2027), evenly, also while nobody is near. It stops while it fights somebody. What is dead of a pack stays dead. The Keymaster is quicker, and a Shifter starts anew at once.
 - For each extra player within 24 blocks at the start, health +40 %. The win goes to the player who hit it last.
 - In Peaceful beasts vanish, and Binders stop fighting.
 - **Drops:** experience and the extras on its sheet. If it dies over lava or the void, they appear at the feet of the player who killed it.

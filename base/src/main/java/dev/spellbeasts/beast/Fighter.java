@@ -121,6 +121,8 @@ public abstract class Fighter extends Monster {
     private static final int RETREAT_AFTER_SECONDS = 5;
     /** Of all the health it lost, the part that players have to take with blows of their own for a win. */
     private static final float FAIR_SHARE = 0.75F;
+    /** So long it takes to heal fully after the death of somebody who fought it. */
+    private static final int RECOVERS_IN = 3 * 60 * 20;
     public static final int BURN_CREDIT = 15 * 20;
     protected static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
 
@@ -177,6 +179,8 @@ public abstract class Fighter extends Monster {
     /** Whether the last blow was a player's own, and whose the last one of those was. */
     private boolean wasFought;
     private @Nullable UUID foughtBy;
+    /** The game time up to which it has healed since somebody died in its fight, or 0 while it doesn't recover. */
+    private long recoveredUntil;
 
     protected Fighter(EntityType<? extends Fighter> entityType, Level level) {
         super(entityType, level);
@@ -955,6 +959,10 @@ public abstract class Fighter extends Monster {
 
     @Override
     public void aiStep() {
+        if (level() instanceof ServerLevel level && isAlive()) {
+            // Before it can find a new target, or the time while nobody was near would be lost.
+            recover(level);
+        }
         super.aiStep();
         if (level() instanceof ServerLevel level && isAlive()) {
             tickOpen(level);
@@ -1011,6 +1019,35 @@ public abstract class Fighter extends Monster {
     /** The part of its health that it gains for each player after the first. */
     protected float healthPerExtraPlayer() {
         return 0.4F;
+    }
+
+    /** From now on those who fought this player heal, as soon as they have nobody left to fight. */
+    static void onDeathOf(ServerPlayer player) {
+        for (Entity entity : player.level().getAllEntities()) {
+            if (entity instanceof Fighter fighter && fighter.isAlive() && fighter.getHealth() < fighter.getMaxHealth()
+                    && (fighter.getTarget() == player || player.getUUID().equals(fighter.foughtBy)) && fighter.recoversAfterFight()) {
+                fighter.recoveredUntil = player.level().getGameTime();
+            }
+        }
+    }
+
+    /** Whether the death of a player makes it heal slowly. Not one that starts its fight anew by itself. */
+    protected boolean recoversAfterFight() {
+        return true;
+    }
+
+    /** Once a second. The time while it wasn't loaded counts too, because a player often wakes up far away. */
+    private void recover(ServerLevel level) {
+        if (recoveredUntil == 0) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (getTarget() != null && getTarget().isAlive()) {
+            recoveredUntil = now;
+        } else if (now - recoveredUntil >= 20) {
+            heal(getMaxHealth() * (now - recoveredUntil) / RECOVERS_IN);
+            recoveredUntil = getHealth() < getMaxHealth() ? now : 0;
+        }
     }
 
     /** Adds health for each extra player nearby. Happens once, at the start of its first fight. */
@@ -1146,6 +1183,7 @@ public abstract class Fighter extends Monster {
         output.putFloat("FoughtDamage", foughtDamage);
         output.putFloat("OtherDamage", otherDamage);
         output.storeNullable("FoughtBy", UUIDUtil.CODEC, foughtBy);
+        output.putLong("RecoveredUntil", recoveredUntil);
     }
 
     @Override
@@ -1155,6 +1193,7 @@ public abstract class Fighter extends Monster {
         foughtDamage = input.getFloatOr("FoughtDamage", 0);
         otherDamage = input.getFloatOr("OtherDamage", 0);
         foughtBy = input.read("FoughtBy", UUIDUtil.CODEC).orElse(null);
+        recoveredUntil = input.getLongOr("RecoveredUntil", 0);
         // Health and size were saved with the attributes, so only the number itself is missing.
         input.getInt("BeastLevel").ifPresent(saved -> {
             // Commands can write any number here, but the tables end at the highest level.

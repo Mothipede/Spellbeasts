@@ -254,6 +254,12 @@ public class Shapeshifter extends SpellBoss {
         return WAKES_WITHIN;
     }
 
+    /** It is whole again at once when everyone is gone, and its own health counts its shapes. */
+    @Override
+    protected boolean recoversAfterFight() {
+        return false;
+    }
+
     /** How far from the middle a player still belongs to the fight, and how far a shape may go. */
     protected double fightsWithin() {
         return 40;
