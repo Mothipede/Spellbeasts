@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +26,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -82,6 +84,16 @@ public final class LairKeeper {
             }
             level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1, 1);
             return false;
+        });
+        // LairChestMixin keeps it shut too, but mods like Lootr open chests in their own way.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            boolean placesBlock = player.isSecondaryUseActive() && !(player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty());
+            if (level.isClientSide() || player.isSpectator() || placesBlock
+                    || !(level.getBlockEntity(hit.getBlockPos()) instanceof RandomizableContainer chest) || !isShut(chest)) {
+                return InteractionResult.PASS;
+            }
+            level.playSound(null, hit.getBlockPos(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1, 1);
+            return InteractionResult.FAIL;
         });
     }
 

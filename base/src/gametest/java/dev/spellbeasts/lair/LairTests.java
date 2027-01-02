@@ -17,6 +17,7 @@ import dev.spellbeasts.rune.Prize;
 import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -73,6 +74,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.LoggerFactory;
@@ -118,6 +120,17 @@ public final class LairTests {
                 });
             }
         }
+        helper.succeed();
+    }
+
+    /** Above ground a biome belongs to one kind of land at most, those of other mods too. */
+    @GameTest
+    public void noBiomeIsTwoKindsOfLand(GameTestHelper helper) {
+        List<BeastGroup> lands = Arrays.stream(BeastGroup.values()).filter(land -> land != BeastGroup.CAVES && land != BeastGroup.DEEP_CAVES).toList();
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(biome -> {
+            List<BeastGroup> found = lands.stream().filter(land -> biome.is(land.biomes())).toList();
+            helper.assertTrue(found.size() <= 1, biome.getRegisteredName() + " is " + found);
+        });
         helper.succeed();
     }
 
@@ -414,6 +427,8 @@ public final class LairTests {
                     helper.assertTrue(level.getBlockState(player[0].blockPosition()).is(Blocks.WATER), "Water can be poured out in a lair");
                     helper.assertTrue(player[0].getMainHandItem().is(Items.BUCKET), "The bucket should be empty");
                     helper.assertFalse(chest(lair).canOpen(player[0]), "The chest should be locked");
+                    openChest(lair, player[0]);
+                    helper.assertFalse(player[0].hasContainerOpen(), "Nothing should open");
                     helper.assertFalse(player[0].gameMode.destroyBlock(chest(lair).getBlockPos()), "The chest should hold");
                     chest(lair).unpackLootTable(null);
                     helper.assertTrue(chest(lair).getLootTable() != null, "A hopper should find nothing");
@@ -440,8 +455,11 @@ public final class LairTests {
                     Fixtures.kill(player[0], mate);
                     RandomizableContainerBlockEntity chest = chest(lair);
                     helper.assertTrue(chest.canOpen(player[0]), "The chest should open now");
-                    chest.unpackLootTable(player[0]);
-                    helper.assertFalse(chest.isEmpty(), "Something should be in it");
+                    openChest(lair, player[0]);
+                    helper.assertTrue(player[0].hasContainerOpen(), "It should show what is in it");
+                    helper.assertTrue(player[0].containerMenu.getSlot(0).container != player[0].getInventory()
+                            && !player[0].containerMenu.getSlot(0).container.isEmpty(), "Something should be in it");
+                    player[0].closeContainer();
                     helper.assertTrue(Lairs.isBeaten(level, lair.start()), "Now it is beaten");
                     helper.assertTrue(Bestiary.of(player[0]).knows(Bestiary.livesIn(third.beastType(), BeastGroup.DESERT)), "The bestiary should know where it lived");
                     helper.assertFalse(dogSmells(lair, player[0]), "A dog should smell nothing any more");
@@ -488,6 +506,11 @@ public final class LairTests {
             helper.assertFalse(isBest && chest.hasAnyOf(Set.of(Items.DIAMOND, Items.EMERALD, MapsModule.LAIR_MAP)), "Too good: chest " + seed);
         }
         helper.succeed();
+    }
+
+    private static void openChest(Built lair, ServerPlayer player) {
+        BlockPos pos = chest(lair).getBlockPos();
+        player.gameMode.useItemOn(player, lair.level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
     }
 
     private static RandomizableContainerBlockEntity chest(Built lair) {
